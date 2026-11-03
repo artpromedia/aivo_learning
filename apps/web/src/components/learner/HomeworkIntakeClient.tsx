@@ -49,6 +49,7 @@ import { useSpeechRecognition } from "@/lib/useSpeech";
 import { Loading } from "@/components/states/Loading";
 import { homeworkCapturePresentation } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 import { supportProfileForMode } from "./homework/supportProfile";
 import { FOCUS_RING, PRIMARY_CTA_STYLE } from "./lesson-shell/identity";
 import {
@@ -455,25 +456,25 @@ export function HomeworkIntakeClient({
 
   type CaptureOption = {
     id: string;
-    emoji: string;
+    icon: LearnerUiIconName;
     label: string;
     sub: string;
     onPress: () => void;
     pressed?: boolean;
   };
   const allOptions: CaptureOption[] = [
-    { id: "photo", emoji: "📷", label: msg("optPhoto", "Take a photo"), sub: msg("optPhotoSub", "worksheet or textbook"), onPress: () => cameraRef.current?.click() },
-    { id: "gallery", emoji: "🖼️", label: msg("optGallery", "From my gallery"), sub: msg("optGallerySub", "photos already taken"), onPress: () => galleryRef.current?.click() },
-    { id: "pdf", emoji: "📄", label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() },
+    { id: "photo", icon: "camera" as const, label: msg("optPhoto", "Take a photo"), sub: msg("optPhotoSub", "worksheet or textbook"), onPress: () => cameraRef.current?.click() },
+    { id: "gallery", icon: "image" as const, label: msg("optGallery", "From my gallery"), sub: msg("optGallerySub", "photos already taken"), onPress: () => galleryRef.current?.click() },
+    { id: "pdf", icon: "file" as const, label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() },
     ...(pres.showTypedPath
-      ? [{ id: "type", emoji: "⌨️", label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
+      ? [{ id: "type", icon: "keyboard" as const, label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
       : []),
     // Voice renders only when recognition exists and the intake capture policy
     // allows it under the organization flag and speech-capture consent.
     ...(pres.showTypedPath && speech.supported && speech.eligible
       ? [{
           id: "voice",
-          emoji: "🎤",
+          icon: "microphone" as const,
           label: speech.listening ? msg("voiceStop", "Stop listening") : msg("optVoice", "Tell me about it"),
           sub: msg("optVoiceSub", "you talk, I write"),
           onPress: () => (speech.listening ? speech.stop() : void speech.start()),
@@ -494,14 +495,14 @@ export function HomeworkIntakeClient({
       <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
       <input ref={pdfRef} type="file" accept="application/pdf" className="hidden" onChange={onPickFile} data-testid="hw-pdf-input" />
 
-      <div className="rounded-[24px] border-2 border-[#99F6E4] bg-white p-6 shadow-card">
+      <div className="rounded-lg border-2 border-[#99F6E4] bg-white p-6 shadow-card">
         <div className="flex items-center gap-4">
-          <span aria-hidden className="grid size-[52px] place-items-center rounded-[14px] bg-[#F0FDFA] text-2xl">
-            🎒
+          <span aria-hidden className="grid size-[52px] place-items-center rounded-lg bg-[#F0FDFA]">
+            <LearnerUiIcon name="backpack" className="size-7" />
           </span>
           <div>
-            <h1 className="font-heading text-[22px] font-bold text-ink">{t("title")}</h1>
-            <p className="text-[13.5px] font-semibold text-[#0F766E]">{t("promise")}</p>
+            <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+            <p className="text-sm font-semibold text-[#0F766E]">{t("promise")}</p>
           </div>
         </div>
 
@@ -509,7 +510,7 @@ export function HomeworkIntakeClient({
         {screen.kind !== "subLock" && <HomeworkPhaseBar phase={phase} />}
 
         {!online && screen.kind === "capture" && (
-          <StateBanner variant="offline" icon="📴" className="mt-4">
+          <StateBanner variant="offline" icon={<LearnerUiIcon name="wifiOff" />} className="mt-4">
             {msg("offlineBanner", "You're offline. You can still add a page — I'll hold it and send it the moment you're back online. Starting needs the internet.")}
           </StateBanner>
         )}
@@ -555,7 +556,7 @@ export function HomeworkIntakeClient({
         {screen.kind === "unavailable" && (
           <UnavailableCard
             className="mt-5"
-            icon="📷"
+          icon={<LearnerUiIcon name="camera" />}
             toolName={msg("unavailableTitle", "I can't read homework photos right now")}
             body={msg("unavailableBody", "While it gets sorted out, you can tell me about your homework instead.")}
             alternateLabel={pres.showTypedPath ? msg("unavailableAlt", "Type it in instead") : msg("unavailableAltPick", "Pick the subject instead")}
@@ -620,35 +621,35 @@ export function HomeworkIntakeClient({
                   disabled={detecting}
                   onClick={option.onPress}
                   {...(option.pressed !== undefined ? { "aria-pressed": option.pressed } : {})}
-                  className={`flex min-h-[104px] flex-col items-center justify-center gap-1.5 border-2 bg-white px-3 py-3 text-center text-[14px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500 ${option.pressed ? "border-teal-500 bg-teal-50/60" : "border-subtle"}`}
+                  className={`flex min-h-[104px] flex-col items-center justify-center gap-1.5 border-2 bg-white px-3 py-3 text-center text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500 ${option.pressed ? "border-teal-500 bg-teal-50/60" : "border-subtle"}`}
                   style={{ borderRadius: pres.vars.radius }}
                 >
-                  <span aria-hidden className="text-[28px] leading-none">{option.emoji}</span>
+                  <LearnerUiIcon name={option.icon} className="size-6" />
                   {option.label}
                   {pres.showOptionSubtitles && (
-                    <span className="text-[11.5px] font-semibold text-muted">{option.sub}</span>
+                    <span className="text-xs font-semibold text-muted">{option.sub}</span>
                   )}
                 </button>
               ))}
             </div>
 
             {speech.listening && (
-              <p role="status" className="mt-3 rounded-[14px] bg-teal-50 px-4 py-2.5 text-[13px] font-bold text-teal-900">
+              <p role="status" className="mt-3 rounded-lg bg-teal-50 px-4 py-2.5  font-bold text-teal-900">
                 {msg("voiceListening", "I'm listening — talk to me, then check the words below.")}
               </p>
             )}
             {speech.permissionDenied && (
-              <p role="status" className="mt-3 rounded-[14px] bg-amber-50 px-4 py-2.5 text-[13px] font-bold text-amber-800">
+              <p role="status" className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800">
                 {msg("voiceDenied", "The microphone is turned off for AIVO on this device. You can type it instead.")}
               </p>
             )}
             {speech.noSpeechHeard && !speech.listening && (
-              <p role="status" className="mt-3 rounded-[14px] bg-amber-50 px-4 py-2.5 text-[13px] font-bold text-amber-800">
+              <p role="status" className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800">
                 {msg("voiceNothingHeard", "I didn't hear anything — try again, or type it in.")}
               </p>
             )}
 
-            <p className="mt-5 text-[13.5px] font-semibold text-muted">{msg("orPickSubject", "Or pick the subject and we'll start from there:")}</p>
+            <p className="mt-5 text-sm font-semibold text-muted">{msg("orPickSubject", "Or pick the subject and we'll start from there:")}</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label={t("intakePrompt")}>
               {SUBJECT_CHIPS.map((chip) => (
                 <button
@@ -656,10 +657,10 @@ export function HomeworkIntakeClient({
                   type="button"
                   disabled={detecting || !online}
                   onClick={() => void detect(chip.key)}
-                  className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border-2 border-subtle bg-white px-3 py-3 text-[14px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                  className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border-2 border-subtle bg-white px-3 py-3 text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   style={{ borderRadius: pres.vars.radius }}
                 >
-                  <span aria-hidden className="text-xl">{chip.emoji}</span>
+                  <LearnerUiIcon name={chip.icon} className="size-5" />
                   {msg(chip.labelKey, chip.fallback)}
                 </button>
               ))}
@@ -670,7 +671,7 @@ export function HomeworkIntakeClient({
                 <label htmlFor="hw-text" className="sr-only">
                   {t("describePlaceholder")}
                 </label>
-                <div className="flex items-end gap-2 rounded-[22px] border border-subtle bg-white py-1.5 pl-4 pr-1.5">
+                <div className="flex items-end gap-2 rounded-lg border border-subtle bg-white py-1.5 pl-4 pr-1.5">
                   <textarea
                     id="hw-text"
                     ref={textRef}
@@ -685,7 +686,7 @@ export function HomeworkIntakeClient({
                       }
                     }}
                     placeholder={t("describePlaceholder")}
-                    className="max-h-40 min-h-[40px] flex-1 resize-none overflow-y-auto border-none bg-transparent py-2 text-[15px] leading-6 text-ink outline-none placeholder:text-muted-faint"
+                    className="max-h-40 min-h-[40px] flex-1 resize-none overflow-y-auto border-none bg-transparent py-2 text-base leading-6 text-ink outline-none placeholder:text-muted-faint"
                   />
                   <button
                     type="button"
@@ -698,7 +699,7 @@ export function HomeworkIntakeClient({
                   </button>
                 </div>
                 {!online && (
-                  <p className="mt-2 text-[12.5px] font-bold text-amber-800">
+                  <p className="mt-2 text-xs font-bold text-amber-800">
                     {msg("offlineTypedNote", "You can type it now; we'll find your tutor the moment you're back online.")}
                   </p>
                 )}
@@ -712,8 +713,8 @@ export function HomeworkIntakeClient({
             )}
 
             {inlineError && (
-              <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-[14px] bg-amber-50 px-4 py-3">
-                <p className="text-[13.5px] font-bold text-amber-800">{inlineError}</p>
+              <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-4 py-3">
+                <p className="text-sm font-bold text-amber-800">{inlineError}</p>
                 {heldFileRef.current && (
                   <button
                     type="button"
@@ -721,7 +722,7 @@ export function HomeworkIntakeClient({
                       const file = heldFileRef.current;
                       if (file) void sendFile(file);
                     }}
-                    className={`inline-flex min-h-11 items-center rounded-pill border-2 bg-white px-4 text-[13px] font-extrabold text-amber-800 ${FOCUS_RING} focus-visible:ring-amber-500`}
+                    className={`inline-flex min-h-11 items-center rounded-pill border-2 bg-white px-4 text-sm font-extrabold text-amber-800 ${FOCUS_RING} focus-visible:ring-amber-500`}
                     style={{ borderColor: "#F4D9A6" }}
                   >
                     {msg("tryUploadAgain", "Send my page again")}
@@ -738,12 +739,12 @@ export function HomeworkIntakeClient({
                 className="mt-5 border bg-white p-5"
                 style={{ borderRadius: pres.vars.radius, borderColor: "#99F6E4" }}
               >
-                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                <p className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {msg("detectedEyebrow", "Sounds like")}
                 </p>
                 {/* D05 ObjectiveConfirmCard: the objective guess + confidence
                     render on EVERY intake path before binding (typed + upload). */}
-                <p className="mt-1 text-[13px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                <p className="mt-1 text-sm font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
                   {" · "}
                   {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
@@ -755,24 +756,24 @@ export function HomeworkIntakeClient({
                     data-testid="homework-intake-task-text"
                     className="mt-2 border-l-4 border-teal-300 pl-3"
                   >
-                    <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                    <p className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t("taskEyebrow")}
                     </p>
-                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] font-bold text-ink">{detected.taskText}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-base font-bold text-ink">{detected.taskText}</p>
                   </blockquote>
                 ) : null}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-                  <p className="text-[15px] font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
+                  <p className="text-base font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
                   {getTutorShell(detected.tutorSlug) && (
                     <span
-                      className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-[13px] font-extrabold"
+                      className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-sm font-extrabold"
                       style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}
                     >
                       <img
                         src={`/images/tutors/${detected.tutorSlug}.png`}
                         alt=""
                         aria-hidden
-                        className="size-[26px] rounded-[24%] object-cover"
+                        className="size-[26px] rounded-sm object-cover"
                         style={{ background: "var(--brand-100)" }}
                       />
                       {getTutorShell(detected.tutorSlug)?.name}
@@ -791,7 +792,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     onClick={() => setDetected(null)}
-                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-white px-4 text-[13.5px] font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   >
                     <RotateCcw className="size-3.5" aria-hidden /> {t("changeSubject")}
                   </button>
@@ -800,7 +801,7 @@ export function HomeworkIntakeClient({
                       type="button"
                       data-testid="homework-intake-fix-question"
                       onClick={() => void fixQuestion()}
-                      className={`inline-flex min-h-12 items-center rounded-pill border-2 border-teal-300 bg-white px-4 text-[13.5px] font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                      className={`inline-flex min-h-12 items-center rounded-pill border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                     >
                       {t("fixQuestion")}
                     </button>
@@ -809,7 +810,7 @@ export function HomeworkIntakeClient({
                     type="button"
                     data-testid="objective-not-this"
                     onClick={() => void notThis()}
-                    className={`inline-flex min-h-12 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-muted underline ${FOCUS_RING}`}
+                    className={`inline-flex min-h-12 items-center rounded-pill px-4 text-sm font-extrabold text-muted underline ${FOCUS_RING}`}
                   >
                     {t("notThis")}
                   </button>
@@ -848,9 +849,9 @@ function ContinueAssignments({
   return (
     <section
       aria-label={msg("continueSection", "Continue where you left off")}
-      className="mt-5 rounded-[18px] border-2 border-teal-200 bg-teal-50/50 p-4"
+      className="mt-5 rounded-lg border-2 border-teal-200 bg-teal-50/50 p-4"
     >
-      <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-teal-800">
+      <h2 className="text-sm font-extrabold uppercase tracking-wide text-teal-800">
         {msg("continueSection", "Continue where you left off")}
       </h2>
       <ul className="mt-2.5 flex flex-col gap-2">
@@ -859,17 +860,17 @@ function ContinueAssignments({
             <button
               type="button"
               onClick={() => router.push(`/learner/homework/${encodeURIComponent(a.id)}`)}
-              className={`flex w-full items-center justify-between gap-3 rounded-[14px] border border-teal-200 bg-white px-4 text-left hover:bg-teal-50 ${FOCUS_RING} focus-visible:ring-teal-500`}
+              className={`flex w-full items-center justify-between gap-3 rounded-lg border border-teal-200 bg-white px-4 text-left hover:bg-teal-50 ${FOCUS_RING} focus-visible:ring-teal-500`}
               style={{ minHeight: vars.ctaHeight }}
             >
               <span className="min-w-0">
-                <span className="block truncate text-[14px] font-extrabold text-ink">
+                <span className="block truncate text-sm font-extrabold text-ink">
                   {msg("continueItem", "{subject} · {count} problems", {
                     subject: a.subject,
                     count: a.problemCount,
                   })}
                 </span>
-                <span className="block text-[12px] font-bold text-teal-800">
+                <span className="block text-xs font-bold text-teal-800">
                   {a.status === "IN_PROGRESS"
                     ? msg("continueInProgress", "You started this one — pick it back up")
                     : msg("continueReady", "Ready when you are")}

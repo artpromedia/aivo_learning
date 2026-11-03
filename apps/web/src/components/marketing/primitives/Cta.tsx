@@ -6,8 +6,7 @@ import { ArrowRight } from "lucide-react";
  * Marketing CTA. One component so the CTA matrix cannot drift:
  * docs/design/marketing-gtm-aligned-v2.md §9.
  *
- * `primary` carries the purple-tinted drop shadow (never neutral gray) and the
- * brand gradient. `secondary` adapts to the surface it sits on. `tertiary` is a
+ * `primary` uses the ink action color. `secondary` adapts to the surface it sits on. `tertiary` is a
  * text link with a trailing arrow that flips under RTL automatically because it
  * is rendered inline with the label rather than absolutely positioned.
  *
@@ -24,23 +23,23 @@ const BASE =
 
 const SIZES: Record<Size, string> = {
   hero: "px-[26px] py-3.5 text-base",
-  default: "px-6 py-[13px] text-[15px]",
-  compact: "px-5 py-3 text-[13.5px]",
+  default: "px-6 py-[13px] text-base",
+  compact: "px-5 py-3 text-sm",
   header: "px-[18px] py-2.5 text-sm",
 };
 
 const VARIANTS: Record<Variant, Record<Surface, string>> = {
   primary: {
-    light: "bg-gradient-primary-br action-primary text-ink-inverse shadow-purple hover:-translate-y-0.5 hover:shadow-purple-lg",
-    dark: "bg-gradient-primary-br action-primary text-ink-inverse shadow-purple hover:-translate-y-0.5 hover:shadow-purple-lg",
+    light: "bg-ink text-ink-inverse shadow-card hover:-translate-y-0.5 hover:shadow-card",
+    dark: "bg-ink text-ink-inverse shadow-card hover:-translate-y-0.5 hover:shadow-card",
   },
   secondary: {
     light: "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover",
     dark: "border-[1.5px] border-glass-cta bg-glass-weak text-ink-inverse hover:bg-glass",
   },
   tertiary: {
-    light: "text-primary hover:text-primary-dark px-0 py-2",
-    dark: "text-primary-light hover:text-ink-inverse px-0 py-2",
+    light: "text-ink hover:text-ink-2 px-0 py-2",
+    dark: "text-ink-inverse hover:text-white px-0 py-2",
   },
 };
 

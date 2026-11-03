@@ -49,7 +49,7 @@ import { downloadParentPackage } from "./parentPackageDownload";
 
 function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="text-[12px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
+    <h2 id={id} className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
       {children}
     </h2>
   );
@@ -95,7 +95,7 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
       <OfflineBanner />
       <BackPill href={`/family/${learnerId}`} label={backLabel} />
 
-      <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+      <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
         {t("docsTitle")}
       </h1>
 
@@ -104,19 +104,19 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
         <SectionHeading id="family-docs-plan">{t("docsPlanSection")}</SectionHeading>
         {overview.version ? (
           <WarmCard className="flex flex-wrap items-center gap-3 !p-4">
-            <span aria-hidden className="text-[21px]">📗</span>
+            <span aria-hidden className="text-xl">📗</span>
             <div className="min-w-[180px] flex-1">
-              <div className="text-[13.5px] font-extrabold" style={{ color: WARM.ink }}>
+              <div className="text-sm font-extrabold" style={{ color: WARM.ink }}>
                 {t("docsPlanRowTitle", { number: overview.version.versionNumber })}
               </div>
               {effectiveSince && (
-                <div className="text-[12px] font-semibold" style={{ color: WARM.tertiary }}>
+                <div className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
                   {t("docsInEffectSince", { date: effectiveSince })}
                 </div>
               )}
             </div>
             <span
-              className="whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold"
+              className="whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-extrabold"
               style={{ color: "#047857", background: WARM.greenBg, borderColor: WARM.greenBorder }}
             >
               {t("docsActiveTag")}
@@ -131,7 +131,7 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
                 setDownloadBusy(false);
                 if (!ok) setDownloadFailed(true);
               }}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-white px-3.5 text-[12.5px] font-extrabold disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-white px-3.5 text-xs font-extrabold disabled:opacity-60"
               style={{ border: `1.5px solid ${WARM.controlBorder}`, color: WARM.secondary }}
             >
               {t("docsDownload")}
@@ -141,11 +141,11 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
           <EmptyState variant="compact" title={t("docsNoVersionTitle")} body={t("docsNoVersionBody")} />
         )}
         {downloadFailed && (
-          <p role="alert" className="text-[12px] font-bold text-error">
+          <p role="alert" className="text-xs font-bold text-error">
             {t("downloadFailed")}
           </p>
         )}
-        <p className="text-[12px] font-semibold" style={{ color: WARM.tertiary }}>
+        <p className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
           {t("docsUnavailableNote")}
         </p>
       </section>
@@ -161,12 +161,12 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
             const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft;
             return (
               <WarmCard key={n.id} className="flex flex-wrap items-center gap-3 !p-3.5">
-                <span aria-hidden className="text-[21px]">📄</span>
+                <span aria-hidden className="text-xl">📄</span>
                 <div className="min-w-[180px] flex-1">
-                  <div className="text-[13.5px] font-extrabold" style={{ color: WARM.ink }}>
+                  <div className="text-sm font-extrabold" style={{ color: WARM.ink }}>
                     {noticeTypeLabel(t, n.noticeType)}
                   </div>
-                  <div className="text-[12px] font-semibold" style={{ color: WARM.tertiary }}>
+                  <div className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
                     {issued ? t("docsNoticeSent", { date: issued }) : t("docsNoticeNotIssued")}
                   </div>
                 </div>
@@ -187,12 +187,12 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
             const when = formatFamilyDateTime(m.agreedTime, locale);
             return (
               <WarmCard key={m.id} className="flex flex-wrap items-center gap-3 !p-3.5">
-                <span aria-hidden className="text-[21px]">🗓️</span>
+                <span aria-hidden className="text-xl">🗓️</span>
                 <div className="min-w-[180px] flex-1">
-                  <div className="text-[13.5px] font-extrabold" style={{ color: WARM.ink }}>
+                  <div className="text-sm font-extrabold" style={{ color: WARM.ink }}>
                     {meetingTypeLabel(t, m.meetingType)}
                   </div>
-                  <div className="text-[12px] font-semibold" style={{ color: WARM.tertiary }}>
+                  <div className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
                     {meetingStatusLabel(t, m.status)}
                     {when ? ` · ${when}` : ""}
                     {m.purpose ? ` · ${m.purpose}` : ""}
@@ -208,7 +208,7 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
       <section aria-labelledby="family-docs-consents" className="flex flex-col gap-2">
         <SectionHeading id="family-docs-consents">{t("docsConsentSection")}</SectionHeading>
         {consentsResult.status === "loading" && (
-          <p role="status" className="text-[12.5px] font-semibold" style={{ color: WARM.tertiary }}>
+          <p role="status" className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
             {t("loading")}
           </p>
         )}
@@ -225,12 +225,12 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
               const revoked = formatFamilyDate(c.revokedAt, locale);
               return (
                 <WarmCard key={c.id} className="flex flex-wrap items-center gap-3 !p-3.5">
-                  <span aria-hidden className="text-[21px]">📋</span>
+                  <span aria-hidden className="text-xl">📋</span>
                   <div className="min-w-[180px] flex-1">
-                    <div className="text-[13.5px] font-extrabold" style={{ color: WARM.ink }}>
+                    <div className="text-sm font-extrabold" style={{ color: WARM.ink }}>
                       {consentKindLabel(t, c.kind)}
                     </div>
-                    <div className="text-[12px] font-semibold" style={{ color: WARM.tertiary }}>
+                    <div className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
                       {consentStateLabel(t, c.state)}
                       {requested ? ` · ${t("docsConsentRequested", { date: requested })}` : ""}
                       {revoked
@@ -243,7 +243,7 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
                   {c.state === "pending" && (
                     <Link
                       href={`/family/${learnerId}/iep`}
-                      className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[12.5px] font-extrabold"
+                      className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-xs font-extrabold"
                       style={{ border: `1.5px solid ${WARM.purpleBorder}`, background: WARM.purpleTint, color: WARM.purpleText }}
                     >
                       {t("docsConsentPendingCta")}

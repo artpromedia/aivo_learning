@@ -128,7 +128,7 @@
         "play_store"
       ],
       "status": "verified",
-      "publicText": "Consent-first accounts for children under 13: AIVO obtains verifiable parental consent or school authorization before collecting a child's personal information, and does not claim COPPA safe-harbor certification.",
+      "publicText": "Consent-first accounts for children under 13: Aivo obtains verifiable parental consent or school authorization before collecting a child's personal information, and does not claim COPPA safe-harbor certification.",
       "prohibitedAlternatives": [
         "COPPA certified",
         "COPPA Safe Harbor certified",
@@ -178,7 +178,7 @@
         "help_center"
       ],
       "status": "verified",
-      "publicText": "AIVO acts as a school official under FERPA's school-official exception: district data stays district-controlled under district agreements, and AIVO does not re-disclose education records except as the school directs or FERPA permits.",
+      "publicText": "Aivo acts as a school official under FERPA's school-official exception: district data stays district-controlled under district agreements, and Aivo does not re-disclose education records except as the school directs or FERPA permits.",
       "prohibitedAlternatives": [
         "FERPA certified",
         "FERPA audited"
@@ -227,7 +227,7 @@
         "seo_metadata"
       ],
       "status": "verified",
-      "publicText": "AIVO targets WCAG 2.2 AA and publishes tested assistive-technology combinations with dates and known limitations. Conformance is measured by testing, not asserted.",
+      "publicText": "Aivo targets WCAG 2.2 AA and publishes tested assistive-technology combinations with dates and known limitations. Conformance is measured by testing, not asserted.",
       "prohibitedAlternatives": [
         "WCAG 2.2 AA conformant",
         "WCAG certified",
@@ -324,7 +324,7 @@
         "trust_center"
       ],
       "status": "verified",
-      "publicText": "An independent penetration test is planned. After it is complete, a summary will be available to schools and districts under NDA. Until then, AIVO does not claim independent security testing.",
+      "publicText": "An independent penetration test is planned. After it is complete, a summary will be available to schools and districts under NDA. Until then, Aivo does not claim independent security testing.",
       "prohibitedAlternatives": [
         "periodic third-party penetration testing",
         "independently penetration tested",
@@ -373,7 +373,7 @@
         "help_center"
       ],
       "status": "verified",
-      "publicText": "Connections to AIVO services use TLS with insecure connections redirected, and uploaded learner documents and attachments are stored with AES-256 server-side encryption.",
+      "publicText": "Connections to Aivo services use TLS with insecure connections redirected, and uploaded learner documents and attachments are stored with AES-256 server-side encryption.",
       "prohibitedAlternatives": [
         "end-to-end encryption",
         "military-grade encryption",
@@ -423,7 +423,7 @@
         "help_center"
       ],
       "status": "verified",
-      "publicText": "AIVO supports time-based one-time-code multi-factor authentication, with step-up verification required for sensitive administrative actions.",
+      "publicText": "Aivo supports time-based one-time-code multi-factor authentication, with step-up verification required for sensitive administrative actions.",
       "prohibitedAlternatives": [
         "MFA enforced for all users",
         "hardware-key MFA"
@@ -705,7 +705,7 @@
         "help_center"
       ],
       "status": "verified",
-      "publicText": "AIVO publishes its subprocessor register with data categories, regions, retention, and AI-training stance, and gives schools and districts 30 days' notice before adding or materially changing a subprocessor.",
+      "publicText": "Aivo publishes its subprocessor register with data categories, regions, retention, and AI-training stance, and gives schools and districts 30 days' notice before adding or materially changing a subprocessor.",
       "prohibitedAlternatives": [
         "[Cloud hosting provider]",
         "[Payment processor",
@@ -756,7 +756,7 @@
         "play_store"
       ],
       "status": "verified",
-      "publicText": "Model providers are contractually prohibited from using learner data to train or improve their models, and AIVO never uses personally identifiable learner data to train third-party foundation models.",
+      "publicText": "Model providers are contractually prohibited from using learner data to train or improve their models, and Aivo never uses personally identifiable learner data to train third-party foundation models.",
       "prohibitedAlternatives": [],
       "owner": "ai-governance",
       "approvers": [
@@ -852,7 +852,7 @@
         "trust_center"
       ],
       "status": "verified",
-      "publicText": "AIVO's methodology draws on published, peer-reviewed learning-science research. AIVO does not claim institutional partnerships or endorsements, and will name a research relationship only when a formal agreement exists.",
+      "publicText": "Aivo's methodology draws on published, peer-reviewed learning-science research. Aivo does not claim institutional partnerships or endorsements, and will name a research relationship only when a formal agreement exists.",
       "prohibitedAlternatives": [
         "informed by research associated with institutions",
         "research associated with institutions such as",
@@ -1113,7 +1113,7 @@
         "seo_metadata"
       ],
       "status": "verified",
-      "publicText": "Free is $0 forever with no card. Pro is $39.99 per learner per month and Premium is $59.99 per learner per month, each with a 14-day free trial and no card required. Every subscription covers exactly one learner; families add any number of learners, each billed on their own plan. AIVO Focus is a $9.99 per learner per month add-on.",
+      "publicText": "Free is $0 forever with no card. Pro is $39.99 per learner per month and Premium is $59.99 per learner per month, each with a 14-day free trial and no card required. Every subscription covers exactly one learner; families add any number of learners, each billed on their own plan. Aivo Focus is a $9.99 per learner per month add-on.",
       "prohibitedAlternatives": [
         "Up to 3 learners",
         "Up to 5 learners",
@@ -1171,7 +1171,7 @@
         "help_center"
       ],
       "status": "verified",
-      "publicText": "The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. Tutor dialogue and lesson text are generated through contracted model providers. AIVO does not operate a proprietary foundation model in production.",
+      "publicText": "The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. Tutor dialogue and lesson text are generated through contracted model providers. Aivo does not operate a proprietary foundation model in production.",
       "prohibitedAlternatives": [
         "Adaptive Intelligence Engine",
         "proprietary foundation model in production",
@@ -1201,7 +1201,7 @@
       ],
       "localizedText": {
         "en": [
-          "AIVO does not operate a proprietary foundation model in production",
+          "Aivo does not operate a proprietary foundation model in production",
           "Aivo Adaptive Learning Engine decides what to teach"
         ]
       },
@@ -1226,7 +1226,7 @@
         "in_product"
       ],
       "status": "verified",
-      "publicText": "AIVO never infers emotions and never makes diagnoses. It adapts from observable learning signals: practice results, response patterns, chosen breaks, and supports adults approve.",
+      "publicText": "Aivo never infers emotions and never makes diagnoses. It adapts from observable learning signals: practice results, response patterns, chosen breaks, and supports adults approve.",
       "prohibitedAlternatives": [
         "reads the child’s energy and frustration levels",
         "before meltdowns occur",
@@ -1259,7 +1259,7 @@
         "en": [
           "never infers emotions",
           "never guesses emotions",
-          "AIVO never guesses emotions",
+          "Aivo never guesses emotions",
           "observable learning signals"
         ]
       },

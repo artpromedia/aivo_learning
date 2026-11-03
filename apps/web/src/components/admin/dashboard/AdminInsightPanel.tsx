@@ -14,6 +14,7 @@
  */
 import { getLocale, getTranslations, getFormatter } from "next-intl/server";
 import Link from "next/link";
+import { ArrowRight, Info } from "lucide-react";
 import { categoryPresentation, INVALID_SERIES_REASON, isReadable } from "@aivo/admin-contracts";
 import type { PanelView } from "@/lib/admin-dashboard/types";
 import {
@@ -104,7 +105,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
   return (
     <AdminStaticCard className="flex h-full flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-heading text-[17px] font-bold text-ink">{title}</h3>
+        <h3 className="font-heading text-lg font-bold text-ink">{title}</h3>
         <span className="rounded-full border border-default bg-surface px-2 py-0.5 text-xs text-muted">
           {ft(t, panel.period)}
         </span>
@@ -118,7 +119,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
               className="cursor-pointer list-none rounded-full border border-default bg-surface px-2 py-0.5 text-xs text-muted hover:text-ink"
               aria-label={t("admin.dashboard.methodology.disclosureLabel")}
             >
-              ⓘ
+              <Info className="size-4" aria-hidden="true" />
             </summary>
             <p className="absolute end-0 top-full z-10 mt-1 w-[min(16rem,calc(100vw-2rem))] rounded-card border border-default bg-card p-3 text-xs text-ink shadow-card">
               {ft(t, panel.methodology)}
@@ -139,8 +140,8 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
           suppressStateBadge={!readable}
         />
         {panel.drill ? (
-          <Link href={panel.drill.href} className="text-sm font-semibold text-primary hover:underline">
-            {ft(t, panel.drill.label)} <span aria-hidden="true">→</span>
+          <Link href={panel.drill.href} className="inline-flex items-center gap-1 text-sm font-semibold text-ink hover:underline">
+            {ft(t, panel.drill.label)} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         ) : null}
       </div>

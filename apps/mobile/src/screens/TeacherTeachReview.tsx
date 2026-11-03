@@ -1,22 +1,52 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { ScrollView } from "react-native";
+import { SPACE } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { approveClassroomNextTeaching, getClassroomReview } from "@mobile/lib/learning-experience/api";
-import { Button, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
+import { BodyText, ResultState, ScreenTitle, SectionTitle } from "@mobile/components/mobile-staff-caregiver";
+
+type ClassroomReview = Extract<Awaited<ReturnType<typeof getClassroomReview>>, { ok: true }>["data"];
+type ReviewRead =
+  | { status: "loading"; reload: () => void }
+  | { status: "error"; error?: { code?: string }; reload: () => void }
+  | { status: "success"; data: ClassroomReview; reload: () => void };
 
 /** After-class review and next-teaching approvals (web /teacher/teach/[sessionId]/review). */
 export function TeacherTeachReview() {
   const t = useTranslations("learningExperience");
+  const kit = useTranslations("mobileStaffCaregiver.kit");
   const tRecommendation = useTranslations("learningExperience.recommendationKinds");
   const { intent } = useApp();
-  type ClassroomReview = Extract<Awaited<ReturnType<typeof getClassroomReview>>, { ok: true }>["data"];
-  const [review, setReview] = React.useState<ClassroomReview | null>(null);
+  const sessionId = intent?.params.sessionId ?? "";
+  const [retryVersion, setRetryVersion] = React.useState(0);
+  const reload = React.useCallback(() => setRetryVersion((current) => current + 1), []);
+  const [reviewRead, setReviewRead] = React.useState<ReviewRead>({ status: "loading", reload });
   const [approvingIndex, setApprovingIndex] = React.useState<number | null>(null);
   const [approvalMessage, setApprovalMessage] = React.useState("");
-  React.useEffect(() => { const id = intent?.params.sessionId; if (id) void getClassroomReview(id).then((r) => r.ok && setReview(r.data)); }, [intent?.params.sessionId]);
+  React.useEffect(() => {
+    if (!sessionId) {
+      setReviewRead({ status: "error", error: { code: "MISSING_SESSION" }, reload });
+      return;
+    }
+    let active = true;
+    setReviewRead({ status: "loading", reload });
+    void getClassroomReview(sessionId).then((r) => {
+      if (!active) return;
+      if (r.ok) setReviewRead({ status: "success", data: r.data, reload });
+      else setReviewRead({
+        status: "error",
+        error: { code: r.kind === "forbidden" ? "FORBIDDEN" : r.error ?? undefined },
+        reload,
+      });
+    }).catch(() => {
+      if (active) setReviewRead({ status: "error", reload });
+    });
+    return () => { active = false; };
+  }, [sessionId, retryVersion, reload]);
   const approve = async (approveVia: NonNullable<ClassroomReview["nextTeaching"][number]["approveVia"]>, index: number) => {
-    const sessionId = intent?.params.sessionId;
+    if (approvingIndex !== null) return;
     setApprovingIndex(index);
     setApprovalMessage("");
     try {
@@ -24,10 +54,12 @@ export function TeacherTeachReview() {
       if (result.ok) {
         setApprovalMessage(t("classroom.approved"));
         if (sessionId) {
-          const refreshed = await getClassroomReview(sessionId);
-          if (refreshed.ok) setReview(refreshed.data);
+          const refreshed = await getClassroomReview(sessionId).catch(() => null);
+          if (refreshed?.ok) setReviewRead({ status: "success", data: refreshed.data, reload });
         }
       } else setApprovalMessage(t("classroom.commandFailed"));
+    } catch {
+      setApprovalMessage(t("classroom.commandFailed"));
     } finally {
       setApprovingIndex(null);
     }
@@ -38,5 +70,53 @@ export function TeacherTeachReview() {
     "address_misconception",
     "continue_to_next_objective",
   ]);
-  return <Page title={t("classroom.reviewTitle")}>{review ? <><Heading>{t("classroom.nextTeaching")}</Heading>{review.nextTeaching.map((item, index) => <View key={`${item.kind}-${index}`}><Heading>{localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title}</Heading><Text style={styles.body}>{item.reason}</Text>{item.approveVia ? <Button label={t("classroom.approveAssignment", { title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind })} onPress={() => void approve(item.approveVia!, index)} disabled={approvingIndex !== null} /> : null}</View>)}{approvalMessage ? <Notice>{approvalMessage}</Notice> : null}<Heading>{t("classroom.misconceptions")}</Heading>{review.misconceptions.map((item, index) => <Text key={index} style={styles.body}>{item.label}</Text>)}<Heading>{t("classroom.checkIns")}</Heading>{review.needsCheckIn.map((item) => <Text key={item.learnerId} style={styles.body}>{item.displayName}</Text>)}<Heading>{t("classroom.workToReview")}</Heading>{review.workToReview.map((item) => <Text key={item.helpRequestId} style={styles.body}>{t("classroom.workItem")}</Text>)}</> : <Notice>{t("classroom.unavailable")}</Notice>}</Page>;
+  return (
+    <ScrollView contentContainerStyle={{ gap: SPACE.md, padding: SPACE.md }}>
+      <ScreenTitle title={t("classroom.reviewTitle")} />
+      <ResultState r={reviewRead} testID="teacher-teach-review-state">
+        {(review) => (
+          <>
+            <MobileCard>
+              <SectionTitle>{t("classroom.nextTeaching")}</SectionTitle>
+              {review.nextTeaching.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+              {review.nextTeaching.map((item, index) => (
+                <MobileCard key={`${item.kind}-${index}`}>
+                  <SectionTitle>
+                    {localizedRecommendationKinds.has(item.kind) ? tRecommendation(item.kind) : item.title}
+                  </SectionTitle>
+                  <BodyText>{item.reason}</BodyText>
+                  {item.approveVia ? (
+                    <MobileButton
+                      label={t("classroom.approveAssignment", {
+                        title: typeof item.approveVia.body.title === "string" ? item.approveVia.body.title : item.kind,
+                      })}
+                      onPress={() => void approve(item.approveVia!, index)}
+                      disabled={approvingIndex !== null}
+                      loading={approvingIndex === index}
+                    />
+                  ) : null}
+                </MobileCard>
+              ))}
+              {approvalMessage ? <BodyText accessibilityLiveRegion="polite">{approvalMessage}</BodyText> : null}
+            </MobileCard>
+            <MobileCard>
+              <SectionTitle>{t("classroom.misconceptions")}</SectionTitle>
+              {review.misconceptions.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+              {review.misconceptions.map((item, index) => <BodyText key={index}>{item.label}</BodyText>)}
+            </MobileCard>
+            <MobileCard>
+              <SectionTitle>{t("classroom.checkIns")}</SectionTitle>
+              {review.needsCheckIn.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+              {review.needsCheckIn.map((item) => <BodyText key={item.learnerId}>{item.displayName}</BodyText>)}
+            </MobileCard>
+            <MobileCard>
+              <SectionTitle>{t("classroom.workToReview")}</SectionTitle>
+              {review.workToReview.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+              {review.workToReview.map((item) => <BodyText key={item.helpRequestId}>{t("classroom.workItem")}</BodyText>)}
+            </MobileCard>
+          </>
+        )}
+      </ResultState>
+    </ScrollView>
+  );
 }

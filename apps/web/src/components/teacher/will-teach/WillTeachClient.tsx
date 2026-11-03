@@ -40,7 +40,7 @@ export function WillTeachClient() {
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[13.5px] font-semibold text-muted">{t("subtitle")}</p>
+      <p className="mt-1 text-sm font-semibold text-muted">{t("subtitle")}</p>
 
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={t("subjectLabel")}>
         {SUBJECTS.map((s) => (
@@ -51,7 +51,7 @@ export function WillTeachClient() {
             aria-selected={subject === s}
             onClick={() => setSubject(s)}
             className={cn(
-              "min-h-[44px] rounded-pill border px-4 py-2 text-[13px] font-extrabold",
+              "min-h-[44px] rounded-pill border px-4 py-2 text-sm font-extrabold",
               subject === s
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-default bg-card text-muted-strong hover:bg-surface",
@@ -75,10 +75,10 @@ export function WillTeachClient() {
             {data.rows.map((row) => (
               <Card key={row.learner.id} className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[14.5px] font-extrabold text-ink">
+                  <p className="text-sm font-extrabold text-ink">
                     {row.learner.name}
                     {row.learner.gradeLevel && (
-                      <span className="ml-2 text-[12px] font-bold text-muted">
+                      <span className="ml-2 text-xs font-bold text-muted">
                         {t("gradeLabel", { grade: row.learner.gradeLevel })}
                       </span>
                     )}
@@ -86,10 +86,10 @@ export function WillTeachClient() {
                   <StatusBadge state={rowState(row.resolution)} size="sm" />
                 </div>
                 {row.resolution.unitTitle && (
-                  <p className="mt-1.5 text-[13.5px] font-extrabold text-muted-strong">{row.resolution.unitTitle}</p>
+                  <p className="mt-1.5 text-sm font-extrabold text-muted-strong">{row.resolution.unitTitle}</p>
                 )}
                 {row.resolution.objectiveTexts.length > 0 && (
-                  <ul className="mt-1 list-inside list-disc text-[13px] font-semibold text-muted-strong">
+                  <ul className="mt-1 list-inside list-disc text-sm font-semibold text-muted-strong">
                     {row.resolution.objectiveTexts.map((o) => (
                       <li key={o}>{o}</li>
                     ))}
@@ -103,18 +103,18 @@ export function WillTeachClient() {
                   className="mt-2"
                 />
                 {row.resolution.degradationReason && (
-                  <p className="mt-1.5 text-[12.5px] font-bold text-amber-800">
+                  <p className="mt-1.5 text-xs font-bold text-amber-800">
                     {t("degradedLine", { reason: row.resolution.degradationReason })}
                   </p>
                 )}
               </Card>
             ))}
             {data.failures.length > 0 && (
-              <div role="alert" className="rounded-[14px] border border-red-200 bg-red-50 px-3.5 py-3">
-                <p className="text-[13px] font-extrabold text-red-800">
+              <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-3">
+                <p className="text-sm font-extrabold text-red-800">
                   {t("failuresHeading", { count: data.failures.length })}
                 </p>
-                <ul className="mt-1 list-inside list-disc text-[12.5px] font-semibold text-red-700">
+                <ul className="mt-1 list-inside list-disc text-xs font-semibold text-red-700">
                   {data.failures.map((f) => (
                     <li key={f.learnerId}>{f.error}</li>
                   ))}

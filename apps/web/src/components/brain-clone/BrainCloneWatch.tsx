@@ -133,30 +133,30 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
   return (
     <Card padding="md">
       <div className="flex items-center gap-2">
-        <span className="grid size-6 place-items-center rounded-full bg-primary/10 text-[11px] font-extrabold text-primary-dark">
+        <span className="grid size-6 place-items-center rounded-full bg-action/10 text-xs font-extrabold text-action">
           {stage.index}
         </span>
-        <div className="text-[13px] font-extrabold text-ink">{stage.title}</div>
+        <div className="text-sm font-extrabold text-ink">{stage.title}</div>
         {stage.indeterminate && (
-          <span className="ml-auto rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-700">In progress…</span>
+          <span className="ml-auto  bg-sky-50 px-2 py-0.5  font-bold text-sky-700">In progress…</span>
         )}
       </div>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">{stage.caption}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{stage.caption}</p>
       {stage.decisions.length > 0 && (
         <ul className="mt-2.5 flex flex-col gap-2.5">
           {stage.decisions.map((d) => (
-            <li key={d.id} className="rounded-[12px] border border-subtle bg-surface px-3 py-2.5">
+            <li key={d.id} className="rounded-lg border border-subtle bg-surface px-3 py-2.5">
               <div className="flex items-center gap-2">
                 <span
                   aria-hidden
                   className="inline-block size-2.5 rounded-full"
                   style={{ background: CATEGORY_COLOR[d.category] }}
                 />
-                <div className="text-[13px] font-bold text-ink">{d.title}</div>
+                <div className="text-sm font-bold text-ink">{d.title}</div>
               </div>
-              <p className="mt-0.5 text-[12.5px] text-muted">{d.summary}</p>
+              <p className="mt-0.5  text-muted">{d.summary}</p>
               {d.whatChanges.length > 0 && (
-                <ul className="mt-1.5 ml-4 list-disc text-[12.5px] text-muted-strong">
+                <ul className="mt-1.5 ml-4 list-disc  text-muted-strong">
                   {d.whatChanges.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
@@ -169,7 +169,7 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
                 <BrainInsightChip kind="confidence" confidence={d.provenance.confidence} />
               </div>
               {d.conflicts?.map((c) => (
-                <p key={c.id} className="mt-1.5 rounded-md bg-amber-50 px-2 py-1 text-[12px] text-amber-800">
+                <p key={c.id} className="mt-1.5 rounded-md bg-amber-50 px-2 py-1  text-amber-800">
                   {c.parentCopy}
                 </p>
               ))}
@@ -276,7 +276,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
         <h1 className="font-heading text-xl font-bold text-ink">
           Almost ready to build {firstName}&apos;s Learning Brain
         </h1>
-        <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">{DISCLOSURE}</p>
+        <p className="rounded-md bg-surface px-3 py-2  text-muted-strong">{DISCLOSURE}</p>
         {/* the learner brain honestly not built yet — faint dashed outline, nothing lit */}
         <div className="flex justify-center py-2">
           <LearnerBrainVisual
@@ -288,19 +288,19 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
             reducedMotion={reducedMotion}
           />
         </div>
-        <p className="text-center text-[12px] text-muted-faint">Nothing is built yet — {label} starts here.</p>
+        <p className="text-center  text-muted">Nothing is built yet — {label} starts here.</p>
         {ready.eligible ? (
           <Card padding="md">
             <div className="flex items-center gap-2 text-emerald-700">
               <Check className="size-4" aria-hidden />
-              <span className="text-[13px] font-extrabold text-ink">Everything needed is ready</span>
+              <span className="text-sm font-extrabold text-ink">Everything needed is ready</span>
             </div>
-            <p className="mt-1 text-[13px] text-muted">
-              AIVO will create {label} from the evidence you authorized. You&apos;ll review and
+            <p className="mt-1  text-muted">
+              Aivo will create {label} from the evidence you authorized. You&apos;ll review and
               approve it before it changes any lessons.
             </p>
             {buildBlockers.length > 0 && (
-              <ul className="mt-2 ml-4 list-disc text-[13px] text-red-700" role="alert">
+              <ul className="mt-2 ml-4 list-disc  text-red-700" role="alert">
                 {buildBlockers.map((b, i) => (
                   <li key={i}>{b}</li>
                 ))}
@@ -343,8 +343,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
           </Card>
         ) : (
           <Card padding="md">
-            <div className="text-[13px] font-extrabold text-ink">A few things are needed first</div>
-            <ul className="mt-2 ml-4 list-disc text-[13px] text-muted-strong">
+            <div className="text-sm font-extrabold text-ink">A few things are needed first</div>
+            <ul className="mt-2 ml-4 list-disc text-sm text-muted-strong">
               {ready.blockers.map((b, i) => (
                 <li key={i}>{b}</li>
               ))}
@@ -509,11 +509,11 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       />
 
       {mode === "replay" && (
-        <p className="text-[12px] font-bold uppercase tracking-wide text-primary-dark">
+        <p className="text-xs font-bold uppercase tracking-wide text-action">
           Replay — how this profile was built
         </p>
       )}
-      <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">{DISCLOSURE}</p>
+      <p className="rounded-md bg-surface px-3 py-2 text-xs text-muted-strong">{DISCLOSURE}</p>
 
       {/* live region: screen-reader narration of the current step (one line per transition) */}
       <p className="sr-only" aria-live="polite" role="status">
@@ -523,8 +523,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       {/* text alternative for the whole sequence */}
       {showText && (
         <Card padding="md">
-          <div className="mb-1 text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">Text version</div>
-          <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-muted-strong">{fullText}</pre>
+          <div className="mb-1  font-extrabold uppercase tracking-wide text-muted">Text version</div>
+          <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-muted-strong">{fullText}</pre>
         </Card>
       )}
 
@@ -556,10 +556,10 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
 
           {/* §3 — what AIVO learned so far */}
           <section aria-labelledby="bc-insights-heading">
-            <h2 id="bc-insights-heading" className="font-heading text-[15px] font-bold text-ink">
-              What AIVO learned so far
+            <h2 id="bc-insights-heading" className="font-heading text-base font-bold text-ink">
+              What Aivo learned so far
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-muted">
+            <p className="mt-0.5  text-muted">
               {evidencedCategories.size} of {PROFILE_CATEGORIES.length} areas have evidence — every
               insight names its source.
             </p>
@@ -577,15 +577,15 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
               ))}
               {/* S4 — areas with no evidence yet: honest "still learning" rows, never filler */}
               {stillLearningCategories.length > 0 && (
-                <article className="rounded-[14px] border border-amber-200 bg-amber-50/70 px-4 py-3.5 lg:col-span-2">
-                  <h3 className="text-[13px] font-bold text-ink">
+                <article className="rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3.5 lg:col-span-2">
+                  <h3 className="text-sm font-bold text-ink">
                     Still learning about {stillLearningCategories.length}{" "}
                     {stillLearningCategories.length === 1 ? "area" : "areas"}
                   </h3>
-                  <p className="mt-0.5 text-[12.5px] text-muted">
-                    These regions stay unlit until AIVO has real evidence — AIVO won&apos;t guess.
+                  <p className="mt-0.5  text-muted">
+                    These regions stay unlit until Aivo has real evidence — Aivo won&apos;t guess.
                   </p>
-                  <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+                  <ul className="mt-2 flex flex-col gap-1.5  text-muted-strong">
                     {stillLearningCategories.map((c) => (
                       <li key={c} className="flex flex-wrap items-center gap-2">
                         <span aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: CATEGORY_COLOR[c] }} />
@@ -605,20 +605,20 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                 parentInsights.data &&
                 (parentInsights.data.strengths.length > 0 ||
                   parentInsights.data.interests.length > 0) && (
-                  <article className="rounded-[14px] border border-default bg-card px-4 py-3.5 lg:col-span-2">
-                    <h3 className="text-[13px] font-bold text-ink">From your assessment</h3>
-                    <p className="mt-0.5 text-[12.5px] text-muted">
+                  <article className="rounded-lg border border-default bg-card px-4 py-3.5 lg:col-span-2">
+                    <h3 className="text-sm font-bold text-ink">From your assessment</h3>
+                    <p className="mt-0.5  text-muted">
                       What you (and any invited team members) shared — treated as starting
                       hypotheses the baseline verifies, never as measurements.
                     </p>
-                    <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+                    <ul className="mt-2 flex flex-col gap-1.5  text-muted-strong">
                       {[...parentInsights.data.strengths, ...parentInsights.data.interests]
                         .slice(0, 5)
                         .map((insight, i) => (
                           <li key={i} className="flex flex-wrap items-center gap-2">
                             <span aria-hidden>✦</span>
                             <span className="font-semibold">{insight.claim}</span>
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                            <span className="rounded-sm bg-slate-100 px-2 py-0.5  font-bold text-slate-600">
                               {insight.confidence >= 0.7
                                 ? "High confidence"
                                 : insight.confidence >= 0.5
@@ -629,7 +629,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                         ))}
                     </ul>
                     {parentInsights.data.disclaimer && (
-                      <p className="mt-2 text-[11.5px] text-muted-faint">
+                      <p className="mt-2  text-muted">
                         {parentInsights.data.disclaimer}
                       </p>
                     )}
@@ -640,18 +640,18 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
 
           {/* §4 — what happens next */}
           <section id="bc-next-steps" aria-labelledby="bc-next-heading" className="scroll-mt-4">
-            <h2 id="bc-next-heading" className="font-heading text-[15px] font-bold text-ink">
+            <h2 id="bc-next-heading" className="font-heading  font-bold text-ink">
               What happens next
             </h2>
             <div className="mt-2.5 grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <Card padding="md" className="border-2 border-primary/40">
+              <Card padding="md" className="border-2 border-action/40">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="size-5 text-emerald-600" aria-hidden />
-                  <div className="font-heading text-[14px] font-bold text-ink">
+                  <ShieldCheck className="size-5 text-emerald-700" aria-hidden />
+                  <div className="font-heading  font-bold text-ink">
                     {profile?.status === "approved" ? `${label} is approved` : "Review & approve the profile"}
                   </div>
                 </div>
-                <p className="mt-1 text-[12.5px] text-muted">
+                <p className="mt-1 text-xs text-muted">
                   Lessons only change after you do. {PROFILE_CAN_CHANGE}
                 </p>
                 {canApprove && (
@@ -663,9 +663,9 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                 )}
               </Card>
               <Card padding="md">
-                <div className="font-heading text-[14px] font-bold text-ink">Adjust details first</div>
-                <p className="mt-1 text-[12.5px] text-muted">
-                  Tell AIVO what to reconsider — your note goes with the profile back into review.
+                <div className="font-heading text-sm font-bold text-ink">Adjust details first</div>
+                <p className="mt-1  text-muted">
+                  Tell Aivo what to reconsider — your note goes with the profile back into review.
                 </p>
                 <div className="mt-2.5">
                   <Button variant="ghost" onClick={() => { setAdjustNote(""); setAdjustOpen(true); }}>
@@ -674,8 +674,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                 </div>
               </Card>
               <Card padding="md">
-                <div className="font-heading text-[14px] font-bold text-ink">See it in the Living IEP</div>
-                <p className="mt-1 text-[12.5px] text-muted">
+                <div className="font-heading  font-bold text-ink">See it in the Living IEP</div>
+                <p className="mt-1  text-muted">
                   Governed items go through team review — IEP changes only happen there.
                 </p>
                 <div className="mt-2.5">
@@ -686,8 +686,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
               </Card>
             </div>
             {needsMoreCount >= 2 && (
-              <p className="mt-2.5 rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">
-                Wait for more evidence — AIVO will tell you when it has enough to say more.
+              <p className="mt-2.5 rounded-md bg-surface px-3 py-2 text-xs text-muted-strong">
+                Wait for more evidence — Aivo will tell you when it has enough to say more.
               </p>
             )}
           </section>
@@ -709,7 +709,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
             <button
               type="button"
               onClick={() => setAdjustOpen(false)}
-              className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface"
+              className="rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface"
             >
               Cancel
             </button>
@@ -717,22 +717,22 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
               type="button"
               onClick={saveAdjust}
               disabled={adjustSaving || !adjustNote.trim()}
-              className="rounded-[11px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple hover:brightness-105 disabled:opacity-60"
+              className="rounded-md bg-action hover:bg-action-hover px-4 py-2 text-sm font-extrabold text-white  hover:brightness-105 disabled:opacity-60"
             >
               Send for re-review
             </button>
           </>
         }
       >
-        <label htmlFor="bc-adjust-note" className="mb-2 block text-[13px] font-extrabold text-slate-700">
-          What should AIVO reconsider?
+        <label htmlFor="bc-adjust-note" className="mb-2 block text-sm font-extrabold text-slate-700">
+          What should Aivo reconsider?
         </label>
         <textarea
           id="bc-adjust-note"
           value={adjustNote}
           onChange={(e) => setAdjustNote(e.target.value)}
           rows={3}
-          className="min-h-[80px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none transition-shadow placeholder:text-muted-faint focus:border-primary focus:ring-4 focus:ring-primary/15"
+          className="min-h-[80px] w-full rounded-input border border-default bg-card px-3.5 py-2.5 text-base text-ink outline-none transition-shadow placeholder:text-muted focus:border-action focus:ring-4 focus:ring-action/15"
         />
       </Modal>
     </main>

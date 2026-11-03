@@ -31,17 +31,18 @@ export function CoLearningLearnerPanel({ sessionId }: { sessionId: string }) {
   const offerSessionId = intent?.query.coLearningSessionId;
   const [invitation, setInvitation] = React.useState<{ invitationId: string; coLearningId: string; sessionId: string; code: string; expiresAt: string; status: string; nextActions: string[] } | null>(null);
   const [shownCode, setShownCode] = React.useState("");
+  const invitationSessionId = invitation?.sessionId;
   const [seconds, setSeconds] = React.useState(0);
   const [learnerState, setLearnerState] = React.useState<import("@aivo/aivo-intelligence-contracts").CoLearningLearnerView | null>(null);
-  const [message, setMessage] = React.useState("");
+  const [message] = React.useState("");
   const create = async () => { const result = await createCoLearningInvitation(sessionId); if (result.ok) { setInvitation(result.data); setShownCode(result.data.code); setLearnerState({ contract: "co-learning/v1", sessionId: result.data.sessionId, status: result.data.status as import("@aivo/aivo-intelligence-contracts").CoLearningStatus, version: 1, mode: "paired_device", adultPresent: false, adultDisplayName: null, invite: { code: result.data.code, expiresAt: result.data.expiresAt }, nextActions: result.data.nextActions as import("@aivo/aivo-intelligence-contracts").CoLearningLearnerView["nextActions"] }); setSeconds(Math.max(0, Math.floor((Date.parse(result.data.expiresAt) - Date.now()) / 1000))); } else if (result.kind === "unavailable") setRuntimeAvailable(false); };
   React.useEffect(() => {
-    const poll = () => { if (coLearningAvailable && runtimeAvailable && invitation) void getLearnerCoLearningStatus(invitation.sessionId).then((r) => { if (r.ok && "nextActions" in r.data) setLearnerState(r.data); else if (!r.ok && r.kind === "unavailable") setRuntimeAvailable(false); }); };
-    if (!invitation) return;
+    const poll = () => { if (coLearningAvailable && runtimeAvailable && invitationSessionId) void getLearnerCoLearningStatus(invitationSessionId).then((r) => { if (r.ok && "nextActions" in r.data) setLearnerState(r.data); else if (!r.ok && r.kind === "unavailable") setRuntimeAvailable(false); }); };
+    if (!invitationSessionId) return;
     poll();
     const handle = setInterval(poll, 5000);
     return () => clearInterval(handle);
-  }, [invitation?.sessionId, coLearningAvailable, runtimeAvailable]);
+  }, [invitationSessionId, coLearningAvailable, runtimeAvailable]);
   React.useEffect(() => {
     if (!coLearningAvailable || !runtimeAvailable || typeof offerSessionId !== "string") return;
     const poll = () => void getLearnerCoLearningStatus(offerSessionId).then((r) => {

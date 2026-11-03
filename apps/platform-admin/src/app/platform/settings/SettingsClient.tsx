@@ -9,6 +9,9 @@ import { revokeSession, createApiKey, revokeApiKey, createWebhook, updateNotific
 import { useCreateIntent } from "@/lib/use-create-intent";
 import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { settingsReadState } from "./read-state";
 
 // Tab KEYS are identifiers (compared, and mapped to `settings.tabs.<key>` in
 // the catalogs) — labels are resolved at render, never compared.
@@ -16,20 +19,61 @@ const TABS = ["profile", "sessions", "keys", "webhooks", "integrations", "notifi
 type TabKey = (typeof TABS)[number];
 
 export function SettingsClient({
-  operator, sessions, keys, webhooks, integrations, prefs,
+  operator, sessions, sessionsUnavailable, keys, keysUnavailable, webhooks, webhooksUnavailable,
+  integrations, integrationsUnavailable, prefs, prefsUnavailable,
 }: {
   operator: { name: string; email: string; role: string };
   sessions: SessionRow[];
+  sessionsUnavailable: boolean;
   keys: ApiKeyRow[];
+  keysUnavailable: boolean;
   webhooks: WebhookRow[];
+  webhooksUnavailable: boolean;
   integrations: IntegrationRow[];
+  integrationsUnavailable: boolean;
   prefs: NotificationPref[];
+  prefsUnavailable: boolean;
 }) {
   const router = useRouter();
   const t = useTranslations("settings");
+  const retryRead = () => router.refresh();
   const [tab, setTab] = useState<TabKey>("profile");
   const [secret, setSecret] = useState<string | null>(null);
   const [creatingKey, setCreatingKey] = useState(false);
+  const notificationLabels: Record<string, string> = {
+    security_alerts: t("notifications.categories.securityAlerts"),
+    incident_updates: t("notifications.categories.incidentUpdates"),
+    billing_events: t("notifications.categories.billingEvents"),
+  };
+  const integrationStatusLabels = {
+    connected: t("integrations.statuses.connected"),
+    disconnected: t("integrations.statuses.disconnected"),
+    error: t("integrations.statuses.error"),
+  };
+  const scopeLabels = {
+    "read-only": t("keys.scopes.read-only"),
+    "read-write": t("keys.scopes.read-write"),
+  };
+  useSectionSource("identity-svc · active sessions", {
+    kind: "list",
+    status: sessionsUnavailable ? "failed" : "ready",
+    freshness: sessionsUnavailable ? "unavailable" : "live",
+  }, retryRead);
+  useSectionSource("admin-svc · API keys", {
+    kind: "list",
+    status: keysUnavailable ? "failed" : "ready",
+    freshness: keysUnavailable ? "unavailable" : "live",
+  }, retryRead);
+  useSectionSource("admin-svc · webhooks", {
+    kind: "list",
+    status: webhooksUnavailable ? "failed" : "ready",
+    freshness: webhooksUnavailable ? "unavailable" : "live",
+  }, retryRead);
+  useSectionSource("admin-svc · notification preferences", {
+    kind: "list",
+    status: prefsUnavailable ? "failed" : "ready",
+    freshness: prefsUnavailable ? "unavailable" : "live",
+  }, retryRead);
 
   // Palette intent: /platform/settings?new=key jumps to the keys tab and opens
   // the real create-key dialog (never a silent mutation on navigation).
@@ -40,9 +84,7 @@ export function SettingsClient({
 
   async function newKey(input: { label: string; scope: "read-only" | "read-write" }): Promise<string | null> {
     const res = await createApiKey(input);
-    if (res.status !== "success") {
-      throw new Error(res.status === "error" ? res.error : "The key could not be created.");
-    }
+    if (res.status !== "success") throw new Error(t("keys.errors.createFailed"));
     // The backend returns the plaintext exactly once, under `plaintext` (or
     // legacy `secret`) at the top level or nested under the created key.
     const plain = res.data?.plaintext ?? res.data?.secret ?? res.data?.key?.plaintext ?? null;
@@ -53,10 +95,10 @@ export function SettingsClient({
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-1 border-b border-plane-200">
+    <div className="mb-6 flex flex-wrap gap-1 border-b border-plane-200">
         {TABS.map((key) => (
           <button key={key} onClick={() => setTab(key)} aria-current={tab === key ? "page" : undefined}
-            className={cn("-mb-px border-b-2 px-4 py-2 text-[13px] font-bold transition", tab === key ? "border-aivo-primary text-aivo-primary" : "border-transparent text-slate-400 hover:text-ink")}>
+            className={cn("-mb-px min-h-10 border-b-2 px-4 py-2 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action", tab === key ? "border-action text-ink" : "border-transparent text-slate-500 hover:text-ink")}>
             {t(`tabs.${key}`)}
           </button>
         ))}
@@ -69,7 +111,7 @@ export function SettingsClient({
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[[t("profile.name"), operator.name], [t("profile.email"), operator.email], [t("profile.role"), operator.role]].map(([k, v]) => (
               <div key={k} className="rounded-xl border border-plane-100 px-3.5 py-3">
-                <dt className="text-[11px] uppercase tracking-wide text-slate-400">{k}</dt>
+                <dt className="text-xs text-slate-500">{k}</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-ink">{v}</dd>
               </div>
             ))}
@@ -78,67 +120,91 @@ export function SettingsClient({
       ) : null}
 
       {tab === "sessions" ? (
+        settingsReadState(sessionsUnavailable, sessions.length) === "unavailable" ? (
+          <ReadFailure title={t("common.unavailableTitle")} reason={t("common.unavailableBody")} onRetry={retryRead} />
+        ) : settingsReadState(sessionsUnavailable, sessions.length) === "empty" ? (
+          <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("sessions.empty")}</p>
+        ) : (
         <Card className="!p-0">
-          <SimpleTable head={["Device", "IP", "Last seen", "", ""]}>
+          <SimpleTable label={t("sessions.tableLabel")} head={[t("sessions.device"), t("sessions.ip"), t("sessions.lastSeen"), t("sessions.state"), t("common.actions")]}>
             {sessions.map((r) => (
               <tr key={r.id} className="border-t border-plane-100">
                 <td className="px-5 py-3 font-semibold text-ink">{r.device}</td>
-                <td className="px-4 py-3"><code className="text-[12px]">{r.ip}</code></td>
-                <td className="px-4 py-3 text-slate-400">{r.lastSeen}</td>
-                <td className="px-4 py-3">{r.current ? <Badge tone="ok">this session</Badge> : <Badge tone="neutral">other</Badge>}</td>
-                <td className="px-4 py-3 text-end">{r.current ? <span className="text-xs text-slate-400">—</span> : <Button variant="ghost" onClick={async () => { await revokeSession(r.id); router.refresh(); }}>Revoke</Button>}</td>
+                <td className="px-4 py-3"><code className="text-xs">{r.ip}</code></td>
+                <td className="px-4 py-3 text-slate-500">{r.lastSeen}</td>
+                <td className="px-4 py-3">{r.current ? <Badge tone="ok">{t("sessions.thisSession")}</Badge> : <Badge tone="neutral">{t("sessions.otherSession")}</Badge>}</td>
+                <td className="px-4 py-3 text-end">{r.current ? <span className="text-xs text-slate-500">—</span> : <Button variant="ghost" onClick={async () => { await revokeSession(r.id); router.refresh(); }}>{t("common.revoke")}</Button>}</td>
               </tr>
             ))}
           </SimpleTable>
         </Card>
+        )
       ) : null}
 
       {tab === "keys" ? (
-        <div>
+        settingsReadState(keysUnavailable, keys.length) === "unavailable" ? (
+          <ReadFailure title={t("common.unavailableTitle")} reason={t("common.unavailableBody")} onRetry={retryRead} />
+        ) : <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs text-slate-500">Secrets are shown once on creation; only a hash + prefix are stored.</p>
-            <Button onClick={() => setCreatingKey(true)}>Create key…</Button>
+            <p className="text-xs text-slate-500">{t("keys.intro")}</p>
+            <Button onClick={() => setCreatingKey(true)}>{t("keys.create")}…</Button>
           </div>
           {secret ? (
             <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
-              Copy your new secret now — it won&apos;t be shown again: <code className="font-bold">{secret}</code>
+              {t("keys.secretNotice")} <code className="font-bold">{secret}</code>
             </div>
           ) : null}
-          <Card className="!p-0">
-            <SimpleTable head={["Label", "Prefix", "Scope", "Created", "Last used", ""]}>
+          {settingsReadState(keysUnavailable, keys.length) === "empty" ? (
+            <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("keys.empty")}</p>
+          ) : <Card className="!p-0">
+            <SimpleTable label={t("keys.tableLabel")} head={[t("keys.label"), t("keys.prefix"), t("keys.scope"), t("keys.created"), t("keys.lastUsed"), t("common.actions")]}>
               {keys.map((r) => (
                 <tr key={r.id} className="border-t border-plane-100">
                   <td className="px-5 py-3 font-semibold text-ink">{r.label}</td>
-                  <td className="px-4 py-3"><code className="text-[12px]">{r.prefix}…</code></td>
-                  <td className="px-4 py-3"><Badge tone={r.scope === "read-write" ? "warn" : "neutral"}>{r.scope}</Badge></td>
-                  <td className="px-4 py-3 text-slate-400">{r.createdAt}</td>
-                  <td className="px-4 py-3 text-slate-400">{r.lastUsed ?? "never"}</td>
-                  <td className="px-4 py-3 text-end"><Button variant="ghost" onClick={async () => { await revokeApiKey(r.id); router.refresh(); }}>Revoke</Button></td>
+                  <td className="px-4 py-3"><code className="text-xs">{r.prefix}…</code></td>
+                  <td className="px-4 py-3"><Badge tone={r.scope === "read-write" ? "warn" : "neutral"}>{scopeLabels[r.scope]}</Badge></td>
+                  <td className="px-4 py-3 text-slate-500">{r.createdAt}</td>
+                  <td className="px-4 py-3 text-slate-500">{r.lastUsed ?? t("keys.never")}</td>
+                  <td className="px-4 py-3 text-end"><Button variant="ghost" onClick={async () => { await revokeApiKey(r.id); router.refresh(); }}>{t("common.revoke")}</Button></td>
+                </tr>
+              ))}
+            </SimpleTable>
+          </Card>}
+        </div>
+      ) : null}
+
+      {tab === "webhooks" ? (
+        webhooksUnavailable ? (
+          <ReadFailure title={t("common.unavailableTitle")} reason={t("common.unavailableBody")} onRetry={retryRead} />
+        ) : <WebhooksTab webhooks={webhooks} />
+      ) : null}
+
+      {tab === "integrations" ? (
+        integrationsUnavailable ? (
+          <ReadFailure title={t("integrations.readFailureTitle")} reason={t("integrations.readFailureReason")} onRetry={() => router.refresh()} />
+        ) : integrations.length === 0 ? (
+          <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("integrations.empty")}</p>
+        ) : (
+          <Card className="!p-0">
+            <SimpleTable label={t("integrations.tableLabel")} head={[t("integrations.provider"), t("integrations.type"), t("integrations.status"), t("integrations.lastSync")]}>
+              {integrations.map((r) => (
+                <tr key={r.provider} className="border-t border-plane-100">
+                  <td className="px-5 py-3 font-semibold text-ink">{r.provider}</td>
+                  <td className="px-4 py-3"><Badge tone="neutral">{r.kind}</Badge></td>
+                  <td className="px-4 py-3"><Badge tone={r.status === "connected" ? "ok" : r.status === "error" ? "danger" : "neutral"}>{integrationStatusLabels[r.status]}</Badge></td>
+                  <td className="px-4 py-3 text-slate-500">{r.lastSync ?? "—"}</td>
                 </tr>
               ))}
             </SimpleTable>
           </Card>
-        </div>
+        )
       ) : null}
 
-      {tab === "webhooks" ? <WebhooksTab webhooks={webhooks} /> : null}
-
-      {tab === "integrations" ? (
-        <Card className="!p-0">
-          <SimpleTable head={["Provider", "Type", "Status", "Last sync"]}>
-            {integrations.map((r) => (
-              <tr key={r.provider} className="border-t border-plane-100">
-                <td className="px-5 py-3 font-semibold text-ink">{r.provider}</td>
-                <td className="px-4 py-3"><Badge tone="neutral">{r.kind}</Badge></td>
-                <td className="px-4 py-3"><Badge tone={r.status === "connected" ? "ok" : r.status === "error" ? "danger" : "neutral"}>{r.status}</Badge></td>
-                <td className="px-4 py-3 text-slate-400">{r.lastSync ?? "—"}</td>
-              </tr>
-            ))}
-          </SimpleTable>
-        </Card>
+      {tab === "notifications" ? (
+        prefsUnavailable ? (
+          <ReadFailure title={t("common.unavailableTitle")} reason={t("common.unavailableBody")} onRetry={retryRead} />
+        ) : <NotificationsTab prefs={prefs} />
       ) : null}
-
-      {tab === "notifications" ? <NotificationsTab prefs={prefs} /> : null}
 
       {creatingKey ? (
         <CreateKeyDialog
@@ -166,35 +232,36 @@ function CreateKeyDialog({
   onCancel: () => void;
   onSubmit: (input: { label: string; scope: "read-only" | "read-write" }) => Promise<void>;
 }) {
+  const t = useTranslations("settings");
   const [label, setLabel] = useState("");
   const [scope, setScope] = useState<"read-only" | "read-write">("read-only");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label="Create API key" className="w-[min(440px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={t("keys.dialog.title")} className="w-[min(440px,100%)] rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">Create API key</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">The secret is shown once after creation; only a hash and prefix are stored.</p>
-        <label className="mt-4 block text-xs font-bold text-slate-600">Key label
-          <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} placeholder="CI read-only" className="mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20" />
+        <h2 className="font-heading text-lg font-semibold text-ink">{t("keys.dialog.title")}</h2>
+        <p className="mt-1.5 text-sm text-slate-500">{t("keys.dialog.description")}</p>
+        <label className="mt-4 block text-xs font-bold text-slate-600">{t("keys.dialog.label")}
+          <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t("keys.dialog.labelPlaceholder")} className="mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action" />
         </label>
-        <label className="mt-3 block text-xs font-bold text-slate-600">Scope
-          <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)} className="mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light">
-            <option value="read-only">Read-only</option>
-            <option value="read-write">Read-write</option>
+        <label className="mt-3 block text-xs font-bold text-slate-600">{t("keys.scope")}
+          <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)} className="mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
+            <option value="read-only">{t("keys.scopes.read-only")}</option>
+            <option value="read-write">{t("keys.scopes.read-write")}</option>
           </select>
         </label>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button variant="ghost" onClick={onCancel}>{t("common.cancel")}</Button>
           <Button disabled={busy} onClick={async () => {
-            if (!label.trim()) { setErr("Name the key so its purpose is auditable."); return; }
+            if (!label.trim()) { setErr(t("keys.errors.nameRequired")); return; }
             setBusy(true); setErr(null);
             try { await onSubmit({ label: label.trim(), scope }); }
-            catch (e) { setErr(e instanceof Error ? e.message : "The key could not be created."); }
+            catch { setErr(t("keys.errors.createFailed")); }
             finally { setBusy(false); }
-          }}>{busy ? "Creating…" : "Create key"}</Button>
+          }}>{busy ? t("keys.dialog.creating") : t("keys.dialog.create")}</Button>
         </div>
       </div>
     </div>
@@ -202,6 +269,11 @@ function CreateKeyDialog({
 }
 
 function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
+  const t = useTranslations("settings");
+  const webhookStatusLabels = {
+    active: t("webhooks.statuses.active"),
+    paused: t("webhooks.statuses.paused"),
+  };
   const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [url, setUrl] = useState("");
@@ -212,8 +284,8 @@ function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
 
   async function create() {
     setErr(null);
-    if (!/^https:\/\/.+/i.test(url.trim())) return setErr("Enter a valid https:// URL.");
-    if (!events.trim()) return setErr("Enter at least one event (e.g. audit.* ).");
+    if (!/^https:\/\/.+/i.test(url.trim())) return setErr(t("webhooks.errors.invalidUrl"));
+    if (!events.trim()) return setErr(t("webhooks.errors.eventRequired"));
     setBusy(true);
     const res = await createWebhook({ url: url.trim(), events: events.trim() });
     setBusy(false);
@@ -224,61 +296,69 @@ function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
       setEvents("audit.*");
       router.refresh();
     } else if (res.status === "error") {
-      setErr(res.error === "NETWORK" ? "Network error — please retry." : `Could not create webhook (${res.error}).`);
+      setErr(res.error === "NETWORK" ? t("webhooks.errors.network") : t("webhooks.errors.createFailed", { code: res.error }));
     }
   }
 
   const FIELD =
-    "w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+    "w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs text-slate-500">Webhooks receive platform events. The signing secret is shown once on creation.</p>
-        {!adding ? <Button onClick={() => { setAdding(true); setErr(null); }}>Add webhook…</Button> : null}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-500">{t("webhooks.intro")}</p>
+        {!adding ? <Button onClick={() => { setAdding(true); setErr(null); }}>{t("webhooks.add")}…</Button> : null}
       </div>
 
       {secret ? (
         <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
-          Copy your signing secret now — it won&apos;t be shown again: <code className="font-bold">{secret}</code>
+          {t("webhooks.secretNotice")} <code className="font-bold">{secret}</code>
         </div>
       ) : null}
 
       {adding ? (
         <Card className="mb-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-bold text-slate-600">Endpoint URL
-              <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.example.com/aivo" className={`mt-1 ${FIELD}`} />
+            <label className="block text-xs font-bold text-slate-600">{t("webhooks.endpoint")}
+              <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("webhooks.endpointPlaceholder")} className={`mt-1 ${FIELD}`} />
             </label>
-            <label className="block text-xs font-bold text-slate-600">Events
-              <input value={events} onChange={(e) => setEvents(e.target.value)} placeholder="audit.*, tenant.*" className={`mt-1 ${FIELD}`} />
+            <label className="block text-xs font-bold text-slate-600">{t("webhooks.events")}
+              <input value={events} onChange={(e) => setEvents(e.target.value)} placeholder={t("webhooks.eventsPlaceholder")} className={`mt-1 ${FIELD}`} />
             </label>
           </div>
-          {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+          {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
           <div className="mt-4 flex justify-end gap-2.5">
-            <Button variant="ghost" onClick={() => { setAdding(false); setErr(null); }}>Cancel</Button>
-            <Button onClick={create} disabled={busy}>{busy ? "Creating…" : "Create webhook"}</Button>
+            <Button variant="ghost" onClick={() => { setAdding(false); setErr(null); }}>{t("common.cancel")}</Button>
+            <Button onClick={create} disabled={busy}>{busy ? t("webhooks.creating") : t("webhooks.create")}</Button>
           </div>
         </Card>
       ) : null}
 
-      <Card className="!p-0">
-        <SimpleTable head={["URL", "Events", "Status", "Last delivery"]}>
+      {settingsReadState(false, webhooks.length) === "empty" ? (
+        <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("webhooks.empty")}</p>
+      ) : <Card className="!p-0">
+        <SimpleTable label={t("webhooks.tableLabel")} head={[t("webhooks.url"), t("webhooks.events"), t("webhooks.status"), t("webhooks.lastDelivery")]}>
           {webhooks.map((r) => (
             <tr key={r.id} className="border-t border-plane-100">
-              <td className="px-5 py-3"><code className="text-[12px]">{r.url}</code></td>
-              <td className="px-4 py-3"><code className="text-[12px]">{r.events}</code></td>
-              <td className="px-4 py-3"><Badge tone={r.status === "active" ? "ok" : "neutral"}>{r.status}</Badge></td>
-              <td className="px-4 py-3 text-slate-400">{r.lastDelivery ?? "—"}</td>
+              <td className="px-5 py-3"><code className="text-xs">{r.url}</code></td>
+              <td className="px-4 py-3"><code className="text-xs">{r.events}</code></td>
+              <td className="px-4 py-3"><Badge tone={r.status === "active" ? "ok" : "neutral"}>{webhookStatusLabels[r.status]}</Badge></td>
+              <td className="px-4 py-3 text-slate-500">{r.lastDelivery ?? "—"}</td>
             </tr>
           ))}
         </SimpleTable>
-      </Card>
+      </Card>}
     </div>
   );
 }
 
 function NotificationsTab({ prefs }: { prefs: NotificationPref[] }) {
+  const t = useTranslations("settings");
+  const notificationLabels: Record<string, string> = {
+    security_alerts: t("notifications.categories.securityAlerts"),
+    incident_updates: t("notifications.categories.incidentUpdates"),
+    billing_events: t("notifications.categories.billingEvents"),
+  };
   const router = useRouter();
   const [rows, setRows] = useState<NotificationPref[]>(prefs);
   const [busy, setBusy] = useState(false);
@@ -302,41 +382,45 @@ function NotificationsTab({ prefs }: { prefs: NotificationPref[] }) {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs text-slate-500">Choose how you&apos;re notified for each category. Changes are saved per operator.</p>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-500">{t("notifications.intro")}</p>
         <div className="flex items-center gap-2.5">
-          {saved ? <span className="text-xs font-semibold text-emerald-600">Saved</span> : null}
-          <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save preferences"}</Button>
+          {saved ? <span role="status" className="text-xs font-semibold text-emerald-600">{t("notifications.saved")}</span> : null}
+        <Button onClick={save} disabled={busy || rows.length === 0}>{busy ? t("notifications.saving") : t("notifications.save")}</Button>
         </div>
       </div>
-      <Card className="!p-0">
-        <SimpleTable head={["Notification", "Email", "In-app"]}>
+      {settingsReadState(false, rows.length) === "empty" ? (
+        <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("notifications.empty")}</p>
+      ) : <Card className="!p-0">
+        <SimpleTable label={t("notifications.tableLabel")} head={[t("notifications.notification"), t("notifications.email"), t("notifications.inApp")]}>
           {rows.map((r) => (
             <tr key={r.key} className="border-t border-plane-100">
-              <td className="px-5 py-3 font-semibold text-ink">{r.label}</td>
+              <td className="px-5 py-3 font-semibold text-ink">{notificationLabels[r.key] ?? r.label}</td>
               <td className="px-4 py-3">
-                <input type="checkbox" aria-label={`${r.label} email`} checked={r.email} onChange={() => toggle(r.key, "email")} className="h-4 w-4 accent-aivo-primary" />
+                <input type="checkbox" aria-label={t("notifications.channelLabel", { label: notificationLabels[r.key] ?? r.label, channel: t("notifications.email") })} checked={r.email} onChange={() => toggle(r.key, "email")} className="h-6 w-6 accent-action" />
               </td>
               <td className="px-4 py-3">
-                <input type="checkbox" aria-label={`${r.label} in-app`} checked={r.inApp} onChange={() => toggle(r.key, "inApp")} className="h-4 w-4 accent-aivo-primary" />
+                <input type="checkbox" aria-label={t("notifications.channelLabel", { label: notificationLabels[r.key] ?? r.label, channel: t("notifications.inApp") })} checked={r.inApp} onChange={() => toggle(r.key, "inApp")} className="h-6 w-6 accent-action" />
               </td>
             </tr>
           ))}
         </SimpleTable>
-      </Card>
+      </Card>}
     </div>
   );
 }
 
-function SimpleTable({ head, children }: { head: string[]; children: React.ReactNode }) {
+function SimpleTable({ head, label, children }: { head: string[]; label: string; children: React.ReactNode }) {
   return (
-    <table className="w-full text-[13px]">
-      <thead>
-        <tr className="border-b border-plane-100 bg-plane-50 text-[10.5px] uppercase tracking-[0.06em] text-slate-400">
-          {head.map((h, i) => <th key={i} className={cn("px-4 py-[11px] font-extrabold text-start", i === 0 ? "ps-5" : "")}>{h}</th>)}
-        </tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </table>
+    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
+      <table className="w-full min-w-[640px] text-sm">
+        <thead>
+          <tr className="border-b border-plane-100 bg-plane-50 text-xs text-slate-500">
+            {head.map((h, i) => <th key={i} className={cn("px-4 py-[11px] font-extrabold text-start", i === 0 ? "ps-5" : "")}>{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
   );
 }

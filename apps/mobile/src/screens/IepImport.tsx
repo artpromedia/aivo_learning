@@ -1,7 +1,8 @@
 import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import * as ImagePicker from "expo-image-picker";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
 import { useApp } from "@mobile/AppContext";
@@ -49,10 +50,12 @@ export function IepImport() {
 
   if (!learnerId) {
     return (
-      <View>
+      <MobileThemeProvider tone="adult">
+      <View testID="iep-import-root">
         <EmptyState title={t("title")} body={tm("noLearner")} />
         <OutlineButton label={t("back")} onPress={() => setScreen("iep")} />
       </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -108,10 +111,11 @@ export function IepImport() {
     else setBanner(errorText(r.error, t("errors.finalize")));
   };
 
-  if (denied) return <PermissionDenied title={t("denied")} />;
+  if (denied) return <MobileThemeProvider tone="adult"><View testID="iep-import-root"><PermissionDenied title={t("denied")} /></View></MobileThemeProvider>;
 
   return (
-    <View>
+    <MobileThemeProvider tone="adult">
+    <View testID="iep-import-root">
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
         <Text style={s.backText}>{t("back")}</Text>
@@ -160,7 +164,7 @@ export function IepImport() {
             <Text style={s.cardHead}>{tm("photoImport")}</Text>
             <Text style={s.mutedNote}>{tm("photoHint")}</Text>
             <View style={s.photoRow}>
-              <OutlineButton label={tm("photoImport")} icon="📷" onPress={() => void pickPhoto()} style={{ flexGrow: 1 }} />
+              <OutlineButton label={tm("photoImport")} icon="notes" onPress={() => void pickPhoto()} style={{ flexGrow: 1 }} />
             </View>
           </Card>
           <View style={s.infoCard}>
@@ -193,6 +197,7 @@ export function IepImport() {
         </Card>
       ) : null}
     </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -309,40 +314,40 @@ function ReviewItem({ it, onDecide }: {
 
 const s = StyleSheet.create({
   backRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 10, alignSelf: "flex-start" },
-  backText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 16, color: C.muted, marginBottom: 14, lineHeight: 24 },
   stepRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 },
-  stepPill: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  stepPill: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
   stepPillActive: { borderColor: C.primary, backgroundColor: C.primary },
   stepPillDone: { borderColor: C.successBorder, backgroundColor: C.successWash },
-  stepPillText: { fontWeight: "800", fontSize: 11, color: C.muted },
+  stepPillText: { fontWeight: "800", fontSize: 12, color: C.muted },
   stepPillTextActive: { color: C.white },
   stepPillTextDone: { color: C.successInkDeep },
-  errBanner: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderStrong, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
-  errBannerText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 13 },
-  cardHead: { fontWeight: "800", fontSize: 14, color: C.ink2, marginBottom: 4 },
-  mutedNote: { fontSize: 12.5, color: C.muted, lineHeight: 18 },
-  pasteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 140, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: 8 },
+  errBanner: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderStrong, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
+  errBannerText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 16 },
+  cardHead: { fontWeight: "800", fontSize: 16, color: C.ink2, marginBottom: 4 },
+  mutedNote: { fontSize: 16, color: C.muted, lineHeight: 24 },
+  pasteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, minHeight: 140, fontSize: 16, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: 8 },
   photoRow: { flexDirection: "row", gap: 8, marginTop: 10 },
-  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.infoWash, borderWidth: 1, borderColor: C.infoWashStrong, borderRadius: RADIUS.lg, padding: 14 },
-  infoText: { flex: 1, color: C.infoInkDeep, fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
-  extractTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 17, color: C.ink, textAlign: "center", marginTop: 4, marginBottom: 4 },
+  infoCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.infoWash, borderWidth: 1, borderColor: C.infoWashStrong, borderRadius: 8, padding: 14 },
+  infoText: { flex: 1, color: C.infoInkDeep, fontSize: 16, lineHeight: 24, fontWeight: "600" },
+  extractTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink, textAlign: "center", marginTop: 4, marginBottom: 4 },
   countRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   fileRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 },
-  fileName: { fontWeight: "800", fontSize: 12.5, color: C.ink2, flexShrink: 1 },
-  sourceText: { fontSize: 12, color: C.slateInk2, lineHeight: 17, fontWeight: "500" },
+  fileName: { fontWeight: "800", fontSize: 14, color: C.ink2, flexShrink: 1 },
+  sourceText: { fontSize: 16, color: C.slateInk2, lineHeight: 24, fontWeight: "500" },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 },
-  itemText: { fontSize: 13.5, color: C.ink, fontWeight: "600", lineHeight: 19 },
-  flagCard: { backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 8, marginTop: 8 },
-  flagText: { color: C.warnInk, fontWeight: "700", fontSize: 11.5, lineHeight: 16 },
+  itemText: { fontSize: 16, color: C.ink, fontWeight: "600", lineHeight: 24 },
+  flagCard: { backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 8, marginTop: 8 },
+  flagText: { color: C.warnInk, fontWeight: "700", fontSize: 14, lineHeight: 20 },
   decisionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  editInput: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 76, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
-  miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
-  miniBtnText: { color: C.ink2, fontWeight: "800", fontSize: 12 },
-  miniPrimary: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
-  miniPrimaryText: { color: C.white, fontWeight: "800", fontSize: 12 },
-  undoText: { color: C.muted, fontWeight: "800", fontSize: 12 },
-  doneCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 10 },
-  doneTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink, marginBottom: 6, textAlign: "center" },
+  editInput: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, minHeight: 76, fontSize: 16, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
+  miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  miniBtnText: { color: C.ink2, fontWeight: "800", fontSize: 14 },
+  miniPrimary: { backgroundColor: C.primary, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  miniPrimaryText: { color: C.white, fontWeight: "800", fontSize: 14 },
+  undoText: { color: C.muted, fontWeight: "800", fontSize: 14 },
+  doneCircle: { width: 64, height: 64, borderRadius: 12, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 10 },
+  doneTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 6, textAlign: "center" },
 });

@@ -30,14 +30,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <>
         <SkipLink label={common("skipToContent")} />
         <main id="main" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-canvas-cool p-6 outline-none">
-        <div className="max-w-md rounded-[18px] border border-subtle bg-white p-8 text-center shadow-card">
+        <div className="max-w-md rounded-lg border border-subtle bg-canvas p-8 text-center ">
           <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-surface-hover"><ShieldAlert className="size-7 text-error" aria-hidden /></div>
           <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted-strong">{t("body")}</p>
+          <p className="mt-2 text-base leading-relaxed text-muted-strong">{t("body")}</p>
           {session ? (
-            <p className="mt-3 text-[13px] text-muted">{t("signedInNoAccess", { role: session.role })}</p>
+            <p className="mt-3 text-sm text-muted">{t("signedInNoAccess", { role: session.role })}</p>
           ) : (
-            <a href={SIGNIN_URL} className="mt-5 inline-block rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-purple">{t("signIn")}</a>
+            <a href={SIGNIN_URL} className="mt-5 inline-block rounded-pill bg-action hover:bg-action-hover px-5 py-2.5 text-sm font-semibold text-action-fg ">{t("signIn")}</a>
           )}
         </div>
         </main>
@@ -59,11 +59,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-canvas-cool text-ink">
       <SkipLink label={common("skipToContent")} />
-      <header className="border-b border-subtle bg-white">
+      <header className="border-b border-subtle bg-canvas">
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-4 px-6">
           <Link href="/admin" className="flex items-center gap-2">
             <img src="/assets/aivo-logo-purple.png" alt="AIVO" className="h-7 w-auto" />
-            <span className="text-[15px] font-bold text-muted-strong">{t("brand")}</span>
+            <span className="text-base font-bold text-muted-strong">{t("brand")}</span>
           </Link>
           <nav aria-label={t("navAria")} className="ms-4 flex items-center gap-1">
             {nav.map((n) => (
@@ -74,13 +74,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </nav>
           <div className="ms-auto flex items-center gap-3">
             {perms.includes("help.article.create") ? (
-              <Link href="/admin/articles/new" className="inline-flex items-center gap-1.5 rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple">
+              <Link href="/admin/articles/new" className="inline-flex items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-4 py-2 text-sm font-semibold text-action-fg ">
                 <Plus className="size-4" aria-hidden /> {t("newDraft")}
               </Link>
             ) : null}
             <LanguageSwitcher variant="ghost" compact="belowSm" />
-            <span className="hidden text-[13px] font-semibold text-muted sm:inline">{session!.role}</span>
-            <Link href="/" className="text-[13px] font-bold text-muted-strong hover:text-primary">{t("viewSite")}</Link>
+            <span className="hidden text-sm font-semibold text-muted sm:inline">{session!.role}</span>
+            <Link href="/" className="text-sm font-bold text-muted-strong hover:text-primary">{t("viewSite")}</Link>
           </div>
         </div>
       </header>

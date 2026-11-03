@@ -57,6 +57,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { displayNameFor } from "@aivo/identity-display";
 import type { SourceEnvelope } from "@aivo/adaptive-states";
 import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
@@ -85,6 +86,14 @@ export function TodayGate({
   // Inherited from LearnerAppShell's context when present, so consulting the
   // presentation here does not add a read.
   const presentation = useLearnerPresentation(userId);
+  const profileName =
+    presentation.learner.status === "success"
+      ? presentation.learner.data?.firstName
+      : undefined;
+  const displayName =
+    displayNameFor({ name, userId }) ??
+    displayNameFor({ name: profileName, userId }) ??
+    "";
   // Same breakpoint the home uses, so the two compositions agree about
   // what "narrow" means.
   const narrow = useMediaFlag("(max-width: 699px)", false);
@@ -134,7 +143,7 @@ export function TodayGate({
    */
   const presentationKnown = presentation.resolution.state === "known";
   if (home.bespokePreSymbolic || !presentationKnown) {
-    return <LearnerHomeV2 userId={userId} name={name} holidayPlans={holidayPlans} />;
+    return <LearnerHomeV2 userId={userId} name={displayName} holidayPlans={holidayPlans} />;
   }
 
   if (!envelope) {
@@ -154,14 +163,14 @@ export function TodayGate({
   if (!planIsServable) {
     // Honest fallback: the existing real-state home (its own loading/error/
     // empty handling included). No banner needed — nothing was promised.
-    return <LearnerHomeV2 userId={userId} name={name} holidayPlans={holidayPlans} />;
+    return <LearnerHomeV2 userId={userId} name={displayName} holidayPlans={holidayPlans} />;
   }
 
   return (
     <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page)" }}>
       <TodayScreen
         envelope={{ ...envelope, data: plan }}
-        fallbackName={name}
+        fallbackName={displayName}
         learnerId={userId}
         reload={load}
         density={presentation.density}

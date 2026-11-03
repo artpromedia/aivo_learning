@@ -240,7 +240,7 @@ describe("catalog facts the copy is bound to still hold", () => {
     expect(PLAN_CATALOG.free.trialDays).toBe(0);
   });
 
-  it("AIVO Focus stays an add-on (never a plan), self-serve, no trial", () => {
+  it("Aivo Focus stays an add-on (never a plan), self-serve, no trial", () => {
     expect(ADDON_CATALOG.focus.pricingModel).toBe("per_learner");
     expect(ADDON_CATALOG.focus.trialDays).toBe(0);
     expect(ADDON_CATALOG.focus.doesNotModifyContentEntitlements).toBe(true);

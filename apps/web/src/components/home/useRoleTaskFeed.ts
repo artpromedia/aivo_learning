@@ -4,8 +4,34 @@ import * as React from "react";
 import * as api from "@/lib/api";
 import { unreadableFeed, type RoleTask, type RoleTaskFeed, type RoleTaskRole } from "@aivo/role-tasks";
 import type { Result } from "@/lib/contracts/types";
+import { READ_TIMEOUT_MS, timeoutError } from "@/lib/api/wire/timeout";
 
 type FeedState = { status: "loading" | "error" | "success"; data?: RoleTaskFeed; error?: Result<RoleTaskFeed>["error"] };
+
+function boundedRead<T>(request: Promise<Result<T>>): Promise<Result<T>> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      resolve({ status: "error", error: timeoutError() });
+    }, READ_TIMEOUT_MS);
+    request.then(
+      (result) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(result);
+      },
+      () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Could not load tasks" } });
+      },
+    );
+  });
+}
 
 export function useRoleTaskFeed(role: RoleTaskRole, learnerId?: string, enabled = true) {
   const [state, setState] = React.useState<FeedState>({ status: "loading" });
@@ -29,7 +55,7 @@ export function useRoleTaskFeed(role: RoleTaskRole, learnerId?: string, enabled 
       return;
     }
     setState((current) => current.data ? { ...current, status: "loading" } : { status: "loading" });
-    const first = await api.getRoleTasks(role, { ...(learnerId ? { learnerId } : {}), limit: 50 });
+    const first = await boundedRead(api.getRoleTasks(role, { ...(learnerId ? { learnerId } : {}), limit: 50 }));
     if (id !== requestId.current) return;
     if (first.status !== "success" || !first.data) {
       setState({ status: "error", error: first.error });
@@ -41,22 +67,29 @@ export function useRoleTaskFeed(role: RoleTaskRole, learnerId?: string, enabled 
     for (const item of feed.coverage) {
       if (item.verdict !== "available" || !item.nextCursor) continue;
       let cursor: string | null = item.nextCursor;
+      const seenCursors = new Set<string>();
       let restarted = false;
       let failed = false;
       while (cursor) {
-        let page = await api.getRoleTasks(role, {
+        if (seenCursors.has(cursor)) {
+          coverage.set(item.kind, { ...item, verdict: "unavailable", reason: "continuation_failed", complete: false, nextCursor: null });
+          failed = true;
+          break;
+        }
+        seenCursors.add(cursor);
+        let page: Result<RoleTaskFeed> = await boundedRead(api.getRoleTasks(role, {
           ...(learnerId ? { learnerId } : {}),
           kind: item.kind,
           limit: 50,
           cursor,
-        });
+        }));
         if (page.status !== "success" && page.error?.code === "SVC_400" && !restarted) {
           restarted = true;
-          page = await api.getRoleTasks(role, {
+          page = await boundedRead(api.getRoleTasks(role, {
             ...(learnerId ? { learnerId } : {}),
             kind: item.kind,
             limit: 50,
-          });
+          }));
           for (const [taskId, task] of collected) if (task.kind === item.kind) collected.delete(taskId);
         }
         if (id !== requestId.current) return;

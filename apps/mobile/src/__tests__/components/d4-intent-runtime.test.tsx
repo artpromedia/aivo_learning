@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
-const route = { current: null as any };
+const route = { current: null as { screen: string; params: Record<string, string>; query: Record<string, string>; subview?: string } | null };
 const active = { current: "learner-a" };
 const mockNavigate = jest.fn();
 const mockNativeOverview = jest.fn();
@@ -77,7 +77,7 @@ const taskA = {
   source: "test", labelKey: "caregiver.home.assignmentToday", actions: [{ id: "open_assignment", href: "", native: { screen: "assignments" }, primary: true }],
 };
 const taskB = { ...taskA, id: "task-b", learnerId: "learner-b", learnerName: "Learner B", subjectId: "assignment-b" };
-const mockFeeds = { a: deferred<any>(), b: Promise.resolve({ status: "success", data: { tasks: [taskB], coverage: [], role: "caregiver", viewerUserId: "caregiver-1", generatedAt: "2026-10-01T00:00:00Z" } }) };
+const mockFeeds = { a: deferred<unknown>(), b: Promise.resolve({ status: "success", data: { tasks: [taskB], coverage: [], role: "caregiver", viewerUserId: "caregiver-1", generatedAt: "2026-10-01T00:00:00Z" } }) };
 jest.mock("@mobile/lib/roleTaskPagination", () => ({
   getCompleteRoleTaskFeed: (...args: [string, string?]) => mockFeedFetch(...args),
 }));

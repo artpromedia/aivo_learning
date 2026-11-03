@@ -86,7 +86,7 @@ export default function TeacherAdaptiveView({ supportReasonRequired = false }: {
         <GraduationCap className="h-5 w-5 text-primary" aria-hidden />
         <div>
           <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-[12px] text-muted">{t("subtitle")}</p>
+          <p className="text-xs text-muted">{t("subtitle")}</p>
         </div>
       </header>
       {/* Role-scoped subject placement summary (D01 1h; care-team-view). Fed by

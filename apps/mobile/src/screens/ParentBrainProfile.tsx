@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet, Modal, TextInput, AppState } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, ScrollView, StyleSheet, Modal, TextInput, AppState } from "react-native";
+import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BrainProfile, Learner, MasteryMap } from "@mobile/shared";
 import type { ReadinessReport } from "@/lib/brain-clone";
@@ -21,8 +21,10 @@ import { getProgressToGradeLevel, type ProgressToGradeLevel } from "@/lib/api/ad
 import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { Loading, ErrorState, EmptyState, PermissionDenied, OfflineBanner, SyncPendingBadge } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+import { EmptyState, OfflineBanner, SyncPendingBadge } from "@mobile/components/StateKit";
+import { Tag } from "@mobile/components/ui";
+import { ParentPressable as Pressable, ParentResultPanel, resultState, type ParentResult, ParentCard } from "@mobile/components/mobile-parent";
+import { MobileConnectionBanner } from "@mobile/components/mobile-foundation";
 import { AdaptiveDomainSection } from "@mobile/components/AdaptiveDomain";
 import {
   CORRECTABLE_FIELD_LABEL_KEYS,
@@ -66,12 +68,6 @@ const CONF_LABEL: Record<ConfidenceLevel, string> = {
   low: "confLow",
   needs_more_evidence: "confNeedsMore",
 };
-
-/** Fail-closed access answers from the shared transports (401/403 shapes). */
-function isDeniedError(err: { code?: string } | undefined): boolean {
-  const code = err?.code ?? "";
-  return code === "SVC_403" || code === "SVC_401" || code === "FORBIDDEN" || code === "UNAUTHORIZED";
-}
 
 function dateOf(iso: string | null | undefined): string {
   return iso ? formatStateDate(iso) : "";
@@ -141,11 +137,28 @@ interface FieldRowModel {
   value: string;
 }
 
+function OptionalReadState<T>({ result }: { result: ParentResult<T> }) {
+  if (result.status !== "error") return null;
+  const state = resultState(result);
+  const code = String(result.error?.code ?? "").toUpperCase();
+  const expiredSession = ["401", "SVC_401"].includes(code);
+  const kind = state.kind === "error" && !expiredSession ? "unavailable" : state.kind ?? "unavailable";
+  return (
+    <View>
+      {state.connection
+        ? <MobileConnectionBanner {...state.connection} />
+        : <ParentResultPanel kind={kind} onRetry={state.onRetry} />}
+    </View>
+  );
+}
+
 export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   void tablet;
   const t = useTranslations("parent.learnerProfile.brain");
   const tr = useTranslations("parent.adaptationExplainability");
   const tm = useTranslations("common.mastery");
+  const mobileParent = useTranslations("mobileParent");
+  const foundation = useTranslations("mobileFoundation");
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
   const tb = useTranslations("mobile.pages.brainCloneWatch");
@@ -222,21 +235,14 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   if (!learnerId) {
     return <EmptyState title={ti("pickTitle")} body={ti("pickBody")} />;
   }
-  if (brain.status === "loading" || mastery.status === "loading") return <Loading />;
+  if (brain.status === "loading" || mastery.status === "loading") return <ParentResultPanel kind="loading" />;
+  if (learner.status === "error") {
+    const state = resultState(learner);
+    return <ParentResultPanel kind={state.kind ?? "error"} onRetry={state.onRetry ?? learner.reload} connection={state.connection} />;
+  }
   if (brain.status === "error" || !brain.data || !mastery.data) {
-    // The same fail-closed answer the web page's reads give: a 401/403 is a
-    // permission denial, said plainly — everything else is an honest error.
-    if (isDeniedError(brain.status === "error" ? brain.error : undefined)) {
-      return <PermissionDenied />;
-    }
-    return (
-      <ErrorState
-        onRetry={() => {
-          brain.reload();
-          mastery.reload();
-        }}
-      />
-    );
+    const state = brain.status === "error" ? resultState(brain) : resultState(mastery);
+    return <ParentResultPanel kind={state.kind ?? "unavailable"} onRetry={() => { brain.reload(); mastery.reload(); }} connection={state.connection} />;
   }
   const b = brain.data;
   const name = learner.data?.firstName ?? tc("aLearner");
@@ -276,7 +282,9 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
       approved: t("state.approved"),
       awaitingReview: t("state.awaitingReview"),
       inProgress: t("state.inProgress"),
-      revision: t("state.revision", { n: stateRevision ?? 0 }),
+      revision: stateRevision == null
+        ? mobileParent("common.unavailable")
+        : t("state.revision", { n: stateRevision }),
       approvedByYou: t("state.approvedByYou", { date: formatStateDate(approvedAt) }),
       approvedOn: t("state.approvedOn", { date: formatStateDate(approvedAt) }),
       corrections: t("state.corrections", { n: pendingCorrections.length }),
@@ -386,12 +394,12 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
   };
 
   const Section = ({ titleText, paths }: { titleText: string; paths: CorrectableFieldPath[] }) => (
-    <Card style={st.section}>
+    <ParentCard style={st.section}>
       <Text style={st.sectionTitle}>{titleText}</Text>
       {paths.map((p) => (
         <FieldRow key={p} path={p} />
       ))}
-    </Card>
+    </ParentCard>
   );
 
   const progressSubjects = Object.values(progress.data?.subjects ?? {});
@@ -412,8 +420,20 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
         <Text style={st.title}>{t("learningProfile")}</Text>
         {/* Parent-lens state line: every segment is REAL or absent. */}
         <Text style={st.stateLine}>{stateLine.join(" · ")}</Text>
+        {stateRevision == null ? (
+          <Text style={st.explainer}>
+            {mobileParent("common.unavailable")} — {foundation("unavailableBody")}
+          </Text>
+        ) : null}
         {lens.status === "success" && lens.data ? <RoleLensBadge lens={lens.data} /> : null}
       </View>
+      <OptionalReadState result={readiness} />
+      <OptionalReadState result={cloneState} />
+      <OptionalReadState result={changes} />
+      <OptionalReadState result={corrections} />
+      <OptionalReadState result={revisions} />
+      <OptionalReadState result={progress} />
+      <OptionalReadState result={lens} />
       {lens.status === "success" && lens.data ? <FieldCapabilityList lens={lens.data} /> : null}
 
       {/* Offline queue (durable): the promise below is armed above. */}
@@ -453,7 +473,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
           blended number (same closed counts wire as the web card). Quiet when
           the read is unserved or empty. */}
       {progressSubjects.length > 0 ? (
-        <Card style={st.section}>
+        <ParentCard style={st.section}>
           <Text style={st.sectionTitle}>{tr("title")}</Text>
           <Text style={st.sectionNote}>{tr("note")}</Text>
           {progressSubjects.map((subject) => {
@@ -468,11 +488,11 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
               </View>
             );
           })}
-        </Card>
+        </ParentCard>
       ) : null}
 
       {/* Subjects at a glance (mastery map levels — same read as web). */}
-      <Card style={st.section}>
+      <ParentCard style={st.section}>
         <Text style={st.sectionTitle}>{t("subjectsGlance")}</Text>
         <View style={st.glanceRow}>
           {mastery.data.bySubject.map((x) => (
@@ -482,13 +502,13 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
             </View>
           ))}
         </View>
-      </Card>
+      </ParentCard>
 
       {/* Recorded profile changes — server-composed summaries of real durable
           events, rendered only from a served feed; ?change highlights the
           named record (web highlightChangeId parity). */}
       {changeRows.length > 0 ? (
-        <Card style={st.section}>
+        <ParentCard style={st.section}>
           {changeRows.map((c) => (
             <Text
               key={c.id}
@@ -498,12 +518,12 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
               • {c.summary}
             </Text>
           ))}
-        </Card>
+        </ParentCard>
       ) : null}
 
       {/* Compact revision timeline (BD-05 summaries; quiet when empty). */}
       {revisionRows.length > 0 ? (
-        <Card style={st.section}>
+        <ParentCard style={st.section}>
           <Text style={st.sectionTitle}>{tv("title")}</Text>
           {revisionRows.slice(0, 8).map((r) => {
             const token = revisionStatusToken(r.reviewStatus);
@@ -522,13 +542,13 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
               </View>
             );
           })}
-        </Card>
+        </ParentCard>
       ) : null}
 
       {/* Corrections list: server rows still under review + device-queued rows.
           An off-list fieldPath renders its raw path — data, never invented copy. */}
       {pendingCorrections.length > 0 || queuedRows.length > 0 ? (
-        <Card style={st.section}>
+        <ParentCard style={st.section}>
           <Text style={st.sectionTitle}>{t("state.corrections", { n: pendingCorrections.length })}</Text>
           {pendingCorrections.map((corr) => (
             <View key={corr.id} style={st.listCorrection}>
@@ -546,7 +566,7 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
               <QueuedRow entry={q} />
             </View>
           ))}
-        </Card>
+        </ParentCard>
       ) : null}
 
       {/* Honest read-only note: the write path is hidden when the corrections
@@ -616,64 +636,64 @@ export function ParentBrainProfile({ tablet }: { tablet?: boolean }) {
 const st = StyleSheet.create({
   scroll: { padding: 14, paddingBottom: 40, gap: 12 },
   back: { alignSelf: "flex-start", paddingVertical: 4 },
-  backText: { color: C.primary, fontWeight: "800", fontSize: 14 },
+  backText: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 14 },
   header: { gap: 4 },
-  title: { fontFamily: FONT.adultBold, fontSize: 19, color: C.ink },
-  stateLine: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.muted },
-  explainer: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, lineHeight: 18 },
+  title: { fontFamily: FONT.adultBold, fontSize: 18, color: C.ink },
+  stateLine: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted },
+  explainer: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 18 },
   section: { padding: 14, gap: 10 },
-  sectionTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
+  sectionTitle: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted },
   sectionNote: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 17 },
   fieldRow: { gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 10 },
   fieldHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: 6 },
-  fieldLabel: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted },
-  fieldValue: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink, flexShrink: 1, textAlign: "right" },
+  fieldLabel: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
+  fieldValue: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1, textAlign: "right" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.pill },
-  chipText: { fontSize: 10.5, fontWeight: "700" },
+  chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  chipText: { fontSize: 12, fontFamily: FONT.adultBold },
   chipSrc: { backgroundColor: C.primaryWash },
-  chipTextSrc: { color: C.primaryDeep },
+  chipTextSrc: { color: C.actionBg },
   chipInfer: { backgroundColor: C.slateBorderSoft },
   chipTextInfer: { color: C.slateMuted },
   chipConf: { backgroundColor: C.tealWash },
   chipTextConf: { color: C.teal },
   chipWarn: { backgroundColor: C.warnWashAmber },
   chipTextWarn: { color: C.warnInk },
-  chipDate: { fontSize: 10.5, fontWeight: "700", color: C.muted },
-  pending: { backgroundColor: C.warnWashAmber, borderRadius: RADIUS.md, padding: 8, gap: 3 },
-  pendingLabel: { fontSize: 11, fontWeight: "800", color: C.warnInk },
-  pendingValue: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink },
+  chipDate: { fontSize: 12, fontFamily: FONT.adultBold, color: C.muted },
+  pending: { backgroundColor: C.warnWashAmber, borderRadius: 8, padding: 8, gap: 3 },
+  pendingLabel: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.warnInk },
+  pendingValue: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink },
   pendingNote: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 17 },
   queued: { flexDirection: "row", alignItems: "center", gap: 8 },
   suggest: { alignSelf: "flex-start", paddingVertical: 4 },
-  suggestText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primaryDeep },
+  suggestText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.actionBg },
   subjectRow: { gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 10 },
-  subjectName: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink },
+  subjectName: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
   subjectCounts: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   glanceRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   glanceCell: { minWidth: 120, gap: 4 },
-  glanceSubject: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink },
-  changeRow: { fontFamily: FONT.adult, fontSize: 12.5, color: C.ink, lineHeight: 18 },
-  changeRowHighlight: { backgroundColor: C.primaryWash, borderRadius: RADIUS.sm, paddingHorizontal: 4 },
+  glanceSubject: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink },
+  changeRow: { fontFamily: FONT.adult, fontSize: 12, color: C.ink, lineHeight: 18 },
+  changeRowHighlight: { backgroundColor: C.primaryWash, borderRadius: 6, paddingHorizontal: 4 },
   revisionRow: { flexDirection: "row", alignItems: "baseline", gap: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 8 },
-  revisionVersion: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
-  revisionStatus: { flex: 1, fontFamily: FONT.adult, fontSize: 12.5, color: C.muted },
-  revisionDate: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted },
+  revisionVersion: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink },
+  revisionStatus: { flex: 1, fontFamily: FONT.adult, fontSize: 12, color: C.muted },
+  revisionDate: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
   listCorrection: { gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 10 },
   readOnlyNote: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 17 },
   backdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.4)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: C.card, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, padding: 20, paddingBottom: 28, gap: 8 },
-  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink },
-  sheetValue: { fontFamily: FONT.adult, fontSize: 13, color: C.muted },
-  inputLabel: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink, marginTop: 4 },
-  input: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14.5, color: C.ink, backgroundColor: C.card },
+  sheet: { backgroundColor: C.card, borderTopLeftRadius: 8, borderTopRightRadius: 8, padding: 20, paddingBottom: 28, gap: 8 },
+  sheetTitle: { fontFamily: FONT.heading,  fontSize: 18, color: C.ink },
+  sheetValue: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
+  inputLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink, marginTop: 4 },
+  input: { borderWidth: 1.5, borderColor: C.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: C.ink, backgroundColor: C.card },
   inputMultiline: { minHeight: 70, textAlignVertical: "top" },
   sheetExplainer: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 17 },
-  problem: { fontSize: 12.5, fontWeight: "800", color: C.dangerInk },
+  problem: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.dangerInk },
   sheetActions: { flexDirection: "row", gap: 10, marginTop: 6 },
-  submitBtn: { backgroundColor: C.primary, borderRadius: RADIUS.pill, paddingHorizontal: 16, paddingVertical: 10 },
-  submitBtnText: { color: C.white, fontWeight: "800", fontSize: 13 },
+  submitBtn: { backgroundColor: C.actionBg, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  submitBtnText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
   btnDisabled: { opacity: 0.6 },
-  cancelBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 16, paddingVertical: 10 },
-  cancelBtnText: { color: C.ink, fontWeight: "800", fontSize: 13 },
+  cancelBtn: { borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10 },
+  cancelBtnText: { color: C.ink, fontFamily: FONT.adultExtraBold, fontSize: 12 },
 });

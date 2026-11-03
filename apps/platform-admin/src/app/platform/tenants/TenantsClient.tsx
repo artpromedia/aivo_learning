@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { EntityCell } from "@/components/ui/StatStrip";
 import {
   ConfirmDialog,
@@ -36,9 +37,9 @@ const colorFor = (seed: string): string => {
 const monoOf = (name: string): string =>
   name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase() || "··";
 
-const adaptTenant = (wire: unknown): TenantRow => {
+const adaptTenant = (wire: unknown, fallbackName: string): TenantRow => {
   const r = wire as Record<string, unknown>;
-  const name = str(r?.name ?? r?.displayName, "Tenant");
+  const name = str(r?.name ?? r?.displayName, fallbackName);
   const t = str(r?.type).toUpperCase();
   const s = str(r?.status).toLowerCase();
   return {
@@ -63,7 +64,7 @@ const adaptTenant = (wire: unknown): TenantRow => {
 };
 
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
 function EditOrgDialog({
   tenant,
@@ -83,12 +84,12 @@ function EditOrgDialog({
       <div role="dialog" aria-modal="true" aria-label={t("editOrganization")} aria-busy={busy} className="w-[min(460px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">{t("editOrganization")}</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">{t("renameDescription")}</p>
+        <p className="mt-1.5 text-sm text-slate-500">{t("renameDescription")}</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
           {t("organizationName")}
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className={FIELD} />
         </label>
-        {err ? <div role="alert" className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div role="alert" className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
           <Button variant="ghost" disabled={busy} onClick={onCancel}>{t("cancel")}</Button>
           <Button
@@ -147,7 +148,7 @@ export function TenantsClient({
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/tenants", adaptTenant), []);
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/tenants", (wire) => adaptTenant(wire, t("tenant"))), [t]);
 
   // Step-up-gated mutations flow through this runner: the wrapped fn is also
   // what useStepUp retries after elevation (with the exact identity grant),
@@ -178,7 +179,7 @@ export function TenantsClient({
     { key: "plan", label: t("plan"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone="info">{r.plan ?? "—"}</Badge> },
     { key: "seats", label: t("seats"), align: "right", sortable: true, cell: (r) => <span className="font-bold tabular-nums text-ink">{new Intl.NumberFormat(locale).format(r.seats)}</span> },
     { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{tenantEnumLabel(r.status)}</Badge> },
-    { key: "created", label: t("created"), sortable: true, cell: (r) => <span className="text-slate-400">{r.created}</span> },
+    { key: "created", label: t("created"), sortable: true, cell: (r) => <span className="text-slate-500">{r.created}</span> },
   ];
 
   const rowActions = (r: TenantRow): GridRowAction<TenantRow>[] => [
@@ -211,6 +212,7 @@ export function TenantsClient({
   return (
     <>
       <AdminDataGrid
+        sourceId={SOURCE_IDS.tenants}
         heading={t("allTenants")}
         columns={columns}
         fetcher={fetcher}

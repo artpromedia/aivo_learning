@@ -58,7 +58,7 @@ export function FocusReleaseRail({
           const done = !failed && (isReleaseStep ? released : i <= reached);
           const current = !failed && !released && i === reached;
           return (
-            <li key={step} className="flex items-center gap-1.5 text-[12.5px] font-bold">
+            <li key={step} className="flex items-center gap-1.5 text-xs font-bold">
               {done ? (
                 <Check className="size-3.5 text-emerald-600" aria-hidden />
               ) : (
@@ -73,12 +73,12 @@ export function FocusReleaseRail({
       </ol>
 
       {/* One polite announcement per state change; never claims beyond it. */}
-      <p role="status" aria-live="polite" className={cn("mt-2 text-[13px] font-bold", released ? "text-emerald-700" : failed ? "text-[#92400E]" : "text-sky-700")}>
+      <p role="status" aria-live="polite" className={cn("mt-2 text-sm font-bold", released ? "text-emerald-700" : failed ? "text-[#92400E]" : "text-sky-700")}>
         {t(`status.${state}`)}
       </p>
 
       {failed && (
-        <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-[#92400E]">
+        <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-[#92400E]">
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
             <div>
@@ -91,7 +91,7 @@ export function FocusReleaseRail({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 min-h-[44px] rounded-[11px] border border-amber-300 bg-white px-4 text-[12.5px] font-extrabold text-[#92400E] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="mt-2 min-h-[44px] rounded-md border border-amber-300 bg-white px-4 text-xs font-extrabold text-[#92400E] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {t("retry")}
             </button>

@@ -1,5 +1,10 @@
 "use client";
 
+import { Badge } from "@/components/primitives";
+import { StatStrip, ReadOnlyPill } from "@/components/ui/StatStrip";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { SnapshotGrid, SERVICE_COST_SOURCE } from "@/components/platform-admin-a/SnapshotGrid";
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,8 +27,6 @@ import {
 import type { Result } from "@/lib/platform-api/types";
 
 type Panel = "periods" | "policies" | "providers" | "alerts";
-const DEFAULT_ACTIVE_DEFINITION = "distinct learners with ≥ 1 completed lesson session in the period";
-const DEFAULT_SESSION_DEFINITION = "lesson sessions completed with server-verified evidence";
 const DEFAULT_ACTIVE_VERSION = "active-learner/1";
 const DEFAULT_SESSION_VERSION = "completed-valid-session/1";
 
@@ -65,11 +68,12 @@ export function ServiceCostListClient({ canManage }: { canManage: boolean }) {
   const load = useCallback(async (nextFilters?: Partial<typeof filters>) => {
     setLoading(true);
     const activeFilters = nextFilters ?? filtersRef.current;
-    const read = await listServiceCostPeriods({
+    const response = await listServiceCostPeriods({
       period: activeFilters.period || undefined,
       subjectKind: activeFilters.subjectKind || undefined,
       subjectKey: activeFilters.subjectKey || undefined,
     });
+    const read: Result<ServiceCostPeriodListResponse> = response.status === "success" && (!Array.isArray(response.data?.periods) || !response.data.asOf) ? { status: "error", error: "invalid_period_list" } : response;
     setResult(read);
     setRows(read.status === "success" ? read.data.periods : []);
     setLoading(false);
@@ -98,11 +102,11 @@ export function ServiceCostListClient({ canManage }: { canManage: boolean }) {
     const period = textField(form, "period");
     const denominators = {
       activeLearner: {
-        definition: textField(form, "activeDefinition") || DEFAULT_ACTIVE_DEFINITION,
+        definition: textField(form, "activeDefinition") || t("defaultActiveDefinition"),
         version: textField(form, "activeVersion") || DEFAULT_ACTIVE_VERSION,
       },
       completedValidSession: {
-        definition: textField(form, "sessionDefinition") || DEFAULT_SESSION_DEFINITION,
+        definition: textField(form, "sessionDefinition") || t("defaultSessionDefinition"),
         version: textField(form, "sessionVersion") || DEFAULT_SESSION_VERSION,
       },
     };
@@ -220,13 +224,19 @@ export function ServiceCostListClient({ canManage }: { canManage: boolean }) {
     setAlerts(response.status === "success" ? response.data.alerts : []);
   }
 
+  useSectionSource(SERVICE_COST_SOURCE, { kind: "list", status: loading ? "loading" : result?.status === "error" ? "failed" : "ready", freshness: result?.status === "error" ? "unavailable" : "live" }, load);
   const tabs: Panel[] = ["periods", "policies", "providers", "alerts"];
   return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("sections")}>
+    <section className="space-y-4">
+      {!canManage && <ReadOnlyPill />}
+      <StatStrip sourceId={SERVICE_COST_SOURCE} items={[
+        { label: t("returnedPeriods"), value: result?.status === "success" ? String(rows.length) : null, foot: t("periodLimit") },
+        ...(["open", "reconciled", "closed"] as const).map((status) => ({ label: t("periodStatuses." + status), value: result?.status === "success" ? String(rows.filter((row) => row.status === status).length) : null })),
+      ]} />
+      <div className="flex flex-wrap gap-1 border-b border-plane-200" role="tablist" aria-label={t("sections")}>
         {tabs.map((tab) => (
           <button key={tab} type="button" role="tab" aria-selected={panel === tab}
-            className={`rounded-lg px-3 py-2 text-sm font-semibold ${panel === tab ? "bg-aivo-primary text-white" : "border border-slate-300"}`}
+            className={`border-b-2 px-4 py-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-action ${panel === tab ? "border-aivo-primary text-aivo-primary" : "border-transparent text-slate-600"}`}
             onClick={() => { setPanel(tab); setNotice(""); }}>
             {t(`tabs.${tab}`)}
           </button>
@@ -253,27 +263,31 @@ export function ServiceCostListClient({ canManage }: { canManage: boolean }) {
                 <label className="text-sm">{t("subjectKey")}<input name="subjectKey" placeholder={t("subjectKeyHelp")} className="mt-1 w-full rounded border p-2" /></label>
                 <label className="text-sm">{t("currency")}<input name="currency" defaultValue="USD" maxLength={3} className="mt-1 w-full rounded border p-2" /></label>
                 <label className="text-sm">{t("allocationPolicyId")}<input name="allocationPolicyId" className="mt-1 w-full rounded border p-2" /></label>
-                <label className="text-sm">{t("activeDefinition")}<input name="activeDefinition" defaultValue={DEFAULT_ACTIVE_DEFINITION} className="mt-1 w-full rounded border p-2" /></label>
+                <label className="text-sm">{t("activeDefinition")}<input name="activeDefinition" defaultValue={t("defaultActiveDefinition")} className="mt-1 w-full rounded border p-2" /></label>
                 <label className="text-sm">{t("activeVersion")}<input name="activeVersion" defaultValue={DEFAULT_ACTIVE_VERSION} className="mt-1 w-full rounded border p-2" /></label>
-                <label className="text-sm">{t("sessionDefinition")}<input name="sessionDefinition" defaultValue={DEFAULT_SESSION_DEFINITION} className="mt-1 w-full rounded border p-2" /></label>
+                <label className="text-sm">{t("sessionDefinition")}<input name="sessionDefinition" defaultValue={t("defaultSessionDefinition")} className="mt-1 w-full rounded border p-2" /></label>
                 <label className="text-sm">{t("sessionVersion")}<input name="sessionVersion" defaultValue={DEFAULT_SESSION_VERSION} className="mt-1 w-full rounded border p-2" /></label>
                 <button type="submit" disabled={busy} className="rounded-lg bg-aivo-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? t("pending") : t("createPeriod")}</button>
               </form>
             </details>
           )}
-          {loading ? <p role="status">{t("loading")}</p> : !result ? <p role="status">{t("loading")}</p> :
-            result.status === "error" ? <StatusMessage result={result} t={t} /> :
-              rows.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-6 text-sm">{t("emptyPeriods")}</p> :
-                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                  <table className="w-full text-left text-sm"><thead><tr className="border-b bg-slate-50"><th className="p-3">{t("period")}</th><th className="p-3">{t("subject")}</th><th className="p-3">{t("status")}</th><th className="p-3">{t("currency")}</th><th className="p-3">{t("version")}</th></tr></thead>
-                    <tbody>{rows.map((row) => <tr key={row.id} className="border-b last:border-0"><td className="p-3"><Link className="font-semibold text-aivo-primary hover:underline" href={`/platform/billing/service-cost/${encodeURIComponent(row.id)}`}>{row.period}</Link></td><td className="p-3">{t(`subjectKinds.${row.subjectKind}`)}: {row.subjectKey}</td><td className="p-3">{({ open: t("periodStatuses.open"), reconciled: t("periodStatuses.reconciled"), closed: t("periodStatuses.closed") })[row.status]}</td><td className="p-3">{row.currency}</td><td className="p-3">{row.version}</td></tr>)}</tbody>
-                  </table>
-                  <p className="p-3 text-xs text-slate-500">{t("periodLimit")}</p>
-                </div>}
+          {loading && <p role="status">{t("loading")}</p>}
+          {result?.status === "error" ? <><StatusMessage result={result} t={t} /><button className="rounded-lg border border-plane-200 px-4 py-2 text-sm font-bold" onClick={() => void load()}>{t("reload")}</button></> :
+            result?.status === "success" && <SnapshotGrid sourceId={SERVICE_COST_SOURCE} heading={t("tabs.periods")} rows={rows} asOf={result.data.asOf}
+              emptyTitle={t("emptyPeriods")} emptyBody={t("createHelp")}
+              columns={[
+                { key: "period", label: t("period"), cardRole: "title", cell: (row) => <Link className="font-bold text-aivo-primary hover:underline" href={`/platform/billing/service-cost/${encodeURIComponent(row.id)}`}>{row.period}</Link> },
+                { key: "subject", label: t("subject"), cell: (row) => <span>{t(`subjectKinds.${row.subjectKind}`)} · {row.subjectKey}</span> },
+                { key: "status", label: t("status"), cardRole: "badge", cell: (row) => <Badge tone={row.status === "open" ? "info" : "ok"}>{t("periodStatuses." + row.status)}</Badge> },
+                { key: "version", label: t("version"), align: "right", cell: (row) => row.version },
+                { key: "currency", label: t("currency"), cell: (row) => row.currency },
+              ]} />}
+
         </div>
       )}
       {panel === "policies" && (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <UnavailablePanel title={t("tabs.policies")} reason={t("policyReadGap")} />
           <p className="text-sm">{t("policyExplanation")}</p>
           {!canManage ? <p>{t("readOnly")}</p> : (
             <form className="grid gap-3 md:grid-cols-2" action={async (data) => submitPolicy(data)}>
@@ -293,6 +307,7 @@ export function ServiceCostListClient({ canManage }: { canManage: boolean }) {
       )}
       {panel === "providers" && (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+          <UnavailablePanel title={t("tabs.providers")} reason={t("providerReadGap")} />
           <p className="text-sm">{t("providerExplanation")}</p>
           {!canManage ? <p>{t("readOnly")}</p> : (
             <form className="grid gap-3 md:grid-cols-2" action={async (data) => submitProvider(data)}>

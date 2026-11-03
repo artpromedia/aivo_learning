@@ -8,6 +8,7 @@ import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { SigninForm } from "@/components/auth/SigninForm";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { LegacyDoorNotice } from "@/components/auth/clerk/LegacyDoorNotice";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * /signin/legacy — the identity-svc password form's home while the Clerk
@@ -54,7 +55,7 @@ export default async function LegacySigninPage({
       aside={<AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />}
     >
       <div className="mb-5 flex justify-center">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[46px] w-auto" />
+        <AivoLogo className="h-[46px] w-auto" />
       </div>
       <SigninForm returnTo={safeReturnTo} door="legacy" />
     </AuthShell>

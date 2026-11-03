@@ -15,6 +15,7 @@ import {
   type NavGroup,
   type NavItem,
 } from "./nav-config";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * Responsive navigation for the ADMIN consoles (admin design doc 11; packet
@@ -127,7 +128,7 @@ export function AdminResponsiveNav({
       {/* ≥1280: full sidebar — grouped, collapsible, active group auto-expands */}
       <aside className="hidden w-[256px] shrink-0 flex-col border-e border-default bg-card xl:flex">
         <div className="flex h-16 items-center px-6">
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
+          <AivoLogo className="h-7 w-auto" />
         </div>
         <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-2" aria-label={t("nav.primary")}>
           {groups.map((group) => {
@@ -167,7 +168,7 @@ export function AdminResponsiveNav({
       {/* 768–1279: labeled rail */}
       <aside className="hidden w-[88px] shrink-0 flex-col border-e border-default bg-card md:flex xl:hidden">
         <div className="flex h-16 items-center justify-center px-2">
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-6 w-auto max-w-full object-contain" />
+          <AivoLogo className="h-6 w-auto max-w-full object-contain" />
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-1.5 py-2" aria-label={t("nav.primary")}>
           {items.map((item) => {
@@ -179,7 +180,7 @@ export function AdminResponsiveNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-1 rounded-ws-row px-1 py-2 text-center text-[11px] leading-tight",
+                  "flex flex-col items-center gap-1 rounded-ws-row px-1 py-2 text-center text-xs leading-tight",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   active ? "font-extrabold text-ink" : "font-bold text-muted hover:bg-ws-pill-hover hover:text-ink",
                 )}
@@ -208,7 +209,7 @@ export function AdminResponsiveNav({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] leading-tight",
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-xs leading-tight",
                 active ? "font-extrabold text-ink" : "font-bold text-muted",
               )}
             >
@@ -225,7 +226,7 @@ export function AdminResponsiveNav({
             aria-expanded={moreOpen}
             aria-haspopup="dialog"
             onClick={() => setMoreOpen(true)}
-            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11px] font-bold leading-tight text-muted"
+            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-xs font-bold leading-tight text-muted"
           >
             <Menu className="size-[20px] shrink-0" aria-hidden />
             <span className="w-full truncate text-center">{t("nav.more")}</span>
@@ -244,7 +245,7 @@ export function AdminResponsiveNav({
           <div className="absolute inset-0 bg-ink/40" onClick={() => setMoreOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[75vh] overflow-y-auto rounded-t-3xl border-t border-default bg-card p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
             <div className="mb-2 flex items-center">
-              <h2 className="text-[14px] font-extrabold text-ink">{t("nav.more")}</h2>
+              <h2 className="text-sm font-extrabold text-ink">{t("nav.more")}</h2>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
@@ -264,7 +265,7 @@ export function AdminResponsiveNav({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14px]",
+                        "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm",
                         active ? "bg-ws-pill font-extrabold text-ws-pill-fg" : "font-bold text-ink-2 hover:bg-ws-pill-hover",
                       )}
                     >

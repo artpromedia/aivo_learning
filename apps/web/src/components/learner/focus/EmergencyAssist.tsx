@@ -34,6 +34,7 @@ import {
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import type { LearnerFocusScope, LearnerFocusState } from "@/lib/focus/guard";
 import { cn } from "@/lib/cn";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 export type EmergencyAssistPlacement = "pinned" | "inline";
 
@@ -171,7 +172,7 @@ export function EmergencyAssist({
     >
       <div
         className={cn(
-          "pointer-events-auto max-w-[22rem] rounded-[18px] p-2.5",
+          "pointer-events-auto max-w-[22rem] rounded-lg p-2.5",
           placement === "pinned" ? "border shadow-modal" : "border",
         )}
         style={{
@@ -185,13 +186,13 @@ export function EmergencyAssist({
           onClick={press}
           aria-busy={state === "sending"}
           data-testid="emergency-assist-button"
-          className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[14px] px-5 py-2 font-heading text-[16px] font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-lg px-5 py-2 font-heading text-base font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
           style={{ color: "var(--state-recovery-fg)" }}
         >
-          <span aria-hidden>🆘</span>
+          <LearnerUiIcon name="lifeBuoy" className="size-4" />
           {retryWord ? t("assist.tryAgain") : t("emergency")}
         </button>
-        <p className="mt-1 px-2 text-center text-[12.5px] font-semibold" style={{ color: "var(--state-recovery-fg)" }}>
+        <p className="mt-1 px-2 text-center text-xs font-semibold" style={{ color: "var(--state-recovery-fg)" }}>
           {t("assist.hint")}
         </p>
         <div
@@ -199,7 +200,7 @@ export function EmergencyAssist({
           aria-live="polite"
           data-testid="emergency-assist-status"
           data-state={state}
-          className="px-2 text-center text-[12.5px] font-bold"
+          className="px-2 text-center text-xs font-bold"
           style={{ color: "var(--state-recovery-fg)" }}
         >
           {state === "sending" ? <p>{t("assist.sending")}</p> : null}

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
-import { ReadFailure } from "@/components/platform-admin-b/CrossServiceRead";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 import { cn } from "@/lib/cn";
 import type { FleetHealth, FleetProviderRow, OverviewSourceResult } from "@/lib/platform-api/types";
 

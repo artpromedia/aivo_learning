@@ -85,21 +85,21 @@ export type TutorOpsTone = "ok" | "warn" | "danger" | "neutral" | "info" | "viol
  *  lucide components cannot cross this isomorphic module cleanly). */
 export const READINESS_STATE_META: Record<
   TutorReadinessState,
-  { word: string; tone: TutorOpsTone; blurb: string }
+  { word: string; tone: TutorOpsTone; blurb: string; labelKey: string; descKey: string }
 > = {
-  absent: { word: "Absent", tone: "neutral", blurb: "No implementation exists." },
-  declared_only: { word: "Declared only", tone: "warn", blurb: "A flag/definition exists with no runtime backing." },
-  implemented: { word: "Implemented", tone: "info", blurb: "Runtime code exists with tests, not yet wired end-to-end." },
-  wired: { word: "Wired", tone: "info", blurb: "Full runtime path exists behind gates." },
-  training_data_insufficient: { word: "Data insufficient", tone: "warn", blurb: "Wired, but the dataset slice is below its coverage floor." },
-  trained: { word: "Trained", tone: "violet", blurb: "An AIVO artifact trained on an approved mixture exists, with a signed receipt." },
-  evaluated: { word: "Evaluated", tone: "violet", blurb: "Passed its own scorecard against that artifact." },
-  shadow: { word: "Shadow", tone: "info", blurb: "Deployment ladder: serving in shadow." },
-  canary: { word: "Canary", tone: "info", blurb: "Deployment ladder: canary traffic." },
-  production: { word: "Production", tone: "ok", blurb: "Deployment ladder: full production." },
-  degraded: { word: "Degraded", tone: "warn", blurb: "Serving with reduced quality; reason codes required." },
-  disabled: { word: "Disabled", tone: "danger", blurb: "Withheld by kill switch or failed certification." },
-  unsupported: { word: "Unsupported", tone: "neutral", blurb: "The tutor does not advertise this scope." },
+  absent: { word: "Absent", tone: "neutral", blurb: "No implementation exists.", labelKey: "shared.readiness.absent.label", descKey: "shared.readiness.absent.description" },
+  declared_only: { word: "Declared only", tone: "warn", blurb: "A flag/definition exists with no runtime backing.", labelKey: "shared.readiness.declared_only.label", descKey: "shared.readiness.declared_only.description" },
+  implemented: { word: "Implemented", tone: "info", blurb: "Runtime code exists with tests, not yet wired end-to-end.", labelKey: "shared.readiness.implemented.label", descKey: "shared.readiness.implemented.description" },
+  wired: { word: "Wired", tone: "info", blurb: "Full runtime path exists behind gates.", labelKey: "shared.readiness.wired.label", descKey: "shared.readiness.wired.description" },
+  training_data_insufficient: { word: "Data insufficient", tone: "warn", blurb: "Wired, but the dataset slice is below its coverage floor.", labelKey: "shared.readiness.training_data_insufficient.label", descKey: "shared.readiness.training_data_insufficient.description" },
+  trained: { word: "Trained", tone: "violet", blurb: "An AIVO artifact trained on an approved mixture exists, with a signed receipt.", labelKey: "shared.readiness.trained.label", descKey: "shared.readiness.trained.description" },
+  evaluated: { word: "Evaluated", tone: "violet", blurb: "Passed its own scorecard against that artifact.", labelKey: "shared.readiness.evaluated.label", descKey: "shared.readiness.evaluated.description" },
+  shadow: { word: "Shadow", tone: "info", blurb: "Deployment ladder: serving in shadow.", labelKey: "shared.readiness.shadow.label", descKey: "shared.readiness.shadow.description" },
+  canary: { word: "Canary", tone: "info", blurb: "Deployment ladder: canary traffic.", labelKey: "shared.readiness.canary.label", descKey: "shared.readiness.canary.description" },
+  production: { word: "Production", tone: "ok", blurb: "Deployment ladder: full production.", labelKey: "shared.readiness.production.label", descKey: "shared.readiness.production.description" },
+  degraded: { word: "Degraded", tone: "warn", blurb: "Serving with reduced quality; reason codes required.", labelKey: "shared.readiness.degraded.label", descKey: "shared.readiness.degraded.description" },
+  disabled: { word: "Disabled", tone: "danger", blurb: "Withheld by kill switch or failed certification.", labelKey: "shared.readiness.disabled.label", descKey: "shared.readiness.disabled.description" },
+  unsupported: { word: "Unsupported", tone: "neutral", blurb: "The tutor does not advertise this scope.", labelKey: "shared.readiness.unsupported.label", descKey: "shared.readiness.unsupported.description" },
 };
 
 /* ------------------------------ Row models ----------------------------- */
@@ -489,14 +489,15 @@ export function deriveTutorOpsBanner(rows: TutorOpsRow[]): TutorOpsBanner {
 export function controlStateOf(control: TutorOpsControl): {
   key: "active" | "paused" | "killed" | "paused_killed";
   word: string;
+  labelKey: string;
   tone: TutorOpsTone;
 } {
   if (control.killSwitch && control.paused) {
-    return { key: "paused_killed", word: "Killed + paused", tone: "danger" };
+    return { key: "paused_killed", labelKey: "shared.control.paused_killed", word: "Killed + paused", tone: "danger" };
   }
-  if (control.killSwitch) return { key: "killed", word: "Killed", tone: "danger" };
-  if (control.paused) return { key: "paused", word: "Paused", tone: "warn" };
-  return { key: "active", word: "No switch engaged", tone: "ok" };
+  if (control.killSwitch) return { key: "killed", labelKey: "shared.control.killed", word: "Killed", tone: "danger" };
+  if (control.paused) return { key: "paused", labelKey: "shared.control.paused", word: "Paused", tone: "warn" };
+  return { key: "active", labelKey: "shared.control.active", word: "No switch engaged", tone: "ok" };
 }
 
 /** The switch-flip guarded actions (tutor_agent_controls flips). */
@@ -531,20 +532,20 @@ export type TutorGuardedAction =
  */
 export const STAGE_ACTION_ENABLEMENT: Record<
   TutorStageAction,
-  { from: readonly string[]; advance: boolean; label: string }
+  { from: readonly string[]; advance: boolean; labelKey: string }
 > = {
-  enable_shadow: { from: ["trained", "evaluated"], advance: true, label: "Enable shadow" },
-  start_canary: { from: ["shadow"], advance: true, label: "Start canary" },
-  raise_traffic: { from: ["canary", "production"], advance: true, label: "Raise traffic" },
+  enable_shadow: { from: ["trained", "evaluated"], advance: true, labelKey: "actions.enable_shadow" },
+  start_canary: { from: ["shadow"], advance: true, labelKey: "actions.start_canary" },
+  raise_traffic: { from: ["canary", "production"], advance: true, labelKey: "actions.raise_traffic" },
   lower_traffic: {
     from: ["canary", "production", "degraded"],
     advance: false,
-    label: "Lower traffic",
+    labelKey: "actions.lower_traffic",
   },
   rollback_profile: {
     from: ["shadow", "canary", "production", "degraded"],
     advance: false,
-    label: "Roll back profile",
+    labelKey: "actions.rollback_profile",
   },
 };
 
@@ -556,14 +557,12 @@ export const STAGE_ACTION_ENABLEMENT: Record<
 export function stageActionBlockReason(
   action: TutorStageAction,
   lifecycle: TutorOpsLifecycle,
-): string | null {
+): { key: string; values?: Record<string, string> } | null {
   const spec = STAGE_ACTION_ENABLEMENT[action];
   if (!spec.from.includes(lifecycle.stage)) {
-    return `allowed from ${spec.from.join(" / ")} — current stage is ${lifecycle.stage}`;
+    return { key: "shared.blockedStage", values: { stages: spec.from.join(" / "), stage: lifecycle.stage } };
   }
-  if (spec.advance && lifecycle.recertRequired) {
-    return "recertification hold set — advances are blocked until a second approver clears it";
-  }
+  if (spec.advance && lifecycle.recertRequired) return { key: "shared.blockedRecert" };
   return null;
 }
 
@@ -595,12 +594,12 @@ export function actionRequiresStepUp(action: TutorGuardedAction): boolean {
  * this legend maps the design's 11 names onto them for operators reading
  * the spec next to the console.
  */
-export const SPEC5_STAGE_LEGEND: ReadonlyArray<{ spec: string; contract: string; note?: string }> = [
+export const SPEC5_STAGE_LEGEND: ReadonlyArray<{ spec: string; contract: string; descKey?: string }> = [
   { spec: "configured", contract: "wired" },
   { spec: "tool_incomplete", contract: "declared_only / implemented" },
   { spec: "data_insufficient", contract: "training_data_insufficient" },
   { spec: "trained", contract: "trained / evaluated" },
-  { spec: "eval_failed", contract: "disabled", note: "reason names the failed evaluation" },
+  { spec: "eval_failed", contract: "disabled", descKey: "shared.legend.eval_failed" },
   { spec: "shadow", contract: "shadow" },
   { spec: "canary", contract: "canary" },
   { spec: "production", contract: "production" },
@@ -609,7 +608,7 @@ export const SPEC5_STAGE_LEGEND: ReadonlyArray<{ spec: string; contract: string;
   {
     spec: "fallback_only",
     contract: "disabled",
-    note: "deterministic fallback serves; agentic withheld",
+    descKey: "shared.legend.fallback_only",
   },
 ];
 
@@ -622,4 +621,8 @@ export function typedPhraseFor(action: TutorGuardedAction, tutorName: string): s
   if (action === "restore") return `RESTORE ${tutorName.toUpperCase()}`;
   if (action === "rollback_profile") return `ROLLBACK ${tutorName.toUpperCase()}`;
   return null;
+}
+
+export function tutorSubjectKey(key: string): string | null {
+  return Object.prototype.hasOwnProperty.call(TUTOR_OPS_META, key) ? `shared.subjects.${key}` : null;
 }

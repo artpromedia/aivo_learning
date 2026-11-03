@@ -1,12 +1,13 @@
 import * as React from "react";
-import { View, Text, Pressable, Linking, Share, StyleSheet, AppState } from "react-native";
+import { View, Text, Linking, Share, StyleSheet, AppState } from "react-native";
 import { api } from "@mobile/shared";
 import type { WebHandoffReceipt } from "@/lib/api/web-handoffs";
 import { HANDOFF_ID } from "@/lib/handoff-destination";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { C, FONT, SPACE, TARGET } from "@mobile/theme";
-import { Card } from "@mobile/components/ui";
+import { C, FONT, SPACE } from "@mobile/theme";
+import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
+import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
 
 const webOrigin = () =>
   (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
@@ -176,9 +177,8 @@ function Handoff() {
 
   return (
     <View style={styles.root} testID="web-handoff">
-      <Text accessibilityRole="header" style={styles.title}>{t("title")}</Text>
-      <Text style={styles.body}>{t("body")}</Text>
-      <Card>
+      <ScreenTitle title={t("title")} subtitle={t("body")} />
+      <MobileCard>
       {learnerId ? <Text style={styles.learner}>{t("learner", { learner: learnerId })}</Text> : null}
       {!allowed ? <Text accessibilityRole="alert" style={styles.error}>{t("unavailable")}</Text> : null}
       {launch === "failed" || launch === "shareFailed" ? <>
@@ -198,23 +198,12 @@ function Handoff() {
       </View> : null}
       <MobileButton label={t(launch === "opening" ? "opening" : launch === "failed" || launch === "shareFailed" ? "retry" : "open")} disabled={!allowed || launch === "opening" || sharing} loading={launch === "opening"} onPress={() => void open()} />
       <MobileButton label={t("cancel")} variant="outline" onPress={back} />
-      </Card>
+      </MobileCard>
     </View>
   );
 }
 
-function MobileButton({ label, onPress, disabled, variant }: {
-  label: string; onPress: () => void; disabled?: boolean; loading?: boolean; variant?: "outline";
-}) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
-    style={{ minHeight: TARGET.min, marginTop: SPACE.md, padding: SPACE.sm, borderRadius: 8,
-      borderWidth: 1, borderColor: C.actionBg, backgroundColor: variant === "outline" ? C.card : C.actionBg, opacity: disabled ? 0.5 : 1 }}>
-    <Text style={{ color: variant === "outline" ? C.ink : C.actionFg, fontFamily: FONT.bodyBold, fontSize: 14 }}>{label}</Text>
-  </Pressable>;
-}
-
 const styles = StyleSheet.create({
-  title: { fontFamily: FONT.heading, color: C.ink, fontSize: 22 },
   root: { gap: SPACE.md, maxWidth: 640, alignSelf: "center", width: "100%" },
   body: { color: C.muted, fontFamily: FONT.bodyMd, fontSize: 16, lineHeight: 22 },
   learner: { color: C.ink, fontFamily: FONT.bodyBold, fontSize: 14 },

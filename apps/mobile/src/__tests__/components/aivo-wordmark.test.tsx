@@ -3,7 +3,7 @@
  *   • onboarding headers render the REAL wordmark image (the bundled
  *     aivo-logo-purple.png asset), never <Text>AIVO Learning</Text>;
  *   • phone layout sizes the mark 112×28, tablet (≥820dp) 132×32;
- *   • the image is accessible (role image, label "AIVO Learning") and
+ *   • the image is accessible (role image, label "Aivo Learning") and
  *     addressable in device runs via testID="aivo-wordmark".
  */
 import * as React from "react";
@@ -44,7 +44,7 @@ describe("AivoWordmark", () => {
     render(<AivoWordmark />);
     const mark = screen.getByTestId("aivo-wordmark");
     expect(mark.props.accessibilityRole).toBe("image");
-    expect(mark.props.accessibilityLabel).toBe("AIVO Learning");
+    expect(mark.props.accessibilityLabel).toBe("Aivo Learning");
     expect(mark.props.resizeMode).toBe("contain");
     // The source is a bundled local asset (Metro numeric module ref or a
     // resolved {uri} in the jest harness) — never a network URL.
@@ -64,6 +64,6 @@ describe("AivoWordmark", () => {
     );
     // The station renders after the resume-gate settles.
     expect(await screen.findByTestId("aivo-wordmark")).toBeTruthy();
-    expect(screen.queryByText("AIVO Learning")).toBeNull();
+    expect(screen.queryByText("Aivo Learning")).toBeNull();
   });
 });

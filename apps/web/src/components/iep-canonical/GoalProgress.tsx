@@ -35,8 +35,8 @@ export function GoalProgressStatusCard({
     <div className="rounded-input border border-default bg-card p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{domain}</div>
-          <div className="text-[14px] font-bold text-ink">{statement}</div>
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{domain}</div>
+          <div className="text-sm font-bold text-ink">{statement}</div>
         </div>
         <Pill visual={meta} />
       </div>
@@ -44,7 +44,7 @@ export function GoalProgressStatusCard({
       {insufficient ? (
         <div
           role="note"
-          className="mt-2.5 rounded-md border border-dashed px-3 py-2.5 text-[12.5px] font-semibold"
+          className="mt-2.5 rounded-md border border-dashed px-3 py-2.5 text-xs font-semibold"
           style={{ color: GOAL_PROGRESS_META.insufficient_data.text, backgroundColor: GOAL_PROGRESS_META.insufficient_data.bg, borderColor: `${GOAL_PROGRESS_META.insufficient_data.text}40` }}
         >
           Not enough observations yet to compute a trend for this goal. No status is inferred from a
@@ -52,7 +52,7 @@ export function GoalProgressStatusCard({
           {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
         </div>
       ) : (
-        <dl className="mt-2.5 grid grid-cols-2 gap-2 text-[12.5px]">
+        <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
           <div>
             <dt className="font-bold text-muted">Independent</dt>
             <dd className="font-extrabold text-ink">
@@ -76,13 +76,13 @@ export function GoalProgressStatusCard({
         <div className="mt-2.5 flex flex-wrap gap-3 border-t border-default pt-2">
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}`}
-            className="text-[12px] font-extrabold text-primary underline underline-offset-2"
+            className="text-xs font-extrabold text-primary underline underline-offset-2"
           >
             View progress
           </Link>
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
-            className="text-[12px] font-extrabold text-primary underline underline-offset-2"
+            className="text-xs font-extrabold text-primary underline underline-offset-2"
           >
             Measurement plan
           </Link>

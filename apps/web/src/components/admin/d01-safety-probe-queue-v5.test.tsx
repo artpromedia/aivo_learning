@@ -150,8 +150,12 @@ describe("D01 safety probe v5 — the full state matrix, one row each, nothing b
     expect(row.textContent).toContain(D.channelSms);
     // Exactly ONE state chip on a not-overdue row, and it is this state's.
     const rowChips = chips(row);
-    expect(rowChips.map((c) => c.textContent)).toEqual([`${glyph}${chip}`]);
-    expect(rowChips[0].querySelector('[aria-hidden="true"]')!.textContent).toBe(glyph);
+    expect(rowChips.map((c) => c.textContent)).toEqual([chip]);
+    const iconNames: Record<string, string> = {
+      "◔": "clock-3", "◑": "circle-dashed", "◐": "circle-check", "✓": "badge-check",
+      "⚠": "circle-alert", "⊘": "circle-slash", "✓✓": "list-checks",
+    };
+    expect(rowChips[0].querySelector(`svg[data-icon="${iconNames[glyph]}"]`)).toBeTruthy();
     expect(nextAction(row)).toBe(`${D.nextAction} ${next}${status === "suppressed" ? ` ${D.suppressedReason.replace("{reason}", D.reason.guardian_removed)}` : ""}`);
     // No other state's instruction leaks onto the row.
     for (const other of STATE_MATRIX) if (other.status !== status) expect(nextAction(row)).not.toContain(other.next.split("{")[0].slice(0, 24));
@@ -170,10 +174,12 @@ describe("D01 safety probe v5 — the full state matrix, one row each, nothing b
       ]),
     );
     const [delivered, acknowledged] = rows();
-    expect(chips(delivered).map((c) => c.textContent)).toEqual([`✓${D.delivered}`]);
+    expect(chips(delivered).map((c) => c.textContent)).toEqual([D.delivered]);
+    expect(chips(delivered)[0].querySelector('svg[data-icon="badge-check"]')).toBeTruthy();
     expect(delivered.textContent).toContain(D.deadline.split("{")[0].trim());
     expect(nextAction(delivered)).toContain("awaiting this adult's acknowledgment");
-    expect(chips(acknowledged).map((c) => c.textContent)).toEqual([`✓✓${D.acknowledged}`]);
+    expect(chips(acknowledged).map((c) => c.textContent)).toEqual([D.acknowledged]);
+    expect(chips(acknowledged)[0].querySelector('svg[data-icon="list-checks"]')).toBeTruthy();
     expect(acknowledged.textContent).not.toContain(D.deadline.split("{")[0].trim());
     expect(nextAction(acknowledged)).toBe(`${D.nextAction} ${D.next.acknowledged}`);
   });
@@ -241,7 +247,9 @@ describe("D01 safety probe v5 — the disable note is never shown beside a row t
     const overdue = rows().find((r) => r.getAttribute("data-overdue") === "true")!;
     expect(overdue.getAttribute("data-status")).toBe("delivered");
     expect(nextAction(overdue)).toBe(`${D.nextAction} ${D.next.overdue}`);
-    expect(chips(overdue).map((c) => c.textContent)).toEqual([`✓${D.delivered}`, `◷${D.overdue}`]);
+    expect(chips(overdue).map((c) => c.textContent)).toEqual([D.delivered, D.overdue]);
+    expect(chips(overdue)[0].querySelector('svg[data-icon="badge-check"]')).toBeTruthy();
+    expect(chips(overdue)[1].querySelector('svg[data-icon="alarm-clock"]')).toBeTruthy();
     expect(rowEscalate().hasAttribute("disabled")).toBe(false);
     expect(container!.textContent).not.toContain(D.escalateQueued);
   });

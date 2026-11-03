@@ -68,7 +68,7 @@ export const REGULATION_BAND_ORDER: readonly LearnerPresentationAgeBand[] = [
 export interface RegulationTool {
   id: RegulationToolId;
   /** Decoration only. Every surface renders the label WORD beside it. */
-  emoji: string;
+  icon: "activity" | "timer" | "eye" | "music" | "moon" | "language" | "user";
   /** Key under REGULATION_I18N_NAMESPACE, e.g. "tools.breathe.label". */
   labelKey: string;
   /** Key under REGULATION_I18N_NAMESPACE for the one-line description. */
@@ -126,21 +126,21 @@ const FULL_CHOICE_MODES: readonly LearnerPresentationMode[] = [
 export const REGULATION_TOOLS: readonly RegulationTool[] = [
   {
     id: "breathe",
-    emoji: "🫁",
+    icon: "activity",
     labelKey: "tools.breathe.label",
     subKey: "tools.breathe.sub",
     offline: true,
   },
   {
     id: "quiet_timer",
-    emoji: "⏲️",
+    icon: "timer",
     labelKey: "tools.quietTimer.label",
     subKey: "tools.quietTimer.sub",
     offline: true,
   },
   {
     id: "grounding",
-    emoji: "👀",
+    icon: "eye",
     labelKey: "tools.grounding.label",
     subKey: "tools.grounding.sub",
     // Naming five things, then four, then three is a listing task. The
@@ -152,14 +152,14 @@ export const REGULATION_TOOLS: readonly RegulationTool[] = [
   },
   {
     id: "move",
-    emoji: "🤸",
+    icon: "activity",
     labelKey: "tools.move.label",
     subKey: "tools.move.sub",
     offline: true,
   },
   {
     id: "stretch",
-    emoji: "🙆",
+    icon: "activity",
     labelKey: "tools.stretch.label",
     subKey: "tools.stretch.sub",
     modes: FULL_CHOICE_MODES,
@@ -167,7 +167,7 @@ export const REGULATION_TOOLS: readonly RegulationTool[] = [
   },
   {
     id: "calm_audio",
-    emoji: "🎵",
+    icon: "music",
     labelKey: "tools.calmAudio.label",
     subKey: "tools.calmAudio.sub",
     modes: FULL_CHOICE_MODES,
@@ -175,14 +175,14 @@ export const REGULATION_TOOLS: readonly RegulationTool[] = [
   },
   {
     id: "low_stim",
-    emoji: "🌙",
+    icon: "moon",
     labelKey: "tools.lowStim.label",
     subKey: "tools.lowStim.sub",
     offline: true,
   },
   {
     id: "aac_need",
-    emoji: "🅰️",
+    icon: "language",
     labelKey: "tools.aacNeed.label",
     subKey: "tools.aacNeed.sub",
     offline: true,
@@ -190,7 +190,7 @@ export const REGULATION_TOOLS: readonly RegulationTool[] = [
   },
   {
     id: "get_my_adult",
-    emoji: "🧑‍🏫",
+    icon: "user",
     labelKey: "tools.getMyAdult.label",
     subKey: "tools.getMyAdult.sub",
     offline: true,

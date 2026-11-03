@@ -77,14 +77,14 @@ export function FocusDevicesCard({
     <Card padding="lg">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
-        <span className="text-[12.5px] text-muted-faint">{t("count", { count: devices.length })}</span>
+        <span className="text-xs text-muted-faint">{t("count", { count: devices.length })}</span>
       </div>
       <p role="status" aria-live="polite" className="sr-only">
         {statusNote}
       </p>
 
       {devices.length === 0 ? (
-        <p className="mt-3 text-[13.5px] text-muted">{t("empty", { learner: learnerName })}</p>
+        <p className="mt-3 text-sm text-muted">{t("empty", { learner: learnerName })}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {devices.map((d) => {
@@ -96,12 +96,12 @@ export function FocusDevicesCard({
                   <PlatformIcon platform={d.platform} deviceClass={d.deviceClass} />
                   <span className="text-sm font-extrabold text-ink">{d.name}</span>
                   <FocusTierBadge capability={d.capability} status={d.capabilityStatus} />
-                  <span className="rounded-pill bg-surface px-2 py-0.5 text-[10.5px] font-extrabold text-muted-strong">
+                  <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-extrabold text-muted-strong">
                     {tPair(`state.${d.setupState || "setup_pending"}`)}
                   </span>
                 </div>
 
-                <dl className="mt-2 grid gap-x-6 gap-y-1 text-[12.5px] text-muted sm:grid-cols-3">
+                <dl className="mt-2 grid gap-x-6 gap-y-1 text-xs text-muted sm:grid-cols-3">
                   <div>
                     <dt className="inline font-bold">{t("lastSync")}: </dt>
                     <dd className="inline">{d.lastHeartbeatAt ? relativeTime(d.lastHeartbeatAt) : t("never")}</dd>
@@ -126,14 +126,14 @@ export function FocusDevicesCard({
 
                 {/* Aivo Pad — Focus is included on this device; never charged. */}
                 {(d.entitlementSource === "device_included" || d.managementMode === "aivo_pad") && (
-                  <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[12.5px] font-bold text-emerald-800">
+                  <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-bold text-emerald-800">
                     {t("padIncluded")}
                   </p>
                 )}
 
                 {/* iOS — counts ONLY, plus the honest on-device note. */}
                 {d.platform === "ios" && (
-                  <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-[12.5px] text-muted">
+                  <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs text-muted">
                     <p className="font-bold text-muted-strong">
                       {t("ios.shieldCounts", {
                         apps: d.iosSelection?.apps ?? 0,
@@ -151,7 +151,7 @@ export function FocusDevicesCard({
 
                 {/* Android — pinning readiness; PINNED is honestly not LOCKED. */}
                 {d.platform === "android" && (
-                  <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-[12.5px] text-muted">
+                  <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs text-muted">
                     <p className="font-bold text-muted-strong">
                       {d.lockTaskState === "LOCK_TASK_MODE_LOCKED"
                         ? t("android.locked")
@@ -162,7 +162,7 @@ export function FocusDevicesCard({
                     {d.lockTaskState === "LOCK_TASK_MODE_PINNED" && <p className="mt-0.5">{t("android.pinnedHonest")}</p>}
                     {d.managementMode !== "android_device_owner" && (
                       <details className="mt-1">
-                        <summary className="cursor-pointer font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <summary className="cursor-pointer font-bold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
                           {t("android.managedOption")}
                         </summary>
                         <p className="mt-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 font-bold text-[#92400E]">
@@ -190,11 +190,11 @@ export function FocusDevicesCard({
       {/* Details drawer — the ONLY place technical identifiers may appear. */}
       <Modal open={detailsFor !== null} onClose={() => setDetailsFor(null)} title={detailsFor?.name} size="lg">
         {detailsFor && (
-          <div className="text-[13px] text-muted">
+          <div className="text-sm text-muted">
             <h3 className="font-heading text-sm font-bold text-ink">{t("drawer.reassignTitle")}</h3>
             <p className="mt-1">{t("drawer.reassignBody")}</p>
             <h3 className="mt-4 font-heading text-sm font-bold text-ink">{t("drawer.technicalTitle")}</h3>
-            <dl className="mt-2 grid gap-1.5 font-mono text-[12px]">
+            <dl className="mt-2 grid gap-1.5 font-mono text-xs">
               <div>
                 <dt className="inline font-bold">{t("drawer.deviceId")}: </dt>
                 <dd className="inline break-all">{detailsFor.id}</dd>
@@ -247,7 +247,7 @@ export function FocusDevicesCard({
         loading={removeBusy}
       />
       {removeError && (
-        <p role="alert" className="mt-2 text-[13px] font-semibold text-error">
+        <p role="alert" className="mt-2 text-sm font-semibold text-error">
           {removeError}
         </p>
       )}

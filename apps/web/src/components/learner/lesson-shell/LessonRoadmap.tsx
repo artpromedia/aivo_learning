@@ -49,7 +49,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
       </span>
     ) : state === "current" ? (
       <span
-        className="grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+        className="grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
         style={{ background: "var(--brand-600)" }}
         aria-hidden
       >
@@ -57,7 +57,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
       </span>
     ) : (
       <span
-        className="grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold"
+        className="grid size-6 shrink-0 place-items-center   font-extrabold"
         style={{ background: "var(--learner-warm-card-border)", color: "var(--learner-warm-ink-soft)" }}
         aria-hidden
       >
@@ -76,7 +76,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
           <li key={stage} aria-label={aria} aria-current={state === "current" ? "step" : undefined} className="shrink-0">
             <span
               className={cn(
-                "inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border px-3 py-1.5 text-[12px] font-extrabold",
+                "inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5  font-extrabold",
                 state === "done" && "border-emerald-200 bg-emerald-50 text-emerald-700",
                 // Upcoming stays visually quiet through weight + the plain
                 // pill, but its ink is AA-legible: muted-faint at 12px bold
@@ -102,9 +102,9 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
   // W2 §4.3 side rail: "My lesson" header, name-only rows, stage footer.
   const currentNumber = Math.min(currentIndex + 1, items.length);
   return (
-    <nav data-testid="lesson-roadmap" aria-label={t("a11y.roadmap")} className="rounded-[18px] border border-subtle bg-[#FCFAF7] p-3 shadow-card">
+    <nav data-testid="lesson-roadmap" aria-label={t("a11y.roadmap")} className="rounded-lg border border-subtle bg-[#FCFAF7] p-3 shadow-card">
       <div
-        className="mb-2 px-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]"
+        className="mb-2 px-1 text-xs font-extrabold uppercase tracking-[0.06em]"
         style={{ color: "var(--learner-warm-ink-soft)" }}
       >
         {t("myLesson")}
@@ -116,7 +116,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
             aria-label={aria}
             aria-current={state === "current" ? "step" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-[12px] px-2 py-1.5",
+              "flex items-center gap-2.5 rounded-lg px-2 py-1.5",
               state === "done" && "text-emerald-700",
               state === "upcoming" && "text-muted",
             )}
@@ -127,13 +127,13 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
             }
           >
             {dot(state, i)}
-            <span className={cn("min-w-0 truncate text-[12.5px]", state === "current" ? "font-extrabold" : "font-bold")} aria-hidden>
+            <span className={cn("min-w-0 truncate text-xs", state === "current" ? "font-extrabold" : "font-bold")} aria-hidden>
               {label}
             </span>
           </li>
         ))}
       </ol>
-      <div className="mt-2 px-1 text-[11px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+      <div className="mt-2 px-1 text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t("stageOf", { current: currentNumber, total: items.length })}
       </div>
     </nav>

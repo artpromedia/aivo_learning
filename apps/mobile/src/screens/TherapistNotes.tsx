@@ -1,14 +1,16 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { ResultState } from "@mobile/components/mobile-staff-caregiver";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, Session } from "@mobile/shared";
 import type { SessionNote } from "@/lib/api";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 import { useData } from "@mobile/useData";
 import { useRouteIntent } from "@mobile/AppContext";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, GradientButton } from "@mobile/components/ui";
+
+import { MobileCard, MobileField, MobileButton } from "@mobile/components/mobile-foundation";
+
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
 
@@ -39,7 +41,7 @@ export function TherapistNotes() {
   const stateT = useTranslations("mobile.states");
   const unavailableRecovery = stateT("errorBody");
   const errorText = useErrorText();
-  const intent = typeof useRouteIntent === "function" ? useRouteIntent("notes") : null;
+  const intent = useRouteIntent("notes");
   const caseload = useData<RosterStudent[]>(() => api.listCaseload(""), [], []);
   const list = caseload.data ?? [];
   const [activeId, setActiveId] = React.useState<string | null>(null);
@@ -200,7 +202,7 @@ export function TherapistNotes() {
   };
 
   if (requestedLearnerMissing || (hasExactIntent && sessions.status === "success" && requestedSessionId && !learnerSessions.some((session) => session.id === requestedSessionId))) {
-    return <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{stateT("errorBody")}</Text></View>;
+    return <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{unavailableRecovery}</Text></View>;
   }
 
   return (
@@ -233,12 +235,12 @@ export function TherapistNotes() {
 
       {/* A note belongs to a SESSION. Without one there is nothing to clear. */}
       {learnerSessions.length === 0 ? (
-        <Card>
+        <MobileCard>
           <Text style={s.cardHead}>{t("noSessions")}</Text>
           <Text style={s.noteBody}>{t("noSessionsBody")}</Text>
-        </Card>
+        </MobileCard>
       ) : (
-        <Card>
+        <MobileCard>
           <Text style={s.cardHead}>{t("newNoteFor", { name: learnerName })}</Text>
 
           <Text style={s.fieldLabel}>{t("sessionLabel")}</Text>
@@ -268,7 +270,8 @@ export function TherapistNotes() {
             })}
           </View>
 
-          <TextInput
+          <MobileField
+            label={t("newSessionNoteFor", { name: learnerName })}
             value={text}
             onChangeText={(next) => {
               if (next === text) return;
@@ -304,7 +307,7 @@ export function TherapistNotes() {
           ) : null}
 
           <View style={{ marginTop: 12, gap: 8 }}>
-            <GradientButton
+            <MobileButton
               label={busy ? t("saving") : filed ? t("fileAmendment") : t("fileNote")}
               icon="notes"
               onPress={() => void submit("final")}
@@ -321,33 +324,33 @@ export function TherapistNotes() {
               <Text style={s.draftButtonText}>{busy ? t("saving") : t("saveDraft")}</Text>
             </Pressable>
           </View>
-        </Card>
+        </MobileCard>
       )}
 
       {/* The SHARED history — the same rows the web client reads. */}
       <Text style={s.section}>{t("recentNotes")}</Text>
-      <DataState<SessionNote[]> r={notes} isEmpty={(d) => !d || d.length === 0}>
+      <ResultState<SessionNote[]> r={notes} isEmpty={(d) => !d || d.length === 0}>
         {(items) => (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: SPACE.sm }}>
             {items.map((n) => (
-              <Card key={n.id}>
+              <MobileCard key={n.id}>
                 <View style={s.noteHead}>
                   <Text style={s.noteCat}>{t("versionLabel", { version: n.version })}</Text>
                   <Text style={s.noteDate}>{new Date(n.createdAt).toLocaleDateString()}</Text>
                 </View>
                 <Text style={s.noteBody}>{n.body}</Text>
-              </Card>
+              </MobileCard>
             ))}
           </View>
         )}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
-  sub: { fontFamily: FONT.body, fontSize: 13.5, color: C.muted, marginTop: 4, marginBottom: 12 },
+  title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
+  sub: { fontFamily: FONT.body, fontSize: 14, color: C.muted, marginTop: 4, marginBottom: 12 },
   switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   sessionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   chip: {
@@ -356,13 +359,13 @@ const s = StyleSheet.create({
     // switches context, and a mis-tap files a note against the wrong learner.
     minHeight: 44,
     justifyContent: "center",
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.chip,
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: C.card,
   },
   chipActive: { backgroundColor: C.primaryWash, borderColor: C.primary },
-  chipText: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.muted },
+  chipText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.muted },
   chipTextActive: { color: C.primaryDeep },
   banner: {
     borderRadius: RADIUS.md,
@@ -372,16 +375,15 @@ const s = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
   },
-  bannerText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
+  bannerText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.ink },
   bannerRef: { fontFamily: FONT.body, fontSize: 12, color: C.muted, marginTop: 4 },
   cardHead: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink, marginBottom: 8 },
   fieldLabel: {
     fontFamily: FONT.bodyBold,
-    fontSize: 11.5,
+    fontSize: 12,
     letterSpacing: 0.6,
-    textTransform: "uppercase",
     color: C.muted,
-    marginBottom: 6,
+    marginBottom: SPACE.xs,
   },
   input: {
     minHeight: 120,
@@ -395,7 +397,7 @@ const s = StyleSheet.create({
     color: C.ink,
     textAlignVertical: "top",
   },
-  amendWarning: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.amber, marginTop: 8 },
+  amendWarning: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.amber, marginTop: 8 },
   draftButton: {
     minHeight: 44,
     justifyContent: "center",
@@ -405,17 +407,17 @@ const s = StyleSheet.create({
     borderColor: C.border,
     backgroundColor: C.card,
   },
-  draftButtonText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
+  draftButtonText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.ink },
   section: {
     fontFamily: FONT.bodyBold,
-    fontSize: 11.5,
+    fontSize: 12,
     letterSpacing: 0.8,
     color: C.muted,
-    marginTop: 18,
+    marginTop: SPACE.lg,
     marginBottom: 8,
   },
   noteHead: { flexDirection: "row", justifyContent: "space-between", gap: 8, marginBottom: 4 },
   noteCat: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primaryDeep },
   noteDate: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
-  noteBody: { fontFamily: FONT.body, fontSize: 13.5, color: C.ink, lineHeight: 20 },
+  noteBody: { fontFamily: FONT.body, fontSize: 14, color: C.ink, lineHeight: 20 },
 });

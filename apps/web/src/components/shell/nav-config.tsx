@@ -84,6 +84,12 @@ export function hrefFor(destination: NavDestination, activeLearnerId?: string | 
 
 const PRODUCT_ROLES: NavRole[] = ["parent", "caregiver", "teacher", "therapist"];
 
+export function primaryDestinationsForRole(role: NavRole): NavDestination[] {
+  return webDestinations(role)
+    .filter((destination) => destination.route && !destination.route.includes("["))
+    .slice(0, 7);
+}
+
 /**
  * Flat list for the legacy `NAV` API. Learner-parameterized destinations (the
  * parent's Living IEP, whose route carries `[learnerId]`) are omitted here
@@ -91,13 +97,11 @@ const PRODUCT_ROLES: NavRole[] = ["parent", "caregiver", "teacher", "therapist"]
  * registry-driven chrome below renders them with `hrefFor(destination, id)`.
  */
 const asNavItems = (role: NavRole): NavItem[] =>
-  webDestinations(role)
-    .filter((destination) => destination.route && !destination.route.includes("["))
-    .map((destination) => ({
-      key: destination.labelKey,
-      href: destination.route,
-      icon: iconFor(destination),
-    }));
+  primaryDestinationsForRole(role).map((destination) => ({
+    key: destination.labelKey,
+    href: destination.route,
+    icon: iconFor(destination),
+  }));
 
 /**
  * Per-role navigation.
@@ -130,13 +134,17 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.corrections", href: "/admin/district/corrections", icon: ShieldCheck, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     { key: "admin.nav.continuity", href: "/admin/continuity", icon: HeartHandshake, roles: ["district_admin", "school_admin"] },
-    // Evidence Program launch dashboard (EVIDENCE E1): activation, sessions,
-    // accessibility matrix coverage, retention and the PMF scorecard, honestly
-    // suppressed and provenance-stamped. audit:read gated.
+    // The tenant-scoped Learner Evidence dashboard stays here until B1's
+    // platform-scoped read ships; then it moves to platform-admin and this
+    // entry is removed. Operation receipts have no list endpoint yet (B2), so
+    // there is no /admin/receipts index entry — single receipts open from the
+    // action that produced them.
     { key: "admin.nav.evidence", href: "/admin/evidence", icon: FileBarChart, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.compliancePacks", href: "/admin/district/compliance-packs", icon: ClipboardCheck, roles: ["district_admin"] },
-    { key: "admin.nav.transitionCompliance", href: "/admin/compliance/transition", icon: ClipboardCheck, roles: ["district_admin"] },
+    // Compliance hub (R4): one entry over data residency + transition
+    // compliance; the hub page links to both consoles.
+    { key: "admin.nav.complianceHub", href: "/admin/compliance", icon: Globe2, roles: ["district_admin"] },
     { key: "admin.nav.trust", href: "/admin/safety", icon: ShieldCheck, roles: ["district_admin"] },
     // TENANT-scoped device fleet console (AIVO Pad policy, Lesson Lock,
     // enrollment) for the roles holding device:manage. Lives under
@@ -144,7 +152,6 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     // /admin/devices route is a banned PLATFORM path (admin-separation),
     // exactly as /admin/district/learners coexists with banned /admin/learners.
     { key: "admin.nav.devices", href: "/admin/district/devices", icon: TabletSmartphone, roles: ["district_admin", "school_admin"] },
-    { key: "admin.nav.residency", href: "/admin/compliance/residency", icon: Globe2, roles: ["district_admin"] },
     { key: "admin.nav.interventions", href: "/admin/district/interventions", icon: LifeBuoy, roles: ["district_admin"] },
     { key: "admin.nav.classrooms", href: "/admin/district/classrooms", icon: NotebookPen, roles: ["district_admin"] },
     { key: "admin.nav.families", href: "/admin/district/families", icon: HeartHandshake, roles: ["district_admin"] },
@@ -273,6 +280,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/district/devices",
         "/admin/district/integrations",
         "/admin/district/migration",
+        "/admin/district/corrections",
         "/admin/district/exports",
       ],
     },
@@ -281,8 +289,7 @@ const ADMIN_GROUP_DEFS: Readonly<
       labelKey: "admin.navGroups.trustAdmin",
       hrefs: [
         "/admin/safety",
-        "/admin/compliance/residency",
-        "/admin/compliance/transition",
+        "/admin/compliance",
         "/admin/district/activity",
         "/admin/district/sso",
         "/admin/district/scim",

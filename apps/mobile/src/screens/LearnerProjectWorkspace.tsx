@@ -19,7 +19,8 @@ import {
 } from "@mobile/lib/learning-experience/api";
 import { newIdempotencyKey } from "@mobile/lib/learning-experience/transport";
 import type { Project } from "@mobile/lib/learning-experience/types";
-import { Button, Field, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { Button, Field, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/mobile-learner-auth-b/lx";
+import { MobileState } from "@mobile/components/mobile-foundation";
 
 type ProjectConflict = {
   mine: string;
@@ -57,6 +58,7 @@ export function LearnerProjectWorkspace({ tablet = false }: { tablet?: boolean }
   const learnerId = useSessionUserId();
   const accountId = currentDurableAccount() ?? learnerId;
   const [project, setProject] = React.useState<Project | null>(null);
+  const [loadFailed, setLoadFailed] = React.useState(false);
   const [text, setText] = React.useState("");
   const [reflection, setReflection] = React.useState("");
   const [altText, setAltText] = React.useState("");
@@ -67,7 +69,7 @@ export function LearnerProjectWorkspace({ tablet = false }: { tablet?: boolean }
   const [portfolioMessage, setPortfolioMessage] = React.useState("");
   const artifact = project?.artifacts[0];
   const editKey = React.useRef(newIdempotencyKey());
-  const reload = React.useCallback(async () => { if (!projectId) return; const result = await getProject(projectId); if (result.ok) { setProject(result.data); const initial = result.data.artifacts[0]?.revisions.find((r) => r.revisionId === result.data.artifacts[0]?.currentRevisionId)?.content; if (initial?.kind === "text") setText(initial.text); } }, [projectId]);
+  const reload = React.useCallback(async () => { if (!projectId) return; const result = await getProject(projectId); setLoadFailed(!result.ok); if (result.ok) { setProject(result.data); const initial = result.data.artifacts[0]?.revisions.find((r) => r.revisionId === result.data.artifacts[0]?.currentRevisionId)?.content; if (initial?.kind === "text") setText(initial.text); } }, [projectId]);
   React.useEffect(() => { void reload(); }, [reload]);
   React.useEffect(() => {
     if (!accountId || !projectId || !artifact) return;
@@ -78,7 +80,9 @@ export function LearnerProjectWorkspace({ tablet = false }: { tablet?: boolean }
     return () => { active = false; };
   }, [accountId, projectId, artifact?.artifactId]);
   const saveDraft = (value: string) => { setText(value); if (accountId && projectId && artifact) void AsyncStorage.setItem(`lx:draft:${accountId}:${projectId}:${artifact.artifactId}`, value); };
-  if (!project) return <Page title={t("projects.openingProject")}><Notice>{t("shared.unavailable.body")}</Notice></Page>;
+  if (!project) return <Page title={t("projects.openingProject")}>{loadFailed || !projectId
+    ? <MobileState kind="unavailable" reason={t("shared.unavailable.body")} onRetry={projectId ? () => void reload() : undefined} testID="learner-project-unavailable" />
+    : <MobileState kind="loading" testID="learner-project-loading" />}</Page>;
   const revisionId = artifact?.currentRevisionId ?? "";
   const save = async () => {
     if (!artifact || !revisionId) return;

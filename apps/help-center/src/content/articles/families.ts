@@ -155,7 +155,7 @@ export const familiesArticles = [
         { title: "Resend", text: "For a pending invite, choose **Resend** to send a fresh link." },
         { title: "Revoke", text: "For a pending or accepted member, choose **Revoke** to remove access immediately." },
       ),
-      warn("Revoking access takes effect right away. The person can no longer view the learner or communicate through AIVO."),
+      warn("Revoking access takes effect right away. The person can no longer view the learner or communicate through Aivo."),
     ],
   }),
 
@@ -170,7 +170,7 @@ export const familiesArticles = [
     tags: ["rbac", "roles", "access control", "permissions", "parent controlled"],
     related: ["invite-your-care-team", "caregiver-permissions", "therapist-permissions", "role-based-access-control"],
     blocks: [
-      p("AIVO uses **role-based access control (RBAC)**: each person you invite has a role, and the role determines what they can see and do. You own the account and control every grant."),
+      p("Aivo uses **role-based access control (RBAC)**: each person you invite has a role, and the role determines what they can see and do. You own the account and control every grant."),
       ul(
         "Grant access per learner, not just per account.",
         "Each role has sensible default permissions you can review.",
@@ -204,7 +204,7 @@ export const familiesArticles = [
   defineArticle({
     slug: "understanding-reports",
     title: "Understanding reports",
-    summary: "How to read AIVO reports and what mastery and goal indicators mean.",
+    summary: "How to read Aivo reports and what mastery and goal indicators mean.",
     categoryId: CAT,
     subcategoryId: "progress",
     audiences: ["parent", "teacher", "caregiver"],
@@ -225,7 +225,7 @@ export const familiesArticles = [
   defineArticle({
     slug: "messaging-teachers-and-therapists",
     title: "Messaging teachers and therapists",
-    summary: "Communicate with your care team inside AIVO.",
+    summary: "Communicate with your care team inside Aivo.",
     categoryId: CAT,
     subcategoryId: "progress",
     audiences: ["parent"],
@@ -233,7 +233,7 @@ export const familiesArticles = [
     tags: ["messaging", "message teacher", "message therapist", "communication"],
     related: ["invite-your-care-team", "manage-consent"],
     blocks: [
-      p("Stay in touch with the people supporting your learner without leaving AIVO."),
+      p("Stay in touch with the people supporting your learner without leaving Aivo."),
       ul(
         "Message teachers and therapists you've connected with.",
         "Keep communication tied to the relevant learner.",
@@ -316,7 +316,7 @@ export const familiesArticles = [
         { title: "Open the learner profile", text: "Choose **Rebaseline**." },
         { title: "Run a short activity", text: "Like the first baseline, it's brief and friendly — not a test." },
       ),
-      note("Lessons keep adjusting between baselines, and AIVO recommends a periodic rebaseline automatically — you can also start one anytime you need a reset."),
+      note("Lessons keep adjusting between baselines, and Aivo recommends a periodic rebaseline automatically — you can also start one anytime you need a reset."),
     ],
   }),
 

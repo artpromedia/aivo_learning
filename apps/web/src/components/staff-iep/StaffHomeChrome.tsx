@@ -38,7 +38,7 @@ export function StaffHomeHeader({
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="font-heading text-xl font-bold text-ink">{title}</h1>
-        <p className="text-[13px] font-semibold text-muted-strong">{subtitle}</p>
+        <p className="text-sm font-semibold text-muted-strong">{subtitle}</p>
       </div>
       <Freshness fetchedAt={fetchedAt} onRefresh={onRefresh} />
     </div>
@@ -70,11 +70,11 @@ export function PartialReadBanner({
       role="alert"
       className="flex flex-wrap items-center justify-between gap-2.5 rounded-input border border-amber-200 bg-amber-50 px-4 py-3"
     >
-      <span className="text-[12.5px] font-bold text-amber-800">{text}</span>
+      <span className="text-xs font-bold text-amber-800">{text}</span>
       <button
         type="button"
         onClick={onRetry}
-        className="rounded-pill border border-amber-300 bg-card px-3.5 py-1.5 text-[12px] font-extrabold text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="rounded-pill border border-amber-300 bg-card px-3.5 py-1.5 text-xs font-extrabold text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {retryLabel}
       </button>
@@ -97,10 +97,10 @@ export function StaffQueueHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div>
-        <h2 id={id} className="text-[14px] font-extrabold text-ink">
+        <h2 id={id} className="text-sm font-extrabold text-ink">
           {title}
         </h2>
-        <p className="text-[12px] text-muted-faint">{subtitle}</p>
+        <p className="text-xs text-muted-faint">{subtitle}</p>
       </div>
       {action}
     </div>
@@ -113,8 +113,8 @@ export function DuePill({ label, urgent }: { label: string; urgent: boolean }) {
     <span
       className={
         urgent
-          ? "inline-flex items-center whitespace-nowrap rounded-pill border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-extrabold text-red-700"
-          : "inline-flex items-center whitespace-nowrap rounded-pill border border-default bg-surface px-2.5 py-0.5 text-[11px] font-extrabold text-muted-strong"
+          ? "inline-flex items-center whitespace-nowrap rounded-pill border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-extrabold text-red-700"
+          : "inline-flex items-center whitespace-nowrap rounded-pill border border-default bg-surface px-2.5 py-0.5 text-xs font-extrabold text-muted-strong"
       }
     >
       {label}
@@ -126,14 +126,14 @@ export function DuePill({ label, urgent }: { label: string; urgent: boolean }) {
 export function HomeSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-3">
-      <div className="h-10 w-64 animate-pulse rounded-[10px] bg-slate-100" />
+      <div className="h-10 w-64 animate-pulse rounded-md bg-slate-100" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[72px] animate-pulse rounded-[16px] bg-slate-100" />
+          <div key={i} className="h-[72px] animate-pulse rounded-lg bg-slate-100" />
         ))}
       </div>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-[84px] animate-pulse rounded-[16px] bg-slate-100" />
+        <div key={i} className="h-[84px] animate-pulse rounded-lg bg-slate-100" />
       ))}
     </div>
   );

@@ -50,13 +50,13 @@ function Row({ revision }: { revision: ProfileRevisionSummary }) {
     tone: "bg-slate-100 text-slate-600",
   };
   return (
-    <li className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-[11px] border border-subtle bg-surface px-3.5 py-2.5">
-      <span className="text-[13px] font-extrabold text-ink">v{revision.profileVersion}</span>
-      <span className="text-[12.5px] text-muted-strong">{trigger}</span>
-      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${status.tone}`}>
+    <li className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-md border border-subtle bg-surface px-3.5 py-2.5">
+      <span className="text-sm font-extrabold text-ink">v{revision.profileVersion}</span>
+      <span className="text-xs text-muted-strong">{trigger}</span>
+      <span className={`rounded-sm px-2 py-0.5 text-xs font-bold ${status.tone}`}>
         {status.label}
       </span>
-      <span className="ml-auto text-[11.5px] text-muted-faint">
+      <span className="ml-auto text-xs text-muted">
         {when(revision.reviewedAt ?? revision.createdAt)}
       </span>
     </li>
@@ -76,12 +76,12 @@ export function ProfileVersionTimeline({ learnerId }: { learnerId: string }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <div className="mb-1 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
-        <History className="size-[17px] text-primary" aria-hidden />
+    <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+      <div className="mb-1 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
+        <History className="size-[17px] text-action" aria-hidden />
         Learning profile history
       </div>
-      <p className="mb-3 text-[12.5px] text-muted-faint">
+      <p className="mb-3 text-xs text-muted">
         Every version is kept — what triggered it and whether it is the one lessons use.
       </p>
       <ul className="flex flex-col gap-2">

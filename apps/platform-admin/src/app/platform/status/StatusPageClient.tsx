@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
+import { useTranslations } from "next-intl";
 import {
   createStatusIncident,
   postStatusIncidentUpdate,
@@ -21,7 +22,7 @@ import {
 } from "@/lib/platform-api/status-page";
 
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const STATUS_TONE: Record<string, "ok" | "warn" | "danger" | "info" | "neutral"> = {
   operational: "ok",
@@ -44,7 +45,6 @@ const NEXT_LIFECYCLE: Record<string, string[]> = {
   resolved: [],
 };
 
-const label = (v: string) => v.replaceAll("_", " ");
 const fmt = (iso: string | null) => (iso ? iso.replace("T", " ").slice(0, 16) + " UTC" : "—");
 
 /**
@@ -65,6 +65,7 @@ export function StatusPageClient({
   incidents: StatusIncidentRow[] | null;
   maintenances: StatusMaintenanceRow[] | null;
 }) {
+  const t = useTranslations("platformB.status");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -90,9 +91,7 @@ export function StatusPageClient({
       <CrossServiceRead kind="preview" />
       {error ? (
         <Card className="border-red-200 bg-red-50">
-          <p className="text-[13px] font-semibold text-red-800">
-            The status service refused the change: {error}
-          </p>
+          <p className="text-sm font-semibold text-red-800">{t("mutationRefused", { reason: error })}</p>
         </Card>
       ) : null}
 
@@ -126,12 +125,9 @@ export function StatusPageClient({
   );
 }
 
-function Unavailable({ what }: { what: string }) {
-  return (
-    <p className="text-[13px] text-slate-500">
-      {what} could not be read — the store is unknown, not empty. See the banner above.
-    </p>
-  );
+function Unavailable({ what }: { what: "components" | "incidents" | "maintenance" }) {
+  const t = useTranslations("platformB.status");
+  return <p role="status" className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{t(`readFailure.${what}`)}</p>;
 }
 
 // ── Components ─────────────────────────────────────────────────────────────
@@ -147,18 +143,19 @@ function ComponentsSection({
   busy: boolean;
   onSetStatus: (id: string, status: string) => Promise<boolean>;
 }) {
+  const t = useTranslations("platformB.status");
   const [pending, setPending] = useState<Record<string, string>>({});
   return (
     <Card>
-      <h2 className="font-heading text-lg font-semibold text-ink">Components</h2>
-      <p className="mt-1 text-[13px] text-slate-500">
-        Effective status includes dependency rollup — it is what the public page shows.
+      <h2 className="font-heading text-lg font-semibold text-ink">{t("components.title")}</h2>
+      <p className="mt-1 text-sm text-slate-500">
+        {t("components.description")}
       </p>
       <div className="mt-4 space-y-2.5">
         {components === null ? (
-          <Unavailable what="Components" />
+          <Unavailable what="components" />
         ) : components.length === 0 ? (
-          <p className="text-[13px] text-slate-500">No components exist yet in the status store.</p>
+          <p className="text-sm text-slate-500">{t("components.empty")}</p>
         ) : (
           components.map((c) => (
             <div
@@ -166,24 +163,24 @@ function ComponentsSection({
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-plane-200 px-4 py-3"
             >
               <div>
-                <div className="text-[14px] font-semibold text-slate-800">{c.name}</div>
-                <div className="text-[12px] text-slate-500">
-                  {c.group || "Ungrouped"} · <span className="font-mono">{c.id}</span>
+                <div className="text-sm font-semibold text-slate-800">{c.name}</div>
+                <div className="text-xs text-slate-500">
+                  {c.group || t("ungrouped")} · <span className="font-mono">{c.id}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
-                <Badge tone={STATUS_TONE[c.effectiveStatus] ?? "neutral"}>{label(c.effectiveStatus)}</Badge>
+                <Badge tone={STATUS_TONE[c.effectiveStatus] ?? "neutral"}>{t(`labels.${c.effectiveStatus}`)}</Badge>
                 {canManage ? (
                   <>
                     <select
-                      aria-label={`Set status for ${c.name}`}
+                      aria-label={t("components.setStatus", { name: c.name })}
                       value={pending[c.id] ?? c.status}
                       onChange={(e) => setPending((p) => ({ ...p, [c.id]: e.target.value }))}
-                      className="rounded-xl border border-plane-200 px-2.5 py-1.5 text-[12.5px] text-ink"
+                      className="rounded-xl border border-plane-200 px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                     >
                       {COMPONENT_STATUSES.map((s) => (
                         <option key={s} value={s}>
-                          {label(s)}
+                          {t(`labels.${s}`)}
                         </option>
                       ))}
                     </select>
@@ -192,7 +189,7 @@ function ComponentsSection({
                       disabled={busy || (pending[c.id] ?? c.status) === c.status}
                       onClick={() => void onSetStatus(c.id, pending[c.id] ?? c.status)}
                     >
-                      Apply
+                      {t("apply")}
                     </Button>
                   </>
                 ) : null}
@@ -216,21 +213,22 @@ function ComponentPicker({
   selected: string[];
   onToggle: (id: string) => void;
 }) {
+  const t = useTranslations("platformB.status");
   if (components.length === 0) {
-    return <p className="mt-1 text-[12px] text-slate-500">No components available to attach.</p>;
+    return <p className="mt-1 text-xs text-slate-500">{t("components.noneToAttach")}</p>;
   }
   return (
     <div className="mt-1 flex flex-wrap gap-2">
       {components.map((c) => (
         <label
           key={c.id}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-plane-200 px-3 py-1.5 text-[12.5px] text-slate-700 has-[:checked]:border-aivo-primary has-[:checked]:bg-aivo-primary/5"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-plane-200 px-3 py-1.5 text-xs text-slate-700 has-[:checked]:border-aivo-primary has-[:checked]:bg-aivo-primary/5"
         >
           <input
             type="checkbox"
             checked={selected.includes(c.id)}
             onChange={() => onToggle(c.id)}
-            className="accent-aivo-primary"
+            className="accent-aivo-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
           {c.name}
         </label>
@@ -260,6 +258,7 @@ function IncidentsSection({
   onTransition: (id: string, lifecycle: string, message?: string) => Promise<boolean>;
   onPostUpdate: (id: string, body: string) => Promise<boolean>;
 }) {
+  const t = useTranslations("platformB.status");
   const [title, setTitle] = useState("");
   const [impact, setImpact] = useState("minor");
   const [componentIds, setComponentIds] = useState<string[]>([]);
@@ -268,33 +267,34 @@ function IncidentsSection({
 
   return (
     <Card>
-      <h2 className="font-heading text-lg font-semibold text-ink">Incidents</h2>
-      <p className="mt-1 text-[13px] text-slate-500">
-        Declaring an incident posts an opening update and degrades its components on the public page;
-        resolving restores them.
+      <h2 className="font-heading text-lg font-semibold text-ink">{t("incidents.title")}</h2>
+      <p className="mt-1 text-sm text-slate-500">
+        {t("incidents.description")}
       </p>
 
       <div className="mt-4 space-y-3">
         {unavailable ? (
-          <Unavailable what="Incidents" />
+          <Unavailable what="incidents" />
         ) : active.length === 0 ? (
-          <p className="text-[13px] text-slate-500">No active incidents in the status store.</p>
+          <p className="text-sm text-slate-500">{t("incidents.empty")}</p>
         ) : (
           active.map((i) => (
             <div key={i.id} className="rounded-xl border border-plane-200 px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[14px] font-semibold text-slate-800">{i.title}</span>
-                  <span className="ml-2 font-mono text-[11px] text-slate-400">{i.id}</span>
+                  <span className="text-sm font-semibold text-slate-800">{i.title}</span>
+                  <span className="ml-2 font-mono text-xs text-slate-500">{i.id}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge tone={LIFECYCLE_TONE[i.lifecycle] ?? "neutral"}>{i.lifecycle}</Badge>
-                  <Badge tone="neutral">impact: {i.impact}</Badge>
+                  <Badge tone={LIFECYCLE_TONE[i.lifecycle] ?? "neutral"}>{t(`labels.${i.lifecycle}`)}</Badge>
+                  <Badge tone="neutral">{t("incidents.impact", { impact: t(`impacts.${i.impact}`) })}</Badge>
                 </div>
               </div>
-              <p className="mt-1 text-[12px] text-slate-500">
-                Components: {i.affectedComponentIds.length > 0 ? i.affectedComponentIds.join(", ") : "none"} ·
-                opened {fmt(i.createdAt)}
+              <p className="mt-1 text-xs text-slate-500">
+                {t("incidents.components", {
+                  components: i.affectedComponentIds.length > 0 ? i.affectedComponentIds.join(", ") : t("none"),
+                  opened: fmt(i.createdAt),
+                })}
               </p>
               {canManage ? (
                 <div className="mt-3 space-y-2.5">
@@ -306,17 +306,17 @@ function IncidentsSection({
                         disabled={busy}
                         onClick={() => void onTransition(i.id, next)}
                       >
-                        Mark {next}
+                        {t("incidents.mark", { status: t(`labels.${next}`) })}
                       </Button>
                     ))}
                   </div>
                   <div className="flex items-end gap-2">
-                    <label className="grow text-[12px] font-semibold text-slate-600">
-                      Post a public update
+                    <label className="grow text-xs font-semibold text-slate-600">
+                      {t("incidents.postUpdate")}
                       <input
                         value={updateDrafts[i.id] ?? ""}
                         onChange={(e) => setUpdateDrafts((d) => ({ ...d, [i.id]: e.target.value }))}
-                        placeholder="What subscribers and the public page should read"
+                        placeholder={t("incidents.updatePlaceholder")}
                         className={FIELD}
                       />
                     </label>
@@ -329,7 +329,7 @@ function IncidentsSection({
                         }
                       }}
                     >
-                      Post
+                      {t("post")}
                     </Button>
                   </div>
                 </div>
@@ -341,25 +341,25 @@ function IncidentsSection({
 
       {canManage && !unavailable ? (
         <div className="mt-5 rounded-xl border border-plane-200 bg-plane-50/50 px-4 py-4">
-          <h3 className="text-[14px] font-semibold text-slate-800">Declare an incident</h3>
+          <h3 className="text-sm font-semibold text-slate-800">{t("incidents.declare")}</h3>
           <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-[12px] font-semibold text-slate-600">
-              Title
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Elevated API latency" className={FIELD} />
+            <label className="text-xs font-semibold text-slate-600">
+              {t("titleLabel")}
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("incidents.titlePlaceholder")} className={FIELD} />
             </label>
-            <label className="text-[12px] font-semibold text-slate-600">
-              Impact
+            <label className="text-xs font-semibold text-slate-600">
+              {t("impactLabel")}
               <select value={impact} onChange={(e) => setImpact(e.target.value)} className={FIELD}>
                 {INCIDENT_IMPACTS.map((v) => (
                   <option key={v} value={v}>
-                    {v}
+                    {t(`impacts.${v}`)}
                   </option>
                 ))}
               </select>
             </label>
           </div>
-          <div className="mt-2 text-[12px] font-semibold text-slate-600">
-            Affected components
+          <div className="mt-2 text-xs font-semibold text-slate-600">
+            {t("incidents.affectedComponents")}
             <ComponentPicker
               components={components}
               selected={componentIds}
@@ -368,12 +368,12 @@ function IncidentsSection({
               }
             />
           </div>
-          <label className="mt-2 block text-[12px] font-semibold text-slate-600">
-            Initial update (public)
+          <label className="mt-2 block text-xs font-semibold text-slate-600">
+            {t("incidents.initialUpdate")}
             <input
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="We are investigating elevated latency…"
+              placeholder={t("incidents.initialUpdatePlaceholder")}
               className={FIELD}
             />
           </label>
@@ -395,7 +395,7 @@ function IncidentsSection({
                 }
               }}
             >
-              Declare incident
+              {t("incidents.declare")}
             </Button>
           </div>
         </div>
@@ -403,12 +403,12 @@ function IncidentsSection({
 
       {resolved.length > 0 ? (
         <div className="mt-5">
-          <h3 className="text-[13px] font-semibold text-slate-600">Recently resolved</h3>
+          <h3 className="text-sm font-semibold text-slate-600">{t("incidents.recentlyResolved")}</h3>
           <ul className="mt-2 space-y-1.5">
             {resolved.slice(0, 5).map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-2 text-[13px] text-slate-600">
+              <li key={i.id} className="flex items-center justify-between gap-2 text-sm text-slate-600">
                 <span>{i.title}</span>
-                <span className="text-[12px] text-slate-400">resolved {fmt(i.resolvedAt)}</span>
+                <span className="text-xs text-slate-500">{t("incidents.resolvedAt", { time: fmt(i.resolvedAt) })}</span>
               </li>
             ))}
           </ul>
@@ -439,6 +439,7 @@ function MaintenanceSection({
     scheduledEnd: string;
   }) => Promise<boolean>;
 }) {
+  const t = useTranslations("platformB.status");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [componentIds, setComponentIds] = useState<string[]>([]);
@@ -454,12 +455,12 @@ function MaintenanceSection({
 
   return (
     <Card>
-      <h2 className="font-heading text-lg font-semibold text-ink">Scheduled maintenance</h2>
+      <h2 className="font-heading text-lg font-semibold text-ink">{t("maintenance.title")}</h2>
       <div className="mt-4 space-y-2.5">
         {maintenances === null ? (
-          <Unavailable what="Maintenance windows" />
+          <Unavailable what="maintenance" />
         ) : maintenances.length === 0 ? (
-          <p className="text-[13px] text-slate-500">No maintenance windows in the status store.</p>
+          <p className="text-sm text-slate-500">{t("maintenance.empty")}</p>
         ) : (
           maintenances.map((m) => (
             <div
@@ -467,14 +468,14 @@ function MaintenanceSection({
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-plane-200 px-4 py-3"
             >
               <div>
-                <div className="text-[14px] font-semibold text-slate-800">{m.title}</div>
-                <div className="text-[12px] text-slate-500">
+                <div className="text-sm font-semibold text-slate-800">{m.title}</div>
+                <div className="text-xs text-slate-500">
                   {fmt(m.scheduledStart)} → {fmt(m.scheduledEnd)}
                   {m.componentIds.length > 0 ? ` · ${m.componentIds.join(", ")}` : ""}
                 </div>
               </div>
               <Badge tone={m.state === "in_progress" ? "info" : m.state === "scheduled" ? "neutral" : "ok"}>
-                {label(m.state)}
+                {t(`labels.${m.state}`)}
               </Badge>
             </div>
           ))
@@ -483,27 +484,27 @@ function MaintenanceSection({
 
       {canManage && maintenances !== null ? (
         <div className="mt-5 rounded-xl border border-plane-200 bg-plane-50/50 px-4 py-4">
-          <h3 className="text-[14px] font-semibold text-slate-800">Schedule maintenance</h3>
+          <h3 className="text-sm font-semibold text-slate-800">{t("maintenance.schedule")}</h3>
           <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-[12px] font-semibold text-slate-600">
-              Title
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Database failover drill" className={FIELD} />
+            <label className="text-xs font-semibold text-slate-600">
+              {t("titleLabel")}
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("maintenance.titlePlaceholder")} className={FIELD} />
             </label>
-            <label className="text-[12px] font-semibold text-slate-600">
-              Description
-              <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Brief read-only window possible" className={FIELD} />
+            <label className="text-xs font-semibold text-slate-600">
+              {t("descriptionLabel")}
+              <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("maintenance.descriptionPlaceholder")} className={FIELD} />
             </label>
-            <label className="text-[12px] font-semibold text-slate-600">
-              Starts (local time)
+            <label className="text-xs font-semibold text-slate-600">
+              {t("maintenance.starts")}
               <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} className={FIELD} />
             </label>
-            <label className="text-[12px] font-semibold text-slate-600">
-              Ends (local time)
+            <label className="text-xs font-semibold text-slate-600">
+              {t("maintenance.ends")}
               <input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} className={FIELD} />
             </label>
           </div>
-          <div className="mt-2 text-[12px] font-semibold text-slate-600">
-            Components
+          <div className="mt-2 text-xs font-semibold text-slate-600">
+            {t("components.title")}
             <ComponentPicker
               components={components}
               selected={componentIds}
@@ -533,7 +534,7 @@ function MaintenanceSection({
                 }
               }}
             >
-              Schedule
+              {t("maintenance.schedule")}
             </Button>
           </div>
         </div>

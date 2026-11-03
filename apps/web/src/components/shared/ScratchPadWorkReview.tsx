@@ -113,34 +113,34 @@ function WorkCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <NotebookPen className="size-4 text-primary" aria-hidden />
-            <span className="font-heading text-[15px] font-bold text-ink">
+            <span className="font-heading text-base font-bold text-ink">
               {t(`modes.${session.mode}` as never)}
             </span>
-            <span className={cn("rounded-pill px-2.5 py-0.5 text-[11px] font-extrabold uppercase", statusColor[session.status] ?? "bg-gray-100 text-gray-600")}>
+            <span className={cn("rounded-pill px-2.5 py-0.5 text-xs font-extrabold uppercase", statusColor[session.status] ?? "bg-gray-100 text-gray-600")}>
               {t(`status.${session.status}` as never)}
             </span>
             {session.tutorKey && (
-              <span className="rounded-pill bg-primary/5 px-2.5 py-0.5 text-[11px] font-bold text-primary-dark">
+              <span className="rounded-pill bg-primary/5 px-2.5 py-0.5 text-xs font-bold text-primary-dark">
                 {session.tutorKey}
               </span>
             )}
             {session.subjectId && (
-              <span className="rounded-pill bg-primary/5 px-2.5 py-0.5 text-[11px] font-bold text-primary-dark">
+              <span className="rounded-pill bg-primary/5 px-2.5 py-0.5 text-xs font-bold text-primary-dark">
                 {session.subjectId}
               </span>
             )}
           </div>
           {session.prompt && (
-            <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-muted">{session.prompt}</p>
+            <p className="mt-1.5 text-sm font-semibold leading-relaxed text-muted">{session.prompt}</p>
           )}
-          <p className="mt-1 text-[11.5px] text-muted-faint">
+          <p className="mt-1 text-xs text-muted-faint">
             {new Date(session.createdAt).toLocaleDateString()} · {t("supportLevel")}: {t(`support.${session.supportLevel}` as never)}
           </p>
         </div>
       </div>
 
       {(session.status === "submitted" || session.status === "reviewed") && (
-        <div className="mt-3 overflow-hidden rounded-[14px] border border-subtle">
+        <div className="mt-3 overflow-hidden rounded-lg border border-subtle">
           {/* Authenticated preview stream — cookie-authed, ledgered, no public URL. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -153,18 +153,18 @@ function WorkCard({
       )}
 
       {entry.recognitionSummary && (
-        <p className="mt-2 text-[12px] font-semibold text-muted">
+        <p className="mt-2 text-xs font-semibold text-muted">
           {t("recognition")}: {t(`confidence.${entry.recognitionSummary.confidenceBand}` as never)}
           {entry.recognitionSummary.requiresHumanReview && ` · ${t("needsReview")}`}
         </p>
       )}
 
       {entry.latestFeedback && (
-        <div className="mt-3 rounded-[12px] bg-primary/5 px-3.5 py-2.5">
-          <span className="text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">
+        <div className="mt-3 rounded-lg bg-primary/5 px-3.5 py-2.5">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-primary-dark">
             {t(`actors.${entry.latestFeedback.actorType}` as never)}
           </span>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-ink">{entry.latestFeedback.feedbackText}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-ink">{entry.latestFeedback.feedbackText}</p>
         </div>
       )}
 
@@ -172,7 +172,7 @@ function WorkCard({
         <div className="mt-3">
           {feedbackOpen ? (
             <div className="space-y-2">
-              <label htmlFor={`fb-${session.id}`} className="text-[12px] font-bold text-muted">
+              <label htmlFor={`fb-${session.id}`} className="text-xs font-bold text-muted">
                 {t("feedbackLabel")}
               </label>
               <textarea
@@ -180,21 +180,21 @@ function WorkCard({
                 value={feedbackText}
                 onChange={(event) => setFeedbackText(event.target.value)}
                 rows={2}
-                className="w-full resize-y rounded-[12px] border border-primary/20 bg-surface px-3 py-2 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full resize-y rounded-lg border border-primary/20 bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => void sendFeedback()}
                   disabled={sending || !feedbackText.trim()}
-                  className="rounded-[10px] bg-primary px-3.5 py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
+                  className="rounded-md bg-primary px-3.5 py-2 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   {t("sendFeedback")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setFeedbackOpen(false)}
-                  className="rounded-[10px] bg-card px-3.5 py-2 text-[13px] font-bold text-muted shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="rounded-md bg-card px-3.5 py-2 text-sm font-bold text-muted shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {t("cancel")}
                 </button>
@@ -204,7 +204,7 @@ function WorkCard({
             <button
               type="button"
               onClick={() => setFeedbackOpen(true)}
-              className="rounded-[10px] bg-primary/5 px-3.5 py-2 text-[13px] font-bold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-md bg-primary/5 px-3.5 py-2 text-sm font-bold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {t("giveFeedback")}
             </button>

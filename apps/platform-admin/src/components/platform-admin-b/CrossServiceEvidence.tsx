@@ -9,6 +9,11 @@ import {
 } from "@/lib/platform-api/cross-service-reads";
 
 type Kind = "revocations" | "tenant" | "provider" | "preview" | "outcomes" | "audit";
+/** Every field `auditSchema` keeps on an audit item's `details`, in display order. */
+const AUDIT_DETAIL_KEYS = [
+  "action", "reason", "paused", "killSwitch", "fromStage", "toStage", "fromRollout", "toRollout",
+  "toolId", "disabled", "incidentId", "title", "traceIds", "secondApprover",
+] as const;
 export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown }) {
   const t = useTranslations("crossServiceReads");
   const format = useFormatter();
@@ -122,13 +127,21 @@ export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown
   const parsed = auditSchema.safeParse(data);
   if (!parsed.success) return <p role="status">{t("unavailable")}</p>;
   const value = parsed.data;
-  const detail = (details: typeof value.items[number]["details"]) => <dl className="space-y-1">
-    {Object.entries(details).map(([key, item]) => <div key={key}>
-      <dt className="font-bold">{t(`details.${key}`)}</dt>
-      <dd>{typeof item === "boolean" ? field(item ? "yes" : "no") : Array.isArray(item) ? item.join(", ") || missing : item ?? missing}</dd>
-    </div>)}
-    {!Object.keys(details).length ? missing : null}
-  </dl>;
+  const detail = (details: typeof value.items[number]["details"]) => {
+    // The schema strips unknown fields, so these are the only keys a detail
+    // can carry; iterating the declared list keeps the label lookup finite.
+    const present = AUDIT_DETAIL_KEYS.filter((detailKey) => details[detailKey] !== undefined);
+    return <dl className="space-y-1">
+      {present.map((detailKey) => {
+        const item = details[detailKey];
+        return <div key={detailKey}>
+          <dt className="font-bold">{t(`details.${detailKey}`)}</dt>
+          <dd>{typeof item === "boolean" ? field(item ? "yes" : "no") : Array.isArray(item) ? item.join(", ") || missing : item ?? missing}</dd>
+        </div>;
+      })}
+      {!present.length ? missing : null}
+    </dl>;
+  };
   return <div className="space-y-3">
     {table("audit", ["at", "actor", "action", "detail"], value.items.map((item) => [
       date(item.at), actor(item.callerRole), item.details.action ?? item.event, detail(item.details),

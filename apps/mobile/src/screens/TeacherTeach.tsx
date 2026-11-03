@@ -1,24 +1,18 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { SPACE } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
-import {
-  createClassGroup,
-  createClassSession,
-  deleteClassGroup,
-  getClassObjectives,
-  getClassPrepare,
-  getClassroomGroupsForClass,
-  getTeacherClasses,
-  updateClassGroup,
-} from "@mobile/lib/learning-experience/api";
+import { createClassGroup, createClassSession, deleteClassGroup, getClassObjectives, getClassPrepare, getClassroomGroupsForClass, getTeacherClasses, updateClassGroup } from "@mobile/lib/learning-experience/api";
 import type { ClassroomGroup, ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
-import { Button, Field, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { MobileButton, MobileCard, MobileField, MobileState } from "@mobile/components/mobile-foundation";
+import { BodyText, ScreenTitle, SectionTitle, StatusBadge, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
 
 /** Prepare to teach: class, objective, temporary groups, start the session (web /teacher/teach). */
 export function TeacherTeach() {
   const t = useTranslations("learningExperience");
+  const kit = useTranslations("mobileStaffCaregiver.kit");
   const { navigate } = useApp();
   const [classes, setClasses] = React.useState<Array<{ classId: string; name: string }>>([]);
   const [classId, setClassId] = React.useState("");
@@ -32,9 +26,76 @@ export function TeacherTeach() {
   const [groupId, setGroupId] = React.useState("");
   const [groupVersion, setGroupVersion] = React.useState(0);
   const [groupMessage, setGroupMessage] = React.useState("");
-  React.useEffect(() => { void getTeacherClasses().then((r) => r.ok && setClasses(r.data.classes)); }, []);
-  React.useEffect(() => { setObjectiveId(""); setObjectiveRef(""); setObjectives([]); setLearners([]); setGroups([]); setMembers([]); setGroupId(""); setGroupVersion(0); setGroupName(""); setGroupMessage(""); if (classId) { void getClassObjectives(classId).then((r) => r.ok && setObjectives(r.data.objectives)); void getClassroomGroupsForClass(classId).then((r) => r.ok && setGroups(r.data.groups.filter((group) => group.status === "active"))); } }, [classId]);
-  React.useEffect(() => { if (classId && objectiveId) void getClassPrepare(classId, objectiveId).then((r) => { if (r.ok) { setLearners(r.data.learners); setObjectiveRef(r.data.assignment.objectiveRef ?? ""); } }); }, [classId, objectiveId]);
+  const [classesStatus, setClassesStatus] = React.useState<"loading" | "success" | "error">("loading");
+  const [objectivesStatus, setObjectivesStatus] = React.useState<"loading" | "success" | "error">("success");
+  const [groupsStatus, setGroupsStatus] = React.useState<"loading" | "success" | "error">("success");
+  const [learnersStatus, setLearnersStatus] = React.useState<"loading" | "success" | "error">("success");
+  const [sessionError, setSessionError] = React.useState(false);
+  const tf = useTranslations("mobileFoundation");
+  React.useEffect(() => {
+    let active = true;
+    void getTeacherClasses().then((r) => {
+      if (!active) return;
+      if (r.ok) {
+        setClasses(r.data.classes);
+        setClassesStatus("success");
+      } else setClassesStatus("error");
+    }).catch(() => { if (active) setClassesStatus("error"); });
+    return () => { active = false; };
+  }, []);
+  React.useEffect(() => {
+    setObjectiveId("");
+    setObjectiveRef("");
+    setObjectives([]);
+    setLearners([]);
+    setGroups([]);
+    setMembers([]);
+    setGroupId("");
+    setGroupVersion(0);
+    setGroupName("");
+    setGroupMessage("");
+    if (!classId) {
+      setObjectivesStatus("success");
+      setGroupsStatus("success");
+      return;
+    }
+    let active = true;
+    setObjectivesStatus("loading");
+    setGroupsStatus("loading");
+    void getClassObjectives(classId).then((r) => {
+      if (!active) return;
+      if (r.ok) {
+        setObjectives(r.data.objectives);
+        setObjectivesStatus("success");
+      } else setObjectivesStatus("error");
+    }).catch(() => { if (active) setObjectivesStatus("error"); });
+    void getClassroomGroupsForClass(classId).then((r) => {
+      if (!active) return;
+      if (r.ok) {
+        setGroups(r.data.groups.filter((group) => group.status === "active"));
+        setGroupsStatus("success");
+      } else setGroupsStatus("error");
+    }).catch(() => { if (active) setGroupsStatus("error"); });
+    return () => { active = false; };
+  }, [classId]);
+  React.useEffect(() => {
+    setLearners([]);
+    if (!classId || !objectiveId) {
+      setLearnersStatus("success");
+      return;
+    }
+    let active = true;
+    setLearnersStatus("loading");
+    void getClassPrepare(classId, objectiveId).then((r) => {
+      if (!active) return;
+      if (r.ok) {
+        setLearners(r.data.learners);
+        setObjectiveRef(r.data.assignment.objectiveRef ?? "");
+        setLearnersStatus("success");
+      } else setLearnersStatus("error");
+    }).catch(() => { if (active) setLearnersStatus("error"); });
+    return () => { active = false; };
+  }, [classId, objectiveId]);
   const saveGroup = async () => {
     if (!classId || !objectiveId || !groupName.trim()) return;
     if (!groupId) {
@@ -62,5 +123,121 @@ export function TeacherTeach() {
       setMembers([]);
     } else setGroupMessage(t("classroom.groupFailed"));
   };
-  return <Page title={t("classroom.prepareTitle")}><View style={styles.card}><Heading>{t("classroom.chooseClass")}</Heading>{classes.map((item) => <Button key={item.classId} label={item.name} selected={classId === item.classId} onPress={() => setClassId(item.classId)} />)}<Heading>{t("classroom.chooseObjective")}</Heading>{objectives.map((item) => <Button key={item.objectiveId} label={item.label} selected={objectiveId === item.objectiveId} onPress={() => setObjectiveId(item.objectiveId)} />)}</View>{learners.map((item) => <View key={item.learnerId} style={styles.card}><Text style={styles.body}>{item.displayName}</Text><Text style={styles.body}>{item.inAssignment ? t("classroom.assignmentState") : t("classroom.none")}</Text><Button label={members.includes(item.learnerId) ? `✓ ${item.displayName}` : item.displayName} selected={members.includes(item.learnerId)} onPress={() => setMembers((old) => old.includes(item.learnerId) ? old.filter((m) => m !== item.learnerId) : [...old, item.learnerId])} /></View>)}<View style={styles.card}><Heading>{t("classroom.groups")}</Heading>{groups.map((group) => <Button key={group.groupId} label={group.displayName} selected={groupId === group.groupId} onPress={() => { setGroupId(group.groupId); setGroupVersion(group.version); setGroupName(group.displayName); setMembers(group.learnerIds); }} />)}<Text style={styles.body}>{t("classroom.groupNameWarning")}</Text><Field label={t("classroom.groupName")} value={groupName} onChangeText={setGroupName} /><Button label={t(groupId ? "classroom.renameGroup" : "classroom.createGroup")} onPress={() => void saveGroup()} primary disabled={!classId || !objectiveId || !groupName.trim()} />{groupId ? <Button label={t("classroom.deleteGroup")} onPress={() => void removeGroup()} /> : null}{groupMessage ? <Notice>{groupMessage}</Notice> : null}</View><Button label={t("classroom.startSession")} onPress={() => void createClassSession({ classId, objectiveId, assignmentIds: [] }).then((r) => { const body = !r.ok ? r.body as { sessionId?: unknown } | null : null; const sessionId = r.ok ? r.data.sessionId : r.error === "session_already_live" && typeof body?.sessionId === "string" ? body.sessionId : null; if (sessionId) navigate("teacher-teach-live", { intent: navIntent({ canonicalPath: `/teacher/teach/${sessionId}`, role: "teacher", screen: "teacher-teach-live", params: { sessionId }, parentDestination: "home" }) }); })} disabled={!classId || !objectiveId} primary /></Page>;
+  const startSession = async () => {
+    if (!classId || !objectiveId) return;
+    setSessionError(false);
+    try {
+      const r = await createClassSession({ classId, objectiveId, assignmentIds: [] });
+      const body = !r.ok ? r.body as { sessionId?: unknown } | null : null;
+      const sessionId = r.ok
+        ? r.data.sessionId
+        : r.error === "session_already_live" && typeof body?.sessionId === "string"
+          ? body.sessionId
+          : null;
+      if (sessionId) {
+        navigate("teacher-teach-live", {
+          intent: navIntent({
+            canonicalPath: `/teacher/teach/${sessionId}`,
+            role: "teacher",
+            screen: "teacher-teach-live",
+            params: { sessionId },
+            parentDestination: "home",
+          }),
+        });
+      } else setSessionError(true);
+    } catch {
+      setSessionError(true);
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={{ gap: SPACE.md, padding: SPACE.md }}>
+      <ScreenTitle title={t("classroom.prepareTitle")} />
+      <MobileCard>
+        <SectionTitle>{t("classroom.chooseClass")}</SectionTitle>
+        {classesStatus === "loading" ? <MobileState kind="loading" /> : null}
+        {classesStatus === "error" ? <UnavailableValue reason={tf("unavailableBody")} /> : null}
+        {classesStatus === "success" && classes.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+        {classes.map((item) => (
+          <MobileButton
+            key={item.classId}
+            label={item.name}
+            variant={classId === item.classId ? "primary" : "outline"}
+            onPress={() => setClassId(item.classId)}
+          />
+        ))}
+        <SectionTitle>{t("classroom.chooseObjective")}</SectionTitle>
+        {classId && objectivesStatus === "loading" ? <MobileState kind="loading" /> : null}
+        {classId && objectivesStatus === "error" ? <UnavailableValue reason={tf("unavailableBody")} /> : null}
+        {classId && objectivesStatus === "success" && objectives.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+        {objectives.map((item) => (
+          <MobileButton
+            key={item.objectiveId}
+            label={item.label}
+            variant={objectiveId === item.objectiveId ? "primary" : "outline"}
+            onPress={() => setObjectiveId(item.objectiveId)}
+          />
+        ))}
+      </MobileCard>
+      {classId && objectiveId ? (
+        <MobileCard>
+          <SectionTitle>{t("classroom.chooseClass")}</SectionTitle>
+          {learnersStatus === "loading" ? <MobileState kind="loading" /> : null}
+          {learnersStatus === "error" ? <UnavailableValue reason={tf("unavailableBody")} /> : null}
+          {learnersStatus === "success" && learners.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+          {learners.map((item) => {
+            const selected = members.includes(item.learnerId);
+            return (
+              <View key={item.learnerId} style={{ gap: SPACE.xs }}>
+                <BodyText>{item.displayName}</BodyText>
+                <StatusBadge
+                  label={item.inAssignment ? t("classroom.assignmentState") : kit("none")}
+                  tone={item.inAssignment ? "ok" : "neutral"}
+                />
+                <MobileButton
+                  label={item.displayName}
+                  variant={selected ? "primary" : "outline"}
+                  onPress={() => setMembers((old) => selected ? old.filter((m) => m !== item.learnerId) : [...old, item.learnerId])}
+                />
+              </View>
+            );
+          })}
+        </MobileCard>
+      ) : null}
+      <MobileCard>
+        <SectionTitle>{t("classroom.groups")}</SectionTitle>
+        {classId && groupsStatus === "loading" ? <MobileState kind="loading" /> : null}
+        {classId && groupsStatus === "error" ? <UnavailableValue reason={tf("unavailableBody")} /> : null}
+        {classId && groupsStatus === "success" && groups.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+        {groups.map((group) => (
+          <MobileButton
+            key={group.groupId}
+            label={group.displayName}
+            variant={groupId === group.groupId ? "primary" : "outline"}
+            onPress={() => {
+              setGroupId(group.groupId);
+              setGroupVersion(group.version);
+              setGroupName(group.displayName);
+              setMembers(group.learnerIds);
+            }}
+          />
+        ))}
+        <BodyText>{t("classroom.groupNameWarning")}</BodyText>
+        <MobileField label={t("classroom.groupName")} value={groupName} onChangeText={setGroupName} />
+        <MobileButton
+          label={t(groupId ? "classroom.renameGroup" : "classroom.createGroup")}
+          onPress={() => void saveGroup()}
+          disabled={!classId || !objectiveId || !groupName.trim()}
+        />
+        {groupId ? <MobileButton variant="outline" label={t("classroom.deleteGroup")} onPress={() => void removeGroup()} /> : null}
+        {groupMessage ? <UnavailableValue label={groupMessage} /> : null}
+      </MobileCard>
+      <MobileButton
+        label={t("classroom.startSession")}
+        onPress={() => void startSession()}
+        disabled={!classId || !objectiveId}
+      />
+      {sessionError ? <UnavailableValue label={t("classroom.commandFailed")} reason={tf("unavailableBody")} /> : null}
+    </ScrollView>
+  );
 }

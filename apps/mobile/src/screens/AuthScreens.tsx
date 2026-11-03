@@ -1,10 +1,11 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
+import { MobileButton, MobileCard, MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { apiUrl } from "@/lib/api/wire/base";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 
@@ -52,38 +53,30 @@ async function postAuth(
   }
 }
 
-const LOGO = require("@assets/aivo-logo-purple.png");
-
-/** Shared auth scaffold: logo, titled card, and a "Secure" footer — matches the sign-in card. */
+/** Shared form structure for the legacy auth helpers. */
 function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
   title: string; sub: string; onBack: () => void; backLabel?: string; testID?: string; children: React.ReactNode;
 }) {
   const t = useTranslations("mobile.pages.authScreens");
   return (
-    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <View style={s.card} testID={testID}>
-        <Image source={LOGO} style={s.logo} />
-        <Text style={s.title}>{title}</Text>
-        <Text style={s.sub}>{sub}</Text>
-        {children}
-        <Pressable onPress={onBack} style={s.back}><Text style={s.backText}>{backLabel ?? t("backToSignIn")}</Text></Pressable>
-        <View style={s.secure}>
-          <Icon name="shield" size={14} color={C.primary} />
-          <Text style={s.secureText}>{t("secureFooter")}</Text>
-        </View>
-      </View>
-    </ScrollView>
+    <View style={s.page}>
+      <MobileHeader title={title} subtitle={sub} brand />
+      <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={SPACE.lg}>
+        <MobileCard style={s.card} testID={testID}>
+          {children}
+          <MobileButton label={backLabel ?? t("backToSignIn")} onPress={onBack} variant="outline" />
+          <View style={s.secure}>
+            <Icon name="shield" size={18} color={C.actionBg} />
+            <Text style={s.secureText}>{t("secureFooter")}</Text>
+          </View>
+        </MobileCard>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 
-function Cta({ label, onPress, disabled, testID }: { label: string; onPress: () => void; disabled?: boolean; testID?: string }) {
-  return (
-    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" testID={testID} style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
-      <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-        <Text style={s.ctaText}>{label}</Text>
-      </LinearGradient>
-    </Pressable>
-  );
+function Cta({ label, onPress, disabled, loading, testID }: { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; testID?: string }) {
+  return <MobileButton label={label} onPress={onPress} disabled={disabled} loading={loading} testID={testID} />;
 }
 
 /**
@@ -184,55 +177,57 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
         : t("subOtpTotp");
 
   return (
-    <AuthCard title={t("verifyTitle")} sub={sub} onBack={onBack} testID="auth-legacy-mfa-screen">
-      {mode === "recovery" ? (
-        <TextInput
-          ref={inputRef}
-          testID="auth-mfa-backup-input"
-          value={recovery}
-          onChangeText={setRecovery}
-          placeholder={t("recoveryCodePlaceholder")}
-          placeholderTextColor={C.slateMutedLight}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="off"
-          autoFocus
-          editable={!busy}
-          maxLength={RECOVERY_INPUT_MAX_LENGTH}
-          onSubmitEditing={() => void submit(recovery.trim())}
-          style={s.recoveryInput}
-          accessibilityLabel={t("recoveryCodeA11y")}
-        />
-      ) : (
-        <>
-          <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityLabel={t("enter6DigitCode")}>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <View key={i} style={[s.codeCell, (code.length === i) && s.codeCellActive]}>
-                <Text style={s.codeText}>{code[i] ?? ""}</Text>
-              </View>
-            ))}
-          </Pressable>
-          <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
-            autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
-            style={s.hiddenInput} accessibilityLabel={t("verificationCodeA11y")} />
-        </>
-      )}
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
-      {notice ? <Text style={s.mfaNotice} accessibilityLiveRegion="polite">{notice}</Text> : null}
-      <Cta label={busy ? t("verifying") : t("verify")}
-        onPress={() => void submit(mode === "recovery" ? recovery.trim() : code)}
-        disabled={busy || !ready} testID="auth-mfa-submit" />
-      <Pressable style={s.linkRow} hitSlop={8} onPress={toggleMode} disabled={busy} accessibilityRole="button">
-        <Text style={s.linkText}>
-          <Text style={s.linkAccent}>{mode === "recovery" ? t("useVerificationCodeInstead") : t("useRecoveryCodeInstead")}</Text>
-        </Text>
-      </Pressable>
-      {onResend && mode === "otp" ? (
-        <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy} testID="auth-resend">
-          <Text style={s.linkText}>{t("didntGetCode")}<Text style={s.linkAccent}>{t("resend")}</Text></Text>
+    <MobileThemeProvider tone="adult">
+      <AuthCard title={t("verifyTitle")} sub={sub} onBack={onBack} testID="auth-legacy-mfa-screen">
+        {mode === "recovery" ? (
+          <MobileField
+            ref={inputRef}
+            label={t("recoveryCodeA11y")}
+            testID="auth-mfa-backup-input"
+            value={recovery}
+            onChangeText={setRecovery}
+            placeholder={t("recoveryCodePlaceholder")}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="off"
+            autoFocus
+            editable={!busy}
+            maxLength={RECOVERY_INPUT_MAX_LENGTH}
+            onSubmitEditing={() => void submit(recovery.trim())}
+            style={s.recoveryInput}
+            accessibilityLabel={t("recoveryCodeA11y")}
+          />
+        ) : (
+          <>
+            <Pressable onPress={() => inputRef.current?.focus()} style={s.codeRow} accessibilityRole="button" accessibilityLabel={t("enter6DigitCode")}>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <View key={i} style={[s.codeCell, code.length === i && s.codeCellActive]}>
+                  <Text style={s.codeText}>{code[i] ?? ""}</Text>
+                </View>
+              ))}
+            </Pressable>
+            <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
+              autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
+              style={s.hiddenInput} accessibilityLabel={t("verificationCodeA11y")} />
+          </>
+        )}
+        {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+        {notice ? <Text style={s.mfaNotice} accessibilityLiveRegion="polite">{notice}</Text> : null}
+        <Cta label={busy ? t("verifying") : t("verify")}
+          onPress={() => void submit(mode === "recovery" ? recovery.trim() : code)}
+          disabled={busy || !ready} loading={busy} testID="auth-mfa-submit" />
+        <Pressable style={s.linkRow} hitSlop={8} onPress={toggleMode} disabled={busy} accessibilityRole="button" testID="auth-mfa-mode-toggle">
+          <Text style={s.linkText}>
+            <Text style={s.linkAccent}>{mode === "recovery" ? t("useVerificationCodeInstead") : t("useRecoveryCodeInstead")}</Text>
+          </Text>
         </Pressable>
-      ) : null}
-    </AuthCard>
+        {onResend && mode === "otp" ? (
+          <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy} accessibilityRole="button" testID="auth-resend">
+            <Text style={s.linkText}>{t("didntGetCode")}<Text style={s.linkAccent}>{t("resend")}</Text></Text>
+          </Pressable>
+        ) : null}
+      </AuthCard>
+    </MobileThemeProvider>
   );
 }
 
@@ -270,22 +265,23 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
 
   if (sent) {
     return (
-      <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone} testID="auth-signup-screen">
-        <Cta label={t("backToSignIn")} onPress={onDone} />
-      </AuthCard>
+      <MobileThemeProvider tone="adult">
+        <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone} testID="auth-signup-screen">
+          <Cta label={t("backToSignIn")} onPress={onDone} />
+        </AuthCard>
+      </MobileThemeProvider>
     );
   }
   return (
-    <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack} testID="auth-signup-screen">
-      <Text style={s.label}>{t("nameLabel")}</Text>
-      <TextInput value={name} onChangeText={setName} placeholder={t("namePlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
-      <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
-      <Text style={[s.label, { marginTop: 12 }]}>{t("passwordLabel")}</Text>
-      <TextInput value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
-      <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} testID="auth-signup-submit" />
-    </AuthCard>
+    <MobileThemeProvider tone="adult">
+      <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack} testID="auth-signup-screen">
+        <MobileField label={t("nameLabel")} value={name} onChangeText={setName} placeholder={t("namePlaceholder")} testID="auth-signup-name" />
+        <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} autoCapitalize="none" keyboardType="email-address" testID="auth-signup-email" />
+        <MobileField label={t("passwordLabel")} value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} hint={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} secureTextEntry testID="auth-signup-password" />
+        {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+        <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} loading={busy} testID="auth-signup-submit" />
+      </AuthCard>
+    </MobileThemeProvider>
   );
 }
 
@@ -311,19 +307,22 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
 
   if (sent) {
     return (
-      <AuthCard title={t("checkEmailTitle")} sub={t("forgotSentSub")} onBack={onBack} testID="auth-forgot-screen">
-        <Cta label={t("backToSignIn")} onPress={onBack} />
-      </AuthCard>
+      <MobileThemeProvider tone="adult">
+        <AuthCard title={t("checkEmailTitle")} sub={t("forgotSentSub")} onBack={onBack} testID="auth-forgot-screen">
+          <Cta label={t("backToSignIn")} onPress={onBack} />
+        </AuthCard>
+      </MobileThemeProvider>
     );
   }
   return (
-    <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack} testID="auth-forgot-screen">
-      <Text style={s.label}>{t("emailLabel")}</Text>
-      <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
-        autoCapitalize="none" keyboardType="email-address" style={s.input} />
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
-      <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} testID="auth-forgot-submit" />
-    </AuthCard>
+    <MobileThemeProvider tone="adult">
+      <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack} testID="auth-forgot-screen">
+        <MobileField label={t("emailLabel")} value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")}
+          autoCapitalize="none" keyboardType="email-address" testID="auth-forgot-email" />
+        {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+        <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} loading={busy} testID="auth-forgot-submit" />
+      </AuthCard>
+    </MobileThemeProvider>
   );
 }
 
@@ -356,50 +355,35 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
   };
 
   return (
-    <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")} testID="auth-reset-screen">
-      <Text style={s.label}>{t("newPasswordLabel")}</Text>
-      <TextInput value={pw} onChangeText={setPw} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? `✓ ${t("strongEnough")}` : t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })}</Text>
-      <Text style={s.label}>{t("confirmPasswordLabel")}</Text>
-      <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>{t("passwordsDontMatch")}</Text> : null}
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
-      <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} testID="auth-reset-submit" />
-    </AuthCard>
+    <MobileThemeProvider tone="adult">
+      <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")} testID="auth-reset-screen">
+        <MobileField label={t("newPasswordLabel")} value={pw} onChangeText={setPw} placeholder="••••••••" secureTextEntry testID="auth-reset-password" />
+        <Text style={[s.hint, { color: strong ? C.actionBg : C.muted }]}>{strong ? t("strongEnough") : t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })}</Text>
+        <MobileField label={t("confirmPasswordLabel")} value={confirm} onChangeText={setConfirm} placeholder="••••••••" secureTextEntry testID="auth-reset-confirm" />
+        {confirm.length > 0 && !match ? <Text style={s.hint}>{t("passwordsDontMatch")}</Text> : null}
+        {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+        <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} loading={busy} testID="auth-reset-submit" />
+      </AuthCard>
+    </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  scroll: { flexGrow: 1, justifyContent: "center", padding: 18 },
-  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
-  logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
-  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 20, lineHeight: 20, fontFamily: FONT.adultRegular },
-  label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
-  hint: { fontSize: 12, fontWeight: "700", marginTop: 7, marginBottom: 4 },
-  codeRow: { flexDirection: "row", gap: 9, justifyContent: "center", marginBottom: 6 },
-  codeCell: { width: 46, height: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.slateBorder, backgroundColor: C.slateSurface, alignItems: "center", justifyContent: "center" },
-  codeCellActive: { borderColor: C.primary, backgroundColor: C.card },
-  codeText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
+  page: { flex: 1, backgroundColor: C.bg },
+  scroll: { flexGrow: 1, justifyContent: "center", padding: SPACE.lg, paddingBottom: SPACE.xl },
+  card: { maxWidth: 520, width: "100%", alignSelf: "center" },
+  hint: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
+  codeRow: { minHeight: TARGET.min, flexDirection: "row", gap: SPACE.sm, justifyContent: "center", marginBottom: SPACE.sm },
+  codeCell: { flex: 1, maxWidth: 56, minHeight: TARGET.min, borderRadius: RADIUS.action, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
+  codeCellActive: { borderColor: C.actionBg },
+  codeText: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
-  // Recovery-code entry: one visible field styled like the code cells (same
-  // border/surface/heading font) with letterspacing for the XXXX-XXXX-XXXX shape.
-  recoveryInput: {
-    height: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.slateBorder,
-    backgroundColor: C.slateSurface, textAlign: "center", fontFamily: FONT.heading,
-    fontWeight: "700", fontSize: 18, letterSpacing: 2, color: C.slateInk, marginBottom: 6,
-  },
-  cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
-  ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
-  mfaError: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
-  mfaNotice: { color: C.teal, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
-  linkRow: { alignItems: "center", paddingVertical: 14 },
-  linkText: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },
-  linkAccent: { color: C.primary, fontWeight: "800" },
-  back: { alignItems: "center", paddingVertical: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
-  secureText: { flex: 1, fontSize: 11.5, color: C.slateMuted, fontWeight: "600" },
+  recoveryInput: { minHeight: TARGET.min, borderRadius: RADIUS.action, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, textAlign: "center", fontFamily: FONT.heading, fontSize: 18, letterSpacing: 2, color: C.ink },
+  mfaError: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.dangerInk },
+  mfaNotice: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.actionBg },
+  linkRow: { minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingVertical: SPACE.sm },
+  linkText: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, textAlign: "center" },
+  linkAccent: { fontFamily: FONT.bodyBold, color: C.actionBg },
+  secure: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, paddingTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.border },
+  secureText: { flex: 1, fontFamily: FONT.bodyMd, fontSize: 12, color: C.muted },
 });

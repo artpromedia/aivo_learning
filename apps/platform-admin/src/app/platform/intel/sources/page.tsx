@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -12,6 +13,7 @@ import { SourcesClient } from "./SourcesClient";
  * goes back through the same audited endpoints via the BFF.
  */
 export default async function IntelSourcesPage() {
+  const t = await getTranslations("platformB.intelPages");
   const view = await requireConsole("intel-sources");
   const canManage = mayManage(view, "intel-sources");
   const [sources, cards] = await Promise.all([getIntelSources(), getIntelSourceCards()]);
@@ -22,25 +24,25 @@ export default async function IntelSourcesPage() {
   return (
     <>
       <PageHeader
-        title="Curriculum Sources"
-        subtitle="The verified authority registry behind curriculum sync: connectors, rights, verification decisions, and operational state per source."
+        title={t("sources.title")}
+        subtitle={t("sources.subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
-          { label: "Sources", value: sources.data == null ? null : String(rows.length) },
+          { label: t("sources.stats.sources"), value: sources.data == null ? null : String(rows.length) },
           {
-            label: "Sync failing",
+            label: t("sources.stats.syncFailing"),
             value: sources.data == null ? null : String(failing),
             tone: failing > 0 ? "danger" : "ok",
           },
           {
-            label: "License risk",
+            label: t("sources.stats.licenseRisk"),
             value: sources.data == null ? null : String(licenseRisk),
             tone: licenseRisk > 0 ? "warn" : "ok",
           },
           {
-            label: "Verified",
+            label: t("sources.stats.verified"),
             value: sources.data == null ? null : String(rows.filter((r) => r.verificationStatus === "verified").length),
             tone: "ok",
           },

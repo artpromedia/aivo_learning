@@ -172,10 +172,10 @@ export function privacyFulfillmentMessage(
   entries: readonly Record<string, unknown>[],
 ) {
   if (status !== "fulfilled")
-    return "◐ Full request fulfillment is not confirmed.";
+    return "notConfirmed";
   return entries.some((entry) => entry.fullDsarConfirmed === true)
-    ? "✓ Full request fulfillment explicitly confirmed by recorded evidence."
-    : "⚠ Fulfilled (scoped/unconfirmed) — not full request fulfillment.";
+    ? "fullConfirmed"
+    : "scopedUnconfirmed";
 }
 
 export interface PrivacyJob {

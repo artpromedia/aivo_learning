@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { Check, Send, Mic, Hash } from "lucide-react";
 import { AnnounceOnce } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type {
   RenderableStageBeat,
   StageSurfaceResponse,
@@ -97,8 +98,8 @@ function FallbackSurfaceNotice({ beat, children }: { beat: RenderableStageBeat; 
   return (
     <div>
       <AnnounceOnce message={t("typedFallbackLine")} announceKey={`surface-fallback-${beat.id}`} />
-      <p className="mb-2.5 flex items-center gap-1.5 text-[13px] font-bold text-muted">
-        <span aria-hidden>✏️</span> {t("typedFallbackLine")}
+      <p className="mb-2.5 flex items-center gap-1.5 text-sm font-bold text-muted">
+        <LearnerUiIcon name="pencil" className="size-4" /> {t("typedFallbackLine")}
       </p>
       {children}
     </div>
@@ -108,15 +109,15 @@ function FallbackSurfaceNotice({ beat, children }: { beat: RenderableStageBeat; 
 function SurfaceFrame({ beat, children }: { beat: RenderableStageBeat; children: React.ReactNode }) {
   return (
     <div
-      className="rounded-[20px] border border-subtle bg-white px-5 py-5 shadow-[0_10px_28px_rgba(60,40,110,0.07)]"
+      className="rounded-lg border border-subtle bg-white px-5 py-5 shadow-[0_10px_28px_rgba(60,40,110,0.07)]"
       aria-label={beat.surface.accessibility.altText}
     >
       <div className="mb-4">
-        <div className="font-heading text-[18px] font-semibold leading-snug text-ink">
+        <div className="font-heading text-lg font-semibold leading-snug text-ink">
           {beat.surface.prompt}
         </div>
         {beat.surface.instructions && (
-          <div className="mt-1.5 text-[13px] font-semibold leading-relaxed text-muted">
+          <div className="mt-1.5 text-sm font-semibold leading-relaxed text-muted">
             {beat.surface.instructions}
           </div>
         )}
@@ -149,7 +150,7 @@ function ChoiceGrid({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
                 onCapture({ kind: "choice", choiceId: choice.id, label: choice.label, correct: choice.correct });
               }}
               className={cn(
-                "flex min-h-[58px] items-center gap-3 rounded-[16px] border-2 px-4 py-3 text-left font-heading text-[17px] font-semibold text-ink transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+                "flex min-h-[58px] items-center gap-3 rounded-lg border-2 px-4 py-3 text-left font-heading text-lg font-semibold text-ink transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
                 active
                   ? "border-emerald-500 bg-emerald-50"
                   : "border-[#EFEAFA] bg-white hover:border-primary-light",
@@ -181,7 +182,7 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
           if (trimmed) onCapture({ kind: "math", value: trimmed });
         }}
       >
-        <label className="inline-flex min-h-[44px] items-center gap-2 rounded-[14px] bg-primary/5 px-3 text-[13px] font-bold text-primary-dark">
+        <label className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary/5 px-3 text-sm font-bold text-primary-dark">
           <Hash className="size-4" aria-hidden />
           <span className="sr-only">Math answer</span>
         </label>
@@ -190,7 +191,7 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
           onChange={(event) => setValue(event.target.value)}
           disabled={disabled}
           inputMode="text"
-          className="h-12 min-w-0 flex-1 rounded-[14px] border border-primary/20 bg-surface px-4 font-heading text-[18px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-12 min-w-0 flex-1 rounded-lg border border-primary/20 bg-surface px-4 font-heading text-lg font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           placeholder="2/4"
         />
         <SubmitButton disabled={disabled || !value.trim()} />
@@ -217,7 +218,7 @@ function VoiceResponse({ beat, disabled, onCapture }: TutorSurfaceRendererProps)
           value={value}
           onChange={(event) => setValue(event.target.value)}
           disabled={disabled}
-          className="h-12 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-[15px] text-ink outline-none placeholder:text-muted-faint focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-12 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-base text-ink outline-none placeholder:text-muted-faint focus-visible:ring-2 focus-visible:ring-primary"
           placeholder="Say or type your answer"
         />
         <SubmitButton disabled={disabled} />
@@ -258,7 +259,7 @@ function NumberLine({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
                     active ? "size-[24px] border-emerald-500 bg-emerald-500" : "size-5 border-primary bg-white",
                   )}
                 />
-                <span className={cn("font-heading text-[13px] font-semibold", active ? "text-emerald-600" : "text-muted")}>
+                <span className={cn("font-heading text-sm font-semibold", active ? "text-emerald-600" : "text-muted")}>
                   {id}
                 </span>
               </button>
@@ -286,7 +287,7 @@ function FreeText({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
           onChange={(event) => setValue(event.target.value)}
           disabled={disabled}
           rows={4}
-          className="w-full resize-y rounded-[14px] border border-primary/20 bg-surface px-4 py-3 font-rounded text-[15px] leading-relaxed text-ink outline-none placeholder:text-muted-faint focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full resize-y rounded-lg border border-primary/20 bg-surface px-4 py-3 font-rounded text-base leading-relaxed text-ink outline-none placeholder:text-muted-faint focus-visible:ring-2 focus-visible:ring-primary"
           placeholder="Type your answer"
         />
         <div className="flex justify-end">

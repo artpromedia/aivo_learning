@@ -287,7 +287,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 400,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -503,7 +503,7 @@ HTTP 200
     {
       "offerId": "enterprise",
       "offerVersion": "2026-08-15.1",
-      "label": "AIVO Enterprise — per seat, per month",
+      "label": "Aivo Enterprise — per seat, per month",
       "unitMinor": 1000,
       "currency": "USD",
       "minSeats": 1,
@@ -789,7 +789,7 @@ HTTP 201
     "status": "draft",
     "lines": [
       {
-        "label": "AIVO Enterprise — per seat, per month",
+        "label": "Aivo Enterprise — per seat, per month",
         "seats": 500,
         "offerId": "enterprise",
         "unitMinor": 1000,
@@ -930,7 +930,7 @@ HTTP 200
         "status": "superseded",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 500,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -999,7 +999,7 @@ HTTP 200
     "status": "issued",
     "lines": [
       {
-        "label": "AIVO Enterprise — per seat, per month",
+        "label": "Aivo Enterprise — per seat, per month",
         "seats": 400,
         "offerId": "enterprise",
         "unitMinor": 1000,
@@ -1150,7 +1150,7 @@ HTTP 201
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 400,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -1341,7 +1341,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 400,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -1588,7 +1588,7 @@ HTTP 202
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 400,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -1814,7 +1814,7 @@ HTTP 202
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 120,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -2055,7 +2055,7 @@ HTTP 202
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 50,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -2314,7 +2314,7 @@ HTTP 202
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 400,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -2581,7 +2581,7 @@ HTTP 200
         "status": "superseded",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 10,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -2726,7 +2726,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 5,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -2914,7 +2914,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 30,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -3186,7 +3186,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 30,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -3460,7 +3460,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 400,
             "offerId": "enterprise",
             "unitMinor": 1000,
@@ -3682,7 +3682,7 @@ HTTP 200
         "status": "accepted",
         "lines": [
           {
-            "label": "AIVO Enterprise — per seat, per month",
+            "label": "Aivo Enterprise — per seat, per month",
             "seats": 300,
             "offerId": "enterprise",
             "unitMinor": 1000,

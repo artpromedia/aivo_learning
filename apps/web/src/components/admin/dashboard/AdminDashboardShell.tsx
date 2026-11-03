@@ -1,7 +1,8 @@
 /**
  * The ONE shared customer-admin dashboard shell (SPEC §3 + failure-model
- * redesign): scope header → DATA STATUS (one voice for platform health,
- * zero pixels when healthy) → district priorities (business only) → ≤6
+ * redesign), in RoleHomeShell zone order (R4): scope header → DATA STATUS
+ * (the page-level state banner; zero pixels when healthy) → ONE primary
+ * action (first attention item) → district priorities (business only) → ≤6
  * KPIs → 2–3 decision panels → role work queue → audited activity →
  * collapsed signals. Three role compositions render through this single
  * shell — the registry entries differ, the anatomy never does.
@@ -12,6 +13,9 @@
  */
 import { getTranslations } from "next-intl/server";
 import type { CustomerAdminDashboardViewModel } from "@/lib/admin-dashboard/types";
+import { selectAdminPrimaryAction } from "@/lib/admin-dashboard/primary-action";
+import { AdminHomePrimaryAction } from "./AdminHomePrimaryAction";
+import { AdminHomeViewed } from "./AdminHomeViewed";
 import { AdminAttentionCenter } from "./AdminAttentionCenter";
 import { AdminDashboardSection } from "./AdminDashboardSection";
 import { AdminDashboardToolbar } from "./AdminDashboardToolbar";
@@ -47,6 +51,8 @@ export async function AdminDashboardShell({
           showIepCurrentNote={vm.independentIepCurrent}
           scopeKind={vm.scope.kind}
         />
+        <AdminHomeViewed role={vm.role} />
+        <AdminHomePrimaryAction action={selectAdminPrimaryAction(vm)} />
         <AdminAttentionCenter items={vm.attention} allClear={vm.allClear} pageHealth={vm.pageHealth} />
         {vm.kpis.length > 0 ? (
           <AdminDashboardSection title={t("admin.dashboard.section.kpis")}>

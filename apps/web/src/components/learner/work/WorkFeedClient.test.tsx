@@ -36,7 +36,7 @@ const D10_EN_SOURCE = {
   learner: {
     work: {
       aivoShort: "A",
-      aivoLabel: "From AIVO",
+      aivoLabel: "From Aivo",
       trustNote: "Practice here, turn work in where your class does.",
     },
   },
@@ -188,7 +188,7 @@ describe("WorkFeedClient", () => {
     expect(chip).toBeTruthy();
     // The letter is decorative; the accessible name is a real word.
     expect(chip!.querySelector("[aria-hidden]")?.textContent).toBe("A");
-    expect(chip!.querySelector(".sr-only")?.textContent).toBe("From AIVO");
+    expect(chip!.querySelector(".sr-only")?.textContent).toBe("From Aivo");
     expect(host.querySelector('[data-testid="work-check-in-source"]')).toBeNull();
   });
 

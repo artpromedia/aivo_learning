@@ -53,7 +53,7 @@ export function SkillEvidenceTable({
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Table2 className="h-4 w-4 text-primary" aria-hidden />
-          <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
             {t("title")}
           </h2>
         </div>
@@ -63,9 +63,9 @@ export function SkillEvidenceTable({
         <HonestState kind="insufficientEvidence" name={learnerName} />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-[10px] font-extrabold uppercase tracking-wide text-muted-faint">
+              <tr className="text-left text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                 <th className="py-1.5 pr-3">{t("colSkill")}</th>
                 <th className="py-1.5 pr-3">{t("colOutcome")}</th>
                 <th className="py-1.5 pr-3">{t("colCorrect")}</th>
@@ -82,11 +82,11 @@ export function SkillEvidenceTable({
                   <td className="py-2 pr-3">
                     <span className="font-semibold text-ink">{r.skillId}</span>
                     {r.isBridgeSkill ? (
-                      <span className="ml-1.5 rounded-full bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
+                      <span className="ml-1.5 rounded-full bg-violet-50 px-1.5 py-0.5 text-xs font-bold text-violet-700">
                         {t("bridge")}
                       </span>
                     ) : r.standardCode ? (
-                      <span className="ml-1.5 text-[10px] text-muted">{r.standardCode}</span>
+                      <span className="ml-1.5 text-xs text-muted">{r.standardCode}</span>
                     ) : null}
                   </td>
                   <td className="py-2 pr-3">

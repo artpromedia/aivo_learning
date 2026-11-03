@@ -28,12 +28,12 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.scope.tab": "Focus on, this tab only",
   "learner.focus.scope.appPinned": "Focus on, this app is pinned",
   "learner.focus.scope.managedDevice": "Focus on, this device is set up for focus",
-  "learner.focus.scope.app": "Focus on, inside AIVO only",
+  "learner.focus.scope.app": "Focus on, inside Aivo only",
   "learner.focus.scope.appsShielded": "Focus on, some apps are shielded",
-  "learner.focus.scope.detail.tab": "AIVO keeps this tab on your activity. Nothing else is changed.",
-  "learner.focus.scope.detail.app": "AIVO keeps your activity in front inside the app. Nothing else is changed.",
+  "learner.focus.scope.detail.tab": "Aivo keeps this tab on your activity. Nothing else is changed.",
+  "learner.focus.scope.detail.app": "Aivo keeps your activity in front inside the app. Nothing else is changed.",
   "learner.focus.scope.detail.appsShielded":
-    "Apps a grown-up chose are shielded while you focus. AIVO itself is not pinned.",
+    "Apps a grown-up chose are shielded while you focus. Aivo itself is not pinned.",
   "learner.focus.scope.detail.appPinned":
     "This app is pinned to the screen, so it stays in front. Nothing else is changed.",
   "learner.focus.scope.detail.managedDevice":
@@ -53,7 +53,7 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.card.break.title": "You are on a break",
   "learner.focus.card.break.body": "Focus stays on while you take a break. Your spot in the lesson is saved.",
   "learner.focus.card.released.title": "Focus is off now",
-  "learner.focus.card.released.body": "This focus session has ended. You can move around AIVO again.",
+  "learner.focus.card.released.body": "This focus session has ended. You can move around Aivo again.",
   "learner.focus.card.degraded.title": "Focus is paused",
   "learner.focus.card.degraded.keepGoing": "You can keep going. Your work is saved.",
   "learner.focus.card.recovery.title": "An adult needs to start focus again",
@@ -69,7 +69,7 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.card.releaseRequested.body":
     "Focus is finishing up safely. Your work is being saved.",
   "learner.focus.card.adultRelease.title": "An adult ended this focus session",
-  "learner.focus.card.adultRelease.body": "You can move around AIVO again.",
+  "learner.focus.card.adultRelease.body": "You can move around Aivo again.",
   "learner.focus.card.completed.title": "Lesson finished — Focus is off",
   "learner.focus.card.completed.body": "Nice work. Everything's saved.",
   "learner.focus.card.lessonUnavailable.body": "This lesson isn't available anymore. Your work is saved.",
@@ -81,7 +81,7 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.card.endedAt": "Ended at {time}.",
   "learner.focus.card.endedBy": "Ended by {who}.",
   "learner.focus.card.endedByAt": "Ended by {who} at {time}.",
-  "learner.focus.card.adultCanRestart": "An adult can start focus again from their AIVO app.",
+  "learner.focus.card.adultCanRestart": "An adult can start focus again from their Aivo app.",
   "learner.focus.card.backToLesson": "Back to my lesson",
   "learner.focus.card.goHome": "Go to home",
   "learner.focus.reason.capability_not_verified": "This device did not confirm it could hold focus.",
@@ -91,7 +91,7 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.by.caregiver": "a grown-up who helps you",
   "learner.focus.by.teacher": "your teacher",
   "learner.focus.by.district_admin": "someone at your school",
-  "learner.focus.by.platform_support": "someone from AIVO support",
+  "learner.focus.by.platform_support": "someone from Aivo support",
   "learner.focus.assist.hint": "You never have to say why.",
   "learner.focus.assist.sending": "Sending your message.",
   "learner.focus.assist.sent": "Your adult has the message.",
@@ -182,7 +182,7 @@ const text = () => document.body.textContent ?? "";
 describe("FocusStateCard: one card per state", () => {
   it("renders the state's own words for all eight", () => {
     const expected: Record<LearnerFocusState, string> = {
-      engaged: "AIVO keeps this tab on your activity.",
+      engaged: "Aivo keeps this tab on your activity.",
       break: "Focus stays on while you take a break.",
       released: "This focus session has ended.",
       degraded: "Focus is paused, this device turned protection off.",
@@ -190,7 +190,7 @@ describe("FocusStateCard: one card per state", () => {
       quarantine: "You can keep learning on another device",
       offline_expiry: "This device could not check in",
       release_requested: "Focus is finishing up safely.",
-      adult_release: "You can move around AIVO again.",
+      adult_release: "You can move around Aivo again.",
       completed: "Nice work. Everything",
       reconnecting: "We're reconnecting.",
     };
@@ -204,7 +204,7 @@ describe("FocusStateCard: one card per state", () => {
 
   it("names the verified scope on an engaged card, and never more than it", () => {
     const scopes = [
-      ["tab", "Focus on, this tab only", "AIVO keeps this tab on your activity. Nothing else is changed."],
+      ["tab", "Focus on, this tab only", "Aivo keeps this tab on your activity. Nothing else is changed."],
       [
         "app_pinned",
         "Focus on, this app is pinned",
@@ -260,7 +260,7 @@ describe("FocusStateCard: honest, not alarming", () => {
     expect(text()).toContain("Your work is safe.");
     expect(text()).toContain("You can keep going. Your work is saved.");
     expect(text()).toContain("This device turned part of the protection off.");
-    expect(text()).toContain("An adult can start focus again from their AIVO app.");
+    expect(text()).toContain("An adult can start focus again from their Aivo app.");
   });
 
   it("renders NO reason line when the server has no reason", () => {

@@ -1,7 +1,11 @@
 import { requireConsole } from "@/lib/auth/console";
 import { Badge, Card, PageHeader } from "@/components/primitives";
+import { getTranslations } from "next-intl/server";
 import { readModelReadinessSource, type ModelReadinessRow } from "@/lib/platform-api/server";
 import { CapacityPosture } from "./CapacityPosture";
+import { ConsoleNote } from "@/components/platform-admin-b/ConsoleNote";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { StatStrip } from "@/components/ui/StatStrip";
 
 /**
  * /platform/model-readiness — the per-tutor-model readiness matrix
@@ -19,32 +23,31 @@ import { CapacityPosture } from "./CapacityPosture";
  *    (invariant 19).
  */
 export default async function ModelReadinessPage() {
+  const t = await getTranslations("platformB.modelReadiness");
   await requireConsole("model-readiness");
   const source = await readModelReadinessSource();
 
   return (
     <>
       <PageHeader
-        title="Model readiness"
-        subtitle="AIVO model family — deployment stages, serve posture, rollback targets. Read-only; composed from the registry the gateway enforces."
+        title={t("title")}
+        subtitle={t("subtitle")}
       />
-      {source.state !== "ok" ? (
-        <Card className="border-amber-200 bg-amber-50">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-            <span className="text-[13px] font-semibold text-amber-800">
-              {source.state === "not_configured"
-                ? "Model-serving registry is not configured for this control plane (MODEL_SERVING_SVC_URL unset)."
-                : source.state === "permission_limited"
-                  ? "This session is not permitted to read the model-serving registry."
-                  : "Model-serving registry unavailable — readiness is unknown, not healthy."}
-              {source.reasonCode ? ` (${source.reasonCode})` : null}
-            </span>
-          </div>
-        </Card>
+      <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
+      <StatStrip
+        sourceId={SOURCE_IDS.modelReadiness}
+        provenance={source}
+        items={[
+          { label: t("models"), value: source.state === "ok" ? String(source.data?.length ?? 0) : null },
+          { label: t("servable"), value: source.state === "ok" ? String((source.data ?? []).filter((row) => row.servable).length) : null },
+          { label: t("neverDeployed"), value: source.state === "ok" ? String((source.data ?? []).filter((row) => row.observed === null).length) : null },
+        ]}
+      />
+      {source.state !== "ok" && source.state !== "empty" ? (
+        null
       ) : (
         <>
-          <ModelMatrix rows={source.data ?? []} sourceAsOf={source.sourceAsOf} />
+          <ModelMatrix rows={source.data ?? []} />
           <CapacityPosture rows={source.data ?? []} />
         </>
       )}
@@ -52,58 +55,53 @@ export default async function ModelReadinessPage() {
   );
 }
 
-function ModelMatrix({ rows, sourceAsOf }: { rows: ModelReadinessRow[]; sourceAsOf?: string }) {
-  const servable = rows.filter((r) => r.servable).length;
-  const neverDeployed = rows.filter((r) => r.observed === null).length;
+async function ModelMatrix({ rows }: { rows: ModelReadinessRow[] }) {
+  const t = await getTranslations("platformB.modelReadiness");
   return (
     <>
-      <p className="mb-4 text-[13px] text-slate-500">
-        {servable} of {rows.length} family models servable · {neverDeployed} never deployed
-        {sourceAsOf ? ` · observed ${sourceAsOf}` : null}
-      </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {rows.map((row) => (
           <Card key={row.modelId}>
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="font-mono text-[14px] font-semibold text-slate-800">{row.modelId}</div>
+                <div className="font-mono text-sm font-semibold text-slate-800">{row.modelId}</div>
                 {row.observed === null ? (
-                  <p className="mt-1 text-[13px] text-slate-500">
-                    Never deployed — no bindings exist for this model. This is a stated absence, not a zero.
+                  <p className="mt-1 text-sm text-slate-500">
+                    {t("neverDeployedDetail")}
                   </p>
                 ) : (
-                  <div className="mt-1 space-y-1 text-[13px] text-slate-600">
+                  <div className="mt-1 space-y-1 text-sm text-slate-600">
                     <p>
-                      Stages: <span className="font-mono">{row.observed.stagesPresent.join(" → ") || "—"}</span>
+                      {t("stages")}: <span className="font-mono">{row.observed.stagesPresent.join(" → ") || "—"}</span>
                       {" · "}
-                      {row.observed.totalBindings} binding{row.observed.totalBindings === 1 ? "" : "s"}
+                      {t("bindingCount", { count: row.observed.totalBindings })}
                     </p>
                     {row.observed.activeTraffic ? (
                       <p>
-                        Serving <span className="font-mono">{row.observed.activeTraffic.modelVersion}</span> at{" "}
+                        {t("serving")} <span className="font-mono">{row.observed.activeTraffic.modelVersion}</span> {t("at")}{" "}
                         <span className="font-mono">{row.observed.activeTraffic.stage}</span>
-                        {" · rollback → "}
+                        {` · ${t("rollback")} → `}
                         <span className="font-mono">
-                          {row.observed.activeTraffic.rollbackDeploymentId ?? "none"}
+                          {row.observed.activeTraffic.rollbackDeploymentId ?? t("none")}
                         </span>
                       </p>
                     ) : (
-                      <p>No active traffic deployment.</p>
+                      <p>{t("noActiveTraffic")}</p>
                     )}
                     {row.observed.latestScorecard?.dataOrigin ? (
                       <p>
-                        Scorecard data origin:{" "}
+                        {t("scorecardOrigin")}{" "}
                         <span className="font-mono">{row.observed.latestScorecard.dataOrigin}</span>
                       </p>
                     ) : null}
                   </div>
                 )}
                 {row.reasonCodes.length > 0 ? (
-                  <p className="mt-1 font-mono text-[12px] text-slate-400">{row.reasonCodes.join(", ")}</p>
+                  <p className="mt-1 font-mono text-xs text-slate-500">{row.reasonCodes.join(", ")}</p>
                 ) : null}
               </div>
               <Badge tone={row.servable ? "ok" : "neutral"}>
-                {row.servable ? "Servable" : "Not servable"}
+                {row.servable ? t("servable") : t("notServable")}
               </Badge>
             </div>
           </Card>

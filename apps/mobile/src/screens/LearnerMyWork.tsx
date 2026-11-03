@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, Linking, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS } from "@mobile/theme";
 import {
   getLearnerWork,
   WORK_TABS,
@@ -12,11 +12,11 @@ import { dueCopyKey, dueDescriptor } from "@/components/learner/home/due";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { DataState, EmptyState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { navIntent } from "@mobile/routeParity";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { MobileButton, MobileCard, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
  * My work (design handoff D10, board 4b · web /learner/work parity, screen id
@@ -66,6 +66,7 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
   const { theme, a11y } = useLearnerProfile();
   const t = useTranslations("learner.work");
+  const tf = useTranslations("mobileFoundation");
   const learnerId = useSessionUserId();
   const [tab, setTab] = React.useState<WorkTab>("today");
   const feed = useData<LearnerWorkFeed>(
@@ -136,106 +137,95 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
       }),
     });
 
-  return (
-    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }} testID="work-feed-root">
-      <Text accessibilityRole="header" style={[s.title, { color: theme.text }]}>{t("title")}</Text>
-      <Text style={[s.sub, { color: theme.textMuted }]}>{t("subtitle")}</Text>
-      <LxCapabilityLinks variant="learner" learnerId={learnerId} />
+  const feedContent = () => {
+    if (feed.status === "loading") {
+      return <MobileCard title={tf("loadingTitle")}><Text style={s.stateText}>{tf("loadingBody")}</Text></MobileCard>;
+    }
+    if (feed.status === "error") {
+      return (
+        <MobileCard title={tf("unavailableTitle")}>
+          <Text style={s.stateText}>{tf("unavailableBody")}</Text>
+          <MobileButton label={tf("retry")} onPress={feed.reload} variant="outline" />
+        </MobileCard>
+      );
+    }
+    const data = feed.data as LearnerWorkFeed;
+    return (
+      <View>
+        <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
+          {data.sources.classwork === "not_connected" && data.rows.length > 0 ? <SourceNote testID="work-classwork-not-connected">{t("notConnectedBody")}</SourceNote> : null}
+          {data.sources.classwork === "unavailable" ? <SourceNote testID="work-classwork-unavailable">{t("classworkUnavailable")}</SourceNote> : null}
+          {data.sources.homework === "unavailable" ? <SourceNote testID="work-homework-unavailable">{t("homeworkUnavailable")}</SourceNote> : null}
+          {data.sources.quizzes === "unavailable" ? <SourceNote testID="work-quizzes-unavailable">{t("quizzesUnavailable")}</SourceNote> : null}
+        </View>
 
-      <View style={s.tabRow} accessibilityRole="tablist" accessibilityLabel={t("tabsLabel")}>
-        {WORK_TABS.map((key) => (
-          <ScanTarget key={key} onActivate={() => setTab(key)} label={t(TAB_LABEL_KEY[key])} radius={999}>
-            <Pressable
-              onPress={() => setTab(key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === key }}
-              testID={`work-tab-${key}`}
-              style={[
-                s.tabChip,
-                { minHeight: Math.max(36, hit - 8) },
-                tab === key
-                  ? { backgroundColor: C.primary, borderColor: C.primary }
-                  : { backgroundColor: theme.card, borderColor: theme.cardBorder },
-              ]}
-            >
-              <Text style={[s.tabChipText, { color: tab === key ? "#FFFFFF" : theme.text }]}>
-                {t(TAB_LABEL_KEY[key])}
-              </Text>
-            </Pressable>
-          </ScanTarget>
-        ))}
-      </View>
-
-      <DataState<LearnerWorkFeed> r={feed} isEmpty={() => false}>
-        {(data) => (
-          <View>
-            {/* Truthful per-source notes. Never a reason to hide the rest of
-                the list, and never shown twice: when the list is empty the
-                same fact is the empty state below. */}
-            <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
-              {data.sources.classwork === "not_connected" && data.rows.length > 0 ? (
-                <SourceNote testID="work-classwork-not-connected">{t("notConnectedBody")}</SourceNote>
-              ) : null}
-              {data.sources.classwork === "unavailable" ? (
-                <SourceNote testID="work-classwork-unavailable">{t("classworkUnavailable")}</SourceNote>
-              ) : null}
-              {data.sources.homework === "unavailable" ? (
-                <SourceNote testID="work-homework-unavailable">{t("homeworkUnavailable")}</SourceNote>
-              ) : null}
-              {data.sources.quizzes === "unavailable" ? (
-                <SourceNote testID="work-quizzes-unavailable">{t("quizzesUnavailable")}</SourceNote>
-              ) : null}
-            </View>
-
-            {data.rows.length === 0 ? (
-              data.sources.classwork === "not_connected" ? (
-                <EmptyState title={t("notConnectedTitle")} body={t("notConnectedBody")} />
-              ) : (
-                <EmptyState
-                  title={tab === "done" ? t("emptyDoneTitle") : t("emptyTitle")}
-                  body={tab === "done" ? t("emptyDoneBody") : t("emptyBody")}
-                />
-              )
-            ) : (
-              <View style={{ gap: 10, marginTop: 6 }} accessibilityLabel={t("listLabel")} testID="work-feed-list">
-                {data.rows.map((row) => (
-                  <WorkFeedRowNative key={row.key} row={row} hit={hit} onOpen={() => open(row)} />
-                ))}
-              </View>
-            )}
-
-            <View style={s.ctaRow}>
-              <ScanTarget onActivate={goHomeworkIntake} label={t("addHomework")} radius={999}>
-                <Pressable
-                  onPress={goHomeworkIntake}
-                  accessibilityRole="button"
-                  testID="work-add-homework"
-                  style={[s.cta, { minHeight: hit, backgroundColor: theme.card, borderColor: theme.cardBorder }]}
-                >
-                  <Text style={[s.ctaText, { color: C.primary }]}>{t("addHomework")}</Text>
-                </Pressable>
-              </ScanTarget>
-              <ScanTarget onActivate={goQuizzes} label={t("openQuizzes")} radius={999}>
-                <Pressable
-                  onPress={goQuizzes}
-                  accessibilityRole="button"
-                  testID="work-open-quizzes"
-                  style={[s.cta, { minHeight: hit, backgroundColor: theme.card, borderColor: theme.cardBorder }]}
-                >
-                  <Text style={[s.ctaText, { color: C.primary }]}>{t("openQuizzes")}</Text>
-                </Pressable>
-              </ScanTarget>
-            </View>
-
-            {/* Board 4b footer: the one line that says AIVO is practice and
-                the class is where work lands. Real text, never hidden. */}
-            <Text style={[s.trust, { color: theme.textMuted }]} testID="work-trust-note">
-              {t("trustNote")}
-            </Text>
+        {data.rows.length === 0 ? (
+          data.sources.classwork === "unavailable" ||
+          data.sources.homework === "unavailable" ||
+          data.sources.quizzes === "unavailable" ? (
+            <MobileCard title={tf("unavailableTitle")} testID="work-feed-source-unavailable">
+              <Text style={s.stateText}>{tf("unavailableBody")}</Text>
+              <MobileButton label={tf("retry")} onPress={feed.reload} variant="outline" />
+            </MobileCard>
+          ) : (
+            <MobileCard title={data.sources.classwork === "not_connected"
+              ? t("notConnectedTitle")
+              : tab === "done" ? t("emptyDoneTitle") : t("emptyTitle")}>
+              <Text style={s.stateText}>{data.sources.classwork === "not_connected"
+                ? t("notConnectedBody")
+                : tab === "done" ? t("emptyDoneBody") : t("emptyBody")}</Text>
+            </MobileCard>
+          )
+        ) : (
+          <View style={{ gap: 10, marginTop: 6 }} accessibilityLabel={t("listLabel")} testID="work-feed-list">
+            {data.rows.map((row) => <WorkFeedRowNative key={row.key} row={row} hit={hit} onOpen={() => open(row)} />)}
           </View>
         )}
-      </DataState>
-    </View>
+
+        <View style={s.ctaRow}>
+          <ScanTarget onActivate={goHomeworkIntake} label={t("addHomework")} radius={RADIUS.md}>
+            <MobileButton label={t("addHomework")} onPress={goHomeworkIntake} variant="outline" testID="work-add-homework" />
+          </ScanTarget>
+          <ScanTarget onActivate={goQuizzes} label={t("openQuizzes")} radius={RADIUS.md}>
+            <MobileButton label={t("openQuizzes")} onPress={goQuizzes} variant="outline" testID="work-open-quizzes" />
+          </ScanTarget>
+        </View>
+        <Text style={[s.trust, { color: theme.textMuted }]} testID="work-trust-note">{t("trustNote")}</Text>
+      </View>
+    );
+  };
+
+  return (
+    <MobileThemeProvider tone="learner">
+      <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%", gap: 12 }} testID="work-feed-root">
+        <MobileHeader title={t("title")} subtitle={t("subtitle")} />
+        <LxCapabilityLinks variant="learner" learnerId={learnerId} />
+        <View style={s.tabRow} accessibilityRole="tablist" accessibilityLabel={t("tabsLabel")}>
+          {WORK_TABS.map((key) => (
+            <ScanTarget key={key} onActivate={() => setTab(key)} label={t(TAB_LABEL_KEY[key])} radius={RADIUS.md}>
+              <Pressable
+                onPress={() => setTab(key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: tab === key }}
+                testID={`work-tab-${key}`}
+                style={[
+                  s.tabChip,
+                  { minHeight: Math.max(44, hit) },
+                  tab === key
+                    ? { backgroundColor: C.primary, borderColor: C.primary }
+                    : { backgroundColor: theme.card, borderColor: theme.cardBorder },
+                ]}
+              >
+                <Text style={[s.tabChipText, { color: tab === key ? "#FFFFFF" : theme.text }]}>
+                  {t(TAB_LABEL_KEY[key])}
+                </Text>
+              </Pressable>
+            </ScanTarget>
+          ))}
+        </View>
+        {feedContent()}
+      </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -291,8 +281,8 @@ function WorkFeedRowNative({ row, hit, onOpen }: { row: WorkRow; hit: number; on
   const dueDate = due ? due.at.toLocaleDateString(locale, { month: "short", day: "numeric" }) : "";
 
   return (
-    <View
-      style={[s.row, { backgroundColor: theme.card, borderColor: theme.cardBorder }, shadow(2)]}
+    <MobileCard
+      style={[s.row, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
       testID={`work-row-${row.source}`}
     >
       <ScanTarget onActivate={onOpen} label={title} radius={RADIUS.md} style={{ flexShrink: 1, flexGrow: 1 }}>
@@ -373,7 +363,7 @@ function WorkFeedRowNative({ row, hit, onOpen }: { row: WorkRow; hit: number; on
         <ScanTarget
           onActivate={() => void Linking.openURL(row.alternateUrl!).catch(() => {})}
           label={tcw("checkInSource", { provider })}
-          radius={999}
+          radius={RADIUS.md}
         >
           <Pressable
             onPress={() => void Linking.openURL(row.alternateUrl!).catch(() => {})}
@@ -385,44 +375,43 @@ function WorkFeedRowNative({ row, hit, onOpen }: { row: WorkRow; hit: number; on
           </Pressable>
         </ScanTarget>
       ) : null}
-    </View>
+    </MobileCard>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontSize: 24, marginBottom: 2 },
-  sub: { fontFamily: FONT.body, fontSize: 13, marginBottom: 12 },
   tabRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   tabChip: {
-    borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 8,
+    borderRadius: 8, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 8,
     alignItems: "center", justifyContent: "center",
   },
-  tabChipText: { fontFamily: FONT.bodyBold, fontSize: 13 },
+  tabChipText: { fontFamily: FONT.bodyBold, fontSize: 14 },
   sourceNote: {
-    fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.stateDegradedFg,
-    backgroundColor: C.stateDegradedBg, borderRadius: 12,
+    fontFamily: FONT.bodyBold, fontSize: 16, color: C.stateDegradedFg,
+    backgroundColor: C.stateDegradedBg, borderRadius: 6,
     paddingHorizontal: 12, paddingVertical: 8, overflow: "hidden", marginBottom: 6,
   },
+  stateText: { fontFamily: FONT.body, fontSize: 16, color: C.muted, lineHeight: 24 },
   row: {
     flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8,
-    borderWidth: 1.5, borderRadius: RADIUS.lg, padding: 12,
+    borderWidth: 1.5, borderRadius: 12, padding: 12,
   },
   rowMain: { flexDirection: "row", alignItems: "center", gap: 12 },
   providerDot: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: C.border,
+    width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: C.border,
     alignItems: "center", justifyContent: "center", backgroundColor: C.card,
   },
-  providerDotText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.muted },
+  providerDotText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted },
   aivoChip: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: C.primary,
+    width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: C.primary,
     alignItems: "center", justifyContent: "center", backgroundColor: C.primaryWash,
   },
-  aivoChipText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.primary },
-  rowTitle: { fontFamily: FONT.bodyBold, fontSize: 15 },
-  rowSub: { fontFamily: FONT.body, fontSize: 12, marginTop: 1 },
+  aivoChipText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.primary },
+  rowTitle: { fontFamily: FONT.bodyBold, fontSize: 18 },
+  rowSub: { fontFamily: FONT.body, fontSize: 16, marginTop: 1 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
   chip: {
-    fontFamily: FONT.bodyBold, fontSize: 11, borderRadius: 999,
+    fontFamily: FONT.bodyBold, fontSize: 12, borderRadius: 6,
     paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden",
   },
   chipDue: { backgroundColor: C.stateDegradedBg, color: C.stateDegradedFg },
@@ -432,15 +421,10 @@ const s = StyleSheet.create({
   chipDone: { backgroundColor: C.learnerFloorBg, color: C.learnerFloorFg },
   chipProgress: { backgroundColor: C.primaryWash, color: C.primary },
   ctaRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 16 },
-  cta: {
-    borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 18,
-    alignItems: "center", justifyContent: "center",
-  },
-  ctaText: { fontFamily: FONT.bodyBold, fontSize: 13.5 },
   outlink: {
-    borderRadius: 999, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card,
+    borderRadius: 8, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card,
     paddingHorizontal: 12, alignItems: "center", justifyContent: "center",
   },
-  outlinkText: { fontFamily: FONT.bodyBold, fontSize: 11.5, color: C.muted },
-  trust: { fontFamily: FONT.body, fontSize: 12, textAlign: "center", marginTop: 16 },
+  outlinkText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted },
+  trust: { fontFamily: FONT.body, fontSize: 16, textAlign: "center", marginTop: 16 },
 });

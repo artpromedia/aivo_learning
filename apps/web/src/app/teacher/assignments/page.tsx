@@ -102,10 +102,10 @@ export default function TeacherAssignmentsPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">
+      <h1 className="font-heading text-2xl font-bold text-ink">
         {t("title")}
       </h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
 
       <div className="mt-5">
         <TeacherStateRegion
@@ -127,7 +127,7 @@ export default function TeacherAssignmentsPage() {
         >
           <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
             {/* categories */}
-            <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+            <div className="rounded-lg border border-default bg-card p-[18px] shadow-card">
               <div className="mb-3 font-heading text-base font-bold text-ink">
                 {t("categories")}
               </div>
@@ -165,7 +165,7 @@ export default function TeacherAssignmentsPage() {
                   />
                 ))}
                 {cats.length === 0 && (
-                  <p className="text-[13px] text-muted">
+                  <p className="text-sm text-muted">
                     {t("categoriesEmpty")}
                   </p>
                 )}
@@ -210,7 +210,7 @@ export default function TeacherAssignmentsPage() {
             </div>
 
             {/* assignments */}
-            <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+            <div className="rounded-lg border border-default bg-card p-[18px] shadow-card">
               <div className="mb-3 flex items-center justify-between">
                 <div className="font-heading text-base font-bold text-ink">
                   {t("panelAssignments")}
@@ -218,7 +218,7 @@ export default function TeacherAssignmentsPage() {
                 <button
                   type="button"
                   onClick={() => setNewOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-primary px-3.5 py-2 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-primary px-3.5 py-2 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Plus className="size-4" aria-hidden /> {t("newAssignment")}
                 </button>
@@ -242,15 +242,15 @@ export default function TeacherAssignmentsPage() {
                   {asgs.map((a) => (
                     <div
                       key={a.id}
-                      className="flex items-center gap-3 rounded-[13px] border border-subtle px-3.5 py-3"
+                      className="flex items-center gap-3 rounded-lg border border-subtle px-3.5 py-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-[13.5px] font-extrabold text-ink">
+                          <span className="truncate text-sm font-extrabold text-ink">
                             {a.title}
                           </span>
                           {a.status === "closed" && (
-                            <span className="shrink-0 rounded-pill bg-slate-100 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+                            <span className="shrink-0 rounded-pill bg-slate-100 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-muted-strong">
                               {t("closedChip")}
                             </span>
                           )}
@@ -264,7 +264,7 @@ export default function TeacherAssignmentsPage() {
                       <button
                         type="button"
                         onClick={() => setScoreFor(a)}
-                        className="shrink-0 rounded-[9px] border border-subtle bg-card px-3 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="shrink-0 rounded-md border border-subtle bg-card px-3 py-1.5 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {t("enterScores")}
                       </button>
@@ -298,10 +298,10 @@ export default function TeacherAssignmentsPage() {
               {grades.status === "success" &&
               pg.learners.length > 0 &&
               pg.learners.some((l) => l.scoredCount > 0) ? (
-                <div className="overflow-x-auto rounded-[14px] border border-subtle">
-                  <table className="w-full border-collapse text-[13px]">
+                <div className="overflow-x-auto rounded-lg border border-subtle">
+                  <table className="w-full border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-subtle bg-surface/50 text-left text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                      <tr className="border-b border-subtle bg-surface/50 text-left text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                         <th className="px-3 py-2">{t("student")}</th>
                         {pg.categories.map((c) => (
                           <th key={c.id} className="px-3 py-2">
@@ -355,7 +355,7 @@ export default function TeacherAssignmentsPage() {
                   </table>
                 </div>
               ) : grades.status === "success" ? (
-                <p className="text-[13px] text-muted">{t("noGrades")}</p>
+                <p className="text-sm text-muted">{t("noGrades")}</p>
               ) : grades.status === "error" ? (
                 <ErrorState
                   title={tc("states.errorTitle")}
@@ -448,14 +448,14 @@ function NewAssignmentModal({
             type="button"
             onClick={submit}
             disabled={saving}
-            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {saving ? tc("states.loading") : tc("actions.save")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {tc("actions.cancel")}
           </button>
@@ -478,7 +478,7 @@ function NewAssignmentModal({
             id="a-cat"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+            className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
           >
             <option value="">{t("uncategorized")}</option>
             {categories.map((c) => (
@@ -586,14 +586,14 @@ function ScoreModal({
             type="button"
             onClick={save}
             disabled={saving || data.status !== "success"}
-            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {saving ? tc("states.loading") : t("saveScores")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {tc("actions.cancel")}
           </button>
@@ -604,7 +604,7 @@ function ScoreModal({
         <Loading label={tc("states.loading")} card={false} />
       )}
       {data.status === "success" && rows.length === 0 && (
-        <p className="py-3 text-center text-[14px] text-muted">
+        <p className="py-3 text-center text-sm text-muted">
           {t("noRoster")}
         </p>
       )}
@@ -612,7 +612,7 @@ function ScoreModal({
         <div className="flex flex-col gap-2">
           {rows.map((r) => (
             <div key={r.learnerId} className="flex items-center gap-3">
-              <span className="flex-1 truncate text-[13.5px] font-extrabold text-ink">
+              <span className="flex-1 truncate text-sm font-extrabold text-ink">
                 {r.name}
               </span>
               <Input
@@ -625,7 +625,7 @@ function ScoreModal({
                 placeholder="—"
                 aria-label={t("pointsFor", { name: r.name })}
               />
-              <span className="w-12 text-[12.5px] text-muted">/ {max}</span>
+              <span className="w-12 text-xs text-muted">/ {max}</span>
             </div>
           ))}
         </div>

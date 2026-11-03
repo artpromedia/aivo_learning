@@ -33,6 +33,8 @@ export type IntelRole =
   | "rai-reviewer"
   | "auditor";
 
+export type IntelRoleTranslator = (key: string, values?: { roles: string }) => string;
+
 export const INTEL_ROLE_LABELS: Record<IntelRole, string> = {
   "platform-admin": "Platform Admin",
   "curriculum-ops-manager": "Curriculum Ops Manager",
@@ -91,10 +93,12 @@ export function canIntel(role: IntelRole, capability: IntelCapability): boolean 
  * role-locked actions stay VISIBLE at reduced opacity with a tooltip naming
  * the roles that may perform them, never hidden.
  */
-export function requiresCaption(capability: IntelCapability): string {
-  return `Requires: ${CAPABILITY_ROLES[capability]
-    .map((r) => INTEL_ROLE_LABELS[r])
-    .join(", ")}`;
+export function requiresCaption(capability: IntelCapability, translate?: IntelRoleTranslator): string {
+  if (translate) {
+    const roles = CAPABILITY_ROLES[capability].map((role) => translate(`roles.${role}`)).join(", ");
+    return translate("requires", { roles });
+  }
+  return `Requires: ${CAPABILITY_ROLES[capability].map((r) => INTEL_ROLE_LABELS[r]).join(", ")}`;
 }
 
 /** The 11 intel console navKeys, in sidebar order. "intel-coverage" was

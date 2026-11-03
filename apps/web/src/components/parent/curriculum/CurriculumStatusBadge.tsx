@@ -100,7 +100,7 @@ export function CurriculumStatusBadge({
         {label}
       </Badge>
       {state === "STANDARDS_ALIGNED" && (
-        <span className="text-[12px] font-semibold text-muted" data-standards-disclaimer>
+        <span className="text-xs font-semibold text-muted" data-standards-disclaimer>
           {t("STANDARDS_ALIGNED_disclaimer")}
         </span>
       )}

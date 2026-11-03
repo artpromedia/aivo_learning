@@ -40,8 +40,8 @@ function StripTile({ label, value, tone }: { label: string; value: number; tone:
 function UnavailableCard({ title, body }: { title: string; body: string }) {
   return (
     <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-      <p className="text-[15px] font-extrabold text-amber-800">{title}</p>
-      <p className="mt-1 text-[13px] font-semibold text-amber-700">{body}</p>
+      <p className="text-base font-extrabold text-amber-800">{title}</p>
+      <p className="mt-1 text-sm font-semibold text-amber-700">{body}</p>
     </div>
   );
 }
@@ -62,7 +62,7 @@ function OverviewBody() {
 
   if (!overview || !queue) {
     return (
-      <p className="py-10 text-center text-[14px] font-bold text-slate-500" role="status">
+      <p className="py-10 text-center text-sm font-bold text-slate-500" role="status">
         {t("overview.loading")}
       </p>
     );
@@ -76,8 +76,8 @@ function OverviewBody() {
   if (strip.rosterCount === 0) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <p className="text-[16px] font-extrabold text-slate-800">{t("overview.emptyRoster.title")}</p>
-        <p className="mt-1 text-[13px] font-semibold text-slate-500">{t("overview.emptyRoster.body")}</p>
+        <p className="text-base font-extrabold text-slate-800">{t("overview.emptyRoster.title")}</p>
+        <p className="mt-1 text-sm font-semibold text-slate-500">{t("overview.emptyRoster.body")}</p>
       </div>
     );
   }
@@ -97,20 +97,20 @@ function OverviewBody() {
 
       <section aria-label={t("queue.title")}>
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2 className="text-[17px] font-black text-slate-900">{t("queue.title")}</h2>
+          <h2 className="text-lg font-black text-slate-900">{t("queue.title")}</h2>
           {overview.asOf ? (
-            <span className="text-[12px] font-bold text-slate-400">
+            <span className="text-xs font-bold text-slate-400">
               {t("overview.asOf", { time: new Date(overview.asOf).toLocaleString() })}
             </span>
           ) : null}
         </div>
-        <p className="mb-3 text-[13px] font-semibold text-slate-500">{t("overview.subtitle")}</p>
+        <p className="mb-3 text-sm font-semibold text-slate-500">{t("overview.subtitle")}</p>
         {rows == null ? (
           <UnavailableCard title={t("overview.unavailable.title")} body={t("overview.unavailable.body")} />
         ) : rows.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
-            <p className="text-[15px] font-extrabold text-slate-800">{t("queue.empty.title")}</p>
-            <p className="mt-1 text-[13px] font-semibold text-slate-500">{t("queue.empty.body")}</p>
+            <p className="text-base font-extrabold text-slate-800">{t("queue.empty.title")}</p>
+            <p className="mt-1 text-sm font-semibold text-slate-500">{t("queue.empty.body")}</p>
           </div>
         ) : (
           <ul className="space-y-3">
@@ -153,10 +153,10 @@ export function ClassOverviewScreen() {
     <ReceiptToastProvider>
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[22px] font-black text-slate-900">{t("overview.title")}</h1>
+          <h1 className="text-xl font-black text-slate-900">{t("overview.title")}</h1>
           <a
             href="/staff/teacher/adaptive/reports"
-            className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-[13px] font-extrabold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
           >
             {t("overview.reportsLink")}
           </a>

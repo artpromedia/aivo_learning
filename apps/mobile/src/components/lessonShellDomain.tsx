@@ -17,10 +17,7 @@ import {
 import { C as TC } from "@mobile/theme";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
-import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
-import { domainResponseArtifact, scoringTarget, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
-import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
-import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
 
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
 export interface TaskSupportCtx {
@@ -229,6 +226,7 @@ function DomainSubmitPanel({
     },
     [identity],
   );
+  const { onRespond } = props;
   const submit = React.useCallback(
     async (value: unknown, opts?: { taskBinding?: TaskBinding }) => {
       if (inflight.current) return;
@@ -236,7 +234,7 @@ function DomainSubmitPanel({
       const attempt = ++attemptGeneration.current;
       setOutcome({ kind: "pending" });
       try {
-        const response: unknown = opts ? await props.onRespond(value, opts) : await props.onRespond(value);
+        const response: unknown = opts ? await onRespond(value, opts) : await onRespond(value);
         if (attemptGeneration.current !== attempt) return;
         if (isAnswerNotSent(response)) {
           setOutcome({ kind: "idle" });
@@ -254,7 +252,7 @@ function DomainSubmitPanel({
         if (attemptGeneration.current === attempt) inflight.current = false;
       }
     },
-    [props.onRespond],
+    [onRespond],
   );
   const schema = props.step.domainTask!.schema;
   const capability = CAPABILITIES[schema];

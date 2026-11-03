@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCw, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { PlatformNotification, PlatformNotificationFeed } from "@/components/shell/NotificationsMenu";
 import {
   dismissPlatformNotification,
@@ -16,7 +17,6 @@ import {
 const DOT: Record<string, string> = {
   danger: "bg-red-500", warn: "bg-amber-500", info: "bg-sky-500", ok: "bg-emerald-500",
 };
-const TONE_WORD: Record<string, string> = { danger: "Critical", warn: "Warning", info: "Info", ok: "OK" };
 const TONES = ["danger", "warn", "info", "ok"] as const;
 const CONFIRM_THRESHOLD = 50;
 
@@ -37,10 +37,13 @@ export function NotificationsPageClient({
   initialFilter: Filter;
   initialTone: string;
 }) {
+  const t = useTranslations("platformB.notificationsPage");
   const router = useRouter();
   const pathname = usePathname();
   const [items, setItems] = useState<PlatformNotification[]>(initialFeed.items);
-  const [unreadCount, setUnreadCount] = useState(initialFeed.unreadCount);
+  const [unreadCount, setUnreadCount] = useState<number | null>(
+    initialFeed.status === "unavailable" || initialFeed.unreadCountKnown === false ? null : initialFeed.unreadCount,
+  );
   const [nextCursor, setNextCursor] = useState<string | null>(initialFeed.nextCursor);
   const [status, setStatus] = useState<"ready" | "loading" | "unavailable">(initialFeed.status);
   const [filter, setFilter] = useState<Filter>(initialFilter);
@@ -69,7 +72,11 @@ export function NotificationsPageClient({
       const res = await getNotificationsPage(query(f, t));
       if (res.status === "success" && res.data) {
         setItems(res.data.items);
-        setUnreadCount(res.data.unreadCount);
+        setUnreadCount(
+          res.data.unreadCountKnown === false || !Number.isFinite(res.data.unreadCount)
+            ? null
+            : res.data.unreadCount,
+        );
         setNextCursor(res.data.nextCursor);
         setStatus("ready");
       } else {
@@ -109,7 +116,7 @@ export function NotificationsPageClient({
 
   const applyRead = (id: string, read: boolean) => {
     setItems((xs) => xs.map((x) => (x.id === id ? { ...x, read } : x)));
-    setUnreadCount((n) => Math.max(0, n + (read ? -1 : 1)));
+    setUnreadCount((n) => n == null ? null : Math.max(0, n + (read ? -1 : 1)));
   };
 
   const toggleRead = async (n: PlatformNotification) => {
@@ -121,12 +128,12 @@ export function NotificationsPageClient({
     const res = target ? await markPlatformNotificationRead(n.id) : await markPlatformNotificationUnread(n.id);
     setPending(n.id, false);
     if (res.status === "success") {
-      setAnnouncement(target ? "Marked read" : "Marked unread");
+      setAnnouncement(target ? t("markedRead") : t("markedUnread"));
       router.refresh();
     } else {
       applyRead(n.id, !target);
       setFailedId(n.id);
-      setAnnouncement("Couldn't update — reverted");
+      setAnnouncement(t("updateReverted"));
     }
   };
 
@@ -137,23 +144,23 @@ export function NotificationsPageClient({
     const prevItems = items;
     const prevUnread = unreadCount;
     setItems((xs) => xs.filter((x) => x.id !== n.id));
-    if (!n.read) setUnreadCount((c) => Math.max(0, c - 1));
+    if (!n.read) setUnreadCount((c) => c == null ? null : Math.max(0, c - 1));
     const res = await dismissPlatformNotification(n.id);
     setPending(n.id, false);
     if (res.status === "success") {
-      setAnnouncement("Notification dismissed");
+      setAnnouncement(t("dismissed"));
       router.refresh();
     } else {
       setItems(prevItems);
       setUnreadCount(prevUnread);
       setFailedId(n.id);
-      setAnnouncement("Couldn't dismiss — reverted");
+      setAnnouncement(t("dismissReverted"));
     }
   };
 
   const markAll = async () => {
     if (markingAll) return;
-    if (unreadCount > CONFIRM_THRESHOLD && !confirmingAll) {
+    if (unreadCount != null && unreadCount > CONFIRM_THRESHOLD && !confirmingAll) {
       setConfirmingAll(true);
       return;
     }
@@ -164,18 +171,18 @@ export function NotificationsPageClient({
     const prevItems = items;
     const prevUnread = unreadCount;
     setItems((xs) => xs.map((x) => ({ ...x, read: true })));
-    setUnreadCount(0);
+    if (prevUnread != null) setUnreadCount(0);
     const res = await markAllPlatformNotificationsRead(beforeTs);
     setMarkingAll(false);
     if (res.status === "success") {
-      setAnnouncement("All notifications marked read");
+      setAnnouncement(t("allMarkedRead"));
       void refresh();
       router.refresh();
     } else {
       setItems(prevItems);
       setUnreadCount(prevUnread);
       setMarkAllFailed(true);
-      setAnnouncement("Couldn't mark all read — reverted");
+      setAnnouncement(t("markAllReverted"));
     }
   };
 
@@ -191,12 +198,12 @@ export function NotificationsPageClient({
       });
       setNextCursor(res.data.nextCursor);
     } else {
-      setAnnouncement("Couldn't load more notifications");
+      setAnnouncement(t("loadMoreFailed"));
     }
   };
 
   const chip = (active: boolean) =>
-    `rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold transition ${
+    `rounded-md border px-3 py-1.5 text-xs font-extrabold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
       active ? "border-aivo-primary bg-aivo-primary/10 text-aivo-primary" : "border-plane-200 text-slate-500 hover:text-slate-700"
     }`;
 
@@ -205,70 +212,72 @@ export function NotificationsPageClient({
       <span aria-live="polite" className="sr-only">{announcement}</span>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Filter notifications" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label={t("filterLabel")} className="flex flex-wrap gap-1.5">
           <button aria-pressed={filter === "all"} onClick={() => applyFilters("all", tone)} className={chip(filter === "all")}>
-            All
+            {t("all")}
           </button>
           <button aria-pressed={filter === "unread"} onClick={() => applyFilters("unread", tone)} className={chip(filter === "unread")}>
-            Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}
+            {unreadCount == null
+              ? t("unreadUnavailable")
+              : t("unreadCountValue", { count: unreadCount })}
           </button>
-          {TONES.map((t) => (
-            <button key={t} aria-pressed={tone === t} onClick={() => applyFilters(filter, tone === t ? "" : t)} className={chip(tone === t)}>
-              {TONE_WORD[t]}
+          {TONES.map((toneValue) => (
+            <button key={toneValue} aria-pressed={tone === toneValue} onClick={() => applyFilters(filter, tone === toneValue ? "" : toneValue)} className={chip(tone === toneValue)}>
+              {t(`tone.${toneValue}`)}
             </button>
           ))}
         </div>
-        {unreadCount > 0 ? (
+        {unreadCount != null && unreadCount > 0 ? (
           <button
             onClick={() => void markAll()}
             disabled={markingAll}
-            className="ms-auto rounded-xl bg-aivo-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white shadow-purple disabled:opacity-60"
+            className="ms-auto rounded-xl bg-aivo-primary px-3.5 py-1.5 text-xs font-extrabold text-white shadow-purple disabled:opacity-60"
           >
-            {markingAll ? "Marking…" : "Mark all read"}
+            {markingAll ? t("marking") : t("markAllRead")}
           </button>
         ) : null}
       </div>
 
       {confirmingAll ? (
-        <div role="alertdialog" aria-label="Confirm mark all read" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-800">
-          Mark all {unreadCount} unread notifications as read?
+        <div role="alertdialog" aria-label={t("confirmMarkAll")} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
+          {t("confirmMarkAllBody", { count: unreadCount ?? 0 })}
           <span className="flex gap-2">
-            <button onClick={() => void markAll()} className="rounded-lg bg-amber-600 px-3 py-1 text-[12px] font-extrabold text-white">
-              Mark all read
+            <button onClick={() => void markAll()} className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-extrabold text-white">
+              {t("markAllRead")}
             </button>
-            <button onClick={() => setConfirmingAll(false)} className="rounded-lg border border-amber-300 px-3 py-1 text-[12px] font-extrabold">
-              Cancel
+            <button onClick={() => setConfirmingAll(false)} className="rounded-lg border border-amber-300 px-3 py-1 text-xs font-extrabold">
+              {t("cancel")}
             </button>
           </span>
         </div>
       ) : null}
 
       {markAllFailed ? (
-        <div role="alert" className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-bold text-red-700">
-          Couldn&apos;t mark all read — nothing changed.
-          <button onClick={() => void markAll()} className="rounded-lg border border-red-200 px-3 py-1 text-[12px] font-extrabold">
-            Retry
+        <div role="alert" className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+          {t("markAllFailed")}
+          <button onClick={() => void markAll()} className="rounded-lg border border-red-200 px-3 py-1 text-xs font-extrabold">
+            {t("retry")}
           </button>
         </div>
       ) : null}
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-plane-200 bg-white">
+      <div className="mt-4 overflow-hidden rounded-xl border border-plane-200 bg-white">
         {status === "unavailable" ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-[14px] font-bold text-slate-600">Notifications can&apos;t be loaded right now</p>
-            <p className="mt-1 text-[12.5px] text-slate-400">The feed is unavailable — this is not an empty inbox.</p>
+            <p className="text-sm font-bold text-slate-600">{t("unavailableTitle")}</p>
+            <p className="mt-1 text-xs text-slate-500">{t("unavailableBody")}</p>
             <button
               onClick={() => void refresh()}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-plane-200 px-3.5 py-2 text-[12.5px] font-extrabold text-slate-600 hover:border-plane-300"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-plane-200 px-3.5 py-2 text-xs font-extrabold text-slate-600 hover:border-plane-300"
             >
-              <RefreshCw className="h-4 w-4" aria-hidden /> Retry
+              <RefreshCw className="h-4 w-4" aria-hidden /> {t("retry")}
             </button>
           </div>
         ) : status === "loading" ? (
           <div aria-hidden>
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex gap-3 border-b border-plane-50 px-5 py-3.5">
-                <span className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-plane-200 motion-reduce:animate-none" />
+                <span className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-md bg-plane-200 motion-reduce:animate-none" />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="h-3.5 w-2/3 animate-pulse rounded bg-plane-100 motion-reduce:animate-none" />
                   <div className="h-3 w-1/3 animate-pulse rounded bg-plane-50 motion-reduce:animate-none" />
@@ -278,10 +287,10 @@ export function NotificationsPageClient({
           </div>
         ) : items.length === 0 ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-[14px] font-bold text-slate-600">
-              {filter === "unread" ? "No unread notifications" : "You're all caught up"}
+            <p className="text-sm font-bold text-slate-600">
+              {filter === "unread" ? t("noUnread") : t("caughtUp")}
             </p>
-            <p className="mt-1 text-[12.5px] text-slate-400">New platform signals will appear here.</p>
+            <p className="mt-1 text-xs text-slate-500">{t("newSignals")}</p>
           </div>
         ) : (
           <ul className="m-0 list-none p-0">
@@ -300,15 +309,15 @@ export function NotificationsPageClient({
                           });
                         }
                       }}
-                      aria-label={`${TONE_WORD[n.tone]}${n.read ? "" : ", unread"} — ${n.title}`}
-                      className="flex min-h-[44px] min-w-0 flex-1 gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+                      aria-label={`${t(`tone.${n.tone}`)}${n.read ? "" : `, ${t("unread")}`} — ${n.title}`}
+                      className="flex min-h-[44px] min-w-0 flex-1 gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                     >
-                      <span aria-hidden className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${DOT[n.tone]} ${n.read ? "opacity-40" : ""}`} />
+                      <span aria-hidden className={`mt-[7px] h-2 w-2 shrink-0 rounded-md ${DOT[n.tone]} ${n.read ? "opacity-40" : ""}`} />
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-[13.5px] leading-snug ${n.read ? "font-semibold text-slate-500" : "font-bold text-slate-800"}`}>
+                        <span className={`block text-sm leading-snug ${n.read ? "font-semibold text-slate-500" : "font-bold text-slate-800"}`}>
                           {n.title}
                         </span>
-                        <span className="mt-0.5 block text-[12px] text-slate-400">
+                        <span className="mt-0.5 block text-xs text-slate-500">
                           {n.meta}
                           {n.ts ? ` · ${new Date(n.ts).toLocaleString()}` : ""}
                         </span>
@@ -318,28 +327,28 @@ export function NotificationsPageClient({
                       <button
                         onClick={() => void toggleRead(n)}
                         disabled={pending}
-                        aria-label={n.read ? `Mark unread — ${n.title}` : `Mark read — ${n.title}`}
-                        title={n.read ? "Mark unread" : "Mark read"}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-aivo-primary disabled:opacity-50"
+                        aria-label={n.read ? t("markUnreadTitle", { title: n.title }) : t("markReadTitle", { title: n.title })}
+                        title={n.read ? t("markUnread") : t("markRead")}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-50"
                       >
                         <span aria-hidden className={`h-2.5 w-2.5 rounded-full border-2 ${n.read ? "border-slate-300" : "border-aivo-primary bg-aivo-primary"}`} />
                       </button>
                       <button
                         onClick={() => void dismiss(n)}
                         disabled={pending}
-                        aria-label={`Dismiss — ${n.title}`}
-                        title="Dismiss"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-aivo-primary disabled:opacity-50"
+                        aria-label={t("dismissTitle", { title: n.title })}
+                        title={t("dismiss")}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-50"
                       >
                         <X className="h-4 w-4" aria-hidden />
                       </button>
                     </div>
                   </div>
                   {failedId === n.id ? (
-                    <div role="alert" className="flex items-center justify-between gap-2 px-5 pb-2.5 text-[12px] font-bold text-red-700">
-                      Couldn&apos;t update — reverted.
-                      <button onClick={() => void toggleRead(n)} className="rounded-lg border border-red-200 px-2 py-0.5 text-[11.5px] font-extrabold">
-                        Retry
+                    <div role="alert" className="flex items-center justify-between gap-2 px-5 pb-2.5 text-xs font-bold text-red-700">
+                      {t("updateReverted")}
+                      <button onClick={() => void toggleRead(n)} className="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-extrabold">
+                        {t("retry")}
                       </button>
                     </div>
                   ) : null}
@@ -352,9 +361,9 @@ export function NotificationsPageClient({
           <button
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="block w-full border-t border-plane-100 px-4 py-3 text-center text-[12.5px] font-extrabold text-aivo-primary hover:bg-plane-50 disabled:opacity-60"
+            className="block w-full border-t border-plane-100 px-4 py-3 text-center text-xs font-extrabold text-aivo-primary hover:bg-plane-50 disabled:opacity-60"
           >
-            {loadingMore ? "Loading…" : "Load more"}
+            {loadingMore ? t("loading") : t("loadMore")}
           </button>
         ) : null}
       </div>

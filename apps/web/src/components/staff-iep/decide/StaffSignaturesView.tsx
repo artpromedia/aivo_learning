@@ -164,26 +164,26 @@ function SignatureLines({
     <div className="mx-auto flex max-w-[720px] flex-col gap-4 p-6">
       <header>
         <h1 className="font-heading text-xl font-extrabold text-ink">{t("title", { version: versionNumber })}</h1>
-        <p className="mt-1 text-[13px] text-muted">
+        <p className="mt-1 text-sm text-muted">
           {t("subtitle", { name: viewer.name })}{" "}
-          <span className="font-mono text-[11.5px] text-muted">{t("hashLabel", { hash: shortHash(status.contentHash) })}</span>
+          <span className="font-mono text-xs text-muted">{t("hashLabel", { hash: shortHash(status.contentHash) })}</span>
         </p>
       </header>
 
       {signError && (
-        <div role="alert" className="rounded-[12px] border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
+        <div role="alert" className="rounded-lg border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
           {/* Reviewed copy for the structured code. The bare code used to be
               printed underneath it — untranslated system vocabulary in a
               signature banner. The support reference replaces it when the
               service gave one: that is what support can act on. */}
-          <p className="text-[12.5px] font-bold text-[#B91C1C]">{signError.message}</p>
+          <p className="text-xs font-bold text-[#B91C1C]">{signError.message}</p>
           {signError.ref ? (
-            <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">
+            <p className="mt-0.5 font-mono text-xs text-[#7F1D1D]">
               {tErrors("supportRef", { ref: signError.ref })}
             </p>
           ) : null}
           {signError.code === "version_hash_mismatch" && (
-            <p className="mt-1 text-[12px] text-[#7F1D1D]">{t("hashMismatchHint")}</p>
+            <p className="mt-1 text-xs text-[#7F1D1D]">{t("hashMismatchHint")}</p>
           )}
         </div>
       )}
@@ -198,43 +198,43 @@ function SignatureLines({
           return (
             <div
               key={`${line.personId}-${line.role}`}
-              className={`rounded-[14px] border bg-card p-4 ${mine ? "border-violet-300" : "border-default"}`}
+              className={`rounded-lg border bg-card p-4 ${mine ? "border-violet-300" : "border-default"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-[13.5px] font-extrabold text-ink">
+                  <div className="text-sm font-extrabold text-ink">
                     {TEAM_ROLE_LABELS[line.role] ?? line.role}
-                    {mine && <span className="ml-2 rounded-pill bg-primary/10 px-2 py-0.5 text-[10.5px] font-extrabold text-primary-dark">{t("yourLine")}</span>}
+                    {mine && <span className="ml-2 rounded-pill bg-primary/10 px-2 py-0.5 text-xs font-extrabold text-primary-dark">{t("yourLine")}</span>}
                   </div>
-                  {!mine && <div className="mt-0.5 text-[11.5px] text-muted">{t("theirLine")}</div>}
+                  {!mine && <div className="mt-0.5 text-xs text-muted">{t("theirLine")}</div>}
                 </div>
                 {line.signed && sig ? (
-                  <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">
+                  <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
                     {t("signedAt", { date: new Date(sig.signedAt).toLocaleString() })}
                   </span>
                 ) : line.signed ? (
-                  <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">{t("signed")}</span>
+                  <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">{t("signed")}</span>
                 ) : (
-                  <span className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("pending")}</span>
+                  <span className="rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">{t("pending")}</span>
                 )}
               </div>
 
               {mine && !line.signed && (
                 <div className="mt-3 border-t border-hairline pt-3">
-                  <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">{signedText}</p>
+                  <p className="rounded-md bg-surface px-3 py-2 text-xs leading-relaxed text-ink-2">{signedText}</p>
                   <label className="mt-2.5 block">
-                    <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("typedNameLabel")}</span>
+                    <span className="mb-1 block text-xs font-bold text-muted">{t("typedNameLabel")}</span>
                     <input
                       value={typedName}
                       onChange={(e) => setTypedName(e.target.value)}
-                      className="w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                   </label>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void sign(line.role)}
-                    className="mt-2.5 inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="mt-2.5 inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     {busy ? t("signing") : t("signMyLine")}
                   </button>
@@ -245,10 +245,10 @@ function SignatureLines({
         })}
       </div>
 
-      <p className="text-[12px] text-muted" role="status">
+      <p className="text-xs text-muted" role="status">
         {status.complete ? t("allCollected", { count: status.collectedCount }) : t("collectedSoFar", { count: status.collectedCount })}
       </p>
-      <p className="text-[11.5px] font-semibold text-muted">{t("consentSeparate")}</p>
+      <p className="text-xs font-semibold text-muted">{t("consentSeparate")}</p>
     </div>
   );
 }

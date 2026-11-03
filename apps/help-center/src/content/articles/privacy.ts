@@ -2,17 +2,17 @@ import { defineArticle } from "../define";
 import { h2, p, ul, ol, steps, note, tip, warn, privacy } from "../blocks";
 
 const CAT = "privacy-data";
-const OWNER = "AIVO Privacy & Compliance";
-const REVIEWER = "AIVO Privacy & Compliance";
+const OWNER = "Aivo Privacy & Compliance";
+const REVIEWER = "Aivo Privacy & Compliance";
 
 // Privacy/compliance articles require review by the compliance owner before
 // publish (help.article.review). We do not make legal or certification claims
-// beyond current approved AIVO policy.
+// beyond current approved Aivo policy.
 export const privacyArticles = [
   defineArticle({
     slug: "what-data-aivo-collects",
-    title: "What data AIVO collects",
-    summary: "The categories of data AIVO collects and why, in plain language.",
+    title: "What data Aivo collects",
+    summary: "The categories of data Aivo collects and why, in plain language.",
     categoryId: CAT,
     subcategoryId: "data",
     audiences: ["parent", "school_admin", "public"],
@@ -22,7 +22,7 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["learner-privacy", "data-exports", "retention", "parent-and-school-consent"],
     blocks: [
-      p("AIVO collects only what's needed to provide and improve learning, support your account, and keep things secure. This article summarizes the categories; the full detail lives in the AIVO Privacy Policy."),
+      p("Aivo collects only what's needed to provide and improve learning, support your account, and keep things secure. This article summarizes the categories; the full detail lives in the Aivo Privacy Policy."),
       h2("Categories of data"),
       ul(
         "**Account data** — names, email, role, and organization (for school/district accounts).",
@@ -30,8 +30,8 @@ export const privacyArticles = [
         "**Support data** — messages and requests you send to us.",
         "**Technical data** — device and usage information needed for security and reliability.",
       ),
-      privacy("AIVO does not sell learner data. Learning data is used to personalize and improve the learner's experience, governed by your consent and applicable law."),
-      p("For the official, complete statement, read the AIVO Privacy Policy. To exercise your rights, see [Data exports](article:data-exports), [Data correction](article:data-correction), and [Account deletion](article:account-deletion)."),
+      privacy("Aivo does not sell learner data. Learning data is used to personalize and improve the learner's experience, governed by your consent and applicable law."),
+      p("For the official, complete statement, read the Aivo Privacy Policy. To exercise your rights, see [Data exports](article:data-exports), [Data correction](article:data-correction), and [Account deletion](article:account-deletion)."),
     ],
   }),
 
@@ -60,7 +60,7 @@ export const privacyArticles = [
   defineArticle({
     slug: "learner-privacy",
     title: "Learner privacy",
-    summary: "How AIVO protects children's privacy and limits who can see learner data.",
+    summary: "How Aivo protects children's privacy and limits who can see learner data.",
     categoryId: CAT,
     subcategoryId: "data",
     audiences: ["parent", "public"],
@@ -70,7 +70,7 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["what-data-aivo-collects", "care-team-access", "role-based-access-control"],
     blocks: [
-      p("Protecting children is foundational to AIVO. Learner data is visible only to people you authorize, and tutors are designed to avoid requesting unnecessary personal information."),
+      p("Protecting children is foundational to Aivo. Learner data is visible only to people you authorize, and tutors are designed to avoid requesting unnecessary personal information."),
       ul(
         "Access is least-privilege and role-based.",
         "You control every care-team grant and can revoke at any time.",
@@ -111,7 +111,7 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["parent-controlled-rbac", "care-team-access", "audit-history"],
     blocks: [
-      p("AIVO enforces **role-based access control (RBAC)** everywhere: each person has a role, and the role defines the minimum access needed to do their job. Access is deny-by-default."),
+      p("Aivo enforces **role-based access control (RBAC)** everywhere: each person has a role, and the role defines the minimum access needed to do their job. Access is deny-by-default."),
       ul(
         "Families grant care-team roles per learner.",
         "Organizations assign staff roles (teacher, SPED lead, school admin, district admin) with scoped access.",
@@ -185,7 +185,7 @@ export const privacyArticles = [
   defineArticle({
     slug: "retention",
     title: "Data retention",
-    summary: "How long AIVO keeps data and what happens after deletion.",
+    summary: "How long Aivo keeps data and what happens after deletion.",
     categoryId: CAT,
     subcategoryId: "compliance",
     audiences: ["parent", "school_admin", "district_admin"],
@@ -195,15 +195,15 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["account-deletion", "what-data-aivo-collects"],
     blocks: [
-      p("AIVO retains data only as long as needed to provide the service, meet legal and contractual obligations, and maintain security. Specific periods follow current AIVO policy and any agreement with your school or district."),
-      note("For exact retention periods that apply to your account, see the AIVO Privacy Policy or contact the privacy team."),
+      p("Aivo retains data only as long as needed to provide the service, meet legal and contractual obligations, and maintain security. Specific periods follow current Aivo policy and any agreement with your school or district."),
+      note("For exact retention periods that apply to your account, see the Aivo Privacy Policy or contact the privacy team."),
     ],
   }),
 
   defineArticle({
     slug: "security",
     title: "Security",
-    summary: "How AIVO protects data with encryption, access controls, and monitoring.",
+    summary: "How Aivo protects data with encryption, access controls, and monitoring.",
     categoryId: CAT,
     subcategoryId: "compliance",
     audiences: ["parent", "school_admin", "district_admin", "public"],
@@ -213,7 +213,7 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["audit-history", "incident-reporting", "keep-your-account-secure"],
     blocks: [
-      p("AIVO uses layered security to protect accounts and data."),
+      p("Aivo uses layered security to protect accounts and data."),
       ul(
         "Encryption in transit, and encrypted storage for uploaded documents.",
         "Least-privilege, role-based access with audit logging.",
@@ -244,7 +244,7 @@ export const privacyArticles = [
   defineArticle({
     slug: "coppa",
     title: "COPPA",
-    summary: "How AIVO approaches the Children's Online Privacy Protection Act.",
+    summary: "How Aivo approaches the Children's Online Privacy Protection Act.",
     categoryId: CAT,
     subcategoryId: "compliance",
     audiences: ["parent", "school_admin", "public"],
@@ -254,15 +254,15 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["parent-and-school-consent", "learner-privacy", "ferpa"],
     blocks: [
-      p("AIVO is built with children's privacy in mind and follows COPPA-aware practices for younger learners, including obtaining appropriate parental (or, in educational settings, school) consent before collecting personal information from a child."),
-      note("This is a summary for families. For the authoritative statement of AIVO's COPPA practices, see the AIVO Privacy Policy. We don't make compliance claims beyond current approved policy."),
+      p("Aivo is built with children's privacy in mind and follows COPPA-aware practices for younger learners, including obtaining appropriate parental (or, in educational settings, school) consent before collecting personal information from a child."),
+      note("This is a summary for families. For the authoritative statement of Aivo's COPPA practices, see the Aivo Privacy Policy. We don't make compliance claims beyond current approved policy."),
     ],
   }),
 
   defineArticle({
     slug: "ferpa",
     title: "FERPA",
-    summary: "How AIVO supports schools' obligations under FERPA.",
+    summary: "How Aivo supports schools' obligations under FERPA.",
     categoryId: CAT,
     subcategoryId: "compliance",
     audiences: ["school_admin", "district_admin", "parent", "public"],
@@ -272,15 +272,15 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["parent-and-school-consent", "audit-and-compliance", "coppa"],
     blocks: [
-      p("For school and district accounts, AIVO is designed to help institutions meet their FERPA obligations, acting under the school's direction for education records within your agreement."),
-      note("This is a summary for administrators and families. For specifics, see your agreement and the AIVO Privacy Policy. We don't make compliance claims beyond current approved policy."),
+      p("For school and district accounts, Aivo is designed to help institutions meet their FERPA obligations, acting under the school's direction for education records within your agreement."),
+      note("This is a summary for administrators and families. For specifics, see your agreement and the Aivo Privacy Policy. We don't make compliance claims beyond current approved policy."),
     ],
   }),
 
   defineArticle({
     slug: "accessibility-documentation",
     title: "Accessibility documentation",
-    summary: "Where to find AIVO's accessibility conformance information.",
+    summary: "Where to find Aivo's accessibility conformance information.",
     categoryId: CAT,
     subcategoryId: "compliance",
     audiences: ["school_admin", "district_admin", "public"],
@@ -290,7 +290,7 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["request-vpat-or-conformance-report", "report-an-accessibility-issue"],
     blocks: [
-      p("AIVO targets WCAG 2.2 AA and can provide accessibility conformance information for procurement."),
+      p("Aivo targets WCAG 2.2 AA and can provide accessibility conformance information for procurement."),
       p("To request a report, see [Requesting a VPAT or accessibility conformance report](article:request-vpat-or-conformance-report)."),
     ],
   }),
@@ -320,7 +320,7 @@ export const privacyArticles = [
   defineArticle({
     slug: "contacting-the-privacy-team",
     title: "Contacting the privacy team",
-    summary: "How to reach AIVO about a privacy request or question.",
+    summary: "How to reach Aivo about a privacy request or question.",
     categoryId: CAT,
     subcategoryId: "contact",
     audiences: ["parent", "school_admin", "district_admin", "public"],
@@ -330,8 +330,8 @@ export const privacyArticles = [
     reviewer: REVIEWER,
     related: ["data-exports", "account-deletion", "incident-reporting"],
     blocks: [
-      p("For privacy requests (export, correction, deletion) or questions, contact the AIVO privacy team."),
-      p("Use [Contact Support](contact) and choose the **Privacy / Data** topic so your request routes to the privacy team. You can also email the privacy contact listed in the AIVO Privacy Policy."),
+      p("For privacy requests (export, correction, deletion) or questions, contact the Aivo privacy team."),
+      p("Use [Contact Support](contact) and choose the **Privacy / Data** topic so your request routes to the privacy team. You can also email the privacy contact listed in the Aivo Privacy Policy."),
       privacy("Include enough detail to locate your account, but never include passwords or sensitive medical information in your message."),
     ],
   }),

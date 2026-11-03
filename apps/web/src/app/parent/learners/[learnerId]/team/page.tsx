@@ -1,10 +1,11 @@
 "use client";
 
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, Ban, X, Users, type LucideIcon } from "lucide-react";
+import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, LockKeyhole, UserCheck, Clock, Ban, X, Users, type LucideIcon } from "lucide-react";
 import type { TeamMember, CollaborationSeatRole } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -27,14 +28,14 @@ import { TwoSwitchesPanel } from "@/components/parent/readiness/TwoSwitchesPanel
 type TeamRole = "parent" | "teacher" | "caregiver" | "therapist";
 
 const ROLE_META: Record<TeamRole, { icon: LucideIcon; tint: string; badge: string }> = {
-  parent: { icon: Users, tint: "bg-violet-50 text-violet-700", badge: "border-violet-200 bg-violet-50 text-violet-700" },
+  parent: { icon: Users, tint: "bg-action/5 text-action", badge: "border-action/20 bg-action/5 text-action" },
   teacher: { icon: GraduationCap, tint: "bg-teal-50 text-teal-700", badge: "border-teal-200 bg-teal-50 text-teal-700" },
   caregiver: { icon: HeartHandshake, tint: "bg-emerald-50 text-emerald-700", badge: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-  therapist: { icon: Brain, tint: "bg-primary/10 text-primary", badge: "border-primary-light/50 bg-primary/10 text-primary-dark" },
+  therapist: { icon: Brain, tint: "bg-action/10 text-action", badge: "border-action/50 bg-action/10 text-action" },
 };
 const STAGE_META: Record<TeamMember["status"], { icon: LucideIcon; tint: string }> = {
   contributed: { icon: Check, tint: "bg-emerald-50 text-emerald-700" },
-  accepted: { icon: UserCheck, tint: "bg-primary/10 text-primary-dark" },
+  accepted: { icon: UserCheck, tint: "bg-action/10 text-action" },
   invited: { icon: Clock, tint: "bg-amber-50 text-amber-700" },
   expired: { icon: Clock, tint: "bg-surface text-muted" },
   revoked: { icon: Ban, tint: "bg-surface text-muted" },
@@ -185,8 +186,11 @@ export default function TeamHubPage() {
   const list = members ?? [];
 
   return (
-    <div>
-      <p className="mb-4 text-[14px] text-muted">{t("subtitle", { learner: name })}</p>
+    <ParentPageSurface><div>
+      <header className="mb-6 border-b border-default pb-5">
+        <h1 className="font-heading text-3xl font-bold text-ink">{t("onTeam")}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t("subtitle", { learner: name })}</p>
+      </header>
 
       {/* per-role seat usage (canonical, server-authoritative) */}
       <div className="mb-4">
@@ -194,11 +198,11 @@ export default function TeamHubPage() {
       </div>
 
       {/* invite card */}
-      <div className="rounded-[20px] border border-default bg-card p-5 shadow-card sm:p-6">
-        <div className="font-heading text-[17px] font-bold text-ink">{t("inviteTitle")}</div>
-        <p className="mt-0.5 text-[13px] text-muted">{t("inviteSubtitle")}</p>
+      <div className="rounded-lg border border-default bg-card p-5 shadow-none sm:p-6">
+        <div className="font-heading text-lg font-bold text-ink">{t("inviteTitle")}</div>
+        <p className="mt-0.5  text-muted">{t("inviteSubtitle")}</p>
 
-        <div className="mb-4 mt-3.5 text-[13px] font-extrabold text-ink-2">{t("theirRole")}</div>
+        <div className="mb-4 mt-3.5  font-extrabold text-ink-2">{t("theirRole")}</div>
         <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-2">
           {roleOpts.map((r) => {
             const { icon: Icon, tint } = ROLE_META[r];
@@ -211,16 +215,16 @@ export default function TeamHubPage() {
                 aria-checked={on}
                 onClick={() => setRole(r)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-[14px] border-[1.5px] p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  on ? "border-primary bg-primary/5" : "border-default bg-card hover:bg-surface",
+                  "flex w-full items-center gap-2.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                  on ? "border-action bg-action/5" : "border-default bg-card hover:bg-surface",
                 )}
               >
-                <span className={cn("grid size-[34px] shrink-0 place-items-center rounded-[10px]", tint)}>
+                <span className={cn("grid size-[34px] shrink-0 place-items-center rounded-md", tint)}>
                   <Icon className="size-[18px]" aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-extrabold text-ink">{tr(r)}</span>
-                  <span className="block text-[11.5px] text-muted-faint">{trd(r)}</span>
+                  <span className="block  font-extrabold text-ink">{tr(r)}</span>
+                  <span className="block text-xs text-muted">{trd(r)}</span>
                 </span>
               </button>
             );
@@ -228,8 +232,8 @@ export default function TeamHubPage() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-end gap-2.5">
-          <div className="min-w-[240px] flex-1">
-            <label htmlFor="invite-email" className="mb-1.5 block text-[13px] font-extrabold text-ink-2">
+          <div className="min-w-0 basis-60 flex-1">
+            <label htmlFor="invite-email" className="mb-1.5 block  font-extrabold text-ink-2">
               {t("emailLabel")}
             </label>
             <input
@@ -239,14 +243,14 @@ export default function TeamHubPage() {
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
               placeholder={t("emailPlaceholder")}
-              className="h-12 w-full rounded-xl border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-12 w-full rounded-card border border-subtle bg-card px-3.5  text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
           </div>
           <button
             type="button"
             onClick={send}
             disabled={sending || seatBlocked}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-primary px-[22px] font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex h-12 items-center gap-2 rounded-card bg-action px-[22px] font-heading text-base font-semibold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             <Send className="size-[17px]" aria-hidden /> {t("send")}
           </button>
@@ -255,13 +259,13 @@ export default function TeamHubPage() {
         {/* Seat-blocked guidance — shown only after a server-confirmed snapshot
             (never a dead button without explanation). */}
         {seatBlocked && seat && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[11px] border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] font-semibold text-amber-800">
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5  font-semibold text-amber-800">
             <span>{ts("full.title", { role: tr(role).toLowerCase() })}</span>
             {ent.data?.sponsorshipType !== "enterprise" && seat.recommendedPlanId && (
               <button
                 type="button"
                 onClick={() => goUpgrade(seat.recommendedPlanId, role)}
-                className="rounded-[8px] bg-amber-600 px-2.5 py-1 text-[12px] font-extrabold text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                className="rounded-md bg-amber-600 px-2.5 py-1  font-extrabold text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
               >
                 {ts("upgrade.cta")}
               </button>
@@ -271,12 +275,12 @@ export default function TeamHubPage() {
         )}
 
         {sentMsg && (
-          <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-bold text-teal-700">
+          <div className="mt-3 flex animate-slide-in-up items-center gap-2  border border-emerald-200 bg-emerald-50 px-3.5 py-2.5  font-bold text-teal-700">
             <Check className="size-4" strokeWidth={2.4} aria-hidden /> {sentMsg}
           </div>
         )}
         {sendErr && (
-          <div role="alert" className="mt-3 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-bold text-red-700">
+          <div role="alert" className="mt-3  border border-red-200 bg-red-50 px-3.5 py-2.5  font-bold text-red-700">
             {sendErr}
           </div>
         )}
@@ -284,8 +288,8 @@ export default function TeamHubPage() {
 
       {/* team list */}
       <div className="mb-3.5 mt-7 flex items-center justify-between">
-        <div className="font-heading text-[18px] font-bold text-ink">{t("onTeam")}</div>
-        {team.status === "success" && <span className="text-[13px] font-bold text-muted">{t("count", { count: list.filter((m) => isActiveStatus(m.status)).length })}</span>}
+        <div className="font-heading  font-bold text-ink">{t("onTeam")}</div>
+        {team.status === "success" && <span className="text-sm font-bold text-muted">{t("count", { count: list.filter((m) => isActiveStatus(m.status)).length })}</span>}
       </div>
 
       {team.status === "loading" && <Loading label={tc("states.loading")} />}
@@ -293,15 +297,15 @@ export default function TeamHubPage() {
         <ErrorState title={t("errorTitle")} onRetry={team.reload} retryLabel={tc("actions.tryAgain")} />
       )}
       {team.status === "success" && list.length === 0 && (
-        <div className="rounded-[18px] border border-dashed border-subtle bg-card px-5 py-10 text-center">
+        <div className="rounded-lg border border-dashed border-subtle bg-card px-5 py-10 text-center">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-1.5 h-[110px] w-auto" aria-hidden />
-          <div className="font-heading text-lg font-bold text-ink">{t("emptyTitle")}</div>
-          <p className="mt-1 text-[13.5px] text-muted">{t("emptyBody", { learner: name })}</p>
+          <div className="font-heading  font-bold text-ink">{t("emptyTitle")}</div>
+          <p className="mt-1  text-muted">{t("emptyBody", { learner: name })}</p>
         </div>
       )}
       {team.status === "success" && list.length > 0 && (
-        <p className="mb-3 rounded-xl border border-subtle bg-slate-50 px-3 py-2 text-[12px] text-muted" role="note">
-          🔒 {t("privacyRule")}
+        <p className="mb-3 rounded-card border border-subtle bg-slate-50 px-3 py-2  text-muted" role="note">
+          <LockKeyhole className="mr-2 inline size-4" aria-hidden />{t("privacyRule")}
         </p>
       )}
       {team.status === "success" && list.length > 0 && (
@@ -331,13 +335,13 @@ export default function TeamHubPage() {
                         ? t("stageDeclined")
                         : t("stageInvited");
             return (
-              <div key={m.id} className="flex flex-col gap-3 rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+              <div key={m.id} className="flex min-w-0 flex-col gap-3 rounded-card border border-default bg-card p-[18px] shadow-none">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11.5px] font-extrabold", roleMeta.badge)}>
+                  <span className={cn("inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1  font-extrabold", roleMeta.badge)}>
                     <RoleIcon className="size-3.5" aria-hidden /> {tr(m.teamRole)}
                   </span>
                   {!hideLooseContributed && (
-                    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", stage.tint)}>
+                    <span className={cn("inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1  font-extrabold", stage.tint)}>
                       <StageIcon className="size-3.5" aria-hidden /> {tst(m.status)}
                     </span>
                   )}
@@ -356,9 +360,9 @@ export default function TeamHubPage() {
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[14.5px] font-extrabold text-ink">{m.name}</div>
-                  <div className="text-[12.5px] text-muted-faint">{m.email}</div>
-                  <div className="mt-1.5 text-xs text-muted">{stageLine}</div>
+                  <div className="text-sm font-extrabold text-ink">{m.name}</div>
+                  <div className="text-xs text-muted">{m.email}</div>
+                  <div className="mt-1.5  text-muted">{stageLine}</div>
                   {reqInfo && (
                     <div className="mt-1.5">
                       <EvidenceStateBadge entry={reqInfo.entry} />
@@ -395,7 +399,7 @@ export default function TeamHubPage() {
                       type="button"
                       onClick={() => void remind(m)}
                       disabled={reminded[m.id]}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-subtle bg-card px-3.5 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                     >
                       <Bell className="size-3.5" aria-hidden /> {reminded[m.id] ? t("reminded") : t("remind")}
                     </button>
@@ -404,7 +408,7 @@ export default function TeamHubPage() {
                     <button
                       type="button"
                       onClick={() => setRemoving(m)}
-                      className="rounded-[10px] px-2.5 py-2 text-[12.5px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="rounded-md px-2.5 py-2 text-xs font-extrabold text-orange-700 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                     >
                       {t("remove")}
                     </button>
@@ -421,21 +425,21 @@ export default function TeamHubPage() {
           projection is unavailable (never an invented table). */}
       {readiness && contributorRows(readiness).length > 0 && (
         <section className="mt-8" aria-label={tct("contributors.title")}>
-          <h2 className="font-heading text-[18px] font-bold text-ink">{tct("contributors.title")}</h2>
-          <p className="mt-0.5 text-[13px] text-muted">{tct("contributors.subtitle", { learner: name })}</p>
+          <h2 className="font-heading text-lg font-bold text-ink">{tct("contributors.title")}</h2>
+          <p className="mt-0.5 text-sm text-muted">{tct("contributors.subtitle", { learner: name })}</p>
           <ol className="mt-3 space-y-2.5">
             {contributorRows(readiness).map(({ entry, required }, i) => (
               <li
                 key={entry.requirementId ?? `row-${i}`}
-                className="flex flex-wrap items-center gap-3.5 rounded-[16px] border border-default bg-card p-4"
+                className="flex flex-wrap items-center gap-3.5 rounded-lg border border-default bg-card p-4"
               >
                 <div className="min-w-[160px] flex-1">
-                  <div className="text-[13.5px] font-extrabold text-ink">
+                  <div className="text-sm font-extrabold text-ink">
                     {KNOWN_EVIDENCE_TYPES.has(entry.evidenceType)
                       ? trd2(`evidenceTypes.${entry.evidenceType}`)
                       : entry.evidenceType}
                   </div>
-                  <div className="text-[12px] text-muted-faint">
+                  <div className="text-xs text-muted">
                     {entry.member
                       ? `${entry.member.displayName}${entry.member.discipline ? ` · ${entry.member.discipline}` : ""}`
                       : trd2("gates.unnamedMember")}
@@ -461,6 +465,6 @@ export default function TeamHubPage() {
         cancelLabel={tc("actions.cancel")}
         tone="danger"
       />
-    </div>
+    </div></ParentPageSurface>
   );
 }

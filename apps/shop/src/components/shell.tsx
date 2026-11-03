@@ -4,6 +4,79 @@ import {useState} from 'react';
 import {useShop} from './shop-provider';
 import {Icon} from './icons';
 import {shopBusiness} from '@/lib/shop-policies';
-export function Brand(){return <Link href="/" className="brand" aria-label="Aivo Shop home"><img src="/images/aivo-icon.png" width="28" height="38" alt=""/><span className="brand-word"><img src="/images/aivo-logo.png" alt="Aivo"/></span><span className="shop-word">shop</span></Link>}
-export function Header(){const {lines}=useShop();const [open,setOpen]=useState(false);const count=lines.reduce((s,l)=>s+l.quantity,0);return <><div className="announcement">Prelaunch shop · Explore the collection. Checkout is not open yet.<a href="https://aivolearning.com">Explore Aivo Learning <span>↗</span></a></div><header className="header"><div className="container header-inner"><Brand/><nav aria-label="Main navigation" className={open?'main-nav is-open':'main-nav'}><Link onClick={()=>setOpen(false)} href="/#collection">Shop all</Link><Link onClick={()=>setOpen(false)} href="/?category=Art+%26+Writing#collection">Art & writing</Link><Link onClick={()=>setOpen(false)} href="/?category=Comfort+%26+Walking#collection">Comfort & walking</Link><Link onClick={()=>setOpen(false)} href="/?category=Backpacks#collection">Backpacks</Link><Link onClick={()=>setOpen(false)} href="/products/aivo-pad/">Aivo Pad</Link></nav><div className="header-actions"><Link href="/?search=true#collection" aria-label="Search the shop" className="icon-button"><Icon name="search"/></Link><Link href="/cart/" className="bag-link" aria-label={`Shopping bag, ${count} items`}><Icon name="bag"/><span className="bag-count">{count}</span></Link><button className="icon-button mobile-menu" aria-label="Open menu" aria-expanded={open} onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button></div></div></header></>}
-export function Footer(){return <footer><div className="container"><div className="footer-main"><div><Brand/><p>Little things that make room<br/>for big possibilities.</p></div><div><h3>Find their favourites</h3><Link href="/#collection">Shop all</Link><Link href="/products/aivo-pad/">Aivo Pad</Link><Link href="/?category=Art+%26+Writing#collection">Aivo Create</Link></div><div><h3>Here to help</h3><Link href="/help/#sizing">Fit & product guides</Link><Link href="/policies/delivery/">Delivery & shipping</Link><Link href="/policies/returns/">Returns & refunds</Link><Link href="/help/#schools">Schools & organisations</Link><Link href="/help/#contact">Contact support</Link></div><div><h3>Part of their Aivo world</h3><p>Learning online.<br/>Discovery everywhere.</p><a href="https://aivolearning.com">Visit Aivo Learning ↗</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {shopBusiness.legalName}. All rights reserved.</span><span>USD · United States</span><div className="footer-policy-links"><Link href="/policies/privacy/">Shop privacy</Link><Link href="/policies/terms/">Store terms</Link></div></div><p className="review-note">Prelaunch preview. Product options, prices, and policy terms are for review. Checkout is closed; your saved bag is not an order.</p></div></footer>}
+import {MAIN_SITE_URL} from '@/lib/site';
+import messages from '@/messages/en.json';
+
+export function Brand() {
+  return <a href={MAIN_SITE_URL} className="brand"><img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={messages.nav.logoAlt}/></a>;
+}
+
+export function Header() {
+  const {lines}=useShop();
+  const [open,setOpen]=useState(false);
+  const count=lines.reduce((s,l)=>s+l.quantity,0);
+  const t=messages.nav;
+  const marketing=[
+    {label:t.families,path:'/families'},
+    {label:t.schools,path:'/institutions'},
+    {label:t.pricing,path:'/pricing'},
+    {label:t.trust,path:'/trust'},
+  ];
+  const local=[
+    {label:t.shopAll,href:'/#collection'},
+    {label:t.art,href:'/?category=Art+%26+Writing#collection'},
+    {label:t.comfort,href:'/?category=Comfort+%26+Walking#collection'},
+    {label:t.backpacks,href:'/?category=Backpacks#collection'},
+    {label:t.pad,href:'/products/aivo-pad/'},
+  ];
+  return <>
+    <div className="announcement">{messages.announcement.notice}<a href={MAIN_SITE_URL}>{messages.announcement.explore} <Icon name="external"/></a></div>
+    <header className="header">
+      <div className="container marketing-header">
+        <Brand/>
+        <nav aria-label={t.primary} className={open?'marketing-nav is-open':'marketing-nav'}>
+          {marketing.map(item=><a key={item.path} href={MAIN_SITE_URL+item.path}>{item.label}</a>)}
+        </nav>
+        <div className="marketing-actions">
+          <a className="login-link" href={MAIN_SITE_URL+'/signin'}>{t.login}</a>
+          <a className="button" href={MAIN_SITE_URL+'/signup'}>{t.start}</a>
+          <button className="icon-button marketing-menu" aria-label={open?t.close:t.open} aria-expanded={open} onClick={()=>setOpen(!open)}><Icon name={open?'close':'menu'}/></button>
+        </div>
+      </div>
+      <div className="shop-navigation">
+        <div className="container header-inner">
+          <Link href="/" className="shop-label">{t.shop}</Link>
+          <nav aria-label={t.local} className={open?'main-nav is-open':'main-nav'}>
+            {local.map(item=><Link key={item.href} onClick={()=>setOpen(false)} href={item.href}>{item.label}</Link>)}
+          </nav>
+          <div className="header-actions">
+            <Link href="/?search=true#collection" aria-label={t.search} className="icon-button"><Icon name="search"/></Link>
+            <Link href="/cart/" className="bag-link" aria-label={`${t.bag}, ${count} ${t.items}`}><Icon name="bag"/><span className="bag-count">{count}</span></Link>
+          </div>
+        </div>
+      </div>
+    </header>
+  </>;
+}
+
+export function Footer() {
+  const t=messages.footer;
+  const legal=[
+    {label:t.privacy,path:'/legal/privacy'},
+    {label:t.terms,path:'/legal/terms'},
+    {label:t.coppa,path:'/legal/coppa'},
+    {label:t.ferpa,path:'/legal/ferpa'},
+    {label:t.accessibility,path:'/trust/accessibility'},
+    {label:t.trust,path:'/trust'},
+  ];
+  return <footer><div className="container">
+    <div className="footer-main">
+      <div><Brand/><p>{t.tagline}</p></div>
+      <div><h3>{t.find}</h3><Link href="/#collection">{messages.nav.shopAll}</Link><Link href="/products/aivo-pad/">{messages.nav.pad}</Link><Link href="/?category=Art+%26+Writing#collection">{t.create}</Link></div>
+      <div><h3>{t.help}</h3><Link href="/help/#sizing">{t.fit}</Link><Link href="/policies/delivery/">{t.delivery}</Link><Link href="/policies/returns/">{t.returns}</Link><Link href="/help/#schools">{t.schools}</Link><Link href="/help/#contact">{t.contact}</Link></div>
+      <div><h3>{t.world}</h3><p>{t.discovery}</p><a href={MAIN_SITE_URL}>{t.visit} <Icon name="external"/></a></div>
+    </div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} {shopBusiness.legalName}. {t.rights}</span><span>{t.currency}</span><div className="footer-policy-links"><Link href="/policies/privacy/">{t.shopPrivacy}</Link><Link href="/policies/terms/">{t.shopTerms}</Link>{legal.map(item=><a key={item.path} href={MAIN_SITE_URL+item.path}>{item.label}</a>)}</div></div>
+    <p className="review-note">{t.preview}</p>
+  </div></footer>;
+}

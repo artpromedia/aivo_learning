@@ -59,29 +59,29 @@ async function UnavailableDocument({ pageKey, reason }: { pageKey: LegalKey; rea
     <>
       <PageHero eyebrow={EYEBROW[pageKey]} title={t("title")} sub="" align="left" />
       <div className="mx-auto max-w-[800px] px-6 pb-20 pt-2">
-        <div className="rounded-[20px] border border-[#EAE4F7] bg-white p-8 text-center">
-          <span className="inline-grid size-12 place-items-center rounded-pill bg-slate-100 text-[20px]" aria-hidden>
+        <div className="rounded-lg border border-[#EAE4F7] bg-white p-8 text-center">
+          <span className="inline-grid size-12 place-items-center rounded-full bg-slate-100 text-xl" aria-hidden>
             📄
           </span>
-          <p className="mx-auto mt-3 max-w-[46ch] text-[15px] leading-relaxed text-muted">
+          <p className="mx-auto mt-3 max-w-[46ch] text-base leading-relaxed text-muted">
             {t("body", { email: "compliance@aivolearning.com" })}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2.5">
             <a
               href={LEGAL_PATHS[pageKey]}
-              className="rounded-pill border-[1.5px] border-primary px-5 py-2.5 text-[13.5px] font-extrabold text-primary hover:bg-primary/5"
-            >
+              className="rounded-pill border-[1.5px] border-default px-5 py-2.5 text-sm font-extrabold text-ink hover:bg-surface-hover
+            ">
               {t("tryAgain")}
             </a>
             <a
               href="mailto:compliance@aivolearning.com"
-              className="rounded-pill border-[1.5px] border-[#E2D9CC] px-5 py-2.5 text-[13.5px] font-extrabold text-[var(--learner-warm-ink-soft)] hover:border-primary/40 hover:text-primary"
-            >
+              className="rounded-pill border-[1.5px] border-[#E2D9CC] px-5 py-2.5 text-sm font-extrabold text-[var(--learner-warm-ink-soft)] hover:border-default hover:text-ink
+            ">
               {t("emailUs")}
             </a>
           </div>
           {process.env.NODE_ENV !== "production" ? (
-            <p className="mt-4 text-[13px] text-[#6B6383]" data-legal-withheld-reason={reason}>
+            <p className="mt-4 text-sm text-[#6B6383]" data-legal-withheld-reason={reason}>
               Unavailable ({reason}). This diagnostic line renders in development builds only.
             </p>
           ) : null}
@@ -96,8 +96,8 @@ async function MetaChips({ pageKey, onDark }: { pageKey: LegalKey; onDark: boole
   const t = await getTranslations("legalX.meta");
   const record = LEGAL_PUBLICATION[pageKey];
   const chip = onDark
-    ? "rounded-pill border border-white/25 bg-white/10 px-3.5 py-1.5 text-[12.5px] font-extrabold text-white/85"
-    : "rounded-pill border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[12.5px] font-extrabold text-slate-600";
+    ? "rounded-pill border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-extrabold text-white/85"
+    : "rounded-pill border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-extrabold text-slate-600";
   return (
     <div className="flex flex-wrap gap-2">
       <span className={chip}>{t("version", { version: record.version })}</span>
@@ -107,8 +107,8 @@ async function MetaChips({ pageKey, onDark }: { pageKey: LegalKey; onDark: boole
           href="#changes"
           className={
             onDark
-              ? "rounded-pill border border-violet-400/50 bg-primary/25 px-3.5 py-1.5 text-[12.5px] font-extrabold text-violet-200 hover:bg-primary/35"
-              : "rounded-pill border border-primary/40 bg-brand-wash px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-[#EBE3FC]"
+              ? "rounded-pill border border-glass-cta bg-ink/25 px-3.5 py-1.5 text-xs font-extrabold text-ink-inverse hover:bg-ink/35"
+              : "rounded-pill border border-default bg-surface px-3.5 py-1.5 text-xs font-extrabold text-ink hover:bg-[#EBE3FC]"
           }
         >
           {t("whatChanged")}
@@ -124,19 +124,19 @@ async function ChangeSummary({ pageKey }: { pageKey: LegalKey }) {
   const record = LEGAL_PUBLICATION[pageKey];
   if (record.changeSummary.length === 0) return null;
   return (
-    <div id="changes" className="mb-8 rounded-[16px] border border-slate-100 bg-slate-50 p-5">
-      <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-slate-500">
+    <div id="changes" className="mb-8 rounded-lg border border-slate-100 bg-slate-50 p-5">
+      <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-slate-500">
         {t("changesTitle", { version: record.version, date: record.lastUpdated })}
       </p>
-      <ul className="mt-2 list-disc space-y-1 ps-5 text-[13.5px] leading-relaxed text-slate-600">
+      <ul className="mt-2 list-disc space-y-1 ps-5 text-sm leading-relaxed text-slate-600">
         {record.changeSummary.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       <a
         href="mailto:legal@aivolearning.com?subject=Prior%20policy%20versions"
-        className="mt-2 inline-block text-[13px] font-extrabold text-primary hover:underline"
-      >
+        className="mt-2 inline-block text-sm font-extrabold text-ink hover:underline
+      ">
         {t("allVersions")}
       </a>
     </div>
@@ -159,34 +159,34 @@ async function PrivacyLead() {
           className="pointer-events-none absolute -top-36 end-[-60px] size-[420px] rounded-full bg-[rgb(var(--brand-600-rgb)/0.35)] blur-[70px]"
         />
         <div className="relative mx-auto max-w-[1080px] px-6 pb-12 pt-14">
-          <p className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-violet-400">{t("eyebrow")}</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted-strong">{t("eyebrow")}</p>
           <h1 className="mt-3 max-w-[22ch] font-heading text-[clamp(28px,3.6vw,44px)] font-bold leading-[1.1] text-white">
             {t("headline")}
           </h1>
-          <p className="mt-3.5 max-w-[66ch] text-[16.5px] leading-[1.65] text-white/75">{t("lead")}</p>
+          <p className="mt-3.5 max-w-[66ch] text-base leading-[1.65] text-white/75">{t("lead")}</p>
           <div className="mt-4">
             <MetaChips pageKey="privacy" onDark />
           </div>
         </div>
       </div>
       <div className="mx-auto max-w-[1080px] px-6 pt-10">
-        <div className="rounded-[20px] border border-violet-100 bg-[#FAF8FE] p-6">
-          <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-violet-700">{t("accessTitle")}</p>
-          <p className="mt-2.5 max-w-[90ch] text-[15px] leading-[1.65] text-slate-700">{t("accessBody")}</p>
-          <p className="mt-2.5 text-[13px] font-bold text-[#6B6383]">{t("accessNote")}</p>
+        <div className="rounded-lg border border-violet-100 bg-[#FAF8FE] p-6">
+          <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-muted-strong">{t("accessTitle")}</p>
+          <p className="mt-2.5 max-w-[90ch] text-base leading-[1.65] text-slate-700">{t("accessBody")}</p>
+          <p className="mt-2.5 text-sm font-bold text-[#6B6383]">{t("accessNote")}</p>
         </div>
         <div className="mt-8">
-          <p className="mb-3.5 font-heading text-[20px] font-semibold text-slate-900">{t("questionsTitle")}</p>
+          <p className="mb-3.5 font-heading text-xl font-semibold text-slate-900">{t("questionsTitle")}</p>
           <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
             {PRIVACY_QUESTIONS.map((q) => (
               <a
                 key={q.t}
                 href={q.href}
-                className="block rounded-[16px] border border-slate-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-primary/30"
-              >
-                <p className="text-[14px] font-extrabold text-slate-900">{t(q.t)}</p>
-                <p className="mt-1 text-[13px] leading-[1.55] text-slate-500">
-                  {t(q.b, { email: "compliance@aivolearning.com" })} <span className="font-extrabold text-primary">→ {q.ref}</span>
+                className="block rounded-lg border border-slate-100 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-default
+              ">
+                <p className="text-sm font-extrabold text-slate-900">{t(q.t)}</p>
+                <p className="mt-1 text-sm leading-[1.55] text-slate-500">
+                  {t(q.b, { email: "compliance@aivolearning.com" })} <span className="font-extrabold text-ink">→ {q.ref}</span>
                 </p>
               </a>
             ))}
@@ -225,8 +225,8 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
     <>
       {/* Print header: title, version, effective date, canonical URL on paper. */}
       <div className="hidden border-b-2 border-slate-900 pb-2 print:flex print:items-baseline print:justify-between print:gap-3">
-        <span className="font-heading text-[16px] font-semibold text-slate-900">{title}</span>
-        <span className="text-[11px] font-bold text-slate-600">
+        <span className="font-heading text-base font-semibold text-slate-900">{title}</span>
+        <span className="text-xs font-bold text-slate-600">
           v{publication.version} · {publication.lastUpdated} · aivolearning.com{LEGAL_PATHS[pageKey]}
         </span>
       </div>
@@ -246,10 +246,10 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
         {/* Sticky section nav (desktop); logical properties keep it RTL-safe. */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tMeta("onThisPage")}</p>
-            <nav className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto border-s border-[#ECE7F6] ps-3 text-[13px]">
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tMeta("onThisPage")}</p>
+            <nav className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto border-s border-[#ECE7F6] ps-3 text-sm">
               {toc.map((s) => (
-                <a key={s.id} href={`#${s.id}`} className="rounded py-1 leading-snug text-[#6B6383] transition hover:text-primary">{s.label}</a>
+                <a key={s.id} href={`#${s.id}`} className="rounded py-1 leading-snug text-ink transition hover:text-ink">{s.label}</a>
               ))}
             </nav>
           </div>
@@ -257,15 +257,15 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
 
         {/* Document body */}
         <div className="min-w-0 max-w-[800px]">
-          <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline">
+          <Link href="/" className="mb-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-ink hover:underline">
             <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden /> {tm("back")}
           </Link>
 
           {/* Mobile inline TOC */}
-          <details className="mb-6 rounded-[14px] border border-[#EAE4F7] bg-[#FBFAFE] p-4 lg:hidden">
+          <details className="mb-6 rounded-lg border border-[#EAE4F7] bg-[#FBFAFE] p-4 lg:hidden">
             <summary className="cursor-pointer text-sm font-extrabold text-ink">{tMeta("onThisPage")}</summary>
-            <nav className="mt-3 flex flex-col gap-1.5 text-[13.5px]">
-              {toc.map((s) => <a key={s.id} href={`#${s.id}`} className="text-[#6B6383] hover:text-primary">{s.label}</a>)}
+            <nav className="mt-3 flex flex-col gap-1.5 text-sm">
+              {toc.map((s) => <a key={s.id} href={`#${s.id}`} className="text-ink hover:text-ink">{s.label}</a>)}
             </nav>
           </details>
 
@@ -282,20 +282,20 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
             {body}
           </article>
 
-          <div className="mt-10 flex items-start gap-3 rounded-[16px] border border-[#EAE4F7] bg-[#F4F1FB] p-5 text-[14px] leading-relaxed text-muted">
+          <div className="mt-10 flex items-start gap-3 rounded-lg border border-[#EAE4F7] bg-[#F4F1FB] p-5 text-sm leading-relaxed text-muted">
             <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <p>{tm.rich("common.legalTransparency", {
-              legal: (c) => <a href="mailto:legal@aivolearning.com" className="font-semibold text-primary hover:underline">{c}</a>,
-              privacy: (c) => <a href="mailto:privacy@aivolearning.com" className="font-semibold text-primary hover:underline">{c}</a>,
+              legal: (c) => <a href="mailto:legal@aivolearning.com" className="font-semibold text-ink hover:underline">{c}</a>,
+              privacy: (c) => <a href="mailto:privacy@aivolearning.com" className="font-semibold text-ink hover:underline">{c}</a>,
             })}</p>
           </div>
 
           {/* Related documents */}
           <div className="mt-8">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tm("common.related")}</p>
+            <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tm("common.related")}</p>
             <div className="flex flex-wrap gap-2">
               {RELATED.filter((r) => r.key !== pageKey).map((r) => (
-                <Link key={r.key} href={r.href} className="rounded-pill border border-[#EAE4F7] bg-white px-3.5 py-1.5 text-[13px] font-bold text-muted transition hover:border-primary/40 hover:text-primary">{r.label}</Link>
+                <Link key={r.key} href={r.href} className="rounded-pill border border-default bg-white px-3.5 py-1.5 text-sm font-bold text-muted transition hover:border-default hover:text-ink">{r.label}</Link>
               ))}
             </div>
           </div>

@@ -5,9 +5,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("next-intl/server", () => ({
   getTranslations: async (namespace: string) => (key: string) => {
     if (key === "items.shop") return "Shop";
-    if (namespace === "marketing.home.shop" && key === "imageAlt") return "AIVO Pad in three colorways";
+    if (namespace === "marketing.home.shop" && key === "imageAlt") return "Aivo Pad in three colorways";
     return key;
   },
+}));
+vi.mock("next-intl", () => ({
+  useTranslations: (namespace: string) => (key: string) =>
+    namespace === "brand" && key === "logoAlt" ? "Aivo Learning" : key,
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => <a href={href} {...props}>{children}</a>,
@@ -36,10 +40,10 @@ import { ShopBandSection } from "../home/ShopBandSection";
 import { SHOP_URL } from "../nav/nav-model";
 
 describe("marketing shop links", () => {
-  it("renders a regular Shop link in the server-rendered header", async () => {
+  it("keeps Shop out of the acquisition header", async () => {
     const html = renderToStaticMarkup(await SiteHeader({}));
-    expect(html).toContain('<a href="https://shop.aivolearning.com/"');
-    expect(html).toContain(">Shop</a>");
+    expect(html).not.toContain('<a href="https://shop.aivolearning.com/"');
+    expect(html).not.toContain(">Shop</a>");
   });
 
   it("renders a regular Shop link in the server-rendered footer", async () => {
@@ -48,10 +52,10 @@ describe("marketing shop links", () => {
     expect(html).toContain(">Shop</a>");
   });
 
-  it("renders the homepage Shop link, AIVO Pad link, and localized product image", async () => {
+  it("renders the homepage Shop link, Aivo Pad link, and localized product image", async () => {
     const html = renderToStaticMarkup(await ShopBandSection());
     expect(html).toContain(`<a href="${SHOP_URL}"`);
     expect(html).toContain('href="/aivo-pad"');
-    expect(html).toContain('alt="AIVO Pad in three colorways"');
+    expect(html).toContain('alt="Aivo Pad in three colorways"');
   });
 });

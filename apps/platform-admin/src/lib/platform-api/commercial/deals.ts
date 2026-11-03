@@ -185,14 +185,14 @@ export function adaptDeal(v: unknown): Deal {
 const ADMIN = "admin/api/admin-svc";
 
 export const listDealsForLead = (leadId: string): Promise<Result<Deal[]>> =>
-  bffGet<Deal[]>(`${ADMIN}/leads/${encodeURIComponent(leadId)}/deals`, () => [], (w) => {
+  bffGet<Deal[]>(`${ADMIN}/leads/${encodeURIComponent(leadId)}/deals`, () => null, (w) => {
     const o = obj(w);
     const items = Array.isArray(w) ? w : arr(o.items ?? o.data);
     return items.map(adaptDeal);
   });
 
 export const listPriceOptions = (): Promise<Result<PriceOption[]>> =>
-  bffGet<PriceOption[]>(`${ADMIN}/sales/price-options`, () => [], (w) =>
+  bffGet<PriceOption[]>(`${ADMIN}/sales/price-options`, () => null, (w) =>
     (Array.isArray(w) ? w : arr(obj(w).items)).map((p) => {
       const o = obj(p);
       return {

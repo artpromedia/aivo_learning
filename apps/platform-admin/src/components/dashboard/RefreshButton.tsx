@@ -30,7 +30,7 @@ export function RefreshButton({ snapshotLabel }: { snapshotLabel: string }) {
         }}
         disabled={pending}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-full border border-ws-border bg-white px-3.5 text-[12.5px] font-extrabold text-slate-700 transition motion-reduce:transition-none",
+          "inline-flex h-9 items-center gap-1.5 rounded-full border border-ws-border bg-white px-3.5 text-xs font-extrabold text-slate-700 transition motion-reduce:transition-none",
           "hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
           "disabled:cursor-not-allowed disabled:opacity-60",
         )}

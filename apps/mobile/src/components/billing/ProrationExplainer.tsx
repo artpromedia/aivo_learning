@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import { GradientButton, OutlineButton } from "@mobile/components/ui";
+import { C, FONT } from "@mobile/theme";
+import { MobileButton } from "@mobile/components/mobile-foundation";
 import { useTranslations } from "@mobile/i18n";
 
 /**
@@ -57,19 +57,20 @@ export function ProrationExplainer({
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.line}>{line}</Text>
       <View style={{ marginTop: 14, gap: 10 }}>
-        <GradientButton
+        <MobileButton
           label={busy ? t("opening") : origin === "apple" ? t("confirmApple") : t("confirmGoogle")}
-          onPress={busy ? undefined : onConfirm}
-          style={busy ? { opacity: 0.55 } : undefined}
+          onPress={onConfirm}
+          disabled={busy}
+          loading={busy}
         />
-        <OutlineButton label={t("cancel")} tint={C.muted} onPress={onCancel} />
+        <MobileButton variant="outline" label={t("cancel")} onPress={onCancel} />
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 14, ...shadow(2) },
-  title: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.ink },
-  line: { fontSize: 13, color: C.ink2, fontWeight: "600", marginTop: 6, lineHeight: 19 },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 16, marginTop: 14 },
+  title: { fontFamily: FONT.headingMd, fontSize: 16, color: C.ink },
+  line: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink2, marginTop: 6, lineHeight: 19 },
 });

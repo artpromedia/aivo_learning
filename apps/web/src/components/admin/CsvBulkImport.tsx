@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { AlertCircle, AlertTriangle } from "lucide-react";
+import { AdminPageHeader, type AdminPageBreadcrumb } from "@/components/admin/ui/AdminPageHeader";
 import * as api from "@/lib/api";
 import type { EntityImportValidation } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -82,7 +83,7 @@ function issuesCsv(validation: EntityImportValidation): string {
  * decision point states BOTH counts (imported + skipped) and offers the full
  * issue report; nothing is skipped silently (F17).
  */
-export function CsvBulkImport({ entity }: { entity: Entity }) {
+export function CsvBulkImport({ entity, breadcrumbs = [] }: { entity: Entity; breadcrumbs?: AdminPageBreadcrumb[] }) {
   const c = CONFIG[entity];
   const [csvText, setCsvText] = React.useState("");
   const [validation, setValidation] = React.useState<EntityImportValidation | null>(null);
@@ -178,10 +179,11 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="font-heading text-xl font-semibold text-ink">{c.title}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-500">{c.blurb}</p>
-      </header>
+      <AdminPageHeader
+        title={c.title}
+        description={c.blurb}
+        breadcrumbs={[...breadcrumbs, { label: c.title }]}
+      />
 
       <div className="rounded-2xl border border-plane-200 bg-white p-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -194,7 +196,7 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
             Download template
           </a>
         </div>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-muted">
           Columns: <code>{c.columns.join(", ")}</code>
         </p>
         <label htmlFor={`${entity}-csv-text`} className="mt-3 block text-sm font-bold text-ink">
@@ -209,20 +211,20 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
           }}
           placeholder={c.sample}
           rows={6}
-          className="mt-1.5 w-full rounded-xl border border-plane-200 p-3 font-mono text-xs text-ink outline-none focus:border-aivo-primary-light"
+          className="mt-1.5 w-full rounded-sm border border-plane-200 p-3 font-mono text-xs text-ink outline-none focus:border-aivo-primary-light"
         />
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
           <button
             onClick={validate}
             disabled={!csvText.trim() || validating}
-            className="inline-flex h-9 items-center rounded-xl bg-slate-100 px-4 text-sm font-bold text-ink disabled:opacity-50"
+            className="inline-flex h-9 items-center rounded-sm bg-slate-100 px-4 text-sm font-bold text-ink disabled:opacity-50"
           >
             {validating ? "Validating…" : "Validate"}
           </button>
           <button
             onClick={run}
             disabled={!canImport || running}
-            className="inline-flex h-9 items-center rounded-xl bg-aivo-primary px-4 text-sm font-bold text-white shadow-purple disabled:opacity-40"
+            className="inline-flex h-9 items-center rounded-sm bg-aivo-primary px-4 text-sm font-bold text-white  disabled:opacity-40"
           >
             {running ? "Importing…" : `Import ${validation?.summary.validRows ?? ""} valid row${(validation?.summary.validRows ?? 0) === 1 ? "" : "s"}`}
           </button>
@@ -326,7 +328,7 @@ export function CsvBulkImport({ entity }: { entity: Entity }) {
               .join(" · ")}
           </p>
           {entity === "teachers" ? (
-            <p className="mt-1 text-[13px] text-emerald-700">
+            <p className="mt-1 text-sm text-emerald-700">
               Invited teachers receive an email to set their password; their account is created when
               they accept. The batch receipt is the pending-invite list —{" "}
               <Link href="/admin/district/invitations" className="font-bold underline">

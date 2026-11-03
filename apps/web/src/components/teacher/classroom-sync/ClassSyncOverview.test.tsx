@@ -112,17 +112,26 @@ describe("ClassSyncOverview", () => {
     expect(text).toContain("Equivalent fractions");
     expect(text).toContain("Scheduled this week (week 3)");
     expect(text).toContain("Covered in class: not yet evidenced");
-    // Symbol accompanies the word (📋 for scheduled, ○ for not-evidenced).
-    expect(text).toContain("📋");
+    const scheduled = Array.from(host!.querySelectorAll("span")).find((span) =>
+      span.textContent?.includes("Scheduled this week (week 3)"),
+    );
+    expect(scheduled?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     expect(text).toContain("○");
   });
 
-  it("renders every match as glyph + reviewed word — raw machine vocabulary never shows", () => {
+  it("renders every match with its reviewed word and matching Lucide icon", () => {
     render(<ClassSyncOverview overview={overview()} />);
     const text = host!.textContent!;
-    expect(text).toContain("✓ Matched");
-    expect(text).toContain("≈ Matched automatically");
-    expect(text).toContain("⚠ Needs a look");
+    const chips = Array.from(host!.querySelectorAll("span")).filter((span) => span.querySelector("svg"));
+    const matched = chips.find((span) => span.textContent?.includes("Matched") && !span.textContent.includes("automatically"));
+    const auto = chips.find((span) => span.textContent?.includes("Matched automatically"));
+    const needsLook = chips.find((span) => span.textContent?.includes("Needs a look"));
+    expect(matched?.textContent).toContain("Matched");
+    expect(matched?.querySelector("svg.lucide-check")).not.toBeNull();
+    expect(auto?.textContent).toContain("Matched automatically");
+    expect(auto?.querySelector("svg.lucide-sparkles")).not.toBeNull();
+    expect(needsLook?.textContent).toContain("Needs a look");
+    expect(needsLook?.querySelector("svg.lucide-triangle-alert")).not.toBeNull();
     expect(text).not.toContain("needs_look");
     expect(text).not.toContain("UNRESOLVED");
     expect(text).not.toContain("ALIGNED");

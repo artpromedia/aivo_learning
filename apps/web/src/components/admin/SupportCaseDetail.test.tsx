@@ -32,6 +32,7 @@ vi.mock("next-intl", () => {
       enMessages as Record<string, unknown>,
     );
   return {
+    useLocale: () => "en",
     useTranslations: (namespace?: string) => (key: string) => {
       const fullKey = namespace ? `${namespace}.${key}` : key;
       const value = lookup(fullKey);
@@ -139,7 +140,7 @@ describe("SupportCaseDetail", () => {
 
     await act(async () => submitAssignForm());
 
-    expect(container!.textContent).toContain("The case changed since the latest read.");
+    expect(container!.textContent).toContain("This case changed after you opened it.");
     expect(container!.textContent).toContain("Reload latest");
     expect(mocks.assignSupportCase).toHaveBeenCalledTimes(1);
     expect(mocks.getSupportCase).toHaveBeenCalledTimes(1);

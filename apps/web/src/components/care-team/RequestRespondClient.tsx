@@ -77,7 +77,7 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
           body={withdrawn ? t("withdrawnBody") : t("notAvailableBody")}
         />
         <div className="mt-4 text-center">
-          <Link href="/caregiver" className="text-[13px] font-extrabold text-primary">
+          <Link href="/caregiver" className="text-sm font-extrabold text-primary">
             {t("backHome")}
           </Link>
         </div>
@@ -89,11 +89,11 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
     return (
       <div className="mx-auto max-w-xl py-8">
         <div role="status" className="rounded-card border border-emerald-200 bg-emerald-50 p-5">
-          <p className="text-[15px] font-bold text-emerald-800">✓ {t("doneTitle")}</p>
-          <p className="mt-1 text-[13px] leading-5 text-emerald-800">{t("doneBody")}</p>
+          <p className="text-base font-bold text-emerald-800">✓ {t("doneTitle")}</p>
+          <p className="mt-1 text-sm leading-5 text-emerald-800">{t("doneBody")}</p>
           <Link
             href="/caregiver"
-            className="mt-3 inline-flex min-h-[44px] items-center rounded-input border border-emerald-300 bg-card px-4 text-[13px] font-bold text-emerald-800"
+            className="mt-3 inline-flex min-h-[44px] items-center rounded-input border border-emerald-300 bg-card px-4 text-sm font-bold text-emerald-800"
           >
             {t("backHome")}
           </Link>
@@ -153,48 +153,48 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
     <div className="mx-auto max-w-xl space-y-4 py-6">
       <Link
         href="/caregiver"
-        className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-muted-strong hover:text-ink"
+        className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted-strong hover:text-ink"
       >
         <ChevronLeft className="size-4" aria-hidden /> {t("backHome")}
       </Link>
 
       <section aria-labelledby="request-title" className="rounded-card border border-default bg-card p-5">
-        <h1 id="request-title" className="text-[17px] font-bold text-ink">
+        <h1 id="request-title" className="text-lg font-bold text-ink">
           {t("title")}
         </h1>
         {request.dueAt && (
-          <p className="mt-0.5 text-[12px] font-bold text-muted-strong">
+          <p className="mt-0.5 text-xs font-bold text-muted-strong">
             {t("dueBy", {
               date: format.dateTime(new Date(request.dueAt), { month: "short", day: "numeric" }),
             })}
           </p>
         )}
         {request.note && (
-          <blockquote className="mt-3 rounded-input border border-default bg-slate-50 px-3 py-2 text-[13px] leading-5 text-ink">
+          <blockquote className="mt-3 rounded-input border border-default bg-slate-50 px-3 py-2 text-sm leading-5 text-ink">
             “{request.note}”
           </blockquote>
         )}
 
         <label className="mt-4 block">
-          <span className="text-[12px] font-bold text-muted-strong">{t("yourObservation")}</span>
+          <span className="text-xs font-bold text-muted-strong">{t("yourObservation")}</span>
           <textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             rows={5}
             placeholder={t("placeholder")}
             disabled={retrying}
-            className="mt-1 w-full rounded-input border border-default bg-card px-3 py-2 text-[13px] leading-5 text-ink disabled:bg-slate-50"
+            className="mt-1 w-full rounded-input border border-default bg-card px-3 py-2 text-sm leading-5 text-ink disabled:bg-slate-50"
           />
-          <span className="mt-0.5 block text-[11px] text-muted-faint">{t("draftNote")}</span>
+          <span className="mt-0.5 block text-xs text-muted-faint">{t("draftNote")}</span>
         </label>
 
         {phase.kind === "failed" && (
-          <p role="alert" className="mt-2 text-[12px] font-bold text-rose-700">
+          <p role="alert" className="mt-2 text-xs font-bold text-rose-700">
             {t("saveFailed")}
           </p>
         )}
         {retrying && (
-          <p role="alert" className="mt-2 rounded-input border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-bold text-amber-900">
+          <p role="alert" className="mt-2 rounded-input border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900">
             ◐ {t("savedNotCompleted")}
           </p>
         )}
@@ -203,7 +203,7 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
           type="button"
           disabled={busy || (!retrying && !notes.trim())}
           onClick={() => void submit()}
-          className="mt-3 min-h-[44px] rounded-input bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-50"
+          className="mt-3 min-h-[44px] rounded-input bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-50"
         >
           {busy ? t("sending") : retrying ? t("retryCompletion") : t("submitAndComplete")}
         </button>

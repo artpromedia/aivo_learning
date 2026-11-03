@@ -118,7 +118,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -134,9 +134,9 @@ const base: FamilyPricingViewModel = {
 const unusual: FamilyPricingViewModel = {
   ...base,
   plans: [
-    plan({ id: "free", name: "AIVO Free", amountCents: 0, includedTutorCount: 3, weeklyMinutes: 45 }),
-    plan({ id: "pro", name: "AIVO Pro", amountCents: 4150, trialDays: 21 }),
-    plan({ id: "premium", name: "AIVO Premium", amountCents: 7777, trialDays: 21, includedTutorCount: 17 }),
+    plan({ id: "free", name: "Aivo Free", amountCents: 0, includedTutorCount: 3, weeklyMinutes: 45 }),
+    plan({ id: "pro", name: "Aivo Pro", amountCents: 4150, trialDays: 21 }),
+    plan({ id: "premium", name: "Aivo Premium", amountCents: 7777, trialDays: 21, includedTutorCount: 17 }),
   ],
   facts: { ...base.facts, freeTutors: 3, freeWeeklyMinutes: 45, trialDays: 21, totalTutors: 17 },
 };
@@ -167,18 +167,19 @@ describe("/start campaign landing page", () => {
 
     const rows = [...body.querySelectorAll('[data-testid^="start-plan-"]')];
     expect(rows.map((r) => r.getAttribute("data-testid"))).toEqual(["start-plan-free", "start-plan-pro", "start-plan-premium"]);
-    expect(text(rows[0])).toContain("AIVO Free");
+    expect(text(rows[0])).toContain("Aivo Free");
     expect(text(rows[0])).toContain("2 tutors · 60 min/week");
     expect(text(rows[0])).toContain("$0");
-    expect(text(rows[1])).toContain("AIVO Pro");
-    expect(text(rows[1])).toContain("14-day trial");
+    expect(text(rows[1])).toContain("Aivo Pro");
+    expect(text(rows[1])).not.toMatch(/trial|-day/i);
     expect(text(rows[1])).toContain("$39.99");
-    expect(text(rows[2])).toContain("AIVO Premium");
-    expect(text(rows[2])).toContain("All 14 tutors · 14-day trial");
+    expect(text(rows[2])).toContain("Aivo Premium");
+    expect(text(rows[2])).toContain("All 14 tutors");
+    expect(text(rows[2])).not.toMatch(/trial|-day/i);
     expect(text(rows[2])).toContain("$59.99");
 
     const plans = must(body.querySelector('[data-testid="start-plans"]'), "plans card");
-    expect(text(plans)).toContain("Free needs no card. Paid trials are 14 days and do not auto-convert.");
+    expect(text(plans)).not.toMatch(/trial|-day/i);
 
     const hero = must(body.querySelector('[data-testid="start-hero"]'), "hero");
     expect(text(hero)).toContain("2 tutors · 60 minutes weekly");
@@ -189,8 +190,8 @@ describe("/start campaign landing page", () => {
     vmMock.mockResolvedValue({
       ...base,
       plans: [
-        plan({ id: "free", name: "AIVO Free", amountCents: 0, weeklyMinutes: null }),
-        plan({ id: "pro", name: "AIVO Pro", amountCents: 3999, trialDays: 0 }),
+        plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: null }),
+        plan({ id: "pro", name: "Aivo Pro", amountCents: 3999, trialDays: 0 }),
         PLANS[2],
       ],
       facts: { ...base.facts, freeWeeklyMinutes: null },
@@ -202,15 +203,15 @@ describe("/start campaign landing page", () => {
     expect(text(rows[1])).toContain("More subjects");
     expect(text(rows[1])).toContain("$39.99");
     expect(text(rows[1])).not.toMatch(/-day|trial|null/i);
-    expect(text(rows[2])).toContain("All 14 tutors · 14-day trial");
+    expect(text(rows[2])).toContain("All 14 tutors");
+    expect(text(rows[2])).not.toMatch(/trial|-day/i);
   });
 
-  it("a card-authorizing trial gets the converting footnote instead of the no-auto-convert one", async () => {
+  it("does not surface trial terms for a card-authorizing pricing view model", async () => {
     vmMock.mockResolvedValue({ ...base, plans: PLANS.map((p) => (p.id === "pro" ? { ...p, requiresCardForTrial: true } : p)) });
     const body = await renderRoute();
     const plans = must(body.querySelector('[data-testid="start-plans"]'), "plans card");
-    expect(text(plans)).toContain("Paid trials are 14 days; a trial that needs a card becomes the paid plan when it ends unless you cancel first.");
-    expect(text(plans)).not.toContain("do not auto-convert");
+    expect(text(plans)).not.toMatch(/trial|-day|card required/i);
   });
 
   it("carries no commercial figure in copy: a VM with unusual figures renders exactly those", async () => {
@@ -220,9 +221,9 @@ describe("/start campaign landing page", () => {
     const plans = must(body.querySelector('[data-testid="start-plans"]'), "plans card");
     expect(text(plans)).toContain("3 tutors · 45 min/week");
     expect(text(plans)).toContain("$41.50");
-    expect(text(plans)).toContain("All 17 tutors · 21-day trial");
+    expect(text(plans)).toContain("All 17 tutors");
     expect(text(plans)).toContain("$77.77");
-    expect(text(plans)).toContain("Paid trials are 21 days");
+    expect(text(plans)).not.toMatch(/trial|-day/i);
     expect(text(plans)).not.toContain("14");
     expect(text(plans)).not.toContain("39.99");
     expect(text(plans)).not.toContain("59.99");
@@ -250,7 +251,7 @@ describe("/start campaign landing page", () => {
     expect(discovery.outerHTML).not.toContain("signup");
     expect(text(discovery)).toContain(en.school.cta);
     // the school card links nowhere near the parent signup
-    const schoolCard = must(discovery.closest("div.rounded-\\[18px\\]"), "school card");
+    const schoolCard = must(discovery.closest("div.rounded-lg"), "school card");
     expect([...schoolCard.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/institutions/discovery"]);
   });
 

@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Linking, Share } from "react-native";
 
-const mockScope = { learner: "a", actor: "adult-a", role: "parent", intent: null as any };
+const mockScope = { learner: "a", actor: "adult-a", role: "parent", intent: null as { params: Record<string, string>; query: Record<string, string> } | null };
 const mockNavigate = jest.fn();
 const mockBack = jest.fn();
 const mockRead = jest.fn();
@@ -33,8 +33,8 @@ const share = (id = "share-a", text = "A private request", ackStatus = "pending"
 const ok = (shares: unknown[] = []) => ({ status: "success", data: { shares } });
 const failed = (code = "SVC_500") => ({ status: "error", error: { code } });
 function deferred() {
-  let resolve!: (value: any) => void;
-  const promise = new Promise<any>((done) => { resolve = done; });
+  let resolve!: (value: unknown) => void;
+  const promise = new Promise<unknown>((done) => { resolve = done; });
   return { promise, resolve };
 }
 beforeEach(() => {

@@ -52,12 +52,12 @@ export function AssignmentChangedBanner({
     <div
       role="alert"
       data-testid="assignment-changed-banner"
-      className="rounded-[14px] border-2 border-amber-300 bg-amber-50 px-4 py-3"
+      className="rounded-lg border-2 border-amber-300 bg-amber-50 px-4 py-3"
     >
-      <p className="text-[14px] font-extrabold text-amber-900">
+      <p className="text-sm font-extrabold text-amber-900">
         {error.code === "assignment_withdrawn" ? t("entryWithdrawnTitle") : t("entryChangedTitle")}
       </p>
-      <p className="mt-1 text-[13px] font-bold text-amber-800">
+      <p className="mt-1 text-sm font-bold text-amber-800">
         {error.code === "assignment_withdrawn" ? t("entryWithdrawnBody") : t("entryChangedBody")}
       </p>
       {error.code === "assignment_changed" && error.currentVersion != null && assignmentId ? (
@@ -65,7 +65,7 @@ export function AssignmentChangedBanner({
           type="button"
           onClick={restart}
           data-testid="assignment-changed-restart"
-          className="mt-2 rounded-full bg-amber-600 px-4 py-2 text-[13px] font-extrabold text-white hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          className="mt-2 rounded-full bg-amber-600 px-4 py-2 text-sm font-extrabold text-white hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
         >
           {t("entryChangedRestart")}
         </button>

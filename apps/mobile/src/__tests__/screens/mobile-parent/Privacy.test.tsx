@@ -178,3 +178,19 @@ test("Privacy isolates each learner's consent read", async () => {
   expect(screen.getByRole("button", { name: "Revoke: Ada" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Grant: Grace" })).toBeNull();
 });
+
+test("Privacy renders learner consent actions after a successful roster read", async () => {
+  mockLearnerRead = {
+    status: "success",
+    data: [{ id: "learner-1", firstName: "Ada", lastName: "Lovelace", gradeBand: "g35" }],
+    reload: jest.fn(),
+  };
+  mockSessionRead = { status: "success", data: [], reload: jest.fn() };
+  render(<Privacy />);
+  expect(screen.getByText("Ada Lovelace")).toBeTruthy();
+  // Consent actions come from the per-learner consent read, never the roster
+  // alone: only the scope action matching the read third-party-AI state shows.
+  expect(await screen.findByTestId("privacy-ai-allow-learner-1")).toBeTruthy();
+  expect(screen.queryByTestId("privacy-ai-revoke-learner-1")).toBeNull();
+  expect(screen.getByRole("button", { name: "Revoke: Ada Lovelace" })).toBeTruthy();
+});

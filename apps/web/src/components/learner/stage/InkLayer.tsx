@@ -117,10 +117,10 @@ export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, d
       />
       {inkOn && (
         <div
-          className="pointer-events-none absolute bottom-[3%] left-[44%] z-[25] flex h-[92px] w-[220px] items-end justify-center rounded-[16px] border-[2.5px] border-dashed pb-1.5"
+          className="pointer-events-none absolute bottom-[3%] left-[44%] z-[25] flex h-[92px] w-[220px] items-end justify-center rounded-lg border-[2.5px] border-dashed pb-1.5"
           style={{ borderColor: "rgba(255,255,255,.65)" }}
         >
-          <span className="text-[12px] font-extrabold" style={{ color: "rgba(255,255,255,.8)" }}>
+          <span className="text-xs font-extrabold" style={{ color: "rgba(255,255,255,.8)" }}>
             {answerBoxLabel}
           </span>
         </div>

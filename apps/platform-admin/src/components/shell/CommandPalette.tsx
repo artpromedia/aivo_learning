@@ -72,16 +72,16 @@ export function CommandPalette({
     >
       <div ref={panelRef} className="w-full max-w-[560px] overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("dialogLabel")}>
         <div className="flex items-center gap-3 border-b border-plane-100 px-4 py-3.5">
-          <Search className="h-[18px] w-[18px] text-slate-400" />
+          <Search className="h-[18px] w-[18px] text-slate-500" />
           <input
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("searchPlaceholder")}
             aria-label={t("searchLabel")}
-            className="flex-1 bg-transparent text-[15px] text-ink outline-none"
+            className="flex-1 bg-transparent text-base text-ink outline-none"
           />
-          <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 py-0.5 text-[10.5px] font-extrabold text-slate-400">ESC</span>
+          <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 py-0.5 text-xs font-extrabold text-slate-500">ESC</span>
         </div>
         {/* Screen-reader state: the visual list narrowing is announced. */}
         <div role="status" aria-live="polite" className="sr-only">
@@ -89,21 +89,21 @@ export function CommandPalette({
         </div>
         <div className="max-h-[360px] overflow-y-auto p-2">
           {items.length === 0 ? (
-            <div className="p-7 text-center text-[13px] text-slate-400">{t("noMatches")}</div>
+            <div className="p-7 text-center text-sm text-slate-500">{t("noMatches")}</div>
           ) : (
             items.map((it, i) => (
               <button
                 key={`${it.kind}:${it.href}`}
                 onMouseEnter={() => setIdx(i)}
                 onClick={() => { onClose(); router.push(it.href); }}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[14px] ${
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
                   i === idx ? "bg-aivo-primary/5" : ""
                 }`}
               >
                 <span className="text-ink">{it.label}</span>
                 <span
-                  className={`ms-auto rounded-full px-[7px] py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.05em] ${
-                    it.kind === "action" ? "bg-aivo-primary/5 text-aivo-primary-dark" : "bg-plane-100 text-slate-400"
+                  className={`ms-auto rounded-full px-[7px] py-0.5 text-xs font-extrabold ${
+                    it.kind === "action" ? "bg-aivo-primary/5 text-aivo-primary-dark" : "bg-plane-100 text-slate-500"
                   }`}
                 >
                   {it.kindWord}

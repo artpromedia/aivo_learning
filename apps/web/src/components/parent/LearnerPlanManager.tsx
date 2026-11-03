@@ -122,7 +122,7 @@ export function LearnerPlanManager({
             </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-surface">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-action bg-action" style={{ width: `${pct}%` }} />
           </div>
           {usage.data.resetsAt && (
             <div className="mt-2 text-xs text-muted-faint">
@@ -172,29 +172,29 @@ export function LearnerPlanManager({
                   aria-selected={targetPlan === planId}
                   className={[
                     "rounded-xl border p-4",
-                    targetPlan === planId ? "border-primary" : "border-default",
+                    targetPlan === planId ? "border-action" : "border-default",
                   ].join(" ")}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="font-heading text-[15px] font-bold text-ink">{def.displayName}</div>
+                    <div className="font-heading text-base font-bold text-ink">{def.displayName}</div>
                     <div className="text-sm font-bold text-ink">
                       {price}
                       <span className="text-xs font-semibold text-muted">/learner/month after trial</span>
                     </div>
                   </div>
                   {def.trialDays > 0 && (
-                    <p className="mt-1 text-[12.5px] text-muted">
+                    <p className="mt-1 text-xs text-muted">
                       {def.requiresPaymentMethodForTrial
                         ? `${def.trialDays}-day free trial — card required, you won't be charged until the trial ends.`
                         : `${def.trialDays}-day free trial — no card required to start.`}
                     </p>
                   )}
-                  <label className="mt-2.5 flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+                  <label className="mt-2.5 flex items-start gap-2.5 text-sm font-semibold text-ink">
                     <input
                       type="checkbox"
                       checked={agreed}
                       onChange={(e) => setConsent((c) => ({ ...c, [planId]: e.target.checked }))}
-                      className="mt-0.5 size-4 shrink-0 accent-[#7C5CD6]"
+                      className="mt-0.5 size-4 shrink-0 accent-action"
                     />
                     <span>
                       {def.trialDays > 0 && !def.requiresPaymentMethodForTrial
@@ -324,9 +324,9 @@ function ProSubjectPicker({
               disabled={atLimit}
               aria-pressed={on}
               className={[
-                "rounded-pill border px-3.5 py-1.5 text-[13px] font-bold transition-colors",
+                "rounded-pill border px-3.5 py-1.5 text-sm font-bold transition-colors",
                 on
-                  ? "border-primary bg-primary text-white"
+                  ? "border-action bg-action text-white"
                   : atLimit
                     ? "border-default bg-surface text-muted-faint opacity-60"
                     : "border-default bg-card text-muted-strong hover:bg-surface",

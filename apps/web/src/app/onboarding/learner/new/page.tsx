@@ -20,6 +20,7 @@ import {
   type ExactGrade,
   type GradeBandCode,
 } from "@/lib/onboarding/exact-grade";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const IEPS = ["yes", "no", "unsure"] as const;
 
@@ -121,8 +122,8 @@ export default function AddLearnerPage() {
       }}
     >
       <header className="flex w-full max-w-[560px] items-center justify-between py-5">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
-        <Link href="/parent/home" className="text-[13.5px] font-extrabold text-muted">
+        <AivoLogo className="h-[30px] w-auto" />
+        <Link href="/parent/home" className="text-sm font-extrabold text-muted">
           {t("maybeLater")}
         </Link>
       </header>
@@ -134,17 +135,17 @@ export default function AddLearnerPage() {
 
         {phase === "form" ? (
           <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
-            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-primary/10">
+            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-lg bg-primary/10">
               <Sparkles className="size-[26px] text-primary" aria-hidden />
             </span>
             <div className="mb-1 text-xs font-extrabold uppercase tracking-[0.1em] text-muted-faint">
               {ta("eyebrow")}
             </div>
-            <h1 className="font-heading text-[27px] font-bold text-ink">{ta("title")}</h1>
-            <p className="mb-[22px] mt-1.5 text-[14.5px] leading-relaxed text-muted">{ta("subtitle")}</p>
+            <h1 className="font-heading text-2xl font-bold text-ink">{ta("title")}</h1>
+            <p className="mb-[22px] mt-1.5 text-sm leading-relaxed text-muted">{ta("subtitle")}</p>
 
             <div className="mb-[18px]">
-              <label htmlFor="ln-name" className="mb-1.5 block text-[13px] font-extrabold text-ink">
+              <label htmlFor="ln-name" className="mb-1.5 block text-sm font-extrabold text-ink">
                 {ta("firstName")}
               </label>
               <input
@@ -155,7 +156,7 @@ export default function AddLearnerPage() {
                 placeholder={ta("firstNamePlaceholder")}
                 aria-invalid={nameError || undefined}
                 className={cn(
-                  "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] text-ink outline-none focus:ring-4",
+                  "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base text-ink outline-none focus:ring-4",
                   nameError
                     ? "border-error focus:ring-error/15"
                     : "border-border focus:border-primary focus:ring-primary/15",
@@ -165,7 +166,7 @@ export default function AddLearnerPage() {
             </div>
 
             <div className="mb-[18px]">
-              <span id="ln-grade-label" className="mb-1.5 block text-[13px] font-extrabold text-ink">
+              <span id="ln-grade-label" className="mb-1.5 block text-sm font-extrabold text-ink">
                 {ta("exactGrade")}
               </span>
               <p className="mb-2.5 text-xs text-muted-faint">{ta("exactGradeHelp")}</p>
@@ -183,7 +184,7 @@ export default function AddLearnerPage() {
                           if (grade && !GRADES_IN_BAND[b].includes(grade)) setGrade("");
                         }}
                         className={cn(
-                          "min-h-11 rounded-xl border-[1.5px] p-3 text-[13.5px] font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "min-h-11 rounded-xl border-[1.5px] p-3 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           band === b ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
                         )}
                       >
@@ -207,7 +208,7 @@ export default function AddLearnerPage() {
                     data-testid={`exact-grade-${g}`}
                     onClick={() => setGrade(g)}
                     className={cn(
-                      "min-h-11 rounded-xl border-[1.5px] px-1.5 py-2.5 text-[13.5px] font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      "min-h-11 rounded-xl border-[1.5px] px-1.5 py-2.5 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                       grade === g ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
                     )}
                   >
@@ -232,7 +233,7 @@ export default function AddLearnerPage() {
             </div>
 
             <div className="mb-6">
-              <span className="block text-[13px] font-extrabold text-ink">{ta("iepQuestion")}</span>
+              <span className="block text-sm font-extrabold text-ink">{ta("iepQuestion")}</span>
               <p className="mb-2.5 mt-0.5 text-xs text-muted-faint">{ta("iepHelp")}</p>
               <div className="flex gap-2.5">
                 {IEPS.map((o) => (
@@ -253,7 +254,7 @@ export default function AddLearnerPage() {
               {iep === "unsure" && (
                 <div
                   data-testid="iep-unsure-explainer"
-                  className="mt-2.5 rounded-[14px] border border-default bg-white px-4 py-3 text-[12.5px] leading-relaxed text-muted-strong"
+                  className="mt-2.5 rounded-lg border border-default bg-white px-4 py-3 text-xs leading-relaxed text-muted-strong"
                 >
                   <p className="font-extrabold text-ink">{ta("iepUnsureTitle")}</p>
                   <p className="mt-0.5">{ta("iepUnsureBody")}</p>
@@ -269,7 +270,7 @@ export default function AddLearnerPage() {
             <div className="mb-6">
               {outsideUs ? (
                 <>
-                  <label htmlFor="ln-country" className="mb-1.5 block text-[13px] font-extrabold text-ink">
+                  <label htmlFor="ln-country" className="mb-1.5 block text-sm font-extrabold text-ink">
                     {ta("countryLabel")}
                   </label>
                   <input
@@ -283,7 +284,7 @@ export default function AddLearnerPage() {
                     aria-invalid={placeError || undefined}
                     aria-describedby="ln-place-why"
                     className={cn(
-                      "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] uppercase text-ink outline-none focus:ring-4",
+                      "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base uppercase text-ink outline-none focus:ring-4",
                       placeError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
                     )}
                   />
@@ -291,7 +292,7 @@ export default function AddLearnerPage() {
                 </>
               ) : (
                 <>
-                  <label htmlFor="ln-zip" className="mb-1.5 block text-[13px] font-extrabold text-ink">
+                  <label htmlFor="ln-zip" className="mb-1.5 block text-sm font-extrabold text-ink">
                     {ta("zipLabel")}
                   </label>
                   <input
@@ -307,7 +308,7 @@ export default function AddLearnerPage() {
                     aria-describedby="ln-place-why"
                     data-testid="onboarding-zip"
                     className={cn(
-                      "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] text-ink outline-none focus:ring-4",
+                      "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base text-ink outline-none focus:ring-4",
                       placeError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
                     )}
                   />
@@ -319,15 +320,15 @@ export default function AddLearnerPage() {
                 type="button"
                 onClick={() => setOutsideUs((v) => !v)}
                 data-testid="onboarding-outside-us"
-                className="mt-1.5 min-h-[44px] text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-1.5 min-h-[44px] text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {outsideUs ? ta("useUsZip") : ta("outsideUs")}
               </button>
             </div>
 
-            <div className="mb-[22px] flex items-start gap-2.5 rounded-[14px] border border-teal-100 bg-teal-50 px-4 py-3">
+            <div className="mb-[22px] flex items-start gap-2.5 rounded-lg border border-teal-100 bg-teal-50 px-4 py-3">
               <Lock className="mt-0.5 size-[18px] shrink-0 text-teal-700" aria-hidden />
-              <p className="text-[12.5px] leading-relaxed text-teal-800">
+              <p className="text-xs leading-relaxed text-teal-800">
                 {ta("privacy")}{" "}
                 <Link href="/legal/privacy" className="font-extrabold text-teal-700">
                   {ta("howWeProtect")}
@@ -346,20 +347,20 @@ export default function AddLearnerPage() {
             </Button>
             {submitError === "generic" && <FieldError>{ta("createError")}</FieldError>}
             {submitError === "limit" && (
-              <div role="alert" className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
-                <p className="text-[13px] font-bold leading-relaxed text-amber-900">
+              <div role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+                <p className="text-sm font-bold leading-relaxed text-amber-900">
                   {ta("limitReached", { name: name.trim() })}
                 </p>
                 <Link
                   href="/parent/settings?tab=billing"
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
+                  className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline"
                 >
                   {ta("limitUpgradeCta")}
                   <ArrowRight className="size-[14px]" aria-hidden />
                 </Link>
               </div>
             )}
-            <p className="mt-3.5 text-center text-[13px]">
+            <p className="mt-3.5 text-center text-sm">
               <Link href="/parent/home" className="font-bold text-muted">
                 {t("back")}
               </Link>
@@ -370,10 +371,10 @@ export default function AddLearnerPage() {
             data-testid="onboarding-district"
             className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]"
           >
-            <h1 className="font-heading text-[24px] font-bold text-ink">
+            <h1 className="font-heading text-2xl font-bold text-ink">
               {choice.kind === "pick" ? ta("districtTitle", { name: name.trim() }) : ta("confirmTitle", { name: name.trim() })}
             </h1>
-            <p className="mb-5 mt-1.5 text-[14.5px] leading-relaxed text-muted">
+            <p className="mb-5 mt-1.5 text-sm leading-relaxed text-muted">
               {choice.kind === "pick" ? ta("districtBody", { name: name.trim() }) : ta("confirmBody")}
             </p>
             <div role="radiogroup" aria-label={ta("zipLabel")} className="mb-5 flex flex-col gap-2.5">
@@ -422,7 +423,7 @@ export default function AddLearnerPage() {
                 type="button"
                 data-testid="district-not-sure"
                 onClick={() => setPhase("done")}
-                className="min-h-[44px] text-[13px] font-bold text-muted hover:underline"
+                className="min-h-[44px] text-sm font-bold text-muted hover:underline"
               >
                 {ta("districtNotSure")}
               </button>
@@ -431,14 +432,14 @@ export default function AddLearnerPage() {
         ) : (
           <div className="rounded-3xl border border-default bg-card px-8 py-9 text-center shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
             <img src="/assets/cloud-coach.png" alt="" className="ph-mask mx-auto mb-1 h-[140px] w-auto" aria-hidden />
-            <h1 className="font-heading text-[26px] font-bold text-ink">
+            <h1 className="font-heading text-2xl font-bold text-ink">
               {ta("doneTitle", { name: name.trim() })}
             </h1>
-            <p className="mx-auto mb-6 mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+            <p className="mx-auto mb-6 mt-2 max-w-sm text-sm leading-relaxed text-muted">
               {ta("doneBody")}
             </p>
             {iep === "yes" && (
-              <p className="mx-auto -mt-3 mb-6 max-w-sm text-[13px] leading-relaxed text-muted">{ta("iepYesNext")}</p>
+              <p className="mx-auto -mt-3 mb-6 max-w-sm text-sm leading-relaxed text-muted">{ta("iepYesNext")}</p>
             )}
             <Button
               shape="rounded"
@@ -455,7 +456,7 @@ export default function AddLearnerPage() {
               {tc("actions.continue")}
             </Button>
             <p className="mt-3.5">
-              <Link href="/parent/home" className="text-[13px] font-bold text-muted">
+              <Link href="/parent/home" className="text-sm font-bold text-muted">
                 {ta("later")}
               </Link>
             </p>

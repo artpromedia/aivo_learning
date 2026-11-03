@@ -13,11 +13,11 @@ import {
 import type { Decision } from "./types";
 
 describe("brain-clone provenance + confidence (prompt §8, §9)", () => {
-  it("maps each source to its correct chip; inference is labelled 'AIVO inference'", () => {
+  it("maps each source to its correct chip; inference is labelled 'Aivo inference'", () => {
     expect(chipFor("teacher_report")).toBe("Reported by teacher");
     expect(chipFor("learner_baseline")).toBe("Observed during baseline");
     expect(chipFor("iep_document")).toBe("From IEP");
-    expect(chipFor("system_inference")).toBe("AIVO inference");
+    expect(chipFor("system_inference")).toBe("Aivo inference");
   });
 
   it("derives confidence from the number of independent human/observed sources", () => {
@@ -27,7 +27,7 @@ describe("brain-clone provenance + confidence (prompt §8, §9)", () => {
     expect(deriveConfidence([])).toBe("needs_more_evidence");
   });
 
-  it("flags a conclusion with no human evidence as an AIVO inference needing more evidence", () => {
+  it("flags a conclusion with no human evidence as an Aivo inference needing more evidence", () => {
     const p = buildProvenance([evidence("system_inference")]);
     expect(p.isInference).toBe(true);
     expect(p.needsMoreEvidence).toBe(true);
@@ -107,6 +107,6 @@ describe("brain-clone provenance + confidence (prompt §8, §9)", () => {
     ];
     const summary = summarizeContributors(decisions);
     expect(summary.usedCount).toBe(2); // parent + baseline
-    expect(summary.used).not.toContain("AIVO inference");
+    expect(summary.used).not.toContain("Aivo inference");
   });
 });

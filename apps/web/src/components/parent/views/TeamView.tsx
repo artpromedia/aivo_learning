@@ -271,14 +271,16 @@ export function TeamView() {
           for the subtitle — published rather than re-derived. */}
       <LearnerNameContext.Provider value={learnerName}>
       <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[14px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+      <header className="mb-6 border-b border-default pb-5">
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("subtitle", { learner: learnerName })}</p>
+      </header>
 
       {inviteNotice && (
         <div
           role={inviteNotice.kind === "warn" ? "alert" : "status"}
           className={
-            "mt-4 rounded-[11px] border px-3.5 py-2.5 text-[13px] font-bold " +
+            "mt-4 rounded-md border px-3.5 py-2.5 text-sm font-bold " +
             (inviteNotice.kind === "warn"
               ? "border-amber-200 bg-amber-50 text-amber-800"
               : "border-emerald-200 bg-emerald-50 text-teal-700")
@@ -288,15 +290,15 @@ export function TeamView() {
         </div>
       )}
 
-      <div className="mt-5 flex gap-2 border-b border-default">
+      <div className="mt-5 flex flex-wrap gap-2 border-b border-default">
         {(["caregivers", "therapists", "invitations", "activity"] as Tab[]).map((id) => (
           <button
             key={id}
             type="button"
             className={
-              "border-b-2 px-3 py-2 text-[13.5px] font-extrabold transition " +
+              "border-b-2 px-3 py-2 text-sm font-extrabold transition " +
               (tab === id
-                ? "border-primary text-primary"
+                ? "border-action text-action"
                 : "border-transparent text-muted hover:text-ink")
             }
             onClick={() => setTab(id)}
@@ -394,12 +396,12 @@ function Section({
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <div className="text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+        <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
           {grants.length} {relationship.replace(/_/g, " ")}
         </div>
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-3 py-1.5 text-[13px] font-extrabold text-white hover:bg-primary-dark"
+          className="inline-flex items-center gap-1.5 rounded-md bg-action px-3 py-1.5 text-sm font-extrabold text-white hover:bg-action-hover"
           onClick={onInvite}
         >
           <UserPlus className="size-4" aria-hidden />
@@ -504,17 +506,17 @@ function GrantRow({
   };
 
   return (
-    <li className="rounded-[14px] border border-default bg-card p-4">
+    <li className="rounded-lg border border-default bg-card p-4">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-[13.5px] font-bold text-ink">{member.name ?? member.email ?? t("memberUnnamed")}</div>
-          <div className="text-[12.5px] text-muted">
+          <div className="text-sm font-bold text-ink">{member.name ?? member.email ?? t("memberUnnamed")}</div>
+          <div className="text-xs text-muted">
             {grant.relationship.replace(/_/g, " ")} · {grant.invitationSource.replace(/_/g, " ")}
           </div>
         </div>
         <span
           className={
-            "rounded-full px-2 py-0.5 text-[11.5px] font-extrabold uppercase " +
+            "rounded-sm px-2 py-0.5 text-xs font-extrabold uppercase " +
             (grant.status === "ACCEPTED"
               ? "bg-emerald-50 text-emerald-700"
               : grant.status === "SUSPENDED"
@@ -527,13 +529,13 @@ function GrantRow({
       </div>
 
       {reqInfo && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-2.5 rounded-[12px] border border-default bg-surface/60 px-3 py-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2.5 rounded-lg border border-default bg-surface/60 px-3 py-2.5">
           <RequirementChip entry={reqInfo.entry} required={reqInfo.required} />
           <EvidenceStateBadge entry={reqInfo.entry} />
           {learnerId && (
             <Link
               href={`/parent/learners/${encodeURIComponent(learnerId)}/readiness`}
-              className="text-[12px] font-extrabold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="text-xs font-extrabold text-action underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {tct("readinessLink")}
             </Link>
@@ -548,7 +550,7 @@ function GrantRow({
           <>
             <button
               type="button"
-              className="min-h-[44px] rounded-[10px] border border-default bg-surface px-2.5 py-1 text-[12px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-md border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-action focus-visible:ring-offset-2"
               onClick={() => setEditing((v) => !v)}
             >
               {t("actions.editPermissions")}
@@ -557,7 +559,7 @@ function GrantRow({
               type="button"
               disabled={pending !== null}
               aria-busy={pending === "suspend"}
-              className="min-h-[44px] rounded-[10px] border border-amber-300 bg-amber-50 px-2.5 py-1 text-[12px] font-extrabold text-amber-800 hover:bg-amber-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-800 hover:bg-amber-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-action focus-visible:ring-offset-2"
               onClick={() => void runGrantAction("suspend")}
             >
               {pending === "suspend" ? t("actionPending.suspend") : t("actions.suspend")}
@@ -569,7 +571,7 @@ function GrantRow({
             type="button"
             disabled={pending !== null}
             aria-busy={pending === "restore"}
-            className="min-h-[44px] rounded-[10px] border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[12px] font-extrabold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-[44px] rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-action focus-visible:ring-offset-2"
             onClick={() => void runGrantAction("restore")}
           >
             {pending === "restore" ? t("actionPending.restore") : t("actions.restore")}
@@ -580,7 +582,7 @@ function GrantRow({
             type="button"
             disabled={pending !== null}
             aria-busy={pending === "revoke"}
-            className="min-h-[44px] rounded-[10px] border border-rose-300 bg-rose-50 px-2.5 py-1 text-[12px] font-extrabold text-rose-800 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-[44px] rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-extrabold text-rose-800 hover:bg-rose-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-action focus-visible:ring-offset-2"
             onClick={() => setConfirmRevoke(true)}
           >
             {pending === "revoke" ? t("actionPending.revoke") : t("actions.revoke")}
@@ -590,7 +592,7 @@ function GrantRow({
 
       {/* Pending is stated, not implied by a disabled button alone. */}
       {pending !== null && (
-        <p role="status" className="mt-2 text-[12.5px] font-bold text-muted">
+        <p role="status" className="mt-2 text-xs font-bold text-muted">
           {t(`actionPending.${pending}` as never)} · {t("confirmingWithServer")}
         </p>
       )}
@@ -633,7 +635,7 @@ function GrantRow({
         <div className="mt-3 border-t border-subtle pt-3">
           <ul className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
             {validKeys.map((p) => (
-              <li key={p.key} className="flex items-center gap-2 text-[12.5px] text-ink">
+              <li key={p.key} className="flex items-center gap-2 text-xs text-ink">
                 <input
                   type="checkbox"
                   checked={selected.includes(p.key)}
@@ -645,7 +647,7 @@ function GrantRow({
                 />
                 <span className="font-semibold">{p.key}</span>
                 {p.sensitive && (
-                  <span className="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10.5px] font-extrabold uppercase text-rose-700">
+                  <span className="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-xs font-extrabold uppercase text-rose-700">
                     {p.sensitive}
                   </span>
                 )}
@@ -656,7 +658,7 @@ function GrantRow({
             <button
               type="button"
               disabled={saving}
-              className="rounded-[10px] bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white"
+              className="rounded-md bg-action px-3 py-1.5 text-xs font-extrabold text-white"
               onClick={async () => {
                 setSaving(true);
                 try {
@@ -672,7 +674,7 @@ function GrantRow({
             </button>
             <button
               type="button"
-              className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-ink"
+              className="rounded-md border border-default bg-surface px-3 py-1.5 text-xs font-extrabold text-ink"
               onClick={() => {
                 setSelected(grant.permissions);
                 setEditing(false);
@@ -706,11 +708,11 @@ function InvitationList({
   return (
     <ul className="space-y-3">
       {invitations.map((inv) => (
-        <li key={inv.id} className="rounded-[14px] border border-default bg-card p-4">
+        <li key={inv.id} className="rounded-lg border border-default bg-card p-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[13.5px] font-bold text-ink">{inv.recipientEmail}</div>
-              <div className="text-[12.5px] text-muted">
+              <div className="text-sm font-bold text-ink">{inv.recipientEmail}</div>
+              <div className="text-xs text-muted">
                 {inv.relationship.replace(/_/g, " ")} · expires{" "}
                 {inv.expiresAt?.slice(0, 10) ?? "—"}
               </div>
@@ -720,14 +722,14 @@ function InvitationList({
           <div className="mt-3 flex gap-2">
             <button
               type="button"
-              className="rounded-[10px] border border-default bg-surface px-2.5 py-1 text-[12px] font-extrabold text-ink"
+              className="rounded-md border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-ink"
               onClick={() => onResend(inv.id)}
             >
               {t("actions.resend")}
             </button>
             <button
               type="button"
-              className="rounded-[10px] border border-rose-300 bg-rose-50 px-2.5 py-1 text-[12px] font-extrabold text-rose-800"
+              className="rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-extrabold text-rose-800"
               onClick={() => onCancel(inv.id)}
             >
               {t("actions.cancel")}
@@ -746,16 +748,16 @@ function ActivityFeed({ grants }: { grants: AccessGrantSummary[] }) {
   // grant-history endpoint is exposed but a richer activity log is a
   // separate iteration once we wire in audit-event search.
   return (
-    <ul className="space-y-2 text-[13px]">
+    <ul className="space-y-2 text-sm">
       {grants.map((g) => (
         <li
           key={g.id}
-          className="flex items-center gap-2 rounded-[10px] border border-default bg-card px-3 py-2"
+          className="flex items-center gap-2 rounded-md border border-default bg-card px-3 py-2"
         >
           {g.status === "ACCEPTED" ? (
-            <CheckCircle2 className="size-4 text-emerald-600" aria-hidden />
+            <CheckCircle2 className="size-4 text-emerald-700" aria-hidden />
           ) : g.status === "SUSPENDED" ? (
-            <PauseCircle className="size-4 text-amber-600" aria-hidden />
+            <PauseCircle className="size-4 text-amber-800" aria-hidden />
           ) : (
             <ShieldOff className="size-4 text-rose-600" aria-hidden />
           )}
@@ -808,14 +810,14 @@ function InviteDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-2xl rounded-[18px] bg-card p-6 shadow-2xl">
+      <div className="w-full max-w-2xl rounded-lg bg-card p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-heading text-[20px] font-bold text-ink">
+          <h2 className="font-heading text-xl font-bold text-ink">
             {relationship === "caregiver" ? t("invite.caregiverTitle") : t("invite.therapistTitle")}
           </h2>
           <button
             type="button"
-            className="rounded-full p-1 text-muted hover:bg-surface"
+            className="rounded-sm p-1 text-muted hover:bg-surface"
             onClick={onClose}
             aria-label="Close"
           >
@@ -849,7 +851,7 @@ function InviteDialog({
             }
           }}
         >
-          <label className="block text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+          <label className="block text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
             {t("invite.email")}
           </label>
           <input
@@ -857,15 +859,15 @@ function InviteDialog({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1.5 w-full rounded-[10px] border border-default bg-surface px-3 py-2 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-1.5 w-full rounded-md border border-default bg-surface px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
-          <label className="mt-4 block text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+          <label className="mt-4 block text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
             {t("invite.preset")}
           </label>
           <select
             value={preset}
             onChange={(e) => setPreset(e.target.value)}
-            className="mt-1.5 w-full rounded-[10px] border border-default bg-surface px-3 py-2 text-[14px]"
+            className="mt-1.5 w-full rounded-md border border-default bg-surface px-3 py-2 text-sm"
           >
             {presets.map((p) => (
               <option key={p.key} value={p.key}>
@@ -873,7 +875,7 @@ function InviteDialog({
               </option>
             ))}
           </select>
-          <label className="mt-3 inline-flex items-center gap-2 text-[13px] text-ink">
+          <label className="mt-3 inline-flex items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
               checked={customize}
@@ -882,7 +884,7 @@ function InviteDialog({
             {t("invite.customize")}
           </label>
           {customize && (
-            <ul className="mt-3 max-h-56 overflow-y-auto rounded-[10px] border border-default p-2 text-[12.5px]">
+            <ul className="mt-3 max-h-56 overflow-y-auto rounded-md border border-default p-2 text-xs">
               {validKeys.map((p) => (
                 <li key={p.key} className="flex items-center gap-2 py-0.5 text-ink">
                   <input
@@ -896,7 +898,7 @@ function InviteDialog({
                   />
                   <span className="font-semibold">{p.key}</span>
                   {p.sensitive && (
-                    <span className="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10.5px] font-extrabold uppercase text-rose-700">
+                    <span className="ml-1 rounded bg-rose-50 px-1.5 py-0.5 text-xs font-extrabold uppercase text-rose-700">
                       {p.sensitive}
                     </span>
                   )}
@@ -904,22 +906,22 @@ function InviteDialog({
               ))}
             </ul>
           )}
-          <div className="mt-4 rounded-[10px] border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-900">
+          <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
             <div className="font-extrabold text-amber-900">{t("invite.consentTitle")}</div>
             <p className="mt-1">{t("invite.consentBody")}</p>
           </div>
-          {error && <div className="mt-3 text-[12.5px] font-extrabold text-rose-700">{error}</div>}
+          {error && <div className="mt-3 text-xs font-extrabold text-rose-700">{error}</div>}
           <div className="mt-5 flex items-center gap-2">
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-[10px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50"
+              className="rounded-md bg-action px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50"
             >
               {submitting ? t("invite.sending") : t("invite.send")}
             </button>
             <button
               type="button"
-              className="rounded-[10px] border border-default bg-surface px-4 py-2 text-[13px] font-extrabold text-ink"
+              className="rounded-md border border-default bg-surface px-4 py-2 text-sm font-extrabold text-ink"
               onClick={onClose}
             >
               Cancel

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AlertTriangle, Clock3, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type BannerTone = "danger" | "warn";
@@ -44,13 +45,13 @@ export function ThreadBanner({
       // transcript is a status (what is shown is real, just older).
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "flex flex-wrap items-start gap-2.5 border-t px-[18px] py-3 text-[12.5px] leading-snug",
+        "flex flex-wrap items-start gap-2.5 border-t px-[18px] py-3 text-xs leading-snug",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
         skin.box,
       )}
     >
-      <span aria-hidden className="mt-px text-[13px] font-extrabold leading-none">
-        {skin.glyph}
+      <span aria-hidden className="mt-px">
+        <skin.icon className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
         <div className="font-extrabold">{title}</div>
@@ -63,7 +64,7 @@ export function ThreadBanner({
           onClick={onAction}
           className={cn(
             // ≥44 px hit target (D01 a11y principles); the pill keeps its type size.
-            "min-h-11 shrink-0 rounded-pill border px-3.5 py-2 text-[11.5px] font-extrabold",
+            "min-h-11 shrink-0 rounded-pill border px-3.5 py-2 text-xs font-extrabold",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             skin.action,
           )}
@@ -75,14 +76,14 @@ export function ThreadBanner({
   );
 }
 
-const TONES: Record<BannerTone, { glyph: string; box: string; action: string }> = {
+const TONES: Record<BannerTone, { icon: LucideIcon; box: string; action: string }> = {
   danger: {
-    glyph: "⚠",
+    icon: AlertTriangle,
     box: "border-red-200 bg-red-50 text-red-800",
     action: "border-red-300 bg-card text-red-800 hover:bg-red-100",
   },
   warn: {
-    glyph: "◷",
+    icon: Clock3,
     box: "border-amber-200 bg-amber-50 text-amber-800",
     action: "border-amber-300 bg-card text-amber-900 hover:bg-amber-100",
   },

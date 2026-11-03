@@ -244,8 +244,9 @@ export async function getGrantHistory(grantId: string): Promise<{
 
 export async function getEffectivePermissions(
   learnerId: string,
+  signal?: AbortSignal,
 ): Promise<EffectivePermissionResult> {
-  const res = await fetch(apiUrl(`${BASE}/learner/${learnerId}/effective`), fetchOpts());
+  const res = await fetch(apiUrl(`${BASE}/learner/${learnerId}/effective`), fetchOpts({ signal }));
   return asJson(res);
 }
 
@@ -255,11 +256,11 @@ export interface EndedGrantRef {
   reason: "revoked" | "expired";
 }
 
-export async function listAccessibleLearners(): Promise<{
+export async function listAccessibleLearners(signal?: AbortSignal): Promise<{
   learners: Array<{ learnerId: string; relationship: RelationshipKind; status: string }>;
   endedGrants?: EndedGrantRef[];
 }> {
-  const res = await fetch(apiUrl(`${BASE}/learners`), fetchOpts());
+  const res = await fetch(apiUrl(`${BASE}/learners`), fetchOpts({ signal }));
   return asJson(res);
 }
 

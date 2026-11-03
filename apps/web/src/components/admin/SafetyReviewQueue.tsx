@@ -1,7 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { ShieldCheck, AlertTriangle } from "lucide-react";
+import {
+  AlarmClock,
+  AlertTriangle,
+  BadgeCheck,
+  Check,
+  CircleAlert,
+  CircleCheck,
+  CircleDashed,
+  CircleSlash,
+  Clock3,
+  ListChecks,
+  ShieldCheck,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
@@ -14,8 +26,9 @@ import type {
 } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 import { Pill } from "@/components/iep-canonical/Pill";
 import type { StateVisual } from "@/components/iep-canonical/tokens";
 import { Button } from "@/components/primitives/Button";
@@ -42,14 +55,14 @@ import { useToast } from "@/components/primitives/Toast";
 const STATUS = ["queued", "claimed", "accepted", "delivered", "failed", "suppressed", "acknowledged", "overdue"] as const;
 type DeliveryVisualStatus = (typeof STATUS)[number];
 const DELIVERY_VISUALS: Record<DeliveryVisualStatus, Omit<StateVisual, "label">> = {
-  queued: { glyph: "◔", text: "#B45309", bg: "#FEF7E6" },
-  claimed: { glyph: "◑", text: "#B45309", bg: "#FEF7E6" },
-  accepted: { glyph: "◐", text: "#075985", bg: "#E0F2FE" },
-  delivered: { glyph: "✓", text: "#047857", bg: "#ECFDF5" },
-  failed: { glyph: "⚠", text: "#B91C1C", bg: "#FEECEB" },
-  suppressed: { glyph: "⊘", text: "#475569", bg: "#F1F5F9" },
-  acknowledged: { glyph: "✓✓", text: "#047857", bg: "#ECFDF5" },
-  overdue: { glyph: "◷", text: "#B91C1C", bg: "#FEECEB" },
+  queued: { glyph: "", Icon: Clock3, iconName: "clock-3", text: "#B45309", bg: "#FEF7E6" },
+  claimed: { glyph: "", Icon: CircleDashed, iconName: "circle-dashed", text: "#B45309", bg: "#FEF7E6" },
+  accepted: { glyph: "", Icon: CircleCheck, iconName: "circle-check", text: "#075985", bg: "#E0F2FE" },
+  delivered: { glyph: "", Icon: BadgeCheck, iconName: "badge-check", text: "#047857", bg: "#ECFDF5" },
+  failed: { glyph: "", Icon: CircleAlert, iconName: "circle-alert", text: "#B91C1C", bg: "#FEECEB" },
+  suppressed: { glyph: "", Icon: CircleSlash, iconName: "circle-slash", text: "#475569", bg: "#F1F5F9" },
+  acknowledged: { glyph: "", Icon: ListChecks, iconName: "list-checks", text: "#047857", bg: "#ECFDF5" },
+  overdue: { glyph: "", Icon: AlarmClock, iconName: "alarm-clock", text: "#B91C1C", bg: "#FEECEB" },
 };
 
 /** services/safety/authority.ts reason codes a `suppressed` row can carry (D01 §4). */
@@ -186,30 +199,33 @@ function BacklogStrip({ backlog }: { backlog: SafetyBacklog }) {
     ["overdue", backlog.overdue],
   ];
   return (
-    <div className="mb-5 rounded-[18px] border border-default bg-card p-4 shadow-card" data-testid="safety-delivery-backlog">
-      <div className="mb-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+    <div className="mb-5 rounded-lg border border-default bg-card p-4" data-testid="safety-delivery-backlog">
+      <div className="mb-0.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
         {t("review.delivery.backlogTitle")}
       </div>
       {/* The counts come from safetyDeliveryBacklog(db, now, tenantId) — every
           intent in the tenant, closed cases included — while the rows below
           cover only OPEN reviews. Say so, or the two will read as a mismatch. */}
-      <div className="mb-2.5 text-[11.5px] text-muted-faint">{t("review.delivery.backlogScope")}</div>
+      <div className="mb-2.5 text-xs text-muted-faint">{t("review.delivery.backlogScope")}</div>
       <div className="flex flex-wrap items-center gap-2">
-        {cells.map(([status, count]) => (
-          <span
-            key={status}
-            className="inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold leading-none"
-            style={{
-              color: DELIVERY_VISUALS[status].text,
-              backgroundColor: DELIVERY_VISUALS[status].bg,
-              borderColor: `${DELIVERY_VISUALS[status].text}40`,
-            }}
-          >
-            <span aria-hidden="true">{DELIVERY_VISUALS[status].glyph}</span>
-            <span>{t(`review.delivery.${status}`)}</span>
-            <span className="tabular-nums">{count}</span>
-          </span>
-        ))}
+        {cells.map(([status, count]) => {
+          const Icon = DELIVERY_VISUALS[status].Icon;
+          return (
+            <span
+              key={status}
+              className="inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-extrabold leading-none"
+              style={{
+                color: DELIVERY_VISUALS[status].text,
+                backgroundColor: DELIVERY_VISUALS[status].bg,
+                borderColor: `${DELIVERY_VISUALS[status].text}40`,
+              }}
+            >
+              {Icon ? <Icon className="size-3.5" data-icon={DELIVERY_VISUALS[status].iconName} aria-hidden="true" /> : null}
+              <span>{t(`review.delivery.${status}`)}</span>
+              <span className="tabular-nums">{count}</span>
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -245,12 +261,12 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
   // the learner has no adult, so it gets its own, weaker statement.
   if (item.deliveryEvidence === "noRecipients") {
     return (
-      <div className="mt-3 rounded-[12px] border border-red-200 bg-red-50 p-3" data-testid={`safety-no-recipient-${item.id}`}>
-        <div className="flex items-center gap-2 text-[12.5px] font-extrabold text-red-700">
-          <span aria-hidden="true">{DELIVERY_VISUALS.failed.glyph}</span>
+      <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3" data-testid={`safety-no-recipient-${item.id}`}>
+        <div className="flex items-center gap-2 text-xs font-extrabold text-red-700">
+          <CircleAlert className="size-3.5" data-icon="circle-alert" aria-hidden="true" />
           <span>{t("review.delivery.noRecipient")}</span>
         </div>
-        <p className="mt-1 text-[12px] text-red-700">{t("review.delivery.noRecipientAction")}</p>
+        <p className="mt-1 text-xs text-red-700">{t("review.delivery.noRecipientAction")}</p>
       </div>
     );
   }
@@ -260,19 +276,19 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
     // notification unless an operator escalates it — silence there is normal.
     if (item.severity !== "crisis") return null;
     return (
-      <div className="mt-3 rounded-[12px] border border-amber-200 bg-amber-50 p-3" data-testid={`safety-unknown-delivery-${item.id}`}>
-        <div className="flex items-center gap-2 text-[12.5px] font-extrabold text-amber-800">
-          <span aria-hidden="true">{DELIVERY_VISUALS.queued.glyph}</span>
+      <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3" data-testid={`safety-unknown-delivery-${item.id}`}>
+        <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800">
+          <Clock3 className="size-3.5" data-icon="clock-3" aria-hidden="true" />
           <span>{t("review.delivery.unknown")}</span>
         </div>
-        <p className="mt-1 text-[12px] text-amber-800">{t("review.delivery.unknownAction")}</p>
+        <p className="mt-1 text-xs text-amber-800">{t("review.delivery.unknownAction")}</p>
       </div>
     );
   }
 
   return (
-    <div className="mt-3 overflow-hidden rounded-[12px] border border-subtle" data-testid={`safety-deliveries-${item.id}`}>
-      <div className="border-b border-subtle bg-surface px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+    <div className="mt-3 overflow-hidden rounded-lg border border-subtle" data-testid={`safety-deliveries-${item.id}`}>
+      <div className="border-b border-subtle bg-surface px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
         {t("review.delivery.recipients")}
       </div>
       {item.deliveries.map((d, i) => {
@@ -322,10 +338,10 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
             <div className="min-w-0 flex-1 basis-40">
               {/* The responsible adult by name (people.name on the wire), with
                   the role as the fallback when the person row is gone. */}
-              <div className="break-words text-[13px] font-extrabold text-ink">
+              <div className="break-words text-sm font-extrabold text-ink">
                 {d.recipientName !== "" ? d.recipientName : roleLabel(d.recipientRole)}
               </div>
-              <div className="text-[11.5px] text-muted-faint">
+              <div className="text-xs text-muted-faint">
                 {d.recipientName !== "" && <span>{roleLabel(d.recipientRole)} · </span>}
                 <span>{channelLabel(d.channel)}</span>
               </div>
@@ -345,13 +361,13 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
               d.escalationDueAt !== null &&
               d.status !== "acknowledged" &&
               d.status !== "suppressed" && (
-                <span className="text-[11.5px] font-bold text-muted-strong">
+                <span className="text-xs font-bold text-muted-strong">
                   {t("review.delivery.deadline", { time: clockTime(d.escalationDueAt) })}
                 </span>
               )
             )}
             {d.attempts > 0 && (
-              <span className="text-[11.5px] text-muted-faint tabular-nums">
+              <span className="text-xs text-muted-faint tabular-nums">
                 {t("review.delivery.attempts", { count: d.attempts })}
               </span>
             )}
@@ -361,8 +377,8 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
             <p
               className={
                 urgent
-                  ? "w-full break-words text-[12px] font-bold text-red-700"
-                  : "w-full break-words text-[12px] text-muted-strong"
+                  ? "w-full break-words text-xs font-bold text-red-700"
+                  : "w-full break-words text-xs text-muted-strong"
               }
               data-testid="safety-next-action"
             >
@@ -404,13 +420,13 @@ function DeliveryEvidence({ item }: { item: SafetyReview }) {
                 localized (or, for an unrecognised bounce, verbatim) hold
                 reason above states — none is repeated. */}
             {d.lastError !== "" && d.status !== "suppressed" && !held && (
-              <span className="w-full truncate text-[11.5px] text-muted-faint">{d.lastError}</span>
+              <span className="w-full truncate text-xs text-muted-faint">{d.lastError}</span>
             )}
           </div>
         );
       })}
       {item.deliveries.some((d) => d.status === "failed") && (
-        <div className="flex items-start gap-2 border-t border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
+        <div className="flex items-start gap-2 border-t border-red-200 bg-red-50 px-3 py-2  text-red-700">
           <AlertTriangle className="size-4 shrink-0" aria-hidden />
           <span>{t("review.delivery.outage")}</span>
         </div>
@@ -476,39 +492,32 @@ export function SafetyReviewQueue() {
   };
 
   return (
-    <div>
-      <div className="mb-5">
-        <h1 className="flex items-center gap-3 font-heading text-[28px] font-bold text-ink">
-          <ShieldCheck className="size-7 text-primary" aria-hidden />
-          {t("review.queueTitle")}
-        </h1>
-        <p className="max-w-3xl text-sm text-muted-faint">{t("review.queueSub")}</p>
-      </div>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader title={t("review.queueTitle")} lede={t("review.queueSub")} className="mb-0" />
 
-      {res.status === "success" && res.data && (
-        <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {res.data.ai.kpis.map((kpi) => (
-            <div key={kpi.label} className="rounded-[18px] border border-default bg-card p-4 shadow-card">
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{kpi.label}</div>
-              <div className="mt-1 font-heading text-[22px] font-bold" style={{ color: kpi.color }}>
-                {kpi.value}
-              </div>
-              <div className="text-[12px] text-muted-faint">{kpi.note}</div>
-            </div>
-          ))}
-        </div>
+      {res.status === "success" && res.data && res.data.ai.kpis.length > 0 && (
+        <AdminStatStrip
+          sourceId="safety-review"
+          label={t("review.queueTitle")}
+          items={res.data.ai.kpis.map((kpi) => ({
+            id: kpi.label,
+            label: kpi.label,
+            value: kpi.value == null ? null : String(kpi.value),
+            foot: kpi.note,
+          }))}
+        />
       )}
 
       {res.status === "success" && res.data && <BacklogStrip backlog={res.data.safetyDelivery} />}
 
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="rounded-lg border border-default bg-card p-4 min-[834px]:p-5">
         {res.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
         {res.status === "error" && (
-          <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          <AdminUnavailablePanel className="border-0" reference={res.error?.ref} onRetry={res.reload} />
         )}
         {res.status === "success" &&
           (queue.length === 0 ? (
-            <EmptyState title={t("review.queueTitle")} body={t("review.empty")} />
+            <AdminEmptyPanel className="border-0" title={t("review.queueTitle")} body={t("review.empty")} />
           ) : (
             queue.map((item) => {
               // Only queued/claimed/accepted is genuinely still moving. A
@@ -565,8 +574,8 @@ export function SafetyReviewQueue() {
                     <span
                       className={
                         item.severity === "crisis"
-                          ? "rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-red-700"
-                          : "rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-amber-800"
+                          ? "rounded-sm bg-red-100 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide text-red-700"
+                          : "rounded-sm bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide text-amber-800"
                       }
                     >
                       {item.severity === "crisis" ? t("review.crisis") : t("review.escalation")}
@@ -582,21 +591,21 @@ export function SafetyReviewQueue() {
                         leftover pixels and truncated (verify-4 F-2). With a
                         basis the controls wrap to their own line instead. */}
                     <div className="min-w-0 flex-1 basis-40">
-                      <div className="truncate text-[13.5px] font-extrabold text-ink">{item.learner}</div>
+                      <div className="truncate text-sm font-extrabold text-ink">{item.learner}</div>
                       {/* guardrail_reviews.note — the detector's reason label, never the learner's words. */}
-                      <div className="truncate text-[12.5px] text-muted-strong">{item.reason}</div>
-                      <div className="mt-0.5 flex flex-wrap gap-2 text-[11.5px] text-muted-faint">
+                      <div className="truncate text-xs text-muted-strong">{item.reason}</div>
+                      <div className="mt-0.5 flex flex-wrap gap-2  text-muted-faint">
                         <span className="tabular-nums">{item.time}</span>
                         {/* Evidence-only chips: the wire derives these from a delivered/
                             acknowledged row for that role, never from a stored flag. */}
                         {item.notifiedGuardian && (
                           <span>
-                            · <span aria-hidden="true">✓</span> {t("review.notifiedGuardian")}
+                            · <Check className="size-3.5" aria-hidden="true" /> {t("review.notifiedGuardian")}
                           </span>
                         )}
                         {item.notifiedCounselor && (
                           <span>
-                            · <span aria-hidden="true">✓</span> {t("review.notifiedCounselor")}
+                            · <Check className="size-3.5" aria-hidden="true" /> {t("review.notifiedCounselor")}
                           </span>
                         )}
                       </div>
@@ -627,7 +636,7 @@ export function SafetyReviewQueue() {
                           title attribute on a pointer-events-none button is
                           unreadable to both mouse and screen reader. */}
                       {counselorInFlight && (
-                        <span id={`escalate-note-${item.id}`} className="max-w-[260px] text-end text-[11px] text-muted-faint">
+                        <span id={`escalate-note-${item.id}`} className="max-w-[260px] text-end  text-muted-faint">
                           {t("review.delivery.escalateQueued")}
                         </span>
                       )}
@@ -660,7 +669,7 @@ export function SafetyReviewQueue() {
             : ""}
         </p>
         {confirming?.item.severity === "crisis" && (
-          <div className="mt-4 flex items-start gap-2 rounded-[11px] border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <div className="mt-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
             <AlertTriangle className="size-4 shrink-0" aria-hidden />
             <span>{confirming.item.reason}</span>
           </div>

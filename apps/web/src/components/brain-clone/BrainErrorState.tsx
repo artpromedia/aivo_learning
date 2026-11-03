@@ -43,13 +43,13 @@ export function BrainErrorState({
         <AlertTriangle className="size-5" aria-hidden />
         <h1 className="font-heading text-xl font-bold">We hit a snag building the profile</h1>
       </div>
-      <p className="text-[14px] leading-relaxed text-muted">
+      <p className="text-sm leading-relaxed text-muted">
         Nothing you completed was lost. No profile was created, and nothing about {name}&apos;s
-        lessons changed. AIVO can try again from the assessments and support information you
+        lessons changed. Aivo can try again from the assessments and support information you
         authorized.
       </p>
       {repeatedFailure && (
-        <p className="rounded-[10px] bg-amber-50 px-3 py-2 text-[13px] text-amber-800">
+        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
           This has happened more than once, so our team has been paged and is looking into it.
         </p>
       )}
@@ -69,7 +69,7 @@ export function BrainErrorState({
         )}
       </div>
       {(supportRef || failureCode) && (
-        <p className="text-[12px] text-muted-faint">
+        <p className="text-xs text-muted">
           Support reference: {[supportRef, failureCode].filter(Boolean).join(" · ")}
         </p>
       )}

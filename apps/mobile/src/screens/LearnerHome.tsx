@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { getTutorShell } from "@aivo/lesson-shell";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT_CTA } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, Learner, LearnerRewards, LessonRun } from "@mobile/shared";
@@ -25,6 +25,8 @@ import {
   type LearnerHomePresentation,
 } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
+import { Icon } from "@mobile/icons";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
  * Learner home · Aivo redesign W1 (w1-spec.md §7.1/§7.2), the native twin of
@@ -49,6 +51,10 @@ import { useLearnerPresentationResolution } from "@mobile/presentationResolution
  * guessed "offline" would fabricate state.
  */
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
+  return <MobileThemeProvider tone="learner"><LearnerHomeBody tablet={tablet} /></MobileThemeProvider>;
+}
+
+function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
   const { navigate, logout } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
   const t = useTranslations("learner.home");
@@ -194,8 +200,8 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
           ) : null}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[s.h1, { fontSize: p.vars.h1, color: theme.text }]}>{greeting}</Text>
-          <Text style={[s.sub, { fontSize: p.vars.sub, color: theme.textMuted }]}>{sub}</Text>
+          <Text style={[s.h1, { fontSize: approvedFontSize(p.vars.h1), color: theme.text }]}>{greeting}</Text>
+          <Text style={[s.sub, { fontSize: Math.max(16, approvedFontSize(p.vars.sub)), color: theme.textMuted }]}>{sub}</Text>
         </View>
         <Pressable
           onPress={() => speak(`${greeting}. ${sub}`)}
@@ -203,7 +209,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
           accessibilityLabel={t("readAloud")}
           style={[s.roundBtn, audioFirst && { borderColor: theme.accent }]}
         >
-          <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
+          <Icon name="mic" size={22} color={C.primary} />
         </Pressable>
       </View>
 
@@ -215,8 +221,8 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
       {isLoading ? (
         <Skeleton lines={4} />
       ) : isError ? (
-        <View style={[s.card, { borderRadius: p.vars.radius, padding: 20, alignItems: "flex-start", gap: 6 }]}>
-          <Text accessibilityRole="alert" style={[s.h2, { fontSize: p.vars.h2 }]}>{t("errorTitle")}</Text>
+        <View style={[s.card, { borderRadius: approvedRadius(p.vars.radius), padding: 20, alignItems: "flex-start", gap: 6 }]}>
+          <Text accessibilityRole="alert" style={[s.h2, { fontSize: approvedFontSize(p.vars.h2) }]}>{t("errorTitle")}</Text>
           <Text style={[s.body, { color: C.warmInkSoft }]}>{t("errorBody")}</Text>
           <Pressable onPress={runs.reload} accessibilityRole="button" style={[s.solidBtn, { marginTop: 8 }]}>
             <Text style={s.solidBtnText}>{t("errorRetry")}</Text>
@@ -240,7 +246,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
               subjectLabel={(subject: string) => tt(`subjects.${subject}`)}
               locale={locale}
               assignments={openHw}
-              radius={p.vars.radius}
+              radius={approvedRadius(p.vars.radius)}
               onOpen={(assignmentId) =>
                 navigate("homework-session", {
                   intent: navIntent({
@@ -284,7 +290,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
               suppresses it, because identity integrity is not confirmed. */}
           {p.recCount > 0 && resolution.state === "known" && recRuns.length > 0 ? (
             <View accessibilityLabel={t(mode === "low_verbal" ? "forYou" : "madeForYou")}>
-              <Text style={[s.h3, { fontSize: p.vars.h3, color: theme.text }]}>
+              <Text style={[s.h3, { fontSize: approvedFontSize(p.vars.h3), color: theme.text }]}>
                 {t(mode === "low_verbal" ? "forYou" : "madeForYou")}
               </Text>
               <View style={s.recGrid}>
@@ -294,7 +300,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
                     onPress={() => openPreview(run.tutorId)}
                     accessibilityRole="button"
                     testID={`home-rec-${run.tutorId}`}
-                    style={[s.card, s.recCard, { borderRadius: p.vars.radius }]}
+                    style={[s.card, s.recCard, { borderRadius: approvedRadius(p.vars.radius) }]}
                   >
                     <TutorTileBox tutorKey={run.tutorId} size={52} />
                     <View style={{ flex: 1, minWidth: 0 }}>
@@ -317,7 +323,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
               trail={trail}
               hs={ageBand === "g912"}
               stars={rewards.status === "success" && rewards.data && rewards.data.stars > 0 ? rewards.data.stars : null}
-              radius={p.vars.radius}
+              radius={approvedRadius(p.vars.radius)}
             />
           ) : null}
         </>
@@ -327,10 +333,10 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
           aloud (real speech output · the AAC purpose); Break opens Calm. */}
       {isReady && p.showAacStrip ? (
         <View accessibilityRole="toolbar" accessibilityLabel={t("aacAria")} style={s.aacBar} testID="home-aac">
-          <AacButton emoji="✅" label={t("aacYes")} bg={C.sessionSavedBg} border={C.sessionSavedBorder} onPress={() => speak(t("aacYes"))} />
-          <AacButton emoji="❌" label={t("aacNo")} bg={C.dangerWash} border={C.dangerBorder} onPress={() => speak(t("aacNo"))} />
-          <AacButton emoji="🖐️" label={t("aacHelp")} bg={C.sessionOfflineBg} border={C.sessionOfflineBorder} onPress={() => speak(t("aacHelp"))} />
-          <AacButton emoji="🫧" label={t("aacBreak")} bg={C.calmBg} border={C.calmBorder} onPress={() => navigate("calm")} />
+          <AacButton icon="check" label={t("aacYes")} bg={C.sessionSavedBg} border={C.sessionSavedBorder} onPress={() => speak(t("aacYes"))} />
+          <AacButton icon="complete" label={t("aacNo")} bg={C.dangerWash} border={C.dangerBorder} onPress={() => speak(t("aacNo"))} />
+          <AacButton icon="messages" label={t("aacHelp")} bg={C.sessionOfflineBg} border={C.sessionOfflineBorder} onPress={() => speak(t("aacHelp"))} />
+          <AacButton icon="calm" label={t("aacBreak")} bg={C.calmBg} border={C.calmBorder} onPress={() => navigate("calm")} />
         </View>
       ) : null}
     </View>
@@ -344,6 +350,21 @@ function recVerbKey(tutorId: string): "recRead" | "recExplore" | "recPlan" | "re
   if (tutorId === "spark") return "recExplore";
   if (tutorId === "compass") return "recPlan";
   return "recStart";
+}
+
+function approvedFontSize(size: number): 12 | 14 | 16 | 18 | 22 | 28 {
+  if (size <= 12) return 12;
+  if (size <= 14) return 14;
+  if (size <= 16) return 16;
+  if (size <= 18) return 18;
+  if (size <= 22) return 22;
+  return 28;
+}
+
+function approvedRadius(radius: number): 6 | 8 | 12 {
+  if (radius <= 6) return 6;
+  if (radius <= 8) return 8;
+  return 12;
 }
 
 /* ------------------------------------------------------------------ */
@@ -386,14 +407,14 @@ function MissionCard({
     <View
       accessibilityLabel={t("missionAria")}
       testID="home-mission-card"
-      style={[s.card, s.missionCard, { borderRadius: p.vars.radius }]}
+      style={[s.card, s.missionCard, { borderRadius: approvedRadius(p.vars.radius) }]}
     >
       <View accessibilityElementsHidden style={[s.missionAccent, { backgroundColor: accent }]} />
       <View style={{ flexDirection: "row", gap: 14 }}>
         {run ? <TutorTileBox tutorKey={run.tutorId} size={p.vars.tutorAvatar} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[s.kicker, { color: accent }]}>{t(resume ? "missionKickerResume" : "missionKickerNew")}</Text>
-          <Text style={[s.h2, { fontSize: p.vars.h2 }]}>{run ? run.title : t("mission.pickTutor")}</Text>
+          <Text style={[s.h2, { fontSize: approvedFontSize(p.vars.h2) }]}>{run ? run.title : t("mission.pickTutor")}</Text>
           {!run ? <Text style={[s.body, { color: C.warmInkSoft, marginTop: 2 }]}>{t("mission.pickTutorBody")}</Text> : null}
           {resume ? (
             <View style={s.savedChip} testID="home-saved-chip">
@@ -403,22 +424,22 @@ function MissionCard({
           {/* Stage meter (W1 §7.1.3): the wire does not carry the run's saved
               stage, so no meter renders · never a fabricated "stage 4 of 6". */}
           <View style={s.ctaRow}>
-            <ScanTarget onActivate={onGo} label={ctaLabel} radius={RADIUS.pill} style={{ alignSelf: "flex-start" }}>
-              <Pressable onPress={onGo} accessibilityRole="button" testID="home-mission-cta" style={[s.ctaWrap, shadowPurple(8)]}>
+            <ScanTarget onActivate={onGo} label={ctaLabel} radius={12} style={{ alignSelf: "flex-start" }}>
+              <Pressable onPress={onGo} accessibilityRole="button" testID="home-mission-cta" style={s.ctaWrap}>
                 <LinearGradient
                   colors={GRADIENT_CTA}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={[s.ctaGrad, { minHeight: ctaMinHeight }]}
                 >
-                  <Text style={[s.ctaText, { fontSize: p.vars.ctaFont }]}>
+                  <Text style={[s.ctaText, { fontSize: approvedFontSize(p.vars.ctaFont) }]}>
                     <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
                     {ctaLabel}
                   </Text>
                 </LinearGradient>
               </Pressable>
             </ScanTarget>
-            <ScanTarget onActivate={onChooseDifferent} label={t("chooseDifferent")} radius={RADIUS.pill} style={{ alignSelf: "flex-start" }}>
+            <ScanTarget onActivate={onChooseDifferent} label={t("chooseDifferent")} radius={12} style={{ alignSelf: "flex-start" }}>
               <Pressable onPress={onChooseDifferent} accessibilityRole="button" testID="home-choose-different" style={s.outlineBtn}>
                 <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("chooseDifferent")}</Text>
               </Pressable>
@@ -454,9 +475,9 @@ function HomeworkCard({
   const latest = [...assignments].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
   const when = relativeDay(latest.createdAt, locale) ?? "";
   return (
-    <View accessibilityLabel={t("hwAria")} testID="home-hw-card" style={[s.hwCard, { borderRadius: radius }]}>
+    <View accessibilityLabel={t("hwAria")} testID="home-hw-card" style={[s.hwCard, { borderRadius: approvedRadius(radius) }]}>
       <View style={s.hwIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={{ fontSize: 20 }}>📝</Text>
+            <Icon name="notes" size={22} color={C.cyanDeep} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={s.hwTitle}>{t("hwOpen", { count: assignments.length })}</Text>
@@ -495,7 +516,7 @@ function JourneyStrip({
 }) {
   if (trail.length === 0 && stars === null) return null;
   return (
-    <View accessibilityLabel={t("journeyAria")} testID="home-journey" style={[s.journey, { borderRadius: radius }]}>
+    <View accessibilityLabel={t("journeyAria")} testID="home-journey" style={[s.journey, { borderRadius: approvedRadius(radius) }]}>
       <View style={s.journeyHead}>
         <Text style={[s.h3, { marginBottom: 0 }]}>{t(hs ? "journeyTitleHs" : "journeyTitle")}</Text>
         {stars !== null ? (
@@ -518,9 +539,7 @@ function JourneyStrip({
                     : { borderWidth: 1.5, borderColor: C.warmDashedIdle, borderStyle: "dashed" },
               ]}
             >
-              <Text accessibilityElementsHidden style={{ fontSize: 15 }}>
-                {marker === "done" ? "✅" : marker === "current" ? "🔵" : "⚪"}
-              </Text>
+              <Icon name={marker === "done" ? "check" : "sessions"} size={16} color={marker === "done" ? C.successAccent : C.primary} />
               <Text style={s.trailName} numberOfLines={1}>{run.title}</Text>
               <Text style={s.trailTag}>{t(marker === "done" ? "tagDone" : marker === "current" ? "tagNow" : "tagUpNext")}</Text>
             </View>
@@ -558,22 +577,22 @@ function buildTrail(runs: LessonRun[]): { run: LessonRun; marker: TrailMarker }[
 /* ------------------------------------------------------------------ */
 
 function AacButton({
-  emoji,
+  icon,
   label,
   bg,
   border,
   onPress,
 }: {
-  emoji: string;
+  icon: string;
   label: string;
   bg: string;
   border: string;
   onPress: () => void;
 }) {
   return (
-    <ScanTarget onActivate={onPress} label={label} radius={14} style={{ flex: 1 }}>
+    <ScanTarget onActivate={onPress} label={label} radius={12} style={{ flex: 1 }}>
       <Pressable onPress={onPress} accessibilityRole="button" style={[s.aacBtn, { backgroundColor: bg, borderColor: border }]}>
-        <Text accessibilityElementsHidden style={{ fontSize: 22 }}>{emoji}</Text>
+        <Icon name={icon} size={22} color={C.warmInk} />
         <Text style={s.aacLabel}>{label}</Text>
       </Pressable>
     </ScanTarget>
@@ -627,7 +646,7 @@ function SafeUnknownHome({
 
   const cells: {
     key: string;
-    emoji: string;
+    icon: string;
     label: string;
     bg: string;
     border: string;
@@ -636,12 +655,12 @@ function SafeUnknownHome({
     onPress: () => void;
   }[] = [
     {
-      key: "break", emoji: "🫧", label: ts("supports.break"),
+      key: "break", icon: "calm", label: ts("supports.break"),
       bg: C.calmBg, border: C.calmBorder, fg: C.calmFg,
       testID: "home-safe-break", onPress: onBreak,
     },
     {
-      key: "readAloud", emoji: "🔊", label: ts("supports.readAloud"),
+      key: "readAloud", icon: "mic", label: ts("supports.readAloud"),
       bg: C.primaryWash, border: C.primaryBorderSoft, fg: C.primaryDeeper,
       testID: "home-safe-read",
       onPress: () => speak(`${greeting}. ${ts("banner")} ${ctaLabel}`),
@@ -650,14 +669,14 @@ function SafeUnknownHome({
       // Until the shared need board reaches native, this cell is a speech
       // output affordance like the AAC quick words: pressing it VOICES the
       // request out loud for a nearby adult. It never fakes a message send.
-      key: "iNeed", emoji: "🅰️", label: ts("supports.iNeed"),
+      key: "iNeed", icon: "messages", label: ts("supports.iNeed"),
       bg: C.sessionOfflineBg, border: C.sessionOfflineBorder, fg: C.sessionOfflineFg,
       testID: "home-safe-need", onPress: () => speak(ts("supports.iNeed")),
     },
     {
       // Ends the learner session (all work is already saved server-side; the
       // label claims nothing more than leaving safely).
-      key: "saveExit", emoji: "💾", label: ts("supports.saveExit"),
+      key: "saveExit", icon: "check", label: ts("supports.saveExit"),
       bg: C.warmSoftBg, border: C.warmSoftBorder, fg: C.warmInk,
       testID: "home-safe-exit", onPress: onExitSave,
     },
@@ -665,7 +684,7 @@ function SafeUnknownHome({
 
   return (
     <View style={{ gap: 20 }} testID="home-safe-root">
-      <Text style={[s.h1, { fontSize: 26, color: C.warmInk }]}>{greeting}</Text>
+      <Text style={[s.h1, { fontSize: 28, color: C.warmInk }]}>{greeting}</Text>
 
       <View accessibilityRole="text" style={s.safeBanner} testID="home-safe-banner">
         <Text style={s.safeBannerText}>{ts("banner")}</Text>
@@ -676,12 +695,12 @@ function SafeUnknownHome({
         <Text style={[s.h2, { fontSize: 22, textAlign: "center" }]}>
           {run ? run.title : t("mission.pickTutor")}
         </Text>
-        <ScanTarget onActivate={onGo} label={ctaLabel} radius={RADIUS.pill} style={{ alignSelf: "stretch" }}>
+        <ScanTarget onActivate={onGo} label={ctaLabel} radius={12} style={{ alignSelf: "stretch" }}>
           <Pressable
             onPress={onGo}
             accessibilityRole="button"
             testID="home-safe-cta"
-            style={[s.ctaWrap, shadowPurple(8)]}
+            style={s.ctaWrap}
           >
             <LinearGradient
               colors={GRADIENT_CTA}
@@ -689,7 +708,7 @@ function SafeUnknownHome({
               end={{ x: 1, y: 1 }}
               style={[s.ctaGrad, { minHeight: ctaMinHeight }]}
             >
-              <Text style={[s.ctaText, { fontSize: 19 }]}>
+              <Text style={[s.ctaText, { fontSize: 18 }]}>
                 <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
                 {ctaLabel}
               </Text>
@@ -700,14 +719,14 @@ function SafeUnknownHome({
 
       <View accessibilityLabel={ts("supportsAria")} style={s.safeGrid} testID="home-safe-supports">
         {cells.map((cell) => (
-          <ScanTarget key={cell.key} onActivate={cell.onPress} label={cell.label} radius={18} style={s.safeCellWrap}>
+          <ScanTarget key={cell.key} onActivate={cell.onPress} label={cell.label} radius={12} style={s.safeCellWrap}>
             <Pressable
               onPress={cell.onPress}
               accessibilityRole="button"
               testID={cell.testID}
               style={[s.safeCell, { backgroundColor: cell.bg, borderColor: cell.border }]}
             >
-              <Text accessibilityElementsHidden style={{ fontSize: 24 }}>{cell.emoji}</Text>
+              <Icon name={cell.icon} size={24} color={cell.fg} />
               <Text style={[s.safeCellText, { color: cell.fg }]}>{cell.label}</Text>
             </Pressable>
           </ScanTarget>
@@ -744,10 +763,10 @@ function PreSymbolicHome({
   const now = trail.find((step) => step.marker === "current");
   const then = trail.find((step) => step.marker === "upcoming");
   const tiles = [
-    done ? { key: "done" as const, emoji: getTutorShell(done.run.tutorId)?.emoji ?? "✅", tag: t("presymDone") } : null,
-    now ? { key: "now" as const, emoji: getTutorShell(now.run.tutorId)?.emoji ?? "🔵", tag: t("presymNow") } : null,
-    then ? { key: "then" as const, emoji: getTutorShell(then.run.tutorId)?.emoji ?? "⚪", tag: t("presymThen") } : null,
-  ].filter(Boolean) as { key: "done" | "now" | "then"; emoji: string; tag: string }[];
+    done ? { key: "done" as const, tag: t("presymDone") } : null,
+    now ? { key: "now" as const, tag: t("presymNow") } : null,
+    then ? { key: "then" as const, tag: t("presymThen") } : null,
+  ].filter(Boolean) as { key: "done" | "now" | "then"; tag: string }[];
 
   return (
     <View style={{ gap: 20 }} testID="home-presym-root">
@@ -759,14 +778,14 @@ function PreSymbolicHome({
         >
           {avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: "100%", height: "100%" }} /> : null}
         </View>
-        <Text style={[s.h1, { flex: 1, fontSize: 30, color: C.warmInk }]}>{greeting}</Text>
+        <Text style={[s.h1, { flex: 1, fontSize: 28, color: C.warmInk }]}>{greeting}</Text>
         <Pressable
           onPress={() => speak(greeting)}
           accessibilityRole="button"
           accessibilityLabel={t("presymHear")}
-          style={[s.roundBtn, { width: 64, height: 64, borderRadius: 32 }]}
+          style={[s.roundBtn, { width: 64, height: 64, borderRadius: 12 }]}
         >
-          <Text accessibilityElementsHidden style={{ fontSize: 26 }}>🔊</Text>
+          <Icon name="mic" size={28} color={C.primary} />
         </Pressable>
       </View>
 
@@ -775,7 +794,7 @@ function PreSymbolicHome({
           {tiles.map((tile, i) => (
             <React.Fragment key={tile.key}>
               {i > 0 ? (
-                <Text accessibilityElementsHidden style={{ fontSize: 26, color: C.warmDashedIdle }}>→</Text>
+                <Text accessibilityElementsHidden style={{ fontSize: 22, color: C.warmDashedIdle }}>→</Text>
               ) : null}
               <View style={[s.presymTileWrap, tile.key === "then" && { opacity: 0.65 }]}>
                 <View
@@ -788,7 +807,7 @@ function PreSymbolicHome({
                       : { backgroundColor: tile.key === "done" ? C.primaryWash : C.sessionSavingBg },
                   ]}
                 >
-                  <Text style={{ fontSize: 38 }}>{tile.emoji}</Text>
+                  <Icon name={tile.key === "done" ? "check" : tile.key === "now" ? "sessions" : "chevron"} size={28} color={C.primary} />
                 </View>
                 <Text
                   style={[
@@ -808,9 +827,9 @@ function PreSymbolicHome({
       <ScanTarget
         onActivate={onStart}
         label={missionRun ? t("presymPlay", { tutor: tutorName }) : t("mission.pickTutorCta")}
-        radius={28}
+        radius={12}
       >
-        <Pressable onPress={onStart} accessibilityRole="button" testID="home-presym-cta" style={[s.ctaWrap, { borderRadius: 28 }, shadowPurple(12)]}>
+        <Pressable onPress={onStart} accessibilityRole="button" testID="home-presym-cta" style={s.ctaWrap}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.presymCta}>
             {missionRun ? <TutorTileBox tutorKey={missionRun.tutorId} size={96} /> : null}
             <Text style={s.presymCtaText}>
@@ -821,25 +840,25 @@ function PreSymbolicHome({
       </ScanTarget>
 
       <View style={{ flexDirection: "row", gap: 16 }}>
-        <ScanTarget onActivate={() => speak(t("presymHelp"))} label={t("presymHelp")} radius={24} style={{ flex: 1 }}>
+        <ScanTarget onActivate={() => speak(t("presymHelp"))} label={t("presymHelp")} radius={12} style={{ flex: 1 }}>
           <Pressable
             onPress={() => speak(t("presymHelp"))}
             accessibilityRole="button"
             testID="home-presym-help"
             style={[s.presymSupportBtn, { borderColor: C.sessionOfflineBorder, backgroundColor: C.sessionOfflineBg }]}
           >
-            <Text accessibilityElementsHidden style={{ fontSize: 32 }}>🖐️</Text>
+            <Icon name="messages" size={28} color={C.sessionOfflineFg} />
             <Text style={[s.presymSupportText, { color: C.sessionOfflineFg }]}>{t("presymHelp")}</Text>
           </Pressable>
         </ScanTarget>
-        <ScanTarget onActivate={onBreak} label={t("presymBreak")} radius={24} style={{ flex: 1 }}>
+        <ScanTarget onActivate={onBreak} label={t("presymBreak")} radius={12} style={{ flex: 1 }}>
           <Pressable
             onPress={onBreak}
             accessibilityRole="button"
             testID="home-presym-break"
             style={[s.presymSupportBtn, { borderColor: C.calmBorder, backgroundColor: C.calmBg }]}
           >
-            <Text accessibilityElementsHidden style={{ fontSize: 32 }}>🫧</Text>
+            <Icon name="calm" size={28} color={C.calmFg} />
             <Text style={[s.presymSupportText, { color: C.calmFg }]}>{t("presymBreak")}</Text>
           </Pressable>
         </ScanTarget>
@@ -852,92 +871,92 @@ const s = StyleSheet.create({
   greetRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: {
     overflow: "hidden", backgroundColor: C.primaryWash,
-    borderWidth: 2.5, borderColor: C.white, ...shadow(3),
+    borderWidth: 2, borderColor: C.white,
   },
   h1: { fontFamily: FONT.heading, fontWeight: "700" },
   h2: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginTop: 2 },
   h3: { fontFamily: FONT.headingMd, fontWeight: "600", marginBottom: 10 },
   sub: { fontWeight: "600", marginTop: 3, fontFamily: FONT.body },
-  body: { fontSize: 14, fontFamily: FONT.body, fontWeight: "600" },
+  body: { fontSize: 16, fontFamily: FONT.body, fontWeight: "600" },
   roundBtn: {
-    width: 48, height: 48, borderRadius: 24, backgroundColor: C.card,
+    width: 48, height: 48, borderRadius: 12, backgroundColor: C.card,
     borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center",
   },
   card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.warmCardBorder },
 
-  missionCard: { padding: 18, overflow: "hidden", ...shadow(4) },
+  missionCard: { padding: 18, overflow: "hidden" },
   missionAccent: { position: "absolute", top: 0, left: 0, right: 0, height: 6, opacity: 0.9 },
-  kicker: { fontSize: 12.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.8, fontFamily: FONT.body },
+  kicker: { fontSize: 12, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.8, fontFamily: FONT.body },
   savedChip: {
     alignSelf: "flex-start", backgroundColor: C.sessionSavedBg, borderWidth: 1, borderColor: C.sessionSavedBorder,
-    borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3, marginTop: 8,
+    borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3, marginTop: 8,
   },
   savedChipText: { fontSize: 12, fontWeight: "700", color: C.sessionSavedFg, fontFamily: FONT.body },
   ctaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 },
-  ctaWrap: { borderRadius: RADIUS.pill, overflow: "hidden" },
+  ctaWrap: { borderRadius: 8, overflow: "hidden" },
   ctaGrad: { paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
   ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600" },
   outlineBtn: {
-    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.warmControlBorder,
+    minHeight: 48, borderRadius: 8, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.warmControlBorder,
     paddingHorizontal: 18, alignItems: "center", justifyContent: "center",
   },
-  outlineBtnText: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  outlineBtnText: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
   solidBtn: {
-    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.primary,
+    minHeight: 48, borderRadius: 8, backgroundColor: C.primary,
     paddingHorizontal: 20, alignItems: "center", justifyContent: "center",
   },
-  solidBtnText: { color: C.white, fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  solidBtnText: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
 
   hwCard: {
     flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.card,
     borderWidth: 1.5, borderColor: C.infoBorderSoft, paddingHorizontal: 16, paddingVertical: 14, flexWrap: "wrap",
   },
-  hwIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: C.infoWashSky, alignItems: "center", justifyContent: "center" },
-  hwTitle: { fontSize: 15.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  hwMeta: { fontSize: 13, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
-  hwBtn: { minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.cyan, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  hwIcon: { width: 44, height: 44, borderRadius: 8, backgroundColor: C.infoWashSky, alignItems: "center", justifyContent: "center" },
+  hwTitle: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  hwMeta: { fontSize: 14, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  hwBtn: { minHeight: 44, borderRadius: 8, backgroundColor: C.cyan, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
   hwBtnText: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
   hwBtnSoft: {
-    minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.infoWashSky, borderWidth: 1.5, borderColor: C.infoBorderSoft,
+    minHeight: 44, borderRadius: 8, backgroundColor: C.infoWashSky, borderWidth: 1.5, borderColor: C.infoBorderSoft,
     paddingHorizontal: 14, alignItems: "center", justifyContent: "center",
   },
-  hwBtnSoftText: { color: C.cyanDeep, fontWeight: "800", fontSize: 13, fontFamily: FONT.body },
+  hwBtnSoftText: { color: C.cyanDeep, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
 
   recGrid: { gap: 11 },
-  recCard: { flexDirection: "row", gap: 12, padding: 14, ...shadow(2) },
-  recTitle: { fontSize: 14.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  recWhy: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
-  recVerb: { fontSize: 12.5, fontWeight: "800", marginTop: 3, fontFamily: FONT.body },
+  recCard: { flexDirection: "row", gap: 12, padding: 14 },
+  recTitle: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  recWhy: { fontSize: 16, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  recVerb: { fontSize: 16, fontWeight: "800", marginTop: 3, fontFamily: FONT.body },
 
   journey: { backgroundColor: C.warmJourneyBg, borderWidth: 1, borderColor: C.warmJourneyBorder, paddingHorizontal: 16, paddingVertical: 14 },
   journeyHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 },
-  starPill: { backgroundColor: C.card, borderWidth: 1, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
-  starPillText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
-  trailNode: { width: 132, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 },
-  trailName: { fontSize: 11.5, fontWeight: "700", color: C.warmInk, marginTop: 2, fontFamily: FONT.body },
-  trailTag: { fontSize: 10.5, fontWeight: "700", color: C.warmInkSoft, opacity: 0.9, marginTop: 1, fontFamily: FONT.body },
+  starPill: { backgroundColor: C.card, borderWidth: 1, borderColor: C.sessionSavingBorder, borderRadius: 6, paddingHorizontal: 11, paddingVertical: 4 },
+  starPillText: { fontSize: 14, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
+  trailNode: { width: 132, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  trailName: { fontSize: 12, fontWeight: "700", color: C.warmInk, marginTop: 2, fontFamily: FONT.body },
+  trailTag: { fontSize: 12, fontWeight: "700", color: C.warmInkSoft, opacity: 0.9, marginTop: 1, fontFamily: FONT.body },
 
   aacBar: {
     flexDirection: "row", gap: 8, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.warmControlBorder,
-    borderRadius: 20, padding: 10, ...shadow(5),
+    borderRadius: 8, padding: 10,
   },
-  aacBtn: { minHeight: 64, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 6 },
-  aacLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  aacBtn: { minHeight: 64, borderRadius: 8, borderWidth: 1.5, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 6 },
+  aacLabel: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
 
-  safeBanner: { backgroundColor: C.primaryWash, borderWidth: 1.5, borderColor: C.primaryBorderSoft, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
-  safeBannerText: { fontSize: 15, fontWeight: "700", color: C.primaryDeeper, lineHeight: 21, fontFamily: FONT.body },
-  safeMissionCard: { alignItems: "center", gap: 14, borderRadius: 24, padding: 22 },
+  safeBanner: { backgroundColor: C.primaryWash, borderWidth: 1.5, borderColor: C.primaryBorderSoft, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  safeBannerText: { fontSize: 16, fontWeight: "700", color: C.primaryDeeper, lineHeight: 24, fontFamily: FONT.body },
+  safeMissionCard: { alignItems: "center", gap: 14, borderRadius: 8, padding: 22 },
   safeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   safeCellWrap: { flexBasis: "46%", flexGrow: 1 },
-  safeCell: { minHeight: 72, borderRadius: 18, borderWidth: 2, alignItems: "center", justifyContent: "center", gap: 3, paddingVertical: 10, paddingHorizontal: 10 },
+  safeCell: { minHeight: 72, borderRadius: 8, borderWidth: 2, alignItems: "center", justifyContent: "center", gap: 3, paddingVertical: 10, paddingHorizontal: 10 },
   safeCellText: { fontSize: 16, fontWeight: "800", textAlign: "center", fontFamily: FONT.body },
 
-  presymToday: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14 },
+  presymToday: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 14 },
   presymTileWrap: { flex: 1, alignItems: "center", gap: 4 },
-  presymTile: { alignSelf: "stretch", height: 72, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  presymTag: { fontSize: 15, fontWeight: "800", fontFamily: FONT.body },
-  presymCta: { minHeight: 180, borderRadius: 28, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  presymCtaText: { color: C.white, fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, textAlign: "center" },
-  presymSupportBtn: { minHeight: 96, borderRadius: 24, borderWidth: 2.5, alignItems: "center", justifyContent: "center", gap: 4 },
-  presymSupportText: { fontSize: 19, fontWeight: "800", fontFamily: FONT.body },
+  presymTile: { alignSelf: "stretch", height: 72, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  presymTag: { fontSize: 16, fontWeight: "800", fontFamily: FONT.body },
+  presymCta: { minHeight: 180, borderRadius: 8, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
+  presymCtaText: { color: C.white, fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, textAlign: "center" },
+  presymSupportBtn: { minHeight: 96, borderRadius: 8, borderWidth: 2.5, alignItems: "center", justifyContent: "center", gap: 4 },
+  presymSupportText: { fontSize: 18, fontWeight: "800", fontFamily: FONT.body },
 });

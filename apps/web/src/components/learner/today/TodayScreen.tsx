@@ -9,6 +9,7 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { displayNameFor } from "@aivo/identity-display";
 import type { SourceEnvelope, TodayPlanItemVM } from "@aivo/adaptive-states";
 import { planProgress } from "@aivo/adaptive-states";
 import {
@@ -23,6 +24,7 @@ import { ReadAloudButton } from "@/components/learner/ReadAloudButton";
 import { WhyThisDrawer } from "@/components/learner/WhyThisDrawer";
 import { TopicIntake } from "@/components/learner/TopicIntake";
 import { TodayPlanCard } from "./TodayPlanCard";
+import { HomePrimaryAction, HomeSecondaryActions } from "@/components/home/HomePrimaryAction";
 import type { LearnerHomeDensity } from "@/components/home/contract";
 import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
 import { ClassroomLiveCard } from "@/components/learning-experience/ClassroomExperience";
@@ -105,10 +107,15 @@ export function TodayScreen({
     [plan.planId, show, t, reload],
   );
 
-  const name = plan.greetingName || fallbackName;
+  const name =
+    displayNameFor({ name: plan.greetingName, userId: learnerId }) ??
+    displayNameFor({ name: fallbackName, userId: learnerId }) ??
+    "";
   const younger = youngerRegister ?? plan.ageBand === "younger";
   const greeting = younger
-    ? t("greetingYoung", { name })
+    ? name
+      ? t("greetingYoung", { name })
+      : t("greetingYoungNoName")
     : name
       ? t("greeting", { name })
       : t("greetingNoName");
@@ -148,13 +155,22 @@ export function TodayScreen({
     return t("fitWhenWeKnowMore");
   };
   const planDay = formatPlanDay(plan.day, plan.timezone, locale);
+  const primaryItem = plan.items.find(
+    (item) =>
+      item.kind === "resume" &&
+      item.itemState !== "completed" &&
+      item.itemState !== "unavailable",
+  ) ?? plan.items.find(
+    (item) => item.itemState !== "completed" && item.itemState !== "unavailable",
+  );
+  const otherPlanItems = plan.items.filter((item) => item.id !== primaryItem?.id);
 
   return (
     <section className="mx-auto max-w-4xl" aria-label={greeting}>
       {banner ? (
         <p
           role="status"
-          className="mb-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-[13px] font-bold text-amber-800"
+          className="mb-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800"
         >
           {banner}
         </p>
@@ -181,7 +197,7 @@ export function TodayScreen({
         </div>
         <div className="flex items-center gap-3 sm:shrink-0">
           {younger ? null : (
-            <p className="text-[12.5px] font-extrabold text-slate-600" aria-live="polite">
+            <p className="text-xs font-extrabold text-slate-600" aria-live="polite">
               {t("progress", { done, total })}
             </p>
           )}
@@ -198,7 +214,18 @@ export function TodayScreen({
         </p>
       ) : null}
       {plan.workloadSourceState && plan.workloadSourceState !== "live" ? (
-        <p role="status" className="mt-3 text-sm font-bold text-slate-600">{t("planMayBeIncomplete")}</p>
+        <div role="status" className="mt-3 flex flex-wrap items-center gap-3 text-sm font-bold text-slate-600">
+          <p>{t("planMayBeIncomplete")}</p>
+          <HomeSecondaryActions>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex min-h-11 items-center rounded-action border border-default bg-card px-4 font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {t("retryPlan")}
+            </button>
+          </HomeSecondaryActions>
+        </div>
       ) : null}
       {plan.workload?.conflict ? (
         <p role="status" className="mt-3 rounded-xl bg-violet-50 px-4 py-3 text-sm font-bold text-violet-900">
@@ -230,15 +257,36 @@ export function TodayScreen({
       <section className="mt-5" aria-labelledby="today-plan-heading">
         <h2 id="today-plan-heading" className="mb-2 font-heading text-lg font-bold text-slate-900">{t("todayPlan")}</h2>
         <div className="flex flex-col gap-3" data-testid="plan-list">
-        {plan.items.map((item) => (
-          <TodayPlanCard
-            key={item.id}
-            item={item}
-            onStart={onStart}
-            onWhyThis={setWhyItem}
-            density={density}
-          />
-        ))}
+          {primaryItem ? (
+            <TodayPlanCard
+              key={primaryItem.id}
+              item={primaryItem}
+              onStart={onStart}
+              onWhyThis={setWhyItem}
+              density={density}
+              primary
+            />
+          ) : (
+            <HomePrimaryAction href="/learner/stages">{t("chooseLesson")}</HomePrimaryAction>
+          )}
+          {otherPlanItems.length > 0 ? (
+            <section aria-labelledby="other-choices-heading" className="mt-2">
+              <h3 id="other-choices-heading" className="mb-2 font-heading text-base font-bold text-slate-900">
+                {t("otherChoices")}
+              </h3>
+              <div className="flex flex-col gap-3">
+                {otherPlanItems.map((item) => (
+                  <TodayPlanCard
+                    key={item.id}
+                    item={item}
+                    onStart={onStart}
+                    onWhyThis={setWhyItem}
+                    density={density}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
       </section>
       {canWaitItems.length ? (

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CircleAlert, Link2, RefreshCcw, Search } from "lucide-react";
+import { ArrowRight, BadgeCheck, Circle, CircleAlert, CircleDot, Link2, RefreshCcw, Search } from "lucide-react";
 import * as api from "@/lib/api";
 // Classroom Sync calls ride their own module (the admin-scim pattern): the
 // prod-surface-contract checker classifies api.* call sites against defs
@@ -33,14 +33,17 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 import { DestructiveDialog } from "@/components/primitives/DestructiveDialog";
-import { ErrorState } from "@/components/states/ErrorState";
-import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { StaleChip } from "@/components/states/SyncStates";
 import {
   CapabilityChip, ConfidenceBar, MappingStatusChip, ProviderChip, providerLabel,
 } from "@/components/classroom-sync/bits";
 import { CanvasConnectDialog } from "@/components/classroom-sync/CanvasConnectDialog";
+import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminNotConfiguredPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { statValue } from "@/lib/admin-dashboard/grid-state";
 
 /**
  * ★District Classroom Sync console (design handoff D1–D15, ADR 0044).
@@ -124,13 +127,24 @@ export default function DistrictIntegrationsPage() {
   }, [classroomRows.map((r) => `${r.id}:${r.connected}`).join(",")]);
 
   if (integrations.status === "loading" || providers.status === "loading") {
-    return <Loading label={t("title")} />;
+    return (
+      <div>
+        <AdminPageHeader title={t("title")} />
+        <AdminDataGrid<{ id: string }>
+          heading={t("title")}
+          columns={[]}
+          state={{ status: "loading" }}
+          rowName={() => t("title")}
+          emptyTitle={t("title")}
+        />
+      </div>
+    );
   }
   if (integrations.status === "error") {
     return (
       <div>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-        <div className="mt-6 max-w-xl"><ErrorState onRetry={integrations.reload} /></div>
+        <AdminPageHeader title={t("title")} />
+        <div className="mt-6 max-w-xl"><AdminUnavailablePanel onRetry={integrations.reload} /></div>
       </div>
     );
   }
@@ -168,33 +182,35 @@ export default function DistrictIntegrationsPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-          <p className="mt-0.5 text-sm text-muted">{t("subtitle")}</p>
-        </div>
+      <AdminPageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <>
         {/* Syllabus-sync S2: the Readiness Center (flag-gated page — off
             renders its labeled disabled state, never a dead end). */}
         <Link
           href="/admin/district/readiness"
-          className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface"
+          className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
         >
-          {tr("title")} →
+          {tr("title")} <ArrowRight className="ms-1 inline size-4" aria-hidden="true" />
         </Link>
-      </div>
+          </>
+        }
+      />
 
       {featureDisabled ? (
         <div className="mt-5 max-w-xl">
-          <EmptyState variant="compact" title={t("disabledTitle")} body={t("disabledBody")} />
+          <AdminNotConfiguredPanel title={t("disabledTitle")} body={t("disabledBody")} />
         </div>
       ) : null}
 
       {/* ── Provider catalog ──────────────────────────────────────────── */}
-      <h2 className="mt-6 text-[15px] font-extrabold text-ink">{t("catalogTitle")}</h2>
-      <p className="mt-0.5 text-[12.5px] text-muted">{t("catalogSub")}</p>
+      <h2 className="mt-6 text-base font-extrabold text-ink">{t("catalogTitle")}</h2>
+      <p className="mt-0.5 text-xs text-muted">{t("catalogSub")}</p>
       {classroomRows.length === 0 && (providers.data ?? []).length === 0 ? (
         <div className="mt-3 max-w-xl">
-          <EmptyState variant="compact" title={t("noProviders")} />
+          <AdminNotConfiguredPanel title={t("noProviders")} body={t("catalogSub")} />
         </div>
       ) : (
         <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
@@ -226,26 +242,26 @@ export default function DistrictIntegrationsPage() {
       {/* ── Roster / SIS section (existing connectors, unchanged surface) ── */}
       {rosterRows.length > 0 ? (
         <>
-          <h2 className="mt-7 text-[15px] font-extrabold text-ink">{t("rosterTitle")}</h2>
+          <h2 className="mt-7 text-base font-extrabold text-ink">{t("rosterTitle")}</h2>
           <div className="mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
             {rosterRows.map((row) => (
               <div key={row.id} className="flex items-center gap-3 rounded-card border border-default bg-card px-4 py-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-[13px] font-extrabold text-muted-strong" aria-hidden>
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-sm font-extrabold text-muted-strong" aria-hidden>
                   {row.mark || row.name.charAt(0)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13.5px] font-extrabold text-ink">{row.name}</div>
-                  <div className="truncate text-[12px] text-muted">{row.detail}</div>
+                  <div className="truncate text-sm font-extrabold text-ink">{row.name}</div>
+                  <div className="truncate text-xs text-muted">{row.detail}</div>
                 </div>
                 <span className={cn(
-                  "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+                  "rounded-chip px-2.5 py-1 text-xs font-extrabold",
                   row.connected ? "bg-emerald-50 text-emerald-700"
                     : row.phase === "authorized" ? "bg-amber-50 text-amber-700"
                     : "bg-surface text-muted",
                 )}>
-                  {row.connected ? `✓ ${t("statusConnected")}`
-                    : row.phase === "authorized" ? `◐ ${t("statusAuthorized")}`
-                    : `○ ${t("statusNotConnected")}`}
+                  {row.connected ? <><BadgeCheck className="me-1 inline size-3.5" aria-hidden="true" />{t("statusConnected")}</>
+                    : row.phase === "authorized" ? <><CircleDot className="me-1 inline size-3.5" aria-hidden="true" />{t("statusAuthorized")}</>
+                    : <><Circle className="me-1 inline size-3.5" aria-hidden="true" />{t("statusNotConnected")}</>}
                 </span>
               </div>
             ))}
@@ -282,7 +298,7 @@ export default function DistrictIntegrationsPage() {
               body={t("notLinkedBody")}
               action={
                 <button type="button" onClick={() => void connect(selectedRow)}
-                  className="rounded-pill bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark">
+                  className="rounded-sm bg-action px-4 py-2 text-sm font-extrabold text-action-fg hover:bg-action-hover">
                   {t("connect")}
                 </button>
               }
@@ -320,7 +336,7 @@ function ProviderCard({
   return (
     <article
       className={cn(
-        "rounded-card border bg-card p-4 shadow-card",
+        "rounded-card border bg-card p-4 ",
         selected ? "border-primary" : "border-default",
         status === "connected" && "bg-emerald-50/40",
         status === "unavailable" && "opacity-60",
@@ -328,15 +344,15 @@ function ProviderCard({
       aria-label={name}
     >
       <div className="flex items-center gap-2.5">
-        <ProviderChip provider={provider.id} className="size-9 text-[15px]" />
+        <ProviderChip provider={provider.id} className="size-9 text-base" />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-extrabold text-ink">{name}</div>
-          <div className="text-[11.5px] font-bold text-muted">
-            {status === "connected" ? `✓ ${t("statusConnected")}`
-              : status === "finishSetup" ? `✓ ${t("statusFinishSetup")}`
-              : status === "authorized" ? `◐ ${t("statusAuthorized")}`
-              : status === "notConnected" ? `○ ${t("statusNotConnected")}`
-              : `⊘ ${t("statusUnavailable")}`}
+          <div className="truncate text-sm font-extrabold text-ink">{name}</div>
+          <div className="text-xs font-bold text-muted">
+            {status === "connected" ? <><BadgeCheck className="me-1 inline size-3.5" aria-hidden="true" />{t("statusConnected")}</>
+              : status === "finishSetup" ? <><BadgeCheck className="me-1 inline size-3.5" aria-hidden="true" />{t("statusFinishSetup")}</>
+              : status === "authorized" ? <><CircleDot className="me-1 inline size-3.5" aria-hidden="true" />{t("statusAuthorized")}</>
+              : status === "notConnected" ? <><Circle className="me-1 inline size-3.5" aria-hidden="true" />{t("statusNotConnected")}</>
+              : <><CircleAlert className="me-1 inline size-3.5" aria-hidden="true" />{t("statusUnavailable")}</>}
           </div>
         </div>
       </div>
@@ -350,22 +366,22 @@ function ProviderCard({
             in the panel, not a second OAuth round. */}
         {status === "authorized" ? (
           <button type="button" onClick={onManage} aria-pressed={selected}
-            className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
+            className="rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover">
             {t("continueSetup")}
           </button>
         ) : row && !row.connected ? (
           <button type="button" onClick={onConnect}
-            className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
+            className="rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover">
             {t("connect")}
           </button>
         ) : null}
         {row && status !== "authorized" ? (
           <button type="button" onClick={onManage} aria-pressed={selected}
-            className="rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
+            className="rounded-sm border border-default px-3.5 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface">
             {t("manage")}
           </button>
         ) : !row ? (
-          <span className="text-[12px] font-bold text-muted">{t("notConnectable")}</span>
+          <span className="text-xs font-bold text-muted">{t("notConnectable")}</span>
         ) : null}
       </div>
     </article>
@@ -413,15 +429,15 @@ function ConnectionPanel({
   return (
     <section className="mt-7" aria-label={t("panelLabel", { name: providerLabel(row.provider) })}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <ProviderChip provider={row.provider} className="size-8 text-[13px]" />
-        <h2 className="text-[17px] font-extrabold text-ink">{providerLabel(row.provider)}</h2>
-        <span className="font-mono text-[11px] text-muted">{connectionId}</span>
+        <ProviderChip provider={row.provider} className="size-8 text-sm" />
+        <h2 className="text-lg font-extrabold text-ink">{providerLabel(row.provider)}</h2>
+        <span className="font-mono text-xs text-muted">{connectionId}</span>
       </div>
 
       <div role="tablist" className="mt-3 flex flex-wrap gap-1 border-b border-default">
         {tabs.map(([key, label]) => (
           <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={cn("-mb-px border-b-2 px-3 py-2 text-[13px] font-extrabold",
+            className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-extrabold",
               tab === key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink-2")}>
             {label}
           </button>
@@ -431,7 +447,7 @@ function ConnectionPanel({
       <div className="mt-4">
         {disabled ? (
           <div className="max-w-xl">
-            <EmptyState variant="compact" title={t("disabledTitle")} body={t("disabledBody")} />
+            <AdminNotConfiguredPanel title={t("disabledTitle")} body={t("disabledBody")} />
           </div>
         ) : tab === "overview" ? (
           <OverviewTab t={t} health={health} capabilities={capabilities}
@@ -463,21 +479,14 @@ function OverviewTab({
   onReconnect: () => void;
   onRetrySync: () => void;
 }) {
-  if (health.status === "loading") return <Loading label={t("tabOverview")} />;
-  if (health.status === "error" || !health.data) return <ErrorState onRetry={health.reload} />;
+  if (health.status === "loading") return <AdminDataGrid<{ id: string }> heading={t("tabOverview")} columns={[]} state={{ status: "loading" }} rowName={() => t("tabOverview")} emptyTitle={t("tabOverview")} sourceId="district-integration-health" />;
+  if (health.status === "error" || !health.data) return <AdminUnavailablePanel onRetry={health.reload} />;
   const h = health.data;
   const caps = capabilities.data?.capabilities ?? [];
   const needsReauth =
     caps.some((c) => c.status === "REAUTH_REQUIRED") ||
     ["reauth_required", "expired", "revoked"].includes(h.status);
   const stale = h.staleHours !== null && h.staleHours > 48;
-
-  const tiles: Array<[string, number]> = [
-    [t("tileCourses"), h.courses],
-    [t("tileMapped"), h.mappedCourses],
-    [t("tileItems"), h.items],
-    [t("tileBacklog"), h.reviewBacklog],
-  ];
 
   return (
     <div className="space-y-4">
@@ -486,49 +495,54 @@ function OverviewTab({
         <div className="flex flex-wrap items-center gap-3 rounded-card border border-amber-200 bg-amber-50 px-4 py-3" role="status">
           <CircleAlert className="size-5 shrink-0 text-amber-700" aria-hidden />
           <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-extrabold text-amber-900">{t("reauthTitle")}</div>
-            <div className="text-[12.5px] text-amber-800">{t("reauthBody")}</div>
+            <div className="text-sm font-extrabold text-amber-900">{t("reauthTitle")}</div>
+            <div className="text-xs text-amber-800">{t("reauthBody")}</div>
           </div>
           {/* Reconnect (new grant) is NOT Retry sync (existing grant). */}
           <button type="button" onClick={onReconnect}
-            className="inline-flex items-center gap-1.5 rounded-pill bg-amber-600 px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-amber-700">
+            className="inline-flex items-center gap-1.5 rounded-sm bg-amber-600 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-amber-700">
             <Link2 className="size-3.5" aria-hidden /> {t("reconnect")}
           </button>
           <button type="button" onClick={onRetrySync}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100">
+            className="inline-flex items-center gap-1.5 rounded-sm border border-amber-300 bg-card px-3.5 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100">
             <RefreshCcw className="size-3.5" aria-hidden /> {t("retrySync")}
           </button>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {tiles.map(([label, value]) => (
-          <div key={label} className="rounded-card border border-default bg-card px-4 py-3">
-            <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{label}</div>
-            <div className="font-heading text-[26px] font-bold text-ink">{value}</div>
-          </div>
-        ))}
-      </div>
+      <AdminStatStrip
+        sourceId="district-integration-health"
+        label={t("tabOverview")}
+        items={[
+          { id: "courses", label: t("tileCourses"), value: statValue(h.courses, new Intl.NumberFormat()) },
+          { id: "mapped", label: t("tileMapped"), value: statValue(h.mappedCourses, new Intl.NumberFormat()), tone: "ok" },
+          { id: "items", label: t("tileItems"), value: statValue(h.items, new Intl.NumberFormat()) },
+          { id: "backlog", label: t("tileBacklog"), value: statValue(h.reviewBacklog, new Intl.NumberFormat()), tone: "warn" },
+        ]}
+      />
 
-      <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className="font-bold">{t("lastSuccess")}</span>
         <span>{h.lastSuccessAt ? new Date(h.lastSuccessAt).toLocaleString() : t("neverSynced")}</span>
         {stale && h.lastSuccessAt ? <StaleChip updatedAt={h.lastSuccessAt} onRefresh={onRetrySync} /> : null}
       </div>
 
       <div>
-        <h3 className="text-[13px] font-extrabold text-ink">{t("capabilitiesTitle")}</h3>
-        {capabilities.status === "loading" ? (
-          <p className="mt-1 text-[12.5px] text-muted">{t("capabilitiesLoading")}</p>
-        ) : caps.length === 0 ? (
-          <p className="mt-1 text-[12.5px] text-muted">{t("capabilitiesNone")}</p>
-        ) : (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {caps.map((c) => (
-              <CapabilityChip key={c.capability} capability={c.capability} status={c.status} />
-            ))}
-          </div>
-        )}
+        <h3 className="text-sm font-extrabold text-ink">{t("capabilitiesTitle")}</h3>
+        <AdminDataGrid
+          heading={t("capabilitiesTitle")}
+          columns={[{ key: "capability", label: t("capabilitiesTitle"), cardRole: "title", cell: (capability) => <CapabilityChip capability={capability.capability} status={capability.status} /> }]}
+          state={capabilities.status === "loading"
+            ? { status: "loading" }
+            : capabilities.status === "error"
+              ? isClassroomSyncDisabled(capabilities)
+                ? { status: "notConfigured", title: t("disabledTitle"), body: t("disabledBody") }
+                : { status: "error" }
+              : { status: "ready", rows: caps.map((capability) => ({ ...capability, id: capability.capability })) }}
+          onRetry={capabilities.reload}
+          rowName={(capability) => capability.capability}
+          emptyTitle={t("capabilitiesNone")}
+        />
       </div>
     </div>
   );
@@ -600,41 +614,43 @@ function CoursesTab({
           <label className="sr-only" htmlFor="csync-course-search">{t("searchCourses")}</label>
           <input id="csync-course-search" value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={t("searchCourses")}
-            className="w-56 rounded-pill border border-default bg-card py-1.5 pl-8 pr-3 text-[12.5px] text-ink outline-none focus:border-primary" />
+            className="w-56 rounded-sm border border-default bg-card py-1.5 pl-8 pr-3 text-xs text-ink outline-none focus:border-primary" />
         </form>
         <button type="button" disabled={busy} onClick={() => void discover()}
-          className="rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-40">
+          className="rounded-sm border border-default px-3.5 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface disabled:opacity-40">
           {t("discoverCourses")}
         </button>
         <button type="button" disabled={busy || autoMatched === 0} onClick={() => void bulkAccept()}
           title={autoMatched === 0 ? t("bulkAcceptNone") : undefined}
-          className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40">
+          className="rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-40">
           {t("bulkAccept", { count: autoMatched })}
         </button>
       </div>
 
-      {courses.status === "loading" ? (
-        <Loading label={t("tabCourses")} />
-      ) : courses.status === "error" ? (
-        <ErrorState onRetry={courses.reload} />
-      ) : (courses.data ?? []).length === 0 ? (
-        <EmptyState variant="compact" title={t("noCourses")} body={t("noCoursesBody")}
-          action={
-            <button type="button" disabled={busy} onClick={() => void discover()}
-              className="rounded-pill bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40">
-              {t("discoverCourses")}
-            </button>
-          } />
-      ) : (
-        <ul className="space-y-2">
-          {(courses.data ?? []).map((course) => (
-            <CourseRow key={course.id} t={t} tc={tc} course={course}
-              classes={classes.data ?? []}
+      <AdminDataGrid
+        heading={t("tabCourses")}
+        toolbar={(
+          <button type="button" disabled={busy} onClick={() => void discover()}
+            className="rounded-sm bg-action px-4 py-2 text-sm font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-40">
+            {t("discoverCourses")}
+          </button>
+        )}
+        columns={[{
+          key: "course",
+          label: t("tabCourses"),
+          cardRole: "title",
+          cell: (course) => (
+            <CourseRow t={t} tc={tc} course={course} classes={classes.data ?? []}
               onConfirm={(mappingId, classId) => void act("confirm", mappingId, classId)}
               onIgnore={(mappingId) => void act("ignore", mappingId)} />
-          ))}
-        </ul>
-      )}
+          ),
+        }]}
+        state={courses.status === "loading" ? { status: "loading" } : courses.status === "error" ? { status: "error" } : { status: "ready", rows: courses.data ?? [] }}
+        onRetry={courses.reload}
+        rowName={(course) => course.name}
+        emptyTitle={t("noCourses")}
+        emptyBody={t("noCoursesBody")}
+      />
     </div>
   );
 }
@@ -653,20 +669,20 @@ function CourseRow({
   const [classId, setClassId] = React.useState("");
   const active = course.mappings.filter((m) => m.mappingStatus !== "IGNORED");
   return (
-    <li className="rounded-card border border-default bg-card p-3.5">
+    <div className="rounded-card border border-default bg-card p-3.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13.5px] font-extrabold text-ink">{course.name}</span>
-        {course.section ? <span className="text-[12px] text-muted">{course.section}</span> : null}
-        <span className="rounded-pill bg-surface px-2 py-0.5 text-[10.5px] font-bold uppercase text-muted">{course.state}</span>
+        <span className="text-sm font-extrabold text-ink">{course.name}</span>
+        {course.section ? <span className="text-xs text-muted">{course.section}</span> : null}
+        <span className="rounded-chip bg-surface px-2 py-0.5 text-xs font-bold uppercase text-muted">{course.state}</span>
         {course.alternateUrl ? (
           <a href={course.alternateUrl} target="_blank" rel="noopener noreferrer"
-            className="text-[12px] font-extrabold text-primary underline-offset-2 hover:underline">
+            className="text-xs font-extrabold text-primary underline-offset-2 hover:underline">
             {t("openAtSource")} ↗
           </a>
         ) : null}
       </div>
       {active.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted">{t("noSuggestion")}</p>
+        <p className="mt-1.5 text-xs text-muted">{t("noSuggestion")}</p>
       ) : (
         <ul className="mt-2 space-y-1.5">
           {active.map((m) => (
@@ -674,7 +690,7 @@ function CourseRow({
               <MappingStatusChip status={m.mappingStatus} />
               <ConfidenceBar confidence={m.confidence} />
               {m.matchReason?.rules?.length ? (
-                <details className="text-[11.5px] text-muted">
+                <details className="text-xs text-muted">
                   <summary className="cursor-pointer font-extrabold">{t("why")}</summary>
                   <ul className="mt-1 list-disc pl-4">
                     {m.matchReason.rules.map((rule, i) => (
@@ -689,17 +705,17 @@ function CourseRow({
                     <>
                       <label className="sr-only" htmlFor={`pick-${m.id}`}>{t("pickClass")}</label>
                       <select id={`pick-${m.id}`} value={classId} onChange={(e) => setClassId(e.target.value)}
-                        className="rounded-xl border border-default bg-card px-2 py-1 text-[12px] font-bold text-ink">
+                        className="rounded-sm border border-default bg-card px-2 py-1 text-xs font-bold text-ink">
                         <option value="">{t("pickClass")}</option>
                         {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                       </select>
                       <button type="button" disabled={!classId && !m.aivoClassId}
                         onClick={() => onConfirm(m.id, classId || undefined)}
-                        className="rounded-pill bg-primary px-2.5 py-1 text-[11.5px] font-extrabold text-white disabled:opacity-40">
+                        className="rounded-sm bg-action px-2.5 py-1 text-xs font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-40">
                         {t("confirm")}
                       </button>
                       <button type="button" onClick={() => setPickFor(null)}
-                        className="rounded-pill border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-ink-2">
+                        className="rounded-sm border border-default px-2.5 py-1 text-xs font-extrabold text-ink-2">
                         {tc("actions.cancel")}
                       </button>
                     </>
@@ -707,11 +723,11 @@ function CourseRow({
                     <>
                       <button type="button"
                         onClick={() => (m.aivoClassId ? onConfirm(m.id) : setPickFor(m.id))}
-                        className="rounded-pill bg-primary px-2.5 py-1 text-[11.5px] font-extrabold text-white hover:bg-primary-dark">
+                        className="rounded-sm bg-action px-2.5 py-1 text-xs font-extrabold text-action-fg hover:bg-action-hover">
                         {t("confirm")}
                       </button>
                       <button type="button" onClick={() => onIgnore(m.id)}
-                        className="rounded-pill border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-ink-2 hover:bg-surface">
+                        className="rounded-sm border border-default px-2.5 py-1 text-xs font-extrabold text-ink-2 hover:bg-surface">
                         {t("ignore")}
                       </button>
                     </>
@@ -722,7 +738,7 @@ function CourseRow({
           ))}
         </ul>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -756,8 +772,8 @@ function PolicyTab({ t, connectionId }: { t: ReturnType<typeof useTranslations>;
     setSeeded(true);
   }, [connection.status, connection.data, seeded]);
 
-  if (connection.status === "loading") return <Loading label={t("tabPolicy")} />;
-  if (connection.status === "error") return <ErrorState onRetry={connection.reload} />;
+  if (connection.status === "loading") return <AdminDataGrid<{ id: string }> heading={t("tabPolicy")} columns={[]} state={{ status: "loading" }} rowName={() => t("tabPolicy")} emptyTitle={t("tabPolicy")} />;
+  if (connection.status === "error") return <AdminUnavailablePanel onRetry={connection.reload} />;
 
   const save = async () => {
     setSaving(true);
@@ -781,8 +797,8 @@ function PolicyTab({ t, connectionId }: { t: ReturnType<typeof useTranslations>;
   return (
     <div className="max-w-2xl space-y-4">
       <fieldset>
-        <legend className="text-[13px] font-extrabold text-ink">{t("modeTitle")}</legend>
-        <p className="mt-0.5 text-[12px] text-muted">{t("modeSub")}</p>
+        <legend className="text-sm font-extrabold text-ink">{t("modeTitle")}</legend>
+        <p className="mt-0.5 text-xs text-muted">{t("modeSub")}</p>
         <div className="mt-2 space-y-2">
           {modes.map(([value, label, body]) => (
             <label key={value} className={cn(
@@ -792,9 +808,9 @@ function PolicyTab({ t, connectionId }: { t: ReturnType<typeof useTranslations>;
               <input type="radio" name="csync-mode" className="mt-1" checked={syncMode === value}
                 onChange={() => setSyncMode(value)} />
               <span>
-                <span className="block text-[13.5px] font-extrabold text-ink">{label}</span>
+                <span className="block text-sm font-extrabold text-ink">{label}</span>
                 {/* Plain-language data-use copy — what AIVO reads, never what it writes. */}
-                <span className="block text-[12.5px] leading-relaxed text-muted">{body}</span>
+                <span className="block text-xs leading-relaxed text-muted">{body}</span>
               </span>
             </label>
           ))}
@@ -802,28 +818,28 @@ function PolicyTab({ t, connectionId }: { t: ReturnType<typeof useTranslations>;
       </fieldset>
 
       <fieldset>
-        <legend className="text-[13px] font-extrabold text-ink">{t("reviewTitle")}</legend>
-        <p className="mt-0.5 text-[12px] text-muted">{t("reviewSub")}</p>
-        <label className="mt-2 flex items-center gap-2.5 text-[13px] font-bold text-ink-2">
+        <legend className="text-sm font-extrabold text-ink">{t("reviewTitle")}</legend>
+        <p className="mt-0.5 text-xs text-muted">{t("reviewSub")}</p>
+        <label className="mt-2 flex items-center gap-2.5 text-sm font-bold text-ink-2">
           <input type="checkbox" checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />
           {t("autoApprove")}
         </label>
         <label className={cn("mt-2 block max-w-[240px]", !autoApprove && "opacity-50")}>
-          <span className="mb-1 block text-[12px] font-extrabold text-ink-2">
+          <span className="mb-1 block text-xs font-extrabold text-ink-2">
             {t("autoApproveThreshold", { pct: Math.round(threshold * 100) })}
           </span>
           <input type="range" min={0.5} max={1} step={0.05} value={threshold} disabled={!autoApprove}
             onChange={(e) => setThreshold(Number(e.target.value))}
             className="w-full accent-primary" aria-label={t("autoApproveThresholdLabel")} />
         </label>
-        <label className="mt-3 flex items-center gap-2.5 text-[13px] font-bold text-ink-2">
+        <label className="mt-3 flex items-center gap-2.5 text-sm font-bold text-ink-2">
           <input type="checkbox" checked={includeArchived} onChange={(e) => setIncludeArchived(e.target.checked)} />
           {t("includeArchived")}
         </label>
       </fieldset>
 
       <button type="button" disabled={saving} onClick={() => void save()}
-        className="rounded-pill bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40">
+        className="rounded-sm bg-action px-4 py-2 text-sm font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-40">
         {t("savePolicy")}
       </button>
     </div>
@@ -840,62 +856,39 @@ function HistoryTab({
   onSyncNow: () => void;
   onRetry: () => void;
 }) {
-  if (health.status === "loading") return <Loading label={t("tabHistory")} />;
-  if (health.status === "error" || !health.data) return <ErrorState onRetry={health.reload} />;
+  const tdistrict = useTranslations("admin.district.pages");
+  if (health.status === "loading") return <AdminDataGrid<{ id: string }> heading={t("tabHistory")} columns={[]} state={{ status: "loading" }} rowName={() => t("tabHistory")} emptyTitle={t("tabHistory")} />;
+  if (health.status === "error" || !health.data) return <AdminUnavailablePanel onRetry={health.reload} />;
   const runs = health.data.recentRuns;
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onSyncNow}
-          className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
-          {t("syncNow")}
-        </button>
-        <button type="button" onClick={onRetry}
-          className="inline-flex items-center gap-1.5 rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
-          <RefreshCcw className="size-3.5" aria-hidden /> {t("retrySync")}
-        </button>
-      </div>
-      {runs.length === 0 ? (
-        <EmptyState variant="compact" title={t("noRuns")} />
-      ) : (
-        <ul className="space-y-1.5">
-          {runs.map((run) => {
-            const glyph = run.status === "completed" ? "✓" : run.status === "partial" ? "◐" : run.status === "failed" ? "⚠" : "↻";
-            const tone = run.status === "completed" ? "text-emerald-700"
-              : run.status === "failed" ? "text-error"
-              : run.status === "partial" ? "text-amber-700" : "text-muted";
-            return (
-              <li key={run.id} className="rounded-xl border border-default bg-card px-3.5 py-2.5">
-                <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                  <span className={cn("font-extrabold", tone)} aria-hidden>{glyph}</span>
-                  <span className="font-mono font-bold text-ink-2">{run.syncType}</span>
-                  <span className={cn("font-extrabold", tone)}>{run.status}</span>
-                  <span className="font-mono text-muted">
-                    {t("runCounts", { synced: run.recordsSynced ?? 0, failed: run.recordsFailed ?? 0 })}
-                  </span>
-                  <span className="ms-auto text-muted">
-                    {run.startedAt ? new Date(run.startedAt).toLocaleString() : "—"}
-                    {run.durationMs != null ? ` · ${Math.round(run.durationMs / 100) / 10}s` : ""}
-                  </span>
-                </div>
-                {(run.errors?.length ?? 0) > 0 ? (
-                  <details className="mt-1 text-[12px] text-muted">
-                    <summary className="cursor-pointer font-extrabold text-error">
-                      {t("runErrors", { count: run.errors!.length })}
-                    </summary>
-                    <ul className="mt-1 list-disc pl-5 font-mono">
-                      {run.errors!.map((err, i) => <li key={i}>{err}</li>)}
-                    </ul>
-                    {/* Correlation id for support — details-only, never primary copy. */}
-                    <p className="mt-1 font-mono text-[11px] text-muted-faint">{t("runRef", { id: run.id })}</p>
-                  </details>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+    <>
+      <AdminDataGrid
+        heading={t("tabHistory")}
+        toolbar={(
+          <>
+            <button type="button" onClick={onSyncNow} className="rounded-sm bg-action px-3.5 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover">{t("syncNow")}</button>
+            <button type="button" onClick={onRetry} className="rounded-sm border border-default px-3.5 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface">{t("retrySync")}</button>
+          </>
+        )}
+        columns={[{
+          key: "run",
+          label: t("tabHistory"),
+          cardRole: "title",
+          cell: (run) => (
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-mono font-bold text-ink-2">{run.syncType}</span>
+              <span className="font-extrabold text-ink-2">{run.status}</span>
+              <span className="font-mono text-muted">{t("runCounts", { synced: run.recordsSynced ?? tdistrict("notRecorded"), failed: run.recordsFailed ?? tdistrict("notRecorded") })}</span>
+              <span className="ms-auto text-muted">{run.startedAt ? new Date(run.startedAt).toLocaleString() : tdistrict("notRecorded")}</span>
+              {(run.errors?.length ?? 0) > 0 ? <details><summary>{t("runErrors", { count: run.errors!.length })}</summary>{run.errors!.map((error, index) => <p key={index}>{error}</p>)}</details> : null}
+            </div>
+          ),
+        }]}
+        state={{ status: "ready", rows: runs }}
+        rowName={(run) => `${run.syncType} ${run.status}`}
+        emptyTitle={t("noRuns")}
+      />
+    </>
   );
 }
 
@@ -929,10 +922,10 @@ function DataTab({
   return (
     <div className="max-w-xl">
       <div className="rounded-card border border-red-200 bg-card p-4">
-        <h3 className="text-[14px] font-extrabold text-ink">{t("dangerTitle")}</h3>
-        <p className="mt-1 text-[13px] leading-relaxed text-muted">{t("dangerBody")}</p>
+        <h3 className="text-sm font-extrabold text-ink">{t("dangerTitle")}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t("dangerBody")}</p>
         <button type="button" onClick={() => setOpen(true)}
-          className="mt-3 rounded-pill bg-red-600 px-4 py-2 text-[13px] font-extrabold text-white hover:bg-red-700">
+          className="mt-3 rounded-sm bg-red-600 px-4 py-2 text-sm font-extrabold text-white hover:bg-red-700">
           {t("deleteData")}
         </button>
       </div>
@@ -958,7 +951,7 @@ function DataTab({
             : undefined
         }
       >
-        <p className="text-[12px] text-muted">{t("deleteAudit")}</p>
+        <p className="text-xs text-muted">{t("deleteAudit")}</p>
       </DestructiveDialog>
     </div>
   );

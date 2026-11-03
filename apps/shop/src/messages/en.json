@@ -1,0 +1,53 @@
+{
+  "nav": {
+    "logoAlt": "Aivo Learning",
+    "primary": "Main navigation",
+    "local": "Shop navigation",
+    "families": "Families",
+    "schools": "Schools & districts",
+    "pricing": "Pricing",
+    "trust": "Trust",
+    "login": "Log in",
+    "start": "Start free",
+    "open": "Open menu",
+    "close": "Close menu",
+    "search": "Search the shop",
+    "bag": "Shopping bag",
+    "items": "items",
+    "shop": "Shop",
+    "shopAll": "Shop all",
+    "art": "Art & writing",
+    "comfort": "Comfort & walking",
+    "backpacks": "Backpacks",
+    "pad": "Aivo Pad"
+  },
+  "footer": {
+    "tagline": "Little things that make room for big possibilities.",
+    "find": "Find their favourites",
+    "create": "Aivo Create",
+    "help": "Here to help",
+    "fit": "Fit & product guides",
+    "delivery": "Delivery & shipping",
+    "returns": "Returns & refunds",
+    "schools": "Schools & organisations",
+    "contact": "Contact support",
+    "world": "Part of their Aivo world",
+    "discovery": "Learning online. Discovery everywhere.",
+    "visit": "Visit Aivo Learning",
+    "rights": "All rights reserved.",
+    "currency": "USD · United States",
+    "shopPrivacy": "Shop privacy",
+    "shopTerms": "Store terms",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "coppa": "COPPA",
+    "ferpa": "FERPA",
+    "accessibility": "Accessibility",
+    "trust": "Trust",
+    "preview": "Prelaunch preview. Product options, prices, and policy terms are for review. Checkout is closed; your saved bag is not an order."
+  },
+  "announcement": {
+    "notice": "Prelaunch shop · Explore the collection. Checkout is not open yet.",
+    "explore": "Explore Aivo Learning"
+  }
+}

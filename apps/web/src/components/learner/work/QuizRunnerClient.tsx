@@ -195,7 +195,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Link
           href="/learner/quizzes"
-          className={cn("inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary", FOCUS_RING)}
+          className={cn("inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 py-2.5 text-sm font-extrabold text-primary", FOCUS_RING)}
         >
           <ChevronLeft className="size-4" aria-hidden /> {tr("backToList")}
         </Link>
@@ -217,10 +217,10 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
       {quiz.status === "success" && data && (
         <>
           <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="font-heading text-[22px] font-bold text-ink">{data.quiz.title}</h1>
+            <h1 className="font-heading text-xl font-bold text-ink">{data.quiz.title}</h1>
             {/* Board 4d: the no-time-limit fact, stated, not implied. */}
             <span
-              className="inline-flex items-center rounded-pill px-3 py-1 text-[11.5px] font-extrabold"
+              className="inline-flex items-center rounded-pill px-3 py-1 text-xs font-extrabold"
               style={{
                 background: "var(--learner-floor-bg, #ECFDF5)",
                 color: "var(--learner-floor-fg, #065F46)",
@@ -232,13 +232,13 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
             </span>
           </header>
           {data.quiz.description && (
-            <p className="mt-1 text-[14px] text-muted">{data.quiz.description}</p>
+            <p className="mt-1 text-sm text-muted">{data.quiz.description}</p>
           )}
-          <p className="mt-1 text-[12.5px] font-semibold text-muted">{tr("noTimeLimitNote")}</p>
+          <p className="mt-1 text-xs font-semibold text-muted">{tr("noTimeLimitNote")}</p>
 
           {resumed && !result && (
             <p
-              className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] font-bold"
+              className="mt-3 rounded-lg px-3.5 py-2.5 text-sm font-bold"
               style={{ background: "var(--brand-wash)", color: "var(--brand-800)" }}
               data-testid="quiz-resumed"
             >
@@ -252,22 +252,22 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
           </p>
 
           {result && (
-            <div className="mt-4 rounded-[16px] border border-default bg-card p-5 text-center shadow-card" data-testid="quiz-result">
-              <div className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+            <div className="mt-4 rounded-lg border border-default bg-card p-5 text-center shadow-card" data-testid="quiz-result">
+              <div className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
                 {tr("resultTitle")}
               </div>
               <div
-                className="mt-1 font-heading text-[40px] font-bold"
+                className="mt-1 font-heading text-4xl font-bold"
                 style={{ color: masteryColor(result.pctCorrect) }}
               >
                 {t("score", { pct: result.pctCorrect })}
               </div>
-              <div className="text-[14px] text-muted">
+              <div className="text-sm text-muted">
                 {tr("resultPoints", { score: result.score, max: result.maxScore })}
               </div>
               <Link
                 href="/learner/quizzes"
-                className={cn("mt-3 inline-flex min-h-11 items-center rounded-pill px-5 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+                className={cn("mt-3 inline-flex min-h-11 items-center rounded-pill px-5 font-heading text-base font-semibold text-white", FOCUS_RING)}
                 style={PRIMARY_CTA_STYLE}
               >
                 {tr("backToList")}
@@ -277,16 +277,16 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
 
           {view === "break" && !result && (
             <section
-              className="mt-5 rounded-[20px] bg-white px-6 py-8 text-center"
+              className="mt-5 rounded-lg bg-white px-6 py-8 text-center"
               style={{ border: "1px solid var(--learner-warm-card-border)" }}
               data-testid="quiz-break"
             >
-              <h2 className="font-heading text-[20px] font-semibold text-ink">{tr("breakTitle")}</h2>
-              <p className="mx-auto mt-2 max-w-sm text-[14px] font-semibold text-muted">{tr("breakBody")}</p>
+              <h2 className="font-heading text-xl font-semibold text-ink">{tr("breakTitle")}</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm font-semibold text-muted">{tr("breakBody")}</p>
               <button
                 type="button"
                 onClick={() => setView("question")}
-                className={cn("mt-5 inline-flex min-h-12 items-center rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+                className={cn("mt-5 inline-flex min-h-12 items-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
                 style={PRIMARY_CTA_STYLE}
               >
                 {tr("breakBack")}
@@ -296,21 +296,21 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
 
           {view === "later" && !result && (
             <section
-              className="mt-5 rounded-[20px] bg-white px-6 py-8 text-center"
+              className="mt-5 rounded-lg bg-white px-6 py-8 text-center"
               style={{ border: "1px solid var(--learner-warm-card-border)" }}
               data-testid="quiz-finish-later"
             >
-              <h2 className="font-heading text-[20px] font-semibold text-ink">
+              <h2 className="font-heading text-xl font-semibold text-ink">
                 {saveState === "saved" ? tr("finishLaterTitle") : tr("unavailableTitle")}
               </h2>
-              <p className="mx-auto mt-2 max-w-sm text-[14px] font-semibold text-muted">
+              <p className="mx-auto mt-2 max-w-sm text-sm font-semibold text-muted">
                 {/* Never "saved" unless the write really landed. */}
                 {saveState === "saved" ? tr("finishLaterBody") : tr("finishLaterUnsaved")}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Link
                   href="/learner/quizzes"
-                  className={cn("inline-flex min-h-12 items-center rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
                   style={PRIMARY_CTA_STYLE}
                 >
                   {tr("backToList")}
@@ -319,7 +319,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                   <button
                     type="button"
                     onClick={() => void save({ answers, flaggedQuestionIds: flagged })}
-                    className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
+                    className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
                     style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   >
                     {tr("saveRetry")}
@@ -328,7 +328,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                 <button
                   type="button"
                   onClick={() => setView("question")}
-                  className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 >
                   {tr("reviewGoBack")}
@@ -341,16 +341,16 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
               learner marked, before anything is sent. */}
           {view === "review" && !result && (
             <section className="mt-5" data-testid="quiz-review">
-              <h2 className="font-heading text-[20px] font-semibold text-ink">{tr("reviewTitle")}</h2>
-              <p className="mt-1 text-[13px] font-semibold text-muted">{tr("reviewBody")}</p>
+              <h2 className="font-heading text-xl font-semibold text-ink">{tr("reviewTitle")}</h2>
+              <p className="mt-1 text-sm font-semibold text-muted">{tr("reviewBody")}</p>
               <ul className="mt-3 flex flex-wrap gap-2">
-                <li className="rounded-pill bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-muted-strong">
+                <li className="rounded-pill bg-surface px-3 py-1.5 text-xs font-extrabold text-muted-strong">
                   {tr("reviewAnswered", { count: answeredCount })}
                 </li>
-                <li className="rounded-pill bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-muted-strong">
+                <li className="rounded-pill bg-surface px-3 py-1.5 text-xs font-extrabold text-muted-strong">
                   {tr("reviewUnanswered", { count: unansweredCount })}
                 </li>
-                <li className="rounded-pill bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-muted-strong">
+                <li className="rounded-pill bg-surface px-3 py-1.5 text-xs font-extrabold text-muted-strong">
                   {tr("reviewFlagged", { count: flagged.length })}
                 </li>
               </ul>
@@ -366,24 +366,24 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                           setView("question");
                         }}
                         aria-label={tr("goToQuestion", { n: i + 1 })}
-                        className={cn("flex w-full min-h-[56px] items-center gap-3 rounded-[14px] bg-white px-4 text-left", FOCUS_RING)}
+                        className={cn("flex w-full min-h-[56px] items-center gap-3 rounded-lg bg-white px-4 text-left", FOCUS_RING)}
                         style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
                         data-testid={`quiz-review-row-${i}`}
                       >
-                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-[12px] font-extrabold text-primary">
+                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-extrabold text-primary">
                           {i + 1}
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-ink">{q.prompt}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink">{q.prompt}</span>
                         {flaggedSet.has(q.id) && (
                           <span
-                            className="shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+                            className="shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold"
                             style={{ background: "var(--state-degraded-bg, #FFFBEB)", color: "var(--state-degraded-fg, #92400E)" }}
                           >
                             {tr("flagged")}
                           </span>
                         )}
                         {!answered && (
-                          <span className="shrink-0 rounded-pill bg-surface px-2.5 py-1 text-[11px] font-extrabold text-muted-strong">
+                          <span className="shrink-0 rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
                             {tr("reviewUnanswered", { count: 1 })}
                           </span>
                         )}
@@ -398,7 +398,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                   data-testid="quiz-take-submit"
                   onClick={() => void submit()}
                   disabled={submitting}
-                  className={cn("inline-flex min-h-[52px] flex-1 items-center justify-center rounded-[14px] font-heading text-[16px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+                  className={cn("inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
                   style={PRIMARY_CTA_STYLE}
                 >
                   {submitting ? t("sending") : t("submitQuiz")}
@@ -406,14 +406,14 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                 <button
                   type="button"
                   onClick={() => setView("question")}
-                  className={cn("inline-flex min-h-[52px] items-center rounded-[14px] bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-[52px] items-center rounded-lg bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 >
                   {tr("reviewGoBack")}
                 </button>
               </div>
               {submitError && (
-                <p aria-live="polite" className="mt-3 text-[13px] font-bold text-error" data-testid="quiz-submit-error">
+                <p aria-live="polite" className="mt-3 text-sm font-bold text-error" data-testid="quiz-submit-error">
                   {t("submitError")}
                 </p>
               )}
@@ -423,12 +423,12 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
           {view === "question" && question && (
             <>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-[12px] font-extrabold uppercase tracking-[0.05em] text-muted-strong" data-testid="quiz-position">
+                <span className="text-xs font-extrabold uppercase tracking-[0.05em] text-muted-strong" data-testid="quiz-position">
                   {tr("questionOf", { n: index + 1, total: questions.length })}
                 </span>
                 {flaggedSet.has(question.id) && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+                    className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-extrabold"
                     style={{ background: "var(--state-degraded-bg, #FFFBEB)", color: "var(--state-degraded-fg, #92400E)" }}
                     data-testid="quiz-flagged-chip"
                   >
@@ -440,7 +440,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     <button
                       type="button"
                       onClick={() => setView("break")}
-                      className={cn("ml-auto inline-flex min-h-11 items-center rounded-pill px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
+                      className={cn("ml-auto inline-flex min-h-11 items-center rounded-pill px-4 text-xs font-extrabold", FOCUS_RING)}
                       style={{ background: "var(--learner-warm-calm-bg)", border: "1.5px solid var(--learner-warm-calm-border)", color: "var(--learner-warm-calm-fg)" }}
                       data-testid="quiz-break-btn"
                     >
@@ -452,7 +452,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                         void save({ answers, flaggedQuestionIds: flagged });
                         setView("later");
                       }}
-                      className={cn("inline-flex min-h-11 items-center rounded-pill bg-white px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
+                      className={cn("inline-flex min-h-11 items-center rounded-pill bg-white px-4 text-xs font-extrabold", FOCUS_RING)}
                       style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                       data-testid="quiz-finish-later-btn"
                     >
@@ -479,7 +479,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                   <button
                     type="button"
                     onClick={readAloud}
-                    className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                    className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
                     style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                     data-testid="quiz-read-aloud"
                   >
@@ -491,7 +491,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     type="button"
                     onClick={() => toggleFlag(question, index)}
                     aria-pressed={flaggedSet.has(question.id)}
-                    className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                    className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-sm font-extrabold", FOCUS_RING)}
                     style={
                       flaggedSet.has(question.id)
                         ? { background: "var(--state-degraded-bg, #FFFBEB)", border: "1.5px solid var(--state-degraded-fg, #92400E)", color: "var(--state-degraded-fg, #92400E)" }
@@ -508,7 +508,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     type="button"
                     onClick={() => setIndex((i) => Math.max(0, i - 1))}
                     disabled={index === 0}
-                    className={cn("inline-flex min-h-12 items-center gap-1 rounded-pill bg-white px-4 text-[13px] font-extrabold disabled:opacity-40", FOCUS_RING)}
+                    className={cn("inline-flex min-h-12 items-center gap-1 rounded-pill bg-white px-4 text-sm font-extrabold disabled:opacity-40", FOCUS_RING)}
                     style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   >
                     <ChevronLeft className="size-4" aria-hidden /> {tr("prev")}
@@ -517,7 +517,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     <button
                       type="button"
                       onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
-                      className={cn("inline-flex min-h-[52px] items-center gap-1 rounded-pill px-5 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+                      className={cn("inline-flex min-h-[52px] items-center gap-1 rounded-pill px-5 font-heading text-base font-semibold text-white", FOCUS_RING)}
                       style={PRIMARY_CTA_STYLE}
                       data-testid="quiz-next"
                     >
@@ -528,7 +528,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                       <button
                         type="button"
                         onClick={() => setView("review")}
-                        className={cn("inline-flex min-h-[52px] items-center rounded-pill px-5 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+                        className={cn("inline-flex min-h-[52px] items-center rounded-pill px-5 font-heading text-base font-semibold text-white", FOCUS_RING)}
                         style={PRIMARY_CTA_STYLE}
                         data-testid="quiz-review-btn"
                       >
@@ -541,7 +541,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
 
               {/* Honest save state: only a landed write says "saved". */}
               {learnerId && !result && (
-                <p className="mt-3 text-[12px] font-semibold text-muted" data-testid="quiz-save-state">
+                <p className="mt-3 text-xs font-semibold text-muted" data-testid="quiz-save-state">
                   {saveState === "saved" ? tr("savedNote") : saveState === "failed" ? tr("notSavedNote") : ""}
                 </p>
               )}
@@ -590,13 +590,13 @@ function QuestionCard({
   return (
     <div
       className={cn(
-        "mt-3 rounded-[18px] bg-white p-5",
+        "mt-3 rounded-lg bg-white p-5",
         verdict ? (verdict.isCorrect ? "border-2 border-emerald-300" : "border-2 border-slate-300") : "border border-default",
       )}
       data-testid={`quiz-question-${index}`}
     >
       <div className="flex items-start gap-2">
-        <p className="flex-1 font-heading text-[20px] font-semibold text-ink">{question.prompt}</p>
+        <p className="flex-1 font-heading text-xl font-semibold text-ink">{question.prompt}</p>
         {verdict &&
           (verdict.isCorrect ? (
             <Check className="size-5 shrink-0 text-emerald-600" aria-hidden />
@@ -617,7 +617,7 @@ function QuestionCard({
                 aria-checked={selected}
                 disabled={locked}
                 onClick={() => onAnswer(opt.value)}
-                className={cn("flex min-h-[64px] items-center rounded-[14px] px-4 text-left font-heading text-[17px] font-semibold", FOCUS_RING)}
+                className={cn("flex min-h-[64px] items-center rounded-lg px-4 text-left font-heading text-lg font-semibold", FOCUS_RING)}
                 style={
                   selected
                     ? { border: "2px solid var(--brand-600)", background: "var(--brand-wash)", color: "var(--brand-800)" }
@@ -631,7 +631,7 @@ function QuestionCard({
         </div>
       ) : (
         <div className="mt-4">
-          <label htmlFor={`quiz-answer-${index}`} className="text-[12.5px] font-extrabold text-muted-strong">
+          <label htmlFor={`quiz-answer-${index}`} className="text-xs font-extrabold text-muted-strong">
             {placeholder}
           </label>
           <input
@@ -640,7 +640,7 @@ function QuestionCard({
             disabled={locked}
             onChange={(e) => onAnswer(e.target.value)}
             placeholder={placeholder}
-            className="mt-1 min-h-[64px] w-full rounded-[14px] border bg-white px-4 py-3 text-[15px] font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
+            className="mt-1 min-h-[64px] w-full rounded-lg border bg-white px-4 py-3 text-base font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
             style={{ borderColor: "var(--learner-warm-control-border)" }}
           />
         </div>

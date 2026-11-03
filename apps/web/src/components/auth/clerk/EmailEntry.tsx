@@ -9,7 +9,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
@@ -46,9 +46,10 @@ export function EmailEntry() {
   const t = useTranslations("auth.email");
   const tCode = useTranslations("auth.code");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { signIn, isLoaded: signInLoaded, setActive } = useSignIn();
   const { signUp, isLoaded: signUpLoaded } = useSignUp();
-  const [email, setEmail] = React.useState("");
+  const [email, setEmail] = React.useState(() => searchParams.get("email") ?? "");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<EmailEntryError | null>(null);
   const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
@@ -201,7 +202,7 @@ export function EmailEntry() {
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       {error && (
         <Banner
@@ -236,7 +237,7 @@ export function EmailEntry() {
           state={error === "invalid" ? "error" : "default"}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-5 mt-1.5 text-[13px] leading-snug text-muted">{t("help")}</p>
+        <p className="mb-5 mt-1.5 text-sm leading-snug text-muted">{t("help")}</p>
         {/* Clerk mounts its smart CAPTCHA here during signUp.create when the
             instance has bot protection on; stays empty unless challenged.
             Without this element clerk-js falls back to an invisible widget

@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { ReactNode } from "react";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { createTranslator, NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
 import enMessages from "../../../messages/en.json";
+import deMessages from "../../../messages/de.json";
 import { categoryPresentation } from "@aivo/admin-contracts";
 import { CATEGORY_CASES, TREND_CASES } from "@aivo/admin-contracts/chart-cases";
 import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
 import { PrimaryKpiCard } from "@/components/dashboard/PrimaryKpiCard";
 import { AttentionCenter } from "@/components/dashboard/AttentionCenter";
 import { InsightPanel } from "@/components/dashboard/InsightPanel";
+import { RoleWorkQueue } from "@/components/dashboard/RoleWorkQueue";
+import { PrimaryKpiGrid } from "@/components/dashboard/PrimaryKpiGrid";
+import { SecondarySignals } from "@/components/dashboard/SecondarySignals";
+import { QuickActions } from "@/components/dashboard/DashboardToolbar";
+import { buildViewModel, localizeDashboard, type RegistryTranslator } from "@/lib/dashboard/registry";
+import type { JobRow, OverviewSourceResult } from "@/lib/platform-api/types";
 import type { AttentionItem, KpiView, PanelView } from "@/lib/dashboard/types";
 
 /**
@@ -24,6 +31,40 @@ const renderToStaticMarkup = (element: ReactNode) =>
       {element}
     </NextIntlClientProvider>,
   );
+
+describe("localized registry overview rendering", () => {
+  for (const [locale, messages] of Object.entries({ en: enMessages, de: deMessages })) {
+    for (const state of ["ok", "empty", "unavailable"] as const) {
+      it(`renders ${state} overview copy without raw keys in ${locale}`, () => {
+        const t = createTranslator({ locale, messages, namespace: "platformB.dashboardRegistry", onError: error => { throw error; } }) as RegistryTranslator;
+        const jobs: OverviewSourceResult<JobRow[]> = {
+          state, source: "test-jobs", readAt: READ_AT,
+          data: state === "unavailable" ? null : state === "empty" ? [] : [{ id: "j1", name: "roster-sync", schedule: "*/15 * * * *", lastRun: READ_AT, status: "failed" }],
+        };
+        const vm = localizeDashboard(buildViewModel({ role: "devops", operator: { email: "ops@aivo", operatorId: "op_1" }, period: "30d", readAt: READ_AT, bag: { jobs } }), t);
+        const html = renderMarkup(
+          <NextIntlClientProvider locale={locale} messages={messages as AbstractIntlMessages}>
+            <AttentionCenter items={vm.attention} allClear={vm.allClear} snapshot={vm.snapshot} />
+            <PrimaryKpiGrid kpis={vm.kpis} />
+            {vm.panels.map(panel => <InsightPanel key={panel.id} panel={panel} />)}
+            {vm.queue ? <RoleWorkQueue queue={vm.queue} /> : null}
+            <SecondarySignals signals={vm.signals} />
+            <QuickActions vm={vm} />
+          </NextIntlClientProvider>,
+        );
+        expect(html).toContain(t("queue.jobQueue"));
+        expect(html).not.toContain("dashboard:");
+        expect(html).not.toContain("platformB.dashboardRegistry");
+        if (state === "ok") expect(html).toContain(t("status.failed"));
+        if (state === "empty") expect(html).toContain(vm.queue!.emptyLabel);
+        if (state === "unavailable") {
+          expect(html).toContain(t("attention.unreadable", { source: "test-jobs" }));
+          expect(vm.kpis.every(kpi => kpi.value === null)).toBe(true);
+        }
+      });
+    }
+  }
+});
 
 describe("accessible chart contract", () => {
   it("names the trend chart via svg title/desc + aria-labelledby, shows axis values, and mirrors every value in the table", () => {

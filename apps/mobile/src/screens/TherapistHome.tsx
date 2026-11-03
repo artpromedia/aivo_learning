@@ -1,25 +1,17 @@
 import * as React from "react";
+import { ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent } from "@mobile/shared";
 import { useApp, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { countOfKind, hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
-import { DataState } from "@mobile/components/StateKit";
+
 import { RosterList } from "@mobile/components/RoleBits";
 import { useTranslations } from "@mobile/i18n";
-import {
-  CompactEmptyState,
-  HomeContextHeader,
-  HomeMobileSection,
-  HomeSectionHeader,
-  HomeSkeleton,
-  PartialDataState,
-  PrimaryActionCard,
-  PriorityInbox,
-} from "@mobile/components/home/HomeKit";
+import { CompactEmptyState, HomeContextHeader, HomeMobileSection, HomeSectionHeader, HomeSkeleton, PartialDataState, PrimaryActionCard, PriorityInbox } from "@mobile/components/home/HomeKit";
 import { resolveTherapistPrimary, sourceState, type HomeTask } from "@/components/home/contract";
 import { presentTherapistPrimary } from "@/components/home/presenters";
 import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
@@ -162,7 +154,7 @@ export function TherapistHome() {
       const action = primaryPresentation.action;
       primary = (
         <PrimaryActionCard
-          icon={primaryKind === "accessException" ? "🛡" : primaryKind === "nextSession" ? "⏰" : primaryKind === "notesDue" ? "📝" : primaryKind === "goalReview" ? "🎯" : "📋"}
+          icon={primaryKind === "accessException" ? "shield" : primaryKind === "nextSession" ? "sessions" : primaryKind === "notesDue" ? "notes" : primaryKind === "goalReview" ? "check" : "reports"}
           title={th(primaryPresentation.task.labelKey, {
             ...(primaryPresentation.task.labelParams ?? {}),
             learner: primaryPresentation.task.learnerName ?? t("thisLearner"),
@@ -170,25 +162,28 @@ export function TherapistHome() {
           why={primaryPresentation.task.learnerName ?? undefined}
           ctaLabel={action?.status === "ok" ? t("openTask") : hc("taskCannotOpenYet")}
           disabled={action?.status !== "ok"}
+          flat
           onAct={() => openTask(primaryPresentation.task!)}
         />
       );
     } else if (primaryKind === "notesDue" && notesDueCount != null && notesDueCount > 0) {
       primary = (
         <PrimaryActionCard
-          icon="📝"
+          icon="notes"
           title={t("notesDueTitle", { count: notesDueCount })}
           ctaLabel={t("notesDueCta")}
+          flat
           onAct={() => navigate("notes")}
         />
       );
     } else if (primaryKind === "familyMessage" && unread[0]) {
       primary = (
         <PrimaryActionCard
-          icon="💬"
+          icon="messages"
           title={t("messageTitle", { name: unread[0].name })}
           why={unread[0].preview}
           ctaLabel={t("messageCta")}
+          flat
           onAct={() => navigate("messages")}
         />
       );
@@ -198,10 +193,11 @@ export function TherapistHome() {
       const first = todayList[0];
       primary = (
         <PrimaryActionCard
-          icon="🗣️"
+          icon="tutor"
           title={`${first.name} · ${first.focus}`}
           why={first.time || undefined}
           ctaLabel={t("startSessionCta")}
+          flat
           onAct={() => navigate("sessions")}
         />
       );
@@ -210,10 +206,11 @@ export function TherapistHome() {
       // title, never a fabricated agenda.
       primary = (
         <PrimaryActionCard
-          icon="🗓"
+          icon="calendar"
           title={th("emptyToday")}
           why={t("emptyPrimaryWhy")}
           ctaLabel={t("reviewScheduleCta")}
+          flat
           onAct={() => navigate("sessions")}
         />
       );
@@ -228,7 +225,7 @@ export function TherapistHome() {
         taskAction: action,
         roleTask: task,
         category: "due",
-        icon: task.kind === "access_exception" ? "🛡" : task.kind === "goal_review_due" ? "🎯" : "📝",
+        icon: task.kind === "access_exception" ? "shield" : task.kind === "goal_review_due" ? "check" : "notes",
         title: th(task.labelKey, {
           ...(task.labelParams ?? {}),
           learner: task.learnerName ?? t("thisLearner"),
@@ -248,6 +245,7 @@ export function TherapistHome() {
             coverage={feed?.coverage}
             pending={sourceState(tasks) === "pending"}
             promotedTaskId={primaryPresentation.task?.id}
+            flat
             onOpenTask={(task) => {
               if (task.taskAction) openResolvedTask(task.taskAction);
               else if (task.screen) navigate(task.screen);
@@ -268,7 +266,7 @@ export function TherapistHome() {
             onPress={() => navigate("notes")}
             style={({ pressed }) => [s.notesRow, pressed && { opacity: 0.9 }]}
           >
-            <Text style={s.notesRowText}>📝 {t("notesOpenRow", { count: notesDueCount })}</Text>
+            <Text style={s.notesRowText}>{t("notesOpenRow", { count: notesDueCount })}</Text>
             <Text style={s.todayLink}>→</Text>
           </Pressable>
         ) : null}
@@ -279,7 +277,7 @@ export function TherapistHome() {
           {today.status === "error" ? (
             <PartialDataState message={t("todayUnavailable")} onRetry={today.reload} />
           ) : todayList.length === 0 ? (
-            <CompactEmptyState icon="🗓" message={th("emptyToday")} />
+            <CompactEmptyState icon="calendar" message={th("emptyToday")} />
           ) : (
             <View style={{ gap: 8 }}>
               {todayList.slice(0, 3).map((st) => (
@@ -303,7 +301,7 @@ export function TherapistHome() {
           {caseload.status === "error" ? (
             <PartialDataState message={t("caseloadUnavailable")} onRetry={caseload.reload} />
           ) : flaggedClients.length === 0 ? (
-            <CompactEmptyState icon="✅" message={t("watchlistClear")} />
+            <CompactEmptyState icon="complete" message={t("watchlistClear")} />
           ) : (
             <View style={{ gap: 8 }}>
               {flaggedClients.slice(0, 2).map((st) => (
@@ -333,24 +331,24 @@ export function TherapistHome() {
     <View>
       <Text style={s.title}>{t("caseloadTitle")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
-      <DataState<RosterStudent[]> r={caseload} isEmpty={(d) => !d || d.length === 0}>
+      <ResultState<RosterStudent[]> r={caseload} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <RosterList students={list} onOpen={open} />}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: SPACE.md },
   // Today's sessions (web therapist.home dashboard parity)
-  todayLink: { fontSize: 12.5, fontWeight: "800", color: C.primary },
-  todayRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9 },
-  todayTime: { width: 52, fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 13, color: C.ink },
-  todayName: { fontSize: 13.5, fontWeight: "800", color: C.ink },
+  todayLink: { fontSize: 12, fontWeight: "800", color: C.primary },
+  todayRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9 },
+  todayTime: { width: 52, fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 12, color: C.ink },
+  todayName: { fontSize: 14, fontWeight: "800", color: C.ink },
   todayFocus: { fontSize: 12, color: C.muted, fontWeight: "600", marginTop: 1 },
   // Home recomposition (board 1j)
   notesRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 11, minHeight: 48 },
-  notesRowText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
+  notesRowText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink },
   caption: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, marginTop: 8 },
 });

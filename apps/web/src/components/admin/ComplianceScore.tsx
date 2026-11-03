@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { BadgeCheck, CircleAlert, CircleSlash, ExternalLink, Info, TriangleAlert, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, CircleAlert, CircleSlash, ExternalLink, Info, TriangleAlert, X } from "lucide-react";
 import {
   computeScore, effectiveStatus, isCustomerVisibleTier,
   type ComplianceControl, type ComplianceScore as Score, type ControlStatus,
@@ -55,23 +55,23 @@ export function ComplianceScoreCard({
       <div className="flex flex-wrap items-center gap-4">
         <div>
           {value === null ? (
-            <p className="text-[17px] font-extrabold text-muted" title={t("scoreUnavailableHint")}>
+            <p className="text-lg font-extrabold text-muted" title={t("scoreUnavailableHint")}>
               {t("scoreUnavailable")}
             </p>
           ) : (
-            <p className="font-heading text-[40px] font-bold leading-none text-ink">
+            <p className="font-heading text-4xl font-bold leading-none text-ink">
               {value}
-              <span className="text-[18px] text-muted">/100</span>
+              <span className="text-lg text-muted">/100</span>
             </p>
           )}
-          <p className="mt-1 text-[12px] font-semibold text-muted">
+          <p className="mt-1 text-xs font-semibold text-muted">
             {t("calculatedAt", { when: score.calculatedAt, version: score.calculationVersion })}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-pill border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-pill border border-default px-3.5 py-2 text-xs font-extrabold text-ink-2 hover:bg-surface"
         >
           <Info className="size-4" aria-hidden />
           {t("methodology")}
@@ -90,7 +90,7 @@ export function ComplianceScoreCard({
         })}
       </ul>
 
-      <p className="mt-4 border-t border-subtle pt-3 text-[12px] font-semibold text-muted">
+      <p className="mt-4 border-t border-subtle pt-3 text-xs font-semibold text-muted">
         {t("platformNote")}{" "}
         <a href={trustCenterHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 font-extrabold text-primary underline-offset-2 hover:underline">
           {t("platformLink")} <ExternalLink className="size-3" aria-hidden />
@@ -112,7 +112,7 @@ function StatusChip({ status, label }: { status: ControlStatus; label: string })
   }[status];
   const Icon = spec.icon;
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[11px] font-extrabold", spec.cls)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-extrabold", spec.cls)}>
       <Icon className="size-3 shrink-0" aria-hidden />
       {label}
       <span className="sr-only"> — {spec.text}</span>
@@ -131,8 +131,8 @@ export function MethodologyDrawer({ score, onClose }: { score: Score; onClose: (
       <div className="absolute inset-0 bg-ink/40" onClick={onClose} />
       <div ref={ref} className="relative flex h-full w-full max-w-lg flex-col overflow-hidden border-l border-default bg-card shadow-modal">
         <header className="flex items-center gap-2 border-b border-subtle px-5 py-3.5">
-          <h2 className="text-[15px] font-extrabold text-ink">{t("methodology")}</h2>
-          <span className="text-[12px] font-semibold text-muted">
+          <h2 className="text-base font-extrabold text-ink">{t("methodology")}</h2>
+          <span className="text-xs font-semibold text-muted">
             {t("calculatedAt", { when: score.calculatedAt, version: score.calculationVersion })}
           </span>
           <button type="button" onClick={onClose} aria-label={t("close")}
@@ -142,7 +142,7 @@ export function MethodologyDrawer({ score, onClose }: { score: Score; onClose: (
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-muted">{t("includedControls")}</h3>
+          <h3 className="text-xs font-extrabold uppercase tracking-[0.07em] text-muted">{t("includedControls")}</h3>
           <ul className="mt-2 space-y-2.5">
             {included.map((control) => (
               <ControlRow key={control.id} control={control} />
@@ -151,10 +151,10 @@ export function MethodologyDrawer({ score, onClose }: { score: Score; onClose: (
 
           {excluded.length > 0 ? (
             <>
-              <h3 className="mt-5 text-[11px] font-extrabold uppercase tracking-[0.07em] text-muted">{t("excludedControls")}</h3>
+              <h3 className="mt-5 text-xs font-extrabold uppercase tracking-[0.07em] text-muted">{t("excludedControls")}</h3>
               <ul className="mt-2 space-y-1.5">
                 {excluded.map((control) => (
-                  <li key={control.id} className="rounded-xl border border-default bg-surface px-3.5 py-2 text-[12.5px]">
+                  <li key={control.id} className="rounded-xl border border-default bg-surface px-3.5 py-2 text-xs">
                     <span className="font-bold text-ink-2">{control.labelKey}</span>
                     {/* Exclusion is a decision — the reason renders, always. */}
                     <span className="ml-2 text-muted">{control.excludedReason}</span>
@@ -176,14 +176,14 @@ function ControlRow({ control }: { control: ComplianceControl }) {
     <li className="rounded-xl border border-default bg-card px-3.5 py-2.5">
       <div className="flex flex-wrap items-center gap-2">
         <StatusChip status={status} label={control.labelKey} />
-        <span className="text-[11.5px] font-bold text-muted">{t("weight")} {control.weight}</span>
+        <span className="text-xs font-bold text-muted">{t("weight")} {control.weight}</span>
         {control.remediationHref && status !== "met" ? (
-          <a href={control.remediationHref} className="ml-auto text-[12px] font-extrabold text-primary underline-offset-2 hover:underline">
-            {t("remediate")} →
+          <a href={control.remediationHref} className="ml-auto text-xs font-extrabold text-primary underline-offset-2 hover:underline">
+        {t("remediate")} <ArrowRight className="ms-1 inline size-4" aria-hidden="true" />
           </a>
         ) : null}
       </div>
-      <div className="mt-1.5 text-[12px] text-ink-2">
+      <div className="mt-1.5 text-xs text-ink-2">
         <span className="font-extrabold text-muted">{t("evidence")}: </span>
         {control.evidence.length === 0 ? (
           <span className="text-muted">{t("noEvidence")}</span>
@@ -197,7 +197,7 @@ function ControlRow({ control }: { control: ComplianceControl }) {
         )}
       </div>
       {control.missingEvidence.length > 0 ? (
-        <p className="mt-1 text-[12px] font-bold text-amber-800">
+        <p className="mt-1 text-xs font-bold text-amber-800">
           {t("missingEvidence")}: {control.missingEvidence.join(", ")}
         </p>
       ) : null}

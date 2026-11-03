@@ -42,18 +42,18 @@ export function FindingCard({ finding }: { finding: MainBrainFinding }) {
     <li className="rounded-xl border border-slate-200 bg-white p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <FindingTypeChip type={finding.findingType} />
-        <span className="text-[11px] font-bold uppercase tracking-wide text-muted-faint">
+        <span className="text-xs font-bold uppercase tracking-wide text-muted-faint">
           {finding.subjectKey}
           {finding.skillId ? ` · ${finding.skillId}` : ""}
         </span>
         {finding.status === "resolved" ? (
-          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
             {t("resolved")}
           </span>
         ) : null}
       </div>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink">{finding.explanation}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+      <p className="mt-2 text-sm leading-relaxed text-ink">{finding.explanation}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         {window ? <span>{t("period", { window })}</span> : null}
         <ConfidencePhrase confidence={finding.confidence} />
         <span>{t("evidence", { level: finding.evidenceSufficiency })}</span>
@@ -62,7 +62,7 @@ export function FindingCard({ finding }: { finding: MainBrainFinding }) {
         </span>
       </div>
       {finding.status === "resolved" && finding.resolvedReason ? (
-        <p className="mt-1 text-[11px] text-emerald-700">
+        <p className="mt-1 text-xs text-emerald-700">
           {t("resolvedBecause", { reason: finding.resolvedReason.replace(/_/g, " ") })}
         </p>
       ) : null}
@@ -100,7 +100,7 @@ export function FindingsFeed({
     <Card padding="md">
       <div className="mb-2.5 flex items-center gap-2">
         <Activity className="h-4 w-4 text-primary" aria-hidden />
-        <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
           {t("title")}
         </h2>
       </div>

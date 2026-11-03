@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import { MonoCode } from "@/components/intel/IntelChrome";
 import { FieldList } from "@/components/ui/Drawer";
@@ -24,141 +25,136 @@ export function TraceDetailClient({
   tutorKey: string;
   tutorName: string;
 }) {
+  const t = useTranslations("platformB.tutorOps.trace");
   const decisionClass = trace.decision.split(":")[0];
   return (
     <>
       <Link
         href={`/platform/tutor-ops/${tutorKey}`}
-        className="mb-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-slate-400 hover:text-slate-600"
+        className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-600"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {tutorName} operations
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {t("operationsLink", { name: tutorName })}
       </Link>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-          <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-            Turn decision
-          </h3>
+        <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+          <h3 className="text-xs font-extrabold text-slate-500">
+            {t("turnDecision")}</h3>
           <div className="mt-2">
             <FieldList
               rows={[
-                { k: "Trace id", v: <MonoCode>{trace.id}</MonoCode> },
-                { k: "Sequence", v: String(trace.seq) },
+                { k: t("traceId"), v: <MonoCode>{trace.id}</MonoCode> },
+                { k: t("sequence"), v: String(trace.seq) },
                 {
-                  k: "Decision",
+                  k: t("decision"),
                   v: (
-                    <span title="accepted | rejected:<reason> | fallback:<reason> | skipped:<reason> — the deterministic policy/guard verdict class rides in this string">
+                    <span title={t("decisionVocabulary", { reason: "<reason>" })}>
                       <MonoCode>{trace.decision}</MonoCode>
                     </span>
                   ),
                 },
-                { k: "Decision class", v: <MonoCode>{decisionClass}</MonoCode> },
+                { k: t("decisionClass"), v: <MonoCode>{decisionClass}</MonoCode> },
                 {
-                  k: "Action kind",
+                  k: t("actionKind"),
                   v: trace.actionKind ? (
                     <MonoCode>{trace.actionKind}</MonoCode>
                   ) : (
-                    <NotInstrumented label="No validated action on this turn (fallback/rejected) — an honest null" />
+                    <NotInstrumented label={t("noValidatedAction")} />
                   ),
                 },
-                { k: "Rung", v: trace.rung },
+                { k: t("rung"), v: trace.rung },
                 {
-                  k: "Fallback reason",
+                  k: t("fallbackReason"),
                   v: trace.fallbackReason ? (
                     <MonoCode>{trace.fallbackReason}</MonoCode>
                   ) : (
-                    <span className="text-slate-400">none</span>
+                    <span className="text-slate-500">{t("none")}</span>
                   ),
                 },
-                { k: "Latency", v: `${trace.latencyMs} ms` },
-                { k: "Recorded at", v: trace.createdAt },
+                { k: t("latency"), v: t("latencyValue", { count: trace.latencyMs }) },
+                { k: t("recordedAt"), v: trace.createdAt },
               ]}
             />
           </div>
-          <p className="mt-3 rounded-xl border border-plane-100 bg-plane-50/60 px-3 py-2 text-[11.5px] font-semibold leading-snug text-slate-500">
-            Excluded by the sanitisation allowlist (a privacy decision, not a gap): the model
-            rationale, the full action payload, and the observation digest never leave tutor-svc.
-            Per-gate verdict details are not exposed by the ops API — only the decision string above.
-          </p>
+          <p className="mt-3 rounded-xl border border-plane-100 bg-plane-50/60 px-3 py-2 text-xs font-semibold leading-snug text-slate-500">
+            {t("privacyExclusion")}</p>
         </div>
 
-        <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-          <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-            Envelope bindings (exact versions this turn was decided under)
-          </h3>
+        <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+          <h3 className="text-xs font-extrabold text-slate-500">
+            {t("envelopeBindings")}</h3>
           <div className="mt-2">
             <FieldList
               rows={[
                 {
-                  k: "Profile version",
+                  k: t("profileVersion"),
                   v: trace.profileVersion ? (
                     <MonoCode>{trace.profileVersion}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded (pre-program trace row)" />
+                    <NotInstrumented label={t("notRecordedPreProgramTraceRow")} />
                   ),
                 },
                 {
-                  k: "Policy version",
+                  k: t("policyVersion"),
                   v: trace.policyVersion ? (
                     <MonoCode>{trace.policyVersion}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded (pre-program trace row)" />
+                    <NotInstrumented label={t("notRecordedPreProgramTraceRow")} />
                   ),
                 },
                 {
-                  k: "Prompt version",
+                  k: t("promptVersion"),
                   v: trace.promptVersion ? (
                     <MonoCode>{trace.promptVersion}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded (pre-program trace row)" />
+                    <NotInstrumented label={t("notRecordedPreProgramTraceRow")} />
                   ),
                 },
                 {
-                  k: "Serving mode",
+                  k: t("servingMode"),
                   v: trace.servingMode ? (
                     <MonoCode>{trace.servingMode}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded (pre-program trace row)" />
+                    <NotInstrumented label={t("notRecordedPreProgramTraceRow")} />
                   ),
                 },
                 {
-                  k: "Model id",
+                  k: t("modelId"),
                   v: trace.modelId ? (
                     <MonoCode>{trace.modelId}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded — deterministic turns bind no model" />
+                    <NotInstrumented label={t("modelBindingUnavailable")} />
                   ),
                 },
                 {
-                  k: "Deployment id",
+                  k: t("deploymentId"),
                   v: trace.deploymentId ? (
                     <MonoCode>{trace.deploymentId}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded — no serving deployment bound to this turn" />
+                    <NotInstrumented label={t("deploymentBindingUnavailable")} />
                   ),
                 },
                 {
-                  k: "Artifact digest",
+                  k: t("artifactDigest"),
                   v: trace.artifactDigest ? (
                     <MonoCode>{trace.artifactDigest}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded — no artifact attribution on this turn" />
+                    <NotInstrumented label={t("artifactBindingUnavailable")} />
                   ),
                 },
                 {
-                  k: "Correlation id",
+                  k: t("correlationId"),
                   v: trace.correlationId ? (
                     <MonoCode>{trace.correlationId}</MonoCode>
                   ) : (
-                    <NotInstrumented label="Not recorded (pre-program trace row)" />
+                    <NotInstrumented label={t("notRecordedPreProgramTraceRow")} />
                   ),
                 },
               ]}
             />
           </div>
-          <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
-            An absent binding renders as an em-dash with its reason — never a fabricated version.
-          </p>
+          <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">
+            {t("absentBindingNotice")}</p>
         </div>
       </section>
     </>

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { OctagonX, Pause, ShieldCheck } from "lucide-react";
+import { CircleAlert, OctagonX, Pause, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { MonoCode, ConsoleFooter } from "@/components/intel/IntelChrome";
 import {
   ControlChip,
@@ -74,17 +75,18 @@ function initialsOf(name: string): string {
 }
 
 function LifecycleCell({ lifecycle }: { lifecycle: TutorOpsLifecycle }) {
+  const t = useTranslations("platformB.tutorOps");
   return (
     <div>
       <ReadinessChip state={lifecycle.stage} />
-      <div className="mt-1 text-[11.5px] font-semibold tabular-nums text-slate-400">
-        {lifecycle.rolloutPercent}% rollout ·{" "}
-        <span title={lifecycle.persisted ? `persisted lifecycle row (updated by ${lifecycle.updatedBy ?? "unknown"})` : "no persisted lifecycle row — the profile registry's compile-time state governs"}>
-          {lifecycle.persisted ? "persisted" : "registry default"}
+      <div className="mt-1 text-xs font-semibold tabular-nums text-slate-500">
+        {t("rollout", { percent: lifecycle.rolloutPercent })} ·{" "}
+        <span title={lifecycle.persisted ? t("persistedLifecycleTitle", { actor: lifecycle.updatedBy ?? t("unknown") }) : t("registryDefaultTitle")}>
+          {lifecycle.persisted ? t("persisted") : t("registryDefault")}
         </span>
         {lifecycle.recertRequired ? (
-          <span className="ml-1 font-extrabold text-amber-700" title="recertification hold — stage advances blocked until a second approver clears it">
-            · recert hold
+          <span className="ml-1 font-extrabold text-amber-700" title={t("recertHoldTitle")}>
+            · {t("recertHold")}
           </span>
         ) : null}
       </div>
@@ -107,6 +109,8 @@ export function TutorOpsClient({
   operatorName: string;
   operatorEmail: string;
 }) {
+  const t = useTranslations("platformB.tutorOps");
+  const common = useTranslations("platformB.common");
   // Rows live in state so a control write can fold the API's post-write
   // control+gate echo back into the matrix without a full reload.
   const [rows, setRows] = useState<TutorOpsRow[]>(matrix?.tutors ?? []);
@@ -152,7 +156,7 @@ export function TutorOpsClient({
       } else if (!(res.status === "error" && res.error === "step_up_required")) {
         // step_up_required is NOT a failure — the step-up dialog opens and
         // retries; anything else is reported as the failure it is.
-        const error = res.status === "error" ? res.error : "control write did not land";
+          const error = res.status === "error" ? res.error : t("writeFailed");
         setReceipt({
           action,
           tutorKey: tutor.tutorKey,
@@ -172,7 +176,7 @@ export function TutorOpsClient({
     // would 400 the exchange as unknown_operation).
     const operation = stepUpOperationKeyFor(action);
     if (operation) {
-      await stepUp.run(operation, `${action} — ${tutor.name}`, mutate);
+          await stepUp.run(operation, t("actionTitle", { action: t(`actions.${action}`), name: tutor.name }), mutate);
     } else {
       await mutate();
     }
@@ -184,103 +188,112 @@ export function TutorOpsClient({
       <div
         data-e2e="tutor-ops-banner"
         className={cn(
-          "mb-3 flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-3 text-[13px] font-bold",
-          banner.level === "killed"
-            ? "border-red-200 bg-red-50 text-red-800"
-            : banner.level === "paused"
-              ? "border-amber-200 bg-amber-50 text-amber-800"
-              : "border-emerald-200 bg-emerald-50 text-emerald-800",
+          "mb-3 flex flex-wrap items-center gap-2 rounded-xl border px-4 py-3 text-sm font-bold",
+          readState !== "ok"
+            ? "border-amber-300 bg-amber-50 text-amber-900"
+            : banner.level === "killed"
+              ? "border-red-200 bg-red-50 text-red-800"
+              : banner.level === "paused"
+                ? "border-amber-200 bg-amber-50 text-amber-800"
+                : "border-emerald-200 bg-emerald-50 text-emerald-800",
         )}
       >
-        {banner.level === "killed" ? (
+        {readState !== "ok" ? (
+          <>
+            <CircleAlert className="h-4 w-4 shrink-0" aria-hidden />
+            <span>{t("controlsUnavailable")}</span>
+          </>
+        ) : banner.level === "killed" ? (
           <>
             <OctagonX className="h-4 w-4 shrink-0" aria-hidden />
             <span>
-              Kill switch engaged: {banner.killed.join(", ")}
+              {t("killSwitchEngaged", { tutors: banner.killed.join(", ") })}
               {banner.paused.length > 0 ? ` · paused: ${banner.paused.join(", ")}` : ""}
             </span>
           </>
         ) : banner.level === "paused" ? (
           <>
             <Pause className="h-4 w-4 shrink-0" aria-hidden />
-            <span>Paused: {banner.paused.join(", ")} — remaining tutors unaffected</span>
+            <span>{t("pausedBanner", { tutors: banner.paused.join(", ") })}</span>
           </>
         ) : (
           <>
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
             <span>
-              {rows.length > 0
-                ? "No operator switch engaged on any tutor"
-                : "Control states unavailable — this is not an all-clear"}
+              {t("noSwitchEngaged")}
             </span>
           </>
         )}
       </div>
 
       {/* Honest note: there is NO runtime global shutdown to offer. */}
-      <p className="mb-4 rounded-2xl border border-dashed border-plane-200 bg-plane-50/50 px-4 py-2.5 text-[12px] font-semibold text-slate-500">
-        Global agent gates are environment-controlled (AIVO_FEATURE_TUTOR_AGENTIC_MODE); no runtime
-        global shutdown exists yet. Per-tutor pause/kill and the persisted lifecycle actions below are
-        the real, audited controls. rollback_model / retire_adapter stay absent: no per-tutor model
-        artifact is served yet, so those buttons would affect nothing.
+      <p className="mb-4 rounded-xl border border-dashed border-plane-200 bg-plane-50/50 px-4 py-2.5 text-xs font-semibold text-slate-500">
+        {t("globalGateNote")}
       </p>
 
       {receipt ? (
         <div
           role="status"
           className={cn(
-            "mb-4 rounded-2xl border px-4 py-3 text-[12.5px] font-semibold",
+            "mb-4 rounded-xl border px-4 py-3 text-xs font-semibold",
             receipt.error ? "border-red-200 bg-red-50 text-red-800" : "border-plane-200 bg-white text-slate-600",
           )}
         >
           {receipt.error ? (
             <>
-              FAILED — {receipt.action} on {receipt.tutorName}: {receipt.error}. No control state changed.
+              {t("receiptFailed", {
+                action: t(`actions.${receipt.action}`),
+                name: receipt.tutorName,
+                error: receipt.error,
+              })}
             </>
           ) : (
             <>
-              Receipt: <b>{receipt.action}</b> landed on {receipt.tutorName}
+              {t("receiptTitle")}: <b>{t(`actions.${receipt.action}`)}</b> {t("receiptLanded", { name: receipt.tutorName })}
               {receipt.event ? (
                 <>
                   {" "}
-                  · event <MonoCode>{receipt.event}</MonoCode>
+                  · {t("event")} <MonoCode>{receipt.event}</MonoCode>
                 </>
               ) : null}{" "}
-              · gate now <MonoCode>{receipt.gateReasonCode}</MonoCode> · by{" "}
-              <MonoCode>{receipt.updatedBy}</MonoCode> at <MonoCode>{receipt.updatedAt}</MonoCode> —
-              echoed by tutor-svc, recorded on its audit chain.
+              · {t("gateNow")} <MonoCode>{receipt.gateReasonCode}</MonoCode> · {t("by", { actor: receipt.updatedBy })} {t("at")} <MonoCode>{receipt.updatedAt}</MonoCode> — {t("auditEcho")}
             </>
           )}
         </div>
       ) : null}
 
-      <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
         {rows.length === 0 ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-[13.5px] font-semibold text-freshness-unavailable">
-              The readiness matrix could not be read
-              {reasonCode ? <MonoCode className="ml-1.5 text-red-600">{reasonCode.toUpperCase()}</MonoCode> : null}
-              {readState === "empty" ? " (the backend returned zero tutors — registry drift)" : ""}
-              . Nothing below is real data — control switches are NOT known to be off.
+            <p className="text-sm font-semibold text-freshness-unavailable">
+              {t("matrixUnavailable")}
+              {reasonCode ? <MonoCode className="ml-1.5 text-red-700">{reasonCode.toUpperCase()}</MonoCode> : null}
+              {readState === "empty" ? ` ${t("registryDrift")}` : ""}
+              . {t("switchesUnknown")}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1560px] text-left text-[13px]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={common("tableRegion")}
+            className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <table className="w-full min-w-[1560px] text-left text-sm">
               <thead>
-                <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                  <th className="sticky left-0 z-10 bg-white py-2.5 pl-5 pr-3">Tutor</th>
-                  <th className="py-2.5 pr-3">Profile</th>
-                  <th className="py-2.5 pr-3">Stage · rollout</th>
-                  <th className="py-2.5 pr-3">Latency (7d)</th>
-                  <th className="py-2.5 pr-3">Fallback (7d)</th>
-                  <th className="py-2.5 pr-3">Tool failures (7d)</th>
-                  <th className="py-2.5 pr-3">Sessions</th>
-                  <th className="py-2.5 pr-3">Incidents</th>
-                  <th className="py-2.5 pr-3">Tools</th>
-                  <th className="py-2.5 pr-3">Control</th>
-                  <th className="py-2.5 pr-3">Gate</th>
-                  <th className="py-2.5 pr-5">Actions</th>
+                <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
+                  <th className="sticky left-0 z-10 bg-white py-2.5 pl-5 pr-3">{t("columns.tutor")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.profile")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.stageRollout")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.latencyWindow", { days: 7 })}</th>
+                  <th className="py-2.5 pr-3">{t("columns.fallbackWindow", { days: 7 })}</th>
+                  <th className="py-2.5 pr-3">{t("columns.toolFailuresWindow", { days: 7 })}</th>
+                  <th className="py-2.5 pr-3">{t("columns.sessions")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.incidents")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.tools")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.control")}</th>
+                  <th className="py-2.5 pr-3">{t("columns.gate")}</th>
+                  <th className="py-2.5 pr-5">{t("columns.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -291,19 +304,23 @@ export function TutorOpsClient({
                       <td className="sticky left-0 z-10 bg-white py-3 pl-5 pr-3">
                         <Link
                           href={`/platform/tutor-ops/${row.tutorKey}`}
-                          className="flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-aivo-primary"
+                          className="flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                         >
-                          <span aria-hidden className="text-[18px]">{row.emoji}</span>
                           <span className="min-w-0">
                             <span className="block truncate font-bold text-ink">{row.name}</span>
-                            <span className="block truncate text-[11.5px] font-semibold text-slate-400">
+                            <span className="block truncate text-xs font-semibold text-slate-500">
                               {row.subject} · <MonoCode>{row.tutorKey}</MonoCode>
                             </span>
                           </span>
                         </Link>
                       </td>
                       <td className="py-3 pr-3">
-                        <MonoCode title={`persona ${row.personaVersion} · toolset ${row.toolsetVersion} · policy ${row.actionPolicyVersion} · registry readiness ${row.readinessState}`}>
+                        <MonoCode title={t("profileTitle", {
+                          persona: row.personaVersion,
+                          toolset: row.toolsetVersion,
+                          policy: row.actionPolicyVersion,
+                          readiness: row.readinessState,
+                        })}>
                           {row.profileVersion}
                         </MonoCode>
                       </td>
@@ -312,62 +329,62 @@ export function TutorOpsClient({
                       <td className="py-3 pr-3">
                         <LifecycleCell lifecycle={row.lifecycle} />
                       </td>
-                      <td className="py-3 pr-3 text-[12px] font-semibold text-slate-500">
+                      <td className="py-3 pr-3 text-xs font-semibold text-slate-500">
                         {row.metrics.noTraffic ? (
-                          <span title="tutor-svc reported zero traces in the window (explicit no_traffic note)">
-                            no traffic
+                          <span title={t("noTrafficTitle")}>
+                            {t("noTraffic")}
                           </span>
                         ) : (
                           <div className="tabular-nums">
                             {row.metrics.p95LatencyMs != null ? (
-                              <>p95 {row.metrics.p95LatencyMs} ms</>
+                              <>{t("p95Latency", { milliseconds: row.metrics.p95LatencyMs })}</>
                             ) : (
-                              <NotInstrumented label="p95 could not be computed from the trace store on this read" />
+                              <NotInstrumented label={t("p95Unavailable")} />
                             )}
-                            <div className="text-slate-400">avg {row.metrics.avgLatencyMs} ms</div>
+                            <div className="text-slate-500">{t("avgLatency", { milliseconds: row.metrics.avgLatencyMs })}</div>
                           </div>
                         )}
                       </td>
-                      <td className="py-3 pr-3 text-[12px] font-semibold text-slate-500">
+                      <td className="py-3 pr-3 text-xs font-semibold text-slate-500">
                         {row.metrics.noTraffic ? (
-                          <span>no traffic</span>
+                          <span>{t("noTraffic")}</span>
                         ) : (
                           <div className="tabular-nums">
                             {(row.metrics.fallbackRate * 100).toFixed(1)}%
-                            <div className="text-slate-400">{row.metrics.turns} turns</div>
+                            <div className="text-slate-500">{t("turns", { count: row.metrics.turns })}</div>
                           </div>
                         )}
                       </td>
                       {/* Honestly absent: traces do not record per-tool results. */}
                       <td className="py-3 pr-3">
-                        <NotInstrumented label="Decision traces do not record per-tool results — a per-tool failure rate cannot be computed honestly yet" />
+                        <NotInstrumented label={t("toolFailureUnavailable")} />
                       </td>
-                      <td className="py-3 pr-3 text-[12px] font-semibold tabular-nums text-slate-500">
+                      <td className="py-3 pr-3 text-xs font-semibold tabular-nums text-slate-500">
                         {row.activeSessions.state === "ok" ? (
-                          <span title={row.activeSessions.basis ?? "persisted open agent sessions"}>
+                          <span title={row.activeSessions.basis ?? t("persistedOpenSessions")}>
                             {row.activeSessions.count}
                           </span>
                         ) : (
-                          <NotInstrumented label="Active-session read failed — not a zero" />
+                          <NotInstrumented label={t("activeSessionsUnavailable")} />
                         )}
                       </td>
-                      <td className="py-3 pr-3 text-[12px] font-semibold tabular-nums">
+                      <td className="py-3 pr-3 text-xs font-semibold tabular-nums">
                         {row.openIncidents.state === "ok" ? (
                           <span className={cn(row.openIncidents.count > 0 ? "text-red-700" : "text-slate-500")}>
-                            {row.openIncidents.count} open
+                            {t("openIncidents", { count: row.openIncidents.count })}
                           </span>
                         ) : (
-                          <NotInstrumented label="Incident read failed — not a zero" />
+                          <NotInstrumented label={t("incidentCountUnavailable")} />
                         )}
                       </td>
-                      <td className="py-3 pr-3 text-[12px] font-semibold tabular-nums">
+                      <td className="py-3 pr-3 text-xs font-semibold tabular-nums">
                         {disabledTools > 0 ? (
                           <span className="text-red-700" title={row.tools.filter((t) => t.disabled).map((t) => t.toolId).join(", ")}>
-                            {disabledTools}/{row.tools.length} killed
+                            {t("toolsKilled", { disabled: disabledTools, total: row.tools.length })}
                           </span>
                         ) : (
-                          <span className="text-slate-500" title={row.domainTools.join(", ") || "no domain tools"}>
-                            {row.tools.length} armed
+                          <span className="text-slate-500" title={row.domainTools.join(", ") || t("noDomainTools")}>
+                            {t("toolsArmed", { count: row.tools.length })}
                           </span>
                         )}
                       </td>
@@ -381,19 +398,19 @@ export function TutorOpsClient({
                         {canManage ? (
                           <div className="flex flex-wrap gap-1.5">
                             {row.control.paused ? (
-                              <RowAction label="Resume" onClick={() => setConfirm({ action: "resume", tutor: row })} />
+                              <RowAction label={t("actions.resume")} onClick={() => setConfirm({ action: "resume", tutor: row })} />
                             ) : (
-                              <RowAction label="Pause" onClick={() => setConfirm({ action: "pause", tutor: row })} />
+                              <RowAction label={t("actions.pause")} onClick={() => setConfirm({ action: "pause", tutor: row })} />
                             )}
                             {row.control.killSwitch ? (
-                              <RowAction danger label="Restore" onClick={() => setConfirm({ action: "restore", tutor: row })} />
+                              <RowAction danger label={t("actions.restore")} onClick={() => setConfirm({ action: "restore", tutor: row })} />
                             ) : (
-                              <RowAction danger label="Kill" onClick={() => setConfirm({ action: "kill", tutor: row })} />
+                              <RowAction danger label={t("actions.kill")} onClick={() => setConfirm({ action: "kill", tutor: row })} />
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] font-semibold text-slate-300" title="Read-only seat — pause/kill require a manage seat">
-                            read-only
+                          <span className="text-xs font-semibold text-slate-500" title={t("readOnlyTitle")}>
+                            {t("readOnly")}
                           </span>
                         )}
                       </td>
@@ -406,12 +423,11 @@ export function TutorOpsClient({
         )}
         <ConsoleFooter>
           <span>
-            {rows.length} of 14 tutor agents · matrix read server-side from tutor-svc
-            {matrix ? ` · ${matrix.windowDays}-day trace window` : ""}
+            {t("matrixFooter", { count: rows.length, total: 14 })}
+            {matrix ? ` · ${t("windowDays", { days: matrix.windowDays })}` : ""}
           </span>
           <span>
-            Kill / restore and stage actions are step-up guarded; pause / resume are role-gated soft
-            stops · read-only elsewhere
+            {t("controlFooter")}
           </span>
         </ConsoleFooter>
       </section>
@@ -441,7 +457,7 @@ function RowAction({ label, onClick, danger }: { label: string; onClick: () => v
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-lg border px-2 py-1 text-[11.5px] font-extrabold transition",
+        "rounded-lg border px-2 py-1 text-xs font-extrabold transition",
         danger
           ? "border-red-200 text-red-700 hover:bg-red-50"
           : "border-plane-200 text-slate-600 hover:bg-plane-50",

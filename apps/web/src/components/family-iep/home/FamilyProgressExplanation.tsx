@@ -61,10 +61,10 @@ export function FamilyProgressExplanation({ learnerId }: { learnerId: string }) 
       <BackPill href={`/family/${learnerId}`} label={backLabel} />
 
       <div>
-        <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+        <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
           {t("progressTitle")}
         </h1>
-        <p className="mt-1 text-[14px] font-semibold" style={{ color: WARM.tertiary }}>
+        <p className="mt-1 text-sm font-semibold" style={{ color: WARM.tertiary }}>
           {t("progressSubtitle")}
         </p>
       </div>
@@ -77,28 +77,28 @@ export function FamilyProgressExplanation({ learnerId }: { learnerId: string }) 
         <>
           {overview.goals.map((g) => (
             <WarmCard key={g.id} className="flex flex-col gap-2">
-              <div className="text-[11px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
+              <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
                 {g.domain.replace(/_/g, " ")}
               </div>
-              <div className="text-[14.5px] font-extrabold leading-relaxed" style={{ color: WARM.ink }}>
+              <div className="text-sm font-extrabold leading-relaxed" style={{ color: WARM.ink }}>
                 {g.statement}
               </div>
               <div
-                className="self-start rounded-[14px] px-3.5 py-2 text-[13px] font-bold"
+                className="self-start rounded-lg px-3.5 py-2 text-sm font-bold"
                 style={{ background: WARM.greenBg, border: `1px solid ${WARM.greenBorder}`, color: WARM.greenText }}
               >
                 {t("goalProgressLabel")} {g.progress}
               </div>
               <Link
                 href={`/family/${learnerId}/goals/${g.id}`}
-                className="inline-flex min-h-[44px] items-center self-start rounded-full px-4 text-[12.5px] font-extrabold"
+                className="inline-flex min-h-[44px] items-center self-start rounded-full px-4 text-xs font-extrabold"
                 style={{ border: `1.5px solid ${WARM.purpleBorder}`, background: WARM.purpleTint, color: WARM.purpleText }}
               >
                 {t("progressGoalCta")}
               </Link>
             </WarmCard>
           ))}
-          <p className="text-[12.5px] font-semibold leading-relaxed" style={{ color: WARM.tertiary }}>
+          <p className="text-xs font-semibold leading-relaxed" style={{ color: WARM.tertiary }}>
             {t("progressSourceNote")}
           </p>
         </>

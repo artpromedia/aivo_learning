@@ -285,7 +285,7 @@ export const CATEGORIES: HelpCategory[] = [
     slug: "mobile-tablet",
     title: "Mobile & Tablet",
     shortTitle: "Mobile & Tablet",
-    description: "Using AIVO on phones and tablets: install, sign in, sync, accessibility, and offline behavior.",
+    description: "Using Aivo on phones and tablets: install, sign in, sync, accessibility, and offline behavior.",
     icon: "Smartphone",
     emoji: "📱",
     accent: "var(--tutor-pixel)",

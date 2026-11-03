@@ -25,6 +25,8 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type { ExplainerScript } from "@aivo/lesson-media";
 import { cueAt, globalCues, remainingSeconds, sceneAt, wrapCaption } from "@aivo/lesson-media";
 import { useReducedMotion } from "@aivo/learner-ui";
@@ -317,18 +319,18 @@ export function ExplainerPlayer({
   // real breakpoint steps rather than a percentage of the inherited font
   // size, which resolved to almost nothing and always clamped to the floor.
   const captionSizeClass = largeText
-    ? "text-[19px] sm:text-[21px] lg:text-[24px]"
-    : "text-[16px] sm:text-[18px] lg:text-[21px]";
+    ? "text-lg sm:text-xl lg:text-2xl"
+    : "text-base sm:text-lg lg:text-xl";
 
   const transcriptRail = (
     <aside
       aria-label={t("transcript")}
       className={cn(
-        "min-w-0 flex-col gap-2 rounded-[16px] border border-subtle bg-white p-4 lg:flex",
+        "min-w-0 flex-col gap-2 rounded-lg border border-subtle bg-white p-4 lg:flex",
         transcriptOpen ? "flex" : "hidden",
       )}
     >
-      <h5 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("transcriptHeading")}</h5>
+      <h5 className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("transcriptHeading")}</h5>
       <ol role="list" className="m-0 flex max-h-[320px] list-none flex-col gap-0.5 overflow-y-auto p-0 lg:max-h-[420px]">
         {script.transcript.map((block, index) => {
           const current = block.sceneId === currentSceneId;
@@ -339,7 +341,7 @@ export function ExplainerPlayer({
                 aria-current={current || undefined}
                 onClick={() => seekTo(block.startMs)}
                 className={cn(
-                  "block min-h-[44px] w-full rounded-[10px] px-2.5 py-2 text-left text-[13px] leading-relaxed hover:bg-surface",
+                  "block min-h-[44px] w-full rounded-md px-2.5 py-2 text-left text-sm leading-relaxed hover:bg-surface",
                   current ? "font-bold" : "font-semibold text-body",
                   FOCUS_RING,
                 )}
@@ -361,12 +363,12 @@ export function ExplainerPlayer({
           onClick={toggleReadTranscript}
           aria-pressed={readingAloud}
           className={cn(
-            "mt-auto flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] border border-subtle bg-white px-4 text-[13.5px] font-extrabold text-ink hover:bg-surface",
+            "mt-auto flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-subtle bg-white px-4 text-sm font-extrabold text-ink hover:bg-surface",
             FOCUS_RING,
           )}
           style={ringStyle(tutorColor)}
         >
-          <span aria-hidden>🔊</span>
+          <LearnerUiIcon name="volume" className="size-4" />
           {readingAloud ? t("stopTranscriptAloud") : t("readTranscriptAloud")}
         </button>
       )}
@@ -388,22 +390,22 @@ export function ExplainerPlayer({
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="grid size-10 shrink-0 place-items-center rounded-[11px] border text-[20px]"
+            className="grid size-10 shrink-0 place-items-center rounded-md border text-xl"
             style={{ borderColor: `color-mix(in srgb, ${tutorColor} 35%, white)`, background: `color-mix(in srgb, ${tutorColor} 8%, white)` }}
           >
             {script.tutorEmoji}
           </span>
           <div className="min-w-0 flex-1">
-            <h4 className={cn("truncate font-heading font-bold text-ink", largeText ? "text-[19px]" : "text-[17px]")}>
+            <h4 className={cn("truncate font-heading font-bold text-ink", largeText ? "text-lg" : "text-lg")}>
               {script.lessonTitle}
             </h4>
-            <p className="text-[12px] font-bold text-muted">{t("optionalIntro")}</p>
+            <p className="text-xs font-bold text-muted">{t("optionalIntro")}</p>
           </div>
           <button
             type="button"
             onClick={skipToLesson}
             className={cn(
-              "min-h-[48px] shrink-0 rounded-pill border bg-white px-5 text-[13.5px] font-extrabold",
+              "min-h-[48px] shrink-0 rounded-pill border bg-white px-5 text-sm font-extrabold",
               FOCUS_RING,
             )}
             style={{
@@ -418,7 +420,7 @@ export function ExplainerPlayer({
 
         {/* ---- dark stage -------------------------------------------------- */}
         <div
-          className="relative w-full overflow-hidden rounded-[20px]"
+          className="relative w-full overflow-hidden rounded-lg"
           style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, var(--explainer-field-from), var(--explainer-field-to))" }}
         >
           {/* Tap-to-toggle surface: a real button, but a REDUNDANT one (the
@@ -440,7 +442,7 @@ export function ExplainerPlayer({
           />
           {!playing && !done && (
             <div className="pointer-events-none absolute inset-0 z-[1] grid place-items-center bg-black/25">
-              <span className="rounded-pill px-5 py-2.5 text-[15px] font-extrabold text-white" style={{ background: "rgba(10,8,20,0.75)" }}>
+              <span className="rounded-pill px-5 py-2.5 text-base font-extrabold text-white" style={{ background: "rgba(10,8,20,0.75)" }}>
                 {t("pausedLine")}
               </span>
             </div>
@@ -449,7 +451,7 @@ export function ExplainerPlayer({
             <div className="pointer-events-none absolute inset-x-0 bottom-[64px] z-[2] flex justify-center px-4">
               <p
                 data-testid="explainer-caption"
-                className={cn("max-w-[92%] rounded-[10px] px-4 py-2 text-center font-bold text-white", captionSizeClass)}
+                className={cn("max-w-[92%] rounded-md px-4 py-2 text-center font-bold text-white", captionSizeClass)}
                 style={{
                   background: "var(--explainer-caption-scrim)",
                   lineHeight: 1.35,
@@ -470,7 +472,7 @@ export function ExplainerPlayer({
               pressed={playing}
               onClick={togglePlay}
             >
-              <span aria-hidden>{playing ? "❚❚" : "▶"}</span>
+              {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
             </StageButton>
             <input
               type="range"
@@ -488,11 +490,11 @@ export function ExplainerPlayer({
               className="explainer-seek h-11 min-w-[80px] flex-1 accent-current"
               style={{ color: "var(--explainer-accent)" }}
             />
-            <span className="hidden text-[12px] font-extrabold text-white/85 sm:inline">
+            <span className="hidden text-xs font-extrabold text-white/85 sm:inline">
               {t("sceneCount", { current: scene.index + 1, total: script.scenes.length })}
             </span>
             {captionsLocked ? (
-              <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-white/15 px-3 py-1 text-[11.5px] font-extrabold text-white">
+              <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-white/15 px-3 py-1 text-xs font-extrabold text-white">
                 <span aria-hidden>CC</span>
                 <span className="hidden sm:inline">{t("captionsOnChip")}</span>
               </span>
@@ -504,11 +506,15 @@ export function ExplainerPlayer({
                 glyph="CC"
               />
             )}
-            <StageChip label={t("replay10")} onClick={() => seekTo(playheadMs - 10_000, "replay10")} glyph="↻" />
+            <StageChip
+              label={t("replay10")}
+              onClick={() => seekTo(playheadMs - 10_000, "replay10")}
+              glyph={<RotateCcw className="size-3.5" aria-hidden />}
+            />
             {reducedMotion && (
               <span
                 data-testid="explainer-reduced-motion-chip"
-                className="hidden rounded-pill bg-white/15 px-3 py-1 text-[11.5px] font-extrabold text-white sm:inline"
+                className="hidden rounded-pill bg-white/15 px-3 py-1 text-xs font-extrabold text-white sm:inline"
               >
                 {t("reducedMotionOn")} <span aria-hidden>✓</span>
               </span>
@@ -526,18 +532,18 @@ export function ExplainerPlayer({
                   type="button"
                   aria-current={current || undefined}
                   onClick={() => seekTo(sceneStarts[index])}
-                  className={cn("min-h-[44px] w-full rounded-[12px] border-2 px-2.5 py-2 text-left", FOCUS_RING)}
+                  className={cn("min-h-[44px] w-full rounded-lg border-2 px-2.5 py-2 text-left", FOCUS_RING)}
                   style={{
                     borderColor: current ? tutorColor : "var(--border-subtle, #E2E8F0)",
                     background: current ? `color-mix(in srgb, ${tutorColor} 10%, white)` : "#fff",
                     ...ringStyle(tutorColor),
                   }}
                 >
-                  <span className="block text-[10.5px] font-extrabold uppercase tracking-wide text-muted">
+                  <span className="block text-xs font-extrabold uppercase tracking-wide text-muted">
                     {t("sceneNumber", { n: index + 1 })}
                   </span>
                   <span
-                    className={cn("block text-[12px] font-extrabold", !current && "text-body")}
+                    className={cn("block text-xs font-extrabold", !current && "text-body")}
                     style={current ? { color: tutorInk } : undefined}
                   >
                     {s.label}
@@ -551,7 +557,7 @@ export function ExplainerPlayer({
         {/* ---- secondary controls ----------------------------------------- */}
         <div className="flex items-center gap-2">
           <ControlButton label={t("speed")} tutorColor={tutorColor} tutorInk={tutorInk} onClick={cycleSpeed}>
-            <span aria-hidden className="text-[12px] font-black">{speed}×</span>
+            <span aria-hidden className="text-xs font-black">{speed}×</span>
           </ControlButton>
           <ControlButton
             label={t("soundToggle")}
@@ -560,7 +566,7 @@ export function ExplainerPlayer({
             tutorInk={tutorInk}
             onClick={() => setVoiceOn((v) => !v)}
           >
-            <span aria-hidden>{voiceOn ? "🔊" : "🔇"}</span>
+            <LearnerUiIcon name={voiceOn ? "volume" : "volumeOff"} className="size-4" />
           </ControlButton>
           {/* The rail is permanent from lg up, so its toggle only exists
               where it has something to reveal. */}
@@ -572,7 +578,7 @@ export function ExplainerPlayer({
             onClick={toggleTranscript}
             className="lg:hidden"
           >
-            <span aria-hidden className="text-[12px] font-black">T</span>
+            <span aria-hidden className="text-xs font-black">T</span>
           </ControlButton>
           <ControlButton
             label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
@@ -582,16 +588,16 @@ export function ExplainerPlayer({
             onClick={toggleFullscreen}
             buttonRef={fullscreenBtnRef}
           >
-            <span aria-hidden className="text-[14px] font-black">⛶</span>
+            <span aria-hidden className="text-sm font-black">⛶</span>
           </ControlButton>
           <div className="ml-auto flex items-center gap-3">
             {/* Only the scene change is announced. The countdown sits beside
                 it as plain text: a live region on a per-second value would
                 talk over everything else. */}
-            <span aria-live="polite" className="text-[12.5px] font-extrabold text-muted">
+            <span aria-live="polite" className="text-xs font-extrabold text-muted">
               {t("sceneOf", { current: scene.index + 1, total: script.scenes.length, label: scene.label })}
             </span>
-            <span className="text-[12px] font-bold text-muted-faint">{t("remaining", { seconds: remaining })}</span>
+            <span className="text-xs font-bold text-muted-faint">{t("remaining", { seconds: remaining })}</span>
           </div>
         </div>
       </div>
@@ -619,7 +625,7 @@ function StageButton({
       aria-label={label}
       aria-pressed={pressed}
       onClick={onClick}
-      className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white text-[16px] font-extrabold text-ink", FOCUS_RING)}
+      className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white text-base font-extrabold text-ink", FOCUS_RING)}
       style={ringStyle(STAGE_RING)}
     >
       {children}
@@ -639,7 +645,7 @@ function StageChip({
 }: {
   label: string;
   pressed?: boolean;
-  glyph: string;
+  glyph: React.ReactNode;
   onClick: () => void;
 }) {
   return (
@@ -649,7 +655,7 @@ function StageChip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-pill bg-white/15 px-3 text-[11.5px] font-extrabold text-white hover:bg-white/25",
+        "flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-pill bg-white/15 px-3 text-xs font-extrabold text-white hover:bg-white/25",
         FOCUS_RING,
       )}
       style={ringStyle(STAGE_RING)}
@@ -690,7 +696,7 @@ function ControlButton({
       aria-expanded={expanded}
       onClick={onClick}
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full border bg-white text-[15px] transition hover:bg-surface",
+        "grid size-11 shrink-0 place-items-center rounded-full border bg-white text-base transition hover:bg-surface",
         FOCUS_RING,
         className,
       )}

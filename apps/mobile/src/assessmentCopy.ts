@@ -14,14 +14,14 @@ export const SECTION_COPY: Record<
   focus: {
     eyebrow: "Focus areas",
     title: "Where should we begin?",
-    sub: "Pick the subjects you’d most like AIVO to focus on first — you can change these anytime.",
+    sub: "Pick the subjects you’d most like Aivo to focus on first — you can change these anytime.",
     say: "Let’s start with what matters most to you.",
     q: { q: "What should we focus on first?" },
   },
   interests: {
     eyebrow: "What they love",
     title: "What lights them up?",
-    sub: "AIVO weaves your child’s favorite things into examples, so lessons feel like play.",
+    sub: "Aivo weaves your child’s favorite things into examples, so lessons feel like play.",
     say: "I love learning what makes them light up!",
     q: { q: "Pick a few favorite things." },
   },
@@ -49,7 +49,7 @@ export const SECTION_COPY: Record<
   goals: {
     eyebrow: "Goals",
     title: "What you’re hoping for.",
-    sub: "Tell us what would feel like a win. AIVO shapes the plan around it.",
+    sub: "Tell us what would feel like a win. Aivo shapes the plan around it.",
     say: "Almost there! Then I’ll build their plan.",
     q: { q: "What would you love help with?" },
   },

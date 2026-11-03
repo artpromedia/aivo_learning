@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 import { StateChip } from "@/components/adaptive/StateChip";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 
 export interface WhyThisDrawerProps {
   item: TodayPlanItemVM | null;
@@ -60,13 +61,13 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
             className="flex h-10 w-10 items-center justify-center rounded-xl text-xl"
             style={{ backgroundColor: item.tutor.tint }}
           >
-            {item.tutor.emoji}
+            <TutorAvatar slug={item.tutor.id} size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-violet-600">
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-violet-600">
               {t("title")}
             </p>
-            <h2 className="truncate font-heading text-[17px] font-semibold text-slate-900">
+            <h2 className="truncate font-heading text-lg font-semibold text-slate-900">
               {title}
             </h2>
           </div>
@@ -83,7 +84,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {why.sections.map((section) => (
             <section key={section.headingKey}>
-              <h3 className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-slate-600">
+              <h3 className="mb-1 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-600">
                 {t(section.headingKey)}
               </h3>
               <p className="text-sm font-semibold leading-relaxed text-slate-700">
@@ -103,7 +104,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
           ) : null}
           {why.choices.length > 0 ? (
             <section>
-              <h3 className="mb-2 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-slate-600">
+              <h3 className="mb-2 text-xs font-extrabold uppercase tracking-[0.12em] text-slate-600">
                 {t("chooseHow")}
               </h3>
               <div className="flex flex-col gap-2">
@@ -118,7 +119,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
                       {choice.emoji}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px] font-extrabold text-slate-900">
+                      <span className="block text-sm font-extrabold text-slate-900">
                         {choice.title}
                       </span>
                       <span className="block text-xs font-semibold text-slate-600">
@@ -140,7 +141,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
             <button
               type="button"
               onClick={() => onStart(item)}
-              className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40 hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 motion-reduce:transform-none"
+              className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40 hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 motion-reduce:transform-none"
             >
               {t(why.ctaLabelKey)}
             </button>

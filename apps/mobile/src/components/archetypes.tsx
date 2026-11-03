@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Switch, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS } from "@mobile/theme";
 import { Avatar, EmojiTile, Tag, Card, HeadingText } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import type { PageSection, PageItem } from "@mobile/components/content";

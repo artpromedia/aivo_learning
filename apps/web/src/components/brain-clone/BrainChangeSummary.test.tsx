@@ -94,7 +94,7 @@ describe("BrainChangeSummary rendering", () => {
     await render(
       <BrainChangeSummary learnerFirstName="Amara" changes={[change()]} onAck={() => {}} />,
     );
-    expect(container.textContent).toContain("AIVO found new insights about Amara");
+    expect(container.textContent).toContain("Aivo found new insights about Amara");
     expect(container.textContent).toContain("1 change needs your acknowledgement");
     expect(container.textContent).toContain("Read-aloud is now offered in every subject");
     expect(container.textContent).toContain("Areas touched: supports.readAloud");

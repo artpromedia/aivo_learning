@@ -48,8 +48,7 @@ import {
 } from "@/lib/api/learning-experience/classroom";
 import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
 import type {
-  ArtifactContent, ArtifactRevision, ClassroomLive, CoLearningSession, CoachView, ContributionKind, Debrief, LearnerGoal,
-  OfflineManifest, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
+  ArtifactContent, ArtifactRevision, ClassroomLive, CoachView, ContributionKind, Debrief, LearnerGoal, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
 } from "./types";
 import type {
   OfflineCatalogPackage,
@@ -62,13 +61,41 @@ import type {
 import { lxCall, type LxResult } from "./transport";
 
 const LEARNING = "/api/bff/learning/api/learning";
-const FAMILY = "/api/bff/family/api/family";
 const encode = encodeURIComponent;
 const q = (key: string, value: string) => `${key}=${encode(value)}`;
 const keys = new Map<string, string>();
 const templateCache = new Map<string, ProjectTemplate>();
 const portfolioCache = new Map<string, PortfolioEntry>();
 const artifactVersions = new Map<string, number>();
+
+type ObjectiveWire = { ref?: string; objectiveId?: string; label?: string; subjectKey?: string; subject?: string };
+type RevisionWire = {
+  id?: string; revisionId?: string; baseRevisionId?: string | null; parentRevisionIds?: string[];
+  content?: { blocks?: Array<{ type?: string; mediaId?: string; altText?: string; text?: string }> };
+  createdAt?: string; provenance?: { contributions?: unknown }; contributions?: unknown;
+};
+type MilestoneWire = { id?: string; milestoneId?: string; title?: string; label?: string; status?: Project["milestones"][number]["state"]; state?: Project["milestones"][number]["state"]; version?: number };
+type ArtifactWire = {
+  id: string; artifactId?: string; title?: string; headRevisionId?: string; currentRevisionId?: string; version?: number;
+  revisions?: RevisionWire[]; conflictedRevisions?: RevisionWire[]; head?: RevisionWire;
+  feedback?: Array<{ id?: string; revisionId?: string; authorKind?: string; body?: string; currency?: string; createdAt?: string }>;
+  openSuggestions?: Array<{ id?: string; baseRevisionId?: string; source?: string; proposedText?: string; status?: Project["suggestions"][number]["state"] }>;
+};
+type ProjectWire = {
+  id: string; projectId?: string; learnerId?: string; version?: number; drivingQuestion?: string; question?: string;
+  objectiveRefs?: ObjectiveWire[]; status: Project["state"]; state?: Project["state"]; updatedAt?: string;
+};
+type ProjectResponse = (ProjectWire | { project: ProjectWire }) & { artifacts?: ArtifactWire[]; milestones?: MilestoneWire[] };
+type TemplateWire = Omit<ProjectTemplate, "templateId" | "question" | "objectiveIds" | "objectiveRefs"> & {
+  key: string; drivingQuestion: string; reviewStatus?: string; objectiveRefs?: ObjectiveWire[];
+};
+type ShareWire = {
+  id?: string; shareId?: string; entryId?: string; projectId?: string; artifactId?: string; revisionId?: string; title?: string;
+  audience: PortfolioShareAudience; audienceNames?: string[]; status: PortfolioShare["state"]; createdAt?: string;
+  copyNotice?: string; downloadedCopies?: number;
+};
+type EntryWire = { id: string; projectId?: string; artifactId: string; revisionId: string; title?: string; status?: string; shares?: ShareWire[] };
+type SharePreviewWire = { audienceAvailable: boolean; revision: RevisionWire; copyNotice?: string; members?: Array<{ displayName: string }> };
 
 function fromVoiceResult<T>(result: Result<T>): LxResult<T> {
   if (result.status === "success" && result.data !== undefined) return { ok: true, data: result.data };
@@ -135,14 +162,14 @@ function contributionKinds(value: unknown): ArtifactRevision["contributions"] {
   });
 }
 
-function revisionView(revision: any): ArtifactRevision {
+function revisionView(revision: RevisionWire): ArtifactRevision {
   const blocks = Array.isArray(revision?.content?.blocks) ? revision.content.blocks : [];
   const first = blocks[0] ?? {};
   const content: ArtifactContent = first.type === "media"
     ? { kind: "photo", mediaId: String(first.mediaId ?? ""), altText: String(first.altText ?? "") }
     : first.type === "drawing"
       ? { kind: "drawing", mediaId: String(first.mediaId ?? "") }
-      : { kind: "text", text: blocks.map((block: any) => String(block.text ?? "")).join("\n") };
+      : { kind: "text", text: blocks.map((block) => String(block.text ?? "")).join("\n") };
   return {
     revisionId: String(revision?.id ?? revision?.revisionId ?? ""),
     parentRevisionId: revision?.baseRevisionId ?? revision?.parentRevisionIds?.[0] ?? null,
@@ -152,8 +179,8 @@ function revisionView(revision: any): ArtifactRevision {
   };
 }
 
-function projectView(response: any): Project {
-  const wire = response?.project ?? response;
+function projectView(response: ProjectResponse): Project {
+  const wire = "project" in response ? response.project : response;
   const artifacts = Array.isArray(response?.artifacts) ? response.artifacts : [];
   const milestones = Array.isArray(response?.milestones) ? response.milestones : [];
   return {
@@ -161,35 +188,36 @@ function projectView(response: any): Project {
     learnerId: String(wire.learnerId ?? ""),
     version: Number(wire.version ?? 0),
     question: String(wire.drivingQuestion ?? wire.question ?? ""),
-    objectives: (wire.objectiveRefs ?? []).map((item: any) => ({
+    objectives: (wire.objectiveRefs ?? []).map((item) => ({
       objectiveId: String(item.ref ?? item.objectiveId ?? ""),
       label: String(item.label ?? item.ref ?? ""),
       subject: String(item.subjectKey ?? item.subject ?? ""),
     })),
     state: wire.status ?? wire.state,
-    milestones: milestones.map((item: any) => ({
+    milestones: milestones.map((item) => ({
       milestoneId: String(item.id ?? item.milestoneId ?? ""),
       label: String(item.title ?? item.label ?? ""),
       state: item.status ?? item.state ?? "planned",
       version: Number(item.version ?? wire.version ?? 0),
     })),
-    artifacts: artifacts.map((item: any) => {
+    artifacts: artifacts.map((item) => {
       const revisions = (Array.isArray(item.revisions) ? item.revisions : [
         ...(Array.isArray(item.conflictedRevisions) ? item.conflictedRevisions : []),
         ...(item.head ? [item.head] : []),
       ]).map(revisionView);
-      const feedback = Array.isArray(item.feedback) ? item.feedback : [];
-      const suggestions = Array.isArray(item.openSuggestions) ? item.openSuggestions : [];
       return {
         artifactId: String(item.id ?? item.artifactId ?? ""),
         title: String(item.title ?? ""),
         currentRevisionId: String(item.headRevisionId ?? item.currentRevisionId ?? ""),
         version: Number(item.version ?? 0),
         revisions,
-        conflict: revisions.length > 1 ? { theirs: revisions[0], mine: revisions[1] } : null,
+        conflict: revisions.length > 1 ? {
+          theirs: revisions[0].content.kind === "text" ? revisions[0].content.text : "",
+          yours: revisions[1].content.kind === "text" ? revisions[1].content.text : "",
+        } : null,
       };
     }),
-    feedback: artifacts.flatMap((item: any) => (item.feedback ?? []).map((feedback: any) => ({
+    feedback: artifacts.flatMap((item) => (item.feedback ?? []).map((feedback) => ({
       feedbackId: String(feedback.id ?? ""),
       revisionId: String(feedback.revisionId ?? ""),
       source: feedback.authorKind === "adult" ? "adult" as const : "tutor_ai" as const,
@@ -197,7 +225,7 @@ function projectView(response: any): Project {
       currency: feedback.currency === "stale" ? "stale" as const : "current" as const,
       createdAt: String(feedback.createdAt ?? ""),
     }))),
-    suggestions: artifacts.flatMap((item: any) => (item.openSuggestions ?? []).map((suggestion: any) => ({
+    suggestions: artifacts.flatMap((item) => (item.openSuggestions ?? []).map((suggestion) => ({
       suggestionId: String(suggestion.id ?? ""),
       revisionId: String(suggestion.baseRevisionId ?? ""),
       source: suggestion.source === "adult" ? "adult" as const : "tutor_ai" as const,
@@ -208,7 +236,7 @@ function projectView(response: any): Project {
 }
 
 export async function listProjects(learnerId: string): Promise<LxResult<{ projects: ProjectSummary[] }>> {
-  const result = await lxCall<{ projects: any[] }>(`${LEARNING}/learners/${encode(learnerId)}/projects`);
+  const result = await lxCall<{ projects: ProjectWire[] }>(`${LEARNING}/learners/${encode(learnerId)}/projects`);
   if (!result.ok) return result;
   return { ok: true, data: { projects: result.data.projects.map((project) => ({
     projectId: String(project.id), question: String(project.drivingQuestion), state: project.status, updatedAt: project.updatedAt,
@@ -216,9 +244,9 @@ export async function listProjects(learnerId: string): Promise<LxResult<{ projec
 }
 
 export async function listProjectTemplates(_learnerId: string): Promise<LxResult<{ templates: ProjectTemplate[] }>> {
-  const result = await lxCall<{ templates: any[] }>(`${LEARNING}/projects/capabilities`);
+  const result = await lxCall<{ templates: TemplateWire[] }>(`${LEARNING}/projects/capabilities`);
   if (!result.ok) return result;
-  const templates = result.data.templates.map((template: any) => {
+  const templates = result.data.templates.map((template) => {
     const mapped = {
       templateId: String(template.key),
       key: String(template.key),
@@ -229,7 +257,7 @@ export async function listProjectTemplates(_learnerId: string): Promise<LxResult
       responseMethods: template.responseMethods ?? [],
       milestones: template.milestones ?? [],
       objectiveRefs: template.objectiveRefs ?? [],
-      objectiveIds: (template.objectiveRefs ?? []).map((item: any) => String(item.ref)),
+      objectiveIds: (template.objectiveRefs ?? []).map((item) => String(item.ref)),
     } as ProjectTemplate;
     templateCache.set(mapped.templateId, mapped);
     return mapped;
@@ -240,7 +268,7 @@ export async function listProjectTemplates(_learnerId: string): Promise<LxResult
 export async function createProject(input: { learnerId: string; templateId: string; objectiveIds: string[]; question: string }): Promise<LxResult<Project>> {
   const key = `project:${input.learnerId}:${input.templateId}:${input.question}`;
   const template = templateCache.get(input.templateId);
-  const result = await lxCall<{ project: any; milestones?: any[] }>(
+  const result = await lxCall<{ project: ProjectWire; milestones?: MilestoneWire[] }>(
     `${LEARNING}/learners/${encode(input.learnerId)}/projects`,
     {
       method: "POST",
@@ -263,11 +291,11 @@ export async function createProject(input: { learnerId: string; templateId: stri
 }
 
 export async function getProject(projectId: string): Promise<LxResult<Project>> {
-  const result = await lxCall<any>(`${LEARNING}/projects/${encode(projectId)}`);
+  const result = await lxCall<ProjectResponse>(`${LEARNING}/projects/${encode(projectId)}`);
   if (!result.ok) return result;
-  const project = result.data.project ?? result.data;
-  const artifacts = await Promise.all((result.data.artifacts ?? []).map(async (artifact: any) => {
-    const revisions = await lxCall<{ revisions: any[] }>(`${LEARNING}/artifacts/${encode(artifact.id)}/revisions`);
+  const project = "project" in result.data ? result.data.project : result.data;
+  const artifacts = await Promise.all((result.data.artifacts ?? []).map(async (artifact) => {
+    const revisions = await lxCall<{ revisions: RevisionWire[] }>(`${LEARNING}/artifacts/${encode(artifact.id)}/revisions`);
     if (!revisions.ok) return { ...artifact, revisions: [] };
     return { ...artifact, revisions: revisions.data.revisions };
   }));
@@ -288,7 +316,7 @@ export async function saveArtifactRevision(
   input: { baseRevisionId: string | null; content: ArtifactContent; clientEditId?: string },
 ): Promise<LxResult<ArtifactRevision>> {
   const clientRevisionId = input.clientEditId ?? Crypto.randomUUID();
-  const result = await lxCall<{ revision: any }>(`${LEARNING}/artifacts/${encode(artifactId)}/revisions`, {
+  const result = await lxCall<{ revision: RevisionWire }>(`${LEARNING}/artifacts/${encode(artifactId)}/revisions`, {
     method: "POST",
     idempotencyKey: clientRevisionId,
     body: { baseRevisionId: input.baseRevisionId, clientRevisionId, content: wireContent(input.content) },
@@ -343,7 +371,7 @@ export function completeMilestone(_projectId: string, milestoneId: string, baseV
 }
 
 export function completeProject(projectId: string, baseVersion: number): Promise<LxResult<Project>> {
-  return lxCall<{ project: any }>(`${LEARNING}/projects/${encode(projectId)}`, {
+  return lxCall<{ project: ProjectWire }>(`${LEARNING}/projects/${encode(projectId)}`, {
     method: "PATCH", body: { expectedVersion: baseVersion, status: "completed" },
   }).then((result) => result.ok ? getProject(projectId) : result);
 }
@@ -429,14 +457,14 @@ export function saveReflection(input: {
 }
 
 export async function getPortfolio(learnerId: string): Promise<LxResult<{ entries: PortfolioEntry[] }>> {
-  const result = await lxCall<{ entries: any[] }>(`${LEARNING}/learners/${encode(learnerId)}/portfolio/entries`);
+  const result = await lxCall<{ entries: EntryWire[] }>(`${LEARNING}/learners/${encode(learnerId)}/portfolio/entries`);
   if (!result.ok) return result;
-  const entries = result.data.entries.map((item: any) => {
+  const entries = result.data.entries.map((item) => {
     const mapped = {
       entryId: String(item.id), projectId: String(item.projectId), artifactId: String(item.artifactId),
       revisionId: String(item.revisionId), title: String(item.title ?? ""),
       visibility: item.status === "shared" ? "shared" as const : "private" as const,
-      shares: (item.shares ?? []).map((share: any) => ({
+      shares: (item.shares ?? []).map((share) => ({
         shareId: String(share.id), revisionId: String(share.revisionId),
         audience: [{ kind: share.audience as PortfolioShareAudience, label: (share.audienceNames ?? []).join(", ") || share.audience }],
         audienceNames: share.audienceNames ?? [], state: share.status, createdAt: share.createdAt,
@@ -450,9 +478,9 @@ export async function getPortfolio(learnerId: string): Promise<LxResult<{ entrie
 }
 
 export async function getSharedPortfolio(learnerId: string): Promise<LxResult<{ entries: PortfolioEntry[] }>> {
-  const result = await lxCall<{ shares: any[] }>(`${LEARNING}/portfolio/shared-with-me?${q("learnerId", learnerId)}`);
+  const result = await lxCall<{ shares: ShareWire[] }>(`${LEARNING}/portfolio/shared-with-me?${q("learnerId", learnerId)}`);
   if (!result.ok) return result;
-  const entries = result.data.shares.map((share: any) => {
+  const entries = result.data.shares.map((share) => {
     const entry: PortfolioEntry = {
       entryId: String(share.entryId), projectId: String(share.projectId ?? ""), artifactId: String(share.artifactId ?? ""),
       revisionId: String(share.revisionId), title: String(share.title ?? ""), visibility: "shared",
@@ -473,10 +501,10 @@ export async function getPinnedRevision(entryId: string): Promise<LxResult<Artif
   if (!entry) return { ok: false, kind: "invalid", status: 404, error: "portfolio_entry_not_found", body: null };
   const shareId = entry.shares[0]?.shareId;
   if (shareId) {
-    const shared = await lxCall<{ revision: any }>(`${LEARNING}/portfolio/shares/${encode(shareId)}`);
+    const shared = await lxCall<{ revision: RevisionWire }>(`${LEARNING}/portfolio/shares/${encode(shareId)}`);
     return shared.ok ? { ok: true, data: revisionView(shared.data.revision) } : shared;
   }
-  const result = await lxCall<{ revisions: any[] }>(`${LEARNING}/artifacts/${encode(entry.artifactId)}/revisions`);
+  const result = await lxCall<{ revisions: RevisionWire[] }>(`${LEARNING}/artifacts/${encode(entry.artifactId)}/revisions`);
   if (!result.ok) return result;
   const revision = result.data.revisions.find((item) => item.id === entry.revisionId);
   return revision ? { ok: true, data: revisionView(revision) } : { ok: false, kind: "invalid", status: 404, error: "revision_not_found", body: null };
@@ -484,7 +512,7 @@ export async function getPinnedRevision(entryId: string): Promise<LxResult<Artif
 
 export function addPortfolioEntry(input: { learnerId: string; projectId: string; artifactId: string; revisionId: string; title: string }) {
   const key = `portfolio-entry:${input.learnerId}:${input.projectId}:${input.revisionId}`;
-  return lxCall<{ entry: any }>(`${LEARNING}/learners/${encode(input.learnerId ?? "active")}/portfolio/entries`, {
+  return lxCall<{ entry: EntryWire }>(`${LEARNING}/learners/${encode(input.learnerId ?? "active")}/portfolio/entries`, {
     method: "POST", idempotencyKey: intentKey(key),
     body: { clientRequestId: intentKey(key), artifactId: input.artifactId, revisionId: input.revisionId, title: input.title },
   }).then((result) => {
@@ -508,7 +536,7 @@ function portfolioAudience(kind: string): PortfolioShareAudience | null {
 export function previewPortfolioShare(entryId: string, kind: string) {
   const audience = portfolioAudience(kind);
   if (!audience) return Promise.resolve({ ok: false as const, kind: "invalid" as const, status: 400, error: "invalid_audience", body: null });
-  return lxCall<any>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares/preview`, {
+  return lxCall<SharePreviewWire>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares/preview`, {
     method: "POST", body: { audience },
   }).then((result) => {
     if (!result.ok) return result;
@@ -532,7 +560,7 @@ export function sharePortfolioEntry(entryId: string, input: { audience: Array<{ 
   return previewPortfolioShare(entryId, input.audience[0].kind).then((preview) => {
     if (!preview.ok) return preview;
     const requestId = intentKey(key);
-    return lxCall<{ share: any; members?: Array<{ displayName: string }>; copyNotice?: string }>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares`, {
+    return lxCall<{ share: ShareWire; members?: Array<{ displayName: string }>; copyNotice?: string }>(`${LEARNING}/portfolio/entries/${encode(entryId)}/shares`, {
       method: "POST", idempotencyKey: requestId,
       body: { clientRequestId: requestId, audience },
     }).then((result) => {

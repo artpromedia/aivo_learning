@@ -15,10 +15,10 @@ import { useParentLearners, useActiveLearnerResult } from "../ParentLearnerConte
 import { LessonShellSummariesSection } from "./LessonShellSummaryCard";
 
 const KIND_ICON: Record<Session["kind"], { icon: LucideIcon; tint: string; tag: string }> = {
-  ai_lesson: { icon: Sparkles, tint: "bg-primary/10 text-primary", tag: "bg-primary/10 text-primary-dark" },
-  therapy: { icon: HeartPulse, tint: "bg-orange-50 text-orange-600", tag: "bg-orange-50 text-orange-600" },
-  meeting: { icon: CalendarDays, tint: "bg-sky-50 text-sky-500", tag: "bg-sky-50 text-sky-600" },
-  assessment: { icon: ClipboardCheck, tint: "bg-amber-50 text-amber-500", tag: "bg-amber-50 text-amber-600" },
+  ai_lesson: { icon: Sparkles, tint: "bg-action/10 text-action", tag: "bg-action/10 text-action" },
+  therapy: { icon: HeartPulse, tint: "bg-orange-50 text-orange-700", tag: "bg-orange-50 text-orange-700" },
+  meeting: { icon: CalendarDays, tint: "bg-sky-50 text-sky-700", tag: "bg-sky-50 text-sky-700" },
+  assessment: { icon: ClipboardCheck, tint: "bg-amber-50 text-amber-800", tag: "bg-amber-50 text-amber-800" },
 };
 
 export function SessionsView() {
@@ -57,22 +57,24 @@ export function SessionsView() {
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+      <header className="mb-6 border-b border-default pb-5">
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: name })}</p>
+      </header>
 
       {/* ready-now hero — wired to a "ready" lesson run */}
       {ready && (
-        <div className="parent-hero mt-5 flex flex-wrap items-center gap-[18px] rounded-[18px] border border-[var(--parent-hero-border)] p-5">
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">
-            <PlayCircle className="size-[26px] text-primary" aria-hidden />
+        <div className="parent-hero mt-5 flex flex-wrap items-center gap-[18px] rounded-lg border border-[var(--parent-hero-border)] p-5">
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-lg bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">
+            <PlayCircle className="size-[26px] text-action" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="font-heading text-[17px] font-bold text-ink">{t("readyTitle", { subject: ready.title })}</div>
-            <p className="mt-0.5 text-[13.5px] text-muted">{t("readyBody", { tutor: tutorName, learner: name })}</p>
+            <div className="font-heading text-lg font-bold text-ink">{t("readyTitle", { subject: ready.title })}</div>
+            <p className="mt-0.5 text-sm text-muted">{t("readyBody", { tutor: tutorName, learner: name })}</p>
           </div>
           <a
             href={pinGateHref}
-            className="inline-flex items-center gap-2 rounded-[13px] bg-gradient-primary px-[22px] py-3 font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 rounded-lg bg-action px-[22px] py-3 font-heading text-base font-semibold text-white shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {t("openSession")} →
           </a>
@@ -115,29 +117,29 @@ export function SessionsView() {
                 return (
                   <li
                     key={s.id}
-                    className="flex items-center gap-4 rounded-[16px] border border-default bg-card px-[18px] py-[15px] shadow-card"
+                    className="flex items-center gap-4 rounded-lg border border-default bg-card px-[18px] py-[15px] shadow-none"
                   >
                     <div className="w-[52px] shrink-0 text-center">
-                      <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
-                      <div className="font-heading text-[20px] font-bold text-ink">{dayOfMonth(s.startsAt)}</div>
+                      <div className="text-xs font-extrabold text-muted">{weekdayShort(s.startsAt)}</div>
+                      <div className="font-heading text-xl font-bold text-ink">{dayOfMonth(s.startsAt)}</div>
                     </div>
-                    <span className={cn("grid size-[42px] shrink-0 place-items-center rounded-[11px]", tint)}>
+                    <span className={cn("grid size-[42px] shrink-0 place-items-center rounded-md", tint)}>
                       <Icon className="size-5" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[14.5px] font-extrabold text-ink">{s.title}</div>
-                      <div className="text-[12.5px] text-muted">
+                      <div className="text-sm font-extrabold text-ink">{s.title}</div>
+                      <div className="text-xs text-muted">
                         {formatTimeRange(s.startsAt, s.endsAt)}
                         {s.focus ? ` · ${s.focus}` : ""}
                       </div>
                     </div>
-                    <span className={cn("hidden shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold sm:inline-block", tag)}>
+                    <span className={cn("hidden shrink-0 rounded-sm px-2.5 py-1 text-xs font-extrabold sm:inline-block", tag)}>
                       {t(`tag.${s.kind}`)}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSelected(s)}
-                      className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="shrink-0 rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                     >
                       {t("details")}
                     </button>
@@ -155,22 +157,22 @@ export function SessionsView() {
         description={selected ? t(`tag.${selected.kind}`) : undefined}
         size="md"
         footer={
-          <button type="button" onClick={() => setSelected(null)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Close</button>
+          <button type="button" onClick={() => setSelected(null)} className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">Close</button>
         }
       >
         {selected && (
           <dl className="flex flex-col gap-3">
             <div className="flex justify-between gap-4 border-b border-subtle pb-3">
-              <dt className="text-[13px] font-bold text-muted-faint">Time</dt>
-              <dd className="text-[13.5px] font-extrabold text-ink">{formatTimeRange(selected.startsAt, selected.endsAt)}</dd>
+              <dt className="text-sm font-bold text-muted">Time</dt>
+              <dd className="text-sm font-extrabold text-ink">{formatTimeRange(selected.startsAt, selected.endsAt)}</dd>
             </div>
             <div className="flex justify-between gap-4 border-b border-subtle pb-3">
-              <dt className="text-[13px] font-bold text-muted-faint">Focus</dt>
-              <dd className="text-[13.5px] font-extrabold text-ink">{selected.focus ?? t(`tag.${selected.kind}`)}</dd>
+              <dt className="text-sm font-bold text-muted">Focus</dt>
+              <dd className="text-sm font-extrabold text-ink">{selected.focus ?? t(`tag.${selected.kind}`)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-[13px] font-bold text-muted-faint">Provider</dt>
-              <dd className="text-[13.5px] font-extrabold text-ink">{selected.provider ?? (selected.tutorId ? selected.tutorId.charAt(0).toUpperCase() + selected.tutorId.slice(1) : "AIVO")}</dd>
+              <dt className="text-sm font-bold text-muted">Provider</dt>
+              <dd className="text-sm font-extrabold text-ink">{selected.provider ?? (selected.tutorId ? selected.tutorId.charAt(0).toUpperCase() + selected.tutorId.slice(1) : "AIVO")}</dd>
             </div>
           </dl>
         )}

@@ -73,7 +73,7 @@ export function SessionReviewClient({
     <Link
       href="/parent/sessions"
       data-testid="session-review-back"
-      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
     >
       <ChevronLeft className="size-4" aria-hidden /> {t("back")}
     </Link>
@@ -123,9 +123,12 @@ export function SessionReviewClient({
   const dateText = Number.isFinite(dateMs) ? new Date(dateMs).toLocaleDateString() : summary.date;
 
   return (
-    <div className="mx-auto max-w-2xl" data-testid="session-review-root" data-learner={learnerId}>
+    <div className="mx-auto max-w-4xl" data-testid="session-review-root" data-learner={learnerId}>
       {back}
-      <h1 className="mt-3 font-heading text-[24px] font-bold text-ink">{t("title")}</h1>
+      <header className="mb-6 mt-3 border-b border-default pb-5">
+        <h1 className="font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t("purpose")}</p>
+      </header>
 
       <div className="mt-4">
         <div data-testid="session-review-completed">
@@ -134,36 +137,36 @@ export function SessionReviewClient({
       </div>
 
       {/* Provenance block — real payload fields only. */}
-      <section className="mt-4 rounded-card border border-subtle bg-card p-5 shadow-card" aria-label={t("aboutTitle")}>
-        <h2 className="font-heading text-[15px] font-bold text-ink">{t("aboutTitle")}</h2>
+      <section className="mt-4 rounded-card border border-subtle bg-card p-5 shadow-none" aria-label={t("aboutTitle")}>
+        <h2 className="font-heading text-base font-bold text-ink">{t("aboutTitle")}</h2>
         <dl className="mt-3 flex flex-col gap-2.5">
           <div className="flex justify-between gap-4 border-b border-subtle pb-2.5">
-            <dt className="text-[13px] font-bold text-muted-faint">{t("fieldTutor")}</dt>
-            <dd className="text-right text-[13.5px] font-extrabold text-ink">{summary.tutorName}</dd>
+            <dt className="text-sm font-bold text-muted">{t("fieldTutor")}</dt>
+            <dd className="text-right text-sm font-extrabold text-ink">{summary.tutorName}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-subtle pb-2.5">
-            <dt className="text-[13px] font-bold text-muted-faint">{t("fieldLesson")}</dt>
-            <dd className="text-right text-[13.5px] font-extrabold text-ink">{summary.lesson}</dd>
+            <dt className="text-sm font-bold text-muted">{t("fieldLesson")}</dt>
+            <dd className="text-right text-sm font-extrabold text-ink">{summary.lesson}</dd>
           </div>
           <div className="flex justify-between gap-4 border-b border-subtle pb-2.5">
-            <dt className="text-[13px] font-bold text-muted-faint">{t("fieldDate")}</dt>
-            <dd className="text-right text-[13.5px] font-extrabold text-ink">{dateText}</dd>
+            <dt className="text-sm font-bold text-muted">{t("fieldDate")}</dt>
+            <dd className="text-right text-sm font-extrabold text-ink">{dateText}</dd>
           </div>
           {summary.supportsActive.length > 0 && (
             <div className="flex justify-between gap-4 border-b border-subtle pb-2.5">
-              <dt className="text-[13px] font-bold text-muted-faint">{t("fieldSupports")}</dt>
-              <dd className="text-right text-[13.5px] font-semibold text-ink-2">
+              <dt className="text-sm font-bold text-muted">{t("fieldSupports")}</dt>
+              <dd className="text-right text-sm font-semibold text-ink-2">
                 {summary.supportsActive.join(" · ")}
               </dd>
             </div>
           )}
           {summary.flagsUsed.length > 0 && (
             <div className="flex flex-col gap-1 border-b border-subtle pb-2.5">
-              <dt className="text-[13px] font-bold text-muted-faint">{t("fieldNoticed")}</dt>
+              <dt className="text-sm font-bold text-muted">{t("fieldNoticed")}</dt>
               <dd>
                 <ul className="mt-0.5 flex flex-col gap-1">
                   {summary.flagsUsed.map((flag) => (
-                    <li key={flag} className="text-[13.5px] text-ink-2">
+                    <li key={flag} className="text-sm text-ink-2">
                       {flag}
                     </li>
                   ))}
@@ -173,8 +176,8 @@ export function SessionReviewClient({
           )}
           {summary.explainerOffered && (
             <div className="flex justify-between gap-4 border-b border-subtle pb-2.5">
-              <dt className="text-[13px] font-bold text-muted-faint">{t("fieldExplainer")}</dt>
-              <dd className="text-right text-[13.5px] font-semibold text-ink-2">
+              <dt className="text-sm font-bold text-muted">{t("fieldExplainer")}</dt>
+              <dd className="text-right text-sm font-semibold text-ink-2">
                 {ts(explainerOutcomeKey(summary.explainerOutcome))}
               </dd>
             </div>

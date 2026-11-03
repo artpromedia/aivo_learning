@@ -1,4 +1,5 @@
 import * as React from "react";
+import { CanonicalIepRoute } from "@mobile/components/mobile-foundation/CanonicalIepRoute";
 import { View, Text, TextInput, Pressable, StyleSheet, AccessibilityInfo, Platform } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
@@ -69,7 +70,21 @@ function requestKey(): string {
  * notes, drafts, and clinical documentation are excluded by iep-svc's read
  * model itself, never hidden here client-side.
  */
-export function ParentIepReviewCanonical({
+export function ParentIepReviewCanonical(props: CanonicalProps | Record<string, never> = {}) {
+  return props.overview ? <ParentIepReviewCanonicalContent {...props as CanonicalProps} /> : (
+    <CanonicalIepRoute audience="family" render={(data) => <ParentIepReviewCanonicalContent {...data} overview={data.overview as CanonicalFamilyOverview} />} />
+  );
+}
+
+type CanonicalProps = {
+  learnerId: string;
+  overview: CanonicalFamilyOverview;
+  offline?: boolean;
+  dataAsOfMs?: number;
+  reload: () => void;
+};
+
+function ParentIepReviewCanonicalContent({
   learnerId,
   overview,
   offline = false,
@@ -271,7 +286,7 @@ function ConsentRow({
   // the token's. A state without reviewed copy renders as an UNKNOWN state
   // (neutral glyph + colours), never as its raw wire value.
   const knownState = CONSENT_STATES_WITH_LABEL.has(consent.state);
-  const meta = knownState ? CONSENT_STATE_META[consent.state] : { glyph: "◌", label: "", text: C.slateInkMid, bg: C.slateBorderSoft };
+  const meta = knownState ? CONSENT_STATE_META[consent.state] : { glyph: "◌", label: "", text: C.ink2, bg: C.border };
   const stateLabel = `${meta.glyph} ${knownState ? tc(`control.state.${consent.state}`) : tc("control.state.unknown")}`;
   const kindLabel = CONSENT_KIND_LABEL[consent.kind] ?? consent.kind.replace(/_/g, " ");
   // C07 `binding` — the server's verdict on the bound plan version.
@@ -500,9 +515,9 @@ function ConsentRow({
             disabled={busy}
             accessibilityRole="button"
             accessibilityLabel={t("declineA11y", { kind: kindLabel })}
-            style={[s.decisionBtn, { borderColor: C.slateMuted }, busy && s.decisionBtnDisabled]}
+            style={[s.decisionBtn, { borderColor: C.muted }, busy && s.decisionBtnDisabled]}
           >
-            <Text style={[s.decisionBtnText, { color: C.slateInk2 }]}>{t("decline")}</Text>
+            <Text style={[s.decisionBtnText, { color: C.ink2 }]}>{t("decline")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -656,8 +671,8 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
             <Text style={s.responseHeaderText}>{t("dataAsOfLabel")} <Text style={s.responseHeaderVal}>{response?.envelope.dataFreshAsOf ?? t("dataAsOfUnavailable")}</Text></Text>
             <Pill
               label={response && !response.deterministicFallback ? t("agentAvailable") : t("agentUnavailable")}
-              color={response && !response.deterministicFallback ? C.successInkDeep : C.slateInkMid}
-              bg={response && !response.deterministicFallback ? C.successWash : C.slateBorderSoft}
+              color={response && !response.deterministicFallback ? C.successInkDeep : C.ink2}
+              bg={response && !response.deterministicFallback ? C.successWash : C.border}
             />
           </View>
 
@@ -744,16 +759,16 @@ function ResolvedAgentResponse({ response }: { response: AgentTurnResponse }) {
 
 const s = StyleSheet.create({
   headRow: { marginBottom: 12 },
-  h1: { fontFamily: FONT.heading, fontSize: 20, fontWeight: "700", color: C.slateInk },
+  h1: { fontFamily: FONT.heading, fontSize: 20, color: C.ink },
   versionRow: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  versionRowText: { fontSize: 13, fontWeight: "700", color: C.slateInk2 },
-  cardHead: { fontFamily: FONT.heading, fontSize: 15, fontWeight: "700", color: C.slateInk, marginBottom: 8 },
-  body: { fontSize: 14, lineHeight: 21, color: C.slateInk2, marginTop: 2 },
-  bodyStrong: { fontSize: 14, fontWeight: "800", color: C.slateInk, flexShrink: 1 },
-  mutedNote: { fontSize: 12.5, color: C.slateMuted, lineHeight: 18 },
+  versionRowText: { fontSize: 13, fontWeight: "700", color: C.ink2 },
+  cardHead: { fontFamily: FONT.heading, fontSize: 15, color: C.ink, marginBottom: 8 },
+  body: { fontSize: 14, lineHeight: 21, color: C.ink2, marginTop: 2 },
+  bodyStrong: { fontSize: 14, fontWeight: "800", color: C.ink, flexShrink: 1 },
+  mutedNote: { fontSize: 12.5, color: C.muted, lineHeight: 18 },
   item: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.border },
-  itemEyebrow: { fontSize: 10.5, fontWeight: "800", color: C.slateMuted, textTransform: "uppercase", letterSpacing: 0.4 },
-  itemTitle: { fontSize: 14, fontWeight: "800", color: C.slateInk, marginTop: 2 },
+  itemEyebrow: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
+  itemTitle: { fontSize: 14, fontWeight: "800", color: C.ink, marginTop: 2 },
   rowBetween: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
   noticeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.divider },
   consentCard: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 12, marginTop: 12 },
@@ -762,8 +777,8 @@ const s = StyleSheet.create({
   decisionBtnDisabled: { opacity: 0.6 },
   decisionBtnText: { fontWeight: "800", fontSize: 13.5 },
   linkText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
-  smallLabel: { fontSize: 12, fontWeight: "700", color: C.slateInk2, marginBottom: 4 },
-  input: { minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, color: C.slateInk, fontSize: 14, textAlignVertical: "top" },
+  smallLabel: { fontSize: 12, fontWeight: "700", color: C.ink2, marginBottom: 4 },
+  input: { minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, color: C.ink, fontSize: 14, textAlignVertical: "top" },
   errorText: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5, marginTop: 6 },
   agentOfflineCard: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.lg, padding: 14, marginBottom: 14 },
   askOpenBtn: { alignSelf: "flex-start", backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 14 },
@@ -771,45 +786,45 @@ const s = StyleSheet.create({
   askSendBtn: { alignSelf: "flex-start", backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, minHeight: 40, alignItems: "center", justifyContent: "center", marginTop: 10 },
   askSendBtnText: { color: C.white, fontWeight: "800", fontSize: 13 },
   responseHeader: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, padding: 10, gap: 4 },
-  responseHeaderText: { fontSize: 11.5, fontWeight: "700", color: C.slateMuted },
-  responseHeaderVal: { color: C.slateInk2, fontWeight: "800" },
+  responseHeaderText: { fontSize: 12, fontWeight: "700", color: C.muted },
+  responseHeaderVal: { color: C.ink2, fontWeight: "800" },
   pendingCard: { marginTop: 10, alignItems: "center", gap: 6 },
   deterministicBanner: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
-  deterministicBannerText: { fontSize: 12.5, fontWeight: "800", color: C.slateInk2 },
+  deterministicBannerText: { fontSize: 12.5, fontWeight: "800", color: C.ink2 },
   refusalCard: { borderWidth: 1, borderColor: C.dangerInkDeep, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: 12 },
   refusalTitle: { fontSize: 13, fontWeight: "800", color: C.dangerInkDeep },
   refusalBody: { fontSize: 13, fontWeight: "600", color: C.dangerInkDeep, marginTop: 6 },
   refusalMeta: { fontSize: 12.5, fontWeight: "700", color: C.dangerInkDeep, marginTop: 4 },
-  answerText: { fontSize: 13.5, lineHeight: 20, color: C.slateInk },
+  answerText: { fontSize: 13.5, lineHeight: 20, color: C.ink },
   notePanel: { borderWidth: 1, borderRadius: RADIUS.md, padding: 10 },
   notePanelHead: { fontSize: 12.5, fontWeight: "800", marginBottom: 4 },
   notePanelItem: { fontSize: 12.5, fontWeight: "600", lineHeight: 18 },
   proposalCard: { borderWidth: 1.5, borderStyle: "dashed", borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, gap: 4 },
   proposalTitle: { fontSize: 13.5, fontWeight: "800", color: C.primary },
-  proposalKv: { fontSize: 12.5, color: C.slateInk2, fontWeight: "600" },
-  proposalStrike: { textDecorationLine: "line-through", fontWeight: "700", color: C.slateInk },
-  proposalStrong: { fontWeight: "800", color: C.slateInk },
+  proposalKv: { fontSize: 12.5, color: C.ink2, fontWeight: "600" },
+  proposalStrike: { textDecorationLine: "line-through", fontWeight: "700", color: C.ink },
+  proposalStrong: { fontWeight: "800", color: C.ink },
   proposalFooter: { fontSize: 11.5, fontWeight: "800", color: C.primary, marginTop: 4 },
   // D01 §3 — consent binding states (C07 `binding`).
   bindingRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 6, marginBottom: 6 },
-  bindingSuperseded: { fontSize: 11.5, fontWeight: "800", color: C.slateMuted, textDecorationLine: "line-through" },
+  bindingSuperseded: { fontSize: 12, fontWeight: "800", color: C.muted, textDecorationLine: "line-through" },
   staleNotice: { borderWidth: 1, borderColor: C.warnWashAmber, backgroundColor: C.warnWashCream, borderRadius: RADIUS.md, padding: 12, marginBottom: 8 },
   staleTitle: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep },
   staleBody: { fontSize: 12.5, lineHeight: 18, color: C.warnInkDeepest, marginTop: 4 },
   staleReturnBtn: { alignSelf: "flex-start", minHeight: 44, borderWidth: 1, borderColor: C.warnWashAmber, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, justifyContent: "center", marginTop: 8 },
   staleReturnText: { fontSize: 12.5, fontWeight: "800", color: C.warnInkDeep },
-  unreadableNotice: { borderWidth: 1, borderColor: C.border, backgroundColor: C.slateBorderSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 4 },
-  unreadableTitle: { fontSize: 13, fontWeight: "800", color: C.slateInk },
+  unreadableNotice: { borderWidth: 1, borderColor: C.border, backgroundColor: C.border, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 4 },
+  unreadableTitle: { fontSize: 13, fontWeight: "800", color: C.ink },
   // D01 §3 / A08 — the exact change (from → to) above the verbatim consent text.
   changeBlock: { borderWidth: 1, borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 2 },
   changeEyebrow: { fontSize: 10.5, fontWeight: "800", color: C.primaryDark, textTransform: "uppercase", letterSpacing: 0.4 },
-  changeTitle: { fontSize: 13.5, fontWeight: "800", color: C.slateInk, marginBottom: 4 },
-  changeRow: { fontSize: 12.5, lineHeight: 18, color: C.slateInk2, fontWeight: "600" },
+  changeTitle: { fontSize: 13.5, fontWeight: "800", color: C.ink, marginBottom: 4 },
+  changeRow: { fontSize: 12.5, lineHeight: 18, color: C.ink2, fontWeight: "600" },
   changeLabel: { fontWeight: "700" },
-  changeFrom: { textDecorationLine: "line-through", color: C.slateMuted },
-  changeTo: { fontWeight: "800", color: C.slateInk },
-  changeSubhead: { fontSize: 10.5, fontWeight: "800", color: C.slateMuted, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8 },
-  changeFooter: { fontSize: 12, fontWeight: "700", color: C.slateMuted, marginTop: 8, lineHeight: 17 },
+  changeFrom: { textDecorationLine: "line-through", color: C.muted },
+  changeTo: { fontWeight: "800", color: C.ink },
+  changeSubhead: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8 },
+  changeFooter: { fontSize: 12, fontWeight: "700", color: C.muted, marginTop: 8, lineHeight: 17 },
   refusalPanel: { borderWidth: 1, borderColor: C.dangerInkDeep, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: 12, marginTop: 10 },
   refusalPanelText: { fontSize: 12.5, fontWeight: "700", color: C.dangerInkDeep },
   refusalPanelCode: { fontSize: 11, color: C.dangerInkDeepest, marginTop: 2, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace" },

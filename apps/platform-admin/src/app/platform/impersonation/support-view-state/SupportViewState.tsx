@@ -3,6 +3,7 @@
 import { CrossServiceRead, SupportConsentRead } from "@/components/platform-admin-b/CrossServiceRead";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ConsoleNote } from "@/components/platform-admin-b/ConsoleNote";
 import {
   classifySupportSession,
   supportHistoryForDisplay,
@@ -87,7 +88,7 @@ export function SupportViewState({
   return (
     <section>
       <h1>{t("title")}</h1>
-      <p className="my-3 rounded-xl border border-plane-200 p-4 text-sm">{t("subtitle")}</p>
+      <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
       <p>{t("activeSource", { readAt: active.readAt })}</p>
       <h2>{t("activeRead")}</h2>
       {active.state !== "ok" ? (

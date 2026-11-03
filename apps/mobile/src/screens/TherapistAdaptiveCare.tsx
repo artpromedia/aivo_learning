@@ -1,14 +1,11 @@
 import * as React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouteIntent } from "@mobile/AppContext";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
-import {
-  fetchNativeCareOverview,
-  submitNativeCareEvidence,
-  type CareEvidenceDraft,
-  type NativeEnvelope,
-} from "@mobile/lib/api/nativeParity";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
+import { MobileButton, MobileCard, MobileField, MobileState } from "@mobile/components/mobile-foundation";
+import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
+import { fetchNativeCareOverview, submitNativeCareEvidence, type CareEvidenceDraft, type NativeEnvelope, type NativeCareData } from "@mobile/lib/api/nativeParity";
 
 const SETTINGS: CareEvidenceDraft["setting"][] = ["home", "school", "clinic", "community"];
 const OUTCOMES: CareEvidenceDraft["outcome"][] = ["worked-well", "mixed", "did-not-help", "not-sure"];
@@ -23,7 +20,7 @@ export function TherapistAdaptiveCare() {
   const stateT = useTranslations("mobile.states");
   const errorT = useTranslations("errors");
   const { locale } = useLocale();
-  const [envelope, setEnvelope] = React.useState<NativeEnvelope<Record<string, any>> | null>(null);
+  const [envelope, setEnvelope] = React.useState<NativeEnvelope<NativeCareData> | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [retry, setRetry] = React.useState(0);
   const [setting, setSetting] = React.useState<CareEvidenceDraft["setting"]>("clinic");
@@ -98,11 +95,11 @@ export function TherapistAdaptiveCare() {
     );
   };
 
-  if (!learnerId) return <Recovery title={t("page.noLearnerTitle")} body={t("page.noLearnerBody")} />;
-  if (loading) return <Recovery title={stateT("loading")} body={stateT("loading")} />;
-  if (envelope?.state === "denied") return <Recovery title={stateT("accessRevoked.title")} body={stateT("accessRevoked.body")} />;
+  if (!learnerId) return <Recovery kind="unavailable" title={t("page.noLearnerTitle")} body={t("page.noLearnerBody")} />;
+  if (loading) return <Recovery kind="loading" title={stateT("loading")} body={stateT("loading")} />;
+  if (envelope?.state === "denied") return <Recovery kind="permission" title={stateT("accessRevoked.title")} body={stateT("accessRevoked.body")} />;
   if (!envelope || envelope.data === null) {
-    return <Recovery title={t("overview.unavailableTitle")} body={t("overview.unavailableBody")} onRetry={() => setRetry((v) => v + 1)} retry={stateT("retry")} />;
+    return <Recovery kind="unavailable" title={t("overview.unavailableTitle")} body={t("overview.unavailableBody")} onRetry={() => setRetry((v) => v + 1)} />;
   }
   const data = envelope.data;
   const date = (value: unknown) => typeof value === "string"
@@ -115,17 +112,17 @@ export function TherapistAdaptiveCare() {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.root} testID="therapist-adaptive-care">
-      <Text style={styles.title}>{t("page.title")}</Text>
+    <View style={styles.root} testID="therapist-adaptive-care">
+      <ScreenTitle title={t("page.title")} />
       {data.learnerFirstName ? <Text style={styles.body}>{t("page.therapistSubtitle", { learner: data.learnerFirstName })}</Text> : null}
-      <View style={styles.card}>
+      <MobileCard>
         <Text style={styles.cardTitle}>{overview("reviewTitle")}</Text>
         <Text style={styles.body}>{data.review.dueNow > 0 ? overview("reviewDueNow", { count: data.review.dueNow }) : overview("reviewNoneDue")}</Text>
         <Text style={styles.body}>{data.review.nextReviewAt
           ? overview("reviewNext", { date: date(data.review.nextReviewAt), ahead: data.review.scheduledAhead })
           : overview("reviewNoUpcoming")}</Text>
-      </View>
-      <View style={styles.card}>
+      </MobileCard>
+      <MobileCard>
         <Text style={styles.cardTitle}>{overview("outcomesTitle", { days: data.outcomes.windowDays })}</Text>
         {data.outcomes.total > 0 ? (
           <Text style={styles.body}>
@@ -133,60 +130,50 @@ export function TherapistAdaptiveCare() {
           </Text>
         ) : <Text style={styles.body}>{overview("outcomesNone")}</Text>}
         {data.outcomes.restored > 0 ? <Text style={styles.body}>{overview("restoredNote")}</Text> : null}
-      </View>
-      <View style={styles.card}>
+      </MobileCard>
+      <MobileCard>
         <Text style={styles.cardTitle}>{overview("planTitle")}</Text>
         <Text style={styles.body}>{data.plan.present ? overview("planPresent", { count: data.plan.itemCount }) : overview("planAbsent")}</Text>
-      </View>
-      <View style={styles.card}>
+      </MobileCard>
+      <MobileCard>
         <Text style={styles.cardTitle}>{overview("practiceTitle", { days: data.practice.windowDays })}</Text>
         <Text style={styles.body}>{data.practice.completedLessons > 0
           ? overview("practiceCount", { count: data.practice.completedLessons })
           : overview("practiceNone")}</Text>
         {data.practice.subjects.length > 0 ? <Text style={styles.body}>{overview("practiceSubjects", { subjects: data.practice.subjects.join(", ") })}</Text> : null}
-      </View>
+      </MobileCard>
       <Text style={styles.meta}>{overview("aggregateNote")}</Text>
-      <View style={styles.card}>
+      <MobileCard>
         <Text style={styles.cardTitle}>{t("evidence.title")}</Text>
         <Text style={styles.body}>{t("evidence.masteryGuarantee")}</Text>
         <Text style={styles.label}>{t("evidence.settingLabel")}</Text>
         {cycle(SETTINGS, setting, (value) => updateDraft(() => setSetting(value)), t(`evidence.setting.${setting}`))}
-        <Text style={styles.label}>{t("evidence.observedLabel")}</Text>
-        <TextInput accessibilityLabel={t("evidence.observedLabel")} multiline value={observed} onChangeText={(value) => updateDraft(() => setObserved(value))} placeholder={t("evidence.observedPlaceholder")} style={styles.input} />
-        <Text style={styles.label}>{t("evidence.supportLabel")}</Text>
-        <TextInput accessibilityLabel={t("evidence.supportLabel")} value={supportUsed} onChangeText={(value) => updateDraft(() => setSupportUsed(value))} placeholder={t("evidence.supportPlaceholder")} style={styles.input} />
+        <MobileField label={t("evidence.observedLabel")} multiline value={observed} onChangeText={(value) => updateDraft(() => setObserved(value))} placeholder={t("evidence.observedPlaceholder")} />
+        <MobileField label={t("evidence.supportLabel")} value={supportUsed} onChangeText={(value) => updateDraft(() => setSupportUsed(value))} placeholder={t("evidence.supportPlaceholder")} />
         <Text style={styles.label}>{t("evidence.outcomeLabel")}</Text>
         {cycle(OUTCOMES, outcome, (value) => updateDraft(() => setOutcome(value)), t(`evidence.outcome.${outcome}`))}
         <Text style={styles.label}>{t("evidence.confidenceLabel")}</Text>
         {cycle(CONFIDENCE, confidence, (value) => updateDraft(() => setConfidence(value)), t(`evidence.confidence.${confidence}`))}
         {message ? <Text accessibilityRole="alert" style={styles.alert}>{message}</Text> : null}
         {receipt ? <Text accessibilityLiveRegion="polite" style={styles.body}>{t("evidence.receipt", { id: receipt })}</Text> : null}
-        <Pressable accessibilityRole="button" disabled={!observed.trim() || submitting} onPress={() => void submit()} style={[styles.button, (!observed.trim() || submitting) && styles.disabled]}>
-          <Text style={styles.buttonText}>{submitting ? t("evidence.submitting") : t("evidence.submit")}</Text>
-        </Pressable>
+        <MobileButton label={submitting ? t("evidence.submitting") : t("evidence.submit")} disabled={!observed.trim()} loading={submitting} onPress={() => void submit()} />
         <Text style={styles.meta}>{t("evidence.attributionNote")}</Text>
-      </View>
-    </ScrollView>
+      </MobileCard>
+    </View>
   );
 }
 
-function Recovery({ title, body, onRetry, retry }: { title: string; body: string; onRetry?: () => void; retry?: string }) {
-  return <View style={styles.root}><Text style={styles.title}>{title}</Text><Text style={styles.body}>{body}</Text>{onRetry && retry ? <Pressable onPress={onRetry} accessibilityRole="button"><Text style={styles.buttonText}>{retry}</Text></Pressable> : null}</View>;
+function Recovery({ kind, title, body, onRetry }: { kind: "loading" | "unavailable" | "permission"; title: string; body: string; onRetry?: () => void }) {
+  return <MobileState kind={kind} title={title} reason={body} onRetry={onRetry} />;
 }
 
 const styles = StyleSheet.create({
-  root: { padding: 20, gap: 12, width: "100%", maxWidth: 760, alignSelf: "center" },
-  title: { color: C.ink, fontFamily: FONT.heading, fontSize: 23, fontWeight: "700" },
-  body: { color: C.muted, fontFamily: FONT.body, fontSize: 14, lineHeight: 21 },
-  card: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.card, padding: 16, gap: 8 },
-  cardTitle: { color: C.ink, fontFamily: FONT.heading, fontSize: 16, fontWeight: "700" },
+  root: { gap: SPACE.md, width: "100%", maxWidth: 760, alignSelf: "center" },
+  cardTitle: { color: C.ink, fontFamily: FONT.headingMd, fontSize: 16, fontWeight: "700" },
+  body: { color: C.muted, fontFamily: FONT.bodyMd, fontSize: 14, lineHeight: 21 },
   meta: { color: C.muted, fontSize: 12 },
-  label: { color: C.ink, fontFamily: FONT.body, fontWeight: "700", marginTop: 4 },
-  input: { minHeight: 46, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, color: C.ink, backgroundColor: C.card },
-  choice: { minHeight: TARGET.min, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, justifyContent: "center", paddingHorizontal: 12 },
-  text: { color: C.ink, fontFamily: FONT.body },
-  button: { minHeight: TARGET.min, borderRadius: RADIUS.md, paddingHorizontal: 16, justifyContent: "center", alignSelf: "flex-start", backgroundColor: C.primary },
-  disabled: { opacity: 0.5 },
-  buttonText: { color: C.white, fontFamily: FONT.body, fontWeight: "700" },
-  alert: { color: C.dangerInk, fontFamily: FONT.body, fontSize: 14 },
+  label: { color: C.ink, fontFamily: FONT.bodyBold, fontSize: 14, marginTop: SPACE.xs },
+  choice: { minHeight: TARGET.min, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, justifyContent: "center", paddingHorizontal: SPACE.sm },
+  text: { color: C.ink, fontFamily: FONT.bodyMd, fontSize: 14 },
+  alert: { color: C.dangerInk, fontFamily: FONT.bodyMd, fontSize: 14 },
 });

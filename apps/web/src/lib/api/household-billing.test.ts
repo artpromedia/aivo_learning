@@ -43,8 +43,8 @@ describe("getHouseholdBillingCatalog", () => {
       if (url.includes("/api/bff/billing/api/billing/plans")) {
         return json(200, {
           plans: [
-            { id: "free", name: "AIVO Free", amountCents: 0, annualAmountCents: null, selfServeCheckout: false },
-            { id: "pro", name: "AIVO Pro", amountCents: 3999, annualAmountCents: 39990, selfServeCheckout: true },
+            { id: "free", name: "Aivo Free", amountCents: 0, annualAmountCents: null, selfServeCheckout: false },
+            { id: "pro", name: "Aivo Pro", amountCents: 3999, annualAmountCents: 39990, selfServeCheckout: true },
           ],
           addons: [],
           householdDiscountPolicy: {

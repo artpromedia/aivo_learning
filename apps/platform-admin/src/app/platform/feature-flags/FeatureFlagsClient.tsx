@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
@@ -43,6 +45,7 @@ export function FeatureFlagsClient({
   canManage: boolean;
   operator: Operator;
 }) {
+  const t = useTranslations("platformB.common.featureFlags");
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
@@ -50,26 +53,26 @@ export function FeatureFlagsClient({
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/feature-flags", adaptFlag), []);
 
   const columns: GridColumn<FlagRow>[] = [
-    { key: "key", label: "Key", sortable: true, cardRole: "title", cell: (r) => <code>{r.key}</code> },
-    { key: "description", label: "Description", sortable: true, cell: (r) => <span className="text-slate-700">{r.description}</span> },
-    { key: "scope", label: "Scope", sortable: true, cardRole: "badge", cell: (r) => <Badge tone="neutral">{r.scope}</Badge> },
-    { key: "rollout", label: "Rollout", align: "right", sortable: true, cell: (r) => <span className="tabular-nums text-slate-700">{`${r.rollout}%`}</span> },
-    { key: "state", label: "State", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={r.enabled ? "ok" : "neutral"}>{r.enabled ? "on" : "off"}</Badge> },
+    { key: "key", label: t("key"), sortable: true, cardRole: "title", cell: (r) => <code>{r.key}</code> },
+    { key: "description", label: t("description"), sortable: true, cell: (r) => <span className="text-slate-700">{r.description}</span> },
+    { key: "scope", label: t("scope"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone="neutral">{r.scope === "global" ? t("global") : r.scope}</Badge> },
+    { key: "rollout", label: t("rollout"), align: "right", sortable: true, cell: (r) => <span className="tabular-nums text-slate-700">{`${r.rollout}%`}</span> },
+    { key: "state", label: t("state"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={r.enabled ? "ok" : "neutral"}>{r.enabled ? t("on") : t("off")}</Badge> },
   ];
 
   const rowActions = (r: FlagRow): GridRowAction<FlagRow>[] => [
     {
-      label: r.enabled ? "Disable flag" : "Enable flag", manage: true, danger: r.enabled,
+      label: r.enabled ? t("disableFlag") : t("enableFlag"), manage: true, danger: r.enabled,
       onSelect: () =>
         setConfirm({
           operationKey: `feature-flag.toggle:${r.key}`,
-          title: `${r.enabled ? "Disable" : "Enable"} ${r.key}?`,
-          confirmLabel: r.enabled ? "Disable" : "Enable",
+          title: t(r.enabled ? "disableTitle" : "enableTitle", { key: r.key }),
+          confirmLabel: r.enabled ? t("disable") : t("enable"),
           tone: r.enabled ? "danger" : "neutral", needReason: true,
           // reload bumps only once the mutation lands — including the step-up
           // retry path, where `run` re-invokes this fn after elevation.
           onConfirm: (reason) =>
-            run("feature_flags.write", `${r.enabled ? "Disable" : "Enable"} flag ${r.key}`, async (stepUpToken) => {
+            run("feature_flags.write", t(r.enabled ? "disableOperation" : "enableOperation", { key: r.key }), async (stepUpToken) => {
               const res = await toggleFlag(r.key, !r.enabled, reason!, stepUpToken);
               if (res.status === "success") setReload((n) => n + 1);
               return res;
@@ -81,7 +84,8 @@ export function FeatureFlagsClient({
   return (
     <>
       <AdminDataGrid
-        heading="Feature flags"
+        sourceId={SOURCE_IDS.featureFlags}
+        heading={t("heading")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.key}
@@ -89,11 +93,11 @@ export function FeatureFlagsClient({
         rowActions={rowActions}
         reloadKey={reload}
         tabs={[
-          { key: "On", label: "On" },
-          { key: "Off", label: "Off" },
+          { key: "On", label: t("on") },
+          { key: "Off", label: t("off") },
         ]}
-        emptyTitle="No feature flags"
-        emptyBody="Flags registered in admin-svc appear here."
+        emptyTitle={t("emptyTitle")}
+        emptyBody={t("emptyBody")}
       />
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
       {node}

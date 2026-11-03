@@ -37,7 +37,7 @@ export function MasteryChip({
       <span
         className={cn(
           // Dashed + neutral: this is an absence of data, not a low score.
-          "inline-flex shrink-0 items-center rounded-pill border border-dashed border-default px-2.5 py-1 text-[11.5px] font-extrabold text-muted",
+          "inline-flex shrink-0 items-center rounded-pill border border-dashed border-default px-2.5 py-1 text-xs font-extrabold text-muted",
           className,
         )}
       >
@@ -48,7 +48,7 @@ export function MasteryChip({
 
   return (
     <span className={cn("inline-flex min-w-0 flex-col", className)}>
-      <span className="text-[13.5px] font-extrabold" style={{ color: masteryColor(value) }}>
+      <span className="text-sm font-extrabold" style={{ color: masteryColor(value) }}>
         {t("pct", { pct: value })}
         {status === "stale" && (
           <span className="ml-1 font-bold text-muted">
@@ -59,7 +59,7 @@ export function MasteryChip({
         )}
       </span>
       {mastery && mastery.observationCount > 0 && (
-        <span className="text-[11px] text-muted-faint">
+        <span className="text-xs text-muted-faint">
           {t("observations", { count: mastery.observationCount })}
         </span>
       )}
@@ -75,7 +75,7 @@ export function MasteryBar({ mastery, pct }: { mastery?: MasteryEvidence; pct?: 
   const t = useTranslations("teacher.mastery");
   const value = mastery ? mastery.value : (pct ?? null);
   if (value === null) {
-    return <p className="text-[12.5px] font-bold text-muted">{t("noBar")}</p>;
+    return <p className="text-xs font-bold text-muted">{t("noBar")}</p>;
   }
   return (
     <div
@@ -106,7 +106,7 @@ export function AttentionReason({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+        "inline-flex shrink-0 items-center rounded-pill px-2.5 py-1 text-xs font-extrabold",
         attention === "measured_difficulty"
           ? "bg-amber-50 text-amber-700"
           : "bg-sky-50 text-sky-700",

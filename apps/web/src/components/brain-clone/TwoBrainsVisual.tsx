@@ -17,8 +17,9 @@
  */
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
+import styles from "./BrainExperience.module.css";
 import type { ProfileCategory, VisualSignature } from "@/lib/brain-clone";
-import { COPY, withName, learnerLabel } from "@/lib/brain-clone";
 import { CATEGORY_COLOR } from "./brain-visual";
 import { MainBrainVisual } from "./MainBrainVisual";
 import { LearnerBrainVisual } from "./LearnerBrainVisual";
@@ -53,22 +54,21 @@ export function TwoBrainsVisual({
   onDark = false,
   animate = true,
 }: TwoBrainsVisualProps) {
+  const t = useTranslations("parent.learnerProfile.brain.story");
   const ratio = Math.max(0, Math.min(1, revealRatio));
   const settled = ratio >= 0.98 && !building;
-  const label = learnerLabel(learnerFirstName);
-  const litCount = revealedRegions.length;
 
   const primaryText = onDark ? "text-white" : "text-ink";
   const secondaryText = onDark ? "text-white/70" : "text-muted";
-  const captionText = onDark ? "text-white/60" : "text-muted-faint";
+  const captionText = onDark ? "text-white/60" : "text-muted";
 
   return (
-    <div className="relative w-full" data-motion={reducedMotion ? "reduced" : "full"}>
+    <div className={`${styles.visual} relative w-full`} data-motion={reducedMotion ? "reduced" : "full"}>
       {/* Fluid tracks (≈200:220:200 at full width) so the composition scales to ANY
           container — the profile-tab embed is ~300px; fixed pixel tracks overflowed it
           and the learner brain landed on top of the neighboring text column. */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(64px,1.1fr)_minmax(0,1fr)] items-center gap-2 sm:gap-4">
-        <div className="flex min-w-0 justify-center">
+        <div className={`${styles.brain} flex min-w-0 justify-center`}>
           <MainBrainVisual
             size={200}
             animate={animate && !settled}
@@ -100,18 +100,18 @@ export function TwoBrainsVisual({
           graphics so each caption sits under its brain at every width */}
       <div className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(64px,1.1fr)_minmax(0,1fr)] items-start gap-2 text-center sm:gap-4">
         <div className="min-w-0">
-          <div className={`text-[13px] font-extrabold ${primaryText}`}>{COPY.sourceBrainLabel}</div>
-          <div className={`text-[11px] ${secondaryText}`}>{COPY.sourceBrainSub}</div>
+          <div className={`text-sm font-extrabold ${primaryText}`}>{t("warm.sourceLabel")}</div>
+          <div className={`text-xs ${secondaryText}`}>{t("warm.sourceSub")}</div>
         </div>
-        <div aria-hidden className={`min-w-0 self-center text-[11px] font-bold uppercase tracking-wide ${captionText}`}>
-          {COPY.streamCaption}
+        <div aria-hidden className={`min-w-0 self-center text-xs font-bold uppercase tracking-wide ${captionText}`}>
+          {t("warm.stream")}
         </div>
         <div className="min-w-0">
-          <div className={`text-[13px] font-extrabold ${primaryText}`}>{label}</div>
-          <div className={`text-[11px] ${secondaryText}`}>
+          <div className={`text-sm font-extrabold ${primaryText}`}>{t("warm.learnerLabel", { name: learnerFirstName })}</div>
+          <div className={`text-xs ${secondaryText}`}>
             {ratio >= 0.98
-              ? withName(COPY.learnerBrainSubDone, learnerFirstName)
-              : `${withName(COPY.learnerBrainSubForming, learnerFirstName)} — ${litCount} of 11 areas`}
+              ? t("warm.formed")
+              : t("warm.forming")}
           </div>
         </div>
       </div>

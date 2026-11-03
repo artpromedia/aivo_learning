@@ -11,6 +11,7 @@ export default async function BillingPage() {
   const session = await requireConsole("billing");
   const canManage = mayManage(session, "billing");
   const t = await getTranslations("serviceCost");
+  const copy = await getTranslations("platformB.billing");
   // The stat strip reads the CURRENT summary server-side; the account list is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full accounts array never crosses to the browser.
@@ -28,21 +29,20 @@ export default async function BillingPage() {
           webhook pipeline — there is no operator-facing invoice-create backend,
           so there is no invoice-create affordance. */}
       <PageHeader
-        title="Global billing"
-        subtitle="Cross-tenant billing operations."
+        title={copy("title")}
+        subtitle={copy("description")}
         actions={
           <span className="flex items-center gap-3">
             {/* Provider payment-event recovery console (D06/R15). */}
             <Link
               href="/platform/billing/recovery"
-              className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+              className="text-xs font-bold text-aivo-primary hover:underline"
             >
-              Payment recovery →
-            </Link>
+              {copy("paymentRecovery")}</Link>
             {canAccessServiceCost(session.role) && (
               <Link
                 href="/platform/billing/service-cost"
-                className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+                className="text-xs font-bold text-aivo-primary hover:underline"
               >
                 {t("title")}
               </Link>
@@ -54,10 +54,10 @@ export default async function BillingPage() {
       <StatStrip
         provenance={src}
         items={[
-          { label: "Total MRR", value: v(`$${totalMrr.toLocaleString()}`) },
-          { label: "Accounts", value: v(String(rows.length)) },
-          { label: "Past due", value: v(String(pastDue)), tone: "danger" },
-          { label: "Canceled", value: v(String(canceled)), tone: "neutral" },
+          { label: copy("totalMrr"), value: v(`$${totalMrr.toLocaleString()}`) },
+          { label: copy("accounts"), value: v(String(rows.length)) },
+          { label: copy("pastDue"), value: v(String(pastDue)), tone: "danger" },
+          { label: copy("canceled"), value: v(String(canceled)), tone: "neutral" },
         ]}
       />
       <BillingClient canManage={canManage} />

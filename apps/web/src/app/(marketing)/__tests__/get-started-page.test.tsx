@@ -115,7 +115,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 4321 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 6543 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 4321 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 6543 })];
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -183,35 +183,33 @@ describe("/families/get-started journey (rendered)", () => {
       expect(row).toContain(p.displayPrice);
     }
     expect(between(plans, 'data-plan="free"', "</li>")).toContain("Real $0, no card");
-    expect(between(plans, 'data-plan="pro"', "</li>")).toContain("21-day free trial · no card");
-    expect(between(plans, 'data-plan="premium"', "</li>")).toContain("21-day free trial · no card");
-    expect(plans).not.toContain("card required");
+    expect(between(plans, 'data-plan="pro"', "</li>")).not.toMatch(/trial|-day|card required/i);
+    expect(between(plans, 'data-plan="premium"', "</li>")).not.toMatch(/trial|-day|card required/i);
+    expect(plans).not.toMatch(/trial|-day|card required/i);
     expect(plans).toContain('data-plan-catalog-version="2026-08-15.1"');
     expect(plans).toContain('href="/families/pricing"');
   });
 
-  it("plan step: a paid plan whose trial needs a card gets the card-required wording and the converting note", async () => {
+  it("plan step: never renders trial or card-required wording from the pricing view model", async () => {
     vmMock.mockResolvedValue(cardRequired);
     const out = await html(<GetStartedPage />);
-    expect(between(out, 'data-plan="pro"', "</li>")).toContain("21-day trial · card required");
-    expect(between(out, 'data-plan="premium"', "</li>")).toContain("21-day free trial · no card");
-    // The note states the terms the served catalog actually sells: a card
-    // trial converts unless cancelled, so the "simply ends" wording is not used.
-    expect(out).toContain(catalog.plan.noteCard);
-    expect(out).not.toContain(catalog.plan.note);
+    expect(out).not.toMatch(/trial|-day|card required/i);
+    expect(between(out, 'data-plan="pro"', "</li>")).toContain("Aivo Pro");
+    expect(between(out, 'data-plan="premium"', "</li>")).toContain("Aivo Premium");
+    expect(out).toContain(catalog.plan.note);
   });
 
-  it("plan step: no card trials anywhere → the simply-ends note; a paid plan without a trial gets no chip at all", async () => {
+  it("plan step: free and paid plan facts remain bound to the view model without trial chips", async () => {
     vmMock.mockResolvedValue({ ...base, plans: PLANS.map((p) => (p.id === "pro" ? { ...p, trialDays: 0 } : p)) });
     const out = await html(<GetStartedPage />);
     expect(out).toContain(catalog.plan.note);
     expect(out).not.toContain(catalog.plan.noteCard);
     // Compare visible text, not markup (class names such as bg-card would match).
     const pro = between(out, 'data-plan="pro"', "</li>").replace(/^[^>]*>/, " ").replace(/<[^>]+>/g, " ");
-    expect(pro).toContain("AIVO Pro");
+    expect(pro).toContain("Aivo Pro");
     expect(pro).toContain("$43.21");
     expect(pro).not.toMatch(/-day|trial|card/i);
-    expect(between(out, 'data-plan="premium"', "</li>")).toContain("21-day free trial · no card");
+    expect(between(out, 'data-plan="premium"', "</li>").replace(/^[^>]*>/, " ").replace(/<[^>]+>/g, " ")).not.toMatch(/-day|trial|card/i);
   });
 
   it("degraded view model: the plan copy and the pricing link, and no figure anywhere on the page", async () => {
@@ -227,7 +225,7 @@ describe("/families/get-started journey (rendered)", () => {
     const visible = visibleText(out);
     expect(visible).not.toMatch(/\$\s?\d|\d\s?\$/);
     expect(visible).not.toMatch(/\d+\s?-?\s?(day|min)/i);
-    for (const name of ["AIVO Pro", "AIVO Premium", "card required"]) expect(visible).not.toContain(name);
+    for (const name of ["Aivo Pro", "Aivo Premium", "card required"]) expect(visible).not.toContain(name);
   });
 
   it("review step: the three provenance labels on a synthetic-badged example; no form input anywhere", async () => {

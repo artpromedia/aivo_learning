@@ -38,7 +38,7 @@ export async function CategoryComparison() {
         tabIndex={0}
         className="overflow-x-auto rounded-panel border border-subtle bg-card"
       >
-        <table className="w-full min-w-[760px] border-collapse text-[13px]">
+        <table className="w-full min-w-[760px] border-collapse text-sm">
           <caption className="sr-only">{t("tableCaption")}</caption>
           <thead>
             <tr>

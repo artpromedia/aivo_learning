@@ -92,20 +92,20 @@ export default async function SafetyNoticePage({ params }: Params) {
       <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
         <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-unavailable">
           <h1 className="font-heading text-xl font-bold text-ink">{t("unavailableTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{t("unavailable")}</p>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{t("unavailable")}</p>
           <a
             href={noticePath(reviewId)}
-            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 text-[14px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             data-testid="safety-notice-retry"
           >
             {t("unavailableRetry")}
           </a>
-          <section aria-labelledby="safety-notice-unavailable-resources" className="mt-6 rounded-[14px] border border-subtle bg-surface p-4 text-start">
-            <h2 id="safety-notice-unavailable-resources" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <section aria-labelledby="safety-notice-unavailable-resources" className="mt-6 rounded-lg border border-subtle bg-surface p-4 text-start">
+            <h2 id="safety-notice-unavailable-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
               {t("resourcesTitle")}
             </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-muted-strong">{t("unavailableEmergency")}</p>
-            <ul className="mt-2 space-y-1 text-[15px] font-bold text-ink">
+            <p className="mt-2  leading-relaxed text-muted-strong">{t("unavailableEmergency")}</p>
+            <ul className="mt-2 space-y-1  font-bold text-ink">
               {resources.hotlines.map((h) => (
                 <li key={h.name}>
                   {h.name}: <span className="font-extrabold">{h.contact}</span>
@@ -113,7 +113,7 @@ export default async function SafetyNoticePage({ params }: Params) {
               ))}
             </ul>
           </section>
-          <a href={homeHref} className="mt-5 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
+          <a href={homeHref} className="mt-5 inline-block  font-extrabold text-primary underline-offset-2 hover:underline">
             {t("backHome")}
           </a>
         </div>
@@ -125,9 +125,9 @@ export default async function SafetyNoticePage({ params }: Params) {
     return (
       <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
         <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-empty">
-          <h1 className="font-heading text-xl font-bold text-ink">{t("nothingHereTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{t("nothingHere")}</p>
-          <a href={homeHref} className="mt-5 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
+          <h1 className="font-heading  font-bold text-ink">{t("nothingHereTitle")}</h1>
+          <p className="mx-auto mt-2 max-w-sm  leading-relaxed text-muted-strong">{t("nothingHere")}</p>
+          <a href={homeHref} className="mt-5 inline-block  font-extrabold text-primary underline-offset-2 hover:underline">
             {t("backHome")}
           </a>
         </div>
@@ -190,19 +190,19 @@ export default async function SafetyNoticePage({ params }: Params) {
   return (
     <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
       <article className="mx-auto w-full max-w-2xl rounded-card border border-subtle bg-card p-6 shadow-card sm:p-9" data-testid="safety-notice">
-        <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("eyebrow")}</p>
+        <p className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("eyebrow")}</p>
         <h1 className="mt-1 font-heading text-2xl font-bold text-ink">{t("title", { learner })}</h1>
         {openedTemplate && notice.openedAt && (
-          <p className="mt-2 text-[14px] text-muted-strong" data-testid="safety-notice-opened">
+          <p className="mt-2 text-sm text-muted-strong" data-testid="safety-notice-opened">
             <SentenceWithTime template={openedTemplate} iso={notice.openedAt} locale={locale} testId="safety-notice-opened-time" />
           </p>
         )}
 
         <section aria-labelledby="safety-notice-steps" className="mt-6">
-          <h2 id="safety-notice-steps" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <h2 id="safety-notice-steps" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
             {t("nextStepsTitle")}
           </h2>
-          <ol className="mt-2 list-decimal space-y-2 ps-5 text-[15px] leading-relaxed text-ink">
+          <ol className="mt-2 list-decimal space-y-2 ps-5 text-base leading-relaxed text-ink">
             <li>{t("nextSteps.checkIn")}</li>
             <li>{t("nextSteps.stay")}</li>
             <li>{t("nextSteps.emergency")}</li>
@@ -211,27 +211,27 @@ export default async function SafetyNoticePage({ params }: Params) {
           </ol>
         </section>
 
-        <section aria-labelledby="safety-notice-resources" className="mt-6 rounded-[14px] border border-subtle bg-surface p-4">
-          <h2 id="safety-notice-resources" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <section aria-labelledby="safety-notice-resources" className="mt-6 rounded-lg border border-subtle bg-surface p-4">
+          <h2 id="safety-notice-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
             {t("resourcesTitle")}
           </h2>
           {/* The same 988 / Crisis Text Line copy the learner sees (brain/crisisResources.ts). */}
-          <p className="mt-2 text-[14px] leading-relaxed text-muted-strong">{resources.message}</p>
-          <ul className="mt-2 space-y-1 text-[15px] font-bold text-ink">
+          <p className="mt-2 text-sm leading-relaxed text-muted-strong">{resources.message}</p>
+          <ul className="mt-2 space-y-1 text-base font-bold text-ink">
             {resources.hotlines.map((h) => (
               <li key={h.name}>
                 {h.name}: <span className="font-extrabold">{h.contact}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-muted-faint">{t("resourcesHint")}</p>
+          <p className="mt-2  text-muted-faint">{t("resourcesHint")}</p>
         </section>
 
         <section aria-labelledby="safety-notice-delivery" className="mt-6">
-          <h2 id="safety-notice-delivery" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <h2 id="safety-notice-delivery" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
             {t("deliveryTitle")}
           </h2>
-          <ul className="mt-2 space-y-1 text-[14px] text-muted-strong" data-testid="safety-notice-deliveries">
+          <ul className="mt-2 space-y-1  text-muted-strong" data-testid="safety-notice-deliveries">
             {notice.deliveries.map((d, i) => {
               const line = stateLine(d);
               return (
@@ -242,7 +242,7 @@ export default async function SafetyNoticePage({ params }: Params) {
               );
             })}
           </ul>
-          {notice.contact && <p className="mt-1 text-[13px] text-muted-faint">{t("contactLine", { contact: notice.contact })}</p>}
+          {notice.contact && <p className="mt-1  text-muted-faint">{t("contactLine", { contact: notice.contact })}</p>}
         </section>
 
         {/* The control is offered only when the route can honour it: a row of
@@ -278,7 +278,7 @@ export default async function SafetyNoticePage({ params }: Params) {
           </div>
         )}
 
-        <a href={homeHref} className="mt-6 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
+        <a href={homeHref} className="mt-6 inline-block text-sm font-extrabold text-primary underline-offset-2 hover:underline">
           {t("backHome")}
         </a>
       </article>

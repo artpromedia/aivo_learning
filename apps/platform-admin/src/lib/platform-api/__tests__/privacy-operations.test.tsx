@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { scopedClientMessages } from "@/i18n/messages";
 import messages from "../../../../messages/en.json";
 import {
   adaptPrivacyJob,
@@ -52,7 +53,7 @@ const json = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status });
 const render = (node: React.ReactNode) =>
   renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={scopedClientMessages(messages, []) as AbstractIntlMessages}>
       {node}
     </NextIntlClientProvider>,
   );

@@ -1,9 +1,9 @@
 {
   "help": {
     "meta": {
-      "title": "AIVO Hilfecenter",
-      "homeTitle": "AIVO Hilfecenter — Wie können wir helfen?",
-      "description": "Anleitungen und Antworten für AIVO Learning: erste Schritte, KI-Tutoren, Familien und Betreuungsteams, Schulen und Bezirke, Datenschutz, Abrechnung, Barrierefreiheit und Fehlerbehebung."
+      "title": "Aivo Hilfecenter",
+      "homeTitle": "Aivo Hilfecenter — Wie können wir helfen?",
+      "description": "Anleitungen und Antworten für Aivo Learning: erste Schritte, KI-Tutoren, Familien und Betreuungsteams, Schulen und Bezirke, Datenschutz, Abrechnung, Barrierefreiheit und Fehlerbehebung."
     },
     "common": {
       "skipToContent": "Zum Inhalt springen",
@@ -22,17 +22,22 @@
       "educators": "Pädagogen",
       "schools": "Schulen & Bezirke",
       "billing": "Abrechnung",
-      "mainSite": "AIVO-Website",
+      "mainSite": "Aivo-Website",
       "status": "Systemstatus",
       "helpCenter": "Hilfecenter",
       "signIn": "Anmelden",
       "contact": "Support kontaktieren",
-      "homeAria": "Startseite des AIVO Hilfecenters",
+      "homeAria": "Startseite des Aivo Hilfecenters",
       "primaryAria": "Primär",
       "openMenu": "Menü öffnen",
       "closeMenu": "Menü schließen",
       "menu": "Menü",
-      "mobileNavAria": "Hilfe"
+      "mobileNavAria": "Hilfe",
+      "pricing": "Preise",
+      "trust": "Vertrauen",
+      "logIn": "Anmelden",
+      "startFree": "Kostenlos starten",
+      "logoAlt": "Aivo Learning – Logo"
     },
     "search": {
       "label": "Im Hilfecenter suchen",
@@ -49,7 +54,7 @@
       "moreTitle": "Weitere Themen",
       "moreSubtitle": "Hilfe für jede Rolle und jeden Teil der Plattform.",
       "statusTitle": "Systemstatus",
-      "statusDesc": "Überprüfen Sie den Live-Status der AIVO-Dienste und melden Sie Ausfälle.",
+      "statusDesc": "Überprüfen Sie den Live-Status der Aivo-Dienste und melden Sie Ausfälle.",
       "statusCta": "Status anzeigen",
       "popularTitle": "Häufige Fragen",
       "popularSubtitle": "Die Antworten, nach denen Familien und Pädagogen am häufigsten suchen.",
@@ -108,12 +113,13 @@
     "consent": {
       "label": "Analyse-Einwilligung",
       "text": "Wir verwenden datenschutzfreundliche Analysen, um das Hilfecenter zu verbessern. Wir erfassen niemals Formularinhalte oder Lernendendaten. Ist das in Ordnung?",
+      "summary": "Optionale Hilfe-Analysen erlauben?",
       "accept": "Akzeptieren",
       "decline": "Ablehnen"
     },
     "footer": {
-      "tagline": "Hilfe und Anleitungen für AIVO Learning — adaptive KI-Nachhilfe für neurodiverse Lernende der Klassen K–12.",
-      "rights": "AIVO Learning. Alle Rechte vorbehalten.",
+      "tagline": "Hilfe und Anleitungen für Aivo Learning — adaptive KI-Nachhilfe für neurodiverse Lernende der Klassen K–12.",
+      "rights": "Aivo Learning. Alle Rechte vorbehalten.",
       "cols": {
         "help": "Hilfe",
         "categories": "Beliebte Kategorien",
@@ -134,7 +140,9 @@
         "terms": "Nutzungsbedingungen",
         "security": "Sicherheit",
         "trust": "Vertrauenscenter",
-        "compliance": "Compliance-Ressourcen"
+        "compliance": "Compliance-Ressourcen",
+        "coppa": "COPPA",
+        "ferpa": "FERPA"
       }
     },
     "searchPage": {
@@ -148,7 +156,7 @@
     },
     "contact": {
       "title": "Support kontaktieren",
-      "metaDescription": "Kontaktieren Sie das AIVO-Support-Team. Wir antworten in der Regel innerhalb weniger Stunden.",
+      "metaDescription": "Kontaktieren Sie das Aivo-Support-Team. Wir antworten in der Regel innerhalb weniger Stunden.",
       "intro": "Erzählen Sie uns, was los ist, und wir helfen Ihnen. Wir fragen nur nach dem, was wir benötigen — niemals nach Ihrem Passwort, Ihren Kreditkartennummern oder sensiblen medizinischen Daten.",
       "name": "Ihr Name",
       "email": "E-Mail",
@@ -161,7 +169,7 @@
       "optional": "(freiwillig)",
       "attachment": "Anhang",
       "attachmentHint": "Optional. PNG, JPG, GIF, WEBP, PDF oder TXT, bis zu 10 MB. Bitte schwärzen Sie alle personenbezogenen Daten.",
-      "consent": "Ich verstehe, dass AIVO die oben genannten Informationen verwendet, um auf meine Anfrage zu antworten, und ich habe keine Passwörter, Zahlungsdaten oder sensiblen personenbezogenen Daten angegeben.",
+      "consent": "Ich verstehe, dass Aivo die oben genannten Informationen verwendet, um auf meine Anfrage zu antworten, und ich habe keine Passwörter, Zahlungsdaten oder sensiblen personenbezogenen Daten angegeben.",
       "submit": "Anfrage senden",
       "submitting": "Wird gesendet…",
       "fixErrors": "Bitte korrigieren Sie die hervorgehobenen Felder und versuchen Sie es erneut.",
@@ -234,7 +242,7 @@
     },
     "status": {
       "title": "Systemstatus",
-      "description": "Aktueller Status der AIVO-Dienste. Für den Vorfallverlauf und Abonnements besuchen Sie die vollständige Statusseite.",
+      "description": "Aktueller Status der Aivo-Dienste. Für den Vorfallverlauf und Abonnements besuchen Sie die vollständige Statusseite.",
       "viewFull": "Vollständige Statusseite anzeigen",
       "lastUpdated": "Zuletzt aktualisiert",
       "unavailableTitle": "Live-Status vorübergehend nicht verfügbar",

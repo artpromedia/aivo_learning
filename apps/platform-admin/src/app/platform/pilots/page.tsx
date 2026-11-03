@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readPilotsSource } from "@/lib/platform-api/server";
 import { PilotsClient } from "./PilotsClient";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Platform pilots console. Backed by billing-svc's pilot operations read model
@@ -14,6 +15,7 @@ import { PilotsClient } from "./PilotsClient";
  */
 export default async function PilotsPage() {
   const session = await requireConsole("pilots");
+  const t = await getTranslations("platformB.pilots");
   const canManage = mayManage(session, "pilots");
   // The stat strip aggregates the CURRENT read model server-side; the list
   // itself is fetched by the grid through the cursor endpoint one page at a
@@ -30,17 +32,17 @@ export default async function PilotsPage() {
   return (
     <>
       <PageHeader
-        title="Pilots"
-        subtitle="District / nonprofit / foundation pilots — provision a pilot tenant, seats, and the first admin invite in one step, then track activation here."
+        title={t("pilots")}
+        subtitle={t("pageDescription")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         provenance={src}
         items={[
-          { label: "Pilots", value: v(String(pilots.length)) },
-          { label: "Active", value: v(String(active)), tone: "ok" },
-          { label: "Expired", value: v(String(expired)), tone: expired > 0 ? "warn" : "neutral" },
-          { label: "Learners onboarded", value: v(learners.toLocaleString()), foot: `${seatsAllocated.toLocaleString()} seats allocated` },
+          { label: t("pilots"), value: v(String(pilots.length)) },
+          { label: t("active"), value: v(String(active)), tone: "ok" },
+          { label: t("expired"), value: v(String(expired)), tone: expired > 0 ? "warn" : "neutral" },
+          { label: t("learnersOnboarded"), value: v(learners.toLocaleString()), foot: t("seatsAllocated", { count: seatsAllocated.toLocaleString() }) },
         ]}
       />
       <PilotsClient canManage={canManage} operator={operatorOf(session)} />

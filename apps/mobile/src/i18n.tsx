@@ -55,9 +55,23 @@ import ja from "@messages/ja.json";
 import ko from "@messages/ko.json";
 import ar from "@messages/ar.json";
 import hi from "@messages/hi.json";
+import mobileEn from "./messages/en.json";
+import mobileEs from "./messages/es.json";
+import mobileFr from "./messages/fr.json";
+import mobileDe from "./messages/de.json";
+import mobilePt from "./messages/pt.json";
+import mobileZh from "./messages/zh.json";
+import mobileJa from "./messages/ja.json";
+import mobileKo from "./messages/ko.json";
+import mobileAr from "./messages/ar.json";
+import mobileHi from "./messages/hi.json";
 
 /** Every supported catalog, keyed by locale id. English is the source/fallback. */
-const CATALOGS: Record<SupportedLocale, unknown> = { en, es, fr, de, pt, zh, ja, ko, ar, hi };
+const CATALOGS: Record<SupportedLocale, unknown> = {
+  en: { ...en, ...mobileEn }, es: { ...es, ...mobileEs }, fr: { ...fr, ...mobileFr },
+  de: { ...de, ...mobileDe }, pt: { ...pt, ...mobilePt }, zh: { ...zh, ...mobileZh },
+  ja: { ...ja, ...mobileJa }, ko: { ...ko, ...mobileKo }, ar: { ...ar, ...mobileAr }, hi: { ...hi, ...mobileHi },
+};
 
 /** Look a key up in the active locale, falling back to English per key. */
 function lookup(locale: SupportedLocale, path: string): Json | undefined {

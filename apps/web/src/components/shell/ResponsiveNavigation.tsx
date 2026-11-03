@@ -14,8 +14,8 @@ import type { NavContext } from "./navPrimitives";
  * One navigation system for every breakpoint, driven by @aivo/nav-registry.
  *
  *   ≥1024px  DesktopSidebar (256px, collapsible to a 72px icon rail)
- *   768–1023 TabletRail (88px, icon + label) + More drawer
- *   <768px   MobileBottomNav (4 labeled tabs + More sheet)
+ *   834–1023 TabletRail (88px, icon + label) + More drawer
+ *   <834px   MobileBottomNav (4 labeled tabs + More sheet)
  *
  * The breakpoint switch is pure CSS so the server-rendered markup is correct
  * before hydration — there is no layout flash and no JS-measured viewport.
@@ -62,4 +62,4 @@ export function ResponsiveNavigation({
  * Bottom padding for the scroll container so the fixed phone tab bar never
  * covers the last row of content.
  */
-export const CONTENT_BOTTOM_PADDING = "pb-[76px] md:pb-8";
+export const CONTENT_BOTTOM_PADDING = "pb-[76px] min-[834px]:pb-8";

@@ -1,14 +1,16 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, SPACE, TARGET } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
 import { api } from "@mobile/shared";
 import type { Result } from "@mobile/shared";
 import type { ResourceLibrary, ResourceLibraryItem, SavedResourceRef } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { Card, Tag } from "@mobile/components/ui";
+import { MobileButton, MobileCard, MobileState } from "@mobile/components/mobile-foundation";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
+import { ScreenTitle, StatusBadge, UnavailableValue, isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 
 type Recommendation = {
   id: string;
@@ -44,8 +46,11 @@ const RECO_CAT: Record<Recommendation["category"], string> = {
 export function Resources({ tablet }: { tablet?: boolean }) {
   const { role, setScreen } = useApp();
   const { locale } = useLocale();
-  const t = useTranslations(role === "caregiver" ? "caregiver.resources" : "parent.resources");
+  const caregiverT = useTranslations("caregiver.resources");
+  const parentT = useTranslations("parent.resources");
+  const resourceT = useTranslations("mobileStaffCaregiver.resources");
   const tc = useTranslations("common");
+  const stateT = useTranslations("mobile.states");
   // Role-aware learner resolution: parent → own roster; caregiver → ACCEPTED
   // access grants (CGV-01), never a parent-roster read keyed on the caregiver's
   // own id. Recommendations require the caregiver's recommendations grant.
@@ -59,6 +64,7 @@ export function Resources({ tablet }: { tablet?: boolean }) {
     undefined as never,
   );
   const [savedOverride, setSavedOverride] = React.useState<SavedResourceRef[] | null>(null);
+  const [saveError, setSaveError] = React.useState(false);
   const savedList = savedOverride ?? content.data?.saved ?? [];
   const savedKeys = new Set(savedList.map((s) => s.resourceKey));
 
@@ -70,42 +76,54 @@ export function Resources({ tablet }: { tablet?: boolean }) {
 
   const toggleSave = async (item: ResourceLibraryItem) => {
     const next = !savedKeys.has(item.key);
-    const res = await api.setResourceSaved(item.key, next, { title: item.title, category: item.cat });
-    if (res.status === "success" && res.data) setSavedOverride(res.data.saved);
+    setSaveError(false);
+    try {
+      const res = await api.setResourceSaved(item.key, next, { title: item.title, category: item.cat });
+      if (res.status === "success" && res.data) setSavedOverride(res.data.saved);
+      else setSaveError(true);
+    } catch {
+      setSaveError(true);
+    }
   };
 
-  const label = (cat: string) => content.data?.categories?.[cat] ?? t(`categories.${cat}`);
+  const label = (cat: string) => content.data?.categories?.[cat] ?? parentT(`categories.${cat}`);
+  if (content.status === "loading") return <MobileState kind="loading" />;
+  if (content.status === "error") {
+    return <MobileState kind={isPermissionError(content.error?.code) ? "permission" : "unavailable"} onRetry={content.reload} />;
+  }
+  if (content.data == null) return <UnavailableValue reason={stateT("errorBody")} onRetry={content.reload} />;
+  if (
+    (role === "caregiver" && (content.data.cards ?? []).length === 0) ||
+    (role !== "caregiver" && recs.status === "success" && recs.data != null && recs.data.length === 0 &&
+      (content.data.library ?? []).length === 0 && (content.data.recommended ?? []).length === 0 && (content.data.saved ?? []).length === 0)
+  ) return <MobileState kind="empty" />;
 
   if (role === "caregiver") {
     const cards = (content.data?.cards ?? []).map((c) => ({ ...c, body: c.body.replace(/\{learner\}/g, name) }));
     return (
       <View>
-        <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title")}</Text>
-        <Text style={s.sub}>{t("subtitle", { learner: name, inviter: tc("theParent") })}</Text>
+        <ScreenTitle title={caregiverT("title")} subtitle={caregiverT("subtitle", { learner: name, inviter: tc("theParent") })} />
+        {saveError ? <Text accessibilityRole="alert" style={s.saveError}>{stateT("errorBody")}</Text> : null}
         {learnerList.map((l) => (
           <Text key={l.id} style={s.learnerLine}>
-            {t("recommendedFor", { learner: l.firstName })}
+            {parentT("recommendedFor", { learner: l.firstName })}
           </Text>
         ))}
         <View style={[s.grid, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
           {cards.map((card) => (
-            <Card key={card.title} style={tablet ? { flexBasis: "48%", flexGrow: 1 } : undefined}>
-              <Text style={s.emoji}>{card.emoji}</Text>
+            <MobileCard key={card.title} style={tablet ? { flexBasis: "48%", flexGrow: 1 } : undefined}>
+              <Icon name="resources" color={C.primary} size={24} />
               <Text style={s.cardTitle}>{card.title}</Text>
               <Text style={s.body}>{card.body}</Text>
-              <Pressable onPress={() => setScreen("messages")} accessibilityRole="button" style={s.textButton}>
-                <Text style={s.textButtonText}>{card.cta}</Text>
-              </Pressable>
-            </Card>
+              <MobileButton label={card.cta} variant="outline" onPress={() => setScreen("messages")} />
+            </MobileCard>
           ))}
         </View>
-        <Card style={{ marginTop: 14 }}>
-          <Text style={s.cardTitle}>{t("helpTitle")}</Text>
-          <Text style={s.body}>{t("helpBody", { inviter: tc("theParent") })}</Text>
-          <Pressable onPress={() => setScreen("messages")} accessibilityRole="button" style={[s.primary, { marginTop: 12 }]}>
-            <Text style={s.primaryText}>{t("openMessages")}</Text>
-          </Pressable>
-        </Card>
+        <MobileCard style={{ marginTop: SPACE.md }}>
+          <Text style={s.cardTitle}>{caregiverT("helpTitle")}</Text>
+          <Text style={s.body}>{caregiverT("helpBody", { inviter: tc("theParent") })}</Text>
+          <MobileButton label={resourceT("openMessages")} onPress={() => setScreen("messages")} />
+        </MobileCard>
       </View>
     );
   }
@@ -124,9 +142,14 @@ export function Resources({ tablet }: { tablet?: boolean }) {
 
   return (
     <View>
-      <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title")}</Text>
-      <Text style={s.sub}>{t("subtitle", { learner: name })}</Text>
-      <Text style={s.section}>{t("recommendedFor", { learner: name })}</Text>
+      <ScreenTitle title={parentT("title")} subtitle={parentT("subtitle", { learner: name })} />
+      {saveError ? <Text accessibilityRole="alert" style={s.saveError}>{stateT("errorBody")}</Text> : null}
+      <Text style={s.section}>{parentT("recommendedFor", { learner: name })}</Text>
+      {recs.status === "error" ? <MobileState kind={isPermissionError(recs.error?.code) ? "permission" : "unavailable"} onRetry={recs.reload} /> : null}
+      {recs.status === "loading" ? <MobileState kind="loading" /> : null}
+      {recs.status === "success" && recs.data == null ? (
+        <UnavailableValue reason={stateT("errorBody")} onRetry={recs.reload} />
+      ) : null}
       <View style={[s.grid, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
         {recommendedCards.map((item) => (
           <ResourceCard key={item.key} item={item} label={label(item.cat)} saved={savedKeys.has(item.key)} onToggleSave={() => toggleSave(item)} />
@@ -134,25 +157,26 @@ export function Resources({ tablet }: { tablet?: boolean }) {
       </View>
       {savedList.length > 0 ? (
         <>
-          <Text style={[s.section, { marginTop: 18 }]}>{t("savedTitle")}</Text>
-          <Card>
+          <Text style={[s.section, { marginTop: SPACE.lg }]}>{parentT("savedTitle")}</Text>
+          <MobileCard>
             {savedList.map((item, index) => (
               <View key={item.resourceKey} style={[s.savedRow, index < savedList.length - 1 && s.divider]}>
                 <Text style={s.savedText}>{item.title || item.resourceKey}</Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${t("unsave")}: ${item.title || item.resourceKey}`}
+                  accessibilityLabel={`${resourceT("unsave")}: ${item.title || item.resourceKey}`}
                   onPress={() => toggleSave({ key: item.resourceKey, title: item.title, desc: "", cat: item.category })}
+                  style={s.saveControl}
                 >
-                  <Tag label={t("savedTag")} tone="info" />
+                  <StatusBadge label={resourceT("savedTag")} tone="info" />
                 </Pressable>
               </View>
             ))}
-          </Card>
+          </MobileCard>
         </>
       ) : null}
-      <Text style={[s.section, { marginTop: 18 }]}>{t("libraryTitle")}</Text>
-      <View style={{ gap: 10 }}>
+      <Text style={[s.section, { marginTop: SPACE.lg }]}>{parentT("libraryTitle")}</Text>
+      <View style={{ gap: SPACE.sm }}>
         {library.map((item) => (
           <ResourceCard key={item.key} item={item} label={label(item.cat)} saved={savedKeys.has(item.key)} onToggleSave={() => toggleSave(item)} />
         ))}
@@ -162,44 +186,38 @@ export function Resources({ tablet }: { tablet?: boolean }) {
 }
 
 function ResourceCard({ item, label, saved, onToggleSave }: { item: ResourceLibraryItem; label: string; saved: boolean; onToggleSave: () => void }) {
-  const t = useTranslations("parent.resources");
+  const cardT = useTranslations("mobileStaffCaregiver.resources");
   return (
-    <Card style={{ flexBasis: "48%", flexGrow: 1 }}>
+    <MobileCard style={{ flexBasis: "48%", flexGrow: 1 }}>
       <View style={s.cardHead}>
-        <Tag label={label} tone="info" />
+        <StatusBadge label={label} tone="info" />
         <Pressable
           onPress={onToggleSave}
           accessibilityRole="button"
           accessibilityState={{ selected: saved }}
-          accessibilityLabel={`${saved ? t("unsave") : t("save")}: ${item.title}`}
+          accessibilityLabel={`${saved ? cardT("unsave") : cardT("save")}: ${item.title}`}
           hitSlop={8}
+          style={s.saveControl}
         >
-          <Text style={[s.saveStar, saved && s.saveStarOn]}>{saved ? "★" : "☆"}</Text>
+          <Icon name="resources" color={saved ? C.primary : C.muted} size={20} />
         </Pressable>
       </View>
       <Text style={s.cardTitle}>{item.title}</Text>
       <Text style={s.body}>{item.desc}</Text>
-    </Card>
+    </MobileCard>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 10 },
-  grid: { gap: 12 },
-  emoji: { fontSize: 28, marginBottom: 10 },
-  cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginTop: 8 },
-  body: { color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  textButton: { marginTop: 11, alignSelf: "flex-start" },
-  textButtonText: { color: C.primary, fontWeight: "800", fontSize: 13 },
-  primary: { backgroundColor: C.primary, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
-  primaryText: { color: C.white, fontWeight: "800" },
-  savedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 10 },
-  savedText: { flex: 1, color: C.ink, fontWeight: "800", fontSize: 13.5 },
+  section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, marginBottom: SPACE.sm },
+  grid: { gap: SPACE.sm },
+  cardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.xs },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, marginTop: SPACE.xs },
+  body: { color: C.muted, fontSize: 16, lineHeight: 19, marginTop: SPACE.xs },
+  savedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm, paddingVertical: SPACE.sm },
+  savedText: { flex: 1, color: C.ink, fontWeight: "800", fontSize: 14 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
-  learnerLine: { color: C.muted, fontSize: 12.5, marginBottom: 6 },
-  saveStar: { fontSize: 20, color: C.muted },
-  saveStarOn: { color: C.primary },
+  learnerLine: { color: C.muted, fontSize: 14, marginBottom: SPACE.xs },
+  saveControl: { minWidth: TARGET.min, minHeight: TARGET.min, alignItems: "center", justifyContent: "center" },
+  saveError: { color: C.dangerInk, fontSize: 14, fontWeight: "700", marginBottom: SPACE.sm },
 });

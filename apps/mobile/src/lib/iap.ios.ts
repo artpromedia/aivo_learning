@@ -12,17 +12,23 @@ export type { IapProduct, IapResult, SignedPurchase } from "./iap.types";
 
 type Subscription = { remove(): void };
 
-let iapModule: any | null | undefined;
+type IapModule = typeof import("react-native-iap");
+type NativePurchase = import("react-native-iap").Purchase & {
+  jwsRepresentationIos?: string;
+  transactionReceipt?: string;
+  sku?: string;
+};
+let iapModule: IapModule | null | undefined;
 let connected = false;
-const pendingTransactions = new Map<string, any>();
+const pendingTransactions = new Map<string, NativePurchase>();
 
-function loadIap(): any | null {
+function loadIap(): IapModule | null {
   if (iapModule !== undefined) return iapModule;
   try {
     // A guarded require keeps Expo Go honest while Metro includes this module
     // only in the iOS bundle through the .ios.ts platform suffix.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    iapModule = require("react-native-iap");
+    iapModule = require("react-native-iap") as IapModule;
   } catch {
     iapModule = null;
   }
@@ -50,7 +56,7 @@ function isCancelled(error: unknown): boolean {
   );
 }
 
-function signedFrom(raw: any): SignedPurchase | null {
+function signedFrom(raw: NativePurchase): SignedPurchase | null {
   // react-native-iap v15 exposes the iOS StoreKit JWS as the unified
   // purchaseToken. The legacy fields keep already-built clients restorable
   // during a rolling upgrade.
@@ -72,7 +78,7 @@ function signedFrom(raw: any): SignedPurchase | null {
   return { productId, signedTransaction, transactionId };
 }
 
-async function ensureConnection(iap: any): Promise<IapResult<true>> {
+async function ensureConnection(iap: IapModule): Promise<IapResult<true>> {
   if (connected) return { ok: true, value: true };
   try {
     const initialized = await iap.initConnection();
@@ -107,7 +113,7 @@ export async function getProducts(skus: string[]): Promise<IapResult<IapProduct[
 
   try {
     const raw = (await iap.fetchProducts({ skus, type: "subs" })) ?? [];
-    const products: IapProduct[] = raw.map((product: any) => ({
+    const products: IapProduct[] = raw.map((product) => ({
       sku: product.id,
       localizedPrice: product.displayPrice ?? String(product.price ?? ""),
       title: product.title ?? product.displayName ?? product.id,
@@ -146,7 +152,7 @@ export async function requestPurchase(sku: string): Promise<IapResult<SignedPurc
     };
 
     try {
-      purchaseSubscription = iap.purchaseUpdatedListener((raw: any) => {
+      purchaseSubscription = iap.purchaseUpdatedListener((raw: NativePurchase) => {
         const productId = raw?.productId ?? raw?.sku;
         if (productId !== sku) return;
         const signed = signedFrom(raw);
@@ -160,7 +166,7 @@ export async function requestPurchase(sku: string): Promise<IapResult<SignedPurc
         }
         settle({ ok: true, value: signed });
       });
-      errorSubscription = iap.purchaseErrorListener((error: any) => {
+      errorSubscription = iap.purchaseErrorListener((error) => {
         if (error?.productId && error.productId !== sku) return;
         if (isCancelled(error)) {
           settle({ ok: false, error: "Purchase cancelled.", code: "IAP_CANCELLED" });

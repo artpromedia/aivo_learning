@@ -116,7 +116,7 @@ export function AdminSessionGuard() {
         aria-describedby="session-expired-body"
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="w-full max-w-[400px] rounded-[18px] border border-default bg-card p-6 shadow-card outline-none"
+        className="w-full max-w-[400px] rounded-lg border border-default bg-card p-6 shadow-card outline-none"
       >
         <h2 id="session-expired-title" className="font-heading text-lg font-bold text-ink">
           {t("admin.dashboard.session.title")}

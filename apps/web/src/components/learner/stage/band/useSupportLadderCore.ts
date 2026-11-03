@@ -37,6 +37,7 @@
  * never had it.
  */
 import * as React from "react";
+import { Handshake, Heart, Leaf, Lightbulb, RefreshCw, Star, WifiOff } from "lucide-react";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { AnswerResponse, AnswerReveal } from "@aivo/lesson-shell";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
@@ -52,7 +53,7 @@ export interface StuckSupport {
 
 export interface BandHelpCard {
   rung: BandHelpRung;
-  icon: string;
+  icon: React.ReactNode;
   text: string;
 }
 
@@ -60,7 +61,7 @@ export type BandFeedbackTone = "miss" | "support" | "win" | "unverified";
 
 export interface BandFeedback {
   tone: BandFeedbackTone;
-  icon: string;
+  icon: React.ReactNode;
   message: string;
   /** Support and win both end the activity — the shell owns the Next button. */
   canNext: boolean;
@@ -216,7 +217,11 @@ export interface UseSupportLadderCoreInput extends UseSupportLadderInput {
   tStage: BandTranslate;
 }
 
-const RUNG_ICON: Record<BandHelpRung, string> = { hint: "💡", another: "🔄", encourage: "💜" };
+const RUNG_ICON: Record<BandHelpRung, React.ReactNode> = {
+  hint: React.createElement(Lightbulb, { className: "size-4", "aria-hidden": true }),
+  another: React.createElement(RefreshCw, { className: "size-4", "aria-hidden": true }),
+  encourage: React.createElement(Heart, { className: "size-4", "aria-hidden": true }),
+};
 /** Rung index on the learner-event stream, matching StageScene's help(). */
 const RUNG_INDEX: Record<BandHelpRung, number> = { hint: 0, another: 1, encourage: 2 };
 
@@ -381,7 +386,7 @@ export function useSupportLadderCore({
       attemptsRef.current += 1;
       setAttempts(attemptsRef.current);
       autoHint(servedHint);
-      setFeedback({ tone: "miss", icon: "🌱", message: message ?? scene.oops ?? t("notYet"), canNext: false });
+      setFeedback({ tone: "miss", icon: React.createElement(Leaf, { className: "size-6", "aria-hidden": true }), message: message ?? scene.oops ?? t("notYet"), canNext: false });
       sound?.cue("soft");
     },
     [autoHint, scene.oops, sound, t],
@@ -404,7 +409,7 @@ export function useSupportLadderCore({
       setResolved(true);
       setFeedback({
         tone: "support",
-        icon: "🤝",
+        icon: React.createElement(Handshake, { className: "size-6", "aria-hidden": true }),
         message: another ? t("solveTogether", { another }) : t("solveTogetherPlain"),
         canNext: true,
         revealed: formatSceneReveal(scene, verdict.reveal),
@@ -431,7 +436,9 @@ export function useSupportLadderCore({
         const together = attemptsRef.current >= 2;
         setFeedback({
           tone: together ? "support" : "win",
-          icon: together ? "🤝" : "⭐",
+          icon: together
+            ? React.createElement(Handshake, { className: "size-6", "aria-hidden": true })
+            : React.createElement(Star, { className: "size-6", "aria-hidden": true }),
           message: together ? t("togetherWin", { win }) : win,
           canNext: true,
         });
@@ -489,7 +496,7 @@ export function useSupportLadderCore({
         setUnverifiedSeq((n) => n + 1);
         setFeedback({
           tone: "unverified",
-          icon: "📡",
+          icon: React.createElement(WifiOff, { className: "size-6", "aria-hidden": true }),
           message: t("unverified"),
           canNext: false,
           retry: () => void landed(response, opts),

@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/assessment/FlowSurface.module.css";
+
 /**
  * AssessmentRunner — the shared questionnaire engine for the AIVO learner
  * assessment. Renders the single shared instrument (lib/assessment/instrument)
@@ -28,6 +30,7 @@ import {
   type AssessmentQuestion as Q,
 } from "@/lib/assessment/instrument";
 import { ASSESSMENT_ICONS as ICONS } from "@/lib/assessment/instrument-icons";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export interface AssessmentRunnerProps {
   learnerId: string;
@@ -74,7 +77,7 @@ export function AssessmentRunner({
 
   if (!learnerId) {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <div className="w-full max-w-md">
           <ErrorState title={t("noLearnerTitle")} body={t("noLearnerBody")} />
         </div>
@@ -83,14 +86,14 @@ export function AssessmentRunner({
   }
   if (loaded.status === "loading") {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <Loading label={t("saving")} />
       </div>
     );
   }
   if (loaded.status === "error") {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <div className="w-full max-w-md">
           <ErrorState onRetry={loaded.reload} />
         </div>
@@ -153,52 +156,52 @@ export function AssessmentRunner({
   };
 
   return (
-    <div className="theme-cool font-rounded flex min-h-screen flex-col bg-[radial-gradient(ellipse_80%_50%_at_70%_0%,#ECE7FB_0%,transparent_60%)] text-ink">
+    <div data-workspace-theme="warm" className={`${styles.surface} font-sans flex min-h-screen flex-col bg-canvas text-ink`}>
       <header className="border-b border-subtle bg-white">
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between px-6 sm:px-9">
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
+        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
+          <AivoLogo className="h-[30px] w-auto" />
           <div className="flex items-center gap-4">
-            <span className="hidden text-[15px] font-bold text-muted sm:inline">
+            <span className="hidden text-base font-bold text-muted sm:inline">
               {t("stepLabel", { current: step, total: TOTAL })}
             </span>
             <div className="flex gap-1.5">
               {Array.from({ length: TOTAL }).map((_, i) => (
-                <span key={i} className={cn("h-[7px] w-9 rounded-full", i < step ? "bg-primary" : "bg-[#E2DCF0]")} />
+                <span key={i} className={cn("h-[7px] w-9 rounded-full", i < step ? "bg-action" : "bg-surface-hover")} />
               ))}
             </div>
           </div>
-          <Link href={saveExitHref} className="text-[15px] font-bold text-muted">
+          <Link href={saveExitHref} className="text-base font-bold text-muted">
             {t("saveExit")}
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 pb-[130px] pt-10 sm:px-9">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,660px)_1fr]">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-[130px] pt-10 sm:px-9">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,760px)_300px]">
           <div>
-            <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
+            <span className="mb-5 inline-block rounded-sm bg-teal-50 px-[18px] py-2 text-sm font-bold text-action">
               {t(`sections.${section.key}.eyebrow`)}
             </span>
-            <h1 className="font-heading text-[40px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[52px]">
+            <h1 className="font-heading text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
               {t(`sections.${section.key}.title`)}
             </h1>
             <p className="mb-6 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">
               {t(`sections.${section.key}.sub`)}
             </p>
-            <div className="mb-8 flex max-w-[600px] gap-3 rounded-[18px] bg-primary/5 p-5">
-              <Info className="mt-0.5 size-[22px] shrink-0 text-primary" aria-hidden />
-              <p className="text-[15px] leading-relaxed text-[#4B4364]">
-                <b className="text-primary-dark">{t(`sections.${section.key}.infoLead`)}</b>{" "}
+            <div className="mb-8 flex max-w-[600px] gap-3 rounded-lg bg-action/5 p-5">
+              <Info className="mt-0.5 size-[22px] shrink-0 text-action" aria-hidden />
+              <p className="text-base leading-relaxed text-muted-strong">
+                <b className="text-action">{t(`sections.${section.key}.infoLead`)}</b>{" "}
                 {t(`sections.${section.key}.info`)}
               </p>
             </div>
 
             {section.questions.map((q) => (
               <div key={q.id} className="mb-8">
-                <h3 className="font-heading text-[23px] font-semibold text-ink">
+                <h3 className="font-heading text-xl font-semibold text-ink">
                   {t(`sections.${section.key}.${q.labelKey}`)}
                 </h3>
-                <p className="mb-4 mt-1 text-[15px] text-muted-faint">{t(q.helper)}</p>
+                <p className="mb-4 mt-1 text-base text-muted">{t(q.helper)}</p>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   {q.opts.map((opt) => {
                     const selected = q.multi
@@ -212,22 +215,22 @@ export function AssessmentRunner({
                         aria-pressed={selected}
                         onClick={() => toggle(q, opt)}
                         className={cn(
-                          "flex w-full items-center gap-3.5 rounded-[18px] border-[1.5px] bg-white p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                          selected ? "border-primary shadow-[0_3px_10px_rgba(60,40,110,0.08)]" : "border-subtle shadow-[0_3px_10px_rgba(60,40,110,0.03)] hover:border-primary-light",
+                          "flex w-full items-center gap-3.5 rounded-lg border bg-white p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                          selected ? "border-action " : "border-subtle  hover:border-action",
                         )}
                       >
                         {Icon && (
-                          <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", selected ? "bg-primary/15" : "bg-[#F4F1FB]")}>
-                            <Icon className="size-[21px] text-primary" aria-hidden />
+                          <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", selected ? "bg-action/15" : "bg-surface")}>
+                            <Icon className="size-[21px] text-action" aria-hidden />
                           </span>
                         )}
-                        <span className={cn("flex-1 text-base font-bold", selected ? "text-primary-dark" : "text-ink")}>
+                        <span className={cn("flex-1 text-base font-bold", selected ? "text-action" : "text-ink")}>
                           {t(`options.${opt}`)}
                         </span>
                         <span
                           className={cn(
                             "grid size-[26px] shrink-0 place-items-center rounded-full",
-                            selected ? "bg-primary" : "border-2 border-[#D8D0EA] bg-white",
+                            selected ? "bg-action" : "border-2 border-default bg-white",
                           )}
                         >
                           {selected && <Check className="size-3.5 text-white" strokeWidth={3.4} aria-hidden />}
@@ -243,17 +246,17 @@ export function AssessmentRunner({
 
           <div className="sticky top-8 hidden flex-col items-center pt-2.5 lg:flex">
             <div className="relative w-[300px]">
-              <div className="animate-pop-in rounded-[20px_20px_20px_4px] bg-white p-5 text-[15px] font-semibold leading-relaxed text-[#4B4364] shadow-[0_12px_30px_rgba(60,40,110,0.1)]">
+              <div className="animate-pop-in rounded-lg border border-default bg-white p-5 text-base font-semibold leading-relaxed text-muted-strong ">
                 {t(`sections.${section.key}.say`)}
               </div>
-              <img src="/assets/cloud-coach.png" alt="" className="mx-auto -mt-1.5 block h-auto w-[150px] animate-floaty" aria-hidden />
+              <Info className="mx-auto mt-4 size-5 text-action" strokeWidth={1.75} aria-hidden />
             </div>
           </div>
         </div>
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-subtle bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-4 sm:px-9">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 sm:px-9">
           <button
             type="button"
             onClick={back}
@@ -267,9 +270,9 @@ export function AssessmentRunner({
                 <Loader2 className="size-4 animate-spin" aria-hidden /> {t("saving")}
               </span>
             ) : saveState === "error" ? (
-              <span className="text-error">{t("saveError")}</span>
+              <span className="text-[var(--journey-status-failure-fg)]">{t("saveError")}</span>
             ) : saveState === "saved" ? (
-              <span className="flex items-center gap-1.5 text-green-600">
+              <span className="flex items-center gap-1.5 text-emerald-700">
                 <CheckCircle2 className="size-[17px]" aria-hidden /> {t("autosaved")}
               </span>
             ) : null}
@@ -277,7 +280,7 @@ export function AssessmentRunner({
           <button
             type="button"
             onClick={advance}
-            className="flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-3.5 text-[17px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-3.5 text-lg font-bold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {step === TOTAL ? t(finalCtaKey) : t("saveContinue")}
             <ArrowRight className="size-[19px]" aria-hidden />

@@ -1,12 +1,13 @@
 import * as React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { api } from "@mobile/shared";
 import type { ContinuityEnvelope, LearnerContinuityTransitionKind, LearnerRecordLink } from "@/lib/contracts/continuity";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { C, FONT, RADIUS } from "@mobile/theme";
-import { EmptyState, ErrorState, Loading } from "@mobile/components/StateKit";
+import { C, FONT } from "@mobile/theme";
+import { EmptyState, Loading } from "@mobile/components/StateKit";
 
 const KINDS: LearnerContinuityTransitionKind[] = [
   "family_to_school_link",
@@ -114,8 +115,10 @@ export function ParentContinuityOverview() {
     source: { service: "family-svc", contract: "continuity" },
     asOf: "",
   });
-  const activeLinks = (links.data ?? []).filter((link: LearnerRecordLink) => link.status === "active");
-  const inFlight = (transitions.data?.transitions ?? []).find(({ transition }: ContinuityEnvelope) => TRANSITION_STATUSES.has(transition.status));
+  const activeLinks = links.status === "success" ? (links.data ?? []).filter((link: LearnerRecordLink) => link.status === "active") : [];
+  const inFlight = transitions.status === "success"
+    ? (transitions.data?.transitions ?? []).find(({ transition }: ContinuityEnvelope) => TRANSITION_STATUSES.has(transition.status))
+    : undefined;
   const goDraft = (kind: LearnerContinuityTransitionKind) => {
     const path = `/parent/learners/${encodeURIComponent(learnerId)}/continuity/new?kind=${kind}`;
     navigate("parent-continuity-draft", {
@@ -138,7 +141,7 @@ export function ParentContinuityOverview() {
       <Text style={s.body}>{t("overview.intro")}</Text>
       {links.status === "error" || transitions.status === "error" ? <View style={s.banner}><Text style={s.error}>{errorMessage(t, links.error?.code ?? transitions.error?.code)}</Text><Button label={t("actions.reload")} onPress={() => { links.reload(); transitions.reload(); }} secondary /></View> : <Text style={s.body}>{t("states.success")}</Text>}
       {inFlight ? <Card><Heading>{t("overview.inFlight")}</Heading><Text style={s.body}>{kindTitle(t, inFlight.transition.kind)} - {t(`statuses.${inFlight.transition.status}`)}</Text><Button label={t("actions.openTransition")} onPress={() => goDetail(inFlight.transition.id)} /></Card> : null}
-      <Card>
+      {links.status === "success" ? <Card>
         <Heading>{t("overview.links")}</Heading>
         {activeLinks.length === 0 ? <Text style={s.body}>{t("overview.noLinks")}</Text> : activeLinks.map((link) => (
           <View key={link.id} style={s.row}>
@@ -146,8 +149,8 @@ export function ParentContinuityOverview() {
             <Text style={s.body}>{t("overview.scope")}: {(link.scope ?? []).filter((scope) => (SCOPE_KEYS as readonly string[]).includes(scope)).map((scope) => t(`scopes.${scope}`)).join(", ") || t("overview.noScopes")}</Text>
           </View>
         ))}
-      </Card>
-      <Card>
+      </Card> : null}
+      {links.status === "success" ? <Card>
         <Heading>{t("overview.start")}</Heading>
         {KINDS.map((kind) => {
           const blocked = kind === "family_to_school_link" || kind === "school_change";
@@ -163,8 +166,8 @@ export function ParentContinuityOverview() {
             </View>
           );
         })}
-      </Card>
-      <Card>
+      </Card> : null}
+      {transitions.status === "success" ? <Card>
         <Heading>{t("overview.history")}</Heading>
         {(transitions.data?.transitions ?? []).length === 0 ? <EmptyState title={t("states.empty")} body={t("overview.noHistory")} /> : transitions.data?.transitions.map(({ transition }) => (
           <Pressable key={transition.id} onPress={() => goDetail(transition.id)} style={s.row}>
@@ -172,7 +175,7 @@ export function ParentContinuityOverview() {
             <Text style={s.body}>{t(`statuses.${transition.status}`)}</Text>
           </Pressable>
         ))}
-      </Card>
+      </Card> : null}
     </ScrollView>
   );
 }
@@ -254,6 +257,17 @@ export function ParentContinuityDetail() {
   const [reason, setReason] = React.useState("");
   const transition = transitionResult.data?.transition;
   const preview = transition?.preview;
+  const previewComplete = Boolean(preview)
+    && Array.isArray(preview?.willLink)
+    && Array.isArray(preview?.willTransfer)
+    && Array.isArray(preview?.staysPrivate)
+    && Array.isArray(preview?.requiresReview)
+    && Array.isArray(preview?.unavailable)
+    && Array.isArray(preview?.evidence?.compatible)
+    && Array.isArray(preview?.evidence?.incompatible)
+    && Array.isArray(preview?.evidence?.stale)
+    && Array.isArray(preview?.irreversibleExternal)
+    && typeof preview?.reassessmentRouted === "boolean";
 
   const reload = () => transitionResult.reload();
   React.useEffect(() => {
@@ -303,6 +317,11 @@ export function ParentContinuityDetail() {
         {transition.previewVersion > 0 ? <Text style={s.body}>{t("detail.previewVersion")}: {transition.previewVersion}</Text> : null}
         {transition.previewVersion === 0 ? (
           <Text style={s.body}>{t("detail.previewPending")}</Text>
+        ) : !previewComplete ? (
+          <View style={s.banner}>
+            <Text style={s.error}>{t("states.readUnavailable")}</Text>
+            <Button label={t("actions.reload")} onPress={reload} secondary />
+          </View>
         ) : (
           <>
             {sections.map(([name, items]) => <View key={name} style={s.row}>
@@ -314,7 +333,7 @@ export function ParentContinuityDetail() {
             <Text style={s.body}>{t("evidence.incompatible")}: {(preview?.evidence?.incompatible ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
             <Text style={s.body}>{t("evidence.stale")}: {(preview?.evidence?.stale ?? []).map((item) => previewLabel(t, item)).join(", ") || t("detail.none")}</Text>
             <Text style={s.body}>{t("detail.reassessment")}: {preview?.reassessmentRouted ? t("detail.yes") : t("detail.no")}</Text>
-            {(preview?.irreversibleExternal?.length ?? 0) > 0 ? <Text style={s.error}>{t("detail.irreversibleWarning", { count: preview?.irreversibleExternal?.length ?? 0 })}</Text> : null}
+            {preview!.irreversibleExternal.length > 0 ? <Text style={s.error}>{t("detail.irreversibleWarning", { count: preview!.irreversibleExternal.length })}</Text> : null}
           </>
         )}
       </Card>
@@ -343,18 +362,18 @@ export function ParentContinuity({ screen }: { screen: string }) {
 
 const s = StyleSheet.create({
   container: { padding: 16, gap: 12, paddingBottom: 36 },
-  title: { fontFamily: FONT.heading, fontSize: 23, color: C.ink },
+  title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
   heading: { fontFamily: FONT.adultBold, fontSize: 16, color: C.ink, marginBottom: 6 },
   cardTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
   body: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.muted, lineHeight: 21 },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, gap: 8 },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 14, gap: 8 },
   row: { gap: 8, paddingVertical: 8 },
-  button: { minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, borderRadius: 12, backgroundColor: C.primary },
+  button: { minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 14, borderRadius: 12, backgroundColor: C.actionBg },
   buttonSecondary: { backgroundColor: C.card, borderColor: C.border, borderWidth: 1 },
-  buttonText: { fontFamily: FONT.adultBold, color: C.card, fontSize: 14 },
+  buttonText: { fontFamily: FONT.adultBold, color: C.actionFg, fontSize: 14 },
   buttonTextSecondary: { color: C.ink },
   disabled: { opacity: 0.5 },
-  error: { fontFamily: FONT.adultBold, color: C.dangerInk, fontSize: 13 },
+  error: { fontFamily: FONT.adultBold, color: C.dangerInk, fontSize: 12 },
   banner: { backgroundColor: C.dangerWashWarm, padding: 12, borderRadius: 12, gap: 8 },
-  input: { minHeight: 44, borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 10, color: C.ink, fontFamily: FONT.adultRegular },
+  input: { minHeight: 44, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 10, color: C.ink, fontFamily: FONT.adultRegular },
 });

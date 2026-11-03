@@ -7,7 +7,7 @@ import { mintSchoolCookie } from "../../utils/session";
  * responsiveness, enterprise productivity).
  *
  * The DoD this file pins:
- *   · no focus escapes an ACTIVE modal surface (More sheet, saved-views
+ *   · no focus escapes an ACTIVE modal surface (navigation drawer, saved-views
  *     dialog) and the page behind it is inert + scroll-locked;
  *   · Escape closes each overlay and RESTORES focus to its trigger;
  *   · 200% zoom (viewport halved to 640×512 — the same CSS pixels a
@@ -51,8 +51,35 @@ async function expectNoHorizontalScroll(page: import("@playwright/test").Page) {
   expect(overflow, "no horizontal overflow").toBeLessThanOrEqual(0);
 }
 
+async function expectVisibleChromeControlsFit(page: import("@playwright/test").Page) {
+  const failures = await page.evaluate(() => {
+    const topbar = document.querySelector("header[data-e2e='admin-topbar']");
+    const navs = [...document.querySelectorAll("nav[aria-label='Main navigation']")].filter(
+      (nav) => nav.getClientRects().length > 0,
+    );
+    const roots = [topbar, ...navs].filter((root): root is Element => Boolean(root));
+    return roots.flatMap((root) =>
+      [...root.querySelectorAll<HTMLElement>("a, button")]
+        .filter((element) => element.getClientRects().length > 0)
+        .flatMap((element) => {
+          const rect = element.getBoundingClientRect();
+          const styles = getComputedStyle(element);
+          const issues = [];
+          if (rect.left < 0 || rect.right > window.innerWidth) issues.push("outside viewport");
+          if (element.scrollWidth > element.clientWidth + 1 && styles.textOverflow !== "ellipsis") {
+            issues.push("content clipped");
+          }
+          return issues.length
+            ? [{ tag: element.tagName, text: element.innerText, rect: [rect.left, rect.right], issues }]
+            : [];
+        }),
+    );
+  });
+  expect(failures, "visible topbar and navigation controls fit without clipping").toEqual([]);
+}
+
 test.describe("overlay containment — the shared primitive on real surfaces", () => {
-  test("phone More sheet: trapped, inert background, Escape restores the trigger", async ({ browser, baseURL }) => {
+  test("phone navigation drawer: trapped, inert background, Escape restores the trigger", async ({ browser, baseURL }) => {
     const context = await schoolAdminContext(browser, baseURL!, {
       viewport: { width: 390, height: 844 },
     });
@@ -60,12 +87,14 @@ test.describe("overlay containment — the shared primitive on real surfaces", (
     await page.goto("/admin/school/learners");
     await expect(page.getByRole("heading", { name: "Learners" })).toBeVisible();
 
-    const moreButton = page.getByRole("button", { name: "More" });
-    await expect(moreButton).toBeVisible();
-    await moreButton.click();
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
 
-    const sheet = page.getByRole("dialog", { name: "More" });
-    await expect(sheet).toBeVisible();
+    const drawer = page.getByRole("dialog", { name: "Navigation" });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+    expect(await drawer.getByRole("link").count()).toBeGreaterThan(0);
 
     // The page BEHIND the sheet is inert (@aivo/overlay-kit walks the
     // ancestor chain marking siblings) and body scroll is locked.
@@ -77,14 +106,15 @@ test.describe("overlay containment — the shared primitive on real surfaces", (
     // Focus cannot leave the sheet.
     for (let i = 0; i < 10; i += 1) {
       await page.keyboard.press("Tab");
-      const inside = await sheet.evaluate((el) => el.contains(document.activeElement));
+      const inside = await drawer.evaluate((el) => el.contains(document.activeElement));
       expect(inside, `Tab press ${i + 1} stays inside the sheet`).toBe(true);
     }
 
     // Escape closes, releases inertness + scroll lock, restores the trigger.
     await page.keyboard.press("Escape");
-    await expect(sheet).toHaveCount(0);
-    await expect(moreButton).toBeFocused();
+    await expect(drawer).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(0);
     expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
 
@@ -152,21 +182,36 @@ test.describe("overlay containment — the shared primitive on real surfaces", (
 });
 
 test.describe("zoom, reduced motion, and phone reflow", () => {
-  test("200% zoom (640×512 CSS px): no horizontal scroll, navigation reachable", async ({ browser, baseURL }) => {
+  for (const [label, deviceScaleFactor] of [
+    ["200% zoom (640×512 CSS px)", 1],
+    ["200% zoom on a 1280×1024 display (640×512 CSS px at 2x)", 2],
+  ] as const) {
+    test(`${label}: no horizontal scroll or clipping, navigation drawer reachable`, async ({ browser, baseURL }) => {
     const context = await schoolAdminContext(browser, baseURL!, {
       viewport: { width: 640, height: 512 },
+      deviceScaleFactor,
     });
     const page = await context.newPage();
     await page.goto("/admin/school/learners");
     await expect(page.getByRole("heading", { name: "Learners" })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    // <768px the shell switches to bottom tabs — navigation NEVER disappears
-    // at any width (the old sidebar was hidden below 1024px).
-    await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const drawer = page.getByRole("dialog", { name: "Navigation" });
+    await expect(drawer).toBeVisible();
+    const nav = drawer.getByRole("navigation", { name: "Main navigation" });
+    await expect(nav).toBeVisible();
+    expect(await nav.getByRole("link").count()).toBeGreaterThan(0);
+    await expectNoHorizontalScroll(page);
+    await expectVisibleChromeControlsFit(page);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
     await context.close();
-  });
+    });
+  }
 
-  test("prefers-reduced-motion: the same functional UI, overlays still work", async ({ browser, baseURL }) => {
+  test("prefers-reduced-motion: drawer restores focus and disables transitions and animations", async ({ browser, baseURL }) => {
     const context = await schoolAdminContext(browser, baseURL!, {
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
@@ -175,12 +220,36 @@ test.describe("zoom, reduced motion, and phone reflow", () => {
     await page.goto("/admin/school/learners");
     await expect(page.getByRole("heading", { name: "Learners" })).toBeVisible();
 
-    const moreButton = page.getByRole("button", { name: "More" });
-    await moreButton.click();
-    const sheet = page.getByRole("dialog", { name: "More" });
-    await expect(sheet).toBeVisible();
+    const trigger = page.getByRole("button", { name: "Open navigation" });
+    await trigger.click();
+    const drawer = page.getByRole("dialog", { name: "Navigation" });
+    await expect(drawer).toBeVisible();
+    const durations = await drawer.evaluate((dialog) => {
+      const panel = dialog.querySelector<HTMLElement>(".absolute.inset-y-0");
+      const links = [...dialog.querySelectorAll<HTMLElement>('[data-e2e="admin-nav-link"]')];
+      return [dialog as HTMLElement, ...(panel ? [panel] : []), ...links].map((element) => {
+        const styles = getComputedStyle(element);
+        return {
+          classes: element.className,
+          transition: styles.transitionDuration.split(",").map((value) => value.trim()),
+          animation: styles.animationDuration.split(",").map((value) => value.trim()),
+        };
+      });
+    });
+    expect(durations.length).toBeGreaterThan(2);
+    for (const { classes, transition, animation } of durations) {
+      expect(
+        transition.every((duration) => duration === "0s" || duration === "none"),
+        `unexpected transition duration ${transition.join(", ")} on ${classes}`,
+      ).toBe(true);
+      expect(
+        animation.every((duration) => duration === "0s" || duration === "none"),
+        `unexpected animation duration ${animation.join(", ")} on ${classes}`,
+      ).toBe(true);
+    }
     await page.keyboard.press("Escape");
-    await expect(sheet).toHaveCount(0);
+    await expect(drawer).toHaveCount(0);
+    await expect(trigger).toBeFocused();
     await context.close();
   });
 

@@ -61,7 +61,7 @@ export function ParentLiveLessonCard({ learnerId, enabled }: { learnerId: string
   return (
     <Link
       href={joined ? `/parent/co-learning/${encodeURIComponent(joined.sessionId)}` : "/parent/co-learning"}
-      className="inline-flex min-h-11 items-center rounded-full border border-default bg-card px-4 font-bold text-primary hover:bg-surface"
+      className="inline-flex min-h-11 items-center rounded-chip border border-default bg-card px-4 font-bold text-action hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
     >
       {t("entryPoints.joinLesson")}
     </Link>
@@ -146,7 +146,7 @@ export function ParentCoLearningJoin({ enabled = true }: { enabled?: boolean }) 
           className="min-h-12 w-full rounded-xl border border-default px-3 text-2xl font-black tracking-[0.3em]"
         />
         {error && <RecoveryMessage code={error} message={t(error)} />}
-        <button type="submit" disabled={busy || code.length !== CO_LEARNING_INVITE_POLICY.codeLength} className="min-h-11 rounded-xl bg-primary px-5 py-2 font-bold text-white disabled:opacity-50">
+        <button type="submit" disabled={busy || code.length !== CO_LEARNING_INVITE_POLICY.codeLength} className="min-h-11 rounded-chip bg-action px-5 py-2 font-bold text-action-fg hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-50">
           {t("join")}
         </button>
       </form>
@@ -384,7 +384,7 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
         {linkedLearner && session.lesson?.goal.whyItMatters ? <p><strong>{t("lessonWhyItMattersLabel")}</strong> {session.lesson.goal.whyItMatters}</p> : null}
         {error && <RecoveryMessage code="sessionUnavailable" message={error} />}
         <div className="flex flex-wrap gap-3">
-          {linkedLearner ? <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("confirm")}</button> : null}
+          {linkedLearner ? <button type="button" onClick={() => setConfirmed(true)} className="min-h-11 rounded-chip bg-action px-4 font-bold text-action-fg hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("confirm")}</button> : null}
           {learnerIsNotLinked ? <button type="button" onClick={() => void wrongLearner()} className="min-h-11 rounded-xl border border-default px-4 font-bold">{t("notMyChild")}</button> : null}
           {learnersStatus === "error" ? <Link href="/parent/co-learning" className="inline-flex min-h-11 items-center rounded-xl border border-default px-4 font-bold">{t("backToJoin")}</Link> : null}
         </div>
@@ -447,7 +447,7 @@ export function ParentCoLearningSession({ coLearningId, enabled = true }: { coLe
         <button type="button" disabled={actionBusy} onClick={() => void submitObservation()} className="min-h-11 rounded-xl border border-default px-4 font-bold disabled:opacity-50">{t("saveObservation")}</button>
         {observationSaved && <p role="status">{t("observationNotValidated")}</p>}
       </section>}
-      <button type="button" onClick={() => void finish()} className="min-h-11 rounded-xl bg-primary px-4 font-bold text-white">{t("finish")}</button>
+      <button type="button" onClick={() => void finish()} className="min-h-11 rounded-chip bg-action px-4 font-bold text-action-fg hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("finish")}</button>
     </main>
   );
 }

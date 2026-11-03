@@ -174,7 +174,7 @@ test("provenance: AIVO rows carry the Aivo chip named by the word, synced rows t
   await waitFor(() => expect(screen.getByTestId("work-feed-list")).toBeTruthy(), WAIT);
 
   expect(screen.getAllByTestId("work-aivo-chip")).toHaveLength(2);
-  expect(screen.getAllByLabelText("From AIVO").length).toBeGreaterThanOrEqual(2);
+  expect(screen.getAllByLabelText("From Aivo").length).toBeGreaterThanOrEqual(2);
   expect(screen.getAllByLabelText("Google Classroom")).toHaveLength(1);
 });
 

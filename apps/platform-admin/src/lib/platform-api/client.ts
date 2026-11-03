@@ -8,21 +8,21 @@ import type { Result } from "./types";
  * in production, where `NEXT_PUBLIC_PLATFORM_FIXTURES` is unset.
  */
 
-const FIXTURES_ENABLED =
+const fixturesEnabled = () =>
   process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" &&
   process.env.NODE_ENV !== "production";
 
 /**
  * Browser → platform BFF GET.
  * @param path    `<svc>/<downstream-path>` (e.g. "admin/api/admin-svc/tenants").
- * @param fixture dev-only fallback (rendered only when NEXT_PUBLIC_PLATFORM_FIXTURES=true).
+ * @param fixture dev-only fallback (rendered only when NEXT_PUBLIC_PLATFORM_FIXTURES=true); null preserves the read failure.
  * @param adapt   maps the REAL backend response (admin-svc often wraps arrays in
  *                an object, e.g. `{ tenants: [...] }`, or returns a different field
  *                set) into the console row shape `T`. Defaults to identity.
  */
 export async function bffGet<T>(
   path: string,
-  fixture: () => T,
+  fixture: () => T | null,
   adapt: (wire: unknown) => T = (w) => w as T,
 ): Promise<Result<T>> {
   try {
@@ -30,8 +30,9 @@ export async function bffGet<T>(
       headers: { accept: "application/json" },
       cache: "no-store",
     });
-    if (res.status === 503 && FIXTURES_ENABLED) {
+    if (res.status === 503 && fixturesEnabled()) {
       const data = fixture();
+      if (data === null) return { status: "error", error: `HTTP_${res.status}` };
       return Array.isArray(data) && data.length === 0
         ? { status: "empty" }
         : { status: "success", data };
@@ -42,7 +43,10 @@ export async function bffGet<T>(
     if (Array.isArray(data) && data.length === 0) return { status: "empty" };
     return { status: "success", data };
   } catch {
-    if (FIXTURES_ENABLED) return { status: "success", data: fixture() };
+    if (fixturesEnabled()) {
+      const data = fixture();
+      if (data !== null) return { status: "success", data };
+    }
     return { status: "error", error: "NETWORK" };
   }
 }

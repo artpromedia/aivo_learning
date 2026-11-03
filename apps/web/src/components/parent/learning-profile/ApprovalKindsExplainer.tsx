@@ -29,18 +29,18 @@ export function ApprovalKindsExplainer({ profileVersion }: { profileVersion: num
   return (
     <section
       aria-label={t("title")}
-      className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 "
     >
-      <h2 className="font-heading text-[15px] font-bold text-ink">{t("title")}</h2>
+      <h2 className="font-heading text-base font-bold text-ink">{t("title")}</h2>
       <ol className="mt-3 flex flex-col gap-3">
         {rows.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex items-start gap-3">
-            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] bg-primary/10 text-primary">
+            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-md bg-surface text-action">
               <Icon className="size-[16px]" aria-hidden />
             </span>
             <div className="min-w-0">
-              <div className="text-[13.5px] font-extrabold text-ink">{title}</div>
-              <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{body}</p>
+              <div className="text-sm font-extrabold text-ink">{title}</div>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">{body}</p>
             </div>
           </li>
         ))}

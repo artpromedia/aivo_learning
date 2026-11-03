@@ -119,7 +119,7 @@ const served: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
   catalogVersion: "2026-08-15.1",
-  plans: [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })],
+  plans: [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })],
   annualAvailable: false,
   policy: null,
   policyState: "flat",
@@ -207,9 +207,9 @@ describe("/platform/tour composition (rendered tree)", () => {
     expect(tour.querySelectorAll('[role="tab"]').length).toBe(7);
     expect(tour.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(en("marketing.gtm.tour.walkthrough.tabs.free"));
     const panel = tour.querySelector('[role="tabpanel"]')!;
-    expect(text(panel)).toContain("AIVO Free: $0 per learner, per month");
+    expect(text(panel)).toContain("Aivo Free: $0 per learner, per month");
     expect(text(panel)).toContain("2 tutors · 60 minutes of instruction a week");
-    expect(text(panel)).toContain("Paid trials are 14 days and do not auto-convert.");
+    expect(text(panel)).not.toMatch(/trial|-day/i);
     expect(panel.querySelector(`a[href="${SIGNUP}"]`)?.textContent).toBe(en("marketing.gtm.tour.walkthrough.steps.free.cta"));
     expect(panel.querySelector('a[href="/families/pricing"]')).not.toBeNull();
     expect(spansWithText(tour.querySelector('[data-testid="tour-learner"]')!, en("marketing.common.synthetic")).length).toBe(1);

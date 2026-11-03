@@ -47,7 +47,7 @@ describe("ErrorState connection copy (F02)", () => {
 
   it("SERVICE_UNREACHABLE shows unreachable copy", () => {
     render(<ErrorState code="SERVICE_UNREACHABLE" onRetry={() => {}} />);
-    expect(host.querySelector("h3")?.textContent).toBe("We can't reach AIVO right now");
+    expect(host.querySelector("h3")?.textContent).toBe("We can't reach Aivo right now");
     expect(host.textContent).toContain("Check your connection, then try again.");
   });
 

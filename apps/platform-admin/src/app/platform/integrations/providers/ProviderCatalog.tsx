@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
-import { ReadFailure } from "@/components/platform-admin-b/CrossServiceRead";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
 import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";

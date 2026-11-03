@@ -5,7 +5,8 @@ import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
 import { joinCoLearning } from "@mobile/lib/learning-experience/api";
 import { useLearningExperienceAvailability } from "@mobile/lib/learning-experience/capabilities";
-import { Button, Field, Notice, Page } from "@mobile/components/learning-experience/ui";
+import { MobileButton, MobileField } from "@mobile/components/mobile-foundation";
+import { ParentPage, ParentResultPanel } from "@mobile/components/mobile-parent";
 
 /**
  * Grown-up joins a learner's lesson with the code on the learner's screen
@@ -28,7 +29,12 @@ export function ParentCoLearningJoin() {
     if (result.ok) navigate("parent-co-learning-session", { intent: navIntent({ canonicalPath: `/parent/co-learning/${result.data.coLearningId}`, role: "parent", screen: "parent-co-learning-session", params: { coLearningId: result.data.coLearningId }, parentDestination: "home" }) });
     else {
       if (result.kind === "unavailable") { setRuntimeAvailable(false); return; }
-      const code = result.error ?? "joinFailed";
+      const detail = result.error as unknown;
+      const code = typeof detail === "string"
+        ? detail
+        : detail && typeof detail === "object" && "code" in detail && typeof detail.code === "string"
+          ? detail.code
+          : "joinFailed";
       const copy: Record<string, string> = {
         invite_expired: "invitationExpired",
         invite_attempts_exhausted: "invitationExpired",
@@ -39,6 +45,39 @@ export function ParentCoLearningJoin() {
       setError(t(`coLearning.errors.${copy[code] ?? "joinFailed"}`));
     }
   }, [navigate, t]);
-  if (!featureAvailable || !runtimeAvailable) return <Page title={t("coLearning.joinTitle")}><Notice>{t("coLearning.sessionUnavailable")}</Notice></Page>;
-  return <Page title={t("coLearning.joinTitle")}><Field label={t("coLearning.learnerCodeLabel", { codeLength: CO_LEARNING_INVITE_POLICY.codeLength })} value={code} onChangeText={(value) => setCode(value.toUpperCase().slice(0, CO_LEARNING_INVITE_POLICY.codeLength))} autoCapitalize="characters" autoComplete="off" /><Button label={t("coLearning.join")} onPress={() => void join({ code })} primary disabled={code.length !== CO_LEARNING_INVITE_POLICY.codeLength} />{error ? <Notice>{error}</Notice> : null}</Page>;
+  if (!featureAvailable) {
+    return (
+      <ParentPage title={t("coLearning.joinTitle")}>
+        <ParentResultPanel kind="unavailable" title={t("coLearning.sessionUnavailable")} />
+      </ParentPage>
+    );
+  }
+  if (!runtimeAvailable) {
+    const retry = () => {
+      setRuntimeAvailable(true);
+      void join({ code });
+    };
+    return (
+      <ParentPage title={t("coLearning.joinTitle")}>
+        <ParentResultPanel kind="unavailable" title={t("coLearning.sessionUnavailable")} onRetry={retry} />
+      </ParentPage>
+    );
+  }
+  return (
+    <ParentPage title={t("coLearning.joinTitle")}>
+      <MobileField
+        label={t("coLearning.learnerCodeLabel", { codeLength: CO_LEARNING_INVITE_POLICY.codeLength })}
+        value={code}
+        onChangeText={(value) => setCode(value.toUpperCase().slice(0, CO_LEARNING_INVITE_POLICY.codeLength))}
+        autoCapitalize="characters"
+        autoComplete="off"
+      />
+      {error ? <ParentResultPanel kind="error" title={error} /> : null}
+      <MobileButton
+        label={t("coLearning.join")}
+        onPress={() => void join({ code })}
+        disabled={code.length !== CO_LEARNING_INVITE_POLICY.codeLength}
+      />
+    </ParentPage>
+  );
 }

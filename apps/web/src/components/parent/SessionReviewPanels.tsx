@@ -67,9 +67,9 @@ function PanelShell({
   label?: string;
 }) {
   return (
-    <section className="mt-4 rounded-card border border-subtle bg-card p-5 shadow-card" aria-label={label ?? title}>
-      <h2 className="flex items-center gap-2 font-heading text-[15px] font-bold text-ink">
-        <Icon className="size-4 text-muted-faint" aria-hidden /> {title}
+    <section className="mt-4 rounded-card border border-subtle bg-card p-5 shadow-none" aria-label={label ?? title}>
+      <h2 className="flex items-center gap-2 font-heading text-base font-bold text-ink">
+        <Icon className="size-4 text-muted" aria-hidden /> {title}
       </h2>
       {children}
     </section>
@@ -88,12 +88,12 @@ export function TutorActionsTimeline({ sessionId, tutorName }: { sessionId: stri
   if (row.status === "error") {
     if (isTutorReviewQuiet(row.error)) return null;
     return (
-      <p className="mt-4 text-[12.5px] text-muted" data-testid="timeline-error">
+      <p className="mt-4 text-xs text-muted" data-testid="timeline-error">
         {t("timelineError")}{" "}
         <button
           type="button"
           onClick={row.reload}
-          className="font-extrabold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="font-extrabold text-action underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {t("timelineRetry")}
         </button>
@@ -107,15 +107,15 @@ export function TutorActionsTimeline({ sessionId, tutorName }: { sessionId: stri
 
   return (
     <PanelShell title={t("timelineTitle", { tutor: tutorName })} icon={ListTree}>
-      <p className="mt-1 text-[12.5px] font-bold text-muted-faint" data-testid="timeline-count">
+      <p className="mt-1 text-xs font-bold text-muted" data-testid="timeline-count">
         {t("timelineCount", { count: data.actions.length })}
       </p>
 
       {/* (e) Tool unavailability — learner impact first, cause second. */}
       {hadFallback && (
-        <div className="mt-3 rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-3" data-testid="unavailability-strip">
-          <p className="text-[13px] font-bold text-amber-800">{t("unavailableTitle")}</p>
-          <p className="mt-0.5 text-[12.5px] text-amber-700">{t("unavailableBody", { tutor: tutorName })}</p>
+        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3" data-testid="unavailability-strip">
+          <p className="text-sm font-bold text-amber-800">{t("unavailableTitle")}</p>
+          <p className="mt-0.5 text-xs text-amber-700">{t("unavailableBody", { tutor: tutorName })}</p>
         </div>
       )}
 
@@ -135,17 +135,17 @@ function TimelineRow({ action }: { action: TutorActionRow }) {
     ? new Date(action.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     : null;
   return (
-    <li className="rounded-[12px] bg-surface px-3.5 py-2.5" data-timeline-row>
+    <li className="rounded-lg bg-surface px-3.5 py-2.5" data-timeline-row>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13.5px] font-extrabold text-ink">
+        <span className="text-sm font-extrabold text-ink">
           {labelKey ? t(labelKey) : action.kind}
           {action.what ? <span className="font-semibold text-ink-2"> — {action.what}</span> : null}
         </span>
-        {timeText && <span className="shrink-0 text-[11.5px] font-bold text-muted-faint">{timeText}</span>}
+        {timeText && <span className="shrink-0 text-xs font-bold text-muted">{timeText}</span>}
       </div>
       {/* The stored rationale VERBATIM — absent rationale renders no line. */}
       {action.why && (
-        <p className="mt-1 text-[12.5px] text-muted">{t("timelineBecause", { why: action.why })}</p>
+        <p className="mt-1 text-xs text-muted">{t("timelineBecause", { why: action.why })}</p>
       )}
     </li>
   );
@@ -162,12 +162,12 @@ export function EvidencePanel({ sessionId }: { sessionId: string }) {
 
   return (
     <PanelShell title={t("evidenceTitle")} icon={ClipboardList}>
-      <p className="mt-1 text-[12px] text-muted-faint">{t("evidenceMax")}</p>
+      <p className="mt-1 text-xs text-muted">{t("evidenceMax")}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {rows.map((evidence) => (
-          <li key={evidence.id} className="rounded-[12px] bg-surface px-3.5 py-2.5">
-            <p className="text-[13.5px] text-ink-2">{evidence.text}</p>
-            <p className="mt-1 text-[11.5px] font-bold text-muted-faint">
+          <li key={evidence.id} className="rounded-lg bg-surface px-3.5 py-2.5">
+            <p className="text-sm text-ink-2">{evidence.text}</p>
+            <p className="mt-1 text-xs font-bold text-muted">
               {[evidence.skill, evidence.at && Number.isFinite(Date.parse(evidence.at)) ? new Date(evidence.at).toLocaleDateString() : null]
                 .filter(Boolean)
                 .join(" · ")}
@@ -196,7 +196,7 @@ export function ScaffoldsPanel({ summary }: { summary: SessionSummary }) {
         {scaffolds.map((scaffold) => {
           const key = SCAFFOLD_LABEL_KEYS[scaffold.name];
           return (
-            <li key={scaffold.name} className="rounded-pill bg-surface px-3 py-1.5 text-[13px] font-bold text-ink-2">
+            <li key={scaffold.name} className="rounded-sm bg-surface px-3 py-1.5 text-sm font-bold text-ink-2">
               {key ? t(key) : scaffold.name} × {scaffold.count}
             </li>
           );
@@ -204,7 +204,7 @@ export function ScaffoldsPanel({ summary }: { summary: SessionSummary }) {
       </ul>
       {/* Per-session counts only: no "4x last week → 2x this week" fading
           claim is rendered because no cross-week data backs one here. */}
-      <p className="mt-2 text-[12px] text-muted-faint">{t("scaffoldsNote")}</p>
+      <p className="mt-2 text-xs text-muted">{t("scaffoldsNote")}</p>
     </PanelShell>
   );
 }
@@ -217,16 +217,16 @@ export function IndependentVsSupportedPanel({ summary }: { summary: SessionSumma
   return (
     <PanelShell title={t("independentTitle")} icon={HandHelping}>
       <dl className="mt-2 grid grid-cols-2 gap-2">
-        <div className="rounded-[12px] bg-surface px-3 py-2.5">
-          <dt className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-faint">{t("independentSolo")}</dt>
-          <dd className="mt-0.5 font-heading text-[18px] font-bold text-ink">{independent.solo}</dd>
+        <div className="rounded-lg bg-surface px-3 py-2.5">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{t("independentSolo")}</dt>
+          <dd className="mt-0.5 font-heading text-lg font-bold text-ink">{independent.solo}</dd>
         </div>
-        <div className="rounded-[12px] bg-surface px-3 py-2.5">
-          <dt className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-faint">{t("independentSupported")}</dt>
-          <dd className="mt-0.5 font-heading text-[18px] font-bold text-ink">{independent.supported}</dd>
+        <div className="rounded-lg bg-surface px-3 py-2.5">
+          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{t("independentSupported")}</dt>
+          <dd className="mt-0.5 font-heading text-lg font-bold text-ink">{independent.supported}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-[12.5px] text-muted">{t("independentNote")}</p>
+      <p className="mt-2 text-xs text-muted">{t("independentNote")}</p>
     </PanelShell>
   );
 }
@@ -245,8 +245,8 @@ export function ProvenancePanel({ summary }: { summary: SessionSummary }) {
       <dl className="mt-2 flex flex-col gap-2">
         {rows.map((row) => (
           <div key={row.key} className="flex justify-between gap-4 border-b border-subtle pb-2 last:border-b-0 last:pb-0">
-            <dt className="text-[13px] font-bold text-muted-faint">{row.label}</dt>
-            <dd className="text-right text-[13px] font-semibold text-ink-2">{row.value}</dd>
+            <dt className="text-sm font-bold text-muted">{row.label}</dt>
+            <dd className="text-right text-sm font-semibold text-ink-2">{row.value}</dd>
           </div>
         ))}
       </dl>

@@ -192,12 +192,12 @@ function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
   const { label, rows, reason } = patchToDiff(patch);
   return (
     <div className="rounded-input border border-default bg-card p-3.5">
-      <h3 className="text-[13px] font-extrabold text-ink">
+      <h3 className="text-sm font-extrabold text-ink">
         {index + 1}. {label}
       </h3>
-      <table className="mt-2 w-full text-left text-[12.5px]">
+      <table className="mt-2 w-full text-left text-xs">
         <caption className="sr-only">Current versus proposed values for {label}</caption>
-        <thead className="text-[11px] font-extrabold uppercase tracking-wide text-muted">
+        <thead className="text-xs font-extrabold uppercase tracking-wide text-muted">
           <tr>
             <th className="py-1 pr-3">Field</th>
             <th className="py-1 pr-3">Current</th>
@@ -212,24 +212,24 @@ function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
               </th>
               <td className="py-1.5 pr-3">
                 <span className="text-muted line-through decoration-2">{r.current}</span>
-                <span className="ml-1.5 text-[10.5px] font-bold uppercase text-muted">current</span>
+                <span className="ml-1.5 text-xs font-bold uppercase text-muted">current</span>
               </td>
               <td className="py-1.5">
                 <span className="font-bold text-ink">{r.proposed}</span>
-                <span className="ml-1.5 text-[10.5px] font-bold uppercase text-primary">proposed</span>
+                <span className="ml-1.5 text-xs font-bold uppercase text-primary">proposed</span>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      {reason && <p className="mt-2 text-[12px] font-semibold text-muted">Reason: {reason}</p>}
+      {reason && <p className="mt-2 text-xs font-semibold text-muted">Reason: {reason}</p>}
     </div>
   );
 }
 
 function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
   if (chain.length === 0) {
-    return <p className="text-[12.5px] font-semibold text-muted">No required chain steps (minor, already satisfied).</p>;
+    return <p className="text-xs font-semibold text-muted">No required chain steps (minor, already satisfied).</p>;
   }
   const firstPending = chain.findIndex((c) => !c.satisfied);
   return (
@@ -251,10 +251,10 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
             <span aria-hidden style={{ color: meta.color }}>
               {meta.glyph}
             </span>
-            <span className="text-[12.5px] font-extrabold" style={{ color: meta.color }}>
+            <span className="text-xs font-extrabold" style={{ color: meta.color }}>
               {CHAIN_STEP_LABELS[step.step] ?? step.step}
             </span>
-            <span className="ml-auto text-[11.5px] font-bold text-muted">
+            <span className="ml-auto text-xs font-bold text-muted">
               {step.satisfied ? `satisfied${step.at ? ` — ${step.at.slice(0, 10)}` : ""}` : "outstanding"}
             </span>
           </li>
@@ -333,16 +333,16 @@ function TrendSection({
 
   return (
     <section aria-labelledby="trend-heading" className="rounded-input border border-default bg-card p-4">
-      <h2 id="trend-heading" className="text-[14px] font-extrabold text-ink">
+      <h2 id="trend-heading" className="text-sm font-extrabold text-ink">
         Supporting trend
       </h2>
       {goal && (
-        <p className="mt-1 text-[13px] text-ink-2">
+        <p className="mt-1 text-sm text-ink-2">
           <span className="font-extrabold">Affected goal</span> ({goal.domain}): {goal.statement}
         </p>
       )}
       {recent.length === 0 ? (
-        <p className="mt-2 text-[12.5px] font-semibold text-muted">
+        <p className="mt-2 text-xs font-semibold text-muted">
           No observations are recorded for this goal — the trend cannot be shown, and nothing is
           substituted for it.
         </p>
@@ -357,7 +357,7 @@ function TrendSection({
                 <div key={o.id} className="flex flex-1 flex-col items-center gap-1" data-observation-channel={o.channel} data-observation-unknown={unknown ? "true" : "false"}>
                   {unknown ? (
                     <div
-                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-[8px] border border-dashed border-[#B45309] text-[13px] font-extrabold text-[#B45309]"
+                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-md border border-dashed border-[#B45309] text-sm font-extrabold text-[#B45309]"
                       style={{ height: 28 }}
                       aria-hidden
                     >
@@ -365,27 +365,27 @@ function TrendSection({
                     </div>
                   ) : (
                     <div
-                      className="w-full max-w-[52px] rounded-t-[8px]"
+                      className="w-full max-w-[52px] rounded-t-md"
                       style={{ height, background: assistedBar ? ASSISTED_STRIPE : "#7C3AED" }}
                       aria-hidden
                     />
                   )}
-                  <span className="text-[11px] font-extrabold text-muted">
+                  <span className="text-xs font-extrabold text-muted">
                     {unknown ? "not reported" : `${o.valueRaw}${assistedBar ? "*" : ""}`}
                   </span>
                 </div>
               );
             })}
           </div>
-          <p className="mt-2 text-[12px] text-muted">
-            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: "var(--brand-600)" }} />
+          <p className="mt-2 text-xs text-muted">
+            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-sm" style={{ background: "var(--brand-600)" }} />
             Independent&nbsp;&nbsp;
-            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: ASSISTED_STRIPE }} />
+            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-sm" style={{ background: ASSISTED_STRIPE }} />
             * Partner-assisted (shown separately, never mixed into the trend)
           </p>
         </>
       )}
-      <p className="mt-2 text-[12.5px] font-semibold text-ink-2">
+      <p className="mt-2 text-xs font-semibold text-ink-2">
         {statusMeta ? (
           <>
             <Pill visual={statusMeta} className="mr-1.5 align-middle" />
@@ -596,7 +596,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink"
+          className="inline-flex items-center gap-1 text-xs font-extrabold text-muted hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
@@ -606,7 +606,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{rec.title}</h1>
           {/* Learner identity — mandatory on every RT D2 screen. */}
-          <p className="mt-0.5 text-[13px] font-bold text-ink-2">
+          <p className="mt-0.5 text-sm font-bold text-ink-2">
             {learnerName ?? "Learner"}
             {goal ? ` · Goal (${goal.domain})` : ""} · recommendation for team review
           </p>
@@ -635,44 +635,44 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
           effectiveEnd={baseVersion.effectiveEnd}
         />
       ) : (
-        <p className="text-[12.5px] font-bold text-muted">
+        <p className="text-xs font-bold text-muted">
           Drafted against base version {rec.baseVersionId.slice(0, 8)}… (version detail unavailable in this view).
         </p>
       )}
 
       <section aria-labelledby="why-now-heading">
-        <h2 id="why-now-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="why-now-heading" className="text-sm font-extrabold text-ink">
           Why now
         </h2>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{rec.rationale}</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-2">{rec.rationale}</p>
         {rec.reasonCodes.length > 0 && (
-          <p className="mt-1 font-mono text-[11.5px] text-muted">{rec.reasonCodes.join(" · ")}</p>
+          <p className="mt-1 font-mono text-xs text-muted">{rec.reasonCodes.join(" · ")}</p>
         )}
       </section>
 
       <TrendSection goal={goal} snapshot={progressSnapshot} observations={observations ?? []} />
 
       {staleBase && (
-        <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-[13px] font-bold text-[#B45309]">
+        <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-sm font-bold text-[#B45309]">
           Stale base version — the active version changed since this recommendation was drafted. Rebase before
           deciding: reload the page to confirm whether the proposal still applies, and resubmit if it does.
         </div>
       )}
 
       <section aria-labelledby="sufficiency-heading">
-        <h2 id="sufficiency-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="sufficiency-heading" className="text-sm font-extrabold text-ink">
           Sufficiency
         </h2>
-        <p className="mt-1 text-[13px] text-ink-2">{rec.sufficiency}</p>
-        <p className="mt-1 text-[12.5px] text-muted">Impact: {rec.impact}</p>
+        <p className="mt-1 text-sm text-ink-2">{rec.sufficiency}</p>
+        <p className="mt-1 text-xs text-muted">Impact: {rec.impact}</p>
       </section>
 
       <section aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="evidence-heading" className="text-sm font-extrabold text-ink">
           Evidence citations ({rec.evidence.length})
         </h2>
         {rec.evidence.length === 0 ? (
-          <p className="mt-1 text-[12.5px] font-semibold text-error">No evidence citations recorded.</p>
+          <p className="mt-1 text-xs font-semibold text-error">No evidence citations recorded.</p>
         ) : (
           <ul className="mt-1.5 space-y-1.5">
             {/* R19 / D05 EvidencePreview: each citation expands into the
@@ -695,7 +695,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <section aria-labelledby="diff-heading" className="flex flex-col gap-3">
-        <h2 id="diff-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="diff-heading" className="text-sm font-extrabold text-ink">
           Current vs. proposed — base version {rec.baseVersionId.slice(0, 8)}
         </h2>
         {rec.patches.map((p, i) => (
@@ -704,10 +704,10 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <section aria-labelledby="chain-heading" className="flex flex-col gap-2">
-        <h2 id="chain-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="chain-heading" className="text-sm font-extrabold text-ink">
           Required decision chain
         </h2>
-        <p className="text-[12px] text-muted">
+        <p className="text-xs text-muted">
           Every outstanding step below must be satisfied before this change takes legal effect — approving here
           never applies the patches on its own. The meeting and parent-consent steps count only when the
           record is linked to <strong>this recommendation and base version {rec.baseVersionId.slice(0, 8)}</strong> —
@@ -718,14 +718,14 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
       {/* Mandatory split banners — always rendered TOGETHER (fidelity check 5). */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-3.5">
-        <div className="rounded-[16px] border border-[#DDD1F5] bg-brand-wash px-5 py-4">
-          <p className="text-[13px] leading-relaxed text-violet-900">
+        <div className="rounded-lg border border-[#DDD1F5] bg-brand-wash px-5 py-4">
+          <p className="text-sm leading-relaxed text-violet-900">
             <strong>Formal IEP change.</strong> This follows your team&apos;s amendment process and takes
             effect only after the steps above complete — never automatically.
           </p>
         </div>
-        <div className="rounded-[16px] border border-default bg-surface px-5 py-4">
-          <p className="text-[13px] leading-relaxed text-ink-2">
+        <div className="rounded-lg border border-default bg-surface px-5 py-4">
+          <p className="text-sm leading-relaxed text-ink-2">
             <strong>Everyday adjustments are different.</strong> Pace, supports and practice mix adapt
             automatically in {learnerName ? `${learnerName}'s` : "everyday"} lessons — they never wait
             for this process, and teachers don&apos;t approve daily coursework.
@@ -734,7 +734,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </div>
 
       {confirmation && (
-        <div role="status" className="rounded-input border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] font-bold text-emerald-800">
+        <div role="status" className="rounded-input border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-800">
           {confirmation}
         </div>
       )}
@@ -742,7 +742,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
       {decidable ? (
         <section aria-labelledby="decide-heading" className="rounded-input border border-default bg-card p-4">
-          <h2 id="decide-heading" className="text-[14px] font-extrabold text-ink">
+          <h2 id="decide-heading" className="text-sm font-extrabold text-ink">
             Record the team&apos;s decision
           </h2>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Decision outcome">
@@ -751,7 +751,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 key={o}
                 type="button"
                 aria-pressed={decidingOutcome === o}
-                className={`min-h-[44px] rounded-input border-2 px-4 text-[13px] font-extrabold ${decidingOutcome === o ? "border-primary text-primary bg-primary/5" : "border-default text-ink-2"}`}
+                className={`min-h-[44px] rounded-input border-2 px-4 text-sm font-extrabold ${decidingOutcome === o ? "border-primary text-primary bg-primary/5" : "border-default text-ink-2"}`}
                 onClick={() => setDecidingOutcome(o)}
               >
                 {o[0]!.toUpperCase() + o.slice(1)}
@@ -760,22 +760,22 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
           </div>
           {decidingOutcome && (
             <div className="mt-3 flex flex-col gap-2.5">
-              <label htmlFor="decision-reason" className="text-[12px] font-extrabold text-ink-2">
+              <label htmlFor="decision-reason" className="text-xs font-extrabold text-ink-2">
                 Reason (required — becomes part of the record)
               </label>
               <textarea
                 id="decision-reason"
-                className="min-h-[80px] w-full rounded-md border border-default bg-surface p-2.5 text-[13px]"
+                className="min-h-[80px] w-full rounded-md border border-default bg-surface p-2.5 text-sm"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
               />
               {decidingOutcome === "modified" && rec && (
                 <div className="flex flex-col gap-2.5">
                   <div>
-                    <h3 className="text-[12px] font-extrabold text-ink-2">
+                    <h3 className="text-xs font-extrabold text-ink-2">
                       Edit the proposed changes
                     </h3>
-                    <p className="mt-0.5 text-[12px] text-muted">
+                    <p className="mt-0.5 text-xs text-muted">
                       Change the fields directly. The AI&apos;s original proposal is kept for the
                       record, and each change shows what it proposed once you edit it.
                     </p>
@@ -795,14 +795,14 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                     />
                   ))}
                   {fieldProblems.length > 0 ? (
-                    <p role="alert" className="text-[12px] font-extrabold text-red-700">
+                    <p role="alert" className="text-xs font-extrabold text-red-700">
                       {fieldProblems.length} field
                       {fieldProblems.length === 1 ? "" : "s"} still need
                       {fieldProblems.length === 1 ? "s" : ""} attention.
                     </p>
                   ) : null}
                   {!hasEdits ? (
-                    <p className="text-[12px] text-muted">
+                    <p className="text-xs text-muted">
                       Nothing is changed yet — this will record the AI&apos;s proposal as written.
                     </p>
                   ) : null}
@@ -811,7 +811,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60"
+                  className="min-h-[44px] rounded-input px-4 text-sm font-extrabold text-white disabled:opacity-60"
                   style={{ backgroundColor: "var(--brand-600)" }}
                   disabled={
                     !reason.trim() ||
@@ -824,7 +824,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 </button>
                 <button
                   type="button"
-                  className="min-h-[44px] rounded-input border border-default px-4 text-[13px] font-extrabold text-muted"
+                  className="min-h-[44px] rounded-input border border-default px-4 text-sm font-extrabold text-muted"
                   onClick={() => {
                     setDecidingOutcome(null);
                     setReason("");
@@ -836,13 +836,13 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
             </div>
           )}
           {chainComplete && (
-            <p className="mt-2 text-[12px] font-semibold text-emerald-700">
+            <p className="mt-2 text-xs font-semibold text-emerald-700">
               The required chain is already fully satisfied — approving now will attempt to apply this change.
             </p>
           )}
         </section>
       ) : (
-        <p className="text-[13px] font-semibold text-muted">
+        <p className="text-sm font-semibold text-muted">
           This recommendation is {rec.state} — no further decision is offered.
         </p>
       )}

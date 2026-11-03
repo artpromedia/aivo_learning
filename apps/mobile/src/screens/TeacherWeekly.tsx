@@ -1,20 +1,12 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, Linking, AppState } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
-import {
-  createWeeklyPlan,
-  correctWeeklyPlan,
-  getLearningContexts,
-  listWeeklyPlans,
-  resolveWeeklyPlanConflict,
-  withdrawWeeklyPlan,
-  type LearningContext,
-  type WeeklyPlan,
-} from "@/lib/api/weekly-plans";
+import { View, Text, Pressable, StyleSheet, Linking, AppState } from "react-native";
+import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
+import { createWeeklyPlan, correctWeeklyPlan, getLearningContexts, listWeeklyPlans, resolveWeeklyPlanConflict, withdrawWeeklyPlan, type LearningContext, type WeeklyPlan } from "@/lib/api/weekly-plans";
 import { getClassSyncOverview, type ClassSyncOverviewData } from "@/lib/api/class-sync";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { ErrorState, Skeleton } from "@mobile/components/StateKit";
+
+import { MobileField, MobileState } from "@mobile/components/mobile-foundation";
 
 /**
  * Teacher Weekly Learning (D03/D07 mobile parity, 2026-09-17 handoff) —
@@ -34,19 +26,6 @@ import { ErrorState, Skeleton } from "@mobile/components/StateKit";
 /** Web origin for the handoff (same env contract as clerkErrors.webSignupUrl). */
 const webOrigin = () =>
   (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
-
-/** Status = glyph + word, never color alone (design invariant). */
-const STATUS_GLYPH: Record<WeeklyPlan["status"], string> = {
-  processing: "◐",
-  needs_correction: "⚠",
-  ready: "●",
-  active: "✓",
-  scheduled: "○",
-  expired: "◌",
-  conflict: "⚠",
-  superseded: "≈",
-  withdrawn: "○",
-};
 
 export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("teacher.weekly");
@@ -108,10 +87,10 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("lead")}</Text>
 
-      {contexts.status === "loading" ? <Skeleton /> : null}
-      {contexts.status === "error" ? <ErrorState onRetry={contexts.reload} /> : null}
+      {contexts.status === "loading" ? <MobileState kind="loading" /> : null}
+      {contexts.status === "error" ? <MobileState kind="unavailable" onRetry={contexts.reload} /> : null}
       {contexts.status === "success" && list.length === 0 ? (
-        <View style={[s.card, shadow(2)]}>
+        <View style={[s.card]}>
           <Text style={s.cardHead}>{t("noContextsTitle")}</Text>
           <Text style={s.cardBody}>{t("noContextsBody")}</Text>
         </View>
@@ -158,8 +137,8 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
               <QuickAdd key={active.id} context={active} onSaved={() => plans.reload()} />
 
               <Text style={s.sectionLabel}>{t("listTitle")}</Text>
-              {plans.status === "loading" ? <Skeleton /> : null}
-              {plans.status === "error" ? <ErrorState onRetry={plans.reload} /> : null}
+              {plans.status === "loading" ? <MobileState kind="loading" /> : null}
+              {plans.status === "error" ? <MobileState kind="unavailable" onRetry={plans.reload} /> : null}
               {plans.status === "success" && (plans.data ?? []).length === 0 ? (
                 <Text style={s.emptyNote}>{t("list.emptyContinues")}</Text>
               ) : null}
@@ -191,7 +170,7 @@ function ClassFocusCard({
   const tcs = useTranslations("teacher.classSync");
   const tm = useTranslations("mobile.pages.teacherWeekly");
 
-  if (overview.status === "loading") return <Skeleton lines={2} />;
+  if (overview.status === "loading") return <MobileState kind="loading" />;
   if (overview.status === "error") {
     return <Text style={s.degraded}>◌ {tm("overviewUnavailable")}</Text>;
   }
@@ -205,11 +184,11 @@ function ClassFocusCard({
       : provider.freshness === "fresh"
         ? `● ${tcs("header.fresh")}`
         : provider.freshness === "stale"
-          ? `◐ ${tcs("header.stale")}`
+          ? tcs("header.stale")
           : `○ ${tcs("header.never")}`;
 
   return (
-    <View testID="class-sync-card" style={[s.card, shadow(2)]}>
+    <View testID="class-sync-card" style={[s.card]}>
       <View style={s.cardTopRow}>
         <Text style={s.cardHead}>{tcs("focus.title")}</Text>
         <Text testID={`class-sync-freshness-${provider === "none" ? "never" : provider.freshness}`} style={s.freshness}>{freshness}</Text>
@@ -230,7 +209,7 @@ function ClassFocusCard({
       )}
 
       {data.counts.needsLook > 0 ? (
-        <Text style={s.needsLook}>⚠ {tm("needsLookCount", { count: data.counts.needsLook })}</Text>
+        <Text style={s.needsLook}>{tm("needsLookCount", { count: data.counts.needsLook })}</Text>
       ) : null}
 
       {/* WORKING handoff — carries the class context into the web surface. */}
@@ -284,18 +263,19 @@ function QuickAdd({ context, onSaved }: { context: LearningContext; onSaved: () 
   };
 
   return (
-    <View style={[s.card, shadow(2)]}>
+    <View style={[s.card]}>
       <Text style={s.cardHead}>{t("compose.title", { name: context.name })}</Text>
       <Text style={s.cardBody}>{t("compose.lead")}</Text>
-      <Text style={s.fieldLabel}>{t("compose.subject")}</Text>
-      <TextInput
+      <MobileField
+        label={t("compose.subject")}
         value={subject}
         onChangeText={setSubject}
         style={s.input}
         accessibilityLabel={t("compose.subject")}
       />
-      <Text style={s.fieldLabel}>{t("compose.weekOf")} · {t("compose.weekOfHint")}</Text>
-      <TextInput
+      <MobileField
+        label={t("compose.weekOf")}
+        hint={t("compose.weekOfHint")}
         value={weekOf}
         onChangeText={setWeekOf}
         placeholder={tm("weekOfFormat")}
@@ -304,8 +284,8 @@ function QuickAdd({ context, onSaved }: { context: LearningContext; onSaved: () 
         style={s.input}
         accessibilityLabel={t("compose.weekOf")}
       />
-      <Text style={s.fieldLabel}>{t("compose.objectives")}</Text>
-      <TextInput
+      <MobileField
+        label={t("compose.objectives")}
         value={objectives}
         onChangeText={setObjectives}
         multiline
@@ -315,7 +295,7 @@ function QuickAdd({ context, onSaved }: { context: LearningContext; onSaved: () 
         style={[s.input, s.inputMultiline]}
         accessibilityLabel={t("compose.objectives")}
       />
-      {failed ? <Text style={s.errorText}>⚠ {t("compose.failed")}</Text> : null}
+      {failed ? <Text style={s.errorText}>{t("compose.failed")}</Text> : null}
       <Pressable
         onPress={() => void save()}
         disabled={!canSave}
@@ -357,13 +337,13 @@ function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void 
   const canWithdraw = plan.status === "ready" || plan.status === "active" || plan.status === "scheduled";
 
   return (
-    <View style={[s.card, shadow(1)]}>
+    <View style={[s.card]}>
       <View style={s.cardTopRow}>
         <Text style={s.planSubject} numberOfLines={1}>
           {plan.subject}
         </Text>
         <Text style={s.statusChip}>
-          {STATUS_GLYPH[plan.status]} {t(`status.${plan.status}`)}
+          {t(`status.${plan.status}`)}
         </Text>
       </View>
       {plan.weekStart && plan.weekEnd ? (
@@ -378,7 +358,8 @@ function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void 
       {missingWeek ? (
         <>
           <Text style={s.cardBody}>{t("list.missingWeek")}</Text>
-          <TextInput
+          <MobileField
+            label={t("list.missingWeekLabel")}
             value={weekOf}
             onChangeText={setWeekOf}
             placeholder={tm("weekOfFormat")}
@@ -434,69 +415,69 @@ function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void 
         </Pressable>
       ) : null}
 
-      {failed ? <Text style={s.errorText}>⚠ {t("list.failed")}</Text> : null}
+      {failed ? <Text style={s.errorText}>{t("list.failed")}</Text> : null}
     </View>
   );
 }
 
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 2 },
-  sub: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.muted, marginBottom: 12 },
+  sub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginBottom: 12 },
   sectionLabel: {
-    fontFamily: FONT.adultBold, fontSize: 11.5, letterSpacing: 0.6, textTransform: "uppercase",
-    color: C.muted, marginBottom: 6, marginTop: 4,
+    fontFamily: FONT.adultBold, fontSize: 12, letterSpacing: 0.6,
+    color: C.muted, marginBottom: SPACE.xs, marginTop: 4,
   },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   chip: {
     flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: C.border,
-    backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 13, minHeight: TARGET.min,
+    backgroundColor: C.card, borderRadius: RADIUS.chip, paddingHorizontal: 13, minHeight: TARGET.min,
     maxWidth: "100%",
   },
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  chipText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.muted, flexShrink: 1 },
+  chipText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, flexShrink: 1 },
   chipTextActive: { color: C.primary },
-  chipBadge: { fontFamily: FONT.adultBold, fontSize: 10.5, color: C.muted },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14 },
+  chipBadge: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.panel, padding: SPACE.md },
   cardTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  cardHead: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink, flexShrink: 1 },
-  cardBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginTop: 4 },
-  freshness: { fontFamily: FONT.adultBold, fontSize: 11.5, color: C.muted },
-  focusUnit: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 6 },
-  plannedNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 6 },
+  cardHead: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
+  cardBody: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 4 },
+  freshness: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted },
+  focusUnit: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: SPACE.xs },
+  plannedNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: SPACE.xs },
   needsLook: {
-    fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk, backgroundColor: C.warnWash,
-    borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 8, marginTop: 10, overflow: "hidden",
+    fontFamily: FONT.adultBold, fontSize: 12, color: C.warnInk, backgroundColor: C.warnWash,
+    borderRadius: RADIUS.md, paddingHorizontal: SPACE.sm, paddingVertical: 8, marginTop: SPACE.sm, overflow: "hidden",
   },
-  degraded: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted },
-  link: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primary },
-  fieldLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: 10, marginBottom: 4 },
+  degraded: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted },
+  link: { fontFamily: FONT.adultBold, fontSize: 12, color: C.primary },
+  fieldLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: SPACE.sm, marginBottom: 4 },
   input: {
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12,
     minHeight: TARGET.min, fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink,
     backgroundColor: C.card,
   },
-  inputMultiline: { minHeight: 96, textAlignVertical: "top", paddingTop: 10 },
+  inputMultiline: { minHeight: 96, textAlignVertical: "top", paddingTop: SPACE.sm },
   primaryBtn: {
     backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min,
     alignItems: "center", justifyContent: "center", marginTop: 12,
   },
   primaryBtnSmall: {
     backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min,
-    alignItems: "center", justifyContent: "center", paddingHorizontal: 14, flexShrink: 1,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.md, flexShrink: 1,
   },
   primaryBtnDisabled: { opacity: 0.5 },
-  primaryBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13.5 },
+  primaryBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 14 },
   ghostBtn: {
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, minHeight: TARGET.min,
-    alignItems: "center", justifyContent: "center", paddingHorizontal: 14, flexShrink: 1,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.md, flexShrink: 1,
   },
-  ghostBtnText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 13.5 },
-  btnRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  footNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted, marginTop: 10 },
-  emptyNote: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted },
+  ghostBtnText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 14 },
+  btnRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: SPACE.sm },
+  footNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: SPACE.sm },
+  emptyNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted },
   planSubject: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
   statusChip: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
-  objective: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink2, marginTop: 3 },
-  withdraw: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.muted, textDecorationLine: "underline" },
-  errorText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInk, marginTop: 8 },
+  objective: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.ink2, marginTop: 3 },
+  withdraw: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textDecorationLine: "underline" },
+  errorText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.dangerInk, marginTop: 8 },
 });

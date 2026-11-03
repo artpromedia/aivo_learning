@@ -75,18 +75,18 @@ export default async function CategoryPage({
       <TrackView event={{ type: "category_view", category: slug }} />
 
       {/* Category hero */}
-      <section className="border-b border-[#F0ECF9] bg-[#FBFAFE]">
+      <section className="border-b border-default bg-surface">
         <Container className="py-8">
           <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: category.title }]} />
           <div className="mt-4 flex items-start gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-[16px] text-[28px]" style={{ backgroundColor: "color-mix(in srgb, " + category.accent + " 14%, white)" }} aria-hidden>{category.emoji}</span>
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-sm bg-surface-hover text-ink" aria-hidden><CategoryIcon name={category.icon} className="size-5" /></span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <CategoryIcon name={category.icon} className="size-5" color={category.accent} />
-                <h1 className="font-heading text-[30px] font-bold leading-tight text-[#1C1733]">{category.title}</h1>
+                <h1 className="font-heading text-2xl font-bold leading-tight text-ink">{category.title}</h1>
               </div>
-              <p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-[#5B5470]">{category.description}</p>
-              <p className="mt-1 text-[13px] font-semibold text-[#6B6485]">{countArticlesByCategory(category.id)} {tc("articles")}</p>
+              <p className="mt-1.5 max-w-2xl text-base leading-relaxed text-muted">{category.description}</p>
+              <p className="mt-1 text-sm font-semibold text-muted">{countArticlesByCategory(category.id)} {tc("articles")}</p>
             </div>
           </div>
           <div className="mt-5 max-w-xl"><SearchBox size="sm" /></div>
@@ -98,11 +98,11 @@ export default async function CategoryPage({
           {/* Audience filters (real links, keyboard accessible) */}
           {audiencesInCat.length > 1 ? (
             <div className="mb-6">
-              <span className="me-2 text-[13px] font-bold text-[#5B5470]">{t("filterByAudience")}</span>
+              <span className="me-2 text-sm font-bold text-muted">{t("filterByAudience")}</span>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-[#F3EEFE] text-primary" : "border-[#E6E0F4] text-[#3A3553] hover:border-primary"}`}>{t("allAudiences")}</Link>
+                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-surface-hover text-primary" : "border-default text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
                 {audiencesInCat.map((aud) => (
-                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-[#F3EEFE] text-primary" : "border-[#E6E0F4] text-[#3A3553] hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
+                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-surface-hover text-primary" : "border-default text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
                 ))}
               </div>
             </div>
@@ -111,7 +111,7 @@ export default async function CategoryPage({
           {/* Featured */}
           {!activeAudience && featured.length > 0 ? (
             <section className="mb-8">
-              <h2 className="mb-3 font-heading text-xl font-bold text-[#1C1733]">{t("featured")}</h2>
+              <h2 className="mb-3 font-heading text-xl font-bold text-ink">{t("featured")}</h2>
               <div className="flex flex-col gap-2.5">
                 {featured.map((a) => <ArticleListItem key={a.slug} article={a} />)}
               </div>
@@ -120,10 +120,10 @@ export default async function CategoryPage({
 
           {/* Grouped article lists */}
           {grouped.length === 0 ? (
-            <p className="rounded-[14px] border border-[#EFEAF8] bg-[#FBFAFE] p-5 text-[15px] text-[#5B5470]">{t("noArticlesForFilter")}</p>
+            <p className="rounded-lg border border-default bg-surface p-5 text-base text-muted">{t("noArticlesForFilter")}</p>
           ) : grouped.map((g) => (
             <section key={g.group.id} className="mb-8">
-              <h2 className="mb-3 font-heading text-xl font-bold text-[#1C1733]">{g.group.title}</h2>
+              <h2 className="mb-3 font-heading text-xl font-bold text-ink">{g.group.title}</h2>
               <div className="flex flex-col gap-2.5">
                 {g.articles.map((a) => <ArticleListItem key={a.slug} article={a} />)}
               </div>
@@ -134,13 +134,13 @@ export default async function CategoryPage({
         {/* Sidebar */}
         <aside className="flex flex-col gap-6">
           {recent.length > 0 ? (
-            <div className="rounded-[16px] border border-[#EFEAF8] bg-white p-5">
-              <h2 className="mb-3 font-heading text-[15px] font-bold text-[#1C1733]">{t("recentlyUpdated")}</h2>
+            <div className="rounded-lg border border-default bg-canvas p-5">
+              <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("recentlyUpdated")}</h2>
               <ul className="flex flex-col gap-2.5">
                 {recent.map((a) => (
                   <li key={a.slug}>
-                    <Link href={`/articles/${a.slug}`} className="text-[14px] font-semibold text-[#5B5470] hover:text-primary">{a.title}</Link>
-                    <div className="text-[12px] text-[#6B6485]">{formatDate(a.updatedAt)}</div>
+                    <Link href={`/articles/${a.slug}`} className="text-sm font-semibold text-muted hover:text-primary">{a.title}</Link>
+                    <div className="text-xs text-muted">{formatDate(a.updatedAt)}</div>
                   </li>
                 ))}
               </ul>
@@ -148,13 +148,13 @@ export default async function CategoryPage({
           ) : null}
 
           {related.length > 0 ? (
-            <div className="rounded-[16px] border border-[#EFEAF8] bg-white p-5">
-              <h2 className="mb-3 font-heading text-[15px] font-bold text-[#1C1733]">{t("relatedCategories")}</h2>
+            <div className="rounded-lg border border-default bg-canvas p-5">
+              <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("relatedCategories")}</h2>
               <ul className="flex flex-col gap-2">
                 {related.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/${c.slug}`} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#5B5470] hover:text-primary">
-                      <ArrowRight className="size-3.5 text-[#B7AFD0]" aria-hidden /> {c.shortTitle ?? c.title}
+                    <Link href={`/${c.slug}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-primary">
+                      <ArrowRight className="size-3.5 text-muted" aria-hidden /> {c.shortTitle ?? c.title}
                     </Link>
                   </li>
                 ))}
@@ -162,10 +162,10 @@ export default async function CategoryPage({
             </div>
           ) : null}
 
-          <div className="rounded-[16px] border border-[#EAE4F7] bg-[#F4F1FB] p-5">
-            <div className="mb-2 flex items-center gap-2 font-heading text-[15px] font-bold text-[#1C1733]"><LifeBuoy className="size-4 text-primary" aria-hidden /> {t("needMoreHelp")}</div>
-            <p className="mb-3 text-[14px] leading-relaxed text-[#5B5470]">{t("escalateText")}</p>
-            <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple">{t("contactSupport")} <ArrowRight className="size-4" aria-hidden /></Link>
+          <div className="rounded-lg border border-default bg-surface p-5">
+            <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink"><LifeBuoy className="size-4 text-primary" aria-hidden /> {t("needMoreHelp")}</div>
+            <p className="mb-3 text-sm leading-relaxed text-muted">{t("escalateText")}</p>
+            <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-4 py-2 text-sm font-semibold text-action-fg ">{t("contactSupport")} <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
         </aside>
       </Container>

@@ -89,7 +89,7 @@ export function TeacherLearnerImplementation({ learnerId }: { learnerId: string 
       <div className="mx-auto flex max-w-[960px] flex-col gap-4 p-5">
         <h1 className="font-heading text-xl font-bold text-ink">{name}</h1>
         <EmptyState title={t("noActiveTitle")} body={t("noActiveBody")} />
-        <Link href="/teacher/implementation" className="text-[12.5px] font-extrabold text-primary underline underline-offset-2">{t("backToInbox")}</Link>
+        <Link href="/teacher/implementation" className="text-xs font-extrabold text-primary underline underline-offset-2">{t("backToInbox")}</Link>
         <LearnerSupportCasesCard learnerId={learnerId} />
       </div>
     );
@@ -123,11 +123,11 @@ function ActiveLearnerView({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{name}</h1>
-          <p className="text-[13px] font-semibold text-muted-strong">
+          <p className="text-sm font-semibold text-muted-strong">
             {t("versionLine", { version: version.versionNumber, date: version.effectiveStart ? new Date(version.effectiveStart).toLocaleDateString() : "—" })}
             {data.caseManager ? ` · ${t("caseManager", { name: data.caseManager.name ?? data.caseManager.personId.slice(0, 8) })}` : ""}
           </p>
-          <p className="mt-0.5 font-mono text-[11px] text-muted">sha256 · {version.contentHash8}</p>
+          <p className="mt-0.5 font-mono text-xs text-muted">sha256 · {version.contentHash8}</p>
         </div>
         <Freshness fetchedAt={fetchedAt} onRefresh={onRefresh} />
       </header>
@@ -136,23 +136,23 @@ function ActiveLearnerView({
       <AcknowledgeBar pending={pending} onDone={onRefresh} />
 
       <section aria-labelledby="impl-accommodations" className="flex flex-col gap-2.5">
-        <h2 id="impl-accommodations" className="text-[14px] font-extrabold text-ink">{t("accommodationsHeading")}</h2>
+        <h2 id="impl-accommodations" className="text-sm font-extrabold text-ink">{t("accommodationsHeading")}</h2>
         {accommodations.length === 0 ? (
           <EmptyState variant="compact" title={t("noAccommodationsTitle")} body={t("noAccommodationsBody")} />
         ) : (
           <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {accommodations.map((a) => (
-              <li key={a.id} className="rounded-[16px] border border-default bg-card p-4">
+              <li key={a.id} className="rounded-lg border border-default bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[13px] font-extrabold text-ink">{a.name}</div>
+                  <div className="text-sm font-extrabold text-ink">{a.name}</div>
                   {a.responsibilityId ? (
-                    <span className={a.acknowledgedAt ? "rounded-pill bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700" : "rounded-pill bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-800"}>
+                    <span className={a.acknowledgedAt ? "rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700" : "rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-800"}>
                       {a.acknowledgedAt ? t("acknowledgedOn", { date: new Date(a.acknowledgedAt).toLocaleDateString() }) : t("awaitingAck")}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{a.description}</p>
-                <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-[12px]">
+                <p className="mt-1 text-xs leading-relaxed text-ink-2">{a.description}</p>
+                <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-xs">
                   {a.frequency ? (<><dt className="font-bold text-muted">{t("frequency")}</dt><dd className="text-ink-2">{a.frequency}</dd></>) : null}
                   {a.settings.length > 0 ? (<><dt className="font-bold text-muted">{t("settings")}</dt><dd className="text-ink-2">{a.settings.join(", ")}</dd></>) : null}
                   {a.contexts.length > 0 ? (<><dt className="font-bold text-muted">{t("contexts")}</dt><dd className="text-ink-2">{a.contexts.join(", ")}</dd></>) : null}
@@ -164,7 +164,7 @@ function ActiveLearnerView({
       </section>
 
       <section aria-labelledby="impl-measures" className="flex flex-col gap-2.5">
-        <h2 id="impl-measures" className="text-[14px] font-extrabold text-ink">{t("measuresHeading")}</h2>
+        <h2 id="impl-measures" className="text-sm font-extrabold text-ink">{t("measuresHeading")}</h2>
         {measures.length === 0 ? (
           <EmptyState variant="compact" title={t("noMeasuresTitle")} body={t("noMeasuresBody")} />
         ) : (
@@ -177,20 +177,20 @@ function ActiveLearnerView({
       </section>
 
       <section aria-labelledby="impl-blocker" className="flex flex-col gap-2.5">
-        <h2 id="impl-blocker" className="text-[14px] font-extrabold text-ink">{t("blockerHeading")}</h2>
-        <p className="text-[12.5px] text-muted-strong">{t("blockerIntro")}</p>
+        <h2 id="impl-blocker" className="text-sm font-extrabold text-ink">{t("blockerHeading")}</h2>
+        <p className="text-xs text-muted-strong">{t("blockerIntro")}</p>
         {responsibilities.length === 0 ? (
-          <p className="text-[12.5px] text-muted">{t("blockerNoDuties")}</p>
+          <p className="text-xs text-muted">{t("blockerNoDuties")}</p>
         ) : (
           <BlockerEscalationForm responsibilities={responsibilities} caseManagerName={data.caseManager?.name ?? null} onRaised={onRefresh} />
         )}
         {(data.blockers ?? []).length > 0 && (
           <ul className="flex flex-col gap-1.5">
             {data.blockers!.map((b) => (
-              <li key={b.id} className="rounded-[12px] border border-default bg-surface px-3 py-2 text-[12.5px]">
+              <li key={b.id} className="rounded-lg border border-default bg-surface px-3 py-2 text-xs">
                 <span className="font-extrabold text-ink">{t(`blockerState.${b.state}` as "blockerState.open")}</span>
                 {" · "}
-                <span className="font-mono text-[11px] text-muted">{b.id.slice(0, 8)}</span>
+                <span className="font-mono text-xs text-muted">{b.id.slice(0, 8)}</span>
                 {b.response ? <p className="mt-1 text-ink-2">{b.response}</p> : null}
               </li>
             ))}
@@ -198,7 +198,7 @@ function ActiveLearnerView({
         )}
       </section>
 
-      <p className="text-[12.5px] text-muted-strong">
+      <p className="text-xs text-muted-strong">
         <Link href="/teacher/implementation" className="font-extrabold text-primary underline underline-offset-2">{t("backToInbox")}</Link>
       </p>
     </div>
@@ -235,13 +235,13 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
   };
 
   return (
-    <section aria-labelledby="impl-ack" className="rounded-[16px] border border-amber-200 bg-amber-50 p-4">
-      <h2 id="impl-ack" className="text-[14px] font-extrabold text-amber-900">
+    <section aria-labelledby="impl-ack" className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <h2 id="impl-ack" className="text-sm font-extrabold text-amber-900">
         {pending.length > 0 ? t("heading", { count: pending.length }) : t("headingDone")}
       </h2>
-      <p className="mt-1 text-[12.5px] text-amber-900">{t("statement")}</p>
+      <p className="mt-1 text-xs text-amber-900">{t("statement")}</p>
       {pending.length > 0 && (
-        <ul className="mt-2 flex flex-col gap-1 text-[12.5px] text-amber-950">
+        <ul className="mt-2 flex flex-col gap-1 text-xs text-amber-950">
           {pending.map((r) => (
             <li key={r.id}>
               • {r.subjectSummary}
@@ -250,14 +250,14 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
           ))}
         </ul>
       )}
-      {error && <p role="alert" className="mt-2 text-[12.5px] font-bold text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs font-bold text-red-700">{error}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {pending.length > 0 && (
           <button
             type="button"
             disabled={busy}
             onClick={() => void acknowledgeAll()}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
           >
             {busy ? t("working") : t("cta")}
           </button>
@@ -362,29 +362,29 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
   };
 
   return (
-    <li className="rounded-[16px] border border-default bg-card p-4">
+    <li className="rounded-lg border border-default bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-extrabold text-ink">{measure.statement}</div>
-          <div className="mt-0.5 text-[12px] text-muted">
+          <div className="text-sm font-extrabold text-ink">{measure.statement}</div>
+          <div className="mt-0.5 text-xs text-muted">
             {measure.measurementPlan
               ? tMeasure("measureMeta", { cadence: `${measure.measurementPlan.cadencePerPeriod}×/${measure.measurementPlan.cadencePeriod}`, version: measure.measurementPlan.planVersion, unit: measure.measurementPlan.unit })
               : tMeasure("measureNoPlan")}
           </div>
           {measure.lastObservationByMe ? (
-            <div className="mt-0.5 text-[12px] text-ink-2">
+            <div className="mt-0.5 text-xs text-ink-2">
               {tMeasure("lastByMe", { value: measure.lastObservationByMe.valueRaw, date: new Date(measure.lastObservationByMe.observedAt).toLocaleDateString() })}
               {measure.lastObservationByMe.corrected ? ` · ${tMeasure("corrected")}` : ""}
             </div>
           ) : (
-            <div className="mt-0.5 text-[12px] text-muted">{tMeasure("noneByMe")}</div>
+            <div className="mt-0.5 text-xs text-muted">{tMeasure("noneByMe")}</div>
           )}
         </div>
         {!open && (
           <button
             type="button"
             onClick={start}
-            className="inline-flex min-h-[44px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-[44px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("cta")}
           </button>
@@ -395,30 +395,30 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
 
       {open && draft && (
         <form
-          className="mt-3 grid grid-cols-1 gap-3 rounded-[14px] border border-default bg-surface p-3 sm:grid-cols-2"
+          className="mt-3 grid grid-cols-1 gap-3 rounded-lg border border-default bg-surface p-3 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}
           aria-label={t("formLabel")}
         >
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("date")}
-            <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink" />
+            <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink" />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("time")}
-            <input type="time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink" />
+            <input type="time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink" />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("setting")}
-            <select value={draft.setting} onChange={(e) => setDraft({ ...draft, setting: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink">
+            <select value={draft.setting} onChange={(e) => setDraft({ ...draft, setting: e.target.value })} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
               {SETTINGS.map((s) => (
                 <option key={s} value={s}>{t(`settings.${s}`)}</option>
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("value", { unit: measure.measurementPlan?.unit ?? "" })}
             <input
               ref={valueRef}
@@ -428,28 +428,28 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
               required
               value={draft.value}
               onChange={(e) => setDraft({ ...draft, value: e.target.value })}
-              className="min-h-[44px] rounded-input border border-default px-3 text-[15px] font-bold text-ink"
+              className="min-h-[44px] rounded-input border border-default px-3 text-base font-bold text-ink"
             />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted sm:col-span-2">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted sm:col-span-2">
             {t("notes")}
-            <textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} rows={2} className="rounded-input border border-default px-3 py-2 text-[13px] text-ink" />
+            <textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} rows={2} className="rounded-input border border-default px-3 py-2 text-sm text-ink" />
           </label>
           {unsent && (
-            <p role="alert" className="text-[12.5px] font-bold text-amber-800 sm:col-span-2">{t("draftOnDevice", { reason: unsent })}</p>
+            <p role="alert" className="text-xs font-bold text-amber-800 sm:col-span-2">{t("draftOnDevice", { reason: unsent })}</p>
           )}
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
             >
               {sending ? t("sending") : unsent ? t("retry") : t("save")}
             </button>
-            <button type="button" onClick={() => { setOpen(false); setDraft(null); setUnsent(null); }} className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={() => { setOpen(false); setDraft(null); setUnsent(null); }} className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t("cancel")}
             </button>
-            <span className="text-[11.5px] text-muted">{t("correctionsNote")}</span>
+            <span className="text-xs text-muted">{t("correctionsNote")}</span>
           </div>
         </form>
       )}
@@ -512,7 +512,7 @@ function BlockerEscalationForm({ responsibilities, caseManagerName, onRaised }: 
   return (
     <div className="flex flex-col gap-2">
       {receipt && (
-        <div role="status" className="rounded-[14px] border border-emerald-200 bg-emerald-50 p-3 text-[12.5px] text-emerald-900">
+        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
           <p className="font-bold">{caseManagerName ? t("confirmationNamed", { name: caseManagerName }) : receipt.statement}</p>
           <div className="mt-1"><ReceiptChip id={receipt.id} at={receipt.at} label={t("receiptLabel")} /></div>
         </div>
@@ -521,59 +521,59 @@ function BlockerEscalationForm({ responsibilities, caseManagerName, onRaised }: 
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex min-h-[44px] w-fit items-center rounded-pill border border-red-300 bg-card px-4 text-[12.5px] font-extrabold text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-[44px] w-fit items-center rounded-pill border border-red-300 bg-card px-4 text-xs font-extrabold text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("trigger")}
         </button>
       ) : (
         <form
-          className="grid grid-cols-1 gap-3 rounded-[14px] border border-default bg-surface p-3 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-3 rounded-lg border border-default bg-surface p-3 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
           }}
           aria-label={t("formLabel")}
         >
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted sm:col-span-2">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted sm:col-span-2">
             {t("which")}
-            <select value={responsibilityId} onChange={(e) => setResponsibilityId(e.target.value)} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink">
+            <select value={responsibilityId} onChange={(e) => setResponsibilityId(e.target.value)} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
               {live.map((r) => (
                 <option key={r.id} value={r.id}>{r.subjectSummary}</option>
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("reasonCode")}
-            <select value={reasonCode} onChange={(e) => setReasonCode(e.target.value as RaiseBlockerInput["reasonCode"])} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink">
+            <select value={reasonCode} onChange={(e) => setReasonCode(e.target.value as RaiseBlockerInput["reasonCode"])} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
               {REASON_CODES.map((c) => (<option key={c} value={c}>{t(`reasons.${c}`)}</option>))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("urgency")}
-            <select value={urgency} onChange={(e) => setUrgency(e.target.value as RaiseBlockerInput["urgency"])} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink">
+            <select value={urgency} onChange={(e) => setUrgency(e.target.value as RaiseBlockerInput["urgency"])} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
               {URGENCIES.map((u) => (<option key={u} value={u}>{t(`urgencies.${u}`)}</option>))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted">
             {t("context")}
-            <select value={contextCode} onChange={(e) => setContextCode(e.target.value as NonNullable<RaiseBlockerInput["contextCode"]>)} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink">
+            <select value={contextCode} onChange={(e) => setContextCode(e.target.value as NonNullable<RaiseBlockerInput["contextCode"]>)} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink">
               {CONTEXTS.map((c) => (<option key={c} value={c}>{t(`contexts.${c}`)}</option>))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted sm:col-span-2">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted sm:col-span-2">
             {t("reason")}
-            <textarea required value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="rounded-input border border-default px-3 py-2 text-[13px] text-ink" />
+            <textarea required value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="rounded-input border border-default px-3 py-2 text-sm text-ink" />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-bold text-muted sm:col-span-2">
+          <label className="flex flex-col gap-1 text-xs font-bold text-muted sm:col-span-2">
             {t("mitigation")}
-            <textarea value={mitigation} onChange={(e) => setMitigation(e.target.value)} rows={2} className="rounded-input border border-default px-3 py-2 text-[13px] text-ink" />
+            <textarea value={mitigation} onChange={(e) => setMitigation(e.target.value)} rows={2} className="rounded-input border border-default px-3 py-2 text-sm text-ink" />
           </label>
-          {error && <p role="alert" className="text-[12.5px] font-bold text-red-700 sm:col-span-2">{error}</p>}
+          {error && <p role="alert" className="text-xs font-bold text-red-700 sm:col-span-2">{error}</p>}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <button type="submit" disabled={busy} className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-red-700 px-5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
+            <button type="submit" disabled={busy} className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-red-700 px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
               {busy ? t("sending") : t("submit")}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {t("cancel")}
             </button>
           </div>

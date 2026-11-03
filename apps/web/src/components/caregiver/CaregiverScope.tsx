@@ -32,6 +32,19 @@ import type {
 } from "@/lib/contracts/learner-permissions";
 import { hasPermission as catalogueHasPermission } from "@/lib/contracts/learner-permissions";
 import { purgeEndedGrantStorage } from "@/lib/ended-grants";
+import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
+
+function withReadDeadline<T>(read: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  const deadline = new Promise<T>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Request timed out"));
+    }, READ_TIMEOUT_MS);
+  });
+  return Promise.race([read(controller.signal), deadline]).finally(() => clearTimeout(timer));
+}
 
 interface AccessibleLearner {
   learnerId: string;
@@ -113,7 +126,7 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
   React.useEffect(() => {
     let cancelled = false;
     setStatus("loading");
-    listAccessibleLearners()
+    withReadDeadline((signal) => listAccessibleLearners(signal))
       .then(({ learners, endedGrants }) => {
         if (cancelled) return;
         setEndedGrants(endedGrants ?? []);
@@ -159,7 +172,7 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
     // the round-trip. Loading is the honest state for "not known yet".
     setStatus("loading");
     let cancelled = false;
-    getEffectivePermissions(activeLearnerId)
+    withReadDeadline((signal) => getEffectivePermissions(activeLearnerId, signal))
       .then((res) => {
         if (cancelled) return;
         setEffective(res);

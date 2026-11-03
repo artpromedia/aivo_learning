@@ -8,6 +8,7 @@
  * copy, no internals).
  */
 import * as React from "react";
+import { AlertTriangle, Check, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getSyllabusSyncJob, type SyllabusSyncJob } from "@/lib/api/class-sync";
 
@@ -55,21 +56,21 @@ export function SyllabusParseStatus({
 
   const stage = job?.stage ?? "extracting";
   const pct = job?.pct ?? 10;
-  const glyph = stage === "ready" ? "✓" : stage === "failed" ? "⚠" : "◐";
+  const Icon = stage === "ready" ? Check : stage === "failed" ? AlertTriangle : LoaderCircle;
 
   return (
     <div role="status" aria-live="polite" className="rounded-card border border-default bg-card p-4">
-      <p className="text-[13px] font-bold text-ink">
-        {glyph} {t(`stage.${stage}`)}
+      <p className="text-sm font-bold text-ink">
+        <Icon className="me-1 inline size-4" aria-hidden /> {t(`stage.${stage}`)}
       </p>
       {stage === "extracting" && (
         <div className="mt-2 h-2 w-full overflow-hidden rounded-pill bg-slate-100">
           <div className="h-full rounded-pill bg-sky-500 transition-all" style={{ width: `${pct}%` }} />
         </div>
       )}
-      {stage === "failed" && <p className="mt-1 text-[12px] text-muted-strong">{t("failedBody")}</p>}
-      {unavailable && <p className="mt-1 text-[12px] text-muted-strong">{t("statusUnavailable")}</p>}
-      <p className="mt-2 text-[12px] leading-5 text-muted-faint">{t("keepsRunning")}</p>
+      {stage === "failed" && <p className="mt-1 text-xs text-muted-strong">{t("failedBody")}</p>}
+      {unavailable && <p className="mt-1 text-xs text-muted-strong">{t("statusUnavailable")}</p>}
+      <p className="mt-2 text-xs leading-5 text-muted-faint">{t("keepsRunning")}</p>
     </div>
   );
 }

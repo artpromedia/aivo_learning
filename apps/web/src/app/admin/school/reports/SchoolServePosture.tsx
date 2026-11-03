@@ -12,6 +12,7 @@
 import { getTranslations, getFormatter } from "next-intl/server";
 import { isReadable } from "@aivo/admin-contracts";
 import { listTutorShells } from "@aivo/lesson-shell";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { buildConsentRollup, buildTutorReadinessGrid } from "@/lib/admin-dashboard/school-builders";
 import { readSchoolServeSources } from "@/lib/admin-dashboard/sources/school-serve";
 import { smallCellThreshold } from "@/lib/admin-dashboard/sources/serve-provenance";
@@ -73,11 +74,11 @@ async function TutorReadinessCard({ grid }: { grid: TutorReadinessGridView }) {
   return (
     <section
       aria-label={ft(t, grid.title)}
-      className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 shadow-card"
     >
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-heading text-base font-bold text-ink">{ft(t, grid.title)}</h2>
-        <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
           {ft(t, grid.scope)} · {ft(t, grid.period)}
         </span>
       </div>
@@ -96,7 +97,7 @@ async function TutorReadinessCard({ grid }: { grid: TutorReadinessGridView }) {
               : t("admin.dashboard.panelState.unavailable")}
         </div>
       )}
-      <p className="mt-3 text-[11.5px] text-muted-faint">{ft(t, grid.footnote)}</p>
+      <p className="mt-3 text-xs text-muted-faint">{ft(t, grid.footnote)}</p>
       <AdminProvenance
         className="mt-2"
         state={grid.state}
@@ -112,24 +113,22 @@ async function TutorReadinessRow({ row }: { row: TutorReadinessRowView }) {
   const t = await getTranslations();
   const format = await getFormatter();
   return (
-    <li className="flex items-center gap-2.5 rounded-[14px] border border-subtle px-3 py-2.5">
-      <span className="shrink-0 text-[17px]" aria-hidden="true">
-        {row.emoji}
-      </span>
+    <li className="flex items-center gap-2.5 rounded-lg border border-subtle px-3 py-2.5">
+      <TutorAvatar slug={row.tutorSlug} size={24} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-extrabold text-ink">
+        <div className="truncate text-sm font-extrabold text-ink">
           {row.name} <span className="font-bold text-muted-faint">· {row.subject}</span>
         </div>
-        <div className="truncate text-[11px] font-bold text-muted-strong" title={ft(t, row.detail)}>
+        <div className="truncate text-xs font-bold text-muted-strong" title={ft(t, row.detail)}>
           {ft(t, row.detail)}
         </div>
         {row.fallbackReason ? (
-          <div className="truncate text-[11px] font-bold text-amber-700">
+          <div className="truncate text-xs font-bold text-amber-700">
             {t("admin.school.serve.fallbackReason", { reason: row.fallbackReason })}
           </div>
         ) : null}
         {row.lastServedAt ? (
-          <div className="text-[11px] text-muted-faint">
+          <div className="text-xs text-muted-faint">
             {t("admin.school.serve.lastServed", {
               time: format.dateTime(new Date(row.lastServedAt), {
                 month: "short",
@@ -142,7 +141,7 @@ async function TutorReadinessRow({ row }: { row: TutorReadinessRowView }) {
         ) : null}
       </div>
       <span
-        className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold ${TONE_PILL[row.tone]}`}
+        className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-extrabold ${TONE_PILL[row.tone]}`}
       >
         {ft(t, row.statusLabel)}
       </span>
@@ -157,11 +156,11 @@ async function ConsentRollupCard({ rollup }: { rollup: ConsentRollupView }) {
   return (
     <section
       aria-label={ft(t, rollup.title)}
-      className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 shadow-card"
     >
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-heading text-base font-bold text-ink">{ft(t, rollup.title)}</h2>
-        <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
           {ft(t, rollup.scope)} · {ft(t, rollup.period)}
         </span>
       </div>
@@ -170,9 +169,9 @@ async function ConsentRollupCard({ rollup }: { rollup: ConsentRollupView }) {
           <dl className="mt-3 space-y-2.5">
             {rollup.rows.map((row) => (
               <div key={row.id} className="flex items-baseline justify-between gap-3">
-                <dt className="text-[13px] font-bold text-muted-strong">{ft(t, row.label)}</dt>
+                <dt className="text-sm font-bold text-muted-strong">{ft(t, row.label)}</dt>
                 <dd
-                  className={`text-[15px] font-extrabold tabular-nums ${row.value === null ? "text-muted-faint" : TONE_VALUE[row.tone]}`}
+                  className={`text-base font-extrabold tabular-nums ${row.value === null ? "text-muted-faint" : TONE_VALUE[row.tone]}`}
                 >
                   {row.value === null
                     ? row.suppressed
@@ -184,17 +183,17 @@ async function ConsentRollupCard({ rollup }: { rollup: ConsentRollupView }) {
             ))}
           </dl>
           {rollup.learnersTotal !== null ? (
-            <p className="mt-3 text-[11.5px] text-muted-faint">
+            <p className="mt-3 text-xs text-muted-faint">
               {t("admin.school.consent.population", { count: rollup.learnersTotal })}
             </p>
           ) : null}
           {rollup.unclassified !== null && rollup.unclassified > 0 ? (
-            <p className="mt-1 text-[11.5px] text-muted-faint">
+            <p className="mt-1 text-xs text-muted-faint">
               {t("admin.school.consent.unclassified", { count: rollup.unclassified })}
             </p>
           ) : null}
           {suppressed ? (
-            <p className="mt-1 text-[11.5px] font-bold text-muted-strong">
+            <p className="mt-1 text-xs font-bold text-muted-strong">
               {t("admin.school.consent.suppressionNote", { threshold: rollup.smallCellThreshold })}
             </p>
           ) : null}
@@ -208,7 +207,7 @@ async function ConsentRollupCard({ rollup }: { rollup: ConsentRollupView }) {
               : t("admin.dashboard.panelState.unavailable")}
         </div>
       )}
-      <p className="mt-3 text-[11.5px] text-muted-faint">{ft(t, rollup.note)}</p>
+      <p className="mt-3 text-xs text-muted-faint">{ft(t, rollup.note)}</p>
       <AdminProvenance
         className="mt-2"
         state={rollup.state}

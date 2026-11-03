@@ -15,14 +15,14 @@ async function AcrRow() {
       <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-subtle bg-card p-5 shadow-card">
           <div className="min-w-0 max-w-[520px]">
-            <h2 className="font-body text-[15px] font-extrabold text-ink">{t("wcagTitle")}</h2>
+            <h2 className="font-body text-base font-extrabold text-ink">{t("wcagTitle")}</h2>
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{t("wcagBody")}</p>
           </div>
           <AssuranceChip status="internally_tested" />
         </div>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3 rounded-card border border-subtle bg-card p-5 shadow-card">
           <div className="min-w-0 max-w-[520px]">
-            <h2 className="font-body text-[15px] font-extrabold text-ink">{t("acrTitle")}</h2>
+            <h2 className="font-body text-base font-extrabold text-ink">{t("acrTitle")}</h2>
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{t("acrBody")}</p>
           </div>
           <AssuranceChip status={flag("trust.acr.status")} />

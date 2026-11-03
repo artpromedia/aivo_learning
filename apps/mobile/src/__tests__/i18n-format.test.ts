@@ -20,8 +20,13 @@ import {
 
 const MSG_DIR = join(import.meta.dirname, "..", "..", "..", "web", "messages");
 const catalog = (loc: string) =>
-  JSON.parse(readFileSync(join(MSG_DIR, `${loc}.json`), "utf8")) as Record<string, any>;
-const at = (obj: any, path: string) => path.split(".").reduce((o, k) => o?.[k], obj) as string;
+  JSON.parse(readFileSync(join(MSG_DIR, `${loc}.json`), "utf8")) as unknown;
+const at = (obj: unknown, path: string) => {
+  const value = path.split(".").reduce<unknown>((o, k) =>
+    o !== null && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined, obj);
+  assert.equal(typeof value, "string", `Missing message: ${path}`);
+  return value as string;
+};
 
 test("en one/other still formats (regression guard)", () => {
   const str = at(catalog("en"), "parent.home.iepSignature.waiting");

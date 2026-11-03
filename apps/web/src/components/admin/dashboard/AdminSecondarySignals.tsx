@@ -23,7 +23,7 @@ export async function AdminSecondarySignals({ signals }: { signals: SignalRowVie
           return (
             <li key={signal.id} className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
               {signal.href ? (
-                <Link href={signal.href} className="text-muted hover:text-primary hover:underline">
+                <Link href={signal.href} className="text-ink hover:underline">
                   {label}
                 </Link>
               ) : (

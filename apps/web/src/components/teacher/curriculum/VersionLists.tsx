@@ -36,7 +36,7 @@ function VersionCard({
           {version.academicYear && <Badge tone="neutral">{version.academicYear}</Badge>}
           <Badge tone="neutral">v{version.versionNumber}</Badge>
         </div>
-        <div className="mt-1.5 text-[12.5px] text-muted">{formatDate(version.createdAt)}</div>
+        <div className="mt-1.5 text-xs text-muted">{formatDate(version.createdAt)}</div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <Badge tone={chip.tone} dot>{chip.label}</Badge>

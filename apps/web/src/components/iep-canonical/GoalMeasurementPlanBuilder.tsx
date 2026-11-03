@@ -72,7 +72,7 @@ const DECISION_RULE_PRESETS = [
   "custom",
 ];
 
-const inputCls = "mt-1 min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-[13px]";
+const inputCls = "mt-1 min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-sm";
 
 interface ParamRow {
   key: string;
@@ -347,7 +347,7 @@ export function GoalMeasurementPlanBuilder({
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink"
+          className="inline-flex items-center gap-1 text-xs font-extrabold text-muted hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
@@ -357,11 +357,11 @@ export function GoalMeasurementPlanBuilder({
       <VersionBanner state={versionState} versionNumber={versionNumber} />
 
       <section aria-labelledby="goal-heading" className="rounded-input border border-default bg-card p-4">
-        <h2 id="goal-heading" className="text-[11px] font-extrabold uppercase tracking-wide text-muted">
+        <h2 id="goal-heading" className="text-xs font-extrabold uppercase tracking-wide text-muted">
           {goal.domain}
         </h2>
-        <p className="mt-1 text-[15px] font-bold text-ink">{goal.statement}</p>
-        <dl className="mt-2 grid grid-cols-1 gap-2 text-[12.5px] sm:grid-cols-2">
+        <p className="mt-1 text-base font-bold text-ink">{goal.statement}</p>
+        <dl className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
           <div>
             <dt className="font-bold text-muted">Baseline</dt>
             <dd className="text-ink-2">{goal.baselineStatement}</dd>
@@ -375,12 +375,12 @@ export function GoalMeasurementPlanBuilder({
 
       {plans.length > 0 && (
         <section aria-labelledby="plan-history-heading" className="flex flex-col gap-2">
-          <h2 id="plan-history-heading" className="text-[14px] font-extrabold text-ink">
+          <h2 id="plan-history-heading" className="text-sm font-extrabold text-ink">
             Measurement plan history
           </h2>
           <div className="overflow-x-auto rounded-input border border-default">
-            <table className="w-full min-w-[560px] text-left text-[12.5px]">
-              <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
+            <table className="w-full min-w-[560px] text-left text-xs">
+              <thead className="bg-surface text-xs font-extrabold uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-3 py-2">Version</th>
                   <th className="px-3 py-2">Metric</th>
@@ -395,7 +395,7 @@ export function GoalMeasurementPlanBuilder({
                     <td className="px-3 py-2 font-bold text-ink">v{p.planVersion}{p.id === goal.measurementPlanId ? " (current)" : ""}</td>
                     <td className="px-3 py-2 text-ink-2">{METRIC_TYPE_LABELS[p.metricType] ?? p.metricType}</td>
                     <td className="px-3 py-2 text-ink-2">{p.unit}</td>
-                    <td className="px-3 py-2 font-mono text-[11.5px] text-muted">{p.decisionRuleKind}</td>
+                    <td className="px-3 py-2 font-mono text-xs text-muted">{p.decisionRuleKind}</td>
                     <td className="px-3 py-2 text-muted">
                       {p.effectiveStart}
                       {p.effectiveEnd ? ` – ${p.effectiveEnd}` : " – open"}
@@ -411,7 +411,7 @@ export function GoalMeasurementPlanBuilder({
       {aiSuggested && (
         <div className="flex items-center gap-2 rounded-input border border-violet-200 bg-brand-wash px-3.5 py-2.5">
           <ProvenancePill label="ai_proposal" citeCount={1} material={false} />
-          <p className="text-[12.5px] font-semibold text-violet-800">
+          <p className="text-xs font-semibold text-violet-800">
             Pre-filled from recommendation &ldquo;{aiSuggested.title}&rdquo;. Review every field — saving records this
             plan as team-entered, not AI-authored.
           </p>
@@ -419,7 +419,7 @@ export function GoalMeasurementPlanBuilder({
       )}
 
       <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-input border border-default bg-card p-4" noValidate>
-        <h2 className="text-[14px] font-extrabold text-ink">
+        <h2 className="text-sm font-extrabold text-ink">
           {aiSuggested ? "Review and accept the measurement plan" : "Author a new measurement plan"}
         </h2>
 
@@ -430,14 +430,14 @@ export function GoalMeasurementPlanBuilder({
             tabIndex={-1}
             className="rounded-input border border-red-200 bg-red-50 p-3.5 outline-none"
           >
-            <p className="text-[13px] font-extrabold text-red-700">
+            <p className="text-sm font-extrabold text-red-700">
               This goal is not measurable yet — {allIssueCodes.length} blocking issue{allIssueCodes.length === 1 ? "" : "s"}:
             </p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5">
               {allIssueCodes.map((code) => {
                 const known = MEASUREMENT_PLAN_ISSUE_TEXT[code.replace(/:\d+$/, "")];
                 return (
-                  <li key={code} className="text-[12.5px] font-semibold text-red-700">
+                  <li key={code} className="text-xs font-semibold text-red-700">
                     <a href={known ? `#${known.fieldId}` : undefined} className="underline underline-offset-2">
                       {known?.message ?? code}
                     </a>
@@ -450,7 +450,7 @@ export function GoalMeasurementPlanBuilder({
 
         {submitError && <FormErrorBanner title="Could not save">{submitError}</FormErrorBanner>}
         {savedNotice && (
-          <div role="status" className="rounded-input border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] font-bold text-emerald-800">
+          <div role="status" className="rounded-input border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-800">
             {savedNotice}
           </div>
         )}
@@ -558,21 +558,21 @@ export function GoalMeasurementPlanBuilder({
         </div>
 
         <fieldset id="mp-channels" className="rounded-md border border-default p-3">
-          <legend className="px-1 text-[12px] font-extrabold text-ink-2">
+          <legend className="px-1 text-xs font-extrabold text-ink-2">
             Channels collected — independent and supported are never merged
           </legend>
-          <label className="mt-1 flex min-h-[44px] items-center gap-2 text-[13px] font-semibold text-ink-2">
+          <label className="mt-1 flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ink-2">
             <input type="checkbox" checked={form.channelIndependent} onChange={(e) => setField("channelIndependent", e.target.checked)} />
             Independent (unprompted)
           </label>
-          <label className="flex min-h-[44px] items-center gap-2 text-[13px] font-semibold text-ink-2">
+          <label className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ink-2">
             <input type="checkbox" checked={form.channelSupported} onChange={(e) => setField("channelSupported", e.target.checked)} />
             Supported (with prompt/scaffold)
           </label>
         </fieldset>
 
         <div id="mp-decision-rule-kind" className="rounded-md border border-default p-3">
-          <label htmlFor="drk" className="block text-[12px] font-extrabold text-ink-2">
+          <label htmlFor="drk" className="block text-xs font-extrabold text-ink-2">
             Decision rule kind — the only pathway to a progress status; there is no universal threshold
           </label>
           <input
@@ -590,7 +590,7 @@ export function GoalMeasurementPlanBuilder({
           </datalist>
 
           <div className="mt-3 flex flex-col gap-2">
-            <span className="text-[12px] font-extrabold text-ink-2">Decision rule parameters</span>
+            <span className="text-xs font-extrabold text-ink-2">Decision rule parameters</span>
             {form.decisionRuleParams.map((row, i) => (
               <div key={i} className="flex gap-2">
                 <input
@@ -617,7 +617,7 @@ export function GoalMeasurementPlanBuilder({
                 />
                 <button
                   type="button"
-                  className="rounded-input border border-default px-2.5 text-[12px] font-extrabold text-muted"
+                  className="rounded-input border border-default px-2.5 text-xs font-extrabold text-muted"
                   onClick={() => setField("decisionRuleParams", form.decisionRuleParams.filter((_, idx) => idx !== i))}
                 >
                   Remove
@@ -626,7 +626,7 @@ export function GoalMeasurementPlanBuilder({
             ))}
             <button
               type="button"
-              className="self-start rounded-input border border-default px-2.5 py-1.5 text-[12px] font-extrabold text-muted hover:bg-surface"
+              className="self-start rounded-input border border-default px-2.5 py-1.5 text-xs font-extrabold text-muted hover:bg-surface"
               onClick={() => setField("decisionRuleParams", [...form.decisionRuleParams, { key: "", value: "" }])}
             >
               + Add parameter
@@ -636,7 +636,7 @@ export function GoalMeasurementPlanBuilder({
 
         <button
           type="submit"
-          className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60"
+          className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-60"
           style={{ backgroundColor: "var(--brand-600)" }}
           disabled={saving}
         >
@@ -661,7 +661,7 @@ function Field({
 }) {
   return (
     <div id={id}>
-      <label className="block text-[12px] font-extrabold text-ink-2">
+      <label className="block text-xs font-extrabold text-ink-2">
         {label}
         {React.isValidElement(children) &&
           (children as React.ReactElement<{ required?: boolean }>).props?.required && (
@@ -669,7 +669,7 @@ function Field({
           )}
       </label>
       <div className="mt-1">{children}</div>
-      {hint && <p className="mt-1 text-[11px] text-muted">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
 }

@@ -146,7 +146,7 @@ function ActionButton({
     ? "border-red-200 bg-red-50 text-red-800 hover:bg-red-100"
     : tone === "secondary"
       ? "border-default bg-card text-ink-2 hover:bg-surface"
-      : "border-primary bg-primary text-white hover:bg-primary-dark";
+      : "border-action bg-action text-white hover:bg-action-hover";
   return (
     <button
       type={type}
@@ -215,10 +215,10 @@ export function ParentContinuityOverviewView({ learnerId }: { learnerId: string 
       {partial ? <StatusCard title={t("states.partial")} body={t("states.partialBody")} /> : null}
 
       {inFlight ? (
-        <section className="rounded-2xl border border-primary-light bg-primary/5 p-5">
+        <section className="rounded-2xl border border-default bg-surface p-5">
           <h2 className="font-heading text-lg font-bold text-ink">{t("overview.inFlight")}</h2>
           <p className="mt-1 text-sm text-muted">{kindTitle(t, inFlight.transition.kind)} - {t(`statuses.${inFlight.transition.status}`)}</p>
-          <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlight.transition.id)}`}>
+          <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlight.transition.id)}`}>
             {t("actions.openTransition")}
           </Link>
         </section>
@@ -250,7 +250,7 @@ export function ParentContinuityOverviewView({ learnerId }: { learnerId: string 
                 <h3 className="font-bold text-ink">{kindTitle(t, kind)}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted">{kindDescription(t, kind)}</p>
                 {available ? (
-                  <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/new?kind=${kind}`}>
+                  <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/new?kind=${kind}`}>
                     {t("actions.start")}
                   </Link>
                 ) : (
@@ -357,7 +357,7 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
   if (blockedKind) {
     return <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
       <h1 className="font-heading text-2xl font-bold text-ink">{t("draft.title")}</h1>
-      <StatusCard title={t("states.unavailable")} body={t("overview.schoolLookupUnavailable")} action={<Link className="font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>} />
+      <StatusCard title={t("states.unavailable")} body={t("overview.schoolLookupUnavailable")} action={<Link className="font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>} />
     </main>;
   }
 
@@ -371,7 +371,7 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
   if (linksError) return <main className="mx-auto max-w-3xl px-4 py-6"><StatusCard title={t(`states.${statusForError(linksError)}`)} body={t("states.readUnavailable")} /></main>;
   if (kind === "school_programme_exit" && (!activeLinks || activeLinks.length === 0)) {
     return <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-      <StatusCard title={t("states.empty")} body={t("overview.noActiveLink")} action={<Link className="font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>} />
+      <StatusCard title={t("states.empty")} body={t("overview.noActiveLink")} action={<Link className="font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>} />
     </main>;
   }
 
@@ -401,14 +401,14 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
         <StatusCard
           title={formatError(t, errorCode as ContinuityErrorCode)}
           body={errorCode === "STALE_PREVIEW" || errorCode === "STALE_VERSION" ? t("actions.reloadLatest") : undefined}
-          action={inFlightId ? <Link className="font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlightId)}`}>{t("actions.openTransition")}</Link> : null}
+          action={inFlightId ? <Link className="font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlightId)}`}>{t("actions.openTransition")}</Link> : null}
         />
       ) : null}
       <div className="flex flex-wrap gap-3">
         <ActionButton onClick={() => void create()} disabled={busy || (kind === "school_programme_exit" && !selectedTenantId)}>
           {busy ? t("states.pending") : t("actions.createDraft")}
         </ActionButton>
-        <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>
+        <Link className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>
       </div>
     </main>
   );
@@ -631,7 +631,7 @@ export function ParentContinuityDetailView({ learnerId, transitionId }: { learne
       {TERMINAL_STATUSES.has(transition.status) && transition.status !== "failed" ? <StatusCard title={t("states.success")} body={t(`statuses.${transition.status}`)} /> : null}
 
       <ReceiptList receipts={envelope.receipts ?? []} t={t} />
-      <Link className="inline-flex min-h-11 items-center font-bold text-primary underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>
+      <Link className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>
     </main>
   );
 }

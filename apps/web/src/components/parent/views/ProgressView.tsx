@@ -13,7 +13,7 @@ import { LatestSessionEvidence } from "@/components/adaptive/LatestSessionEviden
 import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 
 const SUBJECT_COLOR: Record<string, string> = {
-  ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
+  ela: "#075985", math: "#166534", science: "#166534", creative: "#92400E",
 };
 
 /**
@@ -47,7 +47,11 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
   const deltaStr = `${m.deltaPct >= 0 ? "+" : ""}${m.deltaPct}%`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+    <header className="border-b border-default pb-5">
+      <h1 className="font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{t("purpose")}</p>
+    </header>
     <LevelVsGradeStrip
       learnerId={learnerId}
       name={learner.data?.firstName ?? tc("aLearner")}
@@ -61,10 +65,10 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
         <div className="mb-4 font-heading text-base font-bold text-ink">{tl("skillMastery")}</div>
         <div className="flex flex-col gap-4">
           {m.bySubject.map((x) => {
-            const color = SUBJECT_COLOR[x.subject] ?? "#7C3AED";
+            const color = SUBJECT_COLOR[x.subject] ?? "#203E36";
             return (
               <div key={x.subject}>
-                <div className="mb-1.5 flex justify-between text-[13.5px]">
+                <div className="mb-1.5 flex justify-between text-sm">
                   <span className="font-bold text-ink">{ts(x.subject)}</span>
                   <span className="font-extrabold" style={{ color }}>{x.pct}% · {tm(x.level)}</span>
                 </div>
@@ -78,8 +82,8 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
       </Card>
 
       <div className="flex flex-col gap-3.5">
-        <div className="rounded-[18px] border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-5">
-          <div className="mb-1.5 flex items-center gap-2 font-heading text-[15px] font-bold text-teal-700">
+        <div className="rounded-lg border border-action/20 bg-action/5 p-5">
+          <div className="mb-1.5 flex items-center gap-2 font-heading text-base font-bold text-teal-700">
             <TrendingUp className="size-[18px]" aria-hidden /> {t("growthTitle")}
           </div>
           <p className="text-sm leading-relaxed text-ink-2">
@@ -87,12 +91,12 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
           </p>
         </div>
         <Card>
-          <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("skills")}</div>
+          <div className="mb-3 font-heading text-base font-bold text-ink">{t("skills")}</div>
           <div className="flex gap-5">
             {[
-              { v: onGrade, l: t("onGrade"), c: "text-emerald-500" },
-              { v: m.skills.length, l: t("tracked"), c: "text-primary" },
-              { v: stretching, l: t("stretching"), c: "text-sky-500" },
+              { v: onGrade, l: t("onGrade"), c: "text-emerald-700" },
+              { v: m.skills.length, l: t("tracked"), c: "text-action" },
+              { v: stretching, l: t("stretching"), c: "text-sky-700" },
             ].map((s) => (
               <div key={s.l}>
                 <div className={`font-heading text-2xl font-bold ${s.c}`}>{s.v}</div>

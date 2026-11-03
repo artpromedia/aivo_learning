@@ -41,17 +41,17 @@ export function AcknowledgeCard({ learnerId }: { learnerId: string }) {
   };
 
   return (
-    <Card className="rounded-[22px]">
+    <Card className="rounded-lg">
       <div className="flex items-center gap-2">
         <BookOpenCheck className="size-[18px] text-primary" aria-hidden />
-        <h3 className="font-heading text-[17px] font-semibold text-ink">Acknowledge you&rsquo;ve read this plan</h3>
+        <h3 className="font-heading text-lg font-semibold text-ink">Acknowledge you&rsquo;ve read this plan</h3>
       </div>
-      <p className="mt-1.5 text-[13px] leading-[1.65] text-ink-2">
+      <p className="mt-1.5 text-sm leading-[1.65] text-ink-2">
         Acknowledging means you&rsquo;ve seen the current plan — it is <strong>not</strong> approval and <strong>not</strong> consent.
         Those decisions stay with the team and the parent.
       </p>
       {done ? (
-        <p role="status" className="mt-3 inline-flex items-center gap-1.5 rounded-[12px] bg-emerald-50 px-3.5 py-2.5 text-[13px] font-extrabold text-emerald-700">
+        <p role="status" className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm font-extrabold text-emerald-700">
           <CheckCircle2 className="size-4" aria-hidden /> Recorded — thank you for reading along.
         </p>
       ) : (
@@ -59,13 +59,13 @@ export function AcknowledgeCard({ learnerId }: { learnerId: string }) {
           type="button"
           disabled={busy}
           onClick={() => void acknowledge()}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-primary-light/60 bg-card px-5 text-[13.5px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-primary-light/60 bg-card px-5 text-sm font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <BookOpenCheck className="size-4" aria-hidden /> Acknowledge
         </button>
       )}
       {error && (
-        <p role="alert" className="mt-2.5 flex items-start gap-2 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[13px] font-bold text-rose-700">
+        <p role="alert" className="mt-2.5 flex items-start gap-2 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-bold text-rose-700">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
         </p>
       )}

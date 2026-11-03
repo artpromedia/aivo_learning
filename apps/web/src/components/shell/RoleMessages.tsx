@@ -154,8 +154,8 @@ export function RoleMessages({ title, subtitle, accent, role }: { title: string;
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{title}</h1>
-      <p className="mt-1 text-[15px] text-muted">{subtitle}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{title}</h1>
+      <p className="mt-1 text-base text-muted">{subtitle}</p>
 
       {/* The fixed height applies from `lg` only: under it the list stacks
           above the thread with its own bounds, so on a phone the two panes do
@@ -165,17 +165,17 @@ export function RoleMessages({ title, subtitle, accent, role }: { title: string;
           ref={listRef}
           tabIndex={-1}
           aria-label={t("scope.listLabel")}
-          className="flex max-h-[420px] flex-col overflow-hidden rounded-[18px] border border-default bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:max-h-none"
+          className="flex max-h-[420px] flex-col overflow-hidden rounded-lg border border-default bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:max-h-none"
         >
           <div className="border-b border-subtle p-3.5">
-            <label className="flex items-center gap-2 rounded-[11px] border border-default bg-surface px-3 py-2.5 text-[13px] text-muted-faint focus-within:border-primary">
+            <label className="flex items-center gap-2 rounded-md border border-default bg-surface px-3 py-2.5 text-sm text-muted-faint focus-within:border-primary">
               <Search className="size-[15px] shrink-0" aria-hidden />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("search")}
                 aria-label={t("search")}
-                className="w-full border-none bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+                className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted-faint"
               />
             </label>
           </div>
@@ -214,7 +214,7 @@ export function RoleMessages({ title, subtitle, accent, role }: { title: string;
           </div>
         </div>
 
-        <div className="flex min-h-[460px] flex-col overflow-hidden rounded-[18px] border border-default bg-card lg:min-h-0">
+        <div className="flex min-h-[460px] flex-col overflow-hidden rounded-lg border border-default bg-card lg:min-h-0">
           {active && activeSubject ? (
             // Keyed on the conversation: a draft never survives a change of thread.
             <Thread
@@ -266,25 +266,25 @@ function ConvoRow({
         !active && "hover:bg-surface",
       )}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: convo.avatarColor }}>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full  font-extrabold text-white" style={{ background: convo.avatarColor }}>
         {convo.initials}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex justify-between gap-1.5">
-          <span className="truncate text-[13.5px] font-extrabold text-ink">{convo.name}</span>
-          <span className="shrink-0 text-[11px] text-muted-faint">{formatTime(convo.lastAt)}</span>
+          <span className="truncate  font-extrabold text-ink">{convo.name}</span>
+          <span className="shrink-0 text-xs text-muted-faint">{formatTime(convo.lastAt)}</span>
         </div>
-        <div data-row-subject className="truncate text-[11.5px] font-bold text-primary">{subjectLabel}</div>
-        <div className="truncate text-[12.5px] text-muted">{convo.preview}</div>
+        <div data-row-subject className="truncate  font-bold text-primary">{subjectLabel}</div>
+        <div className="truncate  text-muted">{convo.preview}</div>
         {rowAccess && (
-          <div data-row-access={rowAccess} className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] font-bold text-muted-strong">
+          <div data-row-access={rowAccess} className="mt-0.5 flex flex-wrap items-center gap-1  font-bold text-muted-strong">
             <Lock className="size-3 shrink-0" aria-hidden />
             <span className="break-words">{t(`states.${ROW_ACCESS_KEY[rowAccess]}`)}</span>
           </div>
         )}
       </div>
       {convo.unread > 0 && (
-        <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-pink-500 px-1.5 text-[10px] font-extrabold text-white">
+        <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center  bg-pink-500 px-1.5  font-extrabold text-white">
           {convo.unread}
         </span>
       )}
@@ -663,12 +663,12 @@ function Thread({
   return (
     <>
       <div className="flex items-center gap-3 border-b border-subtle px-[18px] py-3.5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: convo.avatarColor }}>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: convo.avatarColor }}>
           {convo.initials}
         </span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14.5px] font-extrabold text-ink">{convo.name}</div>
-          <div data-thread-subject className="truncate text-[11.5px] font-bold text-primary">{aboutLabel}</div>
+          <div className="truncate  font-extrabold text-ink">{convo.name}</div>
+          <div data-thread-subject className="truncate text-xs font-bold text-primary">{aboutLabel}</div>
         </div>
       </div>
 
@@ -689,7 +689,7 @@ function Thread({
               <div
                 role="status"
                 data-history="withheld"
-                className="rounded-2xl border border-dashed border-default bg-surface px-3.5 py-3 text-[13px] leading-relaxed text-muted"
+                className="rounded-2xl border border-dashed border-default bg-surface px-3.5 py-3  leading-relaxed text-muted"
               >
                 <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-ink">
                   <Lock className="size-3.5 shrink-0" aria-hidden />
@@ -698,7 +698,7 @@ function Thread({
                 <p className="mt-0.5 break-words">{t(`states.${historyWithheldBodyKey(blockedReason)}`)}</p>
               </div>
             )}
-            {!withheld && <div className="text-center text-[11px] font-extrabold text-muted-faint">{t("today")}</div>}
+            {!withheld && <div className="text-center  font-extrabold text-muted-faint">{t("today")}</div>}
             {/* While the deciding statement WITHHOLDS the history, nothing is
                 rendered as a message — not a row an earlier 201 handed back
                 this session, not a transcript held through a failed re-read
@@ -708,19 +708,19 @@ function Thread({
                 <div
                   style={m.mine ? { background: accent } : undefined}
                   className={cn(
-                    "max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed",
+                    "max-w-[82%] rounded-2xl px-3.5 py-2.5  leading-relaxed",
                     m.mine ? "text-white" : "border border-subtle bg-surface text-ink",
                   )}
                 >
                   {m.body}
-                  <div className={cn("mt-1 text-[10.5px]", m.mine ? "text-white/70" : "text-muted-faint")}>{formatTime(m.sentAt)}</div>
+                  <div className={cn("mt-1 text-xs", m.mine ? "text-white/70" : "text-muted-faint")}>{formatTime(m.sentAt)}</div>
                 </div>
               </div>
             ))}
             {/* C02 `visibleThrough`: the history above is frozen at the reader's
                 cutoff, said in words from the server's own instant. */}
             {cutoff && !withheld && (
-              <div data-history="cutoff" className="flex flex-wrap items-center justify-center gap-1.5 text-center text-[11px] font-bold text-muted">
+              <div data-history="cutoff" className="flex flex-wrap items-center justify-center gap-1.5 text-center text-xs font-bold text-muted">
                 <Lock className="size-3 shrink-0" aria-hidden />
                 <span className="break-words">{t("states.historyThrough", { when: formatDateTime(cutoff, locale) })}</span>
               </div>
@@ -780,7 +780,7 @@ function Thread({
           access state (the child from the reader's own roster; only the
           subject line may truncate, the caption and recipients wrap). */}
       <div className="border-t border-subtle p-3.5">
-        <div className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] font-bold text-muted-strong">
+        <div className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold text-muted-strong">
           <span className="max-w-full truncate text-ink">{convo.name}</span>
           <span aria-hidden>·</span>
           <span data-composer-subject className="min-w-0 break-words text-primary">{aboutLabel}</span>
@@ -793,7 +793,7 @@ function Thread({
             </>
           )}
         </div>
-        <div className="flex items-center gap-2.5 rounded-[13px] border border-default bg-surface py-1 pl-3.5 pr-1">
+        <div className="flex items-center gap-2.5 rounded-lg border border-default bg-surface py-1 pl-3.5 pr-1">
           <input
             ref={composerRef}
             value={draft}
@@ -826,7 +826,7 @@ function Thread({
             onClick={send}
             disabled={sending || blocked}
             style={{ background: accent }}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-4 py-2.5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {t("send")} <Send className="size-[15px]" aria-hidden />
           </button>

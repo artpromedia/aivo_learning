@@ -2,36 +2,36 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 365,
+    "routes": 368,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
       "district_admin": 40,
       "internal": 1,
       "learner": 30,
-      "org_admin": 9,
-      "parent": 80,
+      "org_admin": 10,
+      "parent": 82,
       "public": 92,
       "school_admin": 17,
       "staff": 33,
       "teacher": 30,
       "therapist": 13
     },
-    "controls": 723,
-    "serviceWired": 517,
+    "controls": 725,
+    "serviceWired": 519,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 365,
+        "routes": 368,
         "apis": 283,
-        "controls": 723
+        "controls": 725
       },
       "platform-admin": {
-        "routes": 80,
+        "routes": 81,
         "apis": 15,
-        "controls": 671
+        "controls": 656
       },
       "help-center": {
         "routes": 15,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 107,
-        "registered": 107,
-        "controls": 317
+        "screens": 105,
+        "registered": 105,
+        "controls": 292
       }
     },
     "repo": {
-      "routes": 460,
+      "routes": 464,
       "apis": 308,
-      "screens": 107,
-      "controls": 1781
+      "screens": 105,
+      "controls": 1743
     }
   },
   "routes": [
@@ -114,6 +114,12 @@
     {
       "route": "/admin",
       "file": "apps/web/src/app/admin/page.tsx",
+      "persona": "org_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/compliance",
+      "file": "apps/web/src/app/admin/compliance/page.tsx",
       "persona": "org_admin",
       "controls": []
     },
@@ -640,6 +646,13 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/district/learners${districtQs(params)}",
+          "auditWired": null
+        },
+        {
+          "name": "listDistrictSchools",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/schools${districtQs({",
           "auditWired": null
         }
       ]
@@ -2290,6 +2303,12 @@
       "controls": []
     },
     {
+      "route": "/family",
+      "file": "apps/web/src/app/family/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/family/[learnerId]",
       "file": "apps/web/src/app/family/[learnerId]/page.tsx",
       "persona": "parent",
@@ -3511,6 +3530,12 @@
       "route": "/legal/terms",
       "file": "apps/web/src/app/legal/terms/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/onboarding",
+      "file": "apps/web/src/app/onboarding/page.tsx",
+      "persona": "parent",
       "controls": []
     },
     {
@@ -6386,6 +6411,13 @@
           "auditWired": null
         },
         {
+          "name": "listDomainReviews",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/domain-reviews?learnerId=${learnerId",
+          "auditWired": null
+        },
+        {
           "name": "listStudentsForTeacher",
           "wire": "service",
           "store": "services/family-svc",
@@ -8584,96 +8616,7 @@
         "route": "/platform/corrections",
         "file": "apps/platform-admin/src/app/platform/corrections/page.tsx",
         "persona": "operator",
-        "controls": [
-          {
-            "name": "dismissPlatformNotification",
-            "kind": "mutation",
-            "wire": "bff-service",
-            "method": "DELETE",
-            "path": "admin/api/admin-svc/notifications/*",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getAccessDirectory",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin/staff",
-            "store": "services/identity-svc"
-          },
-          {
-            "name": "getGeneratedLessonsFlag",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/feature-flags",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getIntegrationsFleet",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/integrations",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getNotificationsPage",
-            "kind": "read",
-            "wire": "bff-service",
-            "method": "GET",
-            "path": "admin/api/admin-svc/notifications${qs ? ",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getSupportCase",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/support/tickets/*",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getUsageTrends",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/platform/usage-trends?days=*",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "markAllPlatformNotificationsRead",
-            "kind": "mutation",
-            "wire": "bff-service",
-            "method": "POST",
-            "path": "admin/api/admin-svc/notifications/read-all",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "markPlatformNotificationRead",
-            "kind": "mutation",
-            "wire": "bff-service",
-            "method": "POST",
-            "path": "admin/api/admin-svc/notifications/*/read",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "markPlatformNotificationUnread",
-            "kind": "mutation",
-            "wire": "bff-service",
-            "method": "POST",
-            "path": "admin/api/admin-svc/notifications/*/unread",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "readAssignableRolesSource",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin/staff/assignable-roles",
-            "store": "services/identity-svc"
-          }
-        ]
+        "controls": []
       },
       {
         "route": "/platform/corrections/[incidentId]",
@@ -11572,6 +11515,12 @@
         ]
       },
       {
+        "route": "/platform/learning/evidence",
+        "file": "apps/platform-admin/src/app/platform/learning/evidence/page.tsx",
+        "persona": "operator",
+        "controls": []
+      },
+      {
         "route": "/platform/model-readiness",
         "file": "apps/platform-admin/src/app/platform/model-readiness/page.tsx",
         "persona": "operator",
@@ -12308,22 +12257,6 @@
             "store": "services/identity-svc"
           },
           {
-            "name": "getActiveSessions",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/auth/sessions",
-            "store": "services/identity-svc"
-          },
-          {
-            "name": "getApiKeys",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/api-keys",
-            "store": "services/admin-svc"
-          },
-          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -12337,14 +12270,6 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/integrations",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getNotificationPrefs",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/me/notification-prefs",
             "store": "services/admin-svc"
           },
           {
@@ -12369,14 +12294,6 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/platform/usage-trends?days=*",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "getWebhooks",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/settings/webhooks",
             "store": "services/admin-svc"
           },
           {
@@ -14867,121 +14784,6 @@
         ]
       },
       {
-        "screen": "IepLiving",
-        "file": "apps/mobile/src/screens/IepLiving.tsx",
-        "registered": true,
-        "controls": [
-          {
-            "name": "activateIep",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/activate"
-          },
-          {
-            "name": "addIepAccommodation",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/accommodation"
-          },
-          {
-            "name": "addIepGoal",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/goal"
-          },
-          {
-            "name": "agreeProposal",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(iepId)}/proposal/${encodeURIComponent(proposalId)}/agree"
-          },
-          {
-            "name": "amendIep",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/amend"
-          },
-          {
-            "name": "auditLog",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/audit"
-          },
-          {
-            "name": "captureIepSignature",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/signature"
-          },
-          {
-            "name": "editIepPlaafp",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/plaafp/${encodeURIComponent(plaafpId)}"
-          },
-          {
-            "name": "exportIep",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(iepId)}/export"
-          },
-          {
-            "name": "generatePwn",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(iepId)}/pwn"
-          },
-          {
-            "name": "getActivationGate",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/activate${profileId"
-          },
-          {
-            "name": "getIepGoalTimeline",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/timeline"
-          },
-          {
-            "name": "getIepTeam",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/team"
-          },
-          {
-            "name": "getLivingIep",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(id)}"
-          },
-          {
-            "name": "listGoalBank",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/goal-bank${qs}"
-          },
-          {
-            "name": "logIepGoalProgress",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/goal/${encodeURIComponent(goalId)}/progress"
-          },
-          {
-            "name": "scheduleIepMeeting",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/meeting"
-          },
-          {
-            "name": "toggleIepAccommodation",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/accommodation/${encodeURIComponent(accommodationId)}"
-          }
-        ]
-      },
-      {
         "screen": "IepLivingCanonical",
         "file": "apps/mobile/src/screens/IepLivingCanonical.tsx",
         "registered": true,
@@ -15596,61 +15398,6 @@
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
-          }
-        ]
-      },
-      {
-        "screen": "ParentIepReview",
-        "file": "apps/mobile/src/screens/ParentIepReview.tsx",
-        "registered": true,
-        "controls": [
-          {
-            "name": "addIepComment",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/comments"
-          },
-          {
-            "name": "captureIepSignature",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/signature"
-          },
-          {
-            "name": "decideIepRecommendation",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/recommendations/${encodeURIComponent(recommendationId)}"
-          },
-          {
-            "name": "getIepTeam",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/team"
-          },
-          {
-            "name": "getLivingIep",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(id)}"
-          },
-          {
-            "name": "listIepRecommendations",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/recommendations${q"
-          },
-          {
-            "name": "listLearnersForParent",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
-          },
-          {
-            "name": "recordIepDecision",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/iep/${encodeURIComponent(learnerId)}/decision"
           }
         ]
       },
@@ -16321,6 +16068,12 @@
             "wire": "service",
             "store": "services/comms-svc",
             "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
+          },
+          {
+            "name": "listDomainReviews",
+            "wire": "service",
+            "store": "services/learning-svc",
+            "path": "/api/learning/domain-reviews?learnerId=${learnerId"
           },
           {
             "name": "listStudentsForTeacher",

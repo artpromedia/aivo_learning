@@ -31,12 +31,12 @@ export function CaregiverAccessBanner({ learnerLabel }: Props) {
     return (
       <div
         role="alert"
-        className="mb-5 flex items-start gap-3 rounded-[16px] border border-rose-200 bg-rose-50 px-4 py-3.5"
+        className="mb-5 flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3.5"
       >
         <ShieldOff className="mt-0.5 size-[18px] shrink-0 text-rose-700" aria-hidden />
         <div>
-          <div className="text-[13px] font-extrabold text-rose-800">{t("accessRevokedTitle")}</div>
-          <div className="text-[12.5px] text-rose-900/80">
+          <div className="text-sm font-extrabold text-rose-800">{t("accessRevokedTitle")}</div>
+          <div className="text-xs text-rose-900/80">
             {t("accessRevokedBody", { inviter })}
           </div>
         </div>
@@ -47,12 +47,12 @@ export function CaregiverAccessBanner({ learnerLabel }: Props) {
     return (
       <div
         role="alert"
-        className="mb-5 flex items-start gap-3 rounded-[16px] border border-amber-300 bg-amber-50 px-4 py-3.5"
+        className="mb-5 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3.5"
       >
         <ShieldAlert className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />
         <div>
-          <div className="text-[13px] font-extrabold text-amber-900">{t("accessSuspendedTitle")}</div>
-          <div className="text-[12.5px] text-amber-900/80">
+          <div className="text-sm font-extrabold text-amber-900">{t("accessSuspendedTitle")}</div>
+          <div className="text-xs text-amber-900/80">
             {t("accessSuspendedBody", { inviter })}
           </div>
         </div>
@@ -60,11 +60,11 @@ export function CaregiverAccessBanner({ learnerLabel }: Props) {
     );
   }
   return (
-    <div className="mb-5 flex items-start gap-3 rounded-[16px] border border-amber-200 bg-amber-50/70 px-4 py-3.5">
+    <div className="mb-5 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3.5">
       <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />
       <div>
-        <div className="text-[13px] font-extrabold text-amber-800">{t("accessTitle")}</div>
-        <div className="text-[12.5px] text-amber-900/80">
+        <div className="text-sm font-extrabold text-amber-800">{t("accessTitle")}</div>
+        <div className="text-xs text-amber-900/80">
           {t("accessBody", { inviter, learner })}
         </div>
       </div>

@@ -16,6 +16,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Play, type LucideIcon } from "lucide-react";
 import { STAGE_MOTION } from "@aivo/brand";
 import { codeGridOf, simulateCodePlan, type ClientSceneSpec, type CodeDirection, type CodeGrid as CodeGridSpec } from "@aivo/content-pack";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
@@ -91,11 +92,11 @@ export interface StuckSupport {
 }
 
 type Dir = CodeDirection;
-const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
-  { dir: "u", arrow: "⬆️", key: "dirUp" },
-  { dir: "d", arrow: "⬇️", key: "dirDown" },
-  { dir: "l", arrow: "⬅️", key: "dirLeft" },
-  { dir: "r", arrow: "➡️", key: "dirRight" },
+const DIRS: Array<{ dir: Dir; icon: LucideIcon; key: string }> = [
+  { dir: "u", icon: ArrowUp, key: "dirUp" },
+  { dir: "d", icon: ArrowDown, key: "dirDown" },
+  { dir: "l", icon: ArrowLeft, key: "dirLeft" },
+  { dir: "r", icon: ArrowRight, key: "dirRight" },
 ];
 
 export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck, online, hostVerdict, hostUnavailable, onDiscardUnverified, hostPending }: CodeGridProps) {
@@ -280,8 +281,8 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
   };
 
   return (
-    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#111827,#1F2937)" }}>
-      <p aria-live="polite" role="status" className="mb-4 text-[15px] font-bold text-white/90">
+    <div className="rounded-lg p-5" style={{ background: "linear-gradient(180deg,#111827,#1F2937)" }}>
+      <p aria-live="polite" role="status" className="mb-4 text-base font-bold text-white/90">
         {coachLine}
       </p>
       <div
@@ -298,7 +299,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
           return (
             <span
               key={i}
-              className="grid size-14 place-items-center rounded-[10px] text-[26px]"
+              className="grid size-14 place-items-center rounded-md text-2xl"
               style={{ background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.15)", transition: `all ${STAGE_MOTION.robotStepMs}ms ease` }}
               aria-hidden
             >
@@ -308,7 +309,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
         })}
       </div>
       <div className="mt-4 flex min-h-[52px] flex-wrap items-center justify-center gap-1.5" role="group" aria-label={t("planLabel")}>
-        <span className="mr-1 text-[12px] font-extrabold uppercase tracking-wider text-white/60">{t("planLabel")}</span>
+        <span className="mr-1 text-xs font-extrabold uppercase tracking-wider text-white/60">{t("planLabel")}</span>
         {plan.map((dir, i) => {
           const meta = DIRS.find((d) => d.dir === dir)!;
           return (
@@ -318,10 +319,10 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
               disabled={awaitingNext || running}
               aria-label={t("a11yRemoveStep", { n: i + 1, dir: t(meta.key) })}
               onClick={() => removeStep(i)}
-              className={cn("grid size-11 place-items-center rounded-[10px] bg-white/90 text-[20px] active:scale-95", FOCUS_RING)}
+              className={cn("grid size-11 place-items-center rounded-md bg-white/90 text-xl active:scale-95", FOCUS_RING)}
               style={ringStyle(tutor.color)}
             >
-              {meta.arrow}
+              <meta.icon className="size-4" aria-hidden />
             </button>
           );
         })}
@@ -334,10 +335,10 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
             disabled={awaitingNext || running}
             aria-label={t("a11yAddStep", { dir: t(d.key) })}
             onClick={() => addStep(d.dir)}
-            className={cn("grid size-12 place-items-center rounded-[12px] border-2 text-[22px] active:scale-95", FOCUS_RING)}
+            className={cn("grid size-12 place-items-center rounded-lg border-2 text-xl active:scale-95", FOCUS_RING)}
             style={{ borderColor: "rgba(255,255,255,.3)", background: "rgba(255,255,255,.12)", ...ringStyle(tutor.color) }}
           >
-            {d.arrow}
+            <d.icon className="size-4" aria-hidden />
           </button>
         ))}
         <button
@@ -346,12 +347,12 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
           disabled={awaitingNext || running || plan.length === 0 || !!hostUnavailable || !!hostPending}
           data-testid="code-grid-go"
           onClick={run}
-          className={cn("h-12 rounded-pill px-7 font-heading text-[17px] font-semibold text-white disabled:opacity-50", FOCUS_RING)}
+          className={cn("h-12 rounded-pill px-7 font-heading text-lg font-semibold text-white disabled:opacity-50", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}
         >
-          ▶ {t("go")}
+          <Play className="me-1 inline size-4" aria-hidden /> {t("go")}
         </button>
-        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-[13.5px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
           {t("hint")}
         </button>
       </div>

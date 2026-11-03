@@ -157,8 +157,8 @@ function ChoiceButton({
       onClick={activate}
       data-aac-highlighted={aac.isHighlighted || undefined}
       className={cn(
-        "flex items-center gap-3 rounded-[16px] border-[2.5px] px-4 py-3 text-left font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
-        largeText ? "min-h-[64px] text-[17px]" : "min-h-[56px] text-[15.5px]",
+        "flex items-center gap-3 rounded-lg border-[2.5px] px-4 py-3 text-left font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
+        largeText ? "min-h-[64px] text-lg" : "min-h-[56px] text-base",
         FOCUS_RING,
         aac.isHighlighted && "ring-[3px] ring-offset-2",
         showRight
@@ -173,7 +173,7 @@ function ChoiceButton({
       style={ringStyle(tutor.color)}
     >
       {emoji && (
-        <span className="text-[20px]" aria-hidden>
+        <span className="text-xl" aria-hidden>
           {emoji}
         </span>
       )}

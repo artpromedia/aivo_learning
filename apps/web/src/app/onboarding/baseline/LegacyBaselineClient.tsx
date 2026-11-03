@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/assessment/FlowSurface.module.css";
+
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -135,8 +137,8 @@ export default function LegacyBaselineClient() {
 
   if (saveState === "saving") {
     return (
-      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-ink">
-        <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
+        <div className="max-w-[520px] animate-pop-in rounded-lg bg-white px-9 py-11 text-center ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
           <p className="mt-4 text-base font-semibold text-muted">{t("saving")}</p>
         </div>
@@ -147,15 +149,15 @@ export default function LegacyBaselineClient() {
   if (saveState === "error") {
     // The save FAILED — never show "All done" over an unsaved result.
     return (
-      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-ink">
-        <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]" role="alert">
+      <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
+        <div className="max-w-[520px] animate-pop-in rounded-lg bg-white px-9 py-11 text-center " role="alert">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto" aria-hidden />
-          <h1 className="mt-2 font-heading text-[28px] font-bold text-ink">{t("saveErrorTitle")}</h1>
+          <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("saveErrorTitle")}</h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">{t("saveErrorBody")}</p>
           <button
             type="button"
             onClick={retrySave}
-            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {t("saveRetry")}
           </button>
@@ -166,17 +168,17 @@ export default function LegacyBaselineClient() {
 
   if (done) {
     return (
-      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-ink">
-        <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
+        <div className="max-w-[520px] animate-pop-in rounded-lg bg-white px-9 py-11 text-center ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[170px] w-auto animate-floaty" aria-hidden />
-          <h1 className="mt-2 font-heading text-[32px] font-bold text-ink">{t("doneTitle")}</h1>
+          <h1 className="mt-2 font-heading text-3xl font-bold text-ink">{t("doneTitle")}</h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">
             {t("doneBody", { count: stars })}
           </p>
           <button
             type="button"
             onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
-            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {t("cta")} <ArrowRight className="size-5" aria-hidden />
           </button>
@@ -186,28 +188,28 @@ export default function LegacyBaselineClient() {
   }
 
   return (
-    <div className="font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-ink">
-      <header className="flex items-center justify-between px-6 py-5 sm:px-8">
-        <div className="flex items-center gap-3.5 rounded-full bg-white py-2 pl-3.5 pr-[18px] shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+    <div data-workspace-theme="warm" className={`${styles.surface} font-sans flex min-h-screen flex-col bg-canvas text-ink`}>
+      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-8">
+        <div className="flex flex-wrap items-center gap-3.5 rounded-sm bg-white py-2 pl-3.5 pr-[18px] ">
           <div className="flex gap-1.5" aria-hidden>
             {Array.from({ length: TOTAL + 3 }).map((_, i) => (
               <span key={i} className={cn("size-2.5 rounded-full", i <= qi + 2 ? "bg-emerald-400" : "bg-[#E0DAEE]")} />
             ))}
           </div>
           <span className="h-[18px] w-px bg-[#E6E0F0]" />
-          <span className="flex items-center gap-1.5 text-sm font-bold text-teal-600">
+          <span className="flex items-center gap-1.5 text-sm font-bold text-action">
             <TreePine className="size-[17px]" aria-hidden /> {t("world")}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-extrabold text-ink shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+          <div className="flex items-center gap-2 rounded-sm bg-white px-[18px] py-2.5 text-base font-extrabold text-ink ">
             <Star className="size-[18px] fill-amber-400 text-amber-400" aria-hidden /> {t("stars", { count: stars })}
           </div>
           <button
             type="button"
             onClick={takeBreak}
             disabled={breaking}
-            className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-bold text-primary shadow-[0_6px_18px_rgba(60,40,110,0.08)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex items-center gap-2 rounded-sm bg-white px-[18px] py-2.5 text-base font-bold text-action  disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             <Pause className="size-[17px]" aria-hidden /> {t("takeBreak")}
           </button>
@@ -215,19 +217,19 @@ export default function LegacyBaselineClient() {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
-        <div className="grid w-full max-w-[1400px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="grid w-full max-w-[1200px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col items-center">
             <img src="/assets/cloud-coach.png" alt="" className="h-auto w-[230px] animate-floaty" aria-hidden />
-            <div className="-mt-2.5 max-w-[420px] animate-pop-in rounded-[22px] bg-white px-[26px] py-6 shadow-[0_16px_40px_rgba(60,40,110,0.12)]">
-              <div className="font-heading text-[23px] font-semibold leading-snug text-ink">
+            <div className="-mt-2.5 max-w-[420px] animate-pop-in rounded-lg bg-white px-[26px] py-6 ">
+              <div className="font-heading text-xl font-semibold leading-snug text-ink">
                 {t(`questions.${q.keyKey}.pre`)}
-                <span className="text-amber-500">{t(`questions.${q.keyKey}.keyword`)}</span>
+                <span className="text-amber-800">{t(`questions.${q.keyKey}.keyword`)}</span>
                 {t(`questions.${q.keyKey}.post`)}
               </div>
-              <div className="mt-2 text-[17px] font-semibold text-muted">
+              <div className="mt-2 text-lg font-semibold text-muted">
                 {t(`questions.${q.keyKey}.ask`)}
               </div>
-              <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
+              <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-sm bg-surface px-3.5 py-1.5 text-xs font-bold text-action">
                 <Sparkles className="size-3.5" aria-hidden /> {coachTag}
               </div>
             </div>
@@ -246,14 +248,14 @@ export default function LegacyBaselineClient() {
                   disabled={reveal}
                   onClick={() => pick(i)}
                   className={cn(
-                    "flex w-full items-center gap-[18px] rounded-[22px] border-2 p-5 text-left shadow-[0_8px_22px_rgba(60,40,110,0.07)] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                    "flex w-full items-center gap-[18px] rounded-lg border-2 p-5 text-left  transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                     showCorrect && "border-emerald-500 bg-emerald-50",
                     showWrong && "border-red-400 bg-red-50",
-                    !showCorrect && !showWrong && (reveal ? "border-[#EFEAFA] bg-[#FBFAFE]" : "border-[#EFEAFA] bg-white hover:border-primary-light"),
+                    !showCorrect && !showWrong && (reveal ? "border-[#EFEAFA] bg-surface" : "border-[#EFEAFA] bg-white hover:border-action"),
                   )}
                   style={{ minHeight: 84 }}
                 >
-                  <span className="grid size-[52px] shrink-0 place-items-center rounded-[15px]" style={{ background: `${o.color}1A` }}>
+                  <span className="grid size-[52px] shrink-0 place-items-center rounded-lg" style={{ background: `${o.color}1A` }}>
                     <o.icon className="size-[26px]" style={{ color: o.color }} aria-hidden />
                   </span>
                   <span className="flex-1 font-heading text-2xl font-semibold text-ink">

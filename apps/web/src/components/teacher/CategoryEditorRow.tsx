@@ -174,17 +174,17 @@ export function CategoryEditorRow({
     return (
       <div
         className={cn(
-          "flex items-center gap-2 rounded-[11px] border border-subtle px-3 py-2 transition-colors motion-reduce:transition-none",
+          "flex items-center gap-2 rounded-md border border-subtle px-3 py-2 transition-colors motion-reduce:transition-none",
           flash && "border-emerald-300 bg-emerald-50",
         )}
       >
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-extrabold text-ink">{category.name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-ink">{category.name}</span>
         {effectiveShare != null ? (
-          <span className="shrink-0 text-[12px] font-bold text-muted" title={`×${category.weight}`}>
+          <span className="shrink-0 text-xs font-bold text-muted" title={`×${category.weight}`}>
             {t("effectiveShare", { share: effectiveShare })}
           </span>
         ) : (
-          <span className="shrink-0 text-[12.5px] font-bold text-muted">{`×${category.weight}`}</span>
+          <span className="shrink-0 text-xs font-bold text-muted">{`×${category.weight}`}</span>
         )}
         {!armDelete && (
           <>
@@ -208,11 +208,11 @@ export function CategoryEditorRow({
         )}
         {armDelete && (
           <span className="flex shrink-0 items-center gap-1.5">
-            <span className="max-w-[190px] text-[11.5px] leading-tight text-muted">{t("categoryDeleteNote")}</span>
+            <span className="max-w-[190px] text-xs leading-tight text-muted">{t("categoryDeleteNote")}</span>
             <button
               type="button"
               onClick={() => { setArmDelete(false); if (disarmTimer.current) clearTimeout(disarmTimer.current); }}
-              className="rounded-[8px] border border-subtle px-2 py-1 text-[11.5px] font-extrabold text-muted-strong hover:bg-surface"
+              className="rounded-md border border-subtle px-2 py-1 text-xs font-extrabold text-muted-strong hover:bg-surface"
             >
               {tc("actions.cancel")}
             </button>
@@ -220,7 +220,7 @@ export function CategoryEditorRow({
               type="button"
               onClick={armOrDelete}
               disabled={deleting}
-              className="inline-flex items-center gap-1 rounded-[8px] bg-error px-2 py-1 text-[11.5px] font-extrabold text-white hover:brightness-95 disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-md bg-error px-2 py-1 text-xs font-extrabold text-white hover:brightness-95 disabled:opacity-60"
             >
               {deleting && <Loader2 className="size-3 animate-spin" aria-hidden />}
               {t("confirmDelete")}
@@ -235,7 +235,7 @@ export function CategoryEditorRow({
   }
 
   return (
-    <div className="rounded-[11px] border border-primary/40 bg-primary/5 px-3 py-2.5">
+    <div className="rounded-md border border-primary/40 bg-primary/5 px-3 py-2.5">
       <div
         className="flex items-end gap-2"
         onKeyDown={(e) => {
@@ -264,7 +264,7 @@ export function CategoryEditorRow({
           type="button"
           onClick={onCloseEdit}
           disabled={saving}
-          className="mb-px rounded-[10px] border border-subtle bg-card px-3 py-2.5 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mb-px rounded-md border border-subtle bg-card px-3 py-2.5 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {tc("actions.cancel")}
         </button>
@@ -273,7 +273,7 @@ export function CategoryEditorRow({
           onClick={() => void save()}
           disabled={saving || saveBlocked}
           aria-describedby={saveBlocked ? saveBlockedDescribedBy : undefined}
-          className="mb-px inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-primary px-3 py-2.5 text-[12.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mb-px inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-3 py-2.5 text-xs font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
           {saving ? t("rowSaving") : tc("actions.save")}
@@ -282,10 +282,10 @@ export function CategoryEditorRow({
       {nameErr && <FieldError>{nameErr}</FieldError>}
       {weightErr && <FieldError>{weightErr}</FieldError>}
       {saveBlocked && (
-        <p className="mt-1.5 text-[12px] font-bold text-amber-700">{t("saveNeeds100")}</p>
+        <p className="mt-1.5 text-xs font-bold text-amber-700">{t("saveNeeds100")}</p>
       )}
       {saveError && (
-        <p role="alert" aria-live="assertive" className="mt-1.5 text-[12.5px] font-bold text-red-600">{saveError}</p>
+        <p role="alert" aria-live="assertive" className="mt-1.5 text-xs font-bold text-red-600">{saveError}</p>
       )}
       {conflict && (
         <ConflictResolver

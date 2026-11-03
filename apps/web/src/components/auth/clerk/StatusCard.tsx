@@ -57,7 +57,7 @@ export function StatusCard({
       <FocusHeading className="font-heading text-2xl font-bold text-ink sm:text-3xl">
         {title}
       </FocusHeading>
-      <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>
+      <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">{body}</p>
       {children}
       <div className="mt-6 flex flex-col gap-3">
         {primary && (

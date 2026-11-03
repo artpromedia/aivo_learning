@@ -5,26 +5,7 @@ import { Cta } from "../primitives/Cta";
 import { assuranceStatuses } from "@/lib/marketing/flags";
 import { Eyebrow } from "../primitives/Editorial";
 
-/**
- * Band 7 (FAQ / trust entry points), second block — evidence and trust.
- * Rendered inside FaqTrustSection's <section>, so its root is a plain block.
- *
- * Two honesty mechanisms, side by side:
- *
- *  1. Evidence is LABELLED at its real level. A capability we can demonstrate
- *     and a causal result we do not have are not both "proof", so they never
- *     look alike. Causal is present as `planned` rather than omitted — omitting
- *     it invites the reader to assume it exists.
- *
- *  2. Trust statuses come from flags whose defaults are the conservative value
- *     and whose flips require recorded legal sign-off. The block cannot print
- *     a completion badge for any assurance while its flag sits at the
- *     conservative default — which is why it can be reviewed once rather than
- *     re-audited every release.
- *
- * Claim TEXT is separately governed: anything stronger than the plain status
- * label belongs in @aivo/public-claims-registry and renders via GovernedClaim.
- */
+/** Registry-backed evidence and trust summary for the homepage. */
 
 const EVIDENCE_ITEMS: { key: string; level: EvidenceLevel }[] = [
   { key: "capability", level: "capability" },
@@ -50,7 +31,8 @@ export async function EvidenceTrustSection() {
   ];
 
   return (
-    <div className="mx-auto max-w-marketing-home px-6 pb-section-y">
+    <section data-testid="home-band-proof" className="bg-card">
+      <div className="mx-auto max-w-marketing-home px-6 py-section-y">
       <div className="mb-8 max-w-[680px]">
         <Eyebrow>
           {t("eyebrow")}
@@ -71,14 +53,14 @@ export async function EvidenceTrustSection() {
               </span>
               <div className="min-w-0 break-words hyphens-auto">
                 <p className="font-body text-sm font-extrabold text-ink">{t(`items.${key}.title`)}</p>
-                <p className="font-body text-[13px] leading-relaxed text-muted">{t(`items.${key}.body`)}</p>
+                <p className="font-body text-sm leading-relaxed text-muted">{t(`items.${key}.body`)}</p>
               </div>
             </li>
           ))}
         </ul>
 
         <div className="rounded-panel border border-subtle bg-card p-5 shadow-sm">
-          <h3 className="mb-3 font-body text-[15px] font-extrabold text-ink">{t("trustTitle")}</h3>
+          <h3 className="mb-3 font-body text-base font-extrabold text-ink">{t("trustTitle")}</h3>
           <ul className="flex flex-col">
             {trustRows.map((row, i) => (
               <li
@@ -89,7 +71,7 @@ export async function EvidenceTrustSection() {
                   i < trustRows.length - 1 ? "border-b border-subtle" : ""
                 }`}
               >
-                <span className="font-body text-[13px] font-bold text-ink-2">{tt(row.key)}</span>
+                <span className="font-body text-sm font-bold text-ink-2">{tt(row.key)}</span>
                 <AssuranceChip status={row.status} detail={row.detail} />
               </li>
             ))}
@@ -101,6 +83,7 @@ export async function EvidenceTrustSection() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </section>
   );
 }

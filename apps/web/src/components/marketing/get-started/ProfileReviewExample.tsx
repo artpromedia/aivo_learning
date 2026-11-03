@@ -20,13 +20,13 @@ export async function ProfileReviewExample({ rows }: { rows: readonly string[] }
   return (
     <div className="relative mt-3 rounded-input border border-subtle bg-surface px-4 py-3" data-testid="get-started-profile-example">
       <SyntheticBadge />
-      <p className="pe-28 font-body text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted">{t("title")}</p>
+      <p className="pe-28 font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{t("title")}</p>
       <ul className="mt-2.5 flex flex-col gap-2">
         {PROVENANCE.map((p, i) => (
-          <li key={p.key} className="flex flex-wrap items-center gap-2 font-body text-[13.5px] leading-snug text-ink-2">
+          <li key={p.key} className="flex flex-wrap items-center gap-2 font-body text-sm leading-snug text-ink-2">
             <span
               data-provenance={p.key}
-              className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill border px-[11px] py-1 text-[10.5px] font-extrabold ${p.cls}`}
+              className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill border px-[11px] py-1 text-xs font-extrabold ${p.cls}`}
             >
               {t(p.key)}
             </span>

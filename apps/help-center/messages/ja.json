@@ -1,9 +1,9 @@
 {
   "help": {
     "meta": {
-      "title": "AIVO ヘルプセンター",
-      "homeTitle": "AIVO ヘルプセンター — どのようなことでお困りですか？",
-      "description": "AIVO Learning のガイドと回答：はじめに、AIチューター、家族とケアチーム、学校と学区、プライバシー、請求、アクセシビリティ、トラブルシューティング。"
+      "title": "Aivo ヘルプセンター",
+      "homeTitle": "Aivo ヘルプセンター — どのようなことでお困りですか？",
+      "description": "Aivo Learning のガイドと回答：はじめに、AIチューター、家族とケアチーム、学校と学区、プライバシー、請求、アクセシビリティ、トラブルシューティング。"
     },
     "common": {
       "skipToContent": "コンテンツへスキップ",
@@ -22,17 +22,22 @@
       "educators": "教育者",
       "schools": "学校・学区",
       "billing": "請求",
-      "mainSite": "AIVO ウェブサイト",
+      "mainSite": "Aivo ウェブサイト",
       "status": "システムステータス",
       "helpCenter": "ヘルプセンター",
       "signIn": "サインイン",
       "contact": "サポートに問い合わせる",
-      "homeAria": "AIVO ヘルプセンターのホーム",
+      "homeAria": "Aivo ヘルプセンターのホーム",
       "primaryAria": "メイン",
       "openMenu": "メニューを開く",
       "closeMenu": "メニューを閉じる",
       "menu": "メニュー",
-      "mobileNavAria": "ヘルプ"
+      "mobileNavAria": "ヘルプ",
+      "pricing": "料金",
+      "trust": "信頼",
+      "logIn": "ログイン",
+      "startFree": "無料で始める",
+      "logoAlt": "Aivo Learning のロゴ"
     },
     "search": {
       "label": "ヘルプセンターを検索",
@@ -49,7 +54,7 @@
       "moreTitle": "その他のトピック",
       "moreSubtitle": "あらゆる役割とプラットフォームの各機能に関するヘルプ。",
       "statusTitle": "システムステータス",
-      "statusDesc": "AIVO サービスのリアルタイムの稼働状況を確認し、障害を報告できます。",
+      "statusDesc": "Aivo サービスのリアルタイムの稼働状況を確認し、障害を報告できます。",
       "statusCta": "ステータスを見る",
       "popularTitle": "よくある質問",
       "popularSubtitle": "家族と教育者が最もよく探す回答です。",
@@ -108,12 +113,13 @@
     "consent": {
       "label": "分析への同意",
       "text": "ヘルプセンターを改善するため、プライバシーに配慮した分析を使用しています。フォームの内容や学習者のデータを収集することは決してありません。よろしいですか？",
+      "summary": "ヘルプの任意の利用分析を許可しますか？",
       "accept": "同意する",
       "decline": "同意しない"
     },
     "footer": {
-      "tagline": "AIVO Learning のヘルプとガイド — 神経多様性のある幼稚園から高校までの学習者のために設計された適応型AIチュータリング。",
-      "rights": "AIVO Learning. 無断転載を禁じます。",
+      "tagline": "Aivo Learning のヘルプとガイド — 神経多様性のある幼稚園から高校までの学習者のために設計された適応型AIチュータリング。",
+      "rights": "Aivo Learning. 無断転載を禁じます。",
       "cols": {
         "help": "ヘルプ",
         "categories": "人気のカテゴリー",
@@ -134,7 +140,9 @@
         "terms": "利用規約",
         "security": "セキュリティ",
         "trust": "トラストセンター",
-        "compliance": "コンプライアンス資料"
+        "compliance": "コンプライアンス資料",
+        "coppa": "COPPA",
+        "ferpa": "FERPA"
       }
     },
     "searchPage": {
@@ -148,7 +156,7 @@
     },
     "contact": {
       "title": "サポートに問い合わせる",
-      "metaDescription": "AIVO サポートチームにお問い合わせください。通常、数時間以内に返信いたします。",
+      "metaDescription": "Aivo サポートチームにお問い合わせください。通常、数時間以内に返信いたします。",
       "intro": "状況をお知らせください。お手伝いします。必要な情報のみをお伺いします — パスワード、クレジットカード番号、機微な医療情報をお尋ねすることは決してありません。",
       "name": "お名前",
       "email": "メールアドレス",
@@ -161,7 +169,7 @@
       "optional": "（任意）",
       "attachment": "添付ファイル",
       "attachmentHint": "任意。PNG、JPG、GIF、WEBP、PDF、または TXT、最大 10 MB。個人情報は伏せてください。",
-      "consent": "AIVO が上記の情報を私のリクエストへの対応に使用することを理解しており、パスワード、支払い情報、機微な個人データは含めていません。",
+      "consent": "Aivo が上記の情報を私のリクエストへの対応に使用することを理解しており、パスワード、支払い情報、機微な個人データは含めていません。",
       "submit": "リクエストを送信",
       "submitting": "送信中…",
       "fixErrors": "ハイライトされた項目を修正して、もう一度お試しください。",
@@ -234,7 +242,7 @@
     },
     "status": {
       "title": "システムステータス",
-      "description": "AIVO サービスの現在の稼働状況です。障害の履歴や購読については、完全なステータスページをご覧ください。",
+      "description": "Aivo サービスの現在の稼働状況です。障害の履歴や購読については、完全なステータスページをご覧ください。",
       "viewFull": "完全なステータスページを見る",
       "lastUpdated": "最終更新",
       "unavailableTitle": "ライブステータスは一時的に利用できません",

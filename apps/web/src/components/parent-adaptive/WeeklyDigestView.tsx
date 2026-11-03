@@ -21,10 +21,10 @@ import { fetchWeeklyDigest } from "./api";
 
 const SECTION_HEAD_CLASS: Record<DigestSectionKey, string> = {
   celebrations: "text-emerald-600",
-  newLearning: "text-violet-600",
+  newLearning: "text-ink-2",
   rememberedLater: "text-teal-600",
-  supportsHelped: "text-indigo-600",
-  upcoming: "text-violet-600",
+  supportsHelped: "text-ink-2",
+  upcoming: "text-ink-2",
 };
 
 const fmtDay = (iso: string): string =>
@@ -38,8 +38,8 @@ export function WeeklyDigestBody({ envelope }: { envelope: SourceEnvelope<Weekly
   if (envelope.data == null) {
     return (
       <div className="rounded-2xl border border-dashed border-default bg-card p-6 text-center">
-        <p className="font-heading text-[16px] font-bold text-ink">{tCommon("unavailableTitle")}</p>
-        <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted">
+        <p className="font-heading text-base font-bold text-ink">{tCommon("unavailableTitle")}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted">
           {tCommon("unavailableBody")}
         </p>
       </div>
@@ -54,21 +54,21 @@ export function WeeklyDigestBody({ envelope }: { envelope: SourceEnvelope<Weekly
     <div className="mx-auto max-w-2xl" data-testid="parent-adaptive-digest">
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="flex-1">
-          <h2 className="font-heading text-[20px] font-bold text-ink">{t("title", { name })}</h2>
-          <p className="text-[13px] font-bold text-muted">
+          <h2 className="font-heading text-xl font-bold text-ink">{t("title", { name })}</h2>
+          <p className="text-sm font-bold text-muted">
             {t("range", { from: fmtDay(d.weekStartISO), to: fmtDay(d.weekEndISO) })}
             {d.learningDays != null ? " · " + t("learningDays", { count: d.learningDays }) : null}
           </p>
         </div>
         <StateChip tone={dataStateTone(envelope.state)}>{tData(envelope.state)}</StateChip>
       </div>
-      <p className="mt-1 text-[11.5px] font-bold text-muted-faint">{t("webOnlyNote")}</p>
+      <p className="mt-1 text-xs font-bold text-muted-faint">{t("webOnlyNote")}</p>
 
       <div className="mt-4 flex flex-col gap-2.5">
         {live.length === 0 ? (
           <div className="rounded-2xl border border-default bg-card p-6 text-center">
-            <p className="font-heading text-[15px] font-bold text-ink">{t("emptyTitle")}</p>
-            <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted">
+            <p className="font-heading text-base font-bold text-ink">{t("emptyTitle")}</p>
+            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted">
               {t("emptyBody", { name })}
             </p>
           </div>
@@ -76,11 +76,11 @@ export function WeeklyDigestBody({ envelope }: { envelope: SourceEnvelope<Weekly
           live.map((section) => (
             <section
               key={section.key}
-              className="rounded-2xl border border-default bg-card p-4 shadow-card"
+              className="rounded-2xl border border-default bg-card p-4 "
             >
               <h3
                 className={
-                  "mb-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.11em] " +
+                  "mb-1.5 text-xs font-extrabold uppercase tracking-[0.11em] " +
                   SECTION_HEAD_CLASS[section.key]
                 }
               >
@@ -90,7 +90,7 @@ export function WeeklyDigestBody({ envelope }: { envelope: SourceEnvelope<Weekly
                 {section.items.map((item) => (
                   <li
                     key={item.id}
-                    className="text-[13px] font-semibold leading-relaxed text-ink-2"
+                    className="text-sm font-semibold leading-relaxed text-ink-2"
                   >
                     {t(`items.${item.key}`, item.params)}
                   </li>
@@ -105,11 +105,11 @@ export function WeeklyDigestBody({ envelope }: { envelope: SourceEnvelope<Weekly
             className="rounded-2xl border border-amber-200 bg-amber-50 p-4"
             data-testid="digest-missing-section"
           >
-            <h3 className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.11em] text-amber-700">
+            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.11em] text-amber-700">
               <AlertTriangle className="size-[13px]" aria-hidden />
               {t("missingTitle")}
             </h3>
-            <p className="text-[13px] font-semibold leading-relaxed text-ink-2">
+            <p className="text-sm font-semibold leading-relaxed text-ink-2">
               {t("missingBody")}
             </p>
             <ul className="mt-1.5 flex flex-wrap gap-1.5">
@@ -141,7 +141,7 @@ export function WeeklyDigestView({ learnerId }: { learnerId: string }) {
   }, [learnerId]);
 
   if (envelope === null) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-slate-100" aria-hidden />;
+    return <div className="h-64 animate-pulse rounded-2xl bg-surface" aria-hidden />;
   }
   return (
     <div className="space-y-3.5">
@@ -149,7 +149,7 @@ export function WeeklyDigestView({ learnerId }: { learnerId: string }) {
       <div className="mx-auto max-w-2xl">
         <Link
           href={`/parent/learners/${learnerId}/this-week`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 shadow-card hover:bg-surface"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-default bg-card px-4 py-2 text-sm font-extrabold text-ink-2 hover:bg-surface"
         >
           {tCommon("viewOverview")}
           <ChevronRight className="size-4 text-muted-faint" aria-hidden />

@@ -12,7 +12,8 @@ import { ExportWizard, type ExportField } from "@/components/export/ExportWizard
 import { bffGet, bffMutate } from "@/lib/platform-api/client";
 import { StepUpDialog } from "@/components/auth/StepUpDialog";
 import type { Operator } from "@/components/auth/useStepUp";
-import { COPY } from "@/copy";
+import { useTranslations } from "next-intl";
+import { useSectionSource } from "@/components/ui/SectionState";
 
 /**
  * Export queue client (packet A6). Jobs ride data-governance-svc via the BFF
@@ -31,34 +32,6 @@ import { COPY } from "@/copy";
  */
 const EXPORTS_PATH = "governance/api/governance/exports";
 
-/** Exportable fields per dataset — the policy-removed set is derived, not listed. */
-const FIELDS: Partial<Record<ExportDatasetId, ExportField[]>> = {
-  "platform.tenants": [
-    { key: "name", label: "Organization name" }, { key: "orgKind", label: "Organization kind" },
-    { key: "plan", label: "Plan" }, { key: "seats", label: "Seats" }, { key: "status", label: "Status" },
-    { key: "created", label: "Created" },
-  ],
-  "platform.operators": [
-    { key: "name", label: "Name" }, { key: "email", label: "Email" }, { key: "role", label: "Role family" },
-    { key: "lastActive", label: "Last active" }, { key: "mfa", label: "MFA state" },
-  ],
-  "platform.learners": [
-    { key: "tenant", label: "Tenant" }, { key: "grade", label: "Grade" }, { key: "level", label: "Support level" },
-    { key: "status", label: "Status" },
-  ],
-  "platform.financial": [
-    { key: "tenant", label: "Tenant" }, { key: "mrr", label: "MRR" }, { key: "invoices", label: "Invoices" },
-    { key: "seats", label: "Seat count" },
-  ],
-  "platform.audit": [
-    { key: "actor", label: "Actor" }, { key: "action", label: "Action" }, { key: "resource", label: "Resource" },
-    { key: "result", label: "Result" }, { key: "timestamp", label: "Timestamp" },
-  ],
-  "platform.compliance": [
-    { key: "control", label: "Control" }, { key: "status", label: "Status" }, { key: "owner", label: "Owner" },
-  ],
-};
-
 export function ExportsClient({
   role,
   canManage,
@@ -68,6 +41,33 @@ export function ExportsClient({
   canManage: boolean;
   operator: Operator;
 }) {
+  const t = useTranslations("platformB.exportsWork");
+  const fields = useMemo<Partial<Record<ExportDatasetId, ExportField[]>>>(() => ({
+    "platform.tenants": [
+      { key: "name", label: t("fields.organizationName") }, { key: "orgKind", label: t("fields.organizationKind") },
+      { key: "plan", label: t("fields.plan") }, { key: "seats", label: t("fields.seats") }, { key: "status", label: t("fields.status") },
+      { key: "created", label: t("fields.created") },
+    ],
+    "platform.operators": [
+      { key: "name", label: t("fields.name") }, { key: "email", label: t("fields.email") }, { key: "role", label: t("fields.roleFamily") },
+      { key: "lastActive", label: t("fields.lastActive") }, { key: "mfa", label: t("fields.mfaState") },
+    ],
+    "platform.learners": [
+      { key: "tenant", label: t("fields.tenant") }, { key: "grade", label: t("fields.grade") }, { key: "level", label: t("fields.supportLevel") },
+      { key: "status", label: t("fields.status") },
+    ],
+    "platform.financial": [
+      { key: "tenant", label: t("fields.tenant") }, { key: "mrr", label: t("fields.recurringRevenue") }, { key: "invoices", label: t("fields.invoices") },
+      { key: "seats", label: t("fields.seatCount") },
+    ],
+    "platform.audit": [
+      { key: "actor", label: t("fields.actor") }, { key: "action", label: t("fields.action") }, { key: "resource", label: t("fields.resource") },
+      { key: "result", label: t("fields.result") }, { key: "timestamp", label: t("fields.timestamp") },
+    ],
+    "platform.compliance": [
+      { key: "control", label: t("fields.control") }, { key: "status", label: t("fields.status") }, { key: "owner", label: t("fields.owner") },
+    ],
+  }), [t]);
   const [jobs, setJobs] = useState<ExportJob[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -88,12 +88,18 @@ export function ExportsClient({
     const res = await bffGet<ExportJob[]>(
       EXPORTS_PATH,
       () => [],
-      (wire) => ((wire as { jobs?: ExportJob[] })?.jobs ?? (Array.isArray(wire) ? (wire as ExportJob[]) : [])),
+      (wire) => {
+        const list = Array.isArray(wire) ? wire : (wire as { jobs?: unknown })?.jobs;
+        if (!Array.isArray(list) || !list.every((job) => job && typeof job.id === "string")) throw new Error("invalid_export_jobs");
+        return list as ExportJob[];
+      },
     );
     if (res.status === "error") setFailed(true);
     else setJobs(res.status === "success" ? res.data : []);
   }, []);
   useEffect(() => { void load(); }, [load]);
+  useSectionSource("data-governance-svc · exports", { kind: "list", status: failed ? "failed" : jobs === null ? "loading" : "ready", freshness: failed ? "unavailable" : "live" }, load);
+
 
   return (
     <div className="space-y-3">
@@ -101,38 +107,38 @@ export function ExportsClient({
         <button
           type="button"
           onClick={() => setWizardOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-aivo-primary px-4 py-2 text-[12.5px] font-bold text-white shadow-purple hover:bg-aivo-primary-dark"
+          className="inline-flex items-center gap-2 rounded-md bg-aivo-primary px-4 py-2 text-xs font-bold text-white  hover:bg-aivo-primary-dark"
         >
           <FileDown className="h-4 w-4" aria-hidden />
-          New export…
+          {t("newExport")}
         </button>
       ) : null}
 
       {failed ? (
-        <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-plane-200 bg-white p-10 text-center">
-          <p className="text-[13.5px] font-bold text-slate-600">{COPY.grid.errorTitle}</p>
-          <p className="max-w-md text-[12.5px] text-slate-400">
-            The export service did not respond. Jobs you have already submitted keep running server-side.
+        <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-plane-200 bg-white p-10 text-center">
+          <p className="text-sm font-bold text-slate-600">{t("loadFailedTitle")}</p>
+          <p className="max-w-md text-xs text-slate-500">
+            {t("loadFailedBody")}
           </p>
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-plane-200 px-3.5 py-1.5 text-[12.5px] font-bold text-slate-600 hover:bg-plane-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-plane-200 px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50"
           >
-            <RotateCw className="h-3.5 w-3.5" aria-hidden /> {COPY.data.retry}
+            <RotateCw className="h-3.5 w-3.5" aria-hidden /> {t("retry")}
           </button>
         </div>
       ) : jobs === null ? (
-        <div role="status" aria-label={COPY.grid.loading} className="space-y-2">
+        <div role="status" aria-label={t("loading")} className="space-y-2">
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-plane-100" />
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-plane-100" />
           ))}
         </div>
       ) : jobs.length === 0 ? (
-        <div className="rounded-2xl border border-plane-200 bg-white p-10 text-center">
-          <p className="text-[13.5px] font-bold text-slate-600">No export jobs yet</p>
-          <p className="mt-1 text-[12.5px] text-slate-400">
-            Exports submitted from any console land here with their status, expiry and download history.
+        <div className="rounded-xl border border-plane-200 bg-white p-10 text-center">
+          <p className="text-sm font-bold text-slate-600">{t("emptyTitle")}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {t("emptyBody")}
           </p>
         </div>
       ) : (
@@ -163,8 +169,8 @@ export function ExportsClient({
       {wizardOpen ? (
         <ExportWizard
           datasets={datasets}
-          availableFields={(dataset) => FIELDS[dataset] ?? []}
-          scopeSummary="Platform · all environments this operator may read"
+          availableFields={(dataset) => fields[dataset] ?? []}
+          scopeSummary={t("scopeSummary")}
           estimateRows={async (submission) => {
             const res = await bffMutate<{ rows?: number }>("POST", `${EXPORTS_PATH}/estimate`, submission);
             if (res.status !== "success" || typeof res.data?.rows !== "number") throw new Error("estimate_unavailable");
@@ -189,7 +195,7 @@ export function ExportsClient({
       {stepUpResolve ? (
         <StepUpDialog
           operation="data.export"
-          actionLabel="Submit sensitive export"
+          actionLabel={t("submitSensitive")}
           operator={operator}
           onClose={() => {
             stepUpResolve(null);

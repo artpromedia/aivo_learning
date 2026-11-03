@@ -84,19 +84,19 @@ function JourneyCard({ phase }: { phase: FamilyPlanPhase }) {
             >
               <span
                 aria-hidden
-                className="grid size-6 place-items-center rounded-full text-[11px] font-extrabold"
+                className="grid size-6 place-items-center rounded-full text-xs font-extrabold"
                 style={{ background: dot.bg, color: dot.color }}
               >
                 {state === "done" ? "✓" : i + 1}
               </span>
-              <span className="text-[13px] font-extrabold leading-snug">{step.name}</span>
-              <span className="text-[11.5px] font-semibold leading-snug opacity-90">{step.sub}</span>
+              <span className="text-sm font-extrabold leading-snug">{step.name}</span>
+              <span className="text-xs font-semibold leading-snug opacity-90">{step.sub}</span>
             </div>
           );
         })}
       </div>
       {phase === "preparing" && (
-        <p className="mt-3 text-[12.5px] font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
+        <p className="mt-3  font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
           {t("journeyPreparingNote")}
         </p>
       )}
@@ -121,12 +121,12 @@ function NeedsMeCard({
     return (
       <WarmCard aria-label={t("needsMeLabel")} role="group">
         <div className="flex flex-wrap items-start gap-3">
-          <span aria-hidden className="text-[26px]">☕</span>
+          <span aria-hidden className="text-2xl">☕</span>
           <div className="min-w-[200px] flex-1">
             <h2 className="font-heading text-lg font-semibold" style={{ color: WARM.ink }}>
               {t("nothingNeededTitle")}
             </h2>
-            <p className="mt-1 text-[14px] font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
+            <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
               {t("nothingNeededBody")}
             </p>
           </div>
@@ -138,19 +138,19 @@ function NeedsMeCard({
   return (
     <WarmCard highlighted aria-label={t("needsMeLabel")} role="group">
       <div className="flex flex-wrap items-start gap-3">
-        <span aria-hidden className="text-[26px]">⭐</span>
+        <span aria-hidden className="text-2xl">⭐</span>
         <div className="min-w-[200px] flex-1">
-          <h2 className="font-heading text-lg font-semibold" style={{ color: WARM.ink }}>
+          <h2 className="font-heading  font-semibold" style={{ color: WARM.ink }}>
             {pending.length === 1 ? t("consentNeededTitle") : t("consentNeededTitleMany", { count: pending.length })}
           </h2>
-          <p className="mt-1 text-[14px] font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
+          <p className="mt-1  font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
             {t("consentNeededBody")}
           </p>
           <ul className="mt-2 flex flex-col gap-1">
             {pending.map((c) => {
               const date = formatFamilyDate(c.requestedAt, locale);
               return (
-                <li key={c.id} className="text-[13px] font-bold" style={{ color: WARM.ink }}>
+                <li key={c.id} className="text-sm font-bold" style={{ color: WARM.ink }}>
                   {date
                     ? t("consentKindLine", { kind: consentKindLabel(t, c.kind), date })
                     : consentKindLabel(t, c.kind)}
@@ -161,7 +161,7 @@ function NeedsMeCard({
         </div>
         <Link
           href={`/family/${learnerId}/iep`}
-          className="inline-flex min-h-[52px] items-center self-center rounded-full px-6 font-heading text-[16px] font-semibold text-white"
+          className="inline-flex min-h-[52px] items-center self-center  px-6 font-heading text-base font-semibold text-white"
           style={{
             background: `linear-gradient(135deg, ${WARM.purple}, ${WARM.purpleDeep})`,
             boxShadow: "0 8px 20px rgba(91,33,182,0.3)",
@@ -187,16 +187,16 @@ function InfoCards({ learnerId, overview }: { learnerId: string; overview: Canon
       {meeting && (
         <WarmCard className="flex flex-col gap-1.5 !p-4" data-el="meeting-card">
           <Kicker>{t("meetingCardKicker")}</Kicker>
-          <div className="text-[14px] font-extrabold" style={{ color: WARM.ink }}>
+          <div className="text-sm font-extrabold" style={{ color: WARM.ink }}>
             {formatFamilyDateTime(meeting.agreedTime, locale)}
           </div>
-          <div className="text-[12.5px] font-semibold" style={{ color: WARM.tertiary }}>
+          <div className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
             {meetingTypeLabel(t, meeting.meetingType)}
             {meeting.purpose ? ` · ${meeting.purpose}` : ""}
           </div>
           <Link
             href={`/family/${learnerId}/documents`}
-            className="mt-1 inline-flex min-h-[44px] items-center self-start rounded-full px-4 text-[12.5px] font-extrabold"
+            className="mt-1 inline-flex min-h-[44px] items-center self-start  px-4  font-extrabold"
             style={{ border: `1.5px solid ${WARM.purpleBorder}`, background: WARM.purpleTint, color: WARM.purpleText }}
           >
             {t("meetingCardCta")}
@@ -206,15 +206,15 @@ function InfoCards({ learnerId, overview }: { learnerId: string; overview: Canon
       {firstGoal && (
         <WarmCard className="flex flex-col gap-1.5 !p-4" data-el="progress-card">
           <Kicker>{t("progressCardKicker")}</Kicker>
-          <div className="line-clamp-2 text-[14px] font-extrabold" style={{ color: WARM.ink }}>
+          <div className="line-clamp-2  font-extrabold" style={{ color: WARM.ink }}>
             {firstGoal.statement}
           </div>
-          <div className="text-[12.5px] font-semibold" style={{ color: WARM.tertiary }}>
+          <div className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
             {t("goalProgressLabel")} <span style={{ color: WARM.greenText }}>{firstGoal.progress}</span>
           </div>
           <Link
             href={`/family/${learnerId}/progress`}
-            className="mt-1 inline-flex min-h-[44px] items-center self-start rounded-full px-4 text-[12.5px] font-extrabold"
+            className="mt-1 inline-flex min-h-[44px] items-center self-start  px-4  font-extrabold"
             style={{ border: `1.5px solid ${WARM.greenBorder}`, background: WARM.greenBg, color: "#047857" }}
           >
             {t("progressCardCta")}
@@ -232,7 +232,7 @@ function GoalsList({ learnerId, overview }: { learnerId: string; overview: Canon
   if (overview.goals.length === 0) return null;
   return (
     <section aria-labelledby="family-home-goals" className="flex flex-col gap-2">
-      <h2 id="family-home-goals" className="text-[12px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
+      <h2 id="family-home-goals" className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
         {t("goalsLabel")}
       </h2>
       {overview.goals.map((g) => (
@@ -242,15 +242,15 @@ function GoalsList({ learnerId, overview }: { learnerId: string; overview: Canon
           className="flex min-h-[56px] items-center gap-3 rounded-2xl bg-white px-3.5 py-2.5"
           style={{ border: `1px solid ${WARM.cardBorder}` }}
         >
-          <span aria-hidden className="text-[19px]">🎯</span>
+          <span aria-hidden className="text-lg">🎯</span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
+            <span className="block  font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
               {g.domain.replace(/_/g, " ")}
             </span>
-            <span className="block text-[13.5px] font-extrabold leading-snug" style={{ color: WARM.ink }}>
+            <span className="block  font-extrabold leading-snug" style={{ color: WARM.ink }}>
               {g.statement}
             </span>
-            <span className="block text-[12.5px] font-semibold" style={{ color: WARM.tertiary }}>
+            <span className="block  font-semibold" style={{ color: WARM.tertiary }}>
               {t("goalProgressLabel")} {g.progress}
             </span>
           </span>
@@ -272,7 +272,7 @@ function PlanNav({ learnerId }: { learnerId: string }) {
   ];
   return (
     <nav aria-label={t("planNavLabel")} className="flex flex-col gap-2">
-      <div className="text-[12px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
+      <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
         {t("planNavLabel")}
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -283,11 +283,11 @@ function PlanNav({ learnerId }: { learnerId: string }) {
             className="flex min-h-[56px] items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5"
             style={{ border: `1px solid ${WARM.cardBorder}` }}
           >
-            <span aria-hidden className="text-[19px]">{tile.emoji}</span>
+            <span aria-hidden className="text-lg">{tile.emoji}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-extrabold" style={{ color: WARM.ink }}>{tile.label}</span>
+              <span className="block  font-extrabold" style={{ color: WARM.ink }}>{tile.label}</span>
               {tile.sub && (
-                <span className="block text-[11.5px] font-semibold leading-snug" style={{ color: WARM.tertiary }}>
+                <span className="block  font-semibold leading-snug" style={{ color: WARM.tertiary }}>
                   {tile.sub}
                 </span>
               )}
@@ -318,16 +318,16 @@ function DownloadRecordsButton({ learnerId }: { learnerId: string }) {
           setBusy(false);
           if (!ok) setFailed(true);
         }}
-        className="inline-flex min-h-[50px] items-center gap-2 self-start rounded-full bg-white text-[14px] font-extrabold disabled:opacity-60"
+        className="inline-flex min-h-[50px] items-center gap-2 self-start  bg-white  font-extrabold disabled:opacity-60"
         style={{ border: `1.5px solid ${WARM.controlBorder}`, color: WARM.secondary, paddingLeft: 18, paddingRight: 18 }}
       >
         <span aria-hidden>⬇️</span> {t("downloadRecords")}
       </button>
-      <p className="text-[11.5px] font-semibold" style={{ color: WARM.tertiary }}>
+      <p className="text-xs font-semibold" style={{ color: WARM.tertiary }}>
         {t("downloadRecordsNote")}
       </p>
       {failed && (
-        <p role="alert" className="text-[12px] font-bold text-error">
+        <p role="alert" className="text-xs font-bold text-error">
           {t("downloadFailed")}
         </p>
       )}
@@ -349,7 +349,7 @@ export function FamilyHome({ learnerId }: { learnerId: string }) {
       // The honest state keeps the page's identity visible.
       return (
         <div className="mx-auto w-full max-w-[860px] p-5 sm:p-6">
-          <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+          <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
             {t("titleNoName")}
           </h1>
           <NotEnabledState />
@@ -363,22 +363,22 @@ export function FamilyHome({ learnerId }: { learnerId: string }) {
         <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4 p-5 sm:p-6">
           <OfflineBanner />
           <div>
-            <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+            <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
               {t("titleNoName")}
             </h1>
-            <p className="mt-1 text-[14px] font-semibold" style={{ color: WARM.tertiary }}>
+            <p className="mt-1 text-sm font-semibold" style={{ color: WARM.tertiary }}>
               {t("subtitle")}
             </p>
           </div>
           <JourneyCard phase="noPlan" />
           <WarmCard role="group" aria-label={t("needsMeLabel")}>
             <div className="flex flex-wrap items-start gap-3">
-              <span aria-hidden className="text-[26px]">🌱</span>
+              <span aria-hidden className="text-2xl">🌱</span>
               <div className="min-w-[200px] flex-1">
                 <h2 className="font-heading text-lg font-semibold" style={{ color: WARM.ink }}>
                   {t("noPlanTitle")}
                 </h2>
-                <p className="mt-1 text-[14px] font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
+                <p className="mt-1 text-sm font-semibold leading-relaxed" style={{ color: WARM.secondary }}>
                   {t("noPlanBody")}
                 </p>
               </div>
@@ -405,10 +405,10 @@ export function FamilyHome({ learnerId }: { learnerId: string }) {
       <OfflineBanner />
 
       <div>
-        <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+        <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
           {overview.learnerName ? t("titleNamed", { name: overview.learnerName }) : t("titleNoName")}
         </h1>
-        <p className="mt-1 text-[14px] font-semibold" style={{ color: WARM.tertiary }}>
+        <p className="mt-1 text-sm font-semibold" style={{ color: WARM.tertiary }}>
           {t("subtitle")}
         </p>
       </div>
@@ -416,7 +416,7 @@ export function FamilyHome({ learnerId }: { learnerId: string }) {
       {overview.version && (
         <div
           role="status"
-          className="rounded-[14px] bg-white px-4 py-2.5 text-[13px] font-bold"
+          className="rounded-lg bg-white px-4 py-2.5 text-sm font-bold"
           style={{ border: `1px solid ${WARM.cardBorder}`, color: WARM.secondary }}
         >
           {versionDate

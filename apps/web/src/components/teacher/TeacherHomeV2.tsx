@@ -11,8 +11,8 @@
  * L3 "learners to check in on" list + class snapshot → L4 quick actions with
  * the syllabus-matched caption. Every visible value maps to doc 12; gaps fall
  * to safe states:
- *   · G3a grading/review queue — no read exists, the reviewQueue rung never
- *     fires (reviewQueueCount stays undefined).
+ *   · Domain reviews come from listDomainReviews rather than the role task
+ *     feed, so they can drive the primary action without fabricating a count.
  *   · G5c class schedule / assignments-due — no read exists, so there is NO
  *     "Today's teaching" section at all and classStartingSoon never fires.
  *   · G3c snapshot distribution buckets — the distribution bar is absent
@@ -23,11 +23,25 @@
 
 import * as React from "react";
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ClipboardList,
+  Eye,
+  MessageSquare,
+  PencilLine,
+  Presentation,
+  ShieldCheck,
+  Upload,
+  UserPlus,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
+import type { DomainReviewQueueItem } from "@/lib/api";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
 import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
+import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 import { TUTORS } from "@/lib/tutors";
 import { Button } from "@/components/primitives/Button";
 import {
@@ -79,16 +93,31 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
   const locale = useLocale();
 
   // The roster is the page-critical read; everything else degrades in place.
-  const roster = useResult(() => api.listStudentsForTeacher(), []);
-  const syllabus = useResult(() => api.listSyllabusUploads(), []);
-  const convos = useResult(() => api.listConversations(), []);
-  const attn = useResult(() => api.getTeacherAttentionCount(), []);
+  const readOptions = { timeoutMs: READ_TIMEOUT_MS };
+  const roster = useResult(() => api.listStudentsForTeacher(), [], readOptions);
+  const syllabus = useResult(() => api.listSyllabusUploads(), [], readOptions);
+  const convos = useResult(() => api.listConversations(), [], readOptions);
+  const attn = useResult(() => api.getTeacherAttentionCount(), [], readOptions);
   /**
    * GL-F08: the real task feed. The grading-queue rung used to receive
    * `undefined` on web and a fabricated `0` on mobile because nothing
    * produced it, so it was unreachable.
    */
   const tasks = useRoleTaskFeed("teacher");
+  const [domainReviews, setDomainReviews] = React.useState<DomainReviewQueueItem[] | null>(null);
+  React.useEffect(() => {
+    let active = true;
+    void api.listDomainReviews().then((result) => {
+      if (active && result.status === "success") {
+        setDomainReviews((result.data?.reviews ?? []).filter((review) => review.status === "pending"));
+      }
+    }).catch(() => {
+      if (active) setDomainReviews(null);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [classroomDisabled, setClassroomDisabled] = React.useState(false);
   React.useEffect(() => {
@@ -117,10 +146,23 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
     month: "long",
     day: "numeric",
   }).format(new Date());
+  const firstDomainReview = domainReviews?.[0];
+  const reviewQuery = firstDomainReview
+    ? new URLSearchParams({
+        learner: firstDomainReview.learnerId,
+        reviewId: firstDomainReview.reviewId,
+      }).toString()
+    : null;
+  const reviewTitle = firstDomainReview
+    ? t("primary.domainReview.title", {
+        learner: firstDomainReview.learnerName ?? tc("nameUnavailable"),
+        domain: firstDomainReview.domain ?? t("primary.domainReview.defaultDomain"),
+      })
+    : null;
 
   const header = (
     <HomeContextHeader
-      greeting={t("greeting", { name })}
+      greeting={name ? t("greeting", { name }) : t("greetingNoName")}
       dateLine={dateLine}
       // Freshness only when the roster actually landed — never beside a failure.
       freshness={rosterOk ? { serverGeneratedAt: tasks.data?.generatedAt } : undefined}
@@ -137,14 +179,23 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
         header={header}
         primary={
           <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
-            <h2 className="font-heading text-[19px] font-bold text-ink">{t("noClass.title")}</h2>
-            <p className="mt-1.5 max-w-prose text-[13.5px] leading-relaxed text-muted">
+            <h2 className="font-heading text-lg font-bold text-ink">
+              {rosterOk ? reviewTitle ?? t("noClass.title") : t("noClass.loadErrorTitle")}
+            </h2>
+            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted">
               {rosterOk ? t("noClass.emptyBody") : t("noClass.body")}
             </p>
             {!rosterOk && (
-              <Button shape="rounded" size="sm" className="mt-4" onClick={roster.reload}>
+      <Button variant="outline" shape="rounded" size="sm" className="mt-4" onClick={roster.reload}>
                 {tc("actions.tryAgain")}
               </Button>
+            )}
+            {rosterOk && firstDomainReview && reviewQuery ? (
+              <HomePrimaryAction href={`/teacher/review-queue?${reviewQuery}`}>
+                {t("primary.domainReview.cta")}
+              </HomePrimaryAction>
+            ) : (
+              <HomePrimaryAction href="/teacher/students">{t("openStudents")}</HomePrimaryAction>
             )}
           </section>
         }
@@ -158,9 +209,6 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
   const iepCount = students.filter((s) => s.hasIep).length;
 
   const feed = tasks.data ?? null;
-  const taskCoverageComplete = Boolean(
-    feed && feed.coverage.length > 0 && !hasUnreadableKinds(feed),
-  );
   const primaryKind = resolveTeacherPrimary({
     rosterError: false, // a failed roster read is handled above by the guidance card
     /**
@@ -182,90 +230,32 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
     classStartingSoon: feed ? hasKind(feed, "class_starting_soon") : undefined,
   });
   const primaryPresentation = presentTeacherPrimary(primaryKind, feed);
+  const taskCoverageComplete = Boolean(
+    feed && feed.coverage.length > 0 && !hasUnreadableKinds(feed),
+  );
   const tasksDegraded =
     tasks.status === "error" ||
     (feed !== null && !taskCoverageComplete) ||
     convos.status === "error";
   const tasksRetrying = tasks.status === "loading" && feed !== null;
-
-  const primary = (() => {
-    const common = { role: "teacher", actionType: primaryKind } as const;
-    if (primaryKind === "reviewQueue" && primaryPresentation.task) {
-      const href =
-        primaryPresentation.action?.status === "ok"
-          ? primaryPresentation.action.href
-          : undefined;
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="📋"
-          title={t(primaryPresentation.task.labelKey, {
-            ...(primaryPresentation.task.labelParams ?? {}),
-            learner: primaryPresentation.task.learnerName ?? tc("nameUnavailable"),
-          })}
-          why={primaryPresentation.task.learnerName ?? undefined}
-          ctaLabel={href ? t("inbox.open") : th("taskCannotOpenYet")}
-          href={href}
-          disabled={!href}
-        />
-      );
-    }
-    if (primaryKind === "supportIntervention" && warnStudents[0]) {
-      const s = warnStudents[0];
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="⚠️"
-          title={t("primary.support.title", { name: s.name })}
-          why={flagText(t, s.flag!).note}
-          ctaLabel={t("primary.support.cta")}
-          href="/teacher/students"
-        />
-      );
-    }
-    if (primaryKind === "familyMessage" && unread[0]) {
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="💬"
-          title={t("primary.message.title", { name: unread[0].name })}
-          why={unread[0].preview}
-          ctaLabel={t("primary.message.cta")}
-          href="/teacher/messages"
-        />
-      );
-    }
-    if (tasksDegraded) {
-      return (
-        <PrimaryActionCard
-          {...common}
-          actionType="sourcesUnavailable"
-          icon="⚠️"
-          title={t("primary.snapshot.incompleteTitle")}
-          why={t("inbox.sourcesUnavailable")}
-          ctaLabel={tasksRetrying ? tc("actions.retrying") : tc("actions.tryAgain")}
-          disabled={tasksRetrying}
-          loading={tasksRetrying}
-          onAct={() => {
-            if (tasks.status === "error" || (feed !== null && !taskCoverageComplete)) {
-              void tasks.reload();
-            }
-            if (convos.status === "error") convos.reload();
-          }}
-        />
-      );
-    }
-    return (
-      <PrimaryActionCard
-        {...common}
-        icon="🧭"
-        title={t("primary.snapshot.title")}
-        why={t("primary.snapshot.why")}
-        ctaLabel={t("primary.snapshot.cta")}
-        href="/teacher/students"
-      />
-    );
-  })();
+  const primary = firstDomainReview && reviewQuery ? (
+    <PrimaryActionCard
+      role="teacher"
+      actionType="domainReview"
+      icon={<ClipboardList className="size-7" aria-hidden />}
+      title={reviewTitle ?? t("openStudents")}
+      ctaLabel={t("primary.domainReview.cta")}
+      href={`/teacher/review-queue?${reviewQuery}`}
+    />
+  ) : (
+    <PrimaryActionCard
+      role="teacher"
+      actionType="openStudents"
+      title={t("openStudents")}
+      ctaLabel={t("openStudents")}
+      href="/teacher/students"
+    />
+  );
 
   // L2 — real task sources only. Anything promoted to L1 is not repeated.
   const promotedStudentId =
@@ -287,7 +277,12 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           taskKind: task.kind,
           taskAction: action,
           category: task.kind === "access_exception" ? "intervention" : "due",
-          icon: task.kind === "access_exception" ? "🛡" : "📋",
+          icon:
+            task.kind === "access_exception" ? (
+              <ShieldCheck className="size-5" aria-hidden />
+            ) : (
+              <ClipboardList className="size-5" aria-hidden />
+            ),
           title: t(task.labelKey, {
             ...(task.labelParams ?? {}),
             learner: task.learnerName ?? tc("nameUnavailable"),
@@ -308,7 +303,12 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           id: `flag:${s.id}`,
           taskKind: "support_intervention",
           category: "intervention",
-          icon: s.flag!.tone === "warn" ? "⚠️" : "👀",
+          icon:
+            s.flag!.tone === "warn" ? (
+              <AlertTriangle className="size-5" aria-hidden />
+            ) : (
+              <Eye className="size-5" aria-hidden />
+            ),
           title: `${s.name} · ${tag}`,
           // Freshness renders only when the server actually provided it.
           context: s.lastActive
@@ -326,7 +326,7 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           id: `msg:${c.id}`,
           taskKind: "family_message",
           category: "communication",
-          icon: "💬",
+          icon: <MessageSquare className="size-5" aria-hidden />,
           title: t("inbox.message", { name: c.name }),
           context: c.preview,
           actionLabel: t("inbox.reply"),
@@ -381,13 +381,13 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
                   <span className="flex items-center gap-2">
                     {/* Server-asserted attention count — errors render nothing, never 0. */}
                     {attn.status === "success" && attn.data != null && attn.data.count > 0 && (
-                      <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+                      <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">
                         {t("attention.count", { count: attn.data!.count })}
                       </span>
                     )}
                     <Link
                       href="/teacher/students"
-                      className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="text-sm font-extrabold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                     >
                       {t("attention.allStudents", { count: students.length })} <ForwardArrow />
                     </Link>
@@ -425,19 +425,19 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
               className="rounded-ws-card border border-default bg-card p-5 sm:p-6"
             >
               <HomeSectionHeader title={t("snapshot.title")} />
-              <div className="flex flex-col gap-2 text-[13.5px] text-ink">
+              <div className="flex flex-col gap-2 text-sm text-ink">
                 <p>
-                  <span aria-hidden>📋 </span>
+                  <ClipboardList className="me-1 inline size-4" aria-hidden />
                   {t("snapshot.iepLine", { active: iepCount })}{" "}
                   <Link
                     href="/teacher/iep"
-                    className="font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="font-extrabold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                   >
                     {t("snapshot.iepWorkspace")} <ForwardArrow />
                   </Link>
                 </p>
                 <p>
-                  <span aria-hidden>🧑‍🏫 </span>
+                  <Presentation className="me-1 inline size-4" aria-hidden />
                   <Link
                     href="/teacher/students"
                     className="font-bold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -453,12 +453,12 @@ export function TeacherHomeV2({ name, classroomLiveSessions = false }: { name: s
           <section aria-label={t("quickActions")}>
             <RoleQuickActions
               actions={[
-                { id: "assignment", label: t("createAssignment"), href: "/teacher/assignments", icon: "✏️" },
-                { id: "syllabus", label: t("uploadSyllabus"), href: "/teacher/syllabus", icon: "📤" },
-                { id: "messageFamily", label: t("messageFamily"), href: "/teacher/messages", icon: "💬" },
-                { id: "inviteParent", label: t("inviteParent"), onClick: () => setInviteOpen(true), icon: "👤" },
+                { id: "assignment", label: t("createAssignment"), href: "/teacher/assignments", icon: <PencilLine className="size-4" aria-hidden /> },
+                { id: "syllabus", label: t("uploadSyllabus"), href: "/teacher/syllabus", icon: <Upload className="size-4" aria-hidden /> },
+                { id: "messageFamily", label: t("messageFamily"), href: "/teacher/messages", icon: <MessageSquare className="size-4" aria-hidden /> },
+                { id: "inviteParent", label: t("inviteParent"), onClick: () => setInviteOpen(true), icon: <UserPlus className="size-4" aria-hidden /> },
                 ...(classroomLiveSessions && !classroomDisabled
-                ? [{ id: "teachClass", label: lx("entryPoints.teachClass"), href: "/teacher/teach", icon: "🧑‍🏫" }]
+                ? [{ id: "teachClass", label: lx("entryPoints.teachClass"), href: "/teacher/teach", icon: <Presentation className="size-4" aria-hidden /> }]
                   : []),
               ]}
             />

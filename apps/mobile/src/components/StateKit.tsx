@@ -313,6 +313,7 @@ import type { ContributorRow } from "@/lib/journey/contributor-row";
 
 export function ContributorStatusPills({ row }: { row: ContributorRow }) {
   const t = useTranslations("team.pill");
+  const localeDate = useLocaleDate();
   const pill = (
     label: string,
     opts: { ok?: boolean; info?: boolean; warn?: boolean; danger?: boolean; extra?: string | null } = {},
@@ -352,7 +353,7 @@ export function ContributorStatusPills({ row }: { row: ContributorRow }) {
         info: row.submission.state === "invited" || row.submission.state === "started",
         extra:
           row.submission.expiresAt
-            ? t("expiresOn", { date: formatDate(useLocaleDate(), row.submission.expiresAt) })
+            ? t("expiresOn", { date: formatDate(localeDate, row.submission.expiresAt) })
             : null,
       }),
     );

@@ -22,6 +22,7 @@ const api = vi.hoisted(() => ({
   submitDeploymentReview: vi.fn(),
 }));
 vi.mock("@/lib/platform-api/school-deployments", () => api);
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 const detail = {
   deployment: {
@@ -58,6 +59,7 @@ let root: Root | null = null;
 beforeEach(async () => {
   messages = (await loadMessages("en")) as ComponentProps<typeof NextIntlClientProvider>["messages"];
   vi.clearAllMocks();
+  vi.spyOn(window, "confirm").mockReturnValue(false);
   api.getDeployment.mockResolvedValue({ status: "success", data: detail });
   api.patchDeployment.mockResolvedValue({ status: "error", code: "STALE_VERSION", error: "deployment changed" });
   api.previewDeploymentReview.mockResolvedValue({ status: "success", data: { entitlementPreview: preview } });
@@ -79,7 +81,11 @@ async function mount(canManage = true) {
   await act(async () => {
     root!.render(
       <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
-        <DeploymentDetailClient id="deployment-1" canManage={canManage} />
+        <DeploymentDetailClient
+          id="deployment-1"
+          canManage={canManage}
+          operator={{ name: "Operator", email: "operator@example.test", initials: "OP" }}
+        />
       </NextIntlClientProvider>,
     );
   });
@@ -89,6 +95,7 @@ const button = (name: string) =>
   [...document.querySelectorAll("button")].find((element) => element.textContent?.trim() === name) as HTMLButtonElement;
 const click = async (element: Element) =>
   act(async () => element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+const flush = () => act(async () => { await Promise.resolve(); await Promise.resolve(); });
 const change = async (element: HTMLInputElement | HTMLSelectElement, value: string) =>
   act(async () => {
     const prototype = element instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
@@ -143,22 +150,24 @@ describe("deployment detail workflows", () => {
     await click(button("Preview entitlement"));
     const executeChoice = document.querySelector('input[type="checkbox"]')!;
     await click(executeChoice);
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     await click(button("Submit review"));
-    expect(window.confirm).toHaveBeenCalledWith("Confirm: this changes the school's entitlement.");
+    expect(window.confirm).not.toHaveBeenCalled();
     expect(api.submitDeploymentReview).not.toHaveBeenCalled();
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog).toBeTruthy();
+    await click([...dialog.querySelectorAll("button")].find((el) => el.textContent?.trim() === "Cancel")!);
     await click(executeChoice);
     await click(button("Submit review"));
 
     expect(api.previewDeploymentReview).toHaveBeenLastCalledWith("deployment-1", 4, "pause", { seatLimit: 30 });
     expect(api.submitDeploymentReview).toHaveBeenCalledWith("deployment-1", expect.objectContaining({
       outcome: "pause", proposedEntitlement: { seatLimit: 30 }, entitlementPreviewDigest: preview.digest, execute: false,
-    }));
+    }), undefined);
     await click(button("Preview entitlement"));
     await click(document.querySelector('input[type="checkbox"]')!);
-    vi.mocked(window.confirm).mockReturnValue(true);
     await click(button("Submit review"));
-    expect(api.submitDeploymentReview).toHaveBeenLastCalledWith("deployment-1", expect.objectContaining({ execute: true }));
+    await click([...document.querySelectorAll('[role="dialog"] button')].find((el) => el.textContent?.trim() === "Submit review")!);
+    expect(api.submitDeploymentReview).toHaveBeenLastCalledWith("deployment-1", expect.objectContaining({ execute: true }), undefined);
   });
 
   it("walks planning → launching → active and unlocks review only when reviewable", async () => {
@@ -178,17 +187,19 @@ describe("deployment detail workflows", () => {
     expect(button("Move to active")).toBeUndefined();
     expect(button("Preview entitlement")).toBeUndefined();
 
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     await click(button("Move to launching"));
     expect(api.patchDeployment).not.toHaveBeenCalled();
-    vi.mocked(window.confirm).mockReturnValue(true);
-    await click(button("Move to launching"));
-    expect(api.patchDeployment).toHaveBeenCalledWith("deployment-1", { expectedVersion: 4, status: "launching" });
+    expect(window.confirm).not.toHaveBeenCalled();
+    await click([...document.querySelectorAll('[role="dialog"] button')].find((el) => el.textContent?.trim() !== "Cancel")!);
+    expect(api.patchDeployment).toHaveBeenCalledWith("deployment-1", { expectedVersion: 4, status: "launching" }, undefined);
+    await flush();
 
     // launching → only active is offered.
     expect(button("Move to launching")).toBeUndefined();
     await click(button("Move to active"));
-    expect(api.patchDeployment).toHaveBeenLastCalledWith("deployment-1", { expectedVersion: 5, status: "active" });
+    await click([...document.querySelectorAll('[role="dialog"] button')].find((el) => el.textContent?.trim() !== "Cancel")!);
+    expect(api.patchDeployment).toHaveBeenLastCalledWith("deployment-1", { expectedVersion: 5, status: "active" }, undefined);
+    await flush();
 
     // active → review section is available.
     expect(document.body.textContent).not.toContain("Review is not available");
@@ -201,8 +212,10 @@ describe("deployment detail workflows", () => {
     api.getDeployment.mockResolvedValue({ status: "success", data: planning });
     api.patchDeployment.mockResolvedValue({ status: "error", code: "ILLEGAL_TRANSITION", error: "cannot move from planning to active" });
     await mount();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     await click(button("Move to launching"));
+    expect(window.confirm).not.toHaveBeenCalled();
+    await click([...document.querySelectorAll('[role="dialog"] button')].find((el) => el.textContent?.trim() !== "Cancel")!);
+    await flush();
     expect(document.body.textContent).toContain("cannot move from planning to active");
     expect(api.getDeployment).toHaveBeenCalledTimes(1);
   });

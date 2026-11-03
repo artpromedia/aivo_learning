@@ -157,16 +157,16 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           <div className="flex min-w-0 items-center gap-3">
             <span
               aria-hidden="true"
-              className="grid size-[38px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold"
+              className="grid size-[38px] shrink-0 place-items-center rounded-full text-sm font-extrabold"
               style={{ backgroundColor: "var(--brand-100)", color: "var(--brand-800)" }}
             >
               {initials ?? "•"}
             </span>
             <div className="min-w-0">
-              <h1 className="truncate font-heading text-[14.5px] font-extrabold text-ink">
+              <h1 className="truncate font-heading text-sm font-extrabold text-ink">
                 {learnerName ?? t("header.nameUnavailable")}
               </h1>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-muted">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-muted">
                 <LifecycleStateChip state={state} />
                 {versionLine && <span>{versionLine}</span>}
                 {record.plan.annualReviewDue && (
@@ -194,10 +194,10 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
 
       {/* §5.2 status-details disclosure */}
       {detailsOpen && (
-        <div id="case-status-details" className="border-x border-b border-default bg-surface px-4 py-2.5 text-[12px] font-semibold text-ink-2">
+        <div id="case-status-details" className="border-x border-b border-default bg-surface px-4 py-2.5 text-xs font-semibold text-ink-2">
           <div className="flex flex-wrap items-center gap-2">
             <span>{t("disclosure.detailedState")}</span>
-            <code className="rounded bg-card px-1.5 py-0.5 font-mono text-[11px] font-bold text-ink">{state}</code>
+            <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs font-bold text-ink">{state}</code>
             {version && <span className="text-muted">{t("disclosure.versionReason", { reason: version.reason.replace(/_/g, " ") })}</span>}
           </div>
           <div className="mt-1 text-muted">
@@ -222,7 +222,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
       {degraded.length > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 border-x border-b px-4 py-2.5 text-[12.5px] font-bold"
+          className="flex flex-wrap items-center justify-between gap-2 border-x border-b px-4 py-2.5 text-xs font-bold"
           style={{ backgroundColor: "#FFF7E6", borderColor: "#F4D9A6", color: "#8A5A00" }}
         >
           <span>
@@ -232,7 +232,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           </span>
           <button
             type="button"
-            className="rounded-pill border bg-card px-3 py-1.5 text-[12px] font-extrabold"
+            className="rounded-pill border bg-card px-3 py-1.5 text-xs font-extrabold"
             style={{ borderColor: "#F4D9A6", color: "#8A5A00" }}
             onClick={r.reload}
           >
@@ -247,13 +247,13 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
         style={{ backgroundColor: "#FFF7ED", borderColor: "#FED7AA" }}
       >
         <div className="min-w-0">
-          <div className="text-[11px] font-extrabold uppercase tracking-wide" style={{ color: "#9A3412" }}>
+          <div className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "#9A3412" }}>
             {t("nextAction.overline")}
           </div>
-          <div className="text-[12.5px] font-bold" style={{ color: "#7C2D12" }}>
+          <div className="text-xs font-bold" style={{ color: "#7C2D12" }}>
             {nextAction ? t(`nextAction.states.${nextAction.key}.label`) : t("nextAction.unknown", { state })}
           </div>
-          <div className="text-[11.5px] font-semibold" style={{ color: "#9A3412" }}>
+          <div className="text-xs font-semibold" style={{ color: "#9A3412" }}>
             {nearestDeadline
               ? nearestDeadline.overdue
                 ? t("nextAction.overdue", { date: fmtDate(nearestDeadline.dueDate, locale) ?? nearestDeadline.dueDate, description: nearestDeadline.description })
@@ -267,7 +267,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           (nextAction.cta.kind === "tab" ? (
             <button
               type="button"
-              className="rounded-pill px-4 py-2 text-[12.5px] font-extrabold text-white"
+              className="rounded-pill px-4 py-2 text-xs font-extrabold text-white"
               style={{ backgroundColor: "var(--brand-600)", minHeight: 40 }}
               onClick={() => setTab((nextAction.cta as { kind: "tab"; tab: CaseTabId }).tab)}
             >
@@ -276,7 +276,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           ) : (
             <Link
               href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
-              className="inline-flex items-center rounded-pill px-4 py-2 text-[12.5px] font-extrabold text-white"
+              className="inline-flex items-center rounded-pill px-4 py-2 text-xs font-extrabold text-white"
               style={{ backgroundColor: "var(--brand-600)", minHeight: 40 }}
             >
               {t(`nextAction.states.${nextAction.key}.cta`)}
@@ -296,7 +296,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
               key={id}
               type="button"
               aria-current={active ? "page" : undefined}
-              className={`whitespace-nowrap px-3 py-3 text-[12.5px] ${
+              className={`whitespace-nowrap px-3 py-3 text-xs ${
                 active ? "font-extrabold" : "font-semibold text-muted hover:text-ink"
               }`}
               style={active ? { color: "var(--brand-800)", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
@@ -310,7 +310,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
         <button
           type="button"
           aria-pressed={agentOpen}
-          className={`whitespace-nowrap px-3 py-3 text-[12.5px] ${agentOpen ? "font-extrabold" : "font-semibold text-muted hover:text-ink"}`}
+          className={`whitespace-nowrap px-3 py-3 text-xs ${agentOpen ? "font-extrabold" : "font-semibold text-muted hover:text-ink"}`}
           style={agentOpen ? { color: "var(--brand-800)", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
           onClick={() => setAgentOpen((v) => !v)}
         >

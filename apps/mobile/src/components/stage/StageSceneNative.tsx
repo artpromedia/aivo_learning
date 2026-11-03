@@ -222,7 +222,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
       }
       renderLandedVerdictRef.current(verdict, attempts);
     },
-    [emitEvent, onAnswer, t, online],
+    [onAnswer, t, online],
   );
 
   /** Render a landed verdict on the board — from this Stage's own submission or the host's resend. */

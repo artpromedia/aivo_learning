@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { ButtonLink, PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -11,18 +12,19 @@ import { CampaignsClient } from "./CampaignsClient";
  * grant codes on /platform/coupons.
  */
 export default async function CampaignsPage() {
+  const t = await getTranslations("paA.campaigns");
   const session = await requireConsole("coupons");
   const canManage = mayManage(session, "coupons");
   return (
     <>
       <PageHeader
-        title="Price campaigns"
-        subtitle="Seasonal and promotional checkout price offers. Every figure here comes from billing — reservations, confirmed redemptions and paid-invoice outcomes are reported separately."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={
           <>
             {canManage ? null : <ReadOnlyPill />}
             <ButtonLink href="/platform/coupons" variant="secondary">
-              Grant codes
+              {t("grantCodes")}
             </ButtonLink>
           </>
         }

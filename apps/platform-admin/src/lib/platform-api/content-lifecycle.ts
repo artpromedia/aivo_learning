@@ -9,6 +9,10 @@ export interface ContentPackFacts {
   subject: string;
   gradeBand: string;
   lifecycle: "Draft" | "Published" | "Unknown";
+  validationOk?: boolean;
+  validationIssueCount?: number;
+  validationRanAt?: string;
+  reviewDeclared?: boolean;
   validation: string;
   review: string;
   origin: string;
@@ -39,6 +43,10 @@ export function adaptContentPack(wire: unknown): ContentPackFacts {
         : row.status === "published"
           ? "Published"
           : "Unknown",
+    validationOk: typeof validation.ok === "boolean" ? validation.ok : undefined,
+    validationIssueCount: typeof validation.issueCount === "number" ? validation.issueCount : undefined,
+    validationRanAt: typeof validation.ranAt === "string" ? validation.ranAt : undefined,
+    reviewDeclared: Object.keys(review).length > 0,
     validation:
       typeof validation.ok === "boolean"
         ? `ok: ${validation.ok}; issueCount: ${typeof validation.issueCount === "number" ? validation.issueCount : "not recorded"}; ranAt: ${text(validation.ranAt)}`

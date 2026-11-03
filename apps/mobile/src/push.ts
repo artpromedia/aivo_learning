@@ -33,7 +33,7 @@ let lastToken: string | null = null;
 export async function registerForPush(): Promise<void> {
   if (registered) return;
   // Guarded load — never let an absent native module crash startup.
-  let Notifications: any;
+  let Notifications: typeof import("expo-notifications");
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     Notifications = require("expo-notifications");
@@ -88,7 +88,7 @@ function linkFromResponse(response: unknown): string | null {
  * isn't in the build — exactly like registerForPush.
  */
 export function attachNotificationTapHandler(onLink: (link: string) => void): () => void {
-  let Notifications: any;
+  let Notifications: typeof import("expo-notifications");
   try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     Notifications = require("expo-notifications");

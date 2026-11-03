@@ -10,6 +10,7 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
+import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { useResult } from "@/lib/api/useResult";
 import { FamilyLearningProfileView } from "@/components/parent/learning-profile/FamilyLearningProfileView";
 
@@ -17,13 +18,14 @@ export default function LearningProfilePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("parent.learningProfile");
   const tc = useTranslations("common");
+  const tt = useTranslations("parent.learnerProfile.tabs");
 
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const name = learner.data?.firstName ?? tc("aLearner");
 
   return (
     <div>
-      <p className="mb-4 text-[14px] text-muted">{t("subtitle", { learner: name })}</p>
+      <ParentSectionHeader title={tt("learningProfile")} description={t("subtitle", { learner: name })} />
       <FamilyLearningProfileView learnerId={learnerId} learnerName={name} />
     </div>
   );

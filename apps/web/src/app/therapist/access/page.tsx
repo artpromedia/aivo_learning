@@ -93,17 +93,17 @@ export default function TherapistAccessPage() {
   return (
     <div>
       <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
-      <h1 className="font-heading text-[28px] font-bold text-ink">
+      <h1 className="font-heading text-2xl font-bold text-ink">
         {requestedLearnerId
           ? `${t("reviewAccess")} · ${nameFor(requestedLearnerId) ?? tc("nameUnavailable")}`
           : "Your access"}
       </h1>
-      <p className="mt-1 text-[14px] text-muted">
+      <p className="mt-1 text-sm text-muted">
         How you came to see each learner, and which permissions apply.
       </p>
 
       <section className="mt-6">
-        <div className="mb-3 flex items-center gap-2 text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+        <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
           <ShieldCheck className="size-4" aria-hidden /> Active relationships
         </div>
         {requestedGrantId ? (
@@ -111,43 +111,43 @@ export default function TherapistAccessPage() {
             <Loading label={tc("states.loading")} card={false} />
           ) : requestedRecord.grant ? (
             <ul className="space-y-3">
-              <li className="rounded-[14px] border border-default bg-card p-4">
-                <div className="text-[13.5px] font-bold text-ink">{nameFor(requestedLearnerId!) ?? tc("nameUnavailable")}</div>
-                <div className="text-[12.5px] text-muted">{requestedRecord.grant.relationship.replace(/_/g, " ")} · {requestedRecord.grant.status}</div>
-                <ul className="mt-2 grid grid-cols-2 gap-2 text-[12.5px] text-muted">
+              <li className="rounded-lg border border-default bg-card p-4">
+                <div className="text-sm font-bold text-ink">{nameFor(requestedLearnerId!) ?? tc("nameUnavailable")}</div>
+                <div className="text-xs text-muted">{requestedRecord.grant.relationship.replace(/_/g, " ")} · {requestedRecord.grant.status}</div>
+                <ul className="mt-2 grid grid-cols-2 gap-2 text-xs text-muted">
                   {requestedRecord.grant.permissions.map((permission) => <li key={permission}>· {permission}</li>)}
                 </ul>
               </li>
             </ul>
           ) : (
-            <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
+            <div className="rounded-lg border border-default bg-card p-4 text-sm text-muted">
               <p>{requestedRecord.ended ? t("recordEnded") : t("recordUnavailable")}</p>
               <Link href="/therapist/access" className="mt-2 inline-block font-bold text-primary">{t("reviewAccess")}</Link>
             </div>
           )
         ) : visibleGrants.length === 0 ? (
-          <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
+          <div className="rounded-lg border border-default bg-card p-4 text-sm text-muted">
             None — invitations awaiting acceptance appear below.
           </div>
         ) : (
           <ul className="space-y-3">
             {visibleGrants.map((g) => (
-              <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
+              <li key={g.id} className="rounded-lg border border-default bg-card p-4">
                 <div className="flex items-center justify-between">
                   <div>
                     {/* The client's name from the caseload read; when it has
                         not resolved we say so rather than printing an id. */}
-                    <div className="text-[13.5px] font-bold text-ink">
+                    <div className="text-sm font-bold text-ink">
                       {nameFor(g.learnerId) ?? tc("nameUnavailable")}
                     </div>
-                    <div className="text-[12.5px] text-muted">
+                    <div className="text-xs text-muted">
                       {g.relationship.replace(/_/g, " ")} ·{" "}
                       {g.invitationSource.replace(/_/g, " ")}
                     </div>
                   </div>
                   <span
                     className={
-                      "rounded-full px-2 py-0.5 text-[11.5px] font-extrabold uppercase " +
+                      "rounded-full px-2 py-0.5 text-xs font-extrabold uppercase " +
                       (g.status === "ACCEPTED"
                         ? "bg-emerald-50 text-emerald-700"
                         : g.status === "SUSPENDED"
@@ -158,7 +158,7 @@ export default function TherapistAccessPage() {
                     {g.status}
                   </span>
                 </div>
-                <ul className="mt-2 grid grid-cols-2 gap-2 text-[12.5px] text-muted">
+                <ul className="mt-2 grid grid-cols-2 gap-2  text-muted">
                   {g.permissions.map((p) => (
                     <li key={p}>· {p}</li>
                   ))}
@@ -170,33 +170,33 @@ export default function TherapistAccessPage() {
       </section>
 
       <section className="mt-8">
-        <div className="mb-3 text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">
+        <div className="mb-3  font-extrabold uppercase tracking-[0.08em] text-muted">
           Pending invitations
         </div>
         {loadingInvites ? (
           <Loading label="…" card={false} />
         ) : invitesFailed ? (
-          <div className="rounded-[14px] border border-rose-200 bg-rose-50 p-4 text-[13.5px] font-bold text-rose-700">
+          <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700">
             {t("invitationsLoadError")}
           </div>
         ) : invitations.length === 0 ? (
-          <div className="rounded-[14px] border border-default bg-card p-4 text-[13.5px] text-muted">
+          <div className="rounded-lg border border-default bg-card p-4  text-muted">
             {t("noPendingInvitations")}
           </div>
         ) : (
           <ul className="space-y-3">
             {invitations.map((inv) => (
-              <li key={inv.id} className="rounded-[14px] border border-default bg-card p-4">
-                <div className="text-[13.5px] font-bold text-ink">
+              <li key={inv.id} className="rounded-lg border border-default bg-card p-4">
+                <div className="text-sm font-bold text-ink">
                   {inv.relationship.replace(/_/g, " ")}
                 </div>
-                <div className="text-[12.5px] text-muted">
+                <div className="text-xs text-muted">
                   {nameFor(inv.learnerId) ?? tc("nameUnavailable")} · {t("expiresOn", { date: inv.expiresAt?.slice(0, 10) ?? "" })}
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button
                     disabled={busy === inv.id}
-                    className="rounded-[10px] bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white"
+                    className="rounded-md bg-primary px-3 py-1.5  font-extrabold text-white"
                     onClick={async () => {
                       // Token-less accept: family-svc verifies server-side that
                       // this signed-in session's (verified) email is the invited
@@ -218,7 +218,7 @@ export default function TherapistAccessPage() {
                   </button>
                   <button
                     disabled={busy === inv.id}
-                    className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[12.5px] font-extrabold text-ink"
+                    className="rounded-md border border-default bg-surface px-3 py-1.5 text-xs font-extrabold text-ink"
                     onClick={async () => {
                       setBusy(inv.id);
                       setAcceptError(null);
@@ -244,7 +244,7 @@ export default function TherapistAccessPage() {
         {acceptError && (
           <div
             role="alert"
-            className="mt-3 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-bold text-red-700"
+            className="mt-3 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700"
           >
             {acceptError}
           </div>

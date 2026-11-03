@@ -67,7 +67,7 @@ export function CheckoutStatusPanel({
         {copy.tone === "ok" ? "✓" : "…"}
       </div>
       <Heading id="checkout-status-title" className="mb-2 font-heading text-2xl font-bold text-ink">{t(`${copy.key}.title`)}</Heading>
-      <p className="mb-1 text-[15px] text-muted">
+      <p className="mb-1 text-base text-muted">
         {t.rich("plan", { plan: planLabel, b: (chunks) => <span className="font-semibold text-ink">{chunks}</span> })}
       </p>
       <p role="status" aria-live="polite" className="mb-7 text-sm text-muted">{t(`${copy.key}.body`)}</p>
@@ -81,7 +81,7 @@ export function CheckoutStatusPanel({
               setChecking(false);
             });
           }}
-          className="mb-4 text-[13px] font-semibold text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mb-4 text-sm font-semibold text-action underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {t("checkAgain")}
         </button>
@@ -90,11 +90,11 @@ export function CheckoutStatusPanel({
       <div className="flex flex-col items-center gap-3">
         <Link
           href={backHref}
-          className="rounded-[11px] bg-pink-700 px-6 py-3 text-[14px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="rounded-md bg-action px-6 py-3 text-sm font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
           {t("backToLearner")}
         </Link>
-        <Link href="/parent/billing" className="text-[13px] font-semibold text-muted underline hover:text-ink">
+        <Link href="/parent/billing" className="text-sm font-semibold text-muted underline hover:text-ink">
           {t("viewBilling")}
         </Link>
       </div>

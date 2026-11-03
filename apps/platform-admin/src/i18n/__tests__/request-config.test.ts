@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import {
   ADMIN_LOCALE_COOKIE,
@@ -6,7 +8,7 @@ import {
   htmlAttrsFor,
   resolveAdminLocale,
 } from "@/i18n/config";
-import { clientMessages, deepMerge, loadMessages } from "@/i18n/messages";
+import { clientMessages, deepMerge, loadMessages, scopedClientMessages } from "@/i18n/messages";
 
 /**
  * Unit contract for the cookie-only locale resolution behind
@@ -98,36 +100,95 @@ describe("clientMessages (catalog subset serialised to the browser)", () => {
     }
   });
 
-  it("keeps every namespace client components translate", async () => {
-    const client = clientMessages(await loadMessages("en"));
-    const auth = client.auth as Record<string, unknown>;
-    const shell = client.shell as Record<string, unknown>;
-    for (const ns of ["language", "settings", "errors", "intel", "leads"]) expect(client).toHaveProperty(ns);
-    for (const ns of ["signIn", "mfa", "stepUp"]) expect(auth).toHaveProperty(ns);
-    for (const ns of ["palette", "notifications", "drawer", "sidebar", "topbar", "operator", "env", "banner"]) {
-      expect(shell).toHaveProperty(ns);
-    }
-  });
-});
-
-describe("clientMessages (catalog subset serialised to the browser)", () => {
-  it("drops console labels and the login brand panel, keeps the operator-menu Settings label", async () => {
+  it("ships only shared platformB copy on every route, never another console's labels", async () => {
     for (const locale of SUPPORTED_LOCALES) {
       const full = await loadMessages(locale);
       const client = clientMessages(full);
-      const shell = client.shell as Record<string, unknown>;
-      const fullShell = full.shell as { nav: { items: { settings: string } } };
-      expect(shell.nav, locale).toEqual({ items: { settings: fullShell.nav.items.settings } });
-      expect(client.auth as Record<string, unknown>, locale).not.toHaveProperty("brand");
-      expect(JSON.stringify(client), locale).not.toMatch(/impersonat/i);
+      const fullB = full.platformB as Record<string, unknown>;
+      expect(client.platformB, locale).toEqual({ common: fullB.common });
+      const payload = JSON.stringify(client);
+      for (const ns of ["jobs", "padWaitlist", "security", "deal", "seats", "subscriptions"]) {
+        const stats = JSON.stringify(fullB[ns]);
+        expect(payload.includes(stats), `${locale} ${ns}`).toBe(false);
+      }
     }
+  });
+
+  it("scopes a console's own namespaces to that console's payload", async () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const full = await loadMessages(locale);
+      const fullB = full.platformB as Record<string, unknown>;
+      const scoped = scopedClientMessages(full, ["jobs"]);
+      expect(scoped.platformB, locale).toEqual({ common: fullB.common, jobs: fullB.jobs });
+      expect((scoped.shell as Record<string, unknown>).nav, locale).toEqual(
+        (clientMessages(full).shell as Record<string, unknown>).nav,
+      );
+      expect(JSON.stringify(scopedClientMessages(full, ["supportViewState"])), locale).not.toMatch(/impersonat/i);
+    }
+  });
+
+  it("omits manager-only evidence copy from read-only compliance payloads", async () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      const full = await loadMessages(locale);
+      const scoped = scopedClientMessages(
+        full,
+        ["compliance", "complianceWork"],
+        ["complianceWork.evidence"],
+      );
+      const scopedB = scoped.platformB as Record<string, Record<string, unknown>>;
+      expect(scopedB.complianceWork, locale).not.toHaveProperty("evidence");
+      expect(scopedB.complianceWork, locale).toHaveProperty("dependencies");
+    }
+  });
+
+  it("every client island's platformB namespace is scoped by an ancestor route layout", () => {
+    const appRoot = path.resolve(__dirname, "../../app/platform");
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "__tests__") walk(full);
+        } else if (/\.tsx$/.test(entry.name) && !/\.test\.tsx$/.test(entry.name)) files.push(full);
+      }
+    };
+    walk(appRoot);
+    const missing: string[] = [];
+    for (const file of files) {
+      const src = fs.readFileSync(file, "utf8");
+      if (!/^["']use client["']/.test(src.trimStart())) continue;
+      const namespaces = new Set(
+        [...src.matchAll(/useTranslations\("platformB\.([A-Za-z]+)/g)].map((m) => m[1]).filter((ns) => ns !== "common"),
+      );
+      for (const ns of namespaces) {
+        let dir = path.dirname(file);
+        let scoped = false;
+        while (dir.startsWith(appRoot) && !scoped) {
+          const layout = path.join(dir, "layout.tsx");
+          scoped = fs.existsSync(layout) && fs.readFileSync(layout, "utf8").includes(`"${ns}"`);
+          dir = path.dirname(dir);
+        }
+        if (!scoped) missing.push(`${path.relative(appRoot, file)} → platformB.${ns}`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 
   it("keeps every namespace client components translate", async () => {
     const client = clientMessages(await loadMessages("en"));
     const auth = client.auth as Record<string, unknown>;
     const shell = client.shell as Record<string, unknown>;
-    for (const ns of ["language", "settings", "errors", "intel", "leads"]) expect(client).toHaveProperty(ns);
+    for (const ns of ["language", "settings", "errors", "leads"]) expect(client).toHaveProperty(ns);
+    expect(client).not.toHaveProperty("intel");
+    expect(client.platformB).toHaveProperty("common");
+    for (const ns of ["intel", "intelRights", "intelPages", "intelExecution"]) {
+      expect(client.platformB).not.toHaveProperty(ns);
+    }
+    const intel = scopedClientMessages(await loadMessages("de"), ["intel", "intelRights", "intelPages", "intelExecution"]);
+    for (const ns of ["intel", "intelRights", "intelPages", "intelExecution"]) {
+      expect(intel.platformB).toHaveProperty(ns);
+    }
+    expect(intel).not.toHaveProperty("intel");
     for (const ns of ["signIn", "mfa", "stepUp"]) expect(auth).toHaveProperty(ns);
     for (const ns of ["palette", "notifications", "drawer", "sidebar", "topbar", "operator", "env", "banner"]) {
       expect(shell).toHaveProperty(ns);

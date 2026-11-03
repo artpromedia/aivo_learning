@@ -16,6 +16,7 @@ import {
   type AccessRow,
 } from "@/lib/platform-api/operator-lifecycle";
 import enMessages from "../../../../../messages/en.json";
+import { scopedClientMessages } from "@/i18n/messages";
 
 /**
  * D04 lifecycle UI against the PROPOSED v1 identity contracts. The real
@@ -196,7 +197,7 @@ function contractRoles(): AssignableRoles {
 
 function tree(selfId = SELF, scope = SCOPE, canProvision = true) {
   return (
-    <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={scopedClientMessages(enMessages, ["operationReceipt"]) as AbstractIntlMessages}>
       <AccessClient
         canManage
         canProvision={canProvision}

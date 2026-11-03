@@ -1,9 +1,9 @@
 {
   "help": {
     "meta": {
-      "title": "AIVO 帮助中心",
-      "homeTitle": "AIVO 帮助中心 — 我们能为你做些什么？",
-      "description": "AIVO Learning 的指南与解答：入门、AI 导师、家庭与支持团队、学校与学区、隐私、账单、无障碍以及故障排除。"
+      "title": "Aivo 帮助中心",
+      "homeTitle": "Aivo 帮助中心 — 我们能为你做些什么？",
+      "description": "Aivo Learning 的指南与解答：入门、AI 导师、家庭与支持团队、学校与学区、隐私、账单、无障碍以及故障排除。"
     },
     "common": {
       "skipToContent": "跳至内容",
@@ -22,17 +22,22 @@
       "educators": "教育工作者",
       "schools": "学校与学区",
       "billing": "账单",
-      "mainSite": "AIVO 官网",
+      "mainSite": "Aivo 官网",
       "status": "系统状态",
       "helpCenter": "帮助中心",
       "signIn": "登录",
       "contact": "联系支持团队",
-      "homeAria": "AIVO 帮助中心首页",
+      "homeAria": "Aivo 帮助中心首页",
       "primaryAria": "主导航",
       "openMenu": "打开菜单",
       "closeMenu": "关闭菜单",
       "menu": "菜单",
-      "mobileNavAria": "帮助"
+      "mobileNavAria": "帮助",
+      "pricing": "价格",
+      "trust": "信任",
+      "logIn": "登录",
+      "startFree": "免费开始",
+      "logoAlt": "Aivo Learning 标志"
     },
     "search": {
       "label": "搜索帮助中心",
@@ -49,7 +54,7 @@
       "moreTitle": "更多主题",
       "moreSubtitle": "为各类角色和平台各个部分提供帮助。",
       "statusTitle": "系统状态",
-      "statusDesc": "查看 AIVO 各项服务的实时状态并报告故障。",
+      "statusDesc": "查看 Aivo 各项服务的实时状态并报告故障。",
       "statusCta": "查看状态",
       "popularTitle": "热门问题",
       "popularSubtitle": "家庭和教育工作者最常查找的解答。",
@@ -108,12 +113,13 @@
     "consent": {
       "label": "分析统计同意",
       "text": "我们使用尊重隐私的分析工具来改进帮助中心。我们绝不收集表单内容或学习者数据。你同意吗？",
+      "summary": "允许可选的帮助中心使用分析吗？",
       "accept": "接受",
       "decline": "拒绝"
     },
     "footer": {
-      "tagline": "AIVO Learning 的帮助与指南 — 为神经多样性 K-12 学习者打造的自适应 AI 辅导。",
-      "rights": "AIVO Learning。保留所有权利。",
+      "tagline": "Aivo Learning 的帮助与指南 — 为神经多样性 K-12 学习者打造的自适应 AI 辅导。",
+      "rights": "Aivo Learning。保留所有权利。",
       "cols": {
         "help": "帮助",
         "categories": "热门类别",
@@ -134,7 +140,9 @@
         "terms": "条款",
         "security": "安全",
         "trust": "信任中心",
-        "compliance": "合规资源"
+        "compliance": "合规资源",
+        "coppa": "COPPA",
+        "ferpa": "FERPA"
       }
     },
     "searchPage": {
@@ -148,7 +156,7 @@
     },
     "contact": {
       "title": "联系支持团队",
-      "metaDescription": "联系 AIVO 支持团队。我们通常会在几小时内回复。",
+      "metaDescription": "联系 Aivo 支持团队。我们通常会在几小时内回复。",
       "intro": "告诉我们发生了什么，我们会帮助你。我们只索取必要信息 — 绝不会索要你的密码、付款卡号或敏感的医疗信息。",
       "name": "你的姓名",
       "email": "邮箱",
@@ -161,7 +169,7 @@
       "optional": "（可选）",
       "attachment": "附件",
       "attachmentHint": "可选。支持 PNG、JPG、GIF、WEBP、PDF 或 TXT，最大 10 MB。请隐去任何个人信息。",
-      "consent": "我了解 AIVO 将使用以上信息来回复我的请求，且我未包含密码、付款详情或敏感个人数据。",
+      "consent": "我了解 Aivo 将使用以上信息来回复我的请求，且我未包含密码、付款详情或敏感个人数据。",
       "submit": "发送请求",
       "submitting": "正在发送…",
       "fixErrors": "请修正高亮显示的字段后重试。",
@@ -234,7 +242,7 @@
     },
     "status": {
       "title": "系统状态",
-      "description": "AIVO 各项服务的当前状态。如需查看事件历史和订阅，请前往完整状态页面。",
+      "description": "Aivo 各项服务的当前状态。如需查看事件历史和订阅，请前往完整状态页面。",
       "viewFull": "查看完整状态页面",
       "lastUpdated": "最后更新",
       "unavailableTitle": "实时状态暂时不可用",

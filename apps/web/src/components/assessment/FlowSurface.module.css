@@ -1,0 +1,45 @@
+.surface {
+  --focus-ring-color: var(--action-bg);
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+.surface :where(h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+  text-wrap: balance;
+}
+
+.surface :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--action-bg);
+  outline-offset: 4px;
+  box-shadow: none;
+}
+
+.surface :where(button:not([role="switch"]), input:not([type="checkbox"]), select) {
+  min-height: 48px;
+  border-radius: var(--radius-action);
+}
+
+.surface :where(button, a) { touch-action: manipulation; }
+.surface :where(button:disabled) { cursor: not-allowed; }
+.surface :where(svg:global(.lucide)) { stroke-width: 1.75; }
+.surface :where([class*="bg-white"][class*="rounded-"]) { border: 1px solid var(--border-default); }
+.surface :where([class*="font-mono"]) { font-size: 13px; }
+.surface :where(header, footer) { background: var(--canvas); }
+.surface :where([class~="text-teal-600"], [class~="text-teal-500"]) { color: var(--action-bg); }
+.surface :where(footer > div) { gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .surface :where(header > div) { gap: 12px; }
+  .surface :where(footer > div > div[aria-live]) { flex-wrap: wrap; flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface *, .surface *::before, .surface *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

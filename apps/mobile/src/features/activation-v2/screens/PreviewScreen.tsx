@@ -6,7 +6,7 @@
 import * as React from "react";
 import { Image, Text, View } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { GradientButton, OutlineButton, Pill } from "@mobile/components/ui";
+import { GradientButton, Pill } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import type { ActivationApiClient, StarterPreview } from "../api/activationApi";
 import { pollStarterPreview } from "../api/activationApi";

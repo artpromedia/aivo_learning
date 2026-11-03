@@ -168,6 +168,7 @@ describe("TodayGate — support presentation decides the composition", () => {
     await render();
     expect(has("plan-list")).toBe(true);
     expect(has("home-v2")).toBe(false);
+    expect(document.body.querySelectorAll("[data-primary-action]")).toHaveLength(1);
   });
 
   it("REGRESSION: a PRE-SYMBOLIC learner never receives the text-heavy card list", async () => {

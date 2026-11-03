@@ -55,13 +55,13 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 /** Board 4f: 56px minimum on every pad key. */
 const KEY_BASE = cn(
-  "min-h-[56px] rounded-[16px] transition-colors duration-[var(--dur-fast)] motion-reduce:transition-none",
+  "min-h-[56px] rounded-lg transition-colors duration-[var(--dur-fast)] motion-reduce:transition-none",
   FOCUS_RING,
 );
 /** Same 64px minimum as a profile target, so the row reads as one row. */
 const ADD_PROFILE = cn(
   "flex min-h-[64px] w-[92px] flex-col items-center justify-center gap-2 self-center",
-  "rounded-[18px] border-[1.5px] border-dashed border-slate-300 p-2.5 text-muted",
+  "rounded-lg border-[1.5px] border-dashed border-slate-300 p-2.5 text-muted",
   FOCUS_RING,
 );
 
@@ -191,7 +191,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
       <h1 id={headingId} className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </h1>
-      <p className="mt-1.5 text-center text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-1.5 text-center text-base text-muted">{t("subtitle")}</p>
 
       <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
         {profiles.length > 0 && (
@@ -216,7 +216,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
                   tabIndex={i === checkedIndex ? 0 : -1}
                   onClick={() => setProfile(u.id)}
                   className={cn(
-                    "relative flex w-[92px] flex-col items-center gap-2 rounded-[18px] p-2.5",
+                    "relative flex w-[92px] flex-col items-center gap-2 rounded-lg p-2.5",
                     "transition-colors duration-[var(--dur-fast)] motion-reduce:transition-none",
                     FOCUS_RING,
                     on ? "bg-primary/5" : "hover:bg-surface",
@@ -235,7 +235,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
                     ) : (
                       <span
                         className={cn(
-                          "grid size-16 place-items-center rounded-full font-heading text-[22px] font-bold",
+                          "grid size-16 place-items-center rounded-full font-heading text-xl font-bold",
                           on
                             ? "bg-primary text-white outline outline-[3px] outline-offset-[3px] outline-primary"
                             : "bg-primary/10 text-primary",
@@ -251,7 +251,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
                       </span>
                     )}
                   </span>
-                  <span className={cn("text-[12.5px] font-extrabold", on ? "text-primary" : "text-slate-700")}>
+                  <span className={cn("text-xs font-extrabold", on ? "text-primary" : "text-slate-700")}>
                     {u.name}
                   </span>
                 </button>
@@ -267,17 +267,17 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
             the people who could be learning. */}
         <Link href="/signin?returnTo=/onboarding/learner/new" className={ADD_PROFILE}>
           <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary"><Plus className="size-5" aria-hidden /></span>
-          <span className="text-[13px] font-bold">{t("addProfile")}</span>
+          <span className="text-sm font-bold">{t("addProfile")}</span>
         </Link>
       </div>
-      <p className="mx-auto mt-3 max-w-[430px] text-center text-[13px] font-semibold text-muted">
+      <p className="mx-auto mt-3 max-w-[430px] text-center text-sm font-semibold text-muted">
         {t("addProfileNote")}
       </p>
 
       <form action={submit} className="mt-6 flex flex-col items-center">
         <input type="hidden" name="learnerId" value={profile} />
         <input type="hidden" name="pin" value={pin} />
-        <p className="mb-3 font-heading text-[15px] font-semibold text-slate-700">{t("enterPin")}</p>
+        <p className="mb-3 font-heading text-base font-semibold text-slate-700">{t("enterPin")}</p>
         <div className="mb-4 flex items-center gap-3" aria-hidden>
           {Array.from({ length: PIN_LENGTH }, (_, i) => (
             <span
@@ -299,12 +299,12 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
             to lose the announcement entirely. */}
         <div role="alert">
           {err && (
-            <p className="mb-3 text-center text-[13.5px] font-bold text-red-600">{t(FAILURE_KEY[err])}</p>
+            <p className="mb-3 text-center text-sm font-bold text-red-600">{t(FAILURE_KEY[err])}</p>
           )}
         </div>
         <div role="status">
           {hint && (
-            <p className="mb-3 text-center text-[13.5px] font-semibold text-muted-strong">{hint}</p>
+            <p className="mb-3 text-center text-sm font-semibold text-muted-strong">{hint}</p>
           )}
         </div>
 
@@ -368,7 +368,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
         </Button>
       </form>
 
-      <p className="mx-auto mt-4 max-w-[430px] text-center text-[13px] font-bold text-muted">
+      <p className="mx-auto mt-4 max-w-[430px] text-center text-sm font-bold text-muted">
         <span aria-hidden>🙋</span> {t("helpLine")}
       </p>
 
@@ -378,10 +378,10 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
         {showHelp && (
           <div
             data-testid="pin-help-offer"
-            className="mt-3 rounded-[18px] border border-default bg-surface p-4 text-center"
+            className="mt-3 rounded-lg border border-default bg-surface p-4 text-center"
           >
-            <h2 className="font-heading text-[15px] font-bold text-ink">{t("help.title")}</h2>
-            <p className="mt-1 text-[13.5px] font-semibold text-muted-strong">{t("help.body")}</p>
+            <h2 className="font-heading text-base font-bold text-ink">{t("help.title")}</h2>
+            <p className="mt-1 text-sm font-semibold text-muted-strong">{t("help.body")}</p>
             <Link
               href="/signin"
               onClick={askForHelp}

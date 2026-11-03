@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { AnswerResponse } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 import type { LessonSessionView, StepPhase } from "@/lib/lesson-shell/useLessonSession";
 
 /**
@@ -40,7 +41,7 @@ export function FeedbackBanner({
     responseInterpretation.status !== "valid"
   ) {
     return (
-      <div role="status" className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5 text-[14.5px] font-bold text-ink" data-testid="response-interpretation-guidance">
+      <div role="status" className="rounded-lg border border-subtle bg-surface px-4 py-3.5 text-sm font-bold text-ink" data-testid="response-interpretation-guidance">
         {t(`responseInterpretation.${responseInterpretation.status}`)}
       </div>
     );
@@ -50,7 +51,7 @@ export function FeedbackBanner({
     responseInterpretation.status === "unscored"
   ) {
     return (
-      <div role="status" className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5 text-[14.5px] font-bold text-ink" data-testid="response-interpretation-guidance">
+      <div role="status" className="rounded-lg border border-subtle bg-surface px-4 py-3.5 text-sm font-bold text-ink" data-testid="response-interpretation-guidance">
         {t("responseInterpretation.unscoredSpeech")}
       </div>
     );
@@ -72,22 +73,22 @@ export function FeedbackBanner({
         {supportNoticeLine}
         <div
           role="status"
-          className="flex items-start gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
+          className="flex items-start gap-3 rounded-lg px-4 py-3.5 motion-safe:animate-pop-in"
           style={{
             background: "var(--session-saved-bg, #ECFDF5)",
             border: "1.5px solid var(--session-saved-border, #A7F3D0)",
           }}
         >
-          <span className="text-[22px] leading-none" aria-hidden>🌟</span>
+          <LearnerUiIcon name="sparkles" className="size-5 shrink-0" />
           <div className="min-w-0 flex-1">
             <div
-              className="text-[14.5px] font-extrabold"
+              className="text-sm font-extrabold"
               style={{ color: "#065F46" }}
               data-testid={workedTogether ? "feedback-worked-together" : undefined}
             >
               {workedTogether ? t("workedTogether") : t("feedbackOkTitle")}
             </div>
-            <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#065F46" }}>
+            <p className="text-sm font-semibold leading-relaxed" style={{ color: "#065F46" }}>
               {text}
             </p>
           </div>
@@ -102,18 +103,18 @@ export function FeedbackBanner({
         {supportNoticeLine}
         <div
           role="status"
-          className="flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
+          className="flex flex-wrap items-center gap-3 rounded-lg px-4 py-3.5 motion-safe:animate-pop-in"
           style={{
             background: "var(--session-saving-bg, #FFFBEB)",
             border: "1.5px solid var(--session-saving-border, #FDE68A)",
           }}
         >
-          <span className="text-[22px] leading-none" aria-hidden>💭</span>
+          <LearnerUiIcon name="message" className="size-5 shrink-0" />
           <div className="min-w-0 flex-1">
-            <div className="text-[14.5px] font-extrabold" style={{ color: "#713F12" }}>
+            <div className="text-sm font-extrabold" style={{ color: "#713F12" }}>
               {t("feedbackRetryTitle")}
             </div>
-            <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#713F12" }}>
+            <p className="text-sm font-semibold leading-relaxed" style={{ color: "#713F12" }}>
               {text}
             </p>
           </div>
@@ -122,7 +123,7 @@ export function FeedbackBanner({
               type="button"
               onClick={onTryHint}
               className={cn(
-                "inline-flex min-h-12 shrink-0 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-white",
+                "inline-flex min-h-12 shrink-0 items-center rounded-pill px-4 text-sm font-extrabold text-white",
                 FOCUS_RING,
               )}
               style={{ background: "#B45309" }}
@@ -135,22 +136,22 @@ export function FeedbackBanner({
     );
   }
 
-  const styles: Record<"support" | "accepted", { cls: string; emoji: string }> = {
-    support: { cls: "border-cyan-200 bg-cyan-50 text-cyan-900", emoji: "🤝" },
-    accepted: { cls: "border-violet-200 bg-violet-50 text-violet-900", emoji: "💜" },
+  const styles: Record<"support" | "accepted", { cls: string; icon: LearnerUiIconName }> = {
+    support: { cls: "border-cyan-200 bg-cyan-50 text-cyan-900", icon: "handshake" },
+    accepted: { cls: "border-violet-200 bg-violet-50 text-violet-900", icon: "heart" },
   };
-  const { cls, emoji } = styles[phase];
+  const { cls, icon } = styles[phase];
 
   return (
     <>
       {supportNoticeLine}
-      <div role="status" className={cn("flex items-start gap-3 rounded-[16px] border px-4 py-3.5 motion-safe:animate-pop-in", cls)}>
-        <span className="text-[20px] leading-none" aria-hidden>{emoji}</span>
+      <div role="status" className={cn("flex items-start gap-3 rounded-lg border px-4 py-3.5 motion-safe:animate-pop-in", cls)}>
+        <LearnerUiIcon name={icon} className="size-5 shrink-0" />
         <div className="min-w-0 flex-1">
           {phase === "support" && (
-            <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-cyan-700">{t("solveTogether")}</div>
+            <div className="text-xs font-extrabold uppercase tracking-wide text-cyan-700">{t("solveTogether")}</div>
           )}
-          <p className="text-[14.5px] font-bold leading-relaxed">{text}</p>
+          <p className="text-sm font-bold leading-relaxed">{text}</p>
         </div>
       </div>
     </>

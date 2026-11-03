@@ -48,10 +48,10 @@ function MeasuredRow({
   return (
     <div className="flex items-center justify-between gap-3 border-b border-subtle py-2 last:border-0">
       <div className="flex items-center gap-2">
-        <span className="text-[13px] font-bold text-muted">{label}</span>
+        <span className="text-sm font-bold text-muted">{label}</span>
         <PlacementPrecisionLabel placement={placement} size="short" />
       </div>
-      <span className="font-heading text-[18px] font-extrabold text-ink">{value}</span>
+      <span className="font-heading text-lg font-extrabold text-ink">{value}</span>
     </div>
   );
 }
@@ -76,7 +76,7 @@ function AcademicBody({ view, areaKey }: { view: FamilyLearningProfileView; area
   return (
     <>
       <section className="mt-4">
-        <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">{tf("drawer.measured")}</h3>
+        <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{tf("drawer.measured")}</h3>
         <dl className="mt-1.5">
           {rows.map((r) => (
             <MeasuredRow key={r.label} label={r.label} placement={r.placement} precision={r.precision} />
@@ -85,16 +85,16 @@ function AcademicBody({ view, areaKey }: { view: FamilyLearningProfileView; area
       </section>
 
       <section className="mt-4">
-        <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">{tf("drawer.meaning")}</h3>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+        <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{tf("drawer.meaning")}</h3>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">
           {areaKey === "ela" ? tf("precision.elaNote") : bandNote ? tf("precision.bandNote") : tf("precision.none")}
         </p>
       </section>
 
       {primary?.estimate && (
         <section className="mt-4">
-          <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">{tf("drawer.evidenceList")}</h3>
-          <p className="mt-1.5 text-[12.5px] text-muted">
+          <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{tf("drawer.evidenceList")}</h3>
+          <p className="mt-1.5 text-xs text-muted">
             {tf("evidenceCounts", {
               independent: primary.estimate.independentCount,
               supported: primary.estimate.supportedCount,
@@ -107,7 +107,7 @@ function AcademicBody({ view, areaKey }: { view: FamilyLearningProfileView; area
               </>
             )}
           </p>
-          <p className="mt-1 text-[11.5px] text-muted-faint">{tf("notCounted")}</p>
+          <p className="mt-1 text-xs text-muted-faint">{tf("notCounted")}</p>
         </section>
       )}
     </>
@@ -144,14 +144,14 @@ export function SubjectEvidenceDrawer({
         )}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id={TITLE_ID} className="font-heading text-[16px] font-bold text-ink">
+          <h2 id={TITLE_ID} className="font-heading text-base font-bold text-ink">
             {tf("drawer.title", { area: areaName })}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={tf("drawer.close")}
-            className="inline-flex size-11 items-center justify-center rounded-full text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex size-11 items-center justify-center rounded-full text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             <X className="size-5" aria-hidden />
           </button>
@@ -159,7 +159,7 @@ export function SubjectEvidenceDrawer({
 
         {(areaKey === "math" || areaKey === "ela") && <AcademicBody view={view} areaKey={areaKey} />}
 
-        <p className="mt-auto border-t border-subtle pt-3 text-[11.5px] leading-relaxed text-muted-faint">
+        <p className="mt-auto border-t border-subtle pt-3 text-xs leading-relaxed text-muted-faint">
           {tf("drawer.footer")}
         </p>
       </div>

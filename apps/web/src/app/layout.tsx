@@ -3,12 +3,15 @@ import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { LocaleLiveRegion } from "@/hooks/useLocalePreferences";
 import { SITE_URL } from "@/lib/seo";
 import { clientAuthMode } from "@/lib/auth/provider-mode";
 import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { dirForLocale, ogLocale } from "@/i18n/config";
+import { pickAuthClientMessages, pickMarketingClientMessages } from "@/lib/i18n/client-namespaces";
+import { metadataRobotsForDeployEnv } from "@/lib/robots-policy";
 // Design tokens first: every variable globals.css and Tailwind read is defined
 // by @aivo/design-tokens, the same source apps/mobile compiles its theme from.
 import "@aivo/design-tokens/tokens.css";
@@ -34,24 +37,28 @@ const fredoka = localFont({
   weight: "300 700",
   variable: "--font-fredoka",
   display: "swap",
+  preload: false,
 });
 const nunito = localFont({
   src: "./fonts/nunito.woff2",
   weight: "200 1000",
   variable: "--font-nunito",
   display: "swap",
+  preload: false,
 });
 const quicksand = localFont({
   src: "./fonts/quicksand.woff2",
   weight: "300 700",
   variable: "--font-quicksand",
   display: "swap",
+  preload: false,
 });
 const jetbrains = localFont({
   src: "./fonts/jetbrains-mono.woff2",
   weight: "100 800",
   variable: "--font-jetbrains",
   display: "swap",
+  preload: false,
 });
 const manrope = localFont({
   src: "./fonts/manrope.woff2",
@@ -71,6 +78,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   return {
     metadataBase: new URL(SITE_URL),
+    robots: metadataRobotsForDeployEnv(process.env.AIVO_DEPLOY_ENV),
     title: { default: t("appName"), template: `%s · ${t("appName")}` },
     description: t("tagline"),
     openGraph: { locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US" },
@@ -80,6 +88,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const surface = (await headers()).get("x-aivo-surface");
+  const clientMessages =
+    surface === "marketing"
+      ? pickMarketingClientMessages(messages as Record<string, unknown>)
+      : surface === "auth"
+        ? pickAuthClientMessages(messages as Record<string, unknown>)
+        : messages;
 
   // Clerk adult-auth rollout (ADR 0022 Phase 6): the provider mounts ONLY when
   // the public rollout switch is on AND the publishable key exists — otherwise
@@ -102,7 +117,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             __html: `(function(){try{var m=localStorage.getItem('aivo_sensory');if(m==='calm'||m==='standard'||m==='focus')document.documentElement.dataset.sensory=m;}catch(e){}})();`,
           }}
         />
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={clientMessages as typeof messages}>
           {/* Mounted exactly ONCE, inside the locale provider: every language switcher on
               every surface announces through this pair of regions, so a change is spoken
               exactly once — never once per switcher, and never a toast plus a region. */}

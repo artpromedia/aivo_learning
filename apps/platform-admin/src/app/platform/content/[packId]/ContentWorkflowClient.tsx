@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Card } from "@/components/primitives";
+import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { CONTENT_SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { PageHeader, Card, Badge } from "@/components/primitives";
 import type { D05Read } from "@/lib/platform-api/d05-read-state";
 import {
   allowedContentActions,
@@ -37,11 +40,15 @@ export function ContentWorkflowClient({
   initialPack: D05Read<ContentDetail>;
   initialWorkflow: D05Read<ContentWorkflow>;
 }) {
+  const copy = useTranslations("paA.content");
   const t = useTranslations("d05Operations");
   const [pack, setPack] = useState(initialPack);
   const [workflow, setWorkflow] = useState(initialWorkflow);
   const [action, setAction] = useState<ContentAction>("create_task");
   const [values, setValues] = useState(initialContentActionValues);
+  const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
+  useSectionSource(CONTENT_SOURCE_IDS.pack, { kind: "list", status: pack.state === "ok" ? "ready" : "failed", freshness: pack.state === "ok" ? "live" : "unavailable" });
+  useSectionSource(CONTENT_SOURCE_IDS.workflow, { kind: "list", status: workflow.state === "ok" ? "ready" : "failed", freshness: workflow.state === "ok" ? "live" : "unavailable" });
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
@@ -49,12 +56,16 @@ export function ContentWorkflowClient({
   const controller = useRef(createWriteController());
   const epoch = useRef(0);
   const locked = useRef(false);
-  const actions =
+  const actions = useMemo(() =>
     pack.state === "ok" &&
     workflow.state === "ok" &&
     workflow.data.caller.id === operatorId
       ? allowedContentActions(pack.data, workflow.data)
-      : [];
+      : [], [pack, workflow, operatorId]);
+
+  useEffect(() => {
+    if (!actions.includes(action) && actions[0]) setAction(actions[0]);
+  }, [actions, action]);
 
   const refresh = useCallback(
     async (mine = epoch.current) => {
@@ -181,6 +192,9 @@ export function ContentWorkflowClient({
           ),
         );
       await refresh(mine);
+      return result.operation.state === "confirmed"
+        ? { status: "succeeded" as const }
+        : { status: "failed" as const, message: t(result.operation.state === "unknown" ? "contentUnknown" : "contentConflict") };
     } finally {
       if (mine === epoch.current) {
         locked.current = false;
@@ -197,7 +211,8 @@ export function ContentWorkflowClient({
   }
   return (
     <div className="space-y-4 text-sm">
-      <h1 className="text-xl font-bold">{t("contentDetail")}</h1>
+      <PageHeader title={pack.state === "ok" ? pack.data.title : t("contentDetail")} subtitle={copy("workflowEvidenceIsTiedToTheExact")} />
+      <div className="grid items-start gap-4 lg:grid-cols-2">
       <Card>
         {pack.state === "ok" ? (
           <>
@@ -209,14 +224,14 @@ export function ContentWorkflowClient({
                 status: pack.data.status,
                 contentDigest: pack.data.contentDigest,
               }).map(([key, value]) => (
-                <div key={key}>
-                  <dt>{key}</dt>
+                <div key={key} className="grid gap-2 border-b border-plane-100 py-2 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-xs font-semibold text-muted">{copy(`fields.${key}`)}</dt>
                   <dd className="break-all">{value}</dd>
                 </div>
               ))}
             </dl>
             <h3>{t("declaredReview")}</h3>
-            <pre className="whitespace-pre-wrap break-words">
+            <pre className="my-2 max-h-56 overflow-auto rounded-lg bg-plane-50 p-3 text-xs whitespace-pre-wrap break-words">
               {pack.data.review
                 ? JSON.stringify(pack.data.review, null, 2)
                 : t("notExposed")}
@@ -242,32 +257,44 @@ export function ContentWorkflowClient({
               <p role="alert">{t("contentConflict")}</p>
             ) : null}
             <h3>{t("tasks")}</h3>
-            <pre className="whitespace-pre-wrap break-words">
-              {JSON.stringify(workflow.data.tasks, null, 2)}
-            </pre>
+            {workflow.data.tasks.length ? <ul className="my-3 divide-y divide-plane-100">
+              {workflow.data.tasks.map((task) => <li key={task.id} className="flex flex-wrap items-center gap-3 py-3"><Badge tone={task.status === "done" ? "ok" : "info"}>{copy(`taskStatuses.${task.status}`)}</Badge><span>{task.kind === "author" ? t("contentFields.author") : t("actions.review")}</span><code className="text-xs">{task.id}</code><time className="ms-auto text-xs text-muted">{task.createdAt}</time></li>)}
+            </ul> : <p className="my-3 text-muted">{copy("noTasksRecordedForThisVersion")}</p>}
             <h3>{t("reviews")}</h3>
-            <pre className="whitespace-pre-wrap break-words">
-              {JSON.stringify(workflow.data.reviews, null, 2)}
-            </pre>
-            <h3>{t("publication")}</h3>
-            <pre className="whitespace-pre-wrap break-words">
+            {workflow.data.reviews.length ? <ul className="my-3 divide-y divide-plane-100">
+              {workflow.data.reviews.map((review) => <li key={review.id} className="space-y-1 py-3"><Badge tone={review.decision === "approved" ? "ok" : "warn"}>{review.decision === "approved" ? t("contentFields.approved") : t("contentFields.changesRequested")}</Badge><code className="block text-xs">{review.reviewerId} · {review.version}</code><time className="text-xs text-muted">{review.decidedAt}</time></li>)}
+            </ul> : <p className="my-3 text-muted">{copy("noReviewsRecordedForThisVersion")}</p>}
+            <details className="my-3 rounded-lg border border-plane-200 p-3">
+            <summary className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{t("publication")}</summary>
+            <pre className="my-2 max-h-56 overflow-auto rounded-lg bg-plane-50 p-3 text-xs whitespace-pre-wrap break-words">
               {workflow.data.publication
                 ? JSON.stringify(workflow.data.publication, null, 2)
                 : t("notExposed")}
             </pre>
-            <h3>{t("serving")}</h3>
+            </details>
+            <details className="my-3 rounded-lg border border-plane-200 p-3">
+            <summary className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{t("serving")}</summary>
             <pre className="whitespace-pre-wrap break-words">
               {workflow.data.serving
                 ? JSON.stringify(workflow.data.serving, null, 2)
                 : t("notExposed")}
             </pre>
-            <p>{workflow.data.asOf}</p>
+            </details>
+            <p className="text-xs text-muted">{workflow.data.asOf}</p>
             {actions.length ? (
               <form
                 className="my-4 space-y-3"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void send();
+                  if (action !== "withdraw") { void send(); return; }
+                  try { contentActionParameters(action, values); } catch { setNotice(t("invalidParameters")); return; }
+                  setConfirm({
+                    operationKey: `content.withdraw:${packId}:${workflow.data.version}`,
+                    title: copy("withdrawThisContentVersion"),
+                    body: copy("value0Value1Value2Value3WithdrawalStopsNew", { value0: String(packId), value1: String(workflow.data.version), value2: String(workflow.data.contentDigest), value3: String(values.reason) }),
+                    tone: "danger",
+                    onConfirm: async () => (await send()) ?? { status: "failed", message: t("contentConflict") },
+                  });
                 }}
               >
                 <label className="block">
@@ -394,6 +421,9 @@ export function ContentWorkflowClient({
           {t("refresh")}
         </button>
       </Card>
+      </div>
+      <Card><h2 className="text-base font-bold">{copy("servingObservation")}</h2><Badge tone="neutral">{t("consentStates.unavailable")}</Badge><p className="mt-2 text-sm text-muted">{copy("theWorkflowExposesResolverEligibilityNotA")}</p></Card>
+      <div className="break-words [&_div]:min-w-0"><ConfirmDialog config={confirm} onClose={() => setConfirm(null)} /></div>
       <Link href="/platform/corrections" className="inline-block underline">
         {t("corrections")}
       </Link>

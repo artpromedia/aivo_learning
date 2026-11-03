@@ -173,7 +173,7 @@ function StepLearner({
   return (
     <Card padding="lg">
       <div className="mb-1 font-heading text-base font-bold text-ink">{t("learner.title")}</div>
-      <p className="mb-4 text-[12.5px] text-muted">
+      <p className="mb-4 text-xs text-muted">
         {t("learner.sub")}
       </p>
       <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("learner.choose")}>
@@ -190,27 +190,27 @@ function StepLearner({
               disabled={subscribed}
               onClick={() => onSelect(e.id)}
               className={[
-                "flex items-center gap-3 rounded-[14px] border px-3.5 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none",
+                "flex items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-1 motion-reduce:transition-none",
                 subscribed
                   ? "cursor-not-allowed border-subtle bg-surface opacity-70"
                   : active
-                    ? "border-2 border-primary bg-primary/5"
+                    ? "border-2 border-action bg-surface"
                     : "border-default bg-card hover:bg-surface",
               ].join(" ")}
             >
               <span
                 aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-full font-heading text-[15px] font-bold text-white"
+                className="grid size-9 shrink-0 place-items-center rounded-full font-heading text-base font-bold text-white"
                 style={{ backgroundColor: subscribed ? "#94A3B8" : AVATAR_COLORS[i % AVATAR_COLORS.length] }}
               >
                 {e.name.charAt(0).toUpperCase()}
               </span>
               <span className="flex-1">
-                <span className={`block text-[13.5px] font-extrabold ${subscribed ? "text-muted-faint" : "text-ink"}`}>
+                <span className={`block text-sm font-extrabold ${subscribed ? "text-muted-faint" : "text-ink"}`}>
                   {e.name}
                   {e.age != null ? ` · ${e.age}` : ""}
                 </span>
-                <span className="block text-[11.5px] text-muted-faint">
+                <span className="block text-xs text-muted-faint">
                   {sponsored
                     ? // E2 — the sponsor covers full entitlements; a household
                       // subscription would double-purchase this learner.
@@ -221,12 +221,12 @@ function StepLearner({
                 </span>
               </span>
               {sponsored && (
-                <span className="shrink-0 rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10.5px] font-bold text-indigo-700">
+                <span className="shrink-0 rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-bold text-ink-2">
                   {t("learner.sponsored")}
                 </span>
               )}
               {active && !subscribed && (
-                <span aria-hidden className="font-extrabold text-primary">
+                <span aria-hidden className="font-extrabold text-action">
                   ✓
                 </span>
               )}
@@ -235,7 +235,7 @@ function StepLearner({
         })}
         <Link
           href="/parent/learners"
-          className="flex items-center gap-3 rounded-[14px] border border-dashed border-default px-3.5 py-2.5 text-[13px] font-bold text-muted-strong transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+          className="flex items-center gap-3 rounded-lg border border-dashed border-default px-3.5 py-2.5 text-sm font-bold text-muted-strong transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action motion-reduce:transition-none"
         >
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface font-extrabold text-muted">
             +
@@ -271,7 +271,7 @@ function StepPlan({
   return (
     <Card padding="lg">
       <div className="mb-1 font-heading text-base font-bold text-ink">{t("plan.title", { name: learner.name })}</div>
-      <p className="mb-4 text-[12.5px] text-muted">
+      <p className="mb-4 text-xs text-muted">
         {nextPercent > 0
           ? t("plan.discounted", { pos: ord(nextPosition), name: learner.name, percent: nextPercent })
           : t("plan.fullPrice", { pos: ord(nextPosition), name: learner.name })}
@@ -290,19 +290,19 @@ function StepPlan({
               aria-checked={active}
               onClick={() => onPlan(p.id as PaidPlanId)}
               className={[
-                "flex flex-col items-start gap-0.5 rounded-[14px] border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none",
-                active ? "border-2 border-primary bg-primary/5" : "border-default bg-card hover:bg-surface",
+                "flex flex-col items-start gap-0.5 rounded-lg border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-1 motion-reduce:transition-none",
+                active ? "border-2 border-action bg-surface" : "border-default bg-card hover:bg-surface",
               ].join(" ")}
             >
-              <span className="font-heading text-[15px] font-bold text-ink">{p.name}</span>
-              <span className="text-[13px] font-extrabold text-emerald-600">
+              <span className="font-heading text-base font-bold text-ink">{p.name}</span>
+              <span className="text-sm font-extrabold text-emerald-600">
                 {formatCents(net)}
                 {per}{" "}
                 {off > 0 && (
                   <span className="font-semibold text-muted-faint line-through">{formatCents(list)}</span>
                 )}
               </span>
-              <span className="text-[11.5px] text-muted-faint">
+              <span className="text-xs text-muted-faint">
                 {t("plan.preview")}
               </span>
             </button>
@@ -317,7 +317,7 @@ function StepPlan({
             aria-pressed={interval === iv}
             onClick={() => onInterval(iv)}
             className={[
-              "rounded-pill px-4 py-1.5 text-[12.5px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none",
+              "rounded-pill px-4 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action motion-reduce:transition-none",
               interval === iv ? "bg-[#0F172A] text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
             ].join(" ")}
           >
@@ -458,11 +458,11 @@ function StepQuote({
       </div>
 
       {requoted && q && (
-        <div role="alert" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
-          <div className="text-[13px] font-extrabold text-amber-900">
+        <div role="alert" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+          <div className="text-sm font-extrabold text-amber-900">
             {t("quote.changed.title")}
           </div>
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-amber-800">
+          <p className="mt-0.5 text-xs leading-relaxed text-amber-800">
             {t("quote.changed.body", {
               old: `${formatCents(requoted.oldNetCents)}${per}`,
               name: learner.name,
@@ -478,19 +478,19 @@ function StepQuote({
         </div>
       )}
       <form onSubmit={applyCode} className="mb-3 flex flex-wrap items-end gap-2" aria-label={t("quote.promo.aria")}>
-        <label className="flex min-w-[12rem] flex-1 flex-col text-[12.5px] font-bold text-muted-strong">
+        <label className="flex min-w-[12rem] flex-1 flex-col text-xs font-bold text-muted-strong">
           {t("quote.promo.label")}
           <input
             value={codeDraft}
             onChange={(e) => setCodeDraft(e.target.value)}
             autoComplete="off"
-            className="mt-1 rounded-[11px] border border-subtle bg-card px-3 py-2 text-[13.5px] font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-1 rounded-md border border-subtle bg-card px-3 py-2 text-sm font-normal text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
         </label>
         <button
           type="submit"
           disabled={!codeDraft.trim() || busy || quote.status === "loading"}
-          className="rounded-pill border border-primary/40 px-4 py-2 text-[13px] font-bold text-primary disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-pill border border-default px-4 py-2 text-sm font-bold text-action disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {t("quote.promo.apply")}
         </button>
@@ -501,7 +501,7 @@ function StepQuote({
               setAppliedCode(null);
               setCodeDraft("");
             }}
-            className="px-2 py-2 text-[12.5px] font-semibold text-muted underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="px-2 py-2 text-xs font-semibold text-muted underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {t("quote.promo.remove")}
           </button>
@@ -509,14 +509,14 @@ function StepQuote({
       </form>
 
       {expiredNotice && q && (
-        <p role="status" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-800">
+        <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
           {t("quote.expired")}
         </p>
       )}
 
       {quote.status === "error" &&
         (campaignError ? (
-          <div role="alert" data-testid="campaign-code-error" className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900">
+          <div role="alert" data-testid="campaign-code-error" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
             {campaignError} {t("quote.removeCodeHint")}
           </div>
         ) : (
@@ -528,8 +528,8 @@ function StepQuote({
           {/* E3 — the household is unverified: this quote charges list; the
               held ladder value is shown, never silently dropped. */}
           {q.discountState === "held_pending_verification" && q.heldDiscountPercent != null && (
-            <div className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
-              <p className="text-[12.5px] leading-relaxed text-amber-800">
+            <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+              <p className="text-xs leading-relaxed text-amber-800">
                 {q.heldDiscountAmountCents != null
                   ? t("quote.heldWithAmount", {
                       name: learner.name,
@@ -541,12 +541,12 @@ function StepQuote({
             </div>
           )}
           {appliedCode && !q.campaignEvaluation && (
-            <p role="status" data-testid="campaign-not-applied" className="mb-3 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[12.5px] text-muted-strong">
+            <p role="status" data-testid="campaign-not-applied" className="mb-3 rounded-lg border border-subtle bg-surface px-4 py-3 text-xs text-muted-strong">
               {t("quote.notApplied", { code: appliedCode })}
             </p>
           )}
           {q.campaignEvaluation && q.campaignEvaluation.selectedOffer !== "campaign" && (
-            <p role="status" data-testid="campaign-not-selected" className="mb-3 rounded-[14px] border border-subtle bg-surface px-4 py-3 text-[12.5px] text-muted-strong">
+            <p role="status" data-testid="campaign-not-selected" className="mb-3 rounded-lg border border-subtle bg-surface px-4 py-3 text-xs text-muted-strong">
               {t("quote.notSelected", {
                 code: q.campaignEvaluation.code,
                 reason: campaignReasonMessage(q.campaignEvaluation.reason, t) ?? q.campaignEvaluation.explanation ?? "",
@@ -554,7 +554,7 @@ function StepQuote({
             </p>
           )}
           <dl
-            className="flex flex-col gap-2 text-[13.5px] text-muted-strong"
+            className="flex flex-col gap-2 text-sm text-muted-strong"
             aria-label={th("rowAria.paid", {
               name: learner.name,
               plan: PLAN_LABELS[q.planId] ?? q.planId,
@@ -578,7 +578,7 @@ function StepQuote({
               <dt>{t("quote.position")}</dt>
               <dd>
                 <span
-                  className="rounded-pill bg-surface px-2.5 py-0.5 text-[12px] font-bold"
+                  className="rounded-pill bg-surface px-2.5 py-0.5 text-xs font-bold"
                   aria-label={th("positionAria", { pos: ord(q.paidLearnerPosition) })}
                 >
                   {th("paidLearner", { pos: ord(q.paidLearnerPosition) })}
@@ -595,9 +595,9 @@ function StepQuote({
             </div>
             <div className="flex items-baseline justify-between border-t border-subtle pt-2">
               <dt className="font-extrabold text-ink">{t("quote.price", { name: learner.name })}</dt>
-              <dd className="font-heading text-[20px] font-bold text-ink">
+              <dd className="font-heading text-xl font-bold text-ink">
                 {formatCents(q.netAmountCents)}
-                <span className="text-[12px] font-semibold text-muted-faint">{per}</span>
+                <span className="text-xs font-semibold text-muted-faint">{per}</span>
               </dd>
             </div>
             {campaign && (
@@ -612,12 +612,12 @@ function StepQuote({
                   </dd>
                 </div>
                 {campaign.firstChargeNetAmountCents != null && (
-                  <div className="flex items-baseline justify-between text-[12.5px]" data-testid="first-charge-line">
+                  <div className="flex items-baseline justify-between text-xs" data-testid="first-charge-line">
                     <dt>{t("quote.firstCharge")}</dt>
                     <dd className="font-bold">{formatCents(campaign.firstChargeNetAmountCents)}</dd>
                   </div>
                 )}
-                <div className="flex items-baseline justify-between text-[12.5px]" data-testid="renewal-line">
+                <div className="flex items-baseline justify-between text-xs" data-testid="renewal-line">
                   <dt>{t("quote.renewsAt")}</dt>
                   <dd className="font-bold">
                     {formatCents(campaign.renewalNetAmountCents)}
@@ -626,7 +626,7 @@ function StepQuote({
                 </div>
               </>
             )}
-            <div className="flex items-baseline justify-between text-[12.5px] text-muted">
+            <div className="flex items-baseline justify-between text-xs text-muted">
               <dt>{t("quote.totalToday")}</dt>
               <dd>
                 {formatCents(q.currentHouseholdTotalCents)}{th("perMonth")}
@@ -634,7 +634,7 @@ function StepQuote({
                   ` + ${formatCents(q.currentHouseholdAnnualTotalCents)}${th("perYear")}`}
               </dd>
             </div>
-            <div className="flex items-baseline justify-between text-[12.5px]">
+            <div className="flex items-baseline justify-between text-xs">
               <dt className="font-bold">{t("quote.totalAfter", { name: learner.name })}</dt>
               <dd className="font-extrabold">
                 {formatCents(q.projectedHouseholdTotalCents)}{th("perMonth")}
@@ -655,18 +655,18 @@ function StepQuote({
               campaign: campaignClause,
             })}
             onClick={() => setConsent((c) => !c)}
-            className="mt-4 flex w-full items-start gap-2.5 rounded-[14px] border border-primary/25 bg-primary/5 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-4 flex w-full items-start gap-2.5 rounded-lg border border-default bg-surface px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             <span
               aria-hidden
               className={[
-                "grid size-5 shrink-0 place-items-center rounded-[6px] border-2 text-[13px] font-black text-white",
-                consent ? "border-primary bg-primary" : "border-primary/40 bg-card",
+                "grid size-5 shrink-0 place-items-center rounded-sm border-2 text-sm font-black text-white",
+                consent ? "border-action bg-action" : "border-default bg-card",
               ].join(" ")}
             >
               {consent ? "✓" : ""}
             </span>
-            <span className="text-[12.5px] leading-relaxed text-muted-strong">
+            <span className="text-xs leading-relaxed text-muted-strong">
               {t.rich("quote.consent", {
                 name: learner.name,
                 amount: `${formatCents(q.netAmountCents)}${per}`,
@@ -682,7 +682,7 @@ function StepQuote({
             onClick={pay}
             disabled={!consent || busy}
             className={[
-              "mt-3.5 w-full rounded-pill bg-gradient-primary py-3 font-heading text-[14px] font-bold text-white shadow-purple transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none",
+              "mt-3.5 w-full rounded-pill bg-action hover:bg-action-hover py-3 font-heading text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 motion-reduce:transition-none",
               !consent || busy ? "opacity-45" : "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
             ].join(" ")}
           >
@@ -693,7 +693,7 @@ function StepQuote({
               {error}
             </p>
           )}
-          <p className="mt-2.5 text-center text-[11.5px] text-muted-faint">
+          <p className="mt-2.5 text-center text-xs text-muted-faint">
             {t("quote.quote")} {q.checkoutAttemptId} · {t("quote.expires")}{" "}
             {new Date(q.expiresAt).toLocaleString(locale, {
               month: "short",

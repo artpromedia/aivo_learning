@@ -35,7 +35,7 @@ export function PadReserveLink({
   );
 }
 
-/** The primary gradient pill CTA (hero / pricing / waitlist band / final). */
+/** The primary pill CTA (hero / pricing / waitlist band / final). */
 export function PadPrimaryCta({
   placement,
   className = "",
@@ -48,7 +48,7 @@ export function PadPrimaryCta({
   return (
     <PadReserveLink
       placement={placement}
-      className={`inline-flex items-center justify-center rounded-pill bg-gradient-primary font-heading font-semibold text-white shadow-purple transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${className}`}
+      className={`inline-flex items-center justify-center rounded-pill bg-ink font-heading font-semibold text-white shadow-card transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${className}`}
     >
       {children}
     </PadReserveLink>

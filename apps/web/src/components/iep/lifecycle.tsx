@@ -34,7 +34,7 @@ export const PRE_DRAFT_STATES = new Set([
 export function LifecyclePill({ state, className }: { state: string; className?: string }) {
   const meta = LIFECYCLE_META[state];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500", className)}>
       <span aria-hidden>{meta?.glyph ?? "○"}</span> {meta?.label ?? state}
     </span>
   );
@@ -54,7 +54,7 @@ export const REVIEW_STATUS_META: Record<string, { glyph: string; label: string; 
 export function ReviewStatusPill({ status }: { status: string }) {
   const meta = REVIEW_STATUS_META[status];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500")}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500")}>
       <span aria-hidden>{meta?.glyph ?? "○"}</span> {meta?.label ?? status}
     </span>
   );
@@ -64,15 +64,15 @@ export function ReviewStatusPill({ status }: { status: string }) {
 export function CheckRow({ passed, label, detail }: { passed: boolean; label: string; detail?: string }) {
   return (
     <div className="flex items-start gap-2.5 py-1.5">
-      <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-extrabold", passed ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")} aria-hidden>
+      <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-xs font-extrabold", passed ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")} aria-hidden>
         {passed ? "✓" : "!"}
       </span>
       <div className="min-w-0">
-        <div className="text-[12.5px] font-bold text-slate-600">
+        <div className="text-xs font-bold text-slate-600">
           {label}
           <span className="sr-only">{passed ? " — passed" : " — not yet"}</span>
         </div>
-        {detail && <div className="text-[11.5px] text-slate-400">{detail}</div>}
+        {detail && <div className="text-xs text-slate-400">{detail}</div>}
       </div>
     </div>
   );

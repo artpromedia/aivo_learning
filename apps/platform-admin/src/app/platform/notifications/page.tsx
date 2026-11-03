@@ -2,6 +2,7 @@ import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { getPlatformNotifications } from "@/lib/platform-api/server";
 import { NotificationsPageClient } from "./NotificationsPageClient";
+import { getTranslations } from "next-intl/server";
 
 /**
  * /platform/notifications — the full notification feed (D-04): every operator's
@@ -14,6 +15,7 @@ export default async function NotificationsPage({
   searchParams: Promise<{ filter?: string; tone?: string }>;
 }) {
   const session = await requireConsole("notifications");
+  const t = await getTranslations("platformB.notificationsPage");
   const sp = await searchParams;
   const filter = sp.filter === "unread" ? ("unread" as const) : undefined;
   const tone = sp.tone && ["danger", "warn", "info", "ok"].includes(sp.tone) ? sp.tone : undefined;
@@ -22,8 +24,8 @@ export default async function NotificationsPage({
   return (
     <>
       <PageHeader
-        title="Notifications"
-        subtitle={`Signed in as ${session.email}. Read state is saved to your operator account and follows you across devices.`}
+        title={t("title")}
+        subtitle={t("subtitle", { email: session.email })}
       />
       <NotificationsPageClient
         initialFeed={feed}

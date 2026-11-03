@@ -153,7 +153,7 @@ export function SearchPicker<T>({
   if (value !== null) {
     return (
       <div ref={containerRef}>
-        <div className="flex items-center justify-between rounded-[11px] border border-default bg-card px-3.5 py-2.5">
+        <div className="flex items-center justify-between rounded-md border border-default bg-card px-3.5 py-2.5">
           <div className="flex items-center gap-2 truncate">
             <Check className="size-4 text-emerald-600" aria-hidden />
             <div className="truncate text-sm text-ink">{renderSelected(value)}</div>
@@ -182,7 +182,7 @@ export function SearchPicker<T>({
 
   return (
     <div ref={containerRef} className="relative">
-      <div className="flex items-center gap-2 rounded-[11px] border border-default bg-card px-3 py-2.5">
+      <div className="flex items-center gap-2 rounded-md border border-default bg-card px-3 py-2.5">
         <Search className="size-4 text-muted" aria-hidden />
         <input
           type="text"
@@ -202,7 +202,7 @@ export function SearchPicker<T>({
       {open && query.trim().length > 0 && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-[11px] border border-default bg-card shadow-card"
+          className="absolute left-0 right-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-md border border-default bg-card shadow-card"
         >
           {state.status === "loading" && (
             <div className="px-3 py-2 text-xs text-muted">{searchingLabel}</div>

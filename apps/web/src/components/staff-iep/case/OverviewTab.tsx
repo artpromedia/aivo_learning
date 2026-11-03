@@ -29,7 +29,7 @@ function Card({ title, children, action }: { title: string; children: React.Reac
   return (
     <section className="rounded-card border border-default bg-card p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{title}</h2>
+        <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">{title}</h2>
         {action}
       </div>
       <div className="mt-2.5">{children}</div>
@@ -40,7 +40,7 @@ function Card({ title, children, action }: { title: string; children: React.Reac
 function SliceUnavailable({ label, error }: { label: string; error: { message: string } }) {
   const t = useTranslations("staffIep.case");
   return (
-    <p className="text-[12px] font-semibold text-muted" role="status">
+    <p className="text-xs font-semibold text-muted" role="status">
       {t("sliceUnavailable", { section: label, reason: error.message })}
     </p>
   );
@@ -145,7 +145,7 @@ export function OverviewTab({
               <span
                 key={phase.key}
                 role="listitem"
-                className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11px] ${status === "current" ? "font-extrabold" : "font-bold"}`}
+                className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs ${status === "current" ? "font-extrabold" : "font-bold"}`}
                 style={style}
               >
                 <span aria-hidden="true">{status === "done" ? "✓" : i + 1}</span>
@@ -154,21 +154,21 @@ export function OverviewTab({
             );
           })}
         </div>
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px] font-semibold text-ink-2">
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-2">
           <span>{t("detailedState")}</span>
           <LifecycleStateChip state={state} />
-          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted">{state}</code>
+          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-muted">{state}</code>
         </p>
       </Card>
 
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
         <Card title={t("waitingOn")}>
           {rows.length === 0 && waitingSliceErrors.length === 0 && (
-            <p className="text-[12.5px] font-semibold text-muted">{t("nothingWaiting")}</p>
+            <p className="text-xs font-semibold text-muted">{t("nothingWaiting")}</p>
           )}
           <ul className="flex flex-col gap-2">
             {rows.map((row) => (
-              <li key={row.key} className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-ink-2">
+              <li key={row.key} className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-2">
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
@@ -177,7 +177,7 @@ export function OverviewTab({
                   />
                   <span className="min-w-0">{row.text}</span>
                 </span>
-                <span className="shrink-0 text-[11px] font-bold text-muted">
+                <span className="shrink-0 text-xs font-bold text-muted">
                   {tCase(`severity.${row.severity}`)} · {row.tag}
                 </span>
               </li>
@@ -195,7 +195,7 @@ export function OverviewTab({
           action={
             <button
               type="button"
-              className="text-[11.5px] font-extrabold text-primary underline underline-offset-2"
+              className="text-xs font-extrabold text-primary underline underline-offset-2"
               onClick={() => onSwitchTab("team")}
             >
               {t("allDecisions")}
@@ -205,13 +205,13 @@ export function OverviewTab({
           {!record.team.ok ? (
             <SliceUnavailable label={t("team")} error={record.team.error} />
           ) : activeTeam.length === 0 ? (
-            <p className="text-[12.5px] font-semibold text-muted">{t("noTeam")}</p>
+            <p className="text-xs font-semibold text-muted">{t("noTeam")}</p>
           ) : (
             <ul className="flex flex-col gap-1.5">
               {activeTeam.slice(0, 6).map((m) => (
-                <li key={m.id} className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-ink-2">
+                <li key={m.id} className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-2">
                   <span>{TEAM_ROLE_LABELS[m.role] ?? m.role}</span>
-                  <span className="text-[11px] font-bold text-muted">
+                  <span className="text-xs font-bold text-muted">
                     {[
                       m.canApprove ? t("teamFlags.approves") : null,
                       m.canConsent ? t("teamFlags.consentAuthority") : null,
@@ -234,23 +234,23 @@ export function OverviewTab({
         ) : upcoming ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[13px] font-bold text-ink">
+              <div className="text-sm font-bold text-ink">
                 {MEETING_TYPE_LABELS[upcoming.meetingType] ?? upcoming.meetingType.replace(/_/g, " ")}
               </div>
-              <div className="text-[12px] font-semibold text-muted">
+              <div className="text-xs font-semibold text-muted">
                 {fmtDateTime(upcoming.agreedTime, locale) ?? t("meetingTimeUnset")} · {upcoming.status}
               </div>
             </div>
             <Link
               href={`/learners/${encodeURIComponent(record.learnerId)}/iep/meetings/${encodeURIComponent(upcoming.id)}`}
-              className="rounded-pill border px-3 py-1.5 text-[12px] font-extrabold"
+              className="rounded-pill border px-3 py-1.5 text-xs font-extrabold"
               style={{ backgroundColor: "var(--brand-50)", borderColor: "var(--brand-200)", color: "var(--brand-800)" }}
             >
               {t("openMeeting")}
             </Link>
           </div>
         ) : (
-          <p className="text-[12.5px] font-semibold text-muted">{t("noUpcomingMeeting")}</p>
+          <p className="text-xs font-semibold text-muted">{t("noUpcomingMeeting")}</p>
         )}
       </Card>
     </div>

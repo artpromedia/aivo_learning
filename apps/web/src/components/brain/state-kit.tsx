@@ -59,7 +59,7 @@ export function SixStateChip({ state, count }: { state: SixState; count?: number
   const { icon: Icon, tone } = SIX_STATE_STYLE[state];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}
     >
       <Icon className="h-3 w-3" aria-hidden />
       {t(state)}
@@ -103,7 +103,7 @@ export function FindingTypeChip({ type }: { type: string }) {
   const Icon = style.icon;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${style.tone}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${style.tone}`}
     >
       <Icon className="h-3 w-3" aria-hidden />
       {t(type)}
@@ -120,7 +120,7 @@ export function EvidenceFreshnessBadge({ lastAt }: { lastAt: string | null | und
   const t = useTranslations("brain.freshness");
   if (!lastAt) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+      <span className="inline-flex items-center gap-1 text-xs text-muted">
         <Clock className="h-3 w-3" aria-hidden />
         {t("noEvidence")}
       </span>
@@ -130,7 +130,7 @@ export function EvidenceFreshnessBadge({ lastAt }: { lastAt: string | null | und
   const rel = relativeTime(ageMs);
   if (ageMs < FRESH_HOURS * 3_600_000) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
         <Clock className="h-3 w-3" aria-hidden />
         {t("current", { rel })}
       </span>
@@ -138,14 +138,14 @@ export function EvidenceFreshnessBadge({ lastAt }: { lastAt: string | null | und
   }
   if (ageMs < AGING_DAYS * 86_400_000) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+      <span className="inline-flex items-center gap-1 text-xs text-muted">
         <Clock className="h-3 w-3" aria-hidden />
         {t("lastUpdated", { rel })}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
+    <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
       <Clock className="h-3 w-3" aria-hidden />
       {t("stale", { rel })}
     </span>
@@ -195,7 +195,7 @@ export function HonestState({
   return (
     <div
       role="status"
-      className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-600"
+      className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600"
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
       <div>
@@ -204,7 +204,7 @@ export function HonestState({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-2 text-[12px] font-bold text-primary underline-offset-2 hover:underline"
+            className="mt-2 text-xs font-bold text-primary underline-offset-2 hover:underline"
           >
             {t("retry")}
           </button>
@@ -219,7 +219,7 @@ export function PrivacySuppressedCell() {
   const t = useTranslations("brain.honest");
   return (
     <span
-      className="inline-flex items-center gap-1 text-[11px] text-slate-400"
+      className="inline-flex items-center gap-1 text-xs text-slate-400"
       title={t("suppressedTitle")}
     >
       <EyeOff className="h-3 w-3" aria-hidden />
@@ -241,7 +241,7 @@ export function MetricCell({ value }: { value: number | null | undefined }) {
  */
 export function ContributorStatusPills({ row }: { row: import("@/lib/journey/contributor-row").ContributorRow }) {
   const t = useTranslations("team.pill");
-  const pill = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold";
+  const pill = "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold";
   return (
     <span className="inline-flex flex-wrap items-center gap-1" data-testid="contributor-status-pills">
       {row.access ? (
@@ -283,7 +283,7 @@ export function ConfidencePhrase({ confidence }: { confidence: number }) {
   const t = useTranslations("brain.confidence");
   const tier = confidence >= 0.8 ? "high" : confidence >= 0.55 ? "moderate" : "early";
   return (
-    <span className="text-[11px] text-muted">
+    <span className="text-xs text-muted">
       {t(tier, { pct: Math.round(confidence * 100) })}
     </span>
   );

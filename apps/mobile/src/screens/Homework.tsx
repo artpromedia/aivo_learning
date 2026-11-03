@@ -2,7 +2,9 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, ActivityIndicator, Image, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
-import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
+import { MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell";
@@ -18,7 +20,6 @@ import { AssignedToYou } from "@mobile/components/assignedToYou";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { BackToHome } from "@mobile/components/LearnerBits";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJourney";
 
@@ -89,15 +90,18 @@ const DETECTED_SUBJECT_LABEL_KEY: Record<string, string> = {
 
 /** The existing REAL local intake's subject chips (chip pick → subject tutor). */
 const SUBJECT_CHIPS = [
-  { key: "math", emoji: "🔢", labelKey: "subjectMath" },
-  { key: "reading", emoji: "📚", labelKey: "subjectReading" },
-  { key: "science", emoji: "🔬", labelKey: "subjectScience" },
-  { key: "other", emoji: "✨", labelKey: "subjectOther" },
+  { key: "math", icon: "stages", labelKey: "subjectMath" },
+  { key: "reading", icon: "resources", labelKey: "subjectReading" },
+  { key: "science", icon: "brain", labelKey: "subjectScience" },
+  { key: "other", icon: "tutor", labelKey: "subjectOther" },
 ] as const;
 
+const homeworkHeadingSize = (size: number): 18 | 22 => size >= 23 ? 22 : 18;
+const homeworkActionSize = (size: number): 16 | 18 => size >= 17 ? 18 : 16;
+
 export function Homework({ tablet }: { tablet?: boolean }) {
-  const { navigate } = useApp();
-  const { t, msg } = useHomeworkMsg("learner.lesson.homework");
+  const { navigate, setScreen: setAppScreen } = useApp();
+  const { t } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
   const tFull = useTranslations();
   const { locale } = useLocale();
@@ -435,12 +439,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   /* ---------------- capture options (order is the contract's) ---------------- */
 
   const allOptions = [
-    { id: "photo", emoji: "📷", label: t("optPhoto"), sub: t("optPhotoSub"), onPress: () => void takePhoto() },
-    { id: "gallery", emoji: "🖼️", label: t("optGallery"), sub: t("optGallerySub"), onPress: () => void pickPhoto() },
+    { id: "photo", icon: "notes", label: t("optPhoto"), sub: t("optPhotoSub"), onPress: () => void takePhoto() },
+    { id: "gallery", icon: "resources", label: t("optGallery"), sub: t("optGallerySub"), onPress: () => void pickPhoto() },
     ...(pres.showTypedPath
       ? [{
           id: "type",
-          emoji: "⌨️",
+          icon: "stages",
           label: t("optType"),
           sub: t("optTypeSub"),
           onPress: () => {
@@ -459,22 +463,20 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
 
   return (
-    <View>
-      <BackToHome />
-      <View style={[s.page, tablet && { maxWidth: 640 }]}>
-        <View style={s.headRow}>
-          <Text style={{ fontSize: 30 }} accessibilityElementsHidden>🎒</Text>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[s.title, tablet && { fontSize: 28 }]} accessibilityRole="header">{t("title")}</Text>
-            <Text style={s.promise}>{t("promise")}</Text>
+    <MobileThemeProvider tone="learner">
+    <View style={s.root} testID="homework-root">
+      <MobileHeader
+        title={t("title")}
+        onBack={() => setAppScreen("home")}
+        trailing={eng.data ? (
+          <View style={s.starPill} accessibilityLabel={tm("starsLabel", { stars: eng.data.stars })}>
+            <Icon name="rewards" size={16} color={C.teal} />
+            <Text style={s.starPillText}>{eng.data.stars}</Text>
           </View>
-          {eng.data ? (
-            <View style={s.starPill} accessibilityLabel={tm("starsLabel", { stars: eng.data.stars })}>
-              <Text style={{ fontSize: 14 }}>⭐</Text>
-              <Text style={s.starPillText}>{eng.data.stars}</Text>
-            </View>
-          ) : null}
-        </View>
+        ) : undefined}
+      />
+      <View style={[s.page, tablet && { maxWidth: 640 }]}>
+        <Text style={s.promise}>{t("promise")}</Text>
 
         {/* §4.2 journey strip · hidden on the sub-lock screen, per spec. */}
         {screen.kind !== "subLock" ? <HomeworkPhaseBar phase={phase} /> : null}
@@ -482,10 +484,10 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         {screen.kind === "processing" ? (
           <View style={[s.card, s.processing]} accessibilityLiveRegion="polite" testID="homework-processing">
             <View style={s.processingThumb}>
-              <Text style={{ fontSize: 18 }}>📄</Text>
+              <Icon name="notes" size={20} color={C.warmInk} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[s.cardTitle, { fontSize: pres.vars.h2 - 3 }]}>{t("processingTitle")}</Text>
+              <Text style={s.cardTitle}>{t("processingTitle")}</Text>
               <Text style={s.cardBody}>{t("processingBody")}</Text>
             </View>
             <ActivityIndicator color={C.primary} />
@@ -511,13 +513,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         ) : null}
 
         {screen.kind === "ocrError" ? (
-          <View style={[s.card, s.centerCard, { borderRadius: pres.vars.radius }]} testID="homework-ocr-error">
+          <View style={[s.card, s.centerCard]} testID="homework-ocr-error">
             <Image source={CLOUD} style={{ width: 90, height: 70, opacity: 0.9 }} resizeMode="contain" accessibilityElementsHidden />
-            <Text style={[s.cardTitle, { fontSize: pres.vars.h2, textAlign: "center" }]} accessibilityRole="header">{t("ocrErrTitle")}</Text>
+            <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(pres.vars.h2), textAlign: "center" }]} accessibilityRole="header">{t("ocrErrTitle")}</Text>
             <Text style={[s.cardBody, { textAlign: "center" }]}>{t("ocrErrBody")}</Text>
-            <Pressable onPress={() => void takePhoto()} accessibilityRole="button" style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}>
+            <Pressable onPress={() => void takePhoto()} accessibilityRole="button" style={[s.primary, { alignSelf: "stretch" }]}>
               <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
-                <Text style={[s.primaryText, { fontSize: pres.vars.ctaFont }]}>{t("ocrErrRetake")}</Text>
+                <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{t("ocrErrRetake")}</Text>
               </LinearGradient>
             </Pressable>
             <Pressable onPress={goCapture} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, alignSelf: "stretch" }]}>
@@ -527,9 +529,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         ) : null}
 
         {screen.kind === "unavailable" ? (
-          <View style={[s.card, s.centerCard, { borderRadius: pres.vars.radius }]} testID="homework-unavailable">
-            <Text style={{ fontSize: 38 }} accessibilityElementsHidden>📷</Text>
-            <Text style={[s.cardTitle, { fontSize: pres.vars.h2, textAlign: "center" }]} accessibilityRole="header">{t("unavailableTitle")}</Text>
+          <View style={[s.card, s.centerCard]} testID="homework-unavailable">
+            <Icon name="notes" size={32} color={C.teal} />
+            <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(pres.vars.h2), textAlign: "center" }]} accessibilityRole="header">{t("unavailableTitle")}</Text>
             <Text style={[s.cardBody, { textAlign: "center" }]}>{t("unavailableBody")}</Text>
             {heldRef.current ? (
               <Pressable
@@ -539,10 +541,10 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   if (held) void sendImage(held.base64, held.mimeType);
                 }}
                 accessibilityRole="button"
-                style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}
+                style={[s.primary, { alignSelf: "stretch" }]}
               >
                 <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
-                  <Text style={[s.primaryText, { fontSize: pres.vars.ctaFont }]}>{t("unavailableRetry")}</Text>
+                  <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{t("unavailableRetry")}</Text>
                 </LinearGradient>
               </Pressable>
             ) : null}
@@ -596,7 +598,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             />
 
             {/* §5.1 capture choice · composition from the shared contract. */}
-            <Text style={[s.captureTitle, { fontSize: pres.vars.h2 }]} accessibilityRole="header">
+            <Text style={[s.captureTitle, { fontSize: homeworkHeadingSize(pres.vars.h2) }]} accessibilityRole="header">
               {pres.shortTitle ? t("captureTitleShort") : t("captureTitle")}
             </Text>
             <View style={s.optionsGrid} accessibilityLabel={t("optionsAria")}>
@@ -607,9 +609,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   disabled={detecting}
                   accessibilityRole="button"
                   testID={`homework-opt-${option.id}`}
-                  style={[s.optionCard, { borderRadius: pres.vars.radius }, detecting && s.dim]}
+                  style={[s.optionCard, detecting && s.dim]}
                 >
-                  <Text style={{ fontSize: 28 }} accessibilityElementsHidden>{option.emoji}</Text>
+                  <Icon name={option.icon} size={24} color={C.teal} />
                   <Text style={s.optionLabel}>{option.label}</Text>
                   {pres.showOptionSubtitles ? <Text style={s.optionSub}>{option.sub}</Text> : null}
                 </Pressable>
@@ -624,9 +626,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   onPress={() => void detect(chip.key)}
                   disabled={detecting}
                   accessibilityRole="button"
-                  style={[s.subjectChip, { borderRadius: pres.vars.radius }, detecting && s.dim]}
+                  style={[s.subjectChip, detecting && s.dim]}
                 >
-                  <Text style={{ fontSize: 19 }} accessibilityElementsHidden>{chip.emoji}</Text>
+                  <Icon name={chip.icon} size={20} color={C.teal} />
                   <Text style={s.subjectChipText}>{t(chip.labelKey)}</Text>
                 </Pressable>
               ))}
@@ -634,18 +636,21 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
             {pres.showTypedPath ? (
               <View style={s.typedRow}>
-                <TextInput
+                <View style={s.typedField}>
+                <MobileField
+                  label={t("describePlaceholder")}
                   ref={textRef}
                   value={text}
                   onChangeText={setText}
                   editable={!detecting}
-                  placeholder={t("describePlaceholder")}
+                  placeholder=""
                   placeholderTextColor={C.warmInkFaint}
                   accessibilityLabel={t("describePlaceholder")}
                   multiline
                   style={[s.typedInput, { maxHeight: 120 }]}
                   testID="homework-typed-intake"
                 />
+                </View>
                 <Pressable
                   onPress={() => void detect()}
                   disabled={detecting || !text.trim()}
@@ -686,7 +691,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {/* Typed-path subject check (§5.7 register): the detected banner
                 IS the reading check for typed entry · nothing was OCR'd. */}
             {detected && !detecting ? (
-              <View style={[s.card, s.detectedCard, { borderRadius: pres.vars.radius }]} accessibilityLiveRegion="polite" testID="homework-detected">
+              <View style={[s.card, s.detectedCard]} accessibilityLiveRegion="polite" testID="homework-detected">
                 <Text style={s.eyebrow}>{t("detectedEyebrow")}</Text>
                 {/* D05 ObjectiveConfirmCard: objective guess + confidence on
                     EVERY intake path (typed + upload) before binding. */}
@@ -711,9 +716,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                     </View>
                   ) : null}
                 </View>
-                <Pressable onPress={startShell} accessibilityRole="button" testID="homework-detected-start" style={[s.primary, shadowPurple(10)]}>
+                <Pressable onPress={startShell} accessibilityRole="button" testID="homework-detected-start" style={s.primary}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
-                    <Text style={[s.primaryText, { fontSize: pres.vars.ctaFont }]}>{t("looksRight")}</Text>
+                    <Text style={[s.primaryText, { fontSize: homeworkActionSize(pres.vars.ctaFont) }]}>{t("looksRight")}</Text>
                   </LinearGradient>
                 </Pressable>
                 <Pressable onPress={() => setDetected(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
@@ -750,6 +755,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         ) : null}
       </View>
     </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -780,11 +786,11 @@ function ReviewCheck({
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
   const label = subjectLabel(assignment.detectedSubject ?? assignment.subject);
   const subjectOptions = supportedSubjects === null
-    ? SUBJECT_CHIPS.map((chip) => ({ key: chip.key, label: t(chip.labelKey), emoji: chip.emoji }))
+    ? SUBJECT_CHIPS.map((chip) => ({ key: chip.key, label: t(chip.labelKey), icon: chip.icon }))
     : supportedSubjects.map((subject) => ({
         key: subject,
         label: subjectLabel(subject),
-        emoji: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.emoji ?? "📚",
+        icon: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.icon ?? "resources",
       }));
   const tutorKey = assignment.detectedSubject
     ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
@@ -792,10 +798,10 @@ function ReviewCheck({
   const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
 
   return (
-    <View style={[s.card, s.reviewCard, { borderRadius: vars.radius }]} testID="homework-review">
+    <View style={[s.card, s.reviewCard]} testID="homework-review">
       <Text style={s.eyebrow}>{t("reviewEyebrow")}</Text>
       <View style={s.detectedRow}>
-        <Text style={[s.cardTitle, { fontSize: vars.h2 }]} accessibilityRole="header">
+        <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(vars.h2) }]} accessibilityRole="header">
           {t("reviewTitle", { subject: label })}
         </Text>
         {tutorKey && tutorName ? (
@@ -814,10 +820,10 @@ function ReviewCheck({
         accessibilityRole="button"
         accessibilityState={{ disabled: confirming }}
         testID="homework-review-start"
-        style={[s.primary, shadowPurple(10), confirming && { opacity: 0.6 }]}
+        style={[s.primary, confirming && { opacity: 0.6 }]}
       >
         <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
-          <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{correctionUnavailable ? t("reviewKeepDetected") : t("reviewStart")}</Text>
+          <Text style={[s.primaryText, { fontSize: homeworkActionSize(vars.ctaFont) }]}>{correctionUnavailable ? t("reviewKeepDetected") : t("reviewStart")}</Text>
         </LinearGradient>
       </Pressable>
       <View style={s.reviewBtnRow}>
@@ -842,11 +848,11 @@ function ReviewCheck({
       {notRightOpen ? (
         <View style={s.reviewBtnRow}>
           <Pressable onPress={onRetake} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, flex: 1 }]}>
-            <Text style={s.softBtnText}>📷 {t("reviewRetake")}</Text>
+            <Text style={s.softBtnText}>{t("reviewRetake")}</Text>
           </Pressable>
           {showTypedPath ? (
             <Pressable onPress={onTypeInstead} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, flex: 1 }]}>
-              <Text style={s.softBtnText}>⌨️ {t("reviewTypeInstead")}</Text>
+              <Text style={s.softBtnText}>{t("reviewTypeInstead")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -884,9 +890,9 @@ function ReviewCheck({
                 onPress={() => onPickSubject(option.key)}
                 disabled={detecting}
                 accessibilityRole="button"
-                style={[s.subjectChip, { borderRadius: 16 }, detecting && s.dim]}
+                style={[s.subjectChip, detecting && s.dim]}
               >
-                <Text style={{ fontSize: 17 }} accessibilityElementsHidden>{option.emoji}</Text>
+                <Icon name={option.icon} size={20} color={C.teal} />
                 <Text style={s.subjectChipText}>{option.label}</Text>
               </Pressable>
             ))}
@@ -924,14 +930,16 @@ function SubLockCard({
   }
 
   return (
-    <View style={[s.card, s.centerCard, { borderRadius: vars.radius }]} testID="homework-sublock">
-      <View>
-        <Text style={{ fontSize: 42 }} accessibilityElementsHidden>📝</Text>
-        <Text style={s.lockBadge} accessibilityElementsHidden>🔒</Text>
+    <View style={[s.card, s.centerCard]} testID="homework-sublock">
+      <View style={s.lockIcon}>
+        <Icon name="notes" size={36} color={C.teal} />
+        <View style={s.lockBadge}>
+          <Icon name="lock" size={16} color={C.warmInk} />
+        </View>
       </View>
       {askState !== "sent" ? (
         <>
-          <Text style={[s.cardTitle, { fontSize: vars.h2, textAlign: "center" }]} accessibilityRole="header">
+          <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(vars.h2), textAlign: "center" }]} accessibilityRole="header">
             {t("lockTitle", { subject: label })}
           </Text>
           <Text style={[s.cardBody, { textAlign: "center" }]}>{t("lockBody")}</Text>
@@ -947,10 +955,10 @@ function SubLockCard({
               accessibilityRole="button"
               accessibilityState={{ busy: askState === "sending" }}
               testID="homework-sublock-ask"
-              style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }, askState === "sending" && s.dim]}
+              style={[s.primary, { alignSelf: "stretch" }, askState === "sending" && s.dim]}
             >
               <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
-                <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>
+                <Text style={[s.primaryText, { fontSize: homeworkActionSize(vars.ctaFont) }]}>
                   {askState === "sending" ? t("lockSending") : t("lockAsk")}
                 </Text>
               </LinearGradient>
@@ -962,13 +970,13 @@ function SubLockCard({
         </>
       ) : (
         <>
-          <Text style={[s.cardTitle, { fontSize: vars.h2, textAlign: "center", color: C.sessionSavedFg }]} accessibilityLiveRegion="polite" testID="homework-sublock-sent">
+          <Text style={[s.cardTitle, { fontSize: homeworkHeadingSize(vars.h2), textAlign: "center", color: C.sessionSavedFg }]} accessibilityLiveRegion="polite" testID="homework-sublock-sent">
             {t("lockSentTitle")} ✓
           </Text>
           <Text style={[s.cardBody, { textAlign: "center" }]}>{t("lockSentBody")}</Text>
-          <Pressable onPress={onPickAnother} accessibilityRole="button" style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}>
+          <Pressable onPress={onPickAnother} accessibilityRole="button" style={[s.primary, { alignSelf: "stretch" }]}>
             <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
-              <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{t("lockOther")}</Text>
+              <Text style={[s.primaryText, { fontSize: homeworkActionSize(vars.ctaFont) }]}>{t("lockOther")}</Text>
             </LinearGradient>
           </Pressable>
         </>
@@ -1031,7 +1039,7 @@ function RecentLessons({ runs }: { runs: LessonRun[] }) {
       <View style={{ gap: 10 }}>
         {runs.slice(0, 5).map((run) => (
           <View key={run.id} style={s.recentRow}>
-            <Text style={{ fontSize: 20 }} accessibilityElementsHidden>📚</Text>
+            <Icon name="resources" size={20} color={C.teal} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.recentTitle} numberOfLines={1}>{run.title}</Text>
               <Text style={s.recentMeta}>{run.subject.toUpperCase()}</Text>
@@ -1047,77 +1055,78 @@ function RecentLessons({ runs }: { runs: LessonRun[] }) {
 }
 
 const s = StyleSheet.create({
+  root: { flex: 1, width: "100%" },
   page: { width: "100%", maxWidth: 460, alignSelf: "center" },
-  headRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
-  promise: { fontSize: 13, fontWeight: "700", color: C.teal, marginTop: 2, fontFamily: FONT.body },
-  starPill: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 5 },
+  promise: { fontSize: 16, fontWeight: "700", color: C.teal, marginBottom: 12, fontFamily: FONT.body },
+  starPill: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.card, borderRadius: 6, paddingHorizontal: 11, paddingVertical: 5 },
   starPillText: { fontWeight: "800", fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
 
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.warmCardBorder },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.warmCardBorder, borderRadius: 12 },
   cardTitle: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk },
-  cardBody: { fontSize: 13.5, fontWeight: "600", lineHeight: 20, color: C.warmInkSoft, marginTop: 4, fontFamily: FONT.body },
-  centerCard: { alignItems: "center", gap: 10, padding: 22, marginTop: 16, ...shadow(3) },
-  processing: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 18, padding: 14, marginTop: 16 },
+  cardBody: { fontSize: 16, fontWeight: "600", lineHeight: 24, color: C.warmInkSoft, marginTop: 4, fontFamily: FONT.body },
+  centerCard: { alignItems: "center", gap: 10, padding: 22, marginTop: 16 },
+  processing: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 8, padding: 14, marginTop: 16 },
   processingThumb: { width: 38, height: 50, borderRadius: 6, borderWidth: 1, borderColor: C.warmStageIdle, backgroundColor: C.warmSoftBg, alignItems: "center", justifyContent: "center" },
 
-  captureTitle: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginTop: 18 },
+  captureTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 22, color: C.warmInk, marginTop: 18 },
   optionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 10 },
-  optionCard: { flexGrow: 1, flexBasis: "45%", minHeight: 104, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 4, padding: 12 },
-  optionLabel: { fontSize: 14, fontWeight: "800", color: C.warmInk, textAlign: "center", fontFamily: FONT.body },
-  optionSub: { fontSize: 11.5, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
+  optionCard: { flexGrow: 1, flexBasis: "45%", minHeight: 104, borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: 12, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 4, padding: 12 },
+  optionLabel: { fontSize: 16, fontWeight: "800", color: C.warmInk, textAlign: "center", fontFamily: FONT.body },
+  optionSub: { fontSize: 16, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
 
-  orPick: { fontSize: 13.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 16, fontFamily: FONT.body },
+  orPick: { fontSize: 16, fontWeight: "600", color: C.warmInkSoft, marginTop: 16, fontFamily: FONT.body },
   chipsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  subjectChip: { flexGrow: 1, flexBasis: "45%", minHeight: 64, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 10, paddingVertical: 8 },
-  subjectChipText: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  subjectChip: { flexGrow: 1, flexBasis: "45%", minHeight: 64, borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: 12, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 10, paddingVertical: 8 },
+  subjectChipText: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
 
   typedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
-  typedInput: { flex: 1, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, backgroundColor: C.card, paddingHorizontal: 16, minHeight: 48, fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
-  typedSend: { width: 48, height: 48, borderRadius: RADIUS.pill, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },
+  typedField: { flex: 1 },
+  typedInput: { flex: 1, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: 8, backgroundColor: C.card, paddingHorizontal: 16, minHeight: 48, fontSize: 16, color: C.warmInk, fontFamily: FONT.body },
+  typedSend: { width: 48, height: 48, borderRadius: 8, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },
   typedSendText: { color: C.white, fontSize: 18, fontWeight: "800" },
 
   detecting: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
-  inlineError: { backgroundColor: C.warnWash, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: 12, gap: 8 },
-  inlineErrorText: { fontSize: 13, fontWeight: "700", color: C.warnInkDeep, fontFamily: FONT.body },
-  retryBtn: { alignSelf: "flex-start", borderWidth: 2, borderColor: C.sessionOfflineBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
-  retryBtnText: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
+  inlineError: { backgroundColor: C.warnWash, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, marginTop: 12, gap: 8 },
+  inlineErrorText: { fontSize: 16, fontWeight: "700", color: C.warnInkDeep, fontFamily: FONT.body },
+  retryBtn: { alignSelf: "flex-start", borderWidth: 2, borderColor: C.sessionOfflineBorder, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
+  retryBtnText: { fontSize: 16, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
 
   detectedCard: { padding: 16, marginTop: 16, gap: 10 },
   taskQuote: { borderLeftWidth: 4, borderLeftColor: C.warmControlBorder, paddingLeft: 10, gap: 2 },
-  eyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.warmInkSoft, fontFamily: FONT.body },
+  eyebrow: { fontSize: 14, fontWeight: "800", letterSpacing: 0.6, color: C.warmInkSoft, fontFamily: FONT.body },
   detectedRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
-  detectedText: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  objectiveNote: { fontSize: 12.5, fontWeight: "700", color: C.warmInkSoft, marginTop: 6, fontFamily: FONT.body },
-  link: { fontSize: 13.5, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
-  tutorChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.primaryWashDeep, borderRadius: RADIUS.pill, paddingLeft: 4, paddingRight: 10, paddingVertical: 3 },
-  tutorChipText: { fontSize: 13, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
+  detectedText: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  objectiveNote: { fontSize: 16, fontWeight: "700", color: C.warmInkSoft, marginTop: 6, fontFamily: FONT.body },
+  link: { fontSize: 16, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
+  tutorChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.primaryWashDeep, borderRadius: 6, paddingLeft: 4, paddingRight: 10, paddingVertical: 3 },
+  tutorChipText: { fontSize: 14, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
 
   reviewCard: { padding: 16, marginTop: 16, gap: 8 },
-  reviewCount: { fontSize: 13.5, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  reviewCount: { fontSize: 16, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
   reviewBtnRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   linkBtn: { paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
-  linkBtnText: { fontSize: 12.5, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
+  linkBtnText: { fontSize: 16, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
 
-  lockBadge: { position: "absolute", right: -12, bottom: -4, fontSize: 15 },
+  lockIcon: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  lockBadge: { position: "absolute", right: -4, bottom: -4, width: 22, height: 22, borderRadius: 6, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
 
-  continueSection: { marginTop: 16, backgroundColor: C.tealWash, borderWidth: 2, borderColor: C.successBorderTint, borderRadius: 18, padding: 13 },
-  continueHead: { fontSize: 12.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.successInkDeep, fontFamily: FONT.body },
-  continueRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.successBorderTint, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 9 },
-  continueTitle: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  continueSub: { fontSize: 12, fontWeight: "700", color: C.successInkDeep, marginTop: 1, fontFamily: FONT.body },
-  continueArrow: { fontSize: 17, color: C.successInkDeep, fontWeight: "800" },
+  continueSection: { marginTop: 16, backgroundColor: C.tealWash, borderWidth: 2, borderColor: C.successBorderTint, borderRadius: 12, padding: 16 },
+  continueHead: { fontSize: 16, fontWeight: "800", letterSpacing: 0.5, color: C.successInkDeep, fontFamily: FONT.body },
+  continueRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.successBorderTint, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 9 },
+  continueTitle: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  continueSub: { fontSize: 16, fontWeight: "700", color: C.successInkDeep, marginTop: 1, fontFamily: FONT.body },
+  continueArrow: { fontSize: 18, color: C.successInkDeep, fontWeight: "800" },
 
-  recentHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, marginBottom: 10, color: C.warmInk },
-  recentRow: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.card, borderRadius: RADIUS.lg, padding: 12, ...shadow(2) },
-  recentTitle: { fontWeight: "800", fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
-  recentMeta: { fontSize: 12, marginTop: 1, color: C.warmInkSoft, fontFamily: FONT.body },
-  recentStatus: { fontWeight: "800", fontSize: 11.5, fontFamily: FONT.body },
+  recentHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, marginBottom: 10, color: C.warmInk },
+  recentRow: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.card, borderRadius: 8, padding: 12 },
+  recentTitle: { fontWeight: "800", fontSize: 16, color: C.warmInk, fontFamily: FONT.body },
+  recentMeta: { fontSize: 14, marginTop: 1, color: C.warmInkSoft, fontFamily: FONT.body },
+  recentStatus: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
 
-  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  softBtnText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  softBtnText: { fontSize: 16, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
   dim: { opacity: 0.55 },
-  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden" },
+  primary: { width: "100%", borderRadius: 8, overflow: "hidden" },
   primaryGrad: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   primaryText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
 });

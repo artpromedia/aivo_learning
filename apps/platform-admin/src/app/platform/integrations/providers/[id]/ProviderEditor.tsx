@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
-import { ReadFailure } from "@/components/platform-admin-b/CrossServiceRead";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
 import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";
@@ -188,7 +188,7 @@ export function ProviderEditor({ providerId, operator }: { providerId: string; o
           <div>
             <h2 className="text-base font-bold text-ink">{provider.displayName}</h2>
             <p className="font-mono text-xs text-slate-500">
-              {provider.canonicalId} · adapter {provider.adapterFamily} · v{provider.version}
+              {provider.canonicalId} · {t("adapterFamily", { family: provider.adapterFamily })} · v{provider.version}
             </p>
           </div>
           <Badge tone={meta.tone}>
@@ -361,7 +361,7 @@ export function ProviderEditor({ providerId, operator }: { providerId: string; o
               <div key={receipt.id} className="rounded-lg border border-plane-100 p-3">
                 <p className="text-xs font-bold text-ink">
                   {receipt.outcome === "passed" ? t("passed") : t("failed")} · v{receipt.version} ·{" "}
-                  <span className="font-mono text-xs text-slate-500">corr {receipt.correlationId.slice(0, 8)}</span>
+                  <span className="font-mono text-xs text-slate-500">{t("correlationReference", { id: receipt.correlationId.slice(0, 8) })}</span>
                 </p>
                 <ul className="mt-1 space-y-0.5">
                   {receipt.checks.map((check) => (

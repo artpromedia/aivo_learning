@@ -4,6 +4,7 @@
  * moves to the browser; a truncated aggregation says so.
  */
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { formatMetric, isReadable } from "@aivo/admin-contracts";
 import type { QueueView } from "@/lib/admin-dashboard/types";
@@ -44,7 +45,7 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
   return (
     <AdminStaticCard className="flex h-full flex-col gap-3" surface="panel">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-heading text-[17px] font-bold text-ink">{ft(t, queue.title)}</h3>
+        <h3 className="font-heading text-lg font-bold text-ink">{ft(t, queue.title)}</h3>
         {isReadable(queue.state) && queue.rows.length > 0 ? (
           <span className="rounded-full border border-ws-border bg-card px-2 py-0.5 text-xs text-muted">
             {t("admin.dashboard.queue.showing", {
@@ -59,9 +60,9 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
         ) : null}
         <Link
           href={queue.console.href}
-          className="ms-auto text-sm font-semibold text-primary hover:underline"
+          className="ms-auto inline-flex items-center gap-1 text-sm font-semibold text-ink hover:underline"
         >
-          {ft(t, queue.console.label)} <span aria-hidden="true">→</span>
+          {ft(t, queue.console.label)} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
       {!isReadable(queue.state) ? (

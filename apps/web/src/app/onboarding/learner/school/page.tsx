@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/components/primitives";
 import { SchoolAffiliationForm } from "@/components/parent/curriculum/SchoolAffiliationForm";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export default function SchoolStepPage() {
   const t = useTranslations("onboarding");
@@ -49,18 +50,18 @@ export default function SchoolStepPage() {
       }}
     >
       <header className="flex w-full max-w-[640px] items-center justify-between py-5">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
-        <Link href="/parent/home" className="text-[13.5px] font-extrabold text-muted">
+        <AivoLogo className="h-[30px] w-auto" />
+        <Link href="/parent/home" className="text-sm font-extrabold text-muted">
           {t("maybeLater")}
         </Link>
       </header>
 
       <main className="flex w-full max-w-[640px] flex-1 flex-col pb-10">
         <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
-          <h1 className="font-heading text-[26px] font-bold text-ink">
+          <h1 className="font-heading text-2xl font-bold text-ink">
             {name ? ts("title", { name }) : ts("titleGeneric")}
           </h1>
-          <p className="mb-6 mt-1.5 text-[14.5px] leading-relaxed text-muted">{ts("subtitle")}</p>
+          <p className="mb-6 mt-1.5 text-sm leading-relaxed text-muted">{ts("subtitle")}</p>
 
           <SchoolAffiliationForm
             learnerId={learnerId}

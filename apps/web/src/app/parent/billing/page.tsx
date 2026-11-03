@@ -20,9 +20,9 @@ export default async function ParentBillingCenterPage({
   const { added, learnerId } = await searchParams;
   const t = await getTranslations("billing.page");
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6" data-testid="household-billing-root">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6" data-testid="household-billing-root">
       {added === "1" ? (
-        <div className="mb-8 rounded-[18px] border border-subtle bg-card px-6 py-8">
+        <div className="mb-6 rounded-panel border border-default bg-card px-5 py-8 sm:px-8">
           <CheckoutStatusPanel
             learnerId={learnerId ?? null}
             planLabel={t("individualPlan")}

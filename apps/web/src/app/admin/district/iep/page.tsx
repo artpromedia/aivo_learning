@@ -3,17 +3,16 @@
 import * as React from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { DistrictSettings } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { gridStateFrom, statValue } from "@/lib/admin-dashboard/grid-state";
 import { IepLifecycleOps } from "@/components/admin/IepLifecycleOps";
-
-const fmt = (n: number) => n.toLocaleString();
 
 const titleCase = (s: string | null) =>
   s ? s.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—";
@@ -37,13 +36,6 @@ function reviewStatus(reviewDate: string | null): ReviewStatus {
   if (day <= today + 30 * 24 * 60 * 60 * 1000) return "due";
   return "ok";
 }
-
-const TONE: Record<string, string> = {
-  neutral: "text-ink",
-  amber: "text-amber-600",
-  red: "text-red-600",
-  green: "text-emerald-600",
-};
 
 /**
  * Per-learner drill-down gate (design §7 — off by default for District),
@@ -71,7 +63,7 @@ function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
 export default function DistrictIepPage() {
   const t = useTranslations("admin.district.pages");
   const tcol = useTranslations("admin.cols");
-  const tc = useTranslations("common");
+  const locale = useLocale();
   const sum = useResult(() => api.getDistrictIepSummary(), []);
   const lrn = useResult(() => api.getDistrictIepLearners(), []);
   const ev = useResult(() => api.getDistrictIepEvaluations(), []);
@@ -84,36 +76,65 @@ export default function DistrictIepPage() {
   const s = sum.status === "success" ? sum.data : undefined;
   const learners = lrn.status === "success" ? lrn.data?.iepLearners ?? [] : [];
   const evals = ev.status === "success" ? ev.data?.evaluations ?? [] : [];
-
-  const tiles = s
-    ? [
-        { label: t("activeIeps"), value: s.active, tone: "neutral" },
-        { label: t("dueIn30"), value: s.reviewsDueIn30Days, tone: "amber" },
-        { label: t("overdueReviews"), value: s.overdue, tone: "red" },
-        { label: t("evalsInProgress"), value: s.evaluationsInProgress, tone: "neutral" },
-        { label: t("drafts"), value: s.drafts, tone: "neutral" },
-        { label: t("awaitingSignatures"), value: s.awaitingSignatures, tone: "amber" },
-        { label: t("finalisedThisMonth"), value: s.finalisedThisMonth, tone: "green" },
-      ]
-    : [];
-
-  const COLS = "grid min-w-[820px] grid-cols-[1.6fr_0.7fr_1fr_1.2fr_1.1fr_1.1fr] gap-2.5";
-  const EVAL_COLS = "grid min-w-[640px] grid-cols-[1.8fr_0.7fr_1fr_1fr] gap-2.5";
+  const numberFormat = new Intl.NumberFormat(locale);
+  const learnerState = gridStateFrom(lrn, (data) => ({
+    rows: data.iepLearners.map((row) => ({ ...row, id: row.iepId })),
+  }));
+  const evaluationState = gridStateFrom(ev, (data) => ({ rows: data.evaluations }));
+  const learnerColumns: AdminGridColumn<(typeof learners)[number] & { id: string }>[] = [
+    {
+      key: "learner",
+      label: t("learnerCol"),
+      cell: (row) => <LearnerName id={row.learnerId} name={row.learnerName} drilldown={drilldown} />,
+      cardRole: "title",
+    },
+    { key: "grade", label: t("grade"), cell: (row) => row.gradeLevel ?? t("notRecorded") },
+    { key: "status", label: tcol("status"), cell: (row) => titleCase(row.status) },
+    { key: "disability", label: t("disability"), cell: (row) => titleCase(row.disabilityCategory) },
+    { key: "placement", label: t("placement"), cell: (row) => titleCase(row.placement) },
+    {
+      key: "reviewDate",
+      label: t("reviewDate"),
+      cell: (row) => {
+        const review = reviewStatus(row.reviewDate);
+        return (
+          <span className="flex items-center gap-2">
+            {fmtDate(row.reviewDate)}
+            {review === "overdue" ? (
+              <span className="rounded-chip bg-red-50 px-2 py-0.5 text-xs font-extrabold text-red-700">{t("overdueBadge")}</span>
+            ) : review === "due" ? (
+              <span className="rounded-chip bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">{t("dueSoonBadge")}</span>
+            ) : null}
+          </span>
+        );
+      },
+    },
+  ];
+  const evaluationColumns: AdminGridColumn<(typeof evals)[number]>[] = [
+    {
+      key: "learner",
+      label: t("learnerCol"),
+      cell: (row) => <LearnerName id={row.learnerId} name={row.learnerName} drilldown={drilldown} />,
+      cardRole: "title",
+    },
+    { key: "grade", label: t("grade"), cell: (row) => row.gradeLevel ?? t("notRecorded") },
+    { key: "status", label: tcol("status"), cell: (row) => titleCase(row.status) },
+    { key: "submitted", label: t("submitted"), cell: (row) => fmtDate(row.submittedAt ?? row.createdAt) },
+  ];
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("iepTitle")}</h1>
-      <p className="mb-5 text-sm text-muted-faint">{t("iepSub")}</p>
+      <AdminPageHeader title={t("iepTitle")} description={t("iepSub")} />
 
       {/* Honest drill-down notice — compliance rows stay, per-learner links are closed. */}
       {!settingsPending && !drilldown && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-[14px] border border-default bg-surface px-4 py-3">
+        <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-default bg-surface px-4 py-3">
           <Lock className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
-          <p className="text-[13px] text-muted-strong">
+          <p className="text-sm text-muted-strong">
             {t("drilldownOffNote")}{" "}
             <Link
               href="/admin/district/settings"
-              className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="font-bold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {t("drilldownOpenSettings")}
             </Link>
@@ -121,126 +142,44 @@ export default function DistrictIepPage() {
         </div>
       )}
 
-      {/* compliance summary tiles */}
-      {sum.status === "loading" && <Loading label={tc("states.loading")} />}
-      {sum.status === "error" && (
-        <ErrorState
-          onRetry={sum.reload}
-          retryLabel={tc("actions.tryAgain")}
-          helpLabel={tc("actions.getHelp")}
-        />
-      )}
-      {s && (
-        <div className="mb-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {tiles.map((tile) => (
-            <div key={tile.label} className="rounded-[16px] border border-default bg-card p-[18px]">
-              <div className="text-xs font-extrabold text-muted">{tile.label}</div>
-              <div className={cn("mt-1 font-heading text-[26px] font-bold", TONE[tile.tone])}>
-                {fmt(tile.value)}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <AdminStatStrip
+        sourceId="district-iep-summary"
+        items={[
+          { id: "active", label: t("activeIeps"), value: s ? statValue(s.active, numberFormat) : null },
+          { id: "due", label: t("dueIn30"), value: s ? statValue(s.reviewsDueIn30Days, numberFormat) : null },
+          { id: "overdue", label: t("overdueReviews"), value: s ? statValue(s.overdue, numberFormat) : null, tone: "danger" },
+          { id: "evaluations", label: t("evalsInProgress"), value: s ? statValue(s.evaluationsInProgress, numberFormat) : null },
+          { id: "drafts", label: t("drafts"), value: s ? statValue(s.drafts, numberFormat) : null },
+          { id: "signatures", label: t("awaitingSignatures"), value: s ? statValue(s.awaitingSignatures, numberFormat) : null, tone: "warn" },
+          { id: "finalised", label: t("finalisedThisMonth"), value: s ? statValue(s.finalisedThisMonth, numberFormat) : null, tone: "ok" },
+        ]}
+      />
 
       {/* ADR 0010 — lifecycle pipeline, generation health, recommendations, alerts */}
       <IepLifecycleOps />
 
       {/* learners with IEPs, soonest review first */}
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("iepLearnersTitle")}</div>
-        {lrn.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {lrn.status === "error" && (
-          <ErrorState
-            onRetry={lrn.reload}
-            retryLabel={tc("actions.tryAgain")}
-            helpLabel={tc("actions.getHelp")}
-          />
-        )}
-        {lrn.status === "success" &&
-          (learners.length === 0 ? (
-            <EmptyState title={t("iepLearnersTitle")} body={t("noIeps")} />
-          ) : (
-            <div className="overflow-x-auto">
-              <div
-                className={cn(
-                  COLS,
-                  "border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint",
-                )}
-              >
-                <span>{t("learnerCol")}</span>
-                <span>{t("grade")}</span>
-                <span>{tcol("status")}</span>
-                <span>{t("disability")}</span>
-                <span>{t("placement")}</span>
-                <span>{t("reviewDate")}</span>
-              </div>
-              {learners.map((row) => {
-                const rs = reviewStatus(row.reviewDate);
-                return (
-                  <div key={row.iepId} className={cn(COLS, "items-center border-b border-subtle py-3 last:border-0")}>
-                    <LearnerName id={row.learnerId} name={row.learnerName} drilldown={drilldown} />
-                    <span className="text-[13px] text-muted-strong">{row.gradeLevel ?? "—"}</span>
-                    <span className="text-[13px] text-muted-strong">{titleCase(row.status)}</span>
-                    <span className="truncate text-[13px] text-muted-strong">{titleCase(row.disabilityCategory)}</span>
-                    <span className="truncate text-[13px] text-muted-strong">{titleCase(row.placement)}</span>
-                    <span className="flex items-center gap-2 text-[13px] text-muted-strong">
-                      {fmtDate(row.reviewDate)}
-                      {rs === "overdue" && (
-                        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-extrabold text-red-700">
-                          {t("overdueBadge")}
-                        </span>
-                      )}
-                      {rs === "due" && (
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
-                          {t("dueSoonBadge")}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-      </div>
+      <AdminDataGrid
+        heading={t("iepLearnersTitle")}
+        columns={learnerColumns}
+        state={learnerState}
+        rowName={(row) => row.learnerName}
+        onRetry={lrn.reload}
+        emptyTitle={t("iepLearnersTitle")}
+        emptyBody={t("noIeps")}
+      />
 
       {/* evaluations in progress — the pipeline that precedes an IEP */}
-      <div className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("evaluationsTitle")}</div>
-        {ev.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {ev.status === "error" && (
-          <ErrorState
-            onRetry={ev.reload}
-            retryLabel={tc("actions.tryAgain")}
-            helpLabel={tc("actions.getHelp")}
-          />
-        )}
-        {ev.status === "success" &&
-          (evals.length === 0 ? (
-            <EmptyState title={t("evaluationsTitle")} body={t("noEvaluations")} />
-          ) : (
-            <div className="overflow-x-auto">
-              <div
-                className={cn(
-                  EVAL_COLS,
-                  "border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint",
-                )}
-              >
-                <span>{t("learnerCol")}</span>
-                <span>{t("grade")}</span>
-                <span>{tcol("status")}</span>
-                <span>{t("submitted")}</span>
-              </div>
-              {evals.map((row) => (
-                <div key={row.id} className={cn(EVAL_COLS, "items-center border-b border-subtle py-3 last:border-0")}>
-                  <LearnerName id={row.learnerId} name={row.learnerName} drilldown={drilldown} />
-                  <span className="text-[13px] text-muted-strong">{row.gradeLevel ?? "—"}</span>
-                  <span className="text-[13px] text-muted-strong">{titleCase(row.status)}</span>
-                  <span className="text-[13px] text-muted-strong">{fmtDate(row.submittedAt ?? row.createdAt)}</span>
-                </div>
-              ))}
-            </div>
-          ))}
+      <div className="mt-5">
+        <AdminDataGrid
+          heading={t("evaluationsTitle")}
+          columns={evaluationColumns}
+          state={evaluationState}
+          rowName={(row) => row.learnerName}
+          onRetry={ev.reload}
+          emptyTitle={t("evaluationsTitle")}
+          emptyBody={t("noEvaluations")}
+        />
       </div>
     </div>
   );
@@ -252,11 +191,11 @@ export default function DistrictIepPage() {
  * link is withheld.
  */
 function LearnerName({ id, name, drilldown }: { id: string; name: string; drilldown: boolean }) {
-  if (!drilldown) return <span className="truncate text-[13.5px] font-extrabold text-ink">{name}</span>;
+  if (!drilldown) return <span className="truncate text-sm font-extrabold text-ink">{name}</span>;
   return (
     <Link
       href={`/admin/district/learners/${id}`}
-      className="truncate text-[13.5px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="truncate text-sm font-extrabold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
     >
       {name}
     </Link>

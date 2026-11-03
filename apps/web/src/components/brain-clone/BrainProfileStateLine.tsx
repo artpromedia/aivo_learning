@@ -106,7 +106,7 @@ export function BrainProfileStateLine({ copy, className, ...input }: BrainProfil
   return (
     <p
       data-testid="brain-profile-state-line"
-      className={`text-[12.5px] font-bold text-muted-strong ${className ?? ""}`}
+      className={`text-xs font-bold text-muted-strong ${className ?? ""}`}
     >
       {segments.join(" · ")}
     </p>

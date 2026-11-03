@@ -27,7 +27,7 @@ const SOURCE_META: Record<TeacherRosterEntry["source"], { label: string; cls: st
 function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
   const m = SOURCE_META[source];
   if (!m) return null;
-  return <span className={cn("rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold", m.cls)}>{m.label}</span>;
+  return <span className={cn("rounded-pill px-2 py-0.5 text-xs font-extrabold", m.cls)}>{m.label}</span>;
 }
 
 export default function TeacherStudentsPage() {
@@ -55,14 +55,14 @@ export default function TeacherStudentsPage() {
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-[15px] text-muted">
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-base text-muted">
             {students.status === "success" ? t("subtitle", { count: rows.length }) : tc("states.loading")}
           </p>
         </div>
         <Link
           href="/teacher/learners/provision"
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <UserPlus className="size-4" aria-hidden /> Add learner
         </Link>
@@ -75,17 +75,17 @@ export default function TeacherStudentsPage() {
         )}
         {students.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} body={t("emptyBody")} variant="compact" />}
         {students.status === "success" && rows.length > 0 && (
-          <div className="overflow-hidden rounded-[18px] border border-default bg-card">
-            <div className="grid grid-cols-[2fr_1fr_1fr_1fr_0.8fr] gap-2.5 border-b border-subtle px-5 py-3.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <div className="overflow-hidden rounded-lg border border-default bg-card">
+            <div className="grid grid-cols-[2fr_1fr_1fr_1fr_0.8fr] gap-2.5 border-b border-subtle px-5 py-3.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
               <span>{t("colStudent")}</span><span>{t("colIep")}</span><span>{t("colMastery")}</span><span>{t("colActive")}</span><span />
             </div>
             {rows.map((r) => (
               <div key={r.id} className="grid grid-cols-[2fr_1fr_1fr_1fr_0.8fr] items-center gap-2.5 border-b border-subtle px-5 py-3.5 last:border-0">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: r.avatarColor }}>{r.initials}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ background: r.avatarColor }}>{r.initials}</span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[13.5px] font-extrabold text-ink">{r.name}</span>
+                      <span className="truncate text-sm font-extrabold text-ink">{r.name}</span>
                       {enrollmentById.get(r.id) && <SourceChip source={enrollmentById.get(r.id)!.source} />}
                       <AttentionReason attention={r.attention} />
                     </div>
@@ -94,12 +94,12 @@ export default function TeacherStudentsPage() {
                 </div>
                 <span>
                   {r.hasIep
-                    ? <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">{t("iepYes")}</span>
-                    : <span className="text-[13px] text-muted-faint">{t("iepNo")}</span>}
+                    ? <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-xs font-extrabold text-primary-dark">{t("iepYes")}</span>
+                    : <span className="text-sm text-muted-faint">{t("iepNo")}</span>}
                 </span>
                 <MasteryChip mastery={r.mastery} pct={r.masteryPct} />
-                <span className="text-[12.5px] text-muted">{r.lastActive}</span>
-                <button type="button" onClick={() => setSelected(r)} className="justify-self-start rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
+                <span className="text-xs text-muted">{r.lastActive}</span>
+                <button type="button" onClick={() => setSelected(r)} className="justify-self-start rounded-md border border-subtle bg-card px-3.5 py-1.5 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
               </div>
             ))}
           </div>
@@ -121,7 +121,7 @@ export default function TeacherStudentsPage() {
         description={selected?.focus}
         icon={
           selected ? (
-            <span className="grid size-12 place-items-center rounded-full text-[15px] font-extrabold text-white" style={{ background: selected.avatarColor }}>{selected.initials}</span>
+            <span className="grid size-12 place-items-center rounded-full text-base font-extrabold text-white" style={{ background: selected.avatarColor }}>{selected.initials}</span>
           ) : undefined
         }
       >
@@ -129,22 +129,22 @@ export default function TeacherStudentsPage() {
           <dl className="grid grid-cols-2 gap-4">
             <div>
               <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colIep")}</dt>
-              <dd className="text-[14.5px] font-extrabold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
+              <dd className="text-sm font-extrabold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
             </div>
             <div>
               <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
-              <dd className="text-[14.5px] font-extrabold">
+              <dd className="text-sm font-extrabold">
                 <MasteryChip mastery={selected.mastery} pct={selected.masteryPct} />
               </dd>
             </div>
             <div>
               <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colActive")}</dt>
-              <dd className="text-[14.5px] font-extrabold text-ink">{selected.lastActive}</dd>
+              <dd className="text-sm font-extrabold text-ink">{selected.lastActive}</dd>
             </div>
             {selected.goalsCount != null && (
               <div>
                 <dt className="mb-1 text-xs font-bold text-muted-faint">Goals</dt>
-                <dd className="text-[14.5px] font-extrabold text-ink">{selected.goalsCount}</dd>
+                <dd className="text-sm font-extrabold text-ink">{selected.goalsCount}</dd>
               </div>
             )}
             {selectedEnrollment && (
@@ -156,7 +156,7 @@ export default function TeacherStudentsPage() {
             {selectedEnrollment?.parentEmail && (
               <div>
                 <dt className="mb-1 text-xs font-bold text-muted-faint">Parent</dt>
-                <dd className="text-[14.5px] font-extrabold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
+                <dd className="text-sm font-extrabold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
                 {selectedEnrollment.parentName && <dd className="text-xs text-muted">{selectedEnrollment.parentEmail}</dd>}
               </div>
             )}

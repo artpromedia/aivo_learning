@@ -106,7 +106,7 @@ describe("AuthAppPrompt (server component)", () => {
     await render(el);
     const aside = container!.querySelector('[data-testid="auth-app-prompt"]')!;
     expect(aside).toBeTruthy();
-    expect(aside.textContent).toContain("Prefer the AIVO app?");
+    expect(aside.textContent).toContain("Prefer the Aivo app?");
     expect(aside.textContent).toContain("Continue on iPhone, iPad, or Android.");
     expect([...aside.querySelectorAll("a")].map((a) => a.dataset.store)).toEqual(["apple"]);
     expect(aside.querySelector("a")!.getAttribute("href")).toBe(APPLE);

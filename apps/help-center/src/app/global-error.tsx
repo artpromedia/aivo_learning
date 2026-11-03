@@ -19,7 +19,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
     <html lang="en">
       <body className="bg-canvas font-sans">
         <main id="main" className="mx-auto w-full max-w-[1080px] px-6 py-16">
-          <section role="alert" className="mx-auto max-w-md rounded-card border border-subtle bg-card p-8 text-center shadow-card">
+          <section role="alert" className="mx-auto max-w-md rounded-card border border-subtle bg-card p-8 text-center ">
             <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink outline-none">
               We couldn&apos;t load this page
             </h1>
@@ -31,13 +31,13 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
               <button
                 type="button"
                 onClick={() => reset()}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-pill bg-gradient-primary px-[22px] py-2.5 text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-pill bg-action hover:bg-action-hover px-[22px] py-2.5 text-base font-semibold text-action-fg  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 Try again
               </button>
               <Link
                 href="/contact"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-pill border border-primary-light/60 bg-white px-[22px] py-2.5 text-base font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-pill border border-primary-light/60 bg-canvas px-[22px] py-2.5 text-base font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 Contact support
               </Link>

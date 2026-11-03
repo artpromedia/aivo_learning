@@ -27,6 +27,7 @@ import {
   Ruler,
   Sparkles,
 } from "lucide-react";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { dataStateTone, skillStateTone, type SourceEnvelope } from "@aivo/adaptive-states";
 import { StateChip } from "@/components/adaptive/StateChip";
 import { useResult } from "@/lib/api/useResult";
@@ -72,7 +73,7 @@ function OverviewCard({
   return (
     <div
       className={
-        "rounded-2xl border border-default bg-card p-5 shadow-card" +
+        "rounded-card border border-default bg-card p-5 shadow-none" +
         (wide ? " md:col-span-2" : "")
       }
     >
@@ -80,7 +81,7 @@ function OverviewCard({
         {icon}
         <div
           className={
-            "text-[10.5px] font-extrabold uppercase tracking-[0.12em] " +
+            "text-xs font-extrabold uppercase tracking-[0.12em] " +
             (eyebrowClass ?? "text-muted")
           }
         >
@@ -93,7 +94,7 @@ function OverviewCard({
 }
 
 function EmptyLine({ children }: { children: React.ReactNode }) {
-  return <p className="text-[13px] leading-relaxed text-muted">{children}</p>;
+  return <p className="text-sm leading-relaxed text-muted">{children}</p>;
 }
 
 /** Grade-level GOAL vs PRESENTED-AT — read-only from the existing
@@ -112,11 +113,11 @@ function LevelsCard({ learnerId, name }: { learnerId: string; name: string }) {
   return (
     <OverviewCard
       eyebrow={t("eyebrow")}
-      icon={<Ruler className="size-[15px] text-primary" aria-hidden />}
+      icon={<Ruler className="size-[15px] text-action" aria-hidden />}
       wide
     >
       {levels.status === "loading" ? (
-        <div className="h-16 animate-pulse rounded-xl bg-slate-100" aria-hidden />
+        <div className="h-16 animate-pulse rounded-card bg-slate-100" aria-hidden />
       ) : levels.status === "success" && levels.data && Object.keys(levels.data.subjects).length > 0 ? (
         <>
           <div className="flex flex-col">
@@ -125,7 +126,7 @@ function LevelsCard({ learnerId, name }: { learnerId: string; name: string }) {
                 key={sub.subjectKey}
                 className="flex flex-wrap items-center gap-2.5 border-b border-surface py-2 last:border-b-0"
               >
-                <span className="w-24 text-[13.5px] font-extrabold text-ink">{subjectName(sub.subjectKey)}</span>
+                <span className="w-24 text-sm font-extrabold text-ink">{subjectName(sub.subjectKey)}</span>
                 {(() => {
                   const copy = levelCopy({ deliveryBand: sub.deliveryLevel, gradeBand: sub.gradeBand });
                   return (
@@ -139,7 +140,7 @@ function LevelsCard({ learnerId, name }: { learnerId: string; name: string }) {
               </div>
             ))}
           </div>
-          <p className="mt-2.5 text-[11.5px] font-bold text-muted-faint">{t("note", { name })}</p>
+          <p className="mt-2.5 text-xs font-bold text-muted">{t("note", { name })}</p>
         </>
       ) : (
         <div className="flex flex-col gap-1.5">
@@ -161,16 +162,16 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
   if (envelope === null) {
     return (
       <div className="grid gap-3.5 md:grid-cols-2" aria-hidden data-testid="parent-adaptive-loading">
-        <div className="h-36 animate-pulse rounded-2xl bg-slate-100" />
-        <div className="h-36 animate-pulse rounded-2xl bg-slate-100" />
+        <div className="h-36 animate-pulse rounded-card bg-slate-100" />
+        <div className="h-36 animate-pulse rounded-card bg-slate-100" />
       </div>
     );
   }
   if (envelope.data == null) {
     return (
-      <div className="rounded-2xl border border-dashed border-default bg-card p-6 text-center">
-        <p className="font-heading text-[16px] font-bold text-ink">{tCommon("unavailableTitle")}</p>
-        <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted">
+      <div className="rounded-card border border-dashed border-default bg-card p-6 text-center">
+        <p className="font-heading text-base font-bold text-ink">{tCommon("unavailableTitle")}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted">
           {tCommon("unavailableBody")}
         </p>
       </div>
@@ -182,10 +183,10 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
 
   return (
     <div className="space-y-3.5" data-testid="parent-adaptive-overview">
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-3 border-b border-default pb-5">
         <div className="flex-1">
-          <h2 className="font-heading text-[20px] font-bold text-ink">{t("title", { name })}</h2>
-          <p className="text-[13px] font-bold text-muted">{t("subtitle")}</p>
+          <h1 className="font-heading text-3xl font-bold text-ink">{t("title", { name })}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t("subtitle")}</p>
         </div>
         <StateChip tone={dataStateTone(envelope.state)}>
           {tData(envelope.state)}
@@ -202,22 +203,22 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
       <div className="grid gap-3.5 md:grid-cols-2">
         <OverviewCard
           eyebrow={t("activity.eyebrow")}
-          icon={<BookOpenCheck className="size-[15px] text-primary" aria-hidden />}
+          icon={<BookOpenCheck className="size-[15px] text-action" aria-hidden />}
         >
           {o.activeDays.count != null ? (
             <>
               <div className="flex items-baseline gap-2">
-                <span className="font-heading text-[26px] font-bold text-ink">
+                <span className="font-heading text-2xl font-bold text-ink">
                   {o.activeDays.count}
                 </span>
-                <span className="text-[12.5px] font-bold text-muted">{t("activity.daysLabel")}</span>
+                <span className="text-xs font-bold text-muted">{t("activity.daysLabel")}</span>
               </div>
               <ul className="mt-2 space-y-1.5">
                 {o.completed.items.slice(0, 4).map((c) => (
-                  <li key={c.sessionId} className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
-                    <span aria-hidden>{c.tutor.emoji}</span>
+                  <li key={c.sessionId} className="flex items-center gap-2 text-sm font-semibold text-ink-2">
+                    <TutorAvatar slug={c.tutor.id} size={24} />
                     <span className="flex-1 truncate">{c.title ?? c.subject}</span>
-                    <span className="text-[11.5px] font-bold text-muted-faint">
+                    <span className="text-xs font-bold text-muted">
                       {fmtDay(c.completedAtISO)}
                     </span>
                   </li>
@@ -231,14 +232,14 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
 
         <OverviewCard
           eyebrow={t("skills.eyebrow")}
-          icon={<Sparkles className="size-[15px] text-primary" aria-hidden />}
+          icon={<Sparkles className="size-[15px] text-action" aria-hidden />}
         >
           {o.skillsTouched.state === "live" ? (
             <div className="flex flex-wrap gap-1.5">
               {o.skillsTouched.items.map((sk) => (
                 <span
                   key={sk.skillCode}
-                  className="rounded-full bg-primary/10 px-2.5 py-1 text-[12px] font-extrabold text-primary-dark"
+                  className="rounded-sm bg-action/10 px-2.5 py-1 text-xs font-extrabold text-action"
                 >
                   {sk.lessonTitle ?? sk.skillCode}
                 </span>
@@ -253,13 +254,13 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
 
         <OverviewCard
           eyebrow={t("remembered.eyebrow")}
-          eyebrowClass="text-emerald-600"
-          icon={<Brain className="size-[15px] text-emerald-600" aria-hidden />}
+          eyebrowClass="text-emerald-700"
+          icon={<Brain className="size-[15px] text-emerald-700" aria-hidden />}
         >
           {o.remembered.state === "live" ? (
             <ul className="space-y-2">
               {o.remembered.items.map((r) => (
-                <li key={r.checkId} className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink-2">
+                <li key={r.checkId} className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
                   <StateChip tone={skillStateTone("remembered-later")}>
                     {tSkill("remembered-later")}
                   </StateChip>
@@ -278,14 +279,14 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
 
         <OverviewCard
           eyebrow={t("broughtBack.eyebrow")}
-          eyebrowClass="text-teal-600"
-          icon={<LifeBuoy className="size-[15px] text-teal-600" aria-hidden />}
+          eyebrowClass="text-teal-700"
+          icon={<LifeBuoy className="size-[15px] text-teal-700" aria-hidden />}
         >
           {o.broughtBack.state === "live" ? (
             <>
               <ul className="space-y-2">
                 {o.broughtBack.items.map((b) => (
-                  <li key={b.checkId} className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink-2">
+                  <li key={b.checkId} className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
                     <StateChip tone={skillStateTone(b.upgradedToAlmost ? "building" : "lapsed-restored")}>
                       {tSkill(b.upgradedToAlmost ? "building" : "lapsed-restored")}
                     </StateChip>
@@ -295,7 +296,7 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[11.5px] font-bold text-muted-faint">{t("broughtBack.note")}</p>
+              <p className="mt-2 text-xs font-bold text-muted">{t("broughtBack.note")}</p>
             </>
           ) : (
             <EmptyLine>{t("broughtBack.empty")}</EmptyLine>
@@ -304,12 +305,12 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
 
         <OverviewCard
           eyebrow={t("upcoming.eyebrow")}
-          icon={<CalendarClock className="size-[15px] text-primary" aria-hidden />}
+          icon={<CalendarClock className="size-[15px] text-action" aria-hidden />}
         >
           {o.upcomingReviews.state === "live" ? (
             <ul className="space-y-2">
               {o.upcomingReviews.items.map((u) => (
-                <li key={u.checkId} className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink-2">
+                <li key={u.checkId} className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
                   <StateChip tone={skillStateTone("review-due")}>
                     {u.dueState === "due"
                       ? tSkill("review-due")
@@ -326,17 +327,17 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
 
         <OverviewCard
           eyebrow={t("choices.eyebrow")}
-          icon={<Hand className="size-[15px] text-primary" aria-hidden />}
+          icon={<Hand className="size-[15px] text-action" aria-hidden />}
         >
           {o.choices.state === "live" ? (
             <ul className="space-y-1.5">
               {o.choices.items.map((c) => (
-                <li key={c.eventId} className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
-                  <span aria-hidden>{c.chosenTutor.emoji}</span>
+                <li key={c.eventId} className="flex items-center gap-2 text-sm font-semibold text-ink-2">
+                  <TutorAvatar slug={c.chosenTutor.id} size={24} />
                   <span className="flex-1">
                     {t("choices.item", { name, tutor: c.chosenTutor.name })}
                   </span>
-                  <span className="text-[11.5px] font-bold text-muted-faint">{fmtDay(c.atISO)}</span>
+                  <span className="text-xs font-bold text-muted">{fmtDay(c.atISO)}</span>
                 </li>
               ))}
             </ul>
@@ -349,17 +350,17 @@ export function FamilyAdaptiveOverview({ learnerId }: { learnerId: string }) {
       <div className="flex flex-wrap gap-2.5">
         <Link
           href={`/parent/learners/${learnerId}/plan-changes`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 shadow-card hover:bg-surface"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-default bg-card px-4 py-2 text-sm font-extrabold text-ink-2 shadow-none hover:bg-surface"
         >
           {tCommon("viewPlanChanges")}
-          <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+          <ChevronRight className="size-4 text-muted" aria-hidden />
         </Link>
         <Link
           href={`/parent/learners/${learnerId}/digest`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 shadow-card hover:bg-surface"
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-default bg-card px-4 py-2 text-sm font-extrabold text-ink-2 shadow-none hover:bg-surface"
         >
           {tCommon("viewDigest")}
-          <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+          <ChevronRight className="size-4 text-muted" aria-hidden />
         </Link>
       </div>
     </div>

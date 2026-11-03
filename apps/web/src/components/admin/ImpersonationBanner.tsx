@@ -13,11 +13,11 @@ export function ImpersonationBanner() {
   return (
     <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-100 px-5 py-2.5 sm:px-6" role="alert">
       <LogIn className="size-[17px] shrink-0 text-amber-700" aria-hidden />
-      <span className="text-[13.5px] font-bold text-amber-900">{t("banner", { name })}</span>
+      <span className="text-sm font-bold text-amber-900">{t("banner", { name })}</span>
       <button
         type="button"
         onClick={stopImpersonation}
-        className="ml-auto rounded-[9px] bg-amber-800 px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
+        className="ml-auto rounded-md bg-amber-800 px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
       >
         {t("exit")}
       </button>

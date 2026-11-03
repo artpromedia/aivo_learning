@@ -3,8 +3,11 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readSecuritySource } from "@/lib/platform-api/server";
 import { SecurityClient } from "./SecurityClient";
+import { getTranslations } from "next-intl/server";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 
 export default async function SecurityPage() {
+  const t = await getTranslations("platformB.security");
   const session = await requireConsole("security");
   const canManage = mayManage(session, "security");
   // Server read feeds the stat strip ONLY; the incident list is fetched by the
@@ -24,17 +27,18 @@ export default async function SecurityPage() {
           (real POST + audit), also opened by the palette's ?new=incident
           intent — the header carries no server-side CTA. */}
       <PageHeader
-        title="Security operations"
-        subtitle="Incidents, risks, and policy."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        sourceId={SOURCE_IDS.securityIncidents}
         provenance={src}
         items={[
-          { label: "Open", value: v(open) },
-          { label: "Investigating", value: v(investigating), tone: "warn" },
-          { label: "Critical", value: v(critical), tone: "danger" },
-          { label: "Resolved", value: v(resolved), tone: "ok" },
+          { label: t("open"), value: v(open) },
+          { label: t("investigating"), value: v(investigating), tone: "warn" },
+          { label: t("critical"), value: v(critical), tone: "danger" },
+          { label: t("resolved"), value: v(resolved), tone: "ok" },
         ]}
       />
       <SecurityClient canManage={canManage} operator={operatorOf(session)} />

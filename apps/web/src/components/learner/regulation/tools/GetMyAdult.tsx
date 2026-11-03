@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
   flushAdultNotifyQueue,
@@ -107,7 +108,7 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
 
   const body = (
     <div className="text-center">
-      <p className="mx-auto max-w-[420px] text-[16px] font-semibold text-muted">
+      <p className="mx-auto max-w-[420px] text-base font-semibold text-muted">
         {t("adult.body")}
       </p>
 
@@ -116,9 +117,9 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
         onClick={() => void send()}
         aria-busy={state === "sending"}
         data-testid="get-my-adult-button"
-        className="mt-5 inline-flex min-h-[56px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-red-200 bg-red-50 px-7 py-3 font-heading text-[17.5px] font-bold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+        className="mt-5 inline-flex min-h-[56px] w-full max-w-[360px] items-center justify-center gap-2.5 rounded-2xl border-2 border-red-200 bg-red-50 px-7 py-3 font-heading text-lg font-bold text-red-800 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
       >
-        <span aria-hidden>🧑‍🏫</span>
+      <LearnerUiIcon name="user" className="size-5" />
         {retrying ? t("adult.tryAgain") : t("adult.button")}
       </button>
 
@@ -132,42 +133,42 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
         className="mx-auto mt-4 max-w-[420px]"
       >
         {state === "sending" ? (
-          <p className="text-[15.5px] font-bold text-muted">{t("adult.sending")}</p>
+          <p className="text-base font-bold text-muted">{t("adult.sending")}</p>
         ) : null}
         {state === "sent" ? (
           <>
-            <p className="text-[16px] font-bold text-emerald-700">{t("adult.sent")}</p>
-            <p className="mt-1 text-[14px] font-semibold text-muted">{t("adult.sentSub")}</p>
+            <p className="text-base font-bold text-emerald-700">{t("adult.sent")}</p>
+            <p className="mt-1 text-sm font-semibold text-muted">{t("adult.sentSub")}</p>
           </>
         ) : null}
         {state === "queued" ? (
           <>
-            <p className="text-[16px] font-bold text-amber-700">
+            <p className="text-base font-bold text-amber-700">
               {offline ? t("adult.queuedOffline") : t("adult.queuedWaiting")}
             </p>
-            <p className="mt-1 text-[14px] font-semibold text-muted">{t("adult.queuedNotSeen")}</p>
+            <p className="mt-1 text-sm font-semibold text-muted">{t("adult.queuedNotSeen")}</p>
           </>
         ) : null}
         {state === "no_adult" ? (
           <>
-            <p className="text-[16px] font-bold text-red-800">{t("adult.noAdult")}</p>
-            <p className="mt-1 text-[14px] font-semibold text-muted">{t("adult.noAdultSub")}</p>
+            <p className="text-base font-bold text-red-800">{t("adult.noAdult")}</p>
+            <p className="mt-1 text-sm font-semibold text-muted">{t("adult.noAdultSub")}</p>
           </>
         ) : null}
         {state === "failed" ? (
           <>
-            <p className="text-[16px] font-bold text-red-800">{t("adult.failed")}</p>
-            <p className="mt-1 text-[14px] font-semibold text-muted">{t("adult.failedSub")}</p>
+            <p className="text-base font-bold text-red-800">{t("adult.failed")}</p>
+            <p className="mt-1 text-sm font-semibold text-muted">{t("adult.failedSub")}</p>
           </>
         ) : null}
         {pending > 0 && state !== "sent" ? (
-          <p data-testid="get-my-adult-pending" className="mt-2 text-[13.5px] font-bold text-muted-faint">
+          <p data-testid="get-my-adult-pending" className="mt-2 text-sm font-bold text-muted-faint">
             {t("adult.pending", { count: pending })}
           </p>
         ) : null}
       </div>
 
-      <p className="mx-auto mt-5 max-w-[420px] text-[13px] font-bold text-muted-faint">
+      <p className="mx-auto mt-5 max-w-[420px] text-sm font-bold text-muted-faint">
         {t("adult.alwaysWorks")}
       </p>
     </div>
@@ -176,7 +177,7 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   if (bare) return body;
 
   return (
-    <ToolPanel title={t("adult.title")} emoji="🧑‍🏫" doneLabel={t("done")} onDone={onDone}>
+    <ToolPanel title={t("adult.title")} emoji={<LearnerUiIcon name="user" />} doneLabel={t("done")} onDone={onDone}>
       {body}
     </ToolPanel>
   );

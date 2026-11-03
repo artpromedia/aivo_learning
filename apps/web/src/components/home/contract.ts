@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { ResolvedTaskAction } from "./task-actions";
 import type { RoleTask } from "@aivo/role-tasks";
 
@@ -169,8 +171,7 @@ export interface HomeTask {
   taskKind?: string;
   taskAction?: ResolvedTaskAction;
   roleTask?: RoleTask;
-  /** Emoji signifier (design boards use emoji as signifiers only). */
-  icon?: string;
+  icon?: ReactNode;
   title: string;
   /** Context line: learner/class · why it matters. */
   context?: string;

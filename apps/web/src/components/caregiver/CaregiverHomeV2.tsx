@@ -24,7 +24,21 @@ import * as React from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { Check } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  Check,
+  Dumbbell,
+  FileText,
+  Heart,
+  MessageCircle,
+  MessageSquare,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  ThumbsUp,
+} from "lucide-react";
 import type {
   ActivityEvent,
   HomeworkAssignment,
@@ -34,6 +48,7 @@ import type {
 } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
 import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { hasKind, hasUnreadableKinds } from "@aivo/role-tasks";
 import { cn } from "@/lib/cn";
@@ -44,6 +59,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { AccessRevoked } from "@/components/states";
 import { Skeleton } from "@/components/states/Skeleton";
+import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 import {
   AccessRestrictedState,
   CompactEmptyState,
@@ -84,22 +100,47 @@ export function CaregiverHomeV2({ name }: { name: string }) {
   const scopeCopy = useTranslations("d1Routes.caregiverScope");
   const locale = useLocale();
   const scope = useCaregiverScope();
+  const dateLine = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+  const header = (
+    <HomeContextHeader
+      greeting={name ? t("greeting", { name }) : t("greetingNoName")}
+      dateLine={dateLine}
+    />
+  );
 
   if (scope.status === "loading") return <HomeSkeleton label={th("loadingHome")} />;
   if (scope.status === "error") {
     return (
-      <ErrorState
-        title={tc("states.errorTitle")}
-        body={tc("states.errorBody")}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-        onRetry={scope.reload}
+      <RoleHomeShell
+        role="caregiver"
+        header={header}
+        primary={<HomePrimaryAction href="/caregiver/learners">{scopeCopy("allLearners")}</HomePrimaryAction>}
+        story={
+          <ErrorState
+            title={tc("states.errorTitle")}
+            body={tc("states.errorBody")}
+            retryLabel={tc("actions.tryAgain")}
+            helpLabel={tc("actions.getHelp")}
+            onRetry={scope.reload}
+          />
+        }
       />
     );
   }
   if (scope.status === "no-access") {
     // Honest card — no fabricated learner, no fake modules behind it.
-    return <EmptyState title={tca("noAccessTitle")} body={tca("noAccessBody")} />;
+    return (
+      <RoleHomeShell
+        role="caregiver"
+        header={header}
+        primary={<HomePrimaryAction href="/caregiver/learners">{scopeCopy("allLearners")}</HomePrimaryAction>}
+        story={<EmptyState title={tca("noAccessTitle")} body={tca("noAccessBody")} />}
+      />
+    );
   }
 
   const inviter = scope.invitingParentName ?? tc("theParent");
@@ -107,18 +148,19 @@ export function CaregiverHomeV2({ name }: { name: string }) {
   if (scope.revoked) {
     // Cached nothing, honest exit — the surface never quietly swaps learners.
     return (
-      <AccessRevoked
-        learnerName={scope.activeLearner ? scope.nameFor(scope.activeLearner.learnerId) : null}
-        contact={inviter}
+      <RoleHomeShell
+        role="caregiver"
+        header={header}
+        primary={<HomePrimaryAction href="/caregiver/learners">{scopeCopy("allLearners")}</HomePrimaryAction>}
+        story={
+          <AccessRevoked
+            learnerName={scope.activeLearner ? scope.nameFor(scope.activeLearner.learnerId) : null}
+            contact={inviter}
+          />
+        }
       />
     );
   }
-
-  const dateLine = new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  }).format(new Date());
 
   if (scope.suspended) {
     // The ONLY content besides the header — the amber banner earns its color.
@@ -126,14 +168,18 @@ export function CaregiverHomeV2({ name }: { name: string }) {
       (scope.activeLearner ? scope.nameFor(scope.activeLearner.learnerId) : null) ??
       tc("aLearner");
     return (
-      <div className="space-y-[18px]">
-        <HomeContextHeader
-          greeting={t("greeting", { name })}
-          dateLine={dateLine}
-          switcher={<CaregiverLearnerSwitcher />}
-        />
-        <CaregiverAccessBanner learnerLabel={learnerLabel} />
-      </div>
+      <RoleHomeShell
+        role="caregiver"
+        header={
+          <HomeContextHeader
+            greeting={name ? t("greeting", { name }) : t("greetingNoName")}
+            dateLine={dateLine}
+            switcher={<CaregiverLearnerSwitcher />}
+          />
+        }
+        primary={<HomePrimaryAction href="/caregiver/learners">{scopeCopy("allLearners")}</HomePrimaryAction>}
+        story={<CaregiverAccessBanner learnerLabel={learnerLabel} />}
+      />
     );
   }
 
@@ -142,10 +188,12 @@ export function CaregiverHomeV2({ name }: { name: string }) {
     // card, and NOTHING else mounts — no learner-scoped read fires until
     // the caregiver chooses.
     return (
-      <div className="space-y-[18px]">
-        <HomeContextHeader greeting={t("greeting", { name })} dateLine={dateLine} />
-        <GrantPickCard />
-      </div>
+      <RoleHomeShell
+        role="caregiver"
+        header={header}
+        primary={<HomePrimaryAction href="/caregiver/learners">{scopeCopy("allLearners")}</HomePrimaryAction>}
+        story={<GrantPickCard />}
+      />
     );
   }
 
@@ -231,18 +279,22 @@ function CaregiverHomeV2Content({
   const engagement = useResult<LearnerEngagement | null>(
     granted<LearnerEngagement | null>(canProgress, (id) => api.getLearnerEngagement(id), null),
     [learnerId, canProgress],
+    { timeoutMs: READ_TIMEOUT_MS },
   );
   const feed = useResult<ActivityEvent[]>(
     granted<ActivityEvent[]>(canProgress, (id) => api.getActivityFeed(id), []),
     [learnerId, canProgress],
+    { timeoutMs: READ_TIMEOUT_MS },
   );
   const homework = useResult<HomeworkAssignment[]>(
     granted<HomeworkAssignment[]>(canAssignments, (id) => api.listHomework(id), []),
     [learnerId, canAssignments],
+    { timeoutMs: READ_TIMEOUT_MS },
   );
   const sessions = useResult<Session[]>(
     granted<Session[]>(canSchedule, (id) => api.listSessions(id), []),
     [learnerId, canSchedule],
+    { timeoutMs: READ_TIMEOUT_MS },
   );
 
   /**
@@ -265,6 +317,7 @@ function CaregiverHomeV2Content({
   const conversations = useResult(
     () => (learnerId ? api.listConversations(learnerId) : api.listConversations()),
     [learnerId],
+    { timeoutMs: READ_TIMEOUT_MS },
   );
   /**
    * GL-F08: the real task feed. `observationRequested` was a hardcoded
@@ -378,19 +431,18 @@ function CaregiverHomeV2Content({
     primaryKind === "observationRequested" && primaryTask ? (
       <PrimaryActionCard
         {...common}
-        icon="📝"
+        icon={<FileText className="size-7" aria-hidden />}
         title={t("primaryObservation.title", {
           name: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
         })}
         why={t("primaryObservation.why")}
-        ctaLabel={primaryHref ? t("primaryObservation.cta") : th("taskCannotOpenYet")}
-        href={primaryHref}
-        disabled={!primaryHref}
+        ctaLabel={primaryHref ? t("primaryObservation.cta") : scopeCopy("allLearners")}
+        href={primaryHref ?? "/caregiver/learners"}
       />
     ) : primaryKind === "sharedAssignment" && primaryTask ? (
       <PrimaryActionCard
         {...common}
-        icon="📚"
+        icon={<BookOpen className="size-7" aria-hidden />}
         title={t("primaryAssignment.title", {
           name: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
         })}
@@ -398,14 +450,13 @@ function CaregiverHomeV2Content({
           ...(primaryTask.labelParams ?? {}),
           learner: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
         })}
-        ctaLabel={primaryHref ? t("primaryAssignment.cta") : th("taskCannotOpenYet")}
-        href={primaryHref}
-        disabled={!primaryHref}
+        ctaLabel={primaryHref ? t("primaryAssignment.cta") : scopeCopy("allLearners")}
+        href={primaryHref ?? "/caregiver/learners"}
       />
     ) : primaryKind === "upcomingSession" && primaryTask ? (
       <PrimaryActionCard
         {...common}
-        icon="🗣️"
+        icon={<MessageCircle className="size-7" aria-hidden />}
         title={t("primarySession.title", {
           name: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
         })}
@@ -413,14 +464,13 @@ function CaregiverHomeV2Content({
           ...(primaryTask.labelParams ?? {}),
           learner: primaryTask.learnerName ?? t("primaryObservation.aLearner"),
         })}
-        ctaLabel={primaryHref ? t("primarySession.cta") : th("taskCannotOpenYet")}
-        href={primaryHref}
-        disabled={!primaryHref}
+        ctaLabel={primaryHref ? t("primarySession.cta") : scopeCopy("allLearners")}
+        href={primaryHref ?? "/caregiver/learners"}
       />
     ) : primaryKind === "sharedUpdate" && todaysUpdate ? (
       <PrimaryActionCard
         {...common}
-        icon="📖"
+        icon={<BookOpen className="size-7" aria-hidden />}
         title={t("primaryUpdate.title", { name: learnerName })}
         why={todaysUpdate.text}
         ctaLabel={t("primaryUpdate.cta")}
@@ -429,7 +479,7 @@ function CaregiverHomeV2Content({
     ) : (
       <PrimaryActionCard
         {...common}
-        icon="💛"
+        icon={<Heart className="size-7" aria-hidden />}
         title={t("primaryCheer.title", { name: learnerName })}
         why={t("primaryCheer.why")}
         ctaLabel={t("primaryCheer.cta")}
@@ -460,7 +510,7 @@ function CaregiverHomeV2Content({
   const header = (
     <>
       <HomeContextHeader
-        greeting={t("greeting", { name })}
+        greeting={name ? t("greeting", { name }) : t("greetingNoName")}
         dateLine={dateLine}
         freshness={
           canProgress && engagement.status === "success" && engagement.data
@@ -471,10 +521,10 @@ function CaregiverHomeV2Content({
       />
       {scopeLabels.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex flex-wrap items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-[12.5px] font-bold text-ink">
-            <span aria-hidden>🛡</span>
+          <span className="inline-flex flex-wrap items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-xs font-bold text-ink">
+            <ShieldCheck className="size-4 shrink-0" aria-hidden />
             <span>{t("scope.summary", { list: scopeList, inviter })}</span>
-            <Link href="/caregiver/access" className="font-extrabold text-primary hover:underline">
+            <Link href="/caregiver/access" className="font-extrabold text-ink hover:underline">
               {t("scope.details")}
             </Link>
           </span>
@@ -492,7 +542,14 @@ function CaregiverHomeV2Content({
       taskKind: task.kind,
       taskAction: action,
       category: "due",
-      icon: task.kind === "observation_requested" ? "📝" : task.kind === "upcoming_session" ? "🗣️" : "📚",
+      icon:
+        task.kind === "observation_requested" ? (
+          <FileText className="size-5" aria-hidden />
+        ) : task.kind === "upcoming_session" ? (
+          <CalendarDays className="size-5" aria-hidden />
+        ) : (
+          <BookOpen className="size-5" aria-hidden />
+        ),
       title: t(task.labelKey, {
         ...(task.labelParams ?? {}),
         learner,
@@ -520,7 +577,7 @@ function CaregiverHomeV2Content({
               type="button"
               aria-pressed={allLearners}
               onClick={() => setAllLearners((value) => !value)}
-              className="shrink-0 text-sm font-bold text-primary"
+              className="shrink-0 text-sm font-bold text-ink"
             >
               {allLearners ? scopeCopy("activeLearner") : scopeCopy("allLearners")}
             </button>
@@ -561,7 +618,7 @@ function CaregiverHomeV2Content({
                 <>
                   {/* Narrative from REAL fields only (doc 12 G4d) — no raw
                       KPI grid, no zero-defaulting. */}
-                  <p className="text-[13.5px] leading-relaxed text-muted">
+                  <p className="text-sm leading-relaxed text-muted">
                     {t("week.narrative", {
                       name: learnerName,
                       days: engagement.data.week.filter((d) => d.active).length,
@@ -578,7 +635,7 @@ function CaregiverHomeV2Content({
                               d.active ? "bg-primary" : "bg-[var(--border-default)]",
                             )}
                           />
-                          <span className="text-[10px] text-muted-faint">
+                          <span className="text-xs text-muted-faint">
                             {weekdayNarrow(d.date, locale)}
                           </span>
                         </div>
@@ -595,23 +652,26 @@ function CaregiverHomeV2Content({
             <section aria-label={t("week.upcomingTitle")}>
               <HomeSectionHeader title={t("week.upcomingTitle")} />
               {sessions.status === "loading" ? (
-                <Skeleton className="h-[52px] rounded-[14px]" />
+                <Skeleton className="h-[52px] rounded-lg" />
               ) : sessions.status === "error" ? (
                 <PartialDataState message={tc("states.errorBody")} onRetry={sessions.reload} />
               ) : nextSession ? (
-                <div className="flex items-center gap-3 rounded-[14px] border border-default bg-card px-4 py-3">
-                  <span aria-hidden>🗣️</span>
+                <div className="flex items-center gap-3 rounded-lg border border-default bg-card px-4 py-3">
+                  <CalendarDays className="size-5 shrink-0" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13.5px] font-extrabold text-ink">
+                    <div className="truncate text-sm font-extrabold text-ink">
                       {nextSession.title}
                     </div>
-                    <time dateTime={nextSession.startsAt} className="text-[12.5px] text-muted">
+                    <time dateTime={nextSession.startsAt} className="text-xs text-muted">
                       {dateTimeLabel(nextSession.startsAt, locale)}
                     </time>
                   </div>
                 </div>
               ) : (
-                <CompactEmptyState icon="🗓" message={t("week.noSessions")} />
+                <CompactEmptyState
+                  icon={<CalendarDays className="size-4" aria-hidden />}
+                  message={t("week.noSessions")}
+                />
               )}
             </section>
           )}
@@ -630,16 +690,16 @@ function CaregiverHomeV2Content({
         <>
           <section id="cheer" className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
             <div className="font-heading text-base font-bold text-ink">{t("cheerTitle")}</div>
-            <p className="mb-3.5 mt-0.5 text-[12.5px] text-muted">{t("cheerSubtitle")}</p>
+            <p className="mb-3.5 mt-0.5 text-xs text-muted">{t("cheerSubtitle")}</p>
 
             {/* GL-F07: the destination is VISIBLE before sending. */}
             {conversations.status === "success" && learnerThreads.length === 0 && (
-              <p className="mb-3 rounded-[11px] border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-bold text-muted">
+              <p className="mb-3 rounded-md border border-default bg-surface px-3.5 py-2.5 text-xs font-bold text-muted">
                 {t("cheerNoThread")}
               </p>
             )}
             {learnerThreads.length === 1 && (
-              <p className="mb-3 text-[12.5px] font-bold text-muted">
+              <p className="mb-3 text-xs font-bold text-muted">
                 {t("cheerSendingTo", { thread: learnerThreads[0].name })}
               </p>
             )}
@@ -647,7 +707,7 @@ function CaregiverHomeV2Content({
               <div className="mb-3">
                 <label
                   htmlFor="cheer-thread"
-                  className="block text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted"
+                  className="block text-xs font-extrabold uppercase tracking-[0.08em] text-muted"
                 >
                   {t("cheerChooseThreadLabel")}
                 </label>
@@ -655,7 +715,7 @@ function CaregiverHomeV2Content({
                   id="cheer-thread"
                   value={chosenThreadId ?? ""}
                   onChange={(e) => setChosenThreadId(e.target.value || null)}
-                  className="mt-1.5 w-full rounded-[10px] border border-default bg-surface p-2.5 text-[13px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="mt-1.5 w-full rounded-md border border-default bg-surface p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {/* No pre-selection: picking one FOR the caregiver is how a
                       cheer went to the wrong thread in the first place. */}
@@ -670,20 +730,25 @@ function CaregiverHomeV2Content({
             )}
 
             <div className="grid grid-cols-2 gap-2.5">
-              {cheers.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => void sendCheer(c)}
-                  disabled={cheerPending || !destination}
-                  className="rounded-[12px] border border-default bg-surface px-3 py-3 text-[13.5px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
-                >
-                  {c}
-                </button>
-              ))}
+              {cheers.map((c, index) => {
+                const label = c.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "");
+                const Icon = [ThumbsUp, Dumbbell, Star, Heart][index] ?? Sparkles;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => void sendCheer(label)}
+                    disabled={cheerPending || !destination}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-default bg-surface px-3 py-3 text-sm font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden />
+                    {label}
+                  </button>
+                );
+              })}
             </div>
             {cheerSent && (
-              <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-extrabold text-teal-700">
+              <div className="mt-3 flex animate-slide-in-up items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-extrabold text-teal-700">
                 <Check className="size-4" strokeWidth={2.4} aria-hidden />
                 {/* Names the thread it actually reached. */}
                 {lastCheer
@@ -694,18 +759,18 @@ function CaregiverHomeV2Content({
           </section>
           <RoleQuickActions
             actions={[
-              { id: "messages", label: t("qa.message"), href: "/caregiver/messages", icon: "💬" },
+              { id: "messages", label: t("qa.message"), href: "/caregiver/messages", icon: <MessageSquare className="size-4" aria-hidden /> },
               {
                 id: "notifications",
                 label: t("qa.notifications"),
                 href: "/caregiver/notifications",
-                icon: "🔔",
+                icon: <Bell className="size-4" aria-hidden />,
               },
-              { id: "access", label: t("qa.access"), href: "/caregiver/access", icon: "🛡" },
+              { id: "access", label: t("qa.access"), href: "/caregiver/access", icon: <ShieldCheck className="size-4" aria-hidden /> },
               /* Scoped adaptive overview + contribute evidence
                  (CARE-OVERVIEW-01 / CARE-EVIDENCE-02) — server-side
                  relationship scope; permission-safe for every caregiver. */
-              { id: "adaptive", label: t("qa.adaptive"), href: "/caregiver/adaptive", icon: "✨" },
+              { id: "adaptive", label: t("qa.adaptive"), href: "/caregiver/adaptive", icon: <Sparkles className="size-4" aria-hidden /> },
             ]}
           />
         </>
@@ -758,10 +823,10 @@ function GrantPickCard() {
   const { learners, activeLearnerId, setActiveLearnerId, nameFor } = useCaregiverScope();
   return (
     <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
-      <h2 className="font-heading text-[19px] font-bold leading-snug text-ink">
+      <h2 className="font-heading text-lg font-bold leading-snug text-ink">
         {t("grants.choose")}
       </h2>
-      <p className="mt-1 text-[13.5px] text-muted">{t("grants.chooseBody")}</p>
+      <p className="mt-1 text-sm text-muted">{t("grants.chooseBody")}</p>
       <div className="mt-4">
         <ContextSwitcher
           options={caregiverOptions(learners, nameFor, tc("aLearner"))}

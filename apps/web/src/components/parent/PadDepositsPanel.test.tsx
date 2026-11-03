@@ -33,7 +33,7 @@ const deposit = (state: PadDeposit["state"] = "held"): PadDeposit => ({
   code: "RSV-A",
   maskedEmail: "a•••@example.com",
   color: "aivo-violet",
-  colorName: "AIVO Violet",
+  colorName: "Aivo Violet",
   amountCents: 7500,
   currency: "USD",
   gateway: "stripe",

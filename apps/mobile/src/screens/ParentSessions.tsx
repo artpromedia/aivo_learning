@@ -1,22 +1,20 @@
-import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View } from "react-native";
 import { api } from "@mobile/shared";
-import type { Learner, LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
+import type { LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
 import { SessionList } from "@mobile/components/RoleBits";
+import { MobileListRow } from "@mobile/components/mobile-foundation";
+import { MetaText, ResultState, ScreenTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
 
 export function ParentSessions() {
   const { navigate, setScreen } = useApp();
   const t = useTranslations("mobile.pages.parentSessions");
   const parentId = useSessionUserId();
-  const intent = typeof useRouteIntent === "function" ? useRouteIntent("sessions") : null;
+  const intent = useRouteIntent("sessions");
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
   const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, can } =
@@ -40,16 +38,16 @@ export function ParentSessions() {
   // also reads mastery, homework, IEP goals, reports and notification prefs) —
   // each gated on the caregiver's real permission for that domain.
   const mastery = useData<MasteryMap | undefined>(() => (learnerId && canProgress ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId, canProgress], undefined as never);
-  const homework = useData<any[]>(() => (learnerId && canAssignments ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId, canAssignments], []);
+  const homework = useData<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>(() => (learnerId && canAssignments ? api.listHomework(learnerId) : present<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>([])), [learnerId, canAssignments], []);
   const iep = useData<IEP | undefined>(() => (learnerId && canGoals ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId, canGoals], undefined as never);
   const reports = useData<Report[]>(() => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])), [learnerId, canReports], []);
-  const prefs = useData<any>(() => (parentId && canNotifications ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, canNotifications], undefined as never);
+  const prefs = useData<Awaited<ReturnType<typeof api.getNotificationPreferences>>["data"]>(() => (parentId && canNotifications ? api.getNotificationPreferences(parentId) : present<Awaited<ReturnType<typeof api.getNotificationPreferences>>["data"]>(undefined)), [parentId, canNotifications], undefined as never);
   const contextBits = [
-    (mastery.data as any)?.overallPct != null ? t("masterySummary", { pct: (mastery.data as any).overallPct }) : null,
+    mastery.data?.overallPct != null ? t("masterySummary", { pct: mastery.data.overallPct }) : null,
     homework.data?.length ? t("homeworkSummary", { count: homework.data.length }) : null,
-    (iep.data as any)?.goals?.length ? t("goalsSummary", { count: (iep.data as any).goals.length }) : null,
+    iep.data?.goals?.length ? t("goalsSummary", { count: iep.data.goals.length }) : null,
     reports.data?.length ? t("reportsSummary", { count: reports.data.length }) : null,
-    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? t("pushOn") : null,
+    ((prefs.data as { channels?: { push?: unknown } } | undefined)?.channels?.push ?? prefs.data?.push) ? t("pushOn") : null,
   ].filter(Boolean);
 
   const openReady = () => {
@@ -59,25 +57,23 @@ export function ParentSessions() {
 
   return (
     <View testID="sessions-root">
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{learner ? t("subForLearner", { name: learner.firstName }) : t("sub")}</Text>
+      <ScreenTitle
+        title={t("title")}
+        subtitle={learner ? t("subForLearner", { name: learner.firstName }) : t("sub")}
+      />
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="sessions">
-        {contextBits.length ? <Text style={s.strip}>{contextBits.join(" · ")}</Text> : null}
+        {contextBits.length ? <MetaText>{contextBits.join(" · ")}</MetaText> : null}
         {ready ? (
-          <Pressable onPress={openReady} accessibilityRole="button">
-            <Card style={{ marginBottom: 14 }}>
-              <View style={s.readyRow}>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.readyTitle}>{ready.title}</Text>
-                  <Text style={s.readySub}>{t("queuedWith", { tutor: ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1) })}</Text>
-                </View>
-                <Tag label={t("ready")} tone="ok" />
-              </View>
-            </Card>
-          </Pressable>
+          <MobileListRow
+            title={ready.title}
+            description={t("queuedWith", { tutor: ready.tutorId.charAt(0).toUpperCase() + ready.tutorId.slice(1) })}
+            trailing={<StatusBadge label={t("ready")} tone="ok" />}
+            onPress={openReady}
+            testID="sessions-ready-row"
+          />
         ) : null}
-        <DataState<Session[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
+        <ResultState<Session[]> r={sessions} isEmpty={(d) => d.length === 0}>
           {(list) => (
             <SessionList
               sessions={[...list].filter((item) => !requestedSessionId || item.id === requestedSessionId).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))}
@@ -95,17 +91,8 @@ export function ParentSessions() {
               }
             />
           )}
-        </DataState>
+        </ResultState>
       </ScopeGate>
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 14 },
-  readyRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  readyTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
-  readySub: { color: C.muted, fontWeight: "600", fontSize: 12.5, marginTop: 2 },
-});

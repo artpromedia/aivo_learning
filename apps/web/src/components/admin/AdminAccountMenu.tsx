@@ -61,7 +61,7 @@ export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) 
     <Popover
       align="end"
       buttonAriaLabel={t("aria")}
-      buttonClassName="flex items-center gap-2 rounded-[11px] border border-default bg-card px-3 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      buttonClassName="flex items-center gap-2 rounded-md border border-default bg-card px-3 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       button={
         <>
           <Building2 className="size-4 text-primary" aria-hidden />
@@ -76,7 +76,7 @@ export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) 
             href="/admin/settings"
             onClick={close}
             role="menuitem"
-            className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 text-[13px] font-bold text-muted-strong hover:bg-surface"
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-sm font-bold text-muted-strong hover:bg-surface"
           >
             <UserCircle2 className="size-4 text-primary" aria-hidden />
             {t("profile")}
@@ -84,7 +84,7 @@ export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) 
 
           <div className="my-1.5 h-px bg-subtle" />
 
-          <div className="px-2.5 pb-1 pt-0.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <div className="px-2.5 pb-1 pt-0.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
             {canSwitch ? (
               <span className="inline-flex items-center gap-1.5">
                 <ArrowLeftRight className="size-3.5" aria-hidden /> {t("switchLabel")}
@@ -107,11 +107,11 @@ export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) 
                     aria-checked={active}
                     disabled={switching !== null}
                     onClick={() => select(w)}
-                    className="flex w-full items-center justify-between gap-2 rounded-[10px] px-2.5 py-2 text-left hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-bold text-ink">{w.tenantName}</span>
-                      <span className="block truncate text-[11px] capitalize text-muted-faint">{roleLabel(w.role)}</span>
+                      <span className="block truncate text-sm font-bold text-ink">{w.tenantName}</span>
+                      <span className="block truncate text-xs capitalize text-muted-faint">{roleLabel(w.role)}</span>
                     </span>
                     {busy ? (
                       <Loader2 className="size-4 shrink-0 animate-spin text-primary" aria-hidden />
@@ -124,9 +124,9 @@ export function AdminAccountMenu({ workspaceName }: { workspaceName?: string }) 
             </div>
           ) : (
             // Single workspace — informational, read-only (no cross-tenant switcher).
-            <div className="flex items-center gap-2.5 rounded-[10px] px-2.5 py-2">
+            <div className="flex items-center gap-2.5 rounded-md px-2.5 py-2">
               <Building2 className="size-4 shrink-0 text-primary" aria-hidden />
-              <span className="min-w-0 truncate text-[13px] font-bold text-ink">{name}</span>
+              <span className="min-w-0 truncate text-sm font-bold text-ink">{name}</span>
             </div>
           )}
         </div>

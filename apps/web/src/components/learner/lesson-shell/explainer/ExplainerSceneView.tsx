@@ -72,10 +72,10 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
       {visual?.type === "goalCard" && (
         <div
           style={{ ...appear(0), borderColor: ACCENT }}
-          className="max-w-[520px] rounded-[16px] border-2 bg-white/5 px-6 py-4"
+          className="max-w-[520px] rounded-lg border-2 bg-white/5 px-6 py-4"
         >
           <span aria-hidden className="mr-2" style={{ color: ACCENT_2 }}>✓</span>
-          <span className={largeText ? "text-[22px] font-bold" : "text-[18px] font-bold"} style={{ color: ACCENT_TEXT }}>
+          <span className={largeText ? "text-xl font-bold" : "text-lg font-bold"} style={{ color: ACCENT_TEXT }}>
             {visual.text}
           </span>
         </div>
@@ -86,7 +86,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
             <span
               key={item}
               style={{ ...appear(i), borderColor: "var(--explainer-control-outline)" }}
-              className="rounded-pill border bg-white/5 px-4 py-2 text-[15px] font-extrabold"
+              className="rounded-pill border bg-white/5 px-4 py-2 text-base font-extrabold"
             >
               <span aria-hidden className="mr-1.5" style={{ color: ACCENT_2 }}>✓</span>
               <span style={{ color: ACCENT_TEXT }}>{item}</span>
@@ -98,7 +98,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
         <div className="flex w-full max-w-[480px] flex-col gap-4" style={appear(0)}>
           {visual.bars.map((bar) => (
             <div key={bar.label} className="flex flex-col gap-1.5">
-              <span className="text-left text-[13px] font-extrabold" style={{ color: MUTED }}>{bar.label}</span>
+              <span className="text-left text-sm font-extrabold" style={{ color: MUTED }}>{bar.label}</span>
               <div className="flex gap-[3px]" role="img" aria-label={bar.label}>
                 {Array.from({ length: bar.den }, (_, i) => (
                   <div
@@ -121,7 +121,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
           {visual.words.map((word, i) => (
             <span
               key={`${word}-${i}`}
-              className={largeText ? "mx-1 text-[24px] font-bold" : "mx-1 text-[20px] font-bold"}
+              className={largeText ? "mx-1 text-2xl font-bold" : "mx-1 text-xl font-bold"}
               style={{ color: visual.hot?.includes(i) ? ACCENT_2 : ACCENT_TEXT }}
             >
               {word}
@@ -131,24 +131,24 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
       )}
       {visual?.type === "scene" && (
         <div style={appear(0)} className="flex flex-col items-center gap-3">
-          <span aria-hidden className="text-[56px] leading-none">{visual.emoji}</span>
-          <span className="max-w-[480px] text-[16px] font-bold" style={{ color: ACCENT_TEXT }}>{visual.caption}</span>
+          <span aria-hidden className="text-6xl leading-none">{visual.emoji}</span>
+          <span className="max-w-[480px] text-base font-bold" style={{ color: ACCENT_TEXT }}>{visual.caption}</span>
         </div>
       )}
       {visual?.type === "compare" && (
         <div className="flex w-full max-w-[520px] flex-col items-center gap-3">
           <div className="flex w-full items-stretch justify-center gap-4">
-            <div style={appear(0)} className="flex-1 rounded-[14px] border border-white/15 bg-white/5 px-4 py-4 text-[17px] font-bold" >
+            <div style={appear(0)} className="flex-1 rounded-lg border border-white/15 bg-white/5 px-4 py-4 text-lg font-bold" >
               <span style={{ color: ACCENT_TEXT }}>{visual.left}</span>
             </div>
             <div
               style={{ ...appear(1), borderColor: ACCENT }}
-              className="flex-1 rounded-[14px] border-2 bg-white/5 px-4 py-4 text-[17px] font-bold"
+              className="flex-1 rounded-lg border-2 bg-white/5 px-4 py-4 text-lg font-bold"
             >
               <span style={{ color: ACCENT_TEXT }}>{visual.right}</span>
             </div>
           </div>
-          <div style={appear(Math.max(0, beatsCap(scene) - 1))} className="text-[15px] font-extrabold" >
+          <div style={appear(Math.max(0, beatsCap(scene) - 1))} className="text-base font-extrabold" >
             <span aria-hidden className="mr-1.5" style={{ color: ACCENT_2 }}>✓</span>
             <span style={{ color: ACCENT_TEXT }}>{visual.verdict}</span>
           </div>
@@ -159,7 +159,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
           {visual.blocks.map((block, i) => (
             <div
               key={`${block}-${i}`}
-              className="min-h-[44px] rounded-[10px] border px-4 py-2.5 text-left font-mono text-[14px] font-bold"
+              className="min-h-[44px] rounded-md border px-4 py-2.5 text-left font-mono text-sm font-bold"
               style={{
                 borderColor: beats > i ? ACCENT : "var(--explainer-control-outline)",
                 color: ACCENT_TEXT,
@@ -171,7 +171,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
             </div>
           ))}
           {visual.runLine && (
-            <div style={appear(Math.max(0, beatsCap(scene) - 1))} className="mt-1 rounded-[10px] bg-black/40 px-4 py-2 text-left font-mono text-[14px] font-bold" >
+            <div style={appear(Math.max(0, beatsCap(scene) - 1))} className="mt-1 rounded-md bg-black/40 px-4 py-2 text-left font-mono text-sm font-bold" >
               <span style={{ color: ACCENT_2 }}>▸ {visual.runLine}</span>
             </div>
           )}
@@ -183,7 +183,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
             <div
               key={item}
               style={{ ...appear(i), borderColor: "var(--explainer-control-outline)" }}
-              className="rounded-[14px] border bg-white/5 px-5 py-3 text-[16px] font-bold"
+              className="rounded-lg border bg-white/5 px-5 py-3 text-base font-bold"
             >
               <span style={{ color: ACCENT_TEXT }}>{item}</span>
             </div>
@@ -191,7 +191,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
         </div>
       )}
       {!visual && (
-        <p style={appear(0)} className="max-w-[560px] text-[20px] font-bold" >
+        <p style={appear(0)} className="max-w-[560px] text-xl font-bold" >
           <span style={{ color: ACCENT_TEXT }}>{scene.cues[Math.max(0, beats - 1)]?.text ?? scene.cues[0]?.text}</span>
         </p>
       )}
@@ -200,7 +200,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
           {scene.onScreenText.map((word) => (
             <span
               key={word}
-              className={largeText ? "rounded-pill px-4 py-1.5 text-[16px] font-extrabold" : "rounded-pill px-3.5 py-1 text-[14px] font-extrabold"}
+              className={largeText ? "rounded-pill px-4 py-1.5 text-base font-extrabold" : "rounded-pill px-3.5 py-1 text-sm font-extrabold"}
               style={{ background: "rgba(167,139,250,0.18)", border: "1px solid rgba(167,139,250,0.45)", color: ACCENT_TEXT }}
             >
               {word}

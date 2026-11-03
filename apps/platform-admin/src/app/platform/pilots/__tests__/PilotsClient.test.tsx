@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 
 import { act } from "react";
+import type { ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import { scopedClientMessages, loadMessages } from "@/i18n/messages";
 
 const navigation = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -10,6 +13,7 @@ const navigation = vi.hoisted(() => ({
 }));
 
 let search = "";
+let messages: ComponentProps<typeof NextIntlClientProvider>["messages"];
 
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation,
@@ -60,8 +64,9 @@ let root: Root | null = null;
 let opener: HTMLButtonElement | null = null;
 const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
 
-beforeEach(() => {
+beforeEach(async () => {
   search = "";
+  messages = scopedClientMessages(await loadMessages("en"), ["pilots"]) as ComponentProps<typeof NextIntlClientProvider>["messages"];
   navigation.replace.mockReset();
   navigation.refresh.mockReset();
   fetchMock.mockReset();
@@ -78,12 +83,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function mount() {
+async function mount(canManage = false, locale = "en") {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(<PilotsClient canManage={false} operator={OPERATOR} />);
+    root!.render(
+      <NextIntlClientProvider locale={locale} timeZone="UTC" messages={messages} onError={error => { throw error; }}>
+        <PilotsClient canManage={canManage} operator={OPERATOR} />
+      </NextIntlClientProvider>,
+    );
   });
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -93,6 +102,21 @@ async function mount() {
 const q = <T extends Element>(selector: string) => document.body.querySelector(selector) as T;
 
 describe("PilotsClient query-addressable drawer", () => {
+  it.each(["ar", "de", "en", "es", "fr", "hi", "ja", "ko", "pt", "zh"] as const)("renders the new pilot form and validation with scoped client messages in %s", async locale => {
+    const catalog = await loadMessages(locale);
+    messages = scopedClientMessages(catalog, ["pilots"]) as ComponentProps<typeof NextIntlClientProvider>["messages"];
+    const copy = (catalog.platformB as { pilots: Record<string, string> }).pilots;
+    await mount(true, locale);
+    await act(async () => q<HTMLButtonElement>("button").click());
+    const dialog = q<HTMLElement>('[role="dialog"]');
+    expect(dialog.getAttribute("aria-label")).toBe(copy.newPilot);
+    expect(dialog.textContent).toContain(copy.newOrganizationPilot);
+    expect(dialog.textContent).toContain(copy.provisioningDescription);
+    const create = [...dialog.querySelectorAll("button")].find(button => button.textContent === copy.create)!;
+    await act(async () => create.click());
+    expect(dialog.textContent).toContain(copy.enterADistrictOrganizationName);
+    expect(dialog.textContent).not.toContain("platformB.pilots.");
+  });
   it("opens a pilot from the exact-record detail endpoint", async () => {
     search = `tab=Expired&pilot=${encodeURIComponent(pilotWire.tenantId)}`;
     fetchMock.mockResolvedValueOnce(json({ pilot: pilotWire }));

@@ -43,7 +43,7 @@ export default function TeacherWeeklyPage() {
   if (contexts.status === "error") {
     return (
       <div>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
         <div className="mt-6 max-w-xl">
           <ErrorState onRetry={contexts.reload} />
         </div>
@@ -61,8 +61,8 @@ export default function TeacherWeeklyPage() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="font-heading text-[24px] font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-[13px] leading-5 text-muted-strong">{t("lead")}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-1 text-sm leading-5 text-muted-strong">{t("lead")}</p>
       </header>
 
       <LearningContextPicker contexts={list} selectedId={active?.id ?? null} onSelect={setSelected} />
@@ -73,7 +73,7 @@ export default function TeacherWeeklyPage() {
           <WeeklyPlanUpload key={active.id} context={active} onSaved={() => plans.reload()} />
 
           <section aria-labelledby="weekly-list-title" className="space-y-2">
-            <h2 id="weekly-list-title" className="text-[15px] font-bold text-ink">
+            <h2 id="weekly-list-title" className="text-base font-bold text-ink">
               {t("listTitle")}
             </h2>
             {plans.status === "loading" && <Loading label={t("listTitle")} />}

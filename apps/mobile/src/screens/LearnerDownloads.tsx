@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AppState, Platform, Text, View } from "react-native";
+import { AppState, Platform, ScrollView, Text } from "react-native";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { currentDurableAccount } from "@mobile/lib/offline";
@@ -32,7 +32,8 @@ import {
 } from "@mobile/lib/learning-experience/persistence";
 import { hashOfflinePackageFile, nativeOfflinePackageFileSystem } from "@mobile/lib/learning-experience/nativeFileSystem";
 import { productionManifestSignatureVerifier } from "@mobile/lib/learning-experience/manifestSignatureVerifier";
-import { Button, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { Notice, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { MobileButton, MobileCard, MobileHeader, MobileListRow, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /** Offline packages for the learner app (web /learner/downloads — app-only on the web side). */
 export function LearnerDownloads() {
@@ -53,6 +54,7 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
   const [records, setRecords] = React.useState<Record<string, OfflinePackageRecord>>({});
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [catalogDisabled, setCatalogDisabled] = React.useState(false);
+  const [catalogLoaded, setCatalogLoaded] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const recordsRef = React.useRef(records);
   const initialContacts = React.useRef(new Set<string>());
@@ -69,26 +71,44 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
     completeSession: completeOfflineSession,
   }), []);
 
-  React.useEffect(() => {
+  const loadCatalog = React.useCallback(async (isActive: () => boolean = () => true) => {
     if (!learnerId || !offlineAvailable) return;
-    let active = true;
     setLoading(true);
-    void getOfflineCatalog(learnerId).then((result) => {
-      if (!active || !result) return;
-      if (result.ok) {
+    try {
+      const result = await getOfflineCatalog(learnerId);
+      if (!isActive()) return;
+      if (result?.ok) {
         setPackages(result.data.packages);
         setCatalogDisabled(false);
-        return;
-      }
-      if (result.error === "feature_disabled" || result.status === 503) {
+        setCatalogLoaded(true);
+        setErrors((old) => {
+          const next = { ...old };
+          delete next.catalog;
+          return next;
+        });
+      } else if (result && (result.error === "feature_disabled" || result.status === 503)) {
         setCatalogDisabled(true);
         setPackages([]);
+        setCatalogLoaded(false);
       } else {
-        setErrors((old) => ({ ...old, catalog: result.error ?? "unavailable" }));
+        setErrors((old) => ({ ...old, catalog: result?.error ?? "unavailable" }));
+        setCatalogLoaded(false);
       }
-    }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    } catch {
+      if (isActive()) {
+        setErrors((old) => ({ ...old, catalog: "unavailable" }));
+        setCatalogLoaded(false);
+      }
+    } finally {
+      if (isActive()) setLoading(false);
+    }
   }, [learnerId, offlineAvailable]);
+
+  React.useEffect(() => {
+    let active = true;
+    void loadCatalog(() => active);
+    return () => { active = false; };
+  }, [loadCatalog]);
 
   React.useEffect(() => {
     if (!accountId) return;
@@ -228,26 +248,46 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
     const state = offlineOperationMessage(operation);
     return state ? [<Notice key={operation.opId}>{t(`offline.${state === "waiting_to_check" ? "waitingToCheck" : "needsConnection"}`)}</Notice>] : [];
   });
-  if (!offlineAvailable || catalogDisabled) return <Page title={t("offline.title")}>
-    <Notice>{t("offline.appOnly")}</Notice>
-    {!canVerify ? <Notice>{"Can't verify downloads on this build yet."}</Notice> : null}
-    {queueNotices}
-  </Page>;
-  return <Page title={t("offline.title")}>
-    {loading ? <Notice>{t("offline.loading")}</Notice> : null}
-    {packages.map((item) => {
+  const unit = useTranslations("mobileLearnerAuthA.learnerDownloads");
+  const screenTitle = unit("title");
+  return (
+    <MobileThemeProvider tone="learner">
+      <ScrollView contentContainerStyle={styles.page} testID="learner-downloads-root">
+        <MobileHeader title={screenTitle} />
+        {!learnerId ? (
+          <MobileCard title={actionText("mobileFoundation.permissionTitle")}>
+            <Text style={styles.body}>{actionText("mobileFoundation.permissionBody")}</Text>
+          </MobileCard>
+        ) : !offlineAvailable || catalogDisabled ? (
+          <MobileCard title={screenTitle}>
+            <Text style={styles.body}>{t("offline.appOnly")}</Text>
+          </MobileCard>
+        ) : loading ? (
+          <MobileCard title={actionText("mobileFoundation.loadingTitle")} testID="learner-downloads-loading">
+            <Text style={styles.body}>{t("offline.loading")}</Text>
+          </MobileCard>
+        ) : errors.catalog ? (
+          <MobileCard title={actionText("mobileFoundation.unavailableTitle")} testID="learner-downloads-unavailable">
+            <Text style={styles.body}>{t("offline.needsConnection")}</Text>
+            <MobileButton label={actionText("mobileFoundation.retry")} onPress={() => void loadCatalog()} variant="outline" />
+          </MobileCard>
+        ) : catalogLoaded && packages.length === 0 ? (
+          <MobileCard title={actionText("mobileFoundation.emptyTitle")} testID="learner-downloads-empty">
+            <Text style={styles.body}>{actionText("mobileFoundation.emptyBody")}</Text>
+          </MobileCard>
+        ) : null}
+        {learnerId && offlineAvailable && !catalogDisabled ? packages.map((item) => {
       const record = records[item.packageId];
       const status = record?.status;
-      return <View key={item.packageId} style={styles.card}>
-        <Heading>{item.title}</Heading>
-        <Text style={styles.body}>{`${t("offline.size")}: ${item.totalBytes} ${t("offline.bytes")}`}</Text>
-        <Text style={styles.body}>{`${t("offline.languages")}: ${item.languages.join(", ")}`}</Text>
-        <Text style={styles.body}>{`${t("offline.accessModes")}: ${item.accessModes.join(", ")}`}</Text>
+      return <MobileCard key={item.packageId} style={styles.card} title={item.title} testID={`offline-package-${item.packageId}`}>
+        <Text style={styles.body}>{`${t("offline.size")}: ${item.totalBytes > 0 ? `${item.totalBytes} ${t("offline.bytes")}` : actionText("mobileFoundation.unavailableTitle")}`}</Text>
+        <Text style={styles.body}>{`${t("offline.languages")}: ${item.languages.length ? item.languages.join(", ") : actionText("mobileFoundation.unavailableTitle")}`}</Text>
+        <Text style={styles.body}>{`${t("offline.accessModes")}: ${item.accessModes.length ? item.accessModes.join(", ") : actionText("mobileFoundation.unavailableTitle")}`}</Text>
         {item.objectives.length ? <Text style={styles.body}>{item.objectives.map((objective) => objective.label).join(", ")}</Text> : null}
         <Text style={styles.body}>{`${t("offline.supports")}: ${item.worksOffline.join(", ") || t("offline.no")}`}</Text>
         {item.notAvailableOffline.length ? <Text style={styles.body}>{`${t("offline.unsupported")}: ${item.notAvailableOffline.join(", ")}`}</Text> : null}
-        {canVerify && status?.state === "ready" && record?.grantStatus === "ready" ? <Text style={styles.body}>{t("offline.availableInApp")}</Text> : null}
-        {status?.state === "downloading" ? <Notice>{`${status.bytesDone}/${status.bytesTotal} ${t("offline.bytes")}`}</Notice> : null}
+        {canVerify && status?.state === "ready" && record?.grantStatus === "ready" ? <MobileListRow title={t("offline.availableInApp")} /> : null}
+        {status?.state === "downloading" ? <Notice>{status.bytesTotal > 0 ? `${t("offline.loading")} · ${status.bytesDone}/${status.bytesTotal} ${t("offline.bytes")}` : t("offline.loading")}</Notice> : null}
         {status?.state === "interrupted" ? <Notice>{t("offline.needsConnection")}</Notice> : null}
         {status?.state === "expired" || status?.state === "update_needed"
           ? <Notice>{t("offline.needsConnection")}</Notice>
@@ -273,18 +313,21 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
                 : t("offline.needsConnection")}
           </Notice>
           : null}
-        {canVerify ? <Button
+        {canVerify ? <MobileButton
           label={status?.state === "interrupted" ? actionText("common.actions.tryAgain") : actionText("common.actions.download")}
           onPress={() => void download(item)}
-          primary={!record || status?.state !== "ready"}
+          loading={status?.state === "downloading"}
+          disabled={status?.state === "ready"}
+          testID={`offline-download-${item.packageId}`}
         /> : null}
         {canVerify && record?.status.state === "ready" && record.grantStatus === "ready"
-          ? <Button label={actionText("common.actions.tryAgain")} onPress={() => void reconnect(record)} />
+          ? <MobileButton label={actionText("common.actions.tryAgain")} onPress={() => void reconnect(record)} variant="outline" testID={`offline-reconnect-${item.packageId}`} />
           : null}
-      </View>;
-    })}
-    {!canVerify ? <Notice>{"Can't verify downloads on this build yet."}</Notice> : null}
-    {errors.catalog ? <Notice>{t("offline.needsConnection")}</Notice> : null}
-    {queueNotices}
-  </Page>;
+      </MobileCard>;
+        }) : null}
+        {!canVerify && learnerId && offlineAvailable && !catalogDisabled ? <Notice>{"Can't verify downloads on this build yet."}</Notice> : null}
+        {queueNotices}
+      </ScrollView>
+    </MobileThemeProvider>
+  );
 }

@@ -114,7 +114,7 @@ describe("resolveAiSvcConfig — fail-closed configuration", () => {
     expect(resolveAiSvcConfig({ AI_SVC_URL: "http://ai-svc.test", NODE_ENV: "production" })).toBeNull();
     expect(resolveAiSvcConfig({ AI_SVC_URL: "http://ai-svc.test", NODE_ENV: "production", INTERNAL_AI_TOKEN: "t" })?.token).toBe("t");
   });
-  it("accepts only an AIVO family as the model preference — hosted selection is central", () => {
+  it("accepts only an Aivo family as the model preference — hosted selection is central", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(resolveAiSvcConfig({ ...ENV, AI_SVC_BRAIN_MODEL_FAMILY: "aivo-educore" })?.modelFamily).toBe("aivo-educore");
     expect(resolveAiSvcConfig({ ...ENV, AI_SVC_BRAIN_MODEL_FAMILY: "claude-opus-4-8" })?.modelFamily).toBeNull();
@@ -154,7 +154,7 @@ describe("buildBrainGenerateBody — the wire contract", () => {
       third_party_ai_consent: false,
     });
   });
-  it("never forwards a non-AIVO model family and nulls a blank governed context", () => {
+  it("never forwards a non-Aivo model family and nulls a blank governed context", () => {
     const body = buildBrainGenerateBody(req({ modelFamily: "gpt-5.5", governedContext: "  " }), "r", { modelFamily: null, defaultTimeoutMs: 1000 });
     expect(body.model_family).toBeNull();
     expect(body.governed_context).toBeNull();
@@ -167,7 +167,7 @@ describe("parseAttribution — provider internals cannot leak through the receip
     const a = parseAttribution(attributionJson());
     expect(a).toMatchObject({ route: "self-hosted", modelFamily: "aivo-educore", fallbackClass: "none", servingStage: "canary", receiptId: "11111111-1111-4111-8111-111111111111" });
   });
-  it("rejects a hosted answer that names a vendor model, and a self-hosted one without an AIVO family", () => {
+  it("rejects a hosted answer that names a vendor model, and a self-hosted one without an Aivo family", () => {
     expect(parseAttribution(attributionJson({ route: "hosted-fallback", model_family: "anthropic/claude-opus-4-8" }))).toBeNull();
     expect(parseAttribution(attributionJson({ route: "self-hosted", model_family: "hosted" }))).toBeNull();
     expect(parseAttribution(attributionJson({ route: "hosted-fallback", model_family: "hosted", fallback_class: "self_hosted_unavailable", model_version_hash: null }))?.route).toBe("hosted-fallback");
