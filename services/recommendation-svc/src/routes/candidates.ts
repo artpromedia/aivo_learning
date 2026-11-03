@@ -30,11 +30,15 @@ import {
   validationFailedEnvelope,
   assertRegisteredPolicyVersion,
 } from "../services/runtime-validation.js";
-import { CANDIDATE_POLICY_VERSION } from "../services/progression-candidates.js";
+import {
+  CANDIDATE_POLICY_VERSION,
+  DOWNWARD_DELIVERY_POLICY_VERSION,
+} from "../services/progression-candidates.js";
 
-// Boot-time contract gate (GL-A7-4 consumed at runtime): the policy id this
+// Boot-time contract gate (GL-A7-4 consumed at runtime): the policy ids this
 // service stamps on candidate rows must be registered in the frozen contract.
 assertRegisteredPolicyVersion(CANDIDATE_POLICY_VERSION);
+assertRegisteredPolicyVersion(DOWNWARD_DELIVERY_POLICY_VERSION);
 import { defaultStore } from "./recommendations.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import type { EvidenceSource } from "../services/types.js";

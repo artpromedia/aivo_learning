@@ -113,21 +113,13 @@ const CANDIDATES: Candidate[] = [
       ),
     reversible: true,
   },
-  {
-    type: "delivery_level_change",
-    title: "Lower delivery level",
-    parentSummary:
-      "Long text prompts correlate with abandonment. We recommend lowering the delivery level so prompts are shorter.",
-    currentValue: "current",
-    proposedValue: "lower",
-    matches: (signals) =>
-      signals.filter(
-        (s) =>
-          s.metric === "long_text_abandon_rate" && typeof s.value === "number" && s.value >= 0.4,
-      ),
-    affectsInstructionalAccess: true,
-    reversible: true,
-  },
+  // E2: the historic "Lower delivery level" rule keyed on
+  // `long_text_abandon_rate` ≥ 0.4 — a metric NO producer emits, so it could
+  // never fire. Removed with its threshold (nothing else read either). The
+  // downward proposal now lives in progression-candidates
+  // (buildDownwardDeliveryCandidates, DOWNWARD_DELIVERY_POLICY) on recorded
+  // lesson evidence; apply-persistence still resolves a legacy `"lower"`
+  // proposedValue so any row persisted by the old rule stays appliable.
   {
     type: "mastery_adjustment",
     title: "Adjust mastery level",

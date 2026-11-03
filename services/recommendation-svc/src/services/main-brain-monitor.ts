@@ -73,10 +73,12 @@ import {
   deriveLessonEvidenceWindow,
   independentEstimate,
   isBaselineAnchorSkill,
+  summarizeSubjectSessions,
   type LessonEvidenceRow,
 } from "./lesson-evidence-window.js";
 import { generateRecommendations } from "./recommendation-generator.js";
 import {
+  buildDownwardDeliveryCandidates,
   buildRebaselineCandidate,
   dedupeAgainstPending,
 } from "./progression-candidates.js";
@@ -181,6 +183,10 @@ interface SkillWindowSet {
   windows: SkillWindow[];
   /** Lesson-evidence windows: the evidence row ids each window cites. */
   evidenceIdsBySkill: Map<string, string[]>;
+  /** Every lesson evidence row in the window (all skills, with response
+   *  counts) — the downward delivery-level rule summarises it per subject
+   *  session. */
+  evidenceRows: LessonEvidenceRow[];
 }
 
 /**
@@ -213,6 +219,8 @@ async function buildSkillWindows(
       supportLevel: adaptiveMasteryEvidence.supportLevel,
       hintsUsed: adaptiveMasteryEvidence.hintsUsed,
       createdAt: adaptiveMasteryEvidence.createdAt,
+      attempted: adaptiveMasteryEvidence.attempted,
+      correct: adaptiveMasteryEvidence.correct,
     })
     .from(adaptiveMasteryEvidence)
     .where(
@@ -291,7 +299,7 @@ async function buildSkillWindows(
     windows.push(derived.window);
     evidenceIdsBySkill.set(skillId, derived.evidenceIds);
   }
-  return { windows, evidenceIdsBySkill };
+  return { windows, evidenceIdsBySkill, evidenceRows };
 }
 
 /** Finding types that auto-resolve when the classification moves on. */
@@ -353,7 +361,7 @@ export async function evaluateLearner(
     .limit(1);
   if (!learner) return result;
 
-  const { windows, evidenceIdsBySkill } = await buildSkillWindows(
+  const { windows, evidenceIdsBySkill, evidenceRows } = await buildSkillWindows(
     db,
     learnerId,
     now,
@@ -698,7 +706,99 @@ export async function evaluateLearner(
       }
     }
   }
+
+  // E2 — DOWNWARD delivery level from recorded lesson evidence. Evaluated
+  // on every pass (event-driven after each lesson's signals, and on the
+  // sweep), not only when a new finding opened: sustained low independent
+  // success is a property of the last sessions, not of a finding. Same
+  // store, dedup and care-team notification path as every other proposal;
+  // the policy's own cooldown + open-row checks make re-evaluation inert.
+  result.recommendationsCreated += await proposeDownwardDelivery(db, store, log, {
+    learnerId,
+    tenantId: learner.tenantId,
+    curriculumAlignment: learner.curriculumAlignment,
+    evidenceRows,
+    cpVersion,
+    now,
+  });
   return result;
+}
+
+async function proposeDownwardDelivery(
+  db: Database,
+  store: RecommendationStore,
+  log: LoggerLike,
+  args: {
+    learnerId: string;
+    tenantId: string;
+    curriculumAlignment: unknown;
+    evidenceRows: LessonEvidenceRow[];
+    cpVersion: number;
+    now: Date;
+  },
+): Promise<number> {
+  const sessionsBySubject = summarizeSubjectSessions(args.evidenceRows);
+  if (sessionsBySubject.size === 0) return 0;
+  const alignment =
+    args.curriculumAlignment && typeof args.curriculumAlignment === "object"
+      ? (args.curriculumAlignment as Record<string, unknown>)
+      : {};
+  const deliveryLevels =
+    alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+      ? Object.fromEntries(
+          Object.entries(alignment.delivery_levels as Record<string, unknown>).filter(
+            (e): e is [string, string] => typeof e[1] === "string",
+          ),
+        )
+      : undefined;
+  const openBarriers = await db
+    .select({ subjectKey: mainBrainFindings.subjectKey })
+    .from(mainBrainFindings)
+    .where(
+      and(
+        eq(mainBrainFindings.learnerId, args.learnerId),
+        eq(mainBrainFindings.status, "open"),
+        eq(mainBrainFindings.findingType, "access_barrier"),
+      ),
+    );
+  const existing = await store.listByLearner(args.learnerId);
+  const candidates = buildDownwardDeliveryCandidates(
+    {
+      learnerId: args.learnerId,
+      sessionsBySubject,
+      currentProfile: {
+        gradeBand: typeof alignment.grade_band === "string" ? alignment.grade_band : undefined,
+        deliveryLevel:
+          typeof alignment.delivery_level === "string" ? alignment.delivery_level : undefined,
+        deliveryLevels,
+      },
+      openAccessBarrierSubjects: new Set(openBarriers.map((r) => r.subjectKey)),
+      existing,
+    },
+    args.now,
+  ).map((rec) => ({
+    ...rec,
+    tenantId: args.tenantId,
+    baseObservedStateVersion: args.cpVersion,
+    modelVersion: LESSON_EVIDENCE_WINDOW_VERSION,
+  }));
+  let created = 0;
+  for (const rec of dedupeAgainstPending(candidates, existing, args.now)) {
+    try {
+      const row = await store.create(rec);
+      created += 1;
+      await notifyCareTeamOfPending(db, log, {
+        learnerId: args.learnerId,
+        recommendations: [row],
+      });
+    } catch (err) {
+      log.warn(
+        { err: err instanceof Error ? err.message : String(err), learnerId: args.learnerId },
+        "[main-brain-monitor] downward delivery proposal persistence failed",
+      );
+    }
+  }
+  return created;
 }
 
 /**

@@ -95,6 +95,10 @@ export interface LessonEvidenceRow {
   supportLevel: number;
   hintsUsed: number | null;
   createdAt: Date;
+  /** Graded responses the row covers (adaptive_mastery_evidence.attempted). */
+  attempted?: number;
+  /** Correct responses among them (adaptive_mastery_evidence.correct). */
+  correct?: number;
 }
 
 export type EvidenceRowClass =
@@ -231,4 +235,78 @@ export function independentEstimate(window: SkillWindow): number | null {
     return null;
   }
   return window.p;
+}
+
+/**
+ * One lesson session's evidence in ONE subject, summarised at RESPONSE
+ * level for the downward delivery-level rule (E2,
+ * progression-candidates DOWNWARD_DELIVERY_POLICY).
+ *
+ * Rows are classified exactly as the monitor window classifies them
+ * (classifyEvidenceRow): only independent rows (rung ≤ 1, no hints,
+ * outcome mastered_independent / emerging / prerequisite_gap) contribute
+ * their `attempted` / `correct` counts. Supported rows and access-barrier
+ * rows are COUNTED (so a rule can refuse to act on them) but never enter
+ * the independent tallies — a supported miss is not an independent
+ * failure, and a barrier is never low ability.
+ */
+export interface SubjectSessionEvidence {
+  sessionId: string;
+  subjectKey: string;
+  /** Latest evidence time in the session (orders sessions). */
+  at: Date;
+  /** Independently scored responses (Σ attempted over independent rows). */
+  independentResponses: number;
+  /** Correct among them (Σ correct over independent rows). */
+  independentCorrect: number;
+  supportedRows: number;
+  accessBarrierRows: number;
+  /** Assessed evidence row ids (citations). */
+  evidenceIds: string[];
+}
+
+/**
+ * Group evidence rows into per-subject sessions, oldest → newest. Sessions
+ * with no assessed row (only not_assessed / unknown outcomes) are omitted —
+ * they are not sessions in which anything was measured. Pure.
+ */
+export function summarizeSubjectSessions(
+  rows: readonly LessonEvidenceRow[],
+): Map<string, SubjectSessionEvidence[]> {
+  const byKey = new Map<string, SubjectSessionEvidence>();
+  for (const row of rows) {
+    const cls = classifyEvidenceRow(row);
+    if (cls === "ignored") continue;
+    const key = `${row.subjectKey}\u0000${row.sessionId}`;
+    const s = byKey.get(key) ?? {
+      sessionId: row.sessionId,
+      subjectKey: row.subjectKey,
+      at: row.createdAt,
+      independentResponses: 0,
+      independentCorrect: 0,
+      supportedRows: 0,
+      accessBarrierRows: 0,
+      evidenceIds: [],
+    };
+    if (row.createdAt > s.at) s.at = row.createdAt;
+    s.evidenceIds.push(row.id);
+    if (cls === "supported") s.supportedRows += 1;
+    else if (cls === "access_barrier") s.accessBarrierRows += 1;
+    else {
+      const attempted = Math.max(0, row.attempted ?? 0);
+      s.independentResponses += attempted;
+      s.independentCorrect += Math.min(attempted, Math.max(0, row.correct ?? 0));
+    }
+    byKey.set(key, s);
+  }
+  const out = new Map<string, SubjectSessionEvidence[]>();
+  for (const s of byKey.values()) {
+    const list = out.get(s.subjectKey) ?? [];
+    list.push(s);
+    out.set(s.subjectKey, list);
+  }
+  for (const list of out.values()) {
+    list.sort((a, b) => a.at.getTime() - b.at.getTime() || a.sessionId.localeCompare(b.sessionId));
+  }
+  return out;
 }

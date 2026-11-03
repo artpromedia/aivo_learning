@@ -464,6 +464,33 @@ export async function persistAppliedRecommendation(
           if (!target) return { ok: false, reason: "delivery_level_target_unresolvable" };
           const subjectKey = proposedSubjectKey(proposed);
           const stamp = new Date().toISOString();
+          // The band in force BEFORE this write (subject's own, else global,
+          // else what the proposal said it moved from) — decides whether the
+          // change is a raise (level-up milestone below) or a lowering
+          // (E2: never presented to anyone as a level-up).
+          const levelsBefore =
+            alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+              ? (alignment.delivery_levels as Record<string, unknown>)
+              : {};
+          const fromBand =
+            (subjectKey && typeof levelsBefore[subjectKey] === "string"
+              ? normalizeGradeBand(levelsBefore[subjectKey] as string)
+              : null) ??
+            normalizeGradeBand(
+              typeof alignment.delivery_level === "string" ? alignment.delivery_level : null,
+            ) ??
+            (proposed && typeof proposed === "object" && "from" in proposed
+              ? normalizeGradeBand(String((proposed as { from: unknown }).from))
+              : null);
+          details.fromDeliveryLevel = fromBand;
+          details.deliveryDirection =
+            fromBand === null
+              ? "unknown"
+              : gradeBandIndex(target) > gradeBandIndex(fromBand)
+                ? "raise"
+                : gradeBandIndex(target) < gradeBandIndex(fromBand)
+                  ? "lower"
+                  : "unchanged";
           if (subjectKey) {
             const existingLevels =
               alignment.delivery_levels && typeof alignment.delivery_levels === "object"
@@ -990,7 +1017,15 @@ export async function persistAppliedRecommendation(
       // levels endpoint. When the raise reaches the enrolled grade band, it
       // is the caught-up milestone instead. Same tx as the effect; the drain
       // worker delivers it to engagement-svc idempotently (badge identity).
-      if (recommendation.type === "delivery_level_change" && typeof details.deliveryLevel === "string") {
+      // E2: ONLY a raise. A lowered (or unchanged) band is not a level-up —
+      // no badge, no learner-facing event, no "Moved up a level" message.
+      // An unknown prior band keeps the historic behaviour (every pre-E2
+      // delivery proposal was upward).
+      if (
+        recommendation.type === "delivery_level_change" &&
+        typeof details.deliveryLevel === "string" &&
+        (details.deliveryDirection === "raise" || details.deliveryDirection === "unknown")
+      ) {
         const alignmentNow =
           learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
             ? (learner.curriculumAlignment as Record<string, unknown>)
