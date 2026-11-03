@@ -20,6 +20,13 @@ jest.doMock("@mobile/authCapabilities", () => ({
   deviceAuthCapabilities: () => mockCapabilities,
   methodAvailable: (caps: typeof mockCapabilities, method: string) => caps.methods[method as keyof typeof caps.methods] === "available",
 }));
+jest.doMock("@clerk/expo", () => ({
+  isClerkAPIResponseError: () => false,
+  useAuth: jest.fn(),
+  useSignIn: jest.fn(),
+  useSignUp: jest.fn(),
+  useSSO: jest.fn(),
+}));
 
 const translations = {
   "auth.start.title": "Welcome to Aivo",
