@@ -17,7 +17,7 @@
  * store small JSON envelopes (operation metadata, lesson summaries) which fit
  * comfortably; do NOT cache full media blobs here.
  */
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "./secureSessionStorage";
 import type { KeyValueStore } from "@/lib/offline/storage";
 import { createSecureKeyValueStore } from "./secureStoreKey";
 

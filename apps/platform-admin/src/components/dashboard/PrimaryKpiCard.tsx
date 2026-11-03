@@ -28,7 +28,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
   const body = (
     <>
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[13px] font-bold leading-snug text-slate-600">{kpi.label}</span>
+        <span className="text-sm font-bold leading-snug text-slate-600">{kpi.label}</span>
         {kpi.href ? (
           <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-slate-500 transition group-hover:bg-ws-pill group-hover:text-white motion-reduce:transition-none">
             <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
@@ -38,7 +38,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
       <div className="mt-3">
         {unreadable ? (
           <div
-            className="font-heading text-[17px] font-semibold leading-tight text-freshness-unavailable"
+            className="font-heading text-lg font-semibold leading-tight text-slate-600"
             title={
               kpi.state === "permission_limited"
                 ? t("kpiPermissionHint")
@@ -48,17 +48,17 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
             {kpi.state === "permission_limited" ? t("kpiNotIncluded") : t("kpiUnavailable")}
           </div>
         ) : (
-          <div className="font-heading text-[32px] font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>
+          <div className="font-heading text-3xl font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>
         )}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-slate-600">
+          <span className="rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-slate-600">
             {kpi.periodLabel}
           </span>
-          {kpi.caption ? <span className="text-[11.5px] font-semibold text-slate-600">{kpi.caption}</span> : null}
+          {kpi.caption ? <span className="text-xs font-semibold text-slate-600">{kpi.caption}</span> : null}
           {typeof kpi.deltaPct === "number" ? (
             <span
               className={cn(
-                "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold",
+                "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold",
                 kpi.deltaPct >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700",
               )}
             >

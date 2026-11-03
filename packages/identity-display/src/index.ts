@@ -83,6 +83,34 @@ export function displayName(...candidates: (string | null | undefined)[]): strin
   return null;
 }
 
+export function displayNameFor(input: {
+  name?: string | null;
+  email?: string | null;
+  userId?: string | null;
+}): string | null {
+  const name = (input.name ?? "").trim();
+  const userId = (input.userId ?? "").trim();
+  const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+  const opaqueId = /^(ppl|usr|user|lrn|ten|stf|acct)[-_]/i;
+  const opaqueHex = /^[\da-f]{8,}$/i;
+  if (
+    name &&
+    name !== userId &&
+    !opaqueId.test(name) &&
+    !uuid.test(name) &&
+    !opaqueHex.test(name) &&
+    /\p{L}/u.test(name)
+  ) {
+    return name;
+  }
+
+  const localPart = (input.email ?? "").trim().split("@", 1)[0] ?? "";
+  const firstToken = localPart.split(/[._+-]/, 1)[0] ?? "";
+  return /\p{L}/u.test(firstToken)
+    ? firstToken.charAt(0).toLocaleUpperCase() + firstToken.slice(1)
+    : null;
+}
+
 /** Badge counts are capped so a runaway unread total can't break the chrome. */
 export function badgeCount(count: number, cap = 99): string | null {
   if (!Number.isFinite(count) || count <= 0) return null;

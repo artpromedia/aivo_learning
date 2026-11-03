@@ -51,7 +51,7 @@ export const AREA_ORDER: readonly AreaMeta[] = DISCOVERY_AREA_KEYS.map((key) => 
 
 /** Chip pill: visible text on a tinted pill — never colour alone. */
 const CHIP_PILL = "inline-flex items-center rounded-pill font-extrabold";
-const CHIP_HEADER_SIZE = "px-2 py-[3px] text-[10.5px]";
+const CHIP_HEADER_SIZE = "px-2 py-[3px] text-xs";
 /** Chip base for a short, single-phrase label (kept on one line). */
 export const CHIP_BASE = `${CHIP_PILL} whitespace-nowrap`;
 /** The card-header chip size. */
@@ -62,4 +62,4 @@ export const CHIP = `${CHIP_BASE} ${CHIP_HEADER_SIZE}`;
  *  carries `whitespace-nowrap` at all. */
 export const CHIP_WRAP = `${CHIP_PILL} whitespace-normal ${CHIP_HEADER_SIZE}`;
 /** The compact per-row size (ELA subdomain rows). */
-export const CHIP_SHORT = `${CHIP_BASE} px-1.5 py-0.5 text-[10px]`;
+export const CHIP_SHORT = `${CHIP_BASE} px-1.5 py-0.5 text-xs`;

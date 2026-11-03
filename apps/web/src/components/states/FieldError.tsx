@@ -14,7 +14,7 @@ export function FieldError({ children, id, className }: FieldErrorProps) {
     <p
       id={id}
       className={cn(
-        "mt-1.5 flex items-center gap-1.5 text-[12.5px] font-bold text-red-600",
+        "mt-1.5 flex items-center gap-1.5 text-xs font-bold text-red-600",
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function FieldError({ children, id, className }: FieldErrorProps) {
 /** Positive inline confirmation under a valid field. */
 export function FieldSuccess({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("mt-1.5 text-[12.5px] font-bold text-emerald-600", className)}>{children}</p>
+    <p className={cn("mt-1.5 text-xs font-bold text-emerald-600", className)}>{children}</p>
   );
 }
 
@@ -44,12 +44,12 @@ export function FormErrorBanner({ title, children, className }: FormErrorBannerP
     <div
       role="alert"
       className={cn(
-        "flex items-start gap-2.5 rounded-[14px] border border-red-200 bg-red-50 px-4 py-3.5",
+        "flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3.5",
         className,
       )}
     >
       <AlertCircle className="mt-0.5 size-[18px] shrink-0 text-red-600" aria-hidden />
-      <div className="text-[13px] leading-relaxed text-red-700">
+      <div className="text-sm leading-relaxed text-red-700">
         {title && <b>{title} </b>}
         {children}
       </div>

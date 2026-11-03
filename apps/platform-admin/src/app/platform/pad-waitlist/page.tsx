@@ -4,9 +4,10 @@ import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readPadWaitlistSource } from "@/lib/platform-api/server";
 import { PadWaitlistClient } from "./PadWaitlistClient";
 import { getTranslations } from "next-intl/server";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 
 /**
- * AIVO Pad waitlist console. Hardware waitlist sign-ups captured by the public
+ * Aivo Pad waitlist console. Hardware waitlist sign-ups captured by the public
  * marketing flow (`pad_waitlist_signups`) plus their refundable reservation
  * deposits (`pad_reservations`), read via admin-svc with every email masked
  * server-side. Refunding a held deposit is confirm-gated with an audit reason
@@ -15,7 +16,7 @@ import { getTranslations } from "next-intl/server";
 export default async function PadWaitlistPage() {
   const session = await requireConsole("padwaitlist");
   const canManage = mayManage(session, "padwaitlist");
-  const t = await getTranslations("padDeposits");
+  const t = await getTranslations("platformB.padWaitlist");
   // Summary reads on the server; the browser reads the full B05 list. Query
   // controls stay unavailable until this endpoint supports server pagination.
   const src = await readPadWaitlistSource();
@@ -28,11 +29,12 @@ export default async function PadWaitlistPage() {
   return (
     <>
       <PageHeader
-        title="AIVO Pad waitlist"
-        subtitle="Hardware waitlist sign-ups and refundable reservation deposits."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        sourceId={SOURCE_IDS.padWaitlist}
         provenance={src}
         items={[
           {
@@ -41,25 +43,25 @@ export default async function PadWaitlistPage() {
             foot: t("pendingConfirmation"),
           },
           {
-            label: "Waitlist sign-ups",
+            label: t("stats.signups"),
             value: v(kpis.signups.toLocaleString()),
-            foot: `${liveSignups.toLocaleString()} live from the site`,
+            foot: t("stats.liveFromSite", { count: liveSignups.toLocaleString() }),
           },
           {
-            label: "Deposits held",
+            label: t("stats.depositsHeld"),
             value: v(kpis.depositsHeld.toLocaleString()),
-            foot: "refundable reservations",
+            foot: t("stats.refundableReservations"),
             tone: "ok",
           },
           {
-            label: "Deposit value",
+            label: t("stats.depositValue"),
             value: v(`$${(kpis.depositValueCents / 100).toLocaleString()}`),
-            foot: "held · min $75 each",
+            foot: t("stats.heldMinimum"),
           },
           {
-            label: "Deposit conversion",
+            label: t("stats.conversion"),
             value: v(`${kpis.conversionPct}%`),
-            foot: "of sign-ups reserve",
+            foot: t("stats.conversionFoot"),
           },
         ]}
       />

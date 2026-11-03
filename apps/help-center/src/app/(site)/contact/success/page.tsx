@@ -44,36 +44,36 @@ export default async function ContactSuccessPage({ searchParams }: { searchParam
   return (
     <Container className="py-16">
       <div className="mx-auto max-w-xl text-center">
-        <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[#E9FBF1]">
-          <CheckCircle2 className="size-9 text-[#15803D]" aria-hidden />
+        <div className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[var(--status-ok-bg)]">
+          <CheckCircle2 className="size-9 text-[var(--status-ok-fg)]" aria-hidden />
         </div>
-        <h1 className="font-heading text-[30px] font-bold text-[#1C1733]">{t("title")}</h1>
-        <p className="mx-auto mt-3 max-w-md text-[16px] leading-relaxed text-[#5B5470]">{t("body")}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">{t("body")}</p>
 
         {id ? (
-          <div className="mx-auto mt-6 inline-flex flex-col items-center rounded-[16px] border border-[#EFEAF8] bg-[#FBFAFE] px-6 py-4">
-            <span className="text-[13px] font-bold uppercase tracking-wide text-[#6B6485]">{t("requestId")}</span>
-            <span className="mt-1 font-mono text-lg font-bold text-[#1C1733]">{id}</span>
+          <div className="mx-auto mt-6 inline-flex flex-col items-center rounded-lg border border-default bg-surface px-6 py-4">
+            <span className="text-sm font-bold uppercase tracking-wide text-muted">{t("requestId")}</span>
+            <span className="mt-1 font-mono text-lg font-bold text-ink">{id}</span>
           </div>
         ) : null}
 
         {attachments && attachments.length > 0 ? (
-          <div className="mx-auto mt-6 max-w-md rounded-[16px] border border-[#EFEAF8] bg-white p-5 text-left">
-            <h2 className="flex items-center gap-2 text-[14px] font-bold text-[#1C1733]">
-              <Paperclip className="size-4 text-[#6B6485]" aria-hidden /> {t("attachedTitle")}
+          <div className="mx-auto mt-6 max-w-md rounded-lg border border-default bg-canvas p-5 text-left">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
+              <Paperclip className="size-4 text-muted" aria-hidden /> {t("attachedTitle")}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {attachments.map((a) => (
-                <li key={a.id} className="flex items-center gap-2 text-[13.5px]">
-                  <span className="min-w-0 flex-1 truncate font-semibold text-[#1C1733]">
-                    {a.name} <span className="font-normal text-[#6B6485]">· {humanSize(a.size)}</span>
+                <li key={a.id} className="flex items-center gap-2 text-sm">
+                  <span className="min-w-0 flex-1 truncate font-semibold text-ink">
+                    {a.name} <span className="font-normal text-muted">· {humanSize(a.size)}</span>
                   </span>
                   {a.scanStatus === "clean" ? (
-                    <span className="inline-flex items-center gap-1 rounded-pill bg-[#E9FBF1] px-2 py-0.5 text-[11.5px] font-bold text-[#15803D]">
+                    <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--status-ok-bg)] px-2 py-0.5 text-xs font-bold text-[var(--status-ok-fg)]">
                       <ShieldCheck className="size-3" aria-hidden /> {t("scanClean")}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-pill bg-[#FFF8EE] px-2 py-0.5 text-[11.5px] font-bold text-[#B45309]">
+                    <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs font-bold text-[var(--status-warn-fg)]">
                       <ShieldAlert className="size-3" aria-hidden /> {t("scanUnscanned")}
                     </span>
                   )}
@@ -83,11 +83,11 @@ export default async function ContactSuccessPage({ searchParams }: { searchParam
           </div>
         ) : null}
 
-        <p className="mt-6 text-[14px] text-[#5B5470]">{t("emailNote")}</p>
+        <p className="mt-6 text-sm text-muted">{t("emailNote")}</p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/" className="rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-purple">{t("backHome")}</Link>
-          {id ? <Link href={`/requests/${encodeURIComponent(id)}`} className="inline-flex items-center gap-1.5 rounded-pill border border-[#E6E0F4] px-5 py-2.5 text-sm font-bold text-[#3A3553] hover:border-primary hover:text-primary">{t("viewStatus")} <ArrowRight className="size-4" aria-hidden /></Link> : null}
+          <Link href="/" className="rounded-pill bg-action hover:bg-action-hover px-5 py-2.5 text-sm font-semibold text-action-fg ">{t("backHome")}</Link>
+          {id ? <Link href={`/requests/${encodeURIComponent(id)}`} className="inline-flex items-center gap-1.5 rounded-pill border border-default px-5 py-2.5 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary">{t("viewStatus")} <ArrowRight className="size-4" aria-hidden /></Link> : null}
         </div>
       </div>
     </Container>

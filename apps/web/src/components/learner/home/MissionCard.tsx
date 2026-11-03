@@ -37,6 +37,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { Lightbulb, Play, Sparkles } from "lucide-react";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { SessionChip, TutorAvatar } from "@aivo/learner-ui";
 import type { MissionDTO, MissionWhyKey } from "@/lib/api/learner-home";
@@ -160,21 +161,28 @@ export function MissionCard({
           : t("mission.kickerPick");
 
   const ctaLabel =
-    mission.kind === "chooseTutor"
-      ? t("mission.pickTutorCta")
-      : mission.kind === "homeworkFirst"
+    mission.nextExpectedAction === "start_lesson"
+      ? mission.estimatedMinutesRemaining === null
+        ? t("mission.startWithTitle", { title })
+        : t("mission.startWithMinutes", {
+            title,
+            minutes: mission.estimatedMinutesRemaining,
+          })
+      : mission.nextExpectedAction === "open_homework"
         ? t("mission.homeworkCta")
-        : p.profile === "non_verbal" || p.profile === "pre_symbolic"
-          ? t("ctaGo")
-          : mission.resumeSessionId
-            ? dense
-              ? t("ctaResume")
-              : t("ctaContinue", { tutor: tutor ?? "" })
-            : dense
-              ? t("ctaStartUnit")
-              : tutor
-                ? t("ctaStart", { tutor })
-                : t("mission.pickTutorCta");
+        : mission.nextExpectedAction === "choose_tutor"
+          ? t("mission.pickTutorCta")
+          : p.profile === "non_verbal" || p.profile === "pre_symbolic"
+            ? t("ctaGo")
+            : mission.resumeSessionId
+              ? dense
+                ? t("ctaResume")
+                : t("ctaContinue", { tutor: tutor ?? "" })
+              : dense
+                ? t("ctaStartUnit")
+                : tutor
+                  ? t("ctaStart", { tutor })
+                  : t("mission.pickTutorCta");
 
   const href = missionHref(mission);
 
@@ -207,7 +215,7 @@ export function MissionCard({
         )}
         <div className={cn("min-w-0", safeUnknown ? "w-full" : "flex-1")}>
           <div
-            className="text-[12.5px] font-extrabold uppercase tracking-[0.06em]"
+            className="text-xs font-extrabold uppercase tracking-[0.06em]"
             style={{ color: "var(--brand-800)" }}
           >
             {kicker}
@@ -222,7 +230,7 @@ export function MissionCard({
           </h2>
 
           {mission.kind === "chooseTutor" && (
-            <p className="mb-1 text-[15px]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+            <p className="mb-1 text-base" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {t("mission.pickTutorBody")}
             </p>
           )}
@@ -255,7 +263,7 @@ export function MissionCard({
                 ))}
               </span>
               <p
-                className="text-[13.5px] font-bold"
+                className="text-sm font-bold"
                 style={{ color: "var(--learner-warm-ink-soft)" }}
               >
                 {t("mission.stepOf", { step: displayStep, total })}
@@ -267,7 +275,7 @@ export function MissionCard({
               left. A step index the totals cannot corroborate says nothing. */}
           {!hasProgress && displayStep !== null && total === null && (
             <p
-              className="mt-2 text-[13.5px] font-bold"
+              className="mt-2 text-sm font-bold"
               style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {t("mission.savedAtStep", { step: displayStep })}
@@ -284,7 +292,7 @@ export function MissionCard({
             {due && (
               <span
                 data-testid="mission-due"
-                className="inline-flex items-center rounded-pill px-3 py-1 text-[13px] font-extrabold"
+                className="inline-flex items-center rounded-pill px-3 py-1 text-sm font-extrabold"
                 style={{
                   background: "var(--state-degraded-bg, #FFFBEB)",
                   color: "var(--state-degraded-fg, #92400E)",
@@ -302,7 +310,7 @@ export function MissionCard({
                 returned yet, so this chip stays absent rather than reassuring. */}
             {offline && mission.offlineAvailability === "cached" && (
               <span
-                className="inline-flex items-center rounded-pill px-3 py-1 text-[13px] font-extrabold"
+                className="inline-flex items-center rounded-pill px-3 py-1 text-sm font-extrabold"
                 style={{ background: "var(--session-saved-bg, #D1FAE5)", color: "var(--session-saved-fg, #047857)" }}
               >
                 {t("mission.readyOffline")}
@@ -310,7 +318,7 @@ export function MissionCard({
             )}
             {offline && mission.offlineAvailability === "requires_network" && (
               <span
-                className="inline-flex items-center rounded-pill px-3 py-1 text-[13px] font-extrabold"
+                className="inline-flex items-center rounded-pill px-3 py-1 text-sm font-extrabold"
                 style={{ background: "var(--slate-100, #F1F5F9)", color: "var(--slate-500, #64748B)" }}
               >
                 {t("mission.needsInternet")}
@@ -321,7 +329,7 @@ export function MissionCard({
           {staleAsOf && (
             <p
               data-testid="mission-stale"
-              className="mt-2 text-[12.5px] font-bold"
+              className="mt-2 text-xs font-bold"
               style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {t("stale.asOf", { when: staleAsOf })}
@@ -333,7 +341,7 @@ export function MissionCard({
               default in the warm ones. */}
           {whyReady && whyKey !== null && (
             <details
-              className="mt-3 rounded-[14px] px-3.5 py-2.5"
+              className="mt-3 rounded-lg px-3.5 py-2.5"
               open={!dense}
               onToggle={(event) => {
                 if (!(event.currentTarget as HTMLDetailsElement).open) return;
@@ -350,13 +358,13 @@ export function MissionCard({
               }}
             >
               <summary
-                className="cursor-pointer list-none text-[13px] font-extrabold"
+                className="cursor-pointer list-none text-sm font-extrabold"
                 style={{ color: "var(--brand-900, #4C1D95)", minHeight: 24 }}
               >
-                {warm && <span aria-hidden>💡 </span>}
+                {warm && <Lightbulb className="me-1 inline size-4" aria-hidden />}
                 {t("mission.whyThis")}
               </summary>
-              <p className="mt-1 text-[13.5px]" style={{ color: "var(--brand-900, #4C1D95)" }}>
+              <p className="mt-1 text-sm" style={{ color: "var(--brand-900, #4C1D95)" }}>
                 {t(`mission.why.${whyKey}`, whyValues)}
               </p>
             </details>
@@ -371,6 +379,7 @@ export function MissionCard({
             <Link
               href={href}
               data-testid="mission-cta"
+              data-primary-action
               onClick={() => {
                 if (mission.resumeSessionId) {
                   trackLearnerEvent("mission_resumed", {
@@ -385,21 +394,27 @@ export function MissionCard({
                 fontSize: p.vars.ctaFont,
               }}
               className={cn(
-                "inline-flex items-center justify-center gap-2.5 rounded-action bg-gradient-primary-br action-primary px-[26px] font-heading font-semibold text-white shadow-purple",
+                "action-primary inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-action bg-primary px-[26px] font-heading font-semibold text-white min-[480px]:w-auto",
                 !still && "transition-transform active:scale-[0.98] motion-reduce:transition-none",
               )}
             >
-              {warm && <span aria-hidden>{mission.resumeSessionId ? "▶" : "✦"}</span>} {ctaLabel}
+              {warm &&
+                (mission.resumeSessionId ? (
+                  <Play className="size-4 fill-current" aria-hidden />
+                ) : (
+                  <Sparkles className="size-4" aria-hidden />
+                ))}{" "}
+              {ctaLabel}
             </Link>
 
             {mission.kind !== "chooseTutor" && (
               <Link
                 href="/learner/stages"
-                className="inline-flex items-center rounded-pill bg-white px-[18px] text-[14.5px] font-extrabold hover:bg-[#F8F5FF]"
+                className="inline-flex items-center rounded-pill bg-white px-[18px] text-sm font-extrabold text-primary hover:bg-slate-50"
                 style={{
                   minHeight: Math.max(48, Math.min(ctaMinHeight, 72)),
                   border: "1.5px solid var(--learner-warm-control-border)",
-                  color: "#5B4B8A",
+                  color: "var(--color-primary)",
                 }}
               >
                 {t("chooseDifferent")}

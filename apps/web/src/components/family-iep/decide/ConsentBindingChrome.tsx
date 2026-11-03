@@ -86,7 +86,7 @@ export function BindingPills({
   pending: boolean;
 }) {
   const t = useTranslations("familyIep.decide.consent");
-  const pill = "rounded-pill px-2.5 py-0.5 text-[11.5px] font-extrabold";
+  const pill = "rounded-pill px-2.5 py-0.5 text-xs font-extrabold";
   if (view.kind === "waiting") {
     return (
       <>
@@ -130,7 +130,7 @@ export function BindingPills({
 }
 
 const staleReturnClass =
-  "mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-[#FDE68A] bg-card px-4 text-[12.5px] font-extrabold text-[#92400E] hover:bg-[#FEF3C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2";
+  "mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-[#FDE68A] bg-card px-4  font-extrabold text-[#92400E] hover:bg-[#FEF3C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2";
 
 /**
  * D01 §3 — the two reference states a decision must not proceed past
@@ -171,13 +171,13 @@ export function BindingNotice({
       <div
         role="status"
         data-consent-binding-notice="stale"
-        className="rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3"
+        className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3"
       >
-        <p className="text-[13px] font-extrabold text-[#92400E]">
+        <p className="text-sm font-extrabold text-[#92400E]">
           <span aria-hidden="true">◷ </span>
           {t("binding.staleTitle")}
         </p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-[#78350F]">{t("binding.staleBody")}</p>
+        <p className="mt-1 text-xs leading-relaxed text-[#78350F]">{t("binding.staleBody")}</p>
         {/* The safe return: the plan's current record. Nothing is applied,
             nothing is decided here. */}
         {returnHref ? (
@@ -201,9 +201,9 @@ export function BindingNotice({
         data-consent-binding-notice="unreadable"
         data-consent-binding-reference={view.reference}
         data-consent-binding-standing={pending ? "pending" : "decided"}
-        className="rounded-[12px] border border-default bg-surface px-4 py-3"
+        className="rounded-lg border border-default bg-surface px-4 py-3"
       >
-        <p className="text-[13px] font-extrabold text-ink">{t("binding.unreadableTitle")}</p>
+        <p className="text-sm font-extrabold text-ink">{t("binding.unreadableTitle")}</p>
         {/* D01 fix round 3 (verify-2 F3): on a PENDING row the body follows
             the server's own classification. A plan / version the server could
             not resolve (`reference: "invalid"`) is refused for BOTH outcomes
@@ -214,7 +214,7 @@ export function BindingNotice({
             Fix round 4 (verify-3 F2): a row ALREADY decided is neither
             "decidable" nor "not decidable until corrected" — its decision
             stands as recorded, so it gets the state-neutral body. */}
-        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">
+        <p className="mt-1 text-xs leading-relaxed text-ink-2">
           {!pending
             ? t("binding.unreadableDecidedBody")
             : view.reference === "invalid"
@@ -242,14 +242,14 @@ export function DecisionErrorPanel({ error }: { error: DecisionError }) {
       tabIndex={-1}
       role="alert"
       data-consent-refusal={error.code}
-      className="rounded-[12px] border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444] focus-visible:ring-offset-2"
+      className="rounded-lg border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4444] focus-visible:ring-offset-2"
     >
       {/* The server's refusal — the reviewed copy for its code (for the C07
           codes, the service's own sentence) — never softened into a fake
           success. The code itself is shown in mono for support. */}
-      <p className="text-[12.5px] font-bold text-[#B91C1C]">{error.message}</p>
-      <p className="mt-0.5 break-all font-mono text-[11px] text-[#7F1D1D]">{error.code}</p>
-      {isPermissionDenied(error) && <p className="mt-1 text-[12px] leading-relaxed text-[#7F1D1D]">{t("decisionDeniedHint")}</p>}
+      <p className="text-xs font-bold text-[#B91C1C]">{error.message}</p>
+      <p className="mt-0.5 break-all font-mono text-xs text-[#7F1D1D]">{error.code}</p>
+      {isPermissionDenied(error) && <p className="mt-1 text-xs leading-relaxed text-[#7F1D1D]">{t("decisionDeniedHint")}</p>}
     </div>
   );
 }

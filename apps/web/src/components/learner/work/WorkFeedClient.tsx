@@ -74,12 +74,12 @@ export function WorkFeedClient({
     // setup / calm (the client root owns it; the shell renders only chrome).
     <main className="mx-auto max-w-[720px]" data-testid="work-feed-root">
       <h1
-        className="font-heading text-[22px] font-bold sm:text-[26px]"
+        className="font-heading text-xl font-bold sm:text-2xl"
         style={{ color: "var(--learner-warm-ink)" }}
       >
         {t("title")}
       </h1>
-      <p className="mt-1 text-[13.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+      <p className="mt-1 text-sm font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t("subtitle")}
       </p>
       <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />
@@ -142,7 +142,7 @@ export function WorkFeedClient({
       <div className="mt-5 flex flex-wrap gap-2">
         <Link
           href="/learner/homework"
-          className={cn("inline-flex items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
+          className={cn("inline-flex items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
           style={{
             minHeight: Math.max(44, hitTarget),
             border: "1.5px solid var(--learner-warm-control-border)",
@@ -154,7 +154,7 @@ export function WorkFeedClient({
         </Link>
         <Link
           href="/learner/quizzes"
-          className={cn("inline-flex items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
+          className={cn("inline-flex items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
           style={{
             minHeight: Math.max(44, hitTarget),
             border: "1.5px solid var(--learner-warm-control-border)",
@@ -168,7 +168,7 @@ export function WorkFeedClient({
       {/* Board 4b footer. Real, and never aria-hidden: it is the one line that
           tells the learner AIVO is practice and the class is where work lands. */}
       <p
-        className="mt-5 rounded-[14px] px-4 py-3 text-center text-[12.5px] font-bold"
+        className="mt-5 rounded-lg px-4 py-3 text-center text-xs font-bold"
         style={{
           background: "var(--learner-warm-journey-bg)",
           border: "1px solid var(--learner-warm-journey-border)",
@@ -186,7 +186,7 @@ function SourceNote({ children, testId }: { children: React.ReactNode; testId: s
   return (
     <p
       data-testid={testId}
-      className="rounded-[12px] px-3.5 py-2 text-[12.5px] font-semibold"
+      className="rounded-lg px-3.5 py-2 text-xs font-semibold"
       style={{
         background: "var(--state-degraded-bg, #FFFBEB)",
         color: "var(--state-degraded-fg, #92400E)",
@@ -239,29 +239,29 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
 
   return (
     <li
-      className="flex flex-wrap items-center gap-2 rounded-[16px] bg-white p-3"
+      className="flex flex-wrap items-center gap-2 rounded-lg bg-white p-3"
       style={{ border: "1px solid var(--learner-warm-card-border)" }}
       data-testid={`work-row-${row.source}`}
     >
       <Link
         href={row.href}
-        className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-[12px]", FOCUS_RING)}
+        className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-lg", FOCUS_RING)}
         style={{ minHeight: Math.max(44, hitTarget) }}
       >
         {row.source === "classwork" ? (
-          <ProviderChip provider={row.provider} className="size-8 text-[13px]" />
+          <ProviderChip provider={row.provider} className="size-8 text-sm" />
         ) : (
           <AivoChip label={t("aivoLabel")} short={t("aivoShort")} />
         )}
         <span className="min-w-0 flex-1">
           <span
-            className={cn("block truncate text-[14px] font-extrabold", row.removedAtSource && "opacity-70")}
+            className={cn("block truncate text-sm font-extrabold", row.removedAtSource && "opacity-70")}
             style={{ color: "var(--learner-warm-ink)" }}
           >
             {title}
           </span>
           {context || row.removedAtSource ? (
-            <span className="block truncate text-[12px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+            <span className="block truncate text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {context}
               {row.removedAtSource ? `${context ? " · " : ""}${t("removedAtSource")}` : ""}
             </span>
@@ -275,7 +275,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
         {due ? (
           <span
             data-testid="work-due-chip"
-            className="inline-flex items-center rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+            className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-extrabold"
             style={
               due.tone === "past"
                 ? { background: "var(--slate-100, #F1F5F9)", color: "var(--slate-600, #475569)" }
@@ -296,7 +296,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
         {row.practiceStatus ? null : (
           <span
             data-testid="work-progress-chip"
-            className="inline-flex items-center rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+            className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-extrabold"
             style={
               row.progress === "done"
                 ? { background: "var(--learner-floor-bg, #ECFDF5)", color: "var(--learner-floor-fg, #065F46)" }
@@ -317,7 +317,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
           href={row.alternateUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn("inline-flex shrink-0 items-center rounded-pill bg-white px-3 text-[11.5px] font-extrabold", FOCUS_RING)}
+          className={cn("inline-flex shrink-0 items-center rounded-pill bg-white px-3 text-xs font-extrabold", FOCUS_RING)}
           style={{
             minHeight: Math.max(44, hitTarget),
             border: "1.5px solid var(--learner-warm-control-border)",
@@ -340,7 +340,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
 function AivoChip({ label, short }: { label: string; short: string }) {
   return (
     <span
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold"
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
       style={{
         background: "var(--brand-wash)",
         color: "var(--brand-600)",

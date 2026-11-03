@@ -25,7 +25,6 @@ import {
   resolvePresentationRead,
   type LearnerPresentationReadLike,
   type PresentationEnvelopeStore,
-  type PresentationTelemetryState,
 } from "../presentationResolutionCore.ts";
 import {
   envelopeFromProfile,

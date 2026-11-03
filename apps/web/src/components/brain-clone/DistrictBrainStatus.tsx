@@ -22,8 +22,8 @@ export function DistrictBrainStatusCard() {
   return (
     <Card padding="md">
       <div className="flex items-center gap-2">
-        <BarChart3 className="size-4.5 text-primary" aria-hidden />
-        <h2 className="font-heading text-[14px] font-bold text-ink">Learning Brain status</h2>
+        <BarChart3 className="size-4.5 text-action" aria-hidden />
+        <h2 className="font-heading text-sm font-bold text-ink">Learning Brain status</h2>
       </div>
       {counts.status === "success" && counts.data ? (
         <dl className="mt-2.5 grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -35,15 +35,15 @@ export function DistrictBrainStatusCard() {
               ["Failed builds (auto-paged)", counts.data.failedBuilds],
             ] as const
           ).map(([k, v]) => (
-            <div key={k} className="rounded-[10px] border border-subtle bg-surface px-2.5 py-2">
-              <dt className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">{k}</dt>
+            <div key={k} className="rounded-md border border-subtle bg-surface px-2.5 py-2">
+              <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{k}</dt>
               {/* null = the durable store doesn't track this metric — "—", never a fabricated 0 */}
-              <dd className="mt-0.5 text-[18px] font-extrabold text-ink">{v ?? "—"}</dd>
+              <dd className="mt-0.5 text-lg font-extrabold text-ink">{v ?? "—"}</dd>
             </div>
           ))}
         </dl>
       ) : counts.status === "loading" ? null : (
-        <p className="mt-1.5 text-[12.5px] text-muted">
+        <p className="mt-1.5 text-xs text-muted">
           Tenant-scoped counts aren&apos;t available yet. Profile contents are never shown at this
           level; drill-down status reads are audited.
         </p>
@@ -59,7 +59,7 @@ export function DistrictLearnerBrainStatusLine({ learnerId }: { learnerId: strin
   if (status.status === "loading") return null;
   if (status.status === "error" || !status.data) {
     return (
-      <p className="text-[12.5px] text-muted">
+      <p className="text-xs text-muted">
         Learning Brain status isn&apos;t available yet for this learner. Profile contents are never
         shown here.
       </p>
@@ -67,7 +67,7 @@ export function DistrictLearnerBrainStatusLine({ learnerId }: { learnerId: strin
   }
   const s = status.data;
   return (
-    <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted-strong">
+    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-strong">
       <BrainBuildStatusBadge status={s.status} />
       {s.revision != null && <span className="font-bold text-ink">v{s.revision}</span>}
       {s.lastChangeNote && <span>{s.lastChangeNote}</span>}

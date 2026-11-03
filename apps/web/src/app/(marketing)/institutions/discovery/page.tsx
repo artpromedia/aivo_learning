@@ -29,14 +29,14 @@ async function PrepareBand() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
           {[step1, step2].map((step, i) => (
             <div key={step.title} className="rounded-card border border-subtle bg-card p-6 shadow-card">
-              <p className="font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-primary">
+              <p className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted-strong">
                 {t("stepLabel", { n: i + 1 })}
               </p>
-              <h3 className="mt-1.5 font-body text-[15px] font-extrabold text-ink">{step.title}</h3>
+              <h3 className="mt-1.5 font-body text-base font-extrabold text-ink">{step.title}</h3>
               <ul className="mt-3 space-y-1.5">
                 {step.fields.map((field) => (
                   <li key={field} className="flex items-start gap-2 font-body text-sm text-muted-strong">
-                    <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-pill bg-primary" />
+                    <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary" />
                     {field}
                   </li>
                 ))}
@@ -46,12 +46,12 @@ async function PrepareBand() {
         </div>
         <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
           <div>
-            <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+            <p className="font-body text-sm font-extrabold uppercase tracking-[0.12em] text-muted-strong">
               {ti("eyebrow")}
             </p>
             <h2 className="mt-3 font-heading text-section-h2-sub font-bold text-ink">{ti("title")}</h2>
             <p className="mt-3 max-w-[520px] font-body text-base leading-relaxed text-muted-strong">{ti("body")}</p>
-            <p className="mt-4 max-w-[520px] font-body text-[13px] text-muted">{t("fallbackNote")}</p>
+            <p className="mt-4 max-w-[520px] font-body text-sm text-muted">{t("fallbackNote")}</p>
           </div>
           <IntakeForm kind="discovery" fallbackEmail={DISCOVERY_EMAIL} subjectLine={t("emailSubject")} />
         </div>

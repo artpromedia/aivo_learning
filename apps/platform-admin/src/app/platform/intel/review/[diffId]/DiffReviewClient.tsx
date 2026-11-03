@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft, Check, Sparkles, X } from "lucide-react";
 import { PageHeader } from "@/components/primitives";
@@ -8,7 +9,7 @@ import { ConsoleFooter, IntelBadge, MonoCode } from "@/components/intel/IntelChr
 import { GatedButton, IntelReceiptHost, useIntelReceipts } from "@/components/intel/IntelActions";
 import { IntelConfirmDialog, type IntelConfirmConfig } from "@/components/intel/IntelConfirmDialog";
 import { bffMutate } from "@/lib/platform-api/client";
-import { canIntel, requiresCaption, type IntelRole } from "@/lib/rbac/intel";
+import { canIntel, requiresCaption, type IntelRole, type IntelRoleTranslator } from "@/lib/rbac/intel";
 import type { IntelDiffRow } from "@/lib/platform-api/intel";
 import { cn } from "@/lib/cn";
 
@@ -62,18 +63,18 @@ function sectionEntries(doc: any): ChangeEntry[] {
       });
     }
   };
-  push("Standards added", "added", doc.standardsAdded, (c) => c?.officialCode ?? c?.upstreamId ?? "standard");
-  push("Standards removed", "removed", doc.standardsRemoved, (c) => c?.officialCode ?? c?.upstreamId ?? "standard");
-  push("Statements changed", "changed", doc.statementsChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "statement");
-  push("Grade mappings changed", "changed", doc.gradeMappingsChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "mapping");
-  push("Subject mappings changed", "changed", doc.subjectMappingsChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "mapping");
-  push("Prerequisites changed", "changed", doc.prerequisitesChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "prerequisites");
+  push("standardsAdded", "added", doc.standardsAdded, (c) => c?.officialCode ?? c?.upstreamId ?? "standard");
+  push("standardsRemoved", "removed", doc.standardsRemoved, (c) => c?.officialCode ?? c?.upstreamId ?? "standard");
+  push("statementsChanged", "changed", doc.statementsChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "statement");
+  push("gradeMappingsChanged", "changed", doc.gradeMappingsChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "mapping");
+  push("subjectMappingsChanged", "changed", doc.subjectMappingsChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "mapping");
+  push("prerequisitesChanged", "changed", doc.prerequisitesChanged, (c) => c?.officialCode ?? c?.upstreamId ?? "prerequisites");
   if (doc.licenseChanged) {
     out.push({
       key: "license",
-      section: "Licence changed",
+      section: "licenseChanged",
       kind: "changed",
-      title: "Licence block",
+      title: "license",
       anchor: null,
       before: doc.licenseBefore ? JSON.stringify(doc.licenseBefore) : null,
       after: doc.licenseAfter ? JSON.stringify(doc.licenseAfter) : null,
@@ -107,6 +108,8 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
   intelRole: IntelRole;
   operatorName: string;
 }) {
+  const roleT = useTranslations("platformB.intelRoles") as unknown as IntelRoleTranslator;
+  const t = useTranslations("platformB.intelPages.diffReview");
   const entries = useMemo(() => sectionEntries(doc), [doc]);
   const [decisions, setDecisions] = useState<Record<string, "accepted" | "rejected">>({});
   const [note, setNote] = useState("");
@@ -130,12 +133,12 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
         decision,
         note:
           note.trim() ||
-          `${decision} · worksheet: ${Object.values(decisions).filter((d) => d === "accepted").length}/${entries.length} changes accepted`,
+          t("worksheetNote", { decision, accepted: Object.values(decisions).filter((d) => d === "accepted").length, total: entries.length }),
       });
       if (res.status === "success" || res.status === "empty") {
         setReviewState(decision);
         push({
-          action: `Diff ${decision}`,
+          action: t(decision === "accepted" ? "receipts.diffAccepted" : "receipts.diffRejected"),
           target: `${sourceLabel} · diff ${diff.id.slice(0, 8)}`,
           receiptId: `rcp_${Date.now().toString(36)}`,
           atUtc: nowUtc(),
@@ -143,8 +146,8 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
         });
       } else {
         push({
-          action: "FAILED — review decision",
-          target: (res as any).error ?? "request refused",
+          action: t("receipts.reviewFailed"),
+          target: (res as any).error ?? t("receipts.refused"),
           receiptId: "no-receipt",
           atUtc: nowUtc(),
           actor: operatorName,
@@ -159,57 +162,54 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
     const vid = diff.candidateVersionId;
     const configs: Record<typeof kind, IntelConfirmConfig> = {
       approve: {
-        title: "Approve candidate version?",
-        body: "Approval records that a human reviewed this candidate. It does not publish.",
+        title: t("approve.title"),
+        body: t("approve.body"),
         tone: "warn",
-        impact: ["The candidate becomes APPROVED and eligible for publication.", "Nothing serves until a separate publish decision."],
-        recovery: ["An approved candidate can still be rejected before publication via reparse/replacement."],
-        rolesCaption: requiresCaption("version.publish"),
-        confirmLabel: "Approve candidate",
+        impact: [t("approve.impact1"), t("approve.impact2")],
+        recovery: [t("approve.recovery")],
+        rolesCaption: requiresCaption("version.publish", roleT),
+        confirmLabel: t("approve.confirm"),
         onConfirm: (reason) => runVersion("approve", vid, { reason }),
       },
       publish: {
-        title: "Publish this version now?",
-        body: "Publication swaps the serving version for every scope assigned to this source.",
+        title: t("publish.title"),
+        body: t("publish.body"),
         tone: "danger",
         impact: [
-          "The candidate becomes the PUBLISHED version and starts serving.",
-          "Every active assignment window resolves to it on next read.",
-          "District admins see the change summary you record here.",
+          t("publish.impact1"),
+          t("publish.impact2"),
+          t("publish.impact3"),
         ],
-        recovery: [
-          "Roll back to the prior published version from this rail (typed ROLLBACK ON).",
-          "Historical lesson provenance keeps pointing at the superseded version forever.",
-        ],
+        recovery: [t("publish.recovery1"), t("publish.recovery2")],
         affected: [
-          { label: "Districts", value: String(impact.districts ?? "—") },
-          { label: "Schools", value: String(impact.schools ?? "—") },
-          { label: "Assignments", value: String(impact.activeAssignments ?? "—") },
-          { label: "≈Learners", value: String(impact.learners ?? "—") },
+          { label: t("affected.districts"), value: String(impact.districts ?? "—") },
+          { label: t("affected.schools"), value: String(impact.schools ?? "—") },
+          { label: t("affected.assignments"), value: String(impact.activeAssignments ?? "—") },
+          { label: t("affected.learners"), value: String(impact.learners ?? "—") },
         ],
         typedKeyword: "PUBLISH ON",
-        rolesCaption: requiresCaption("version.publish"),
-        confirmLabel: "Publish now",
+        rolesCaption: requiresCaption("version.publish", roleT),
+        confirmLabel: t("publish.confirm"),
         onConfirm: (reason) => runVersion("publish", vid, { changeSummary: reason }),
       },
       rollback: {
-        title: "Roll back the published version?",
-        body: "Rollback returns serving to the prior published version for every assigned scope.",
+        title: t("rollback.title"),
+        body: t("rollback.body"),
         tone: "danger",
         impact: [
-          "The current published version stops serving.",
-          "The rollback target resumes serving immediately.",
+          t("rollback.impact1"),
+          t("rollback.impact2"),
         ],
-        recovery: ["Publishing again is a NEW publish decision with its own review + approval."],
+        recovery: [t("rollback.recovery")],
         affected: [
-          { label: "Districts", value: String(impact.districts ?? "—") },
-          { label: "Schools", value: String(impact.schools ?? "—") },
-          { label: "Assignments", value: String(impact.activeAssignments ?? "—") },
-          { label: "≈Learners", value: String(impact.learners ?? "—") },
+          { label: t("affected.districts"), value: String(impact.districts ?? "—") },
+          { label: t("affected.schools"), value: String(impact.schools ?? "—") },
+          { label: t("affected.assignments"), value: String(impact.activeAssignments ?? "—") },
+          { label: t("affected.learners"), value: String(impact.learners ?? "—") },
         ],
         typedKeyword: "ROLLBACK ON",
-        rolesCaption: requiresCaption("version.publish"),
-        confirmLabel: "Roll back",
+        rolesCaption: requiresCaption("version.publish", roleT),
+        confirmLabel: t("rollback.confirm"),
         onConfirm: (reason) => runVersion("rollback", vid, { reason }),
       },
     };
@@ -221,9 +221,9 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
     push({
       action:
         res.status === "success" || res.status === "empty"
-          ? action === "approve" ? "Candidate approved" : action === "publish" ? "Version published" : "Version rolled back"
-          : `FAILED — ${action}`,
-      target: `${sourceLabel} · version ${versionId.slice(0, 8)}${res.status === "error" ? `: ${(res as any).error ?? "refused"}` : ""}`,
+          ? action === "approve" ? t("receipts.approved") : action === "publish" ? t("receipts.published") : t("receipts.rolledBack")
+          : t("receipts.failed", { action }),
+      target: `${sourceLabel} · ${t("receipts.version", { id: versionId.slice(0, 8) })}${res.status === "error" ? `: ${(res as any).error ?? t("receipts.refusedShort")}` : ""}`,
       receiptId: `rcp_${Date.now().toString(36)}`,
       atUtc: nowUtc(),
       actor: operatorName,
@@ -235,62 +235,61 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
       <div className="mb-4">
         <Link
           href="/platform/intel/review"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-slate-400 hover:text-slate-600"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-600"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back to queue
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {t("backToQueue")}
         </Link>
       </div>
       <PageHeader
-        title="Semantic diff"
-        subtitle={`${sourceLabel} · candidate ${diff.candidateVersionId.slice(0, 8)} · diff sha256:${(diff.diffSha256 ?? "").slice(0, 10)}…`}
+        title={t("title")}
+        subtitle={t("subtitle", { source: sourceLabel, candidate: diff.candidateVersionId.slice(0, 8), sha: (diff.diffSha256 ?? "").slice(0, 10) })}
       />
 
       <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         {/* Change cards */}
         <div className="space-y-3">
           {doc == null ? (
-            <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-              The semantic diff document could not be read
+            <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-sm font-semibold text-freshness-unavailable">
+              {t("docUnavailable")}
               {documentUnavailableReason ? (
-                <MonoCode className="ml-1.5 text-red-600">{documentUnavailableReason.toUpperCase()}</MonoCode>
+                <MonoCode className="ml-1.5 text-red-700">{documentUnavailableReason.toUpperCase()}</MonoCode>
               ) : null}
-              . Change counts below come from the diff row; the full change detail is unavailable —
-              not empty.
+              {t("docUnavailableDetail")}
             </div>
           ) : entries.length === 0 ? (
-            <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-slate-400">
-              This diff carries no semantic content changes ({diff.changeOrigin.replace(/_/g, " ")}).
+            <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-sm font-semibold text-slate-500">
+              {t("noChanges", { origin: diff.changeOrigin.replace(/_/g, " ") })}
             </div>
           ) : (
             entries.map((entry) => {
               const decision = decisions[entry.key];
               return (
-                <article key={entry.key} className="rounded-[20px] border border-plane-200 bg-white p-4 shadow-sm">
+                <article key={entry.key} className="rounded-lg border border-plane-200 bg-white p-4 ">
                   <header className="flex flex-wrap items-center gap-2">
                     <IntelBadge tone={entry.kind === "added" ? "ok" : entry.kind === "removed" ? "danger" : "warn"}>
                       {entry.kind.toUpperCase()}
                     </IntelBadge>
-                    <span className="font-bold text-ink">{entry.title}</span>
-                    <span className="text-[11.5px] font-semibold text-slate-400">{entry.section}</span>
+                    <span className="font-bold text-ink">{entry.key === "license" ? t("licenceBlock") : entry.title}</span>
+                    <span className="text-xs font-semibold text-slate-500">{t(`sections.${entry.section}`)}</span>
                     {entry.anchor ? <MonoCode>{entry.anchor}</MonoCode> : null}
                     <span className="ml-auto">
                       <IntelBadge tone={decision === "accepted" ? "ok" : decision === "rejected" ? "danger" : "neutral"}>
-                        {decision ?? "Undecided"}
+                        {t(`decision.${decision ?? "undecided"}`)}
                       </IntelBadge>
                     </span>
                   </header>
                   {(entry.before != null || entry.after != null) && (
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       <div className="rounded-xl border border-plane-100 bg-plane-50/60 p-3">
-                        <div className="text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Published</div>
-                        <div className={cn("mt-1 text-[12.5px] font-semibold leading-relaxed", entry.before ? "bg-amber-50 text-slate-700" : "text-slate-300")}>
-                          {entry.before ?? "— not present —"}
+                        <div className="text-xs font-extrabold text-slate-500">{t("published")}</div>
+                        <div className={cn("mt-1 text-xs font-semibold leading-relaxed", entry.before ? "bg-amber-50 text-slate-700" : "text-slate-500")}>
+                          {entry.before ?? t("notPresent")}
                         </div>
                       </div>
                       <div className="rounded-xl border border-plane-100 p-3">
-                        <div className="text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Candidate</div>
-                        <div className={cn("mt-1 text-[12.5px] font-semibold leading-relaxed", entry.after ? "bg-emerald-50 text-slate-700" : "text-slate-300")}>
-                          {entry.after ?? "— removed —"}
+                        <div className="text-xs font-extrabold text-slate-500">{t("candidate")}</div>
+                        <div className={cn("mt-1 text-xs font-semibold leading-relaxed", entry.after ? "bg-emerald-50 text-slate-700" : "text-slate-500")}>
+                          {entry.after ?? t("removed")}
                         </div>
                       </div>
                     </div>
@@ -298,22 +297,22 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                   {entry.aiMapping ? (
                     <div className="mt-3 rounded-xl border-t-2 border-dashed border-aivo-primary/40 bg-aivo-primary/5 p-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-aivo-primary/10 px-2 py-0.5 text-[10.5px] font-extrabold text-aivo-primary">
-                          <Sparkles className="h-3 w-3" aria-hidden /> AI-PROPOSED MAPPING
+                        <span className="inline-flex items-center gap-1 rounded-full bg-aivo-primary/10 px-2 py-0.5 text-xs font-extrabold text-aivo-primary">
+                          <Sparkles className="h-3 w-3" aria-hidden /> {t("aiProposed")}
                         </span>
-                        <span className="text-[12.5px] font-bold text-slate-600">{entry.aiMapping}</span>
+                        <span className="text-xs font-bold text-slate-600">{entry.aiMapping}</span>
                         {entry.aiConfidence != null ? (
                           <span
                             className={cn(
-                              "text-[12px] font-extrabold",
+                              "text-xs font-extrabold",
                               entry.aiConfidence >= 0.8 ? "text-emerald-700" : entry.aiConfidence >= 0.6 ? "text-amber-700" : "text-red-700",
                             )}
                           >
                             {(entry.aiConfidence * 100).toFixed(0)}%
                           </span>
                         ) : null}
-                        <span className="ml-auto text-[10.5px] font-semibold text-slate-400">
-                          Not a decision until a reviewer accepts it
+                        <span className="ml-auto text-xs font-semibold text-slate-500">
+                          {t("aiNotDecision")}
                         </span>
                       </div>
                     </div>
@@ -325,26 +324,26 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                         aria-pressed={decision === "accepted"}
                         onClick={() => setDecisions((d) => ({ ...d, [entry.key]: "accepted" }))}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[12.5px] font-bold ring-1 ring-inset transition",
+                          "inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ring-1 ring-inset transition",
                           decision === "accepted"
                             ? "bg-emerald-600 text-white ring-emerald-600"
                             : "text-emerald-700 ring-emerald-200 hover:bg-emerald-50",
                         )}
                       >
-                        <Check className="h-3.5 w-3.5" aria-hidden /> Accept
+                        <Check className="h-3.5 w-3.5" aria-hidden /> {t("accept")}
                       </button>
                       <button
                         type="button"
                         aria-pressed={decision === "rejected"}
                         onClick={() => setDecisions((d) => ({ ...d, [entry.key]: "rejected" }))}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[12.5px] font-bold ring-1 ring-inset transition",
+                          "inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold ring-1 ring-inset transition",
                           decision === "rejected"
                             ? "bg-red-600 text-white ring-red-600"
                             : "text-red-700 ring-red-200 hover:bg-red-50",
                         )}
                       >
-                        <X className="h-3.5 w-3.5" aria-hidden /> Reject
+                        <X className="h-3.5 w-3.5" aria-hidden /> {t("reject")}
                       </button>
                     </div>
                   ) : null}
@@ -356,31 +355,31 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
 
         {/* Review state + approval rail */}
         <aside className="h-fit space-y-4 xl:sticky xl:top-4">
-          <section className="rounded-[20px] border border-plane-200 bg-white p-4 shadow-sm">
-            <h2 className="font-heading text-sm font-semibold text-ink">Review state</h2>
-            <dl className="mt-2 space-y-1.5 text-[12.5px] font-semibold text-slate-500">
-              <div className="flex justify-between"><dt>Worksheet decided</dt><dd className="tabular-nums text-ink">{decided} / {entries.length}</dd></div>
-              <div className="flex justify-between"><dt>Diff decision</dt><dd><IntelBadge tone={reviewState === "accepted" ? "ok" : reviewState === "rejected" ? "danger" : "neutral"}>{reviewState}</IntelBadge></dd></div>
-              <div className="flex justify-between"><dt>Change origin</dt><dd className="text-ink">{diff.changeOrigin.replace(/_/g, " ")}</dd></div>
+          <section className="rounded-lg border border-plane-200 bg-white p-4 ">
+            <h2 className="font-heading text-sm font-semibold text-ink">{t("reviewState")}</h2>
+            <dl className="mt-2 space-y-1.5 text-xs font-semibold text-slate-500">
+              <div className="flex justify-between"><dt>{t("worksheetDecided")}</dt><dd className="tabular-nums text-ink">{decided} / {entries.length}</dd></div>
+              <div className="flex justify-between"><dt>{t("diffDecision")}</dt><dd><IntelBadge tone={reviewState === "accepted" ? "ok" : reviewState === "rejected" ? "danger" : "neutral"}>{t(`decision.${reviewState}`)}</IntelBadge></dd></div>
+              <div className="flex justify-between"><dt>{t("changeOrigin")}</dt><dd className="text-ink">{diff.changeOrigin.replace(/_/g, " ")}</dd></div>
             </dl>
             <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-amber-700">Impact if published</div>
-              <div className="mt-1 grid grid-cols-2 gap-1 text-[12px] font-bold text-amber-800">
-                <span>{String(impact.districts ?? "—")} districts</span>
-                <span>{String(impact.schools ?? "—")} schools</span>
-                <span>{String(impact.activeAssignments ?? "—")} assignments</span>
-                <span>≈{String(impact.learners ?? "—")} learners</span>
+              <div className="text-xs font-extrabold text-amber-700">{t("impactIfPublished")}</div>
+              <div className="mt-1 grid grid-cols-2 gap-1 text-xs font-bold text-amber-800">
+                <span>{t("impact.districts", { n: String(impact.districts ?? "—") })}</span>
+                <span>{t("impact.schools", { n: String(impact.schools ?? "—") })}</span>
+                <span>{t("impact.assignments", { n: String(impact.activeAssignments ?? "—") })}</span>
+                <span>{t("impact.learners", { n: String(impact.learners ?? "—") })}</span>
               </div>
-              <div className="mt-1 text-[10.5px] font-semibold text-amber-700">Aggregate counts only — no learner identities in this plane.</div>
+              <div className="mt-1 text-xs font-semibold text-amber-700">{t("aggregateOnly")}</div>
             </div>
             <label className="mt-3 block">
-              <span className="mb-1 block text-[11px] font-bold text-slate-500">Reviewer note (recorded with the decision)</span>
+              <span className="mb-1 block text-xs font-bold text-slate-500">{t("reviewerNote")}</span>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={3}
                 disabled={!canReview || reviewState !== "pending"}
-                className="w-full resize-y rounded-xl border border-plane-200 px-3 py-2 text-[12.5px] outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20 disabled:bg-plane-50"
+                className="w-full resize-y rounded-xl border border-plane-200 px-3 py-2 text-xs outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20 disabled:bg-plane-50"
               />
             </label>
             <div className="mt-3 grid gap-2">
@@ -391,7 +390,7 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                 disabled={busy || reviewState !== "pending" || (entries.length > 0 && !allDecided) || anyRejected}
                 onClick={() => { void submitDecision("accepted"); }}
               >
-                {reviewState === "accepted" ? "Diff accepted" : "Accept diff (submit for approval)"}
+                {reviewState === "accepted" ? t("receipts.diffAccepted") : t("acceptDiff")}
               </GatedButton>
               <GatedButton
                 role={intelRole}
@@ -400,22 +399,20 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                 disabled={busy || reviewState !== "pending" || note.trim().length === 0}
                 onClick={() => { void submitDecision("rejected"); }}
               >
-                Reject diff (note required)
+                {t("rejectDiff")}
               </GatedButton>
               {entries.length > 0 && !allDecided && reviewState === "pending" ? (
-                <p className="text-[11px] font-semibold text-slate-400">
-                  Submit enables when every shown change is decided; a single rejected change rejects
-                  the diff (the durable decision is diff-level).
+                <p className="text-xs font-semibold text-slate-500">
+                  {t("submitHint")}
                 </p>
               ) : null}
             </div>
           </section>
 
-          <section className="rounded-[20px] border border-plane-200 bg-white p-4 shadow-sm">
-            <h2 className="font-heading text-sm font-semibold text-ink">Publication</h2>
-            <p className="mt-1 text-[11.5px] font-semibold leading-snug text-slate-400">
-              Separate gate, separate actor, separate receipt. The publish gate FAILS CLOSED without
-              an accepted diff.
+          <section className="rounded-lg border border-plane-200 bg-white p-4 ">
+            <h2 className="font-heading text-sm font-semibold text-ink">{t("publication")}</h2>
+            <p className="mt-1 text-xs font-semibold leading-snug text-slate-500">
+              {t("publicationBody")}
             </p>
             <div className="mt-3 grid gap-2">
               <GatedButton
@@ -425,7 +422,7 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                 disabled={reviewState !== "accepted"}
                 onClick={() => versionAction("approve")}
               >
-                Approve candidate
+                {t("approve.confirm")}
               </GatedButton>
               <GatedButton
                 role={intelRole}
@@ -434,7 +431,7 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                 disabled={reviewState !== "accepted"}
                 onClick={() => versionAction("publish")}
               >
-                Publish now…
+                {t("publishNowEllipsis")}
               </GatedButton>
               <GatedButton
                 role={intelRole}
@@ -442,22 +439,22 @@ function DiffReviewInner({ diff, document: doc, documentUnavailableReason, sourc
                 variant="danger"
                 onClick={() => versionAction("rollback")}
               >
-                Roll back published version…
+                {t("rollbackEllipsis")}
               </GatedButton>
             </div>
             {!canPublish ? (
-              <p className="mt-2 text-[11px] font-semibold text-slate-400">{requiresCaption("version.publish")}</p>
+              <p className="mt-2 text-xs font-semibold text-slate-500">{requiresCaption("version.publish", roleT)}</p>
             ) : null}
           </section>
         </aside>
       </div>
 
-      <div className="mt-4 rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <div className="mt-4 rounded-lg border border-plane-200 bg-white ">
         <ConsoleFooter>
           <span>
-            Diff <MonoCode>{diff.id}</MonoCode> · created {diff.createdAt?.slice(0, 16).replace("T", " ") ?? "—"}
+            {t("footerDiff")} <MonoCode>{diff.id}</MonoCode> · {t("footerCreated", { at: diff.createdAt?.slice(0, 16).replace("T", " ") ?? "—" })}
           </span>
-          <span>Review: + Curriculum Reviewer · Approve/publish/rollback: Platform Admin, Curriculum Ops Manager</span>
+          <span>{t("footerRoles")}</span>
         </ConsoleFooter>
       </div>
 

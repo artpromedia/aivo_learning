@@ -1,0 +1,128 @@
+.surface {
+  --focus-ring-color: var(--action-bg);
+  min-width: 0;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.surface :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.surface h1 {
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.surface
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.surface :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: 44px;
+}
+
+.surface :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  --tw-ring-color: var(--action-bg);
+  outline: 2px solid var(--action-bg);
+  outline-offset: 2px;
+}
+
+.surface :is(button, a) {
+  touch-action: manipulation;
+}
+
+.surface button:not([role="switch"]),
+.surface :global(.action-primary),
+.surface :global(.action-secondary) {
+  border-radius: 6px;
+}
+
+.surface :global(.rounded-lg):not([role="dialog"]) {
+  border-radius: 8px;
+}
+
+.surface :global(.bg-primary\/10),
+.surface :global(.bg-primary\/5) {
+  background-color: color-mix(in srgb, var(--action-bg) 8%, transparent);
+}
+
+.surface :global(.border-primary),
+.surface :global(.border-primary\/30),
+.surface :global(.border-primary\/25) {
+  border-color: color-mix(in srgb, var(--action-bg) 30%, transparent);
+}
+
+/* Presentation boundary for shared cards that are owned by other page groups. */
+.surface :global(.text-primary),
+.surface :global(.text-primary-dark) {
+  color: var(--action-bg);
+}
+
+.surface :global(.bg-gradient-primary),
+.surface :global(.action-primary),
+.surface :global(.bg-primary) {
+  background: var(--action-bg);
+  color: var(--action-fg);
+}
+
+.surface :global(.shadow-card),
+.surface :global(.shadow-purple) {
+  box-shadow: none;
+}
+
+.surface :global(.rounded-2xl),
+.surface :global(.rounded-3xl) {
+  border-radius: 8px;
+}
+
+.surface :global(.rounded-pill) {
+  border-radius: 6px;
+}
+
+.surface :global(.text-muted-faint) {
+  color: var(--muted);
+}
+
+.surface :global(.text-error) {
+  color: #b91c1c;
+}
+
+.surface :global(.bg-error) {
+  background-color: #b91c1c;
+}
+
+.surface :global(.text-emerald-600) {
+  color: #047857;
+}
+
+.surface :global(.text-teal-600) {
+  color: #0f766e;
+}
+
+.surface :global(.inline-flex.rounded-full.border.px-2\.5) {
+  border-radius: 6px;
+}
+
+@media (max-width: 639px) {
+  .surface h1 {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface *,
+  .surface *::before,
+  .surface *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

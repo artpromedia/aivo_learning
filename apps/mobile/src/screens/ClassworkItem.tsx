@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet, Linking } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import {
   getLearnerClassworkItem,
   recordClassworkState,
@@ -10,10 +10,8 @@ import {
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
-import { RecoveryCard } from "@mobile/components/RecoveryCard";
-import { useLearnerProfile } from "@mobile/learnerProfile";
 import { navIntent } from "@mobile/routeParity";
+import { MobileButton, MobileCard, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
  * Classwork item detail (Classroom Sync L2, web /learner/classwork/[itemId]
@@ -28,8 +26,8 @@ export function ClassworkItem({ tablet }: { tablet?: boolean }) {
   const { navigate, goBack } = useApp();
   const intent = useRouteIntent("classwork-item");
   const t = useTranslations("learner.classwork");
+  const tAuthA = useTranslations("mobileLearnerAuthA.classworkItem");
   const tShared = useTranslations("integrations.classroomSync");
-  const { theme, a11y } = useLearnerProfile();
   const learnerId = useSessionUserId();
   const itemId = intent?.params.itemId ?? "";
   const [launching, setLaunching] = React.useState(false);
@@ -47,12 +45,15 @@ export function ClassworkItem({ tablet }: { tablet?: boolean }) {
 
   if (!itemId) {
     return (
-      <RecoveryCard
-        kind="not-found"
-        title={t("linkBrokenTitle")}
-        body={t("linkBrokenBody")}
-        actions={[{ label: t("back"), onPress: () => { if (!goBack()) navigate("classwork"); } }]}
-      />
+      <MobileThemeProvider tone="learner">
+        <View style={s.center}>
+          <MobileCard style={s.stateCard} testID="classwork-item-id-missing">
+            <Text accessibilityRole="header" style={s.title}>{t("linkBrokenTitle")}</Text>
+            <Text style={s.body}>{t("linkBrokenBody")}</Text>
+            <MobileButton label={t("back")} onPress={() => { if (!goBack()) navigate("classwork"); }} />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -81,133 +82,155 @@ export function ClassworkItem({ tablet }: { tablet?: boolean }) {
     setLaunchError(true);
   };
 
+  const missingRecord = () => (
+    <MobileCard style={s.stateCard} testID="classwork-item-not-found">
+      <Text accessibilityRole="header" style={s.title}>{tAuthA("recordNotFound")}</Text>
+      <Text style={s.body}>{tAuthA("recordNotFoundBody")}</Text>
+      <MobileButton label={t("back")} onPress={() => { if (!goBack()) navigate("classwork"); }} />
+    </MobileCard>
+  );
+
+  const renderDetail = (d: LearnerClassworkDetail) => {
+    const { item, dualStatus, dueAt } = d;
+    const providerName = item.provider === "google_classroom" ? "Google Classroom" : item.provider;
+    const attachments = (item.attachments ?? []).map((att) => (
+      <View
+        key={att.id}
+        style={[
+          s.attachment,
+          att.accessState === "ACCESS_RESTRICTED" ? s.restrictedAttachment : s.standardAttachment,
+        ]}
+      >
+        <Text numberOfLines={1} style={s.attachmentText}>
+          {att.accessState === "ACCESS_RESTRICTED"
+            ? t("restrictedAttachment", { provider: providerName })
+            : att.title ?? t("untitled")}
+        </Text>
+        {att.url ? (
+          <Pressable
+            onPress={() => att.url && Linking.openURL(att.url)}
+            accessibilityRole="link"
+            accessibilityLabel={t("openIn", { provider: providerName })}
+            style={s.link}
+          >
+            <Text style={s.linkText}>{t("openIn", { provider: providerName })}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    ));
+
+    return (
+      <MobileCard style={s.detailCard} testID="classwork-item-detail">
+        <Text accessibilityRole="header" style={s.title}>{item.title}</Text>
+        <Text style={s.course}>{item.course?.name ?? ""}</Text>
+
+        {dueAt ? (
+          <Text style={s.due}>
+            {new Date(dueAt).getTime() < Date.now()
+              ? t("wasDueStillOpen", { day: new Date(dueAt).toLocaleDateString() })
+              : t("dueOn", { day: new Date(dueAt).toLocaleDateString() })}
+          </Text>
+        ) : null}
+
+        <View style={s.chipRow}>
+          {dualStatus.source ? (
+            <Text style={s.sourceChip}>
+              {dualStatus.source.state === "TURNED_IN" ? tShared("source.TURNED_IN") : dualStatus.source.state === "RETURNED" ? tShared("source.RETURNED") : tShared("source.ASSIGNED")}
+            </Text>
+          ) : (
+            <Text style={s.chipMuted}>{t("noSourceStatus", { provider: providerName })}</Text>
+          )}
+          <Text style={s.practiceChip}>
+            {dualStatus.practice.state === "COMPLETE" ? tShared("practice.COMPLETE") : dualStatus.practice.state === "IN_PROGRESS" ? tShared("practice.IN_PROGRESS") : tShared("practice.NOT_STARTED")}
+          </Text>
+        </View>
+
+        {item.description ? <Text style={s.body}>{item.description}</Text> : null}
+        {attachments}
+
+        <Pressable
+          onPress={() => void practice(item)}
+          disabled={launching}
+          accessibilityRole="button"
+          accessibilityLabel={t("practiceCta")}
+          testID="classwork-item-practice"
+          style={[s.cta, launching && s.ctaDisabled]}
+        >
+          <Text style={s.ctaText}>{launching ? t("practiceStarting") : t("practiceCta")}</Text>
+        </Pressable>
+        {launchError ? <Text style={s.error} accessibilityRole="alert">{t("practiceFailed")}</Text> : null}
+
+        {item.alternateUrl ? (
+          <Pressable
+            onPress={() => item.alternateUrl && Linking.openURL(item.alternateUrl)}
+            accessibilityRole="link"
+            accessibilityLabel={t("openIn", { provider: providerName })}
+            testID="classwork-item-open-source"
+            style={s.sourceButton}
+          >
+            <Text style={s.sourceButtonText}>{t("openIn", { provider: providerName })}</Text>
+          </Pressable>
+        ) : null}
+
+        <Text style={s.trust}>{t("trustNote")}</Text>
+      </MobileCard>
+    );
+  };
+
   return (
-    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
-      <DataState<LearnerClassworkDetail | undefined> r={detail} isEmpty={(d) => !d}>
-        {(d) => {
-          const { item, dualStatus, dueAt } = d!;
-          const providerName = item.provider === "google_classroom" ? "Google Classroom" : item.provider;
-          return (
-            <View style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }, shadow(3)]}>
-              <Text style={[s.title, { color: theme.text }]}>{item.title}</Text>
-              <Text style={[s.course, { color: theme.textMuted }]}>{item.course?.name ?? ""}</Text>
-
-              {dueAt ? (
-                <Text style={[s.due, { color: theme.textMuted }]}>
-                  {new Date(dueAt).getTime() < Date.now()
-                    ? t("wasDueStillOpen", { day: new Date(dueAt).toLocaleDateString() })
-                    : t("dueOn", { day: new Date(dueAt).toLocaleDateString() })}
-                </Text>
-              ) : null}
-
-              {/* Dual status — two separate lines, never merged. */}
-              <View style={s.chipRow}>
-                {dualStatus.source ? (
-                  <Text style={[s.chip, { backgroundColor: C.successWash, color: C.ink }]}>
-                    {dualStatus.source.state === "TURNED_IN" ? `✓ ${tShared("source.TURNED_IN")}` : dualStatus.source.state === "RETURNED" ? tShared("source.RETURNED") : tShared("source.ASSIGNED")}
-                  </Text>
-                ) : (
-                  <Text style={[s.chipMuted, { color: theme.textMuted }]}>
-                    {t("noSourceStatus", { provider: providerName })}
-                  </Text>
-                )}
-                <Text style={[s.chip, { backgroundColor: C.primaryWash, color: C.primary }]}>
-                  ✦ {dualStatus.practice.state === "COMPLETE" ? tShared("practice.COMPLETE") : dualStatus.practice.state === "IN_PROGRESS" ? tShared("practice.IN_PROGRESS") : tShared("practice.NOT_STARTED")}
-                </Text>
-              </View>
-
-              {item.description ? (
-                <Text style={[s.body, { color: theme.text }]}>{item.description}</Text>
-              ) : null}
-
-              {(item.attachments ?? []).map((att) => (
-                <View
-                  key={att.id}
-                  style={[
-                    s.attachment,
-                    att.accessState === "ACCESS_RESTRICTED"
-                      ? { borderStyle: "dashed", borderColor: C.border, backgroundColor: C.card }
-                      : { borderColor: theme.cardBorder, backgroundColor: theme.card },
-                  ]}
-                >
-                  <Text numberOfLines={1} style={[s.attachmentText, { color: theme.text }]}>
-                    {att.accessState === "ACCESS_RESTRICTED"
-                      ? t("restrictedAttachment", { provider: providerName })
-                      : att.title ?? t("untitled")}
-                  </Text>
-                  {att.url ? (
-                    <Pressable
-                      onPress={() => att.url && Linking.openURL(att.url)}
-                      accessibilityRole="link"
-                      accessibilityLabel={t("openIn", { provider: providerName })}
-                    >
-                      <Text style={s.link}>{t("openIn", { provider: providerName })} ↗</Text>
-                    </Pressable>
-                  ) : null}
-                </View>
-              ))}
-
-              <Pressable
-                onPress={() => void practice(item)}
-                disabled={launching}
-                accessibilityRole="button"
-                accessibilityLabel={t("practiceCta")}
-                style={[s.cta, { minHeight: a11y.hitTarget, opacity: launching ? 0.6 : 1 }]}
-              >
-                <Text style={s.ctaText}>{launching ? t("practiceStarting") : `✦ ${t("practiceCta")}`}</Text>
-              </Pressable>
-              {launchError ? (
-                <Text style={[s.error, { color: C.warnInk }]}>{t("practiceFailed")}</Text>
-              ) : null}
-
-              {item.alternateUrl ? (
-                <Pressable
-                  onPress={() => item.alternateUrl && Linking.openURL(item.alternateUrl)}
-                  accessibilityRole="link"
-                  accessibilityLabel={t("openIn", { provider: providerName })}
-                  style={[s.sourceBtn, { minHeight: a11y.hitTarget, borderColor: theme.cardBorder }]}
-                >
-                  <Text style={[s.sourceBtnText, { color: theme.text }]}>{t("openIn", { provider: providerName })} ↗</Text>
-                </Pressable>
-              ) : null}
-
-              <Text style={[s.trust, { color: theme.textMuted }]}>{t("trustNote")}</Text>
-            </View>
-          );
-        }}
-      </DataState>
-    </View>
+    <MobileThemeProvider tone="learner">
+      <View style={[s.root, tablet && s.tablet]}>
+        {detail.status === "loading" ? (
+          <MobileState kind="loading" testID="classwork-item-loading" />
+        ) : detail.status === "error" && (detail.error?.code === "SVC_404" || detail.error?.code === "NOT_FOUND") ? (
+          missingRecord()
+        ) : detail.status === "error" ? (
+          <MobileState
+            kind={detail.error?.code === "FORBIDDEN" || detail.error?.code === "SVC_403" ? "permission" : "unavailable"}
+            onRetry={detail.reload}
+            testID="classwork-item-unavailable"
+          />
+        ) : detail.data ? (
+          renderDetail(detail.data)
+        ) : (
+          missingRecord()
+        )}
+      </View>
+    </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  card: { borderWidth: 1.5, borderRadius: RADIUS.card, padding: 18 },
-  title: { fontFamily: FONT.heading, fontSize: 20 },
-  course: { fontFamily: FONT.body, fontSize: 13, marginTop: 2 },
-  due: { fontFamily: FONT.bodyBold, fontSize: 12.5, marginTop: 8 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 8 },
-  chip: {
-    fontFamily: FONT.bodyBold, fontSize: 11.5, borderRadius: 999,
-    paddingHorizontal: 9, paddingVertical: 4, overflow: "hidden",
-  },
-  chipMuted: { fontFamily: FONT.body, fontSize: 11.5 },
-  body: { fontFamily: FONT.body, fontSize: 14, lineHeight: 21, marginTop: 12 },
+  root: { width: "100%", gap: SPACE.md },
+  tablet: { maxWidth: 760, alignSelf: "center" },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg },
+  stateCard: { width: "100%", maxWidth: 600, alignSelf: "center" },
+  detailCard: { width: "100%", maxWidth: 760, alignSelf: "center", gap: SPACE.md },
+  title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
+  course: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
+  due: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.sm },
+  sourceChip: { fontFamily: FONT.bodyBold, fontSize: 14, borderRadius: RADIUS.row, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs, backgroundColor: C.successWash, color: C.successInk },
+  practiceChip: { fontFamily: FONT.bodyBold, fontSize: 14, borderRadius: RADIUS.row, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs, backgroundColor: C.primaryWash, color: C.primaryDeep },
+  chipMuted: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
+  body: { fontFamily: FONT.bodyMd, fontSize: 16, lineHeight: 24, color: C.ink },
   attachment: {
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8,
-    borderWidth: 1.5, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10,
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: SPACE.sm,
+    borderWidth: 2, borderRadius: RADIUS.row, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm,
   },
-  attachmentText: { fontFamily: FONT.bodyBold, fontSize: 13, flexShrink: 1 },
-  link: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primary },
+  restrictedAttachment: { borderStyle: "dashed", borderColor: C.border, backgroundColor: C.card },
+  standardAttachment: { borderColor: C.border, backgroundColor: C.card },
+  attachmentText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink, flexShrink: 1 },
+  link: { minHeight: Math.max(48, TARGET.min), justifyContent: "center", paddingHorizontal: SPACE.xs },
+  linkText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.primaryDeep },
   cta: {
-    marginTop: 16, backgroundColor: C.primary, borderRadius: RADIUS.lg,
-    alignItems: "center", justifyContent: "center", paddingVertical: 13,
+    minHeight: Math.max(48, TARGET.min), backgroundColor: C.actionBg, borderRadius: RADIUS.action,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm, borderWidth: 2, borderColor: C.actionBg,
   },
-  ctaText: { fontFamily: FONT.bodyBold, fontSize: 15, color: C.white },
-  error: { fontFamily: FONT.bodyBold, fontSize: 12.5, marginTop: 8, textAlign: "center" },
-  sourceBtn: {
-    marginTop: 10, borderWidth: 1.5, borderRadius: RADIUS.lg,
-    alignItems: "center", justifyContent: "center", paddingVertical: 13,
-  },
-  sourceBtnText: { fontFamily: FONT.bodyBold, fontSize: 14 },
-  trust: { fontFamily: FONT.body, fontSize: 12, textAlign: "center", marginTop: 14 },
+  ctaDisabled: { opacity: 0.55 },
+  ctaText: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.actionFg },
+  error: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.dangerInk },
+  sourceButton: { minHeight: Math.max(48, TARGET.min), borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.action, alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
+  sourceButtonText: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.ink },
+  trust: { fontFamily: FONT.bodyMd, fontSize: 12, color: C.muted, textAlign: "center" },
 });

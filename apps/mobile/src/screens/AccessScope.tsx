@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import {
   listAccessibleLearners,
   getEffectivePermissions,
@@ -12,10 +12,9 @@ import type { AccessInvitationSummary, EffectivePermissionResult } from "@/lib/c
 import { useData } from "@mobile/useData";
 import { useLearnerNames } from "@mobile/useLearnerNames";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
-import { Card } from "@mobile/components/ui";
 import { AccessEndedGate } from "@mobile/components/brainLens";
 import { useRouteIntent } from "@mobile/AppContext";
+import { MobileButton, MobileCard, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 type AccessLearner = { learnerId: string; relationship: string; status: string };
 type EndedGrant = { learnerId: string; endedAt: string | null; reason: string };
@@ -29,6 +28,7 @@ type AccessList = { learners: AccessLearner[]; endedGrants: EndedGrant[] };
  */
 function AccessScopeView({ match, roleNoun, requestedLearnerId, requestedGrantId }: { match: (rel: string) => boolean; roleNoun: string; requestedLearnerId?: string; requestedGrantId?: string }) {
   const t = useTranslations("mobile.pages.accessScope");
+  const tAuth = useTranslations("mobileLearnerAuthA.accessScope");
   const acc = useData<AccessList>(
     () => listAccessibleLearners().then((d) => ({
       status: "success" as const,
@@ -53,68 +53,103 @@ function AccessScopeView({ match, roleNoun, requestedLearnerId, requestedGrantId
   const requestedEnded = requestedGrantId ? allEnded.some((grant) => grant.learnerId === activeId) : false;
   // Real names for the learners this person was granted access to.
   const nameFor = useLearnerNames([...learners.map((l) => l.learnerId), ...allEnded.map((g) => g.learnerId)]);
+  const showPermissionDenied = acc.status === "error" && acc.error?.code === "FORBIDDEN";
 
   return (
-    <View>
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("sub")}</Text>
+    <View style={s.page} testID="access-scope-root">
+      <MobileHeader title={t("title")} subtitle={t("sub")} />
 
-      {requestedGrantId ? requestedGrant ? (
-        <Card>
-          <Text style={s.learner}>{nameFor(activeId) ?? t("nameUnavailable")}</Text>
-          <Text style={s.rel}>{requestedGrant.relationship.replace(/_/g, " ")} · {requestedGrant.status}</Text>
-          <View style={s.perms}>{requestedGrant.permissions.map((permission) => <View key={permission} style={s.perm}><Text style={s.permText}>{permission}</Text></View>)}</View>
-        </Card>
-      ) : requestedEnded ? (
-        <AccessEndedGate learnerId={activeId} learnerName={nameFor(activeId) ?? ""} endedAt={allEnded.find((grant) => grant.learnerId === activeId)?.endedAt ?? null} />
+      {requestedGrantId ? (
+        eff.status === "loading" ? (
+          <MobileState kind="loading" title={t("permissionsForLearner", { id: activeId.slice(0, 8) })} testID="access-grant-loading" />
+        ) : eff.status === "error" ? (
+          <MobileState
+            kind={eff.error?.code === "FORBIDDEN" ? "permission" : "unavailable"}
+            title={eff.error?.code === "FORBIDDEN" ? undefined : tAuth("accessUnavailableTitle")}
+            reason={eff.error?.code === "FORBIDDEN" ? undefined : tAuth("accessUnavailableBody")}
+            onRetry={eff.reload}
+            testID="access-grant-unavailable"
+          />
+        ) : requestedGrant ? (
+          <GrantCard learnerName={nameFor(activeId) ?? t("nameUnavailable")} relationship={requestedGrant.relationship} status={requestedGrant.status} permissions={requestedGrant.permissions} />
+        ) : requestedEnded ? (
+          <AccessEndedGate learnerId={activeId} learnerName={nameFor(activeId) ?? ""} endedAt={allEnded.find((grant) => grant.learnerId === activeId)?.endedAt ?? null} />
+        ) : (
+          <MobileState kind="unavailable" title={tAuth("accessUnavailableTitle")} reason={tAuth("accessUnavailableBody")} testID="access-grant-not-found" />
+        )
+      ) : null}
+
+      {acc.status === "loading" ? (
+        <MobileState kind="loading" title={t("title")} testID="access-loading" />
+      ) : acc.status === "error" ? (
+        <MobileState
+          kind={showPermissionDenied ? "permission" : "unavailable"}
+          title={showPermissionDenied ? undefined : tAuth("accessUnavailableTitle")}
+          reason={showPermissionDenied ? undefined : tAuth("accessUnavailableBody")}
+          onRetry={acc.reload}
+          testID={showPermissionDenied ? "access-permission-denied" : "access-unavailable"}
+        />
+      ) : learners.length === 0 ? (
+        allEnded.length > 0 ? (
+          <AccessEndedGate learnerId={allEnded[0].learnerId} learnerName={nameFor(allEnded[0].learnerId) ?? ""} endedAt={allEnded[0].endedAt} />
+        ) : (
+          <MobileState kind="empty" title={t("emptyAccess", { roleNoun })} reason={t("sub")} testID="access-confirmed-empty" />
+        )
       ) : (
-        <Card><Text style={s.empty}>{t("loadFailed")}</Text></Card>
-      ) : null}
-
-      <DataState<AccessList> r={acc} isEmpty={() => learners.length === 0}>
-        {() =>
-          learners.length === 0 ? (
-            // D04: ended grants mean access existed and ended — the gate,
-            // never a generic "no learners" empty state.
-            allEnded.length > 0 ? (
-              <AccessEndedGate learnerId={allEnded[0].learnerId} learnerName={nameFor(allEnded[0].learnerId) ?? ""} endedAt={allEnded[0].endedAt} />
-            ) : (
-              <Card><Text style={s.empty}>{t("emptyAccess", { roleNoun })}</Text></Card>
-            )
-          ) : (
-            <View style={{ gap: 10 }}>
-              {learners.map((l) => (
-                <Card key={l.learnerId}>
-                  <View style={s.row}>
-                    <Text style={s.learner}>{nameFor(l.learnerId) ?? t("nameUnavailable")}</Text>
-                    <Text style={[s.status, l.status === "ACCEPTED" ? s.ok : s.pending]}>{l.status === "ACCEPTED" ? t("statusAccepted") : t("statusPending")}</Text>
+        <View style={s.list}>
+          {learners.map((learner) => {
+            const learnerGrants = grants.filter((grant) => grant.learnerId === learner.learnerId);
+            return (
+              <MobileCard key={learner.learnerId} testID={`access-learner-${learner.learnerId}`}>
+                <View style={s.row}>
+                  <Text style={s.learner}>{nameFor(learner.learnerId) ?? t("nameUnavailable")}</Text>
+                  <Text style={[s.status, learner.status === "ACCEPTED" ? s.ok : s.pending]}>{learner.status === "ACCEPTED" ? t("statusAccepted") : t("statusPending")}</Text>
+                </View>
+                <Text style={s.rel}>{learner.relationship.replace(/_/g, " ")}</Text>
+                {!requestedGrantId && learner.learnerId === activeId && eff.status === "error" ? (
+                  <MobileState
+                    kind={eff.error?.code === "FORBIDDEN" ? "permission" : "unavailable"}
+                    title={eff.error?.code === "FORBIDDEN" ? undefined : tAuth("accessUnavailableTitle")}
+                    reason={eff.error?.code === "FORBIDDEN" ? undefined : tAuth("accessUnavailableBody")}
+                    onRetry={eff.reload}
+                    testID={`access-permissions-unavailable-${learner.learnerId}`}
+                  />
+                ) : learnerGrants.length > 0 ? (
+                  <View style={s.permissions} testID={`access-permissions-${learner.learnerId}`}>
+                    <Text style={s.section}>{tAuth("effectivePermissions")}</Text>
+                    {learnerGrants.map((grant) => (
+                      <View key={grant.id} style={s.grant}>
+                        <Text style={s.grantStatus}>{grant.relationship.replace(/_/g, " ")} · {grant.status}</Text>
+                        <View style={s.perms}>
+                          {grant.permissions.map((permission) => (
+                            <View key={permission} style={s.perm}><Text style={s.permText}>{permission}</Text></View>
+                          ))}
+                        </View>
+                      </View>
+                    ))}
                   </View>
-                  <Text style={s.rel}>{l.relationship.replace(/_/g, " ")}</Text>
-                </Card>
-              ))}
-            </View>
-          )
-        }
-      </DataState>
+                ) : null}
+              </MobileCard>
+            );
+          })}
+        </View>
+      )}
 
-      {grants.length > 0 ? (
-        <>
-          <Text style={s.section}>{t("permissionsForLearner", { id: activeId.slice(0, 8) })}</Text>
-          {grants.map((g, i) => (
-            <Card key={i}>
-              <Text style={s.rel}>{g.relationship.replace(/_/g, " ")} · {g.status}</Text>
-              <View style={s.perms}>
-                {g.permissions.map((p) => (
-                  <View key={p} style={s.perm}><Text style={s.permText}>{p}</Text></View>
-                ))}
-              </View>
-            </Card>
-          ))}
-        </>
-      ) : null}
-
-      <PendingInvitations match={match} onResponded={() => acc.reload()} />
+      <PendingInvitations match={match} onResponded={() => acc.reload()} t={t} />
     </View>
+  );
+}
+
+function GrantCard({ learnerName, relationship, status, permissions }: { learnerName: string; relationship: string; status: string; permissions: string[] }) {
+  const tAuth = useTranslations("mobileLearnerAuthA.accessScope");
+  return (
+    <MobileCard title={tAuth("effectivePermissions")} testID="access-requested-grant">
+      <Text style={s.learner}>{learnerName}</Text>
+      <Text style={s.rel}>{relationship.replace(/_/g, " ")} · {status}</Text>
+      <View style={s.perms}>
+        {permissions.map((permission) => <View key={permission} style={s.perm}><Text style={s.permText}>{permission}</Text></View>)}
+      </View>
+    </MobileCard>
   );
 }
 
@@ -125,8 +160,7 @@ function AccessScopeView({ match, roleNoun, requestedLearnerId, requestedGrantId
  * Mirrors the web /caregiver/access page. A failed load renders as an error,
  * never as "no pending invitations".
  */
-function PendingInvitations({ match, onResponded }: { match: (rel: string) => boolean; onResponded: () => void }) {
-  const t = useTranslations("mobile.pages.accessScope");
+function PendingInvitations({ match, onResponded, t }: { match: (rel: string) => boolean; onResponded: () => void; t: ReturnType<typeof useTranslations> }) {
   const [invitations, setInvitations] = React.useState<AccessInvitationSummary[] | null>(null);
   const [failed, setFailed] = React.useState(false);
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -162,85 +196,79 @@ function PendingInvitations({ match, onResponded }: { match: (rel: string) => bo
 
   if (failed) {
     return (
-      <>
+      <View testID="access-invitations-failed">
         <Text style={s.section}>{t("pendingInvitations")}</Text>
-        <Card>
-          <Text style={s.empty}>{t("loadFailed")}</Text>
-          <Pressable onPress={() => setReloadKey((k) => k + 1)} accessibilityRole="button" style={s.btnGhost}>
-            <Text style={s.btnGhostText}>{t("tryAgain")}</Text>
-          </Pressable>
-        </Card>
-      </>
+        <MobileState kind="error" title={t("loadFailed")} onRetry={() => setReloadKey((k) => k + 1)} />
+      </View>
     );
   }
-  if (!invitations || invitations.length === 0) return null;
+  if (!invitations) {
+    return (
+      <View testID="access-invitations-loading">
+        <Text style={s.section}>{t("pendingInvitations")}</Text>
+        <MobileState kind="loading" title={t("pendingInvitations")} />
+      </View>
+    );
+  }
+  if (invitations.length === 0) return null;
   return (
-    <>
-      <Text style={s.section}>{t("pendingInvitations")}</Text>
+    <View testID="access-invitations">
+      <MobileCard title={t("pendingInvitations")}>
       {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
       {invitations.map((inv) => (
-        <Card key={inv.id}>
+        <View key={inv.id} style={s.invitation} testID={`access-invitation-${inv.id}`}>
           <View style={s.row}>
             <Text style={s.learner}>{nameFor(inv.learnerId) ?? t("nameUnavailable")}</Text>
             <Text style={[s.status, s.pending]}>{t("statusPending")}</Text>
           </View>
           <Text style={s.rel}>{inv.relationship.replace(/_/g, " ")}</Text>
           <View style={s.inviteBtns}>
-            <Pressable
-              onPress={() => void respond(inv, "accept")}
-              disabled={busy !== null}
-              accessibilityRole="button"
-              accessibilityState={{ busy: busy === `accept:${inv.id}` }}
-              style={[s.btnPrimary, busy ? s.btnDim : null]}
-            >
-              <Text style={s.btnPrimaryText}>{busy === `accept:${inv.id}` ? t("accepting") : t("accept")}</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => void respond(inv, "decline")}
-              disabled={busy !== null}
-              accessibilityRole="button"
-              accessibilityState={{ busy: busy === `decline:${inv.id}` }}
-              style={[s.btnGhost, busy ? s.btnDim : null]}
-            >
-              <Text style={s.btnGhostText}>{busy === `decline:${inv.id}` ? t("declining") : t("decline")}</Text>
-            </Pressable>
+            <MobileButton label={busy === `accept:${inv.id}` ? t("accepting") : t("accept")} onPress={() => void respond(inv, "accept")} disabled={busy !== null} loading={busy === `accept:${inv.id}`} testID={`access-invitation-accept-${inv.id}`} />
+            <MobileButton label={busy === `decline:${inv.id}` ? t("declining") : t("decline")} variant="outline" onPress={() => void respond(inv, "decline")} disabled={busy !== null} loading={busy === `decline:${inv.id}`} testID={`access-invitation-decline-${inv.id}`} />
           </View>
-        </Card>
+        </View>
       ))}
-    </>
+      </MobileCard>
+    </View>
   );
 }
 
 export function CaregiverAccess() {
   const t = useTranslations("mobile.pages.accessScope");
   const intent = useRouteIntent("access");
-  return <AccessScopeView match={(r) => r === "caregiver"} roleNoun={t("caregiverNoun")} requestedLearnerId={intent?.params.learnerId} requestedGrantId={intent?.params.grantId ?? intent?.query.grant} />;
+  return (
+    <MobileThemeProvider tone="adult">
+      <AccessScopeView match={(r) => r === "caregiver"} roleNoun={t("caregiverNoun")} requestedLearnerId={intent?.params.learnerId} requestedGrantId={intent?.params.grantId ?? intent?.query.grant} />
+    </MobileThemeProvider>
+  );
 }
 export function TherapistAccess() {
   const t = useTranslations("mobile.pages.accessScope");
   const intent = useRouteIntent("access");
-  return <AccessScopeView match={(r) => /therapist/i.test(r)} roleNoun={t("therapistNoun")} requestedLearnerId={intent?.params.learnerId} requestedGrantId={intent?.params.grantId ?? intent?.query.grant} />;
+  return (
+    <MobileThemeProvider tone="adult">
+      <AccessScopeView match={(r) => /therapist/i.test(r)} roleNoun={t("therapistNoun")} requestedLearnerId={intent?.params.learnerId} requestedGrantId={intent?.params.grantId ?? intent?.query.grant} />
+    </MobileThemeProvider>
+  );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  empty: { fontSize: 13.5, color: C.muted },
+  page: { gap: SPACE.md },
+  list: { gap: SPACE.md },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  learner: { fontWeight: "800", fontSize: 14, color: C.ink },
-  status: { fontWeight: "800", fontSize: 11.5, overflow: "hidden", borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, textTransform: "uppercase" },
+  learner: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, flexShrink: 1 },
+  status: { fontFamily: FONT.bodyBold, fontWeight: "700", fontSize: 12, overflow: "hidden", borderRadius: RADIUS.md, paddingHorizontal: 9, paddingVertical: 5, textTransform: "uppercase" },
   ok: { color: C.teal, backgroundColor: C.successWash },
   pending: { color: C.amber, backgroundColor: C.warnWashAmber },
-  rel: { fontSize: 12.5, color: C.muted, marginTop: 3, textTransform: "capitalize" },
-  section: { fontSize: 11, fontWeight: "800", color: C.muted, letterSpacing: 0.8, marginTop: 18, marginBottom: 10 },
-  perms: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 8 },
-  perm: { backgroundColor: C.primaryWash2, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5 },
-  permText: { fontSize: 11.5, fontWeight: "700", color: C.primary },
-  inviteBtns: { flexDirection: "row", gap: 10, marginTop: 12 },
-  btnPrimary: { flex: 1, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 11, alignItems: "center" },
-  btnPrimaryText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
-  btnGhost: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center", marginTop: 0 },
-  btnGhostText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
-  btnDim: { opacity: 0.6 },
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginBottom: 8 },
+  rel: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, marginTop: SPACE.xs, textTransform: "capitalize" },
+  permissions: { marginTop: SPACE.md, padding: SPACE.md, gap: SPACE.sm, borderRadius: RADIUS.card, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
+  section: { fontFamily: FONT.headingMd, fontSize: 16, color: C.ink },
+  grant: { gap: SPACE.xs },
+  grantStatus: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, textTransform: "capitalize" },
+  perms: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs },
+  perm: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.sm, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs },
+  permText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.primary },
+  invitation: { gap: SPACE.sm },
+  inviteBtns: { gap: SPACE.sm, marginTop: SPACE.sm },
+  error: { color: C.dangerInk, fontFamily: FONT.bodyBold, fontSize: 14 },
 });

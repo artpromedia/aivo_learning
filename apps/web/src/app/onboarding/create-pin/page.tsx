@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Lock, Check, ArrowRight } from "lucide-react";
 import * as api from "@/lib/api";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export default function CreatePinPage() {
   const t = useTranslations("onboarding.createPin");
@@ -83,7 +84,7 @@ export default function CreatePinPage() {
       <header className="border-b border-subtle bg-white">
         <div className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between px-6 sm:px-9">
           <div className="flex items-center gap-2.5">
-            <img src="/assets/aivo-logo-purple.png" alt="AIVO" className="h-7 w-auto" />
+            <AivoLogo className="h-7 w-auto" />
             <span className="font-bold text-muted-faint">| {t("setup")}</span>
           </div>
           <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
@@ -96,27 +97,27 @@ export default function CreatePinPage() {
         {stage !== "done" ? (
           <div className="w-[420px] max-w-full text-center">
             <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-1.5 h-[120px] w-auto animate-floaty" aria-hidden />
-            <h1 className="font-heading text-[30px] font-bold text-ink">
+            <h1 className="font-heading text-2xl font-bold text-ink">
               {stage === "confirm" ? t("confirmTitle") : t("createTitle", { name })}
             </h1>
-            <p className="mx-auto mb-[26px] mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+            <p className="mx-auto mb-[26px] mt-2 max-w-sm text-base leading-relaxed text-muted">
               {stage === "confirm" ? t("confirmSubtitle") : t("createSubtitle", { name })}
             </p>
             <PinDots filled={cur.length} shake={(err || saveErr) && stage === "create"} />
-            {err && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("mismatch")}</div>}
-            {saveErr && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("saveError")}</div>}
+            {err && <div className="mb-4 text-sm font-bold text-red-600">{t("mismatch")}</div>}
+            {saveErr && <div className="mb-4 text-sm font-bold text-red-600">{t("saveError")}</div>}
             <PinKeypad onPress={press} onDelete={del} />
           </div>
         ) : (
-          <div className="w-[460px] max-w-full animate-pop-in rounded-[28px] bg-white px-9 py-10 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <div className="w-[460px] max-w-full animate-pop-in rounded-lg bg-white px-9 py-10 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
             <div className="mx-auto mb-3.5 grid size-[78px] place-items-center rounded-full bg-emerald-50">
               <Check className="size-10 text-emerald-500" strokeWidth={2.4} aria-hidden />
             </div>
-            <h1 className="font-heading text-[30px] font-bold text-ink">{t("doneTitle", { name })}</h1>
-            <p className="mx-auto mt-2 max-w-sm text-[15.5px] leading-relaxed text-muted">{t("doneBody", { name })}</p>
-            <div className="my-6 inline-flex items-center gap-2.5 rounded-[14px] bg-[#F4F1FB] px-5 py-3">
-              <span className="text-[13px] font-bold text-muted-faint">{t("pinLabel", { name })}</span>
-              <span className="font-heading text-[22px] font-bold tracking-[6px] text-primary">{pin}</span>
+            <h1 className="font-heading text-2xl font-bold text-ink">{t("doneTitle", { name })}</h1>
+            <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("doneBody", { name })}</p>
+            <div className="my-6 inline-flex items-center gap-2.5 rounded-lg bg-[#F4F1FB] px-5 py-3">
+              <span className="text-sm font-bold text-muted-faint">{t("pinLabel", { name })}</span>
+              <span className="font-heading text-xl font-bold tracking-[6px] text-primary">{pin}</span>
             </div>
             <div className="flex flex-col gap-2.5">
               <Link
@@ -125,7 +126,7 @@ export default function CreatePinPage() {
               >
                 {t("enterStage")} <ArrowRight className="size-5" aria-hidden />
               </Link>
-              <button type="button" onClick={backToDashboard} disabled={exiting} className="py-2 text-[14.5px] font-bold text-muted-faint disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="button" onClick={backToDashboard} disabled={exiting} className="py-2 text-sm font-bold text-muted-faint disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("backToDashboard")}
               </button>
             </div>

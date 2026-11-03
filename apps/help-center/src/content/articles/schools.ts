@@ -7,7 +7,7 @@ export const schoolsArticles = [
   defineArticle({
     slug: "district-onboarding",
     title: "District onboarding",
-    summary: "The high-level path to roll out AIVO across a district.",
+    summary: "The high-level path to roll out Aivo across a district.",
     categoryId: CAT,
     subcategoryId: "onboarding",
     audiences: ["district_admin"],
@@ -17,7 +17,7 @@ export const schoolsArticles = [
     blocks: [
       p("District onboarding sets up your organization, schools, identity, and rosters so staff and learners can get started."),
       steps(
-        { title: "Kickoff with AIVO", text: "Your Enterprise agreement and dedicated onboarding define scope and timeline — see [Contact Sales](article:contact-sales)." },
+        { title: "Kickoff with Aivo", text: "Your Enterprise agreement and dedicated onboarding define scope and timeline — see [Contact Sales](article:contact-sales)." },
         { title: "Configure identity", text: "Set up SSO and (optionally) SCIM provisioning — see [SSO](article:sso) and [SCIM](article:scim)." },
         { title: "Add schools", text: "Create schools and assign admins — see [Adding schools](article:adding-schools)." },
         { title: "Roster", text: "Import staff and learners via SIS or file — see [Rostering](article:rostering)." },
@@ -51,7 +51,7 @@ export const schoolsArticles = [
   defineArticle({
     slug: "principal-and-school-admin-onboarding",
     title: "Principal and school-admin onboarding",
-    summary: "What a school administrator does first in AIVO.",
+    summary: "What a school administrator does first in Aivo.",
     categoryId: CAT,
     subcategoryId: "onboarding",
     audiences: ["school_admin"],
@@ -71,7 +71,7 @@ export const schoolsArticles = [
   defineArticle({
     slug: "sped-lead-access",
     title: "SPED-lead access",
-    summary: "What special-education leads can do and see in AIVO.",
+    summary: "What special-education leads can do and see in Aivo.",
     categoryId: CAT,
     subcategoryId: "oversight",
     audiences: ["sped_lead", "school_admin"],
@@ -191,7 +191,7 @@ export const schoolsArticles = [
     tags: ["sso", "single sign on", "login", "identity provider", "saml", "oidc"],
     related: ["scim", "sso-failure", "district-onboarding"],
     blocks: [
-      p("Single sign-on (SSO) lets users sign in with your organization's identity provider, so there are no separate AIVO passwords to manage."),
+      p("Single sign-on (SSO) lets users sign in with your organization's identity provider, so there are no separate Aivo passwords to manage."),
       ul(
         "Centralized, secure authentication.",
         "Works alongside SCIM for provisioning.",
@@ -320,7 +320,7 @@ export const schoolsArticles = [
     tags: ["iep", "intervention", "oversight", "special education", "progress monitoring"],
     related: ["sped-lead-access", "upload-iep-or-support-document", "audit-and-compliance"],
     blocks: [
-      p("AIVO supports oversight of IEP-aligned learning and interventions, helping teams monitor progress and coordinate support."),
+      p("Aivo supports oversight of IEP-aligned learning and interventions, helping teams monitor progress and coordinate support."),
       ul(
         "Review intervention progress for in-scope learners.",
         "Coordinate across teachers and therapists.",
@@ -357,7 +357,7 @@ export const schoolsArticles = [
     tags: ["branding", "logo", "customize", "white label"],
     related: ["district-onboarding", "school-setup"],
     blocks: [
-      p("Where supported by your agreement, you can apply organization branding (such as your logo) to your AIVO environment."),
+      p("Where supported by your agreement, you can apply organization branding (such as your logo) to your Aivo environment."),
       note("Available branding options depend on your Enterprise agreement. Your onboarding contact can confirm specifics."),
     ],
   }),

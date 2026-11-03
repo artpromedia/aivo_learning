@@ -21,6 +21,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { UnavailableCard } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
 import type { RenderableStageBeat, StageSurfaceResponse } from "@/lib/tutor-stage/beatAdapter";
@@ -277,15 +278,15 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
 
   return (
     <div
-      className="rounded-[20px] border border-subtle bg-white px-5 py-5 shadow-[0_10px_28px_rgba(60,40,110,0.07)]"
+      className="rounded-lg border border-subtle bg-white px-5 py-5 shadow-[0_10px_28px_rgba(60,40,110,0.07)]"
       aria-label={props.beat.surface.accessibility.altText}
     >
       <div className="mb-4">
-        <div className="font-heading text-[18px] font-semibold leading-snug text-ink">
+        <div className="font-heading text-lg font-semibold leading-snug text-ink">
           {props.beat.surface.prompt}
         </div>
         {props.beat.surface.instructions && (
-          <div className="mt-1.5 text-[13px] font-semibold leading-relaxed text-muted">
+          <div className="mt-1.5 text-sm font-semibold leading-relaxed text-muted">
             {props.beat.surface.instructions}
           </div>
         )}
@@ -298,7 +299,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         <UnavailableCard
           compact
           className="mb-4"
-          icon="💾"
+          icon={<LearnerUiIcon name="save" />}
           toolName={tUnavailable("padTitle")}
           body={tUnavailable("padBody")}
           alternateLabel={tUnavailable("padAlternate")}
@@ -321,18 +322,18 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           data-testid="d02-scratch-submit-failed"
           className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
-          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">{td02("submitFailed")}</p>
+          <p className="text-sm font-semibold leading-relaxed text-amber-950">{td02("submitFailed")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="rounded-full bg-amber-800 px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               onClick={() => void handleSubmit(submissionPrompt.snapshot, submissionPrompt.stats)}
             >
               {td02("tryAgain")}
             </button>
             <button
               type="button"
-              className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="rounded-full border border-amber-700 px-4 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               onClick={() => setSubmissionPrompt(null)}
             >
               {td02("keepWorking")}
@@ -348,11 +349,11 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           data-testid="d02-scratch-not-checked"
           className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
-          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">{td02("notChecked")}</p>
+          <p className="text-sm font-semibold leading-relaxed text-amber-950">{td02("notChecked")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="rounded-full bg-amber-800 px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               onClick={() => {
                 const { capture } = submissionPrompt;
                 setSubmissionPrompt(null);
@@ -363,7 +364,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
             </button>
             <button
               type="button"
-              className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="rounded-full border border-amber-700 px-4 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               onClick={() => void returnToCanvas(submissionPrompt.snapshot)}
             >
               {td02("keepWorking")}
@@ -379,11 +380,11 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           data-testid="d02-scratch-not-saved"
           className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
-          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">{td02("notSaved")}</p>
+          <p className="text-sm font-semibold leading-relaxed text-amber-950">{td02("notSaved")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="rounded-full bg-amber-800 px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               onClick={() => {
                 const { capture } = submissionPrompt;
                 setSubmissionPrompt(null);
@@ -395,7 +396,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
             </button>
             <button
               type="button"
-              className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              className="rounded-full border border-amber-700 px-4 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
               onClick={() => setSubmissionPrompt(null)}
             >
               {td02("keepWorking")}
@@ -411,7 +412,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           data-testid="d02-recognition-confirm"
           className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
-          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">
+          <p className="text-sm font-semibold leading-relaxed text-amber-950">
             {submissionPrompt.kind === "needs_confirmation"
               ? td02("notSure", { description: submissionPrompt.description })
               : td02("unreadable")}
@@ -421,7 +422,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
               <>
                 <button
                   type="button"
-                  className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  className="rounded-full bg-amber-800 px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                   onClick={() => {
                     const { capture } = submissionPrompt;
                     setSubmissionPrompt(null);
@@ -432,7 +433,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
                 </button>
                 <button
                   type="button"
-                  className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  className="rounded-full border border-amber-700 px-4 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                   onClick={() => void returnToCanvas(submissionPrompt.snapshot)}
                 >
                   {td02("fix")}
@@ -442,14 +443,14 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
               <>
                 <button
                   type="button"
-                  className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  className="rounded-full bg-amber-800 px-4 py-2 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                   onClick={() => void returnToCanvas(submissionPrompt.snapshot)}
                 >
                   {td02("tryAgain")}
                 </button>
                 <button
                   type="button"
-                  className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  className="rounded-full border border-amber-700 px-4 py-2 text-sm font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                   onClick={() => {
                     const { capture } = submissionPrompt;
                     setSubmissionPrompt(null);

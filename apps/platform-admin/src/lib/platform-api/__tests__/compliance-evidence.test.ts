@@ -61,7 +61,11 @@ describe("server compliance evidenceState", () => {
     expect(
       classifyComplianceControl({ ...control, evidenceState: "configured" })
         .basis,
-    ).toContain("not verified");
+    ).toBe("platformB.complianceWork.basis.configured");
+  });
+  it("returns translation metadata for evidence descriptions", () => {
+    expect(classifyComplianceControl({ ...control, evidenceState: "verified" })).toMatchObject({ basis: "platformB.complianceWork.basis.serverState", basisValues: { state: "verified" } });
+    expect(classifyComplianceControl(control).basis).toBe("platformB.complianceWork.basis.unknown");
   });
   it("counts every evidence level and handles empty controls", () => {
     expect(summarizeComplianceEvidence([])).toEqual({

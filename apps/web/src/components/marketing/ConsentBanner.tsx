@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getConsent, setConsent } from "@/lib/marketing/analytics";
 
@@ -22,6 +21,7 @@ import { getConsent, setConsent } from "@/lib/marketing/analytics";
 export function ConsentBanner() {
   const t = useTranslations("marketing.consent");
   const [visible, setVisible] = React.useState(false);
+  const bannerRef = React.useRef<HTMLElement>(null);
 
   React.useEffect(() => {
     setVisible(getConsent() === "unknown");
@@ -29,6 +29,24 @@ export function ConsentBanner() {
     window.addEventListener("aivo:consent-reopen", onReopen);
     return () => window.removeEventListener("aivo:consent-reopen", onReopen);
   }, []);
+
+  React.useEffect(() => {
+    if (!visible) return;
+    const banner = bannerRef.current;
+    if (!banner) return;
+    const updateHeight = () => {
+      document.documentElement.style.setProperty("--consent-bar-h", `${Math.ceil(banner.getBoundingClientRect().height)}px`);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(banner);
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateHeight);
+      document.documentElement.style.removeProperty("--consent-bar-h");
+    };
+  }, [visible]);
 
   if (!visible) return null;
 
@@ -39,36 +57,40 @@ export function ConsentBanner() {
 
   return (
     <aside
+      ref={bannerRef}
       aria-label={t("regionLabel")}
-      className="fixed bottom-4 start-1/2 z-50 w-consent -translate-x-1/2 rounded-panel border border-subtle bg-card p-5 shadow-2xl rtl:translate-x-1/2"
+      className="fixed inset-x-0 bottom-0 z-50 w-full border-t border-subtle bg-card px-2 py-2 shadow-2xl sm:px-4"
     >
-      <div className="flex flex-wrap items-center gap-3.5">
-        <div className="min-w-60 flex-1">
-          <h2 className="font-body text-sm font-extrabold text-ink">{t("title")}</h2>
-          <p className="mt-0.5 font-body text-[12.5px] leading-relaxed text-muted">{t("body")}</p>
+      <div className="mx-auto flex w-full max-w-marketing-home items-center justify-between gap-2 sm:gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-body text-xs font-extrabold leading-4 text-ink">{t("title")}</h2>
+          <p className="font-body text-xs leading-4 text-muted">{t("body")}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {/* Identical classes on both buttons — the only difference is the label. */}
           <button
             type="button"
+            data-consent-choice
             onClick={() => choose("essential")}
-            className="hit-target rounded-pill border-[1.5px] border-default bg-card px-4 py-2.5 font-body text-[13px] font-extrabold text-ink transition hover:bg-surface-hover"
+            className="inline-flex h-9 items-center justify-center rounded-pill border border-default bg-card px-2 font-body text-xs font-extrabold text-ink transition hover:bg-surface-hover sm:px-3"
           >
             {t("essentialOnly")}
           </button>
           <button
             type="button"
+            data-consent-choice
             onClick={() => choose("analytics")}
-            className="hit-target rounded-pill border-[1.5px] border-default bg-card px-4 py-2.5 font-body text-[13px] font-extrabold text-ink transition hover:bg-surface-hover"
+            className="inline-flex h-9 items-center justify-center rounded-pill border border-default bg-card px-2 font-body text-xs font-extrabold text-ink transition hover:bg-surface-hover sm:px-3"
           >
-            {t("allowAnalytics")}
+            {t("allowAll")}
           </button>
-          <Link
-            href="/cookie"
-            className="hit-target self-center px-2 py-2 font-body text-xs font-bold text-primary"
+          <button
+            type="button"
+            onClick={() => bannerRef.current?.querySelector<HTMLButtonElement>("[data-consent-choice]")?.focus()}
+            className="inline-flex h-9 items-center px-1 font-body text-xs font-bold text-ink underline-offset-2 hover:underline sm:px-2"
           >
             {t("settings")}
-          </Link>
+          </button>
         </div>
       </div>
     </aside>

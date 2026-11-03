@@ -134,7 +134,7 @@ export const therapistsArticles = [
     tags: ["therapist assessment", "evaluation", "assessment", "baseline"],
     related: ["adding-goals-and-progress-notes", "recommended-accommodations"],
     blocks: [
-      p("Therapists can record assessments that complement AIVO's signals and shape goals and accommodations."),
+      p("Therapists can record assessments that complement Aivo's signals and shape goals and accommodations."),
     ],
   }),
 

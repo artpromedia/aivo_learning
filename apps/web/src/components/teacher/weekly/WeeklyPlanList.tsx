@@ -36,7 +36,7 @@ export function WeeklyPlanList({
 
   if (visible.length === 0) {
     return (
-      <p className="rounded-card border border-default bg-card p-4 text-[13px] leading-5 text-muted-strong">
+      <p className="rounded-card border border-default bg-card p-4 text-sm leading-5 text-muted-strong">
         {t("emptyContinues")}
       </p>
     );
@@ -48,7 +48,7 @@ export function WeeklyPlanList({
         <li key={plan.id} className="rounded-card border border-default bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[13px] font-bold text-ink">
+              <p className="text-sm font-bold text-ink">
                 {plan.subject}
                 {plan.weekStart && (
                   <span className="ml-2 font-normal text-muted-strong">
@@ -62,7 +62,7 @@ export function WeeklyPlanList({
                 )}
               </p>
               {plan.objectives.length > 0 && (
-                <p className="mt-0.5 text-[12.5px] text-muted-strong">
+                <p className="mt-0.5 text-xs text-muted-strong">
                   {plan.objectives.map((o) => o.text).join(" · ")}
                 </p>
               )}
@@ -75,7 +75,7 @@ export function WeeklyPlanList({
                   await withdrawWeeklyPlan(plan.id);
                   onChanged();
                 }}
-                className="min-h-[44px] rounded-input px-2 text-[12px] font-bold text-muted-strong hover:bg-slate-50"
+                className="min-h-[44px] rounded-input px-2 text-xs font-bold text-muted-strong hover:bg-slate-50"
               >
                 {t("withdraw")}
               </button>

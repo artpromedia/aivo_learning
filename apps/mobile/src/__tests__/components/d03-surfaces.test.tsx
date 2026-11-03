@@ -28,7 +28,7 @@ describe("D03 mobile domain surfaces", () => {
   });
 
   it("EchoComm AAC board sends joined message", () => {
-    const { getByTestId, getAllByText, getByText, onRespond } = panel("ECHO-COMM@v1", { aacBoard: ["want"] });
+    const { getByText, onRespond } = panel("ECHO-COMM@v1", { aacBoard: ["want"] });
     fireEvent.press(getByText("want"));
     fireEvent.press(getByText("domain.send"));
     expect(onRespond).toHaveBeenCalledWith({ message: "want" });
@@ -58,7 +58,7 @@ describe("D03 mobile domain surfaces", () => {
   });
 
   it("ChronoSequence reorder via buttons", () => {
-    const { getByTestId, getAllByText, getByText, onRespond } = panel("CHR-SEQ@v1", { events: ["B", "A"] });
+    const { getAllByText, getByText, onRespond } = panel("CHR-SEQ@v1", { events: ["B", "A"] });
     fireEvent.press(getAllByText("↓")[0]);
     fireEvent.press(getByText("domain.check"));
     expect(onRespond).toHaveBeenCalledWith({ order: ["A", "B"] });

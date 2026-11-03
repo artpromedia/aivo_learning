@@ -12,6 +12,8 @@
  */
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
+import styles from "./BrainExperience.module.css";
 import type { StoryboardStage, WatchMode } from "@/lib/brain-clone";
 
 export interface BrainBuildProgressProps {
@@ -33,6 +35,7 @@ export function BrainBuildProgress({
   reducedMotion = false,
   onDark = true,
 }: BrainBuildProgressProps) {
+  const t = useTranslations("parent.learnerProfile.brain.story");
   const total = stages.length;
   const currentIndex = activeIndex ?? Math.min(completedStageCount + (mode === "live" ? 1 : 0), total);
   const shownStep = Math.max(1, Math.min(currentIndex || completedStageCount, total));
@@ -42,10 +45,11 @@ export function BrainBuildProgress({
     <div>
       <div
         role="progressbar"
+        aria-label={t("warm.step", { step: shownStep, total })}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={shownStep}
-        aria-valuetext={`Step ${shownStep} of ${total} — ${currentTitle}`}
+        aria-valuetext={`${t("warm.step", { step: shownStep, total })} — ${currentTitle}`}
         className="flex items-center gap-1.5"
       >
         {stages.map((s) => {
@@ -55,28 +59,21 @@ export function BrainBuildProgress({
             <div
               key={s.id}
               title={s.title}
-              className={`h-1.5 flex-1 overflow-hidden rounded-full ${
+              className={`h-1.5 flex-1 overflow-hidden rounded-sm ${
                 done
-                  ? "bg-emerald-400"
+                  ? "bg-action"
                   : isActive
                     ? onDark
                       ? "bg-white/40"
-                      : "bg-primary/30"
+                      : "bg-action/30"
                     : onDark
                       ? "bg-white/[.18]"
-                      : "bg-slate-200"
+                      : "bg-surface-hover"
               }`}
             >
               {isActive && !reducedMotion && (
                 <div
-                  className="h-full w-full rounded-full"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent)",
-                    backgroundSize: "80px 100%",
-                    backgroundRepeat: "no-repeat",
-                    animation: "bc-shimmer 1.4s ease-in-out infinite",
-                  }}
+                  className={`${styles.indeterminate} h-full w-full rounded-sm`}
                 />
               )}
             </div>
@@ -84,17 +81,17 @@ export function BrainBuildProgress({
         })}
       </div>
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-        <span className={`text-[11px] font-bold ${onDark ? "text-white/80" : "text-muted"}`}>
-          Step {shownStep} of {total}
+        <span className={`text-xs font-bold ${onDark ? "text-white/80" : "text-muted"}`}>
+          {t("warm.step", { step: shownStep, total })}
           {activeIndex != null && (
-            <span className={onDark ? "ml-2 text-white/60" : "ml-2 text-muted-faint"}>
-              {currentTitle} — in progress…
+            <span className={onDark ? "ml-2 text-white/60" : "ml-2 text-muted"}>
+              {currentTitle} — {t("warm.inProgress")}
             </span>
           )}
         </span>
         {mode === "live" && (
-          <span className={`text-[11px] ${onDark ? "text-white/60" : "text-muted-faint"}`}>
-            Live — advances only when the build does.
+          <span className={`text-xs ${onDark ? "text-white/60" : "text-muted"}`}>
+            {t("warm.liveNote")}
           </span>
         )}
       </div>

@@ -40,6 +40,7 @@ export function MfaForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resend, setResend] = useState(0);
+  const [blocked, setBlocked] = useState(false);
 
   /** Map a BFF stable code to this catalog's sentence — never render server prose. */
   const codeMessage = (code: string | undefined, fallbackKey: string): string => {
@@ -69,6 +70,7 @@ export function MfaForm({
       return;
     }
     setBusy(false);
+    setBlocked(data.code === "ROLE_NOT_AUTHORIZED" || data.code === "CHALLENGE_EXPIRED");
     setError(codeMessage(data.code, "errorVerification"));
   }
 
@@ -164,14 +166,14 @@ export function MfaForm({
     <div>
       <button
         onClick={() => router.push("/login")}
-        className="mb-[18px] inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-500 hover:text-slate-700"
+        className="mb-[18px] inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-700"
       >
         <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t("back")}
       </button>
-      <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
+      <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
         {method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
       </span>
-      <h2 className="font-heading text-2xl font-semibold text-ink">{heading}</h2>
+      <h2 className="font-heading text-xl font-semibold text-ink">{heading}</h2>
       <p className="mt-1.5 text-sm leading-snug text-slate-500">{intro}</p>
 
       {useRecovery ? (
@@ -179,25 +181,26 @@ export function MfaForm({
           <div className="mt-6">
             <input
               data-testid="mfa-recovery-input"
+              aria-label={t("useRecoveryButton")}
               type="text"
               autoComplete="one-time-code"
               spellCheck={false}
-              disabled={busy}
+              disabled={busy || blocked}
               value={recoveryCode}
               onChange={(e) => setRecoveryCode(e.target.value)}
               placeholder="XXXX-XXXX-XXXX"
               dir="ltr"
-              className="h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-[15px] tracking-wider text-ink outline-none focus:border-aivo-primary"
+              className="h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-base tracking-wider text-ink outline-none focus:border-aivo-primary"
             />
-            <p className="mt-2 text-[12.5px] text-slate-400">{t("recoveryNote")}</p>
+            <p className="mt-2 text-xs text-slate-500">{t("recoveryNote")}</p>
           </div>
-          <Button onClick={verifyRecovery} disabled={busy} className="mt-5 h-12 w-full">
+          <Button onClick={verifyRecovery} disabled={busy || blocked} className="mt-5 h-12 w-full">
             {busy ? t("verifying") : t("useRecoveryButton")}
           </Button>
         </>
       ) : method === "webauthn" ? (
         <div data-testid="mfa-passkey-button">
-          <Button onClick={verifyPasskey} disabled={busy} className="mt-6 h-12 w-full">
+          <Button onClick={verifyPasskey} disabled={busy || blocked} className="mt-6 h-12 w-full">
             <Fingerprint className="me-2 h-5 w-5" />
             {busy ? t("passkeyWaiting") : t("passkeyContinue")}
           </Button>
@@ -206,21 +209,21 @@ export function MfaForm({
         <>
           <div className="mt-6">
             <OtpInput
-              disabled={busy}
+              disabled={busy || blocked}
               onComplete={(c) => {
                 setCode(c);
                 verifyOtp(c);
               }}
             />
           </div>
-          <Button onClick={() => verifyOtp()} disabled={busy} className="mt-5 h-12 w-full">
+          <Button onClick={() => verifyOtp()} disabled={busy || blocked} className="mt-5 h-12 w-full">
             {busy ? t("verifying") : t("verify")}
           </Button>
         </>
       )}
 
       {error ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-sm font-semibold text-red-700">
           <AlertCircle className="mt-px h-4 w-4 shrink-0" /> {error}
         </div>
       ) : null}
@@ -228,7 +231,7 @@ export function MfaForm({
       <div className="mt-[18px] flex items-center justify-between">
         {method === "email" && !useRecovery ? (
           <button
-            disabled={resend > 0}
+            disabled={busy || blocked || resend > 0}
             onClick={async () => {
               await fetch("/api/auth/mfa/resend", { method: "POST" });
               setResend(30);
@@ -244,7 +247,7 @@ export function MfaForm({
                 1000,
               );
             }}
-            className="text-[12.5px] font-semibold text-slate-400 disabled:opacity-60"
+            className="text-xs font-semibold text-slate-500 disabled:opacity-60"
           >
             {resend > 0 ? t("resendIn", { seconds: resend }) : t("resendPrompt")}
           </button>
@@ -253,11 +256,12 @@ export function MfaForm({
         )}
         <button
           data-testid="mfa-recovery-toggle"
+          disabled={busy || blocked}
           onClick={() => {
             setUseRecovery((v) => !v);
             setError(null);
           }}
-          className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-slate-400 hover:text-slate-600"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-600"
         >
           <KeyRound className="h-3.5 w-3.5" />
           {useRecovery ? (method === "webauthn" ? t("backToPasskey") : t("backToCode")) : t("useRecovery")}

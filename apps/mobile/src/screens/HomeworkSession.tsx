@@ -1,7 +1,9 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, ActivityIndicator, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
 import { homeworkProblemNumber, type HomeworkChatMessage, type HomeworkProblem, type HomeworkSessionStart } from "@/lib/contracts/types";
@@ -57,6 +59,14 @@ import {
  * listHomework read the web homework surfaces use.
  */
 export function HomeworkSession({ tablet }: { tablet?: boolean }) {
+  return (
+    <MobileThemeProvider tone="learner">
+      <HomeworkSessionBody tablet={tablet} />
+    </MobileThemeProvider>
+  );
+}
+
+function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
   const { goBack, canGoBack, navigate } = useApp();
   const intent = useRouteIntent("homework-session");
   const t = useTranslations("mobile.pages.homeworkSession");
@@ -73,7 +83,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   const command = useRouteCommand("homework-session");
   const [assignmentId, setAssignmentId] = React.useState(intent?.params.assignmentId ?? "");
   React.useEffect(() => {
-    if (command?.params.assignmentId) setAssignmentId(command.params.assignmentId);
+    if (command?.params?.assignmentId) setAssignmentId(command.params.assignmentId);
   }, [command]);
   const assignments = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
 
@@ -572,7 +582,7 @@ function WorkspaceBody({
             </View>
           ) : null}
         </View>
-        <Pressable onPress={exitSession} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 18 }]}>
+        <Pressable onPress={exitSession} accessibilityRole="button" style={[s.primary, { marginTop: 18 }]}>
           <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
             <Text style={s.primaryText}>{tsum("more")}</Text>
           </LinearGradient>
@@ -597,7 +607,7 @@ function WorkspaceBody({
     const saved = store.persisted !== false;
     return (
       <View style={[s.exitCard, s.card]} testID="homework-exit">
-        <Text style={{ fontSize: 40 }} accessibilityElementsHidden>💾</Text>
+        <Icon name="notes" size={28} color={C.teal} />
         <Text style={[s.exitTitle, { color: saved ? C.sessionSavedFg : C.sessionOfflineFg }]} accessibilityRole="header">
           {saved ? tx("savedTitle") : tx("unsavedTitle")}
         </Text>
@@ -607,7 +617,7 @@ function WorkspaceBody({
           </Text>
         </View>
         <Text style={s.exitBody}>{saved ? tx("savedBody") : tx("unsavedBody")}</Text>
-        <Pressable onPress={exitSession} accessibilityRole="button" testID="homework-exit-confirm" style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}>
+        <Pressable onPress={exitSession} accessibilityRole="button" testID="homework-exit-confirm" style={[s.primary, { alignSelf: "stretch" }]}>
           <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
             <Text style={s.primaryText}>{tx("backToHomework")}</Text>
           </LinearGradient>
@@ -660,7 +670,7 @@ function WorkspaceBody({
         <Text style={s.backText}>←  {t("saveExit")}</Text>
       </Pressable>
 
-      <Text style={[s.title, tablet && { fontSize: 30 }]} accessibilityRole="header">
+      <Text style={s.title} accessibilityRole="header">
         {t("title", { subject: assignment.detectedSubject || assignment.subject })}
       </Text>
       <Text style={s.meta}>
@@ -670,7 +680,7 @@ function WorkspaceBody({
 
       {store.hadPriorWork ? (
         <View style={s.resumeBanner} accessibilityLiveRegion="polite" testID="homework-resume-banner">
-          <Text style={s.resumeBannerText}>👋 {tw("resumeBanner")}</Text>
+          <Text style={s.resumeBannerText}>{tw("resumeBanner")}</Text>
         </View>
       ) : null}
 
@@ -739,11 +749,11 @@ function WorkspaceBody({
               accessibilityLabel={tw("readAloud")}
               style={s.readAloudBtn}
             >
-              <Text style={{ fontSize: 15 }}>🔊</Text>
+              <Icon name="messages" size={18} color={C.teal} />
             </Pressable>
           ) : null}
         </View>
-        <Text style={[s.problemText, presym && { fontSize: 24, lineHeight: 32 }]} testID="homework-problem-text">
+        <Text style={[s.problemText, presym && { fontSize: 22, lineHeight: 28 }]} testID="homework-problem-text">
           {text}
         </Text>
         {presym && problem?.parent_guide ? <Text style={s.parentGuide}>{problem.parent_guide}</Text> : null}
@@ -918,7 +928,7 @@ function WorkspaceBody({
       <View style={s.actionBar}>
         {!presym ? (
           <>
-            <Pressable onPress={checkMyThinking} disabled={thinking} accessibilityRole="button" testID="homework-check" style={[s.primary, shadowPurple(10), thinking && s.dim]}>
+            <Pressable onPress={checkMyThinking} disabled={thinking} accessibilityRole="button" testID="homework-check" style={[s.primary, thinking && s.dim]}>
               <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
                 <Text style={s.primaryText}>{tw("check")}</Text>
               </LinearGradient>
@@ -952,7 +962,7 @@ function WorkspaceBody({
         )}
         {!presym ? (
           finishing ? (
-            <View style={[s.primary, s.busy, shadowPurple(10), { minHeight: minH }]}>
+            <View style={[s.primary, s.busy, { minHeight: minH }]}>
               <ActivityIndicator color="#fff" />
               <Text style={s.primaryText}>  {ths("finishing")}</Text>
             </View>
@@ -968,94 +978,94 @@ function WorkspaceBody({
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmCardBorder },
-  back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
-  backText: { fontWeight: "800", fontSize: 13.5, color: C.primary, fontFamily: FONT.body },
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmCardBorder, borderRadius: 12 },
+  back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
+  backText: { fontWeight: "800", fontSize: 16, color: C.primary, fontFamily: FONT.body },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
-  meta: { fontSize: 13, fontFamily: FONT.body, marginTop: 2, color: C.warmInkSoft },
-  loading: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: RADIUS.lg, padding: 16 },
-  loadingText: { fontWeight: "700", fontSize: 13.5, color: C.warmInkSoft, fontFamily: FONT.body },
+  meta: { fontSize: 14, fontFamily: FONT.body, marginTop: 2, color: C.warmInkSoft },
+  loading: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 8, padding: 16 },
+  loadingText: { fontWeight: "700", fontSize: 16, color: C.warmInkSoft, fontFamily: FONT.body },
 
-  resumeBanner: { marginTop: 12, backgroundColor: C.sessionResumedBg, borderWidth: 1.5, borderColor: C.sessionResumedBorder, borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 10 },
-  resumeBannerText: { fontSize: 12.5, fontWeight: "700", color: C.sessionResumedFg, fontFamily: FONT.body },
+  resumeBanner: { marginTop: 12, backgroundColor: C.sessionResumedBg, borderWidth: 1.5, borderColor: C.sessionResumedBorder, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10 },
+  resumeBannerText: { fontSize: 16, fontWeight: "700", color: C.sessionResumedFg, fontFamily: FONT.body },
 
-  worksheetTitle: { fontSize: 10.5, fontWeight: "800", letterSpacing: 0.7, textTransform: "uppercase", color: C.warmInkSoft, marginBottom: 6, fontFamily: FONT.body },
+  worksheetTitle: { fontSize: 14, fontWeight: "800", letterSpacing: 0.7, color: C.warmInkSoft, marginBottom: 6, fontFamily: FONT.body },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  itemChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 6 },
-  itemChipLabel: { fontSize: 12, fontWeight: "800", fontFamily: FONT.body },
-  itemStatePill: { borderRadius: RADIUS.pill, paddingHorizontal: 7, paddingVertical: 2 },
-  itemStateText: { fontSize: 10.5, fontWeight: "800", fontFamily: FONT.body },
+  itemChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
+  itemChipLabel: { fontSize: 14, fontWeight: "800", fontFamily: FONT.body },
+  itemStatePill: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
+  itemStateText: { fontSize: 12, fontWeight: "800", fontFamily: FONT.body },
 
-  caregiverNote: { marginTop: 12, backgroundColor: C.sessionResumedBg, borderWidth: 1.5, borderColor: C.sessionResumedBorder, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11 },
-  caregiverNoteText: { fontSize: 12.5, fontWeight: "700", lineHeight: 19, color: C.sessionResumedFg, fontFamily: FONT.body },
+  caregiverNote: { marginTop: 12, backgroundColor: C.sessionResumedBg, borderWidth: 1.5, borderColor: C.sessionResumedBorder, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11 },
+  caregiverNoteText: { fontSize: 16, fontWeight: "700", lineHeight: 24, color: C.sessionResumedFg, fontFamily: FONT.body },
 
-  questionCard: { marginTop: 12, borderRadius: 20, padding: 16, overflow: "hidden", ...shadow(3) },
+  questionCard: { marginTop: 12, borderRadius: 12, padding: 16, overflow: "hidden" },
   questionStrip: { position: "absolute", top: 0, left: 0, right: 0, height: 5, backgroundColor: C.primary, opacity: 0.85 },
   questionHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
-  questionEyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.primaryDeep, fontFamily: FONT.body },
-  fromWorksheetPill: { backgroundColor: C.sessionOfflineBg, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  fromWorksheetText: { fontSize: 11, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
-  readAloudBtn: { marginLeft: "auto", width: 44, height: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
-  problemText: { marginTop: 10, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 20, lineHeight: 27, color: C.warmInk },
-  parentGuide: { marginTop: 8, fontSize: 12.5, fontWeight: "600", lineHeight: 19, color: C.warmInkSoft, fontFamily: FONT.body },
-  adaptedNote: { marginTop: 8, fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
+  questionEyebrow: { fontSize: 14, fontWeight: "800", letterSpacing: 0.6, color: C.primaryDeep, fontFamily: FONT.body },
+  fromWorksheetPill: { backgroundColor: C.sessionOfflineBg, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  fromWorksheetText: { fontSize: 12, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  readAloudBtn: { marginLeft: "auto", width: 44, height: 44, borderRadius: 8, borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  problemText: { marginTop: 10, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 22, lineHeight: 28, color: C.warmInk },
+  parentGuide: { marginTop: 8, fontSize: 16, fontWeight: "600", lineHeight: 24, color: C.warmInkSoft, fontFamily: FONT.body },
+  adaptedNote: { marginTop: 8, fontSize: 16, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
 
   presymGrid: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 14 },
-  presymChoice: { flexGrow: 1, flexBasis: "40%", minHeight: 160, borderWidth: 4, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", padding: 14 },
-  presymChoiceText: { fontFamily: FONT.heading, fontWeight: "600", fontSize: 24, color: C.warmInk, textAlign: "center" },
-  hearAgain: { marginTop: 12, borderWidth: 2, borderColor: C.warmControlBorder, borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
-  hearAgainText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 19, color: C.warmInkSoft },
+  presymChoice: { flexGrow: 1, flexBasis: "40%", minHeight: 160, borderWidth: 4, borderRadius: 12, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", padding: 14 },
+  presymChoiceText: { fontFamily: FONT.heading, fontWeight: "600", fontSize: 22, color: C.warmInk, textAlign: "center" },
+  hearAgain: { marginTop: 12, borderWidth: 2, borderColor: C.warmControlBorder, borderRadius: 8, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  hearAgainText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.warmInkSoft },
 
-  choiceBtn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, justifyContent: "center" },
-  choiceText: { fontSize: 14.5, fontWeight: "800", fontFamily: FONT.body },
-  typedLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
-  typedInput: { marginTop: 6, borderWidth: 1.5, borderColor: C.warmControlBorder, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, paddingVertical: 12, fontSize: 14.5, fontWeight: "600", color: C.warmInk, fontFamily: FONT.body },
+  choiceBtn: { borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12, justifyContent: "center" },
+  choiceText: { fontSize: 16, fontWeight: "800", fontFamily: FONT.body },
+  typedLabel: { fontSize: 16, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  typedInput: { marginTop: 6, borderWidth: 1.5, borderColor: C.warmControlBorder, borderRadius: 8, backgroundColor: "#FFFFFF", paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontWeight: "600", color: C.warmInk, fontFamily: FONT.body },
 
-  nudgeText: { fontSize: 13, fontWeight: "700", color: C.sessionOfflineFg, fontFamily: FONT.body },
-  checkSent: { backgroundColor: C.sessionResumedBg, borderWidth: 1, borderColor: C.sessionResumedBorder, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 },
-  checkSentText: { fontSize: 13, fontWeight: "700", color: C.sessionResumedFg, fontFamily: FONT.body },
+  nudgeText: { fontSize: 16, fontWeight: "700", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  checkSent: { backgroundColor: C.sessionResumedBg, borderWidth: 1, borderColor: C.sessionResumedBorder, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10 },
+  checkSentText: { fontSize: 16, fontWeight: "700", color: C.sessionResumedFg, fontFamily: FONT.body },
 
   navRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  softBtnText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
-  laterBtn: { borderWidth: 1.5, borderColor: C.sessionOfflineBorder, backgroundColor: C.sessionOfflineBg, borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  laterBtnText: { fontSize: 12.5, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
-  doneBtn: { borderWidth: 1.5, borderColor: C.sessionSavedBorder, backgroundColor: C.sessionSavedBg, borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
-  doneBtnText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavedFg, fontFamily: FONT.body },
+  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF", borderRadius: 8, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  softBtnText: { fontSize: 16, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  laterBtn: { borderWidth: 1.5, borderColor: C.sessionOfflineBorder, backgroundColor: C.sessionOfflineBg, borderRadius: 8, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  laterBtnText: { fontSize: 16, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  doneBtn: { borderWidth: 1.5, borderColor: C.sessionSavedBorder, backgroundColor: C.sessionSavedBg, borderRadius: 8, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  doneBtnText: { fontSize: 16, fontWeight: "800", color: C.sessionSavedFg, fontFamily: FONT.body },
   dim: { opacity: 0.45 },
 
   actionBar: { marginTop: 16, gap: 10 },
   actionRow: { flexDirection: "row", gap: 8 },
-  helpBtn: { flex: 1, borderWidth: 1.5, borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: RADIUS.pill, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
-  helpBtnText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
-  askBtn: { flex: 1, borderWidth: 1.5, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg, borderRadius: RADIUS.pill, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
-  askBtnText: { fontSize: 13, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
-  breakBtn: { borderWidth: 1.5, borderColor: C.calmBorder, backgroundColor: C.calmBg, borderRadius: RADIUS.pill, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
-  breakBtnText: { fontSize: 13, fontWeight: "800", color: C.calmFg, fontFamily: FONT.body },
-  allDoneBtn: { borderWidth: 1.5, borderColor: C.sessionSavedBorder, backgroundColor: C.sessionSavedBg, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
-  allDoneText: { fontSize: 14, fontWeight: "800", color: C.sessionSavedFg, fontFamily: FONT.body },
+  helpBtn: { flex: 1, borderWidth: 1.5, borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  helpBtnText: { fontSize: 16, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
+  askBtn: { flex: 1, borderWidth: 1.5, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg, borderRadius: 8, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  askBtnText: { fontSize: 16, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
+  breakBtn: { borderWidth: 1.5, borderColor: C.calmBorder, backgroundColor: C.calmBg, borderRadius: 8, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  breakBtnText: { fontSize: 16, fontWeight: "800", color: C.calmFg, fontFamily: FONT.body },
+  allDoneBtn: { borderWidth: 1.5, borderColor: C.sessionSavedBorder, backgroundColor: C.sessionSavedBg, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  allDoneText: { fontSize: 16, fontWeight: "800", color: C.sessionSavedFg, fontFamily: FONT.body },
 
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginTop: 10, textAlign: "center", fontFamily: FONT.body },
-  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden" },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 16, marginTop: 10, textAlign: "center", fontFamily: FONT.body },
+  primary: { width: "100%", borderRadius: 8, overflow: "hidden" },
   primaryGrad: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   busy: { flexDirection: "row", alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
   primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
 
-  exitCard: { alignItems: "center", gap: 10, borderRadius: 20, padding: 22, ...shadow(4) },
+  exitCard: { alignItems: "center", gap: 10, borderRadius: 12, padding: 22 },
   exitTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, textAlign: "center" },
-  statePill: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 8 },
-  statePillText: { fontSize: 13, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
-  exitBody: { fontSize: 13.5, fontWeight: "600", lineHeight: 20, color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
+  statePill: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: 6, paddingHorizontal: 13, paddingVertical: 8 },
+  statePillText: { fontSize: 14, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  exitBody: { fontSize: 16, fontWeight: "600", lineHeight: 24, color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
 
   summaryTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
-  summarySub: { fontSize: 13, fontWeight: "700", color: C.warmInkSoft, marginTop: 2, fontFamily: FONT.body },
-  summaryRow: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 },
+  summarySub: { fontSize: 16, fontWeight: "700", color: C.warmInkSoft, marginTop: 2, fontFamily: FONT.body },
+  summaryRow: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10 },
   summaryNum: { width: 28, height: 28, borderRadius: 8, backgroundColor: C.warnWashSand, alignItems: "center", justifyContent: "center" },
-  summaryNumText: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  summaryText: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
-  tagPill: { borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  tagPillText: { fontSize: 11, fontWeight: "800", fontFamily: FONT.body },
+  summaryNumText: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  summaryText: { flex: 1, minWidth: 0, fontSize: 16, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
+  tagPill: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 9, paddingVertical: 3 },
+  tagPillText: { fontSize: 14, fontWeight: "800", fontFamily: FONT.body },
   countRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
-  countPill: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 6 },
-  countPillText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  countPill: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  countPillText: { fontSize: 14, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
 });

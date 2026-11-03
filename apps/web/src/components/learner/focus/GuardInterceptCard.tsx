@@ -15,6 +15,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useFocusTrap } from "@aivo/overlay-kit";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 export interface GuardInterceptCardProps {
   open: boolean;
@@ -85,11 +86,9 @@ export function GuardInterceptCard({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="relative w-full max-w-md rounded-[24px] border border-subtle bg-card p-7 text-center shadow-modal motion-safe:animate-pop-in"
+        className="relative w-full max-w-md rounded-lg border border-subtle bg-card p-7 text-center shadow-modal motion-safe:animate-pop-in"
       >
-        <span aria-hidden className="text-[40px]">
-          🎯
-        </span>
+        <LearnerUiIcon name="target" className="mx-auto size-9" />
         <h2
           id={titleId}
           ref={headingRef}
@@ -98,7 +97,7 @@ export function GuardInterceptCard({
         >
           {mode === "strict" ? t("strictTitle") : t("title")}
         </h2>
-        <p id={bodyId} className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+        <p id={bodyId} className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
           {mode === "strict" ? t("strictBody") : t("body")}
         </p>
         <div className="mt-6 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row">
@@ -106,7 +105,7 @@ export function GuardInterceptCard({
             data-testid="focus-guard-keep-going"
             type="button"
             onClick={onKeepGoing}
-            className="min-h-[48px] rounded-[16px] bg-primary px-6 font-heading text-[15px] font-bold text-white shadow-purple hover:brightness-105 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-[48px] rounded-lg bg-primary px-6 font-heading text-base font-bold text-white shadow-purple hover:brightness-105 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("keepGoing")}
           </button>
@@ -129,7 +128,7 @@ export function GuardInterceptCard({
                   setPending(false);
                 }
               }}
-              className="min-h-[48px] rounded-[16px] border-[1.5px] border-primary/40 bg-card px-6 font-heading text-[15px] font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+              className="min-h-[48px] rounded-lg border-[1.5px] border-primary/40 bg-card px-6 font-heading text-base font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {t("askUnlock")}
             </button>
@@ -141,7 +140,7 @@ export function GuardInterceptCard({
                 onAskAdult?.();
               }}
               data-testid="focus-guard-ask-adult"
-            className="min-h-[48px] rounded-[16px] border-[1.5px] border-primary/40 bg-card px-6 font-heading text-[15px] font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-[48px] rounded-lg border-[1.5px] border-primary/40 bg-card px-6 font-heading text-base font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("askAdult")}
             </button>
@@ -159,13 +158,13 @@ export function GuardInterceptCard({
                   setPending(false);
                 }
               }}
-              className="min-h-[48px] rounded-[16px] border border-default bg-card px-6 font-heading text-[15px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+              className="min-h-[48px] rounded-lg border border-default bg-card px-6 font-heading text-base font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {t("saveExit")}
             </button>
           ) : null}
         </div>
-        <p role="status" aria-live="polite" className="mt-3 min-h-[1.25rem] text-[13px] font-bold text-muted">
+        <p role="status" aria-live="polite" className="mt-3 min-h-[1.25rem] text-sm font-bold text-muted">
           {mode === "strict"
             ? askedAdult
               ? t("unlockRequested")

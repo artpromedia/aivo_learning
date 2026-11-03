@@ -106,6 +106,13 @@ function render(ui: React.ReactElement) {
   act(() => root.render(ui));
 }
 
+function openOtherWays() {
+  const button = [...container.querySelectorAll("button")].find((node) =>
+    node.textContent?.includes("Other ways"),
+  )!;
+  act(() => button.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+}
+
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
@@ -137,6 +144,11 @@ describe("UnifiedStart intent framing", () => {
     expect(toggle.getAttribute("href")).toBe("/signin?intent=signup");
     expect(container.querySelector('[data-testid="auth-clerk-start-screen"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="auth-web-signup-open"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-email-method"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-google"]')).not.toBeNull();
+    expect(container.querySelector("button[aria-expanded='false']")?.textContent).toContain(
+      "Other ways to sign in",
+    );
   });
 
   it("signup intent swaps the framing and toggles back, preserving params", () => {
@@ -151,7 +163,7 @@ describe("UnifiedStart intent framing", () => {
     )!;
     expect(toggle.getAttribute("href")).toBe("/signin?plan=pro");
     // Same methods in both framings — no separate signup flow.
-    expect(container.textContent).toContain("Continue with email");
+    expect(container.textContent).toContain("Continue");
     // The signup framing carries the cross-platform web-signup id (spec/11).
     expect(container.querySelector('[data-testid="auth-web-signup-open"]')).not.toBeNull();
   });
@@ -165,6 +177,7 @@ describe("UnifiedStart capability gating (spec/03)", () => {
     expect(container.textContent).not.toContain("Continue with phone");
     expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).toBeNull();
     render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    openOtherWays();
     expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).not.toBeNull();
   });
 
@@ -193,7 +206,8 @@ describe("UnifiedStart capability gating (spec/03)", () => {
     const dividers = [...container.querySelectorAll("span")].filter((s) => s.textContent === "or");
     expect(dividers).toHaveLength(0);
     // Baseline methods keep the list working.
-    expect(container.textContent).toContain("Continue with email");
+    expect(container.textContent).toContain("Continue");
+    openOtherWays();
     expect(container.textContent).toContain("Use a password instead");
   });
 
@@ -215,19 +229,38 @@ describe("UnifiedStart capability gating (spec/03)", () => {
       }),
     });
     render(React.createElement(UnifiedStart, { capabilities: caps }));
+    openOtherWays();
     expect(container.textContent).toContain(
       "Google, Apple and Microsoft sign-in are down right now",
     );
     // At least two working methods remain on screen (spec/15).
-    expect(container.textContent).toContain("Continue with email");
+    expect(container.textContent).toContain("Continue");
     expect(container.textContent).toContain("Continue with phone");
+  });
+
+  it("keeps phone, password, SSO, and legacy sign-in behind an expanded disclosure", () => {
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    const disclosure = [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Other ways to sign in"),
+    )!;
+    expect(disclosure.getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-password-link"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-sso-link"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-legacy-signin-link"]')).toBeNull();
+    openOtherWays();
+    expect(disclosure.getAttribute("aria-expanded")).toBe("true");
+    expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-password-link"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-sso-link"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-legacy-signin-link"]')).not.toBeNull();
   });
 
   it("defaults every optional method hidden when mounted without a snapshot", () => {
     render(React.createElement(UnifiedStart));
     expect(container.querySelector('[data-testid="auth-clerk-google"]')).toBeNull();
     expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).toBeNull();
-    expect(container.textContent).toContain("Continue with email");
+    expect(container.textContent).toContain("Continue");
     // Parity: the component default IS defaultAuthCapabilities().
     expect(defaultAuthCapabilities().methods.google).toBe("disabled_by_policy");
   });
@@ -323,6 +356,7 @@ describe("UnifiedStart passkey entry", () => {
 
     w.PublicKeyCredential = class {};
     render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    openOtherWays();
     expect(container.textContent).toContain("Sign in with a passkey");
     delete w.PublicKeyCredential;
   });

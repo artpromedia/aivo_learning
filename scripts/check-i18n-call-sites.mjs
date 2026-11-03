@@ -46,7 +46,12 @@ const SELF_TEST = process.argv.includes("--self-test");
 
 /** Surfaces validated against a catalog, and the catalog each one reads. */
 const SURFACES = [
-  { name: "mobile", dir: "apps/mobile/src", catalog: "apps/web/messages/en.json" },
+  {
+    name: "mobile",
+    dir: "apps/mobile/src",
+    catalog: "apps/web/messages/en.json",
+    overlay: "apps/mobile/src/messages/en.json",
+  },
   { name: "web", dir: "apps/web/src", catalog: "apps/web/messages/en.json" },
   {
     name: "platform-admin",
@@ -170,6 +175,10 @@ function lookup(catalog, path) {
   return path.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), catalog);
 }
 
+function mergeCatalog(base, overlay) {
+  return { ...base, ...overlay };
+}
+
 /**
  * Expand a key template such as `a.${id}.title` or `a.step${n}Body` against the
  * catalog's own shape, branching over the real children at each interpolated
@@ -234,6 +243,144 @@ export function expandDynamic(catalog, path) {
 }
 
 /* ------------------------------ source scanning ----------------------------- */
+
+const REGEX_PREFIX_KEYWORDS = new Set([
+  "await",
+  "case",
+  "delete",
+  "do",
+  "else",
+  "extends",
+  "in",
+  "instanceof",
+  "of",
+  "return",
+  "throw",
+  "typeof",
+  "void",
+  "yield",
+]);
+const REGEX_PREFIX_TOKENS = new Set([
+  "(",
+  "[",
+  "{",
+  ",",
+  ";",
+  ":",
+  "=",
+  "=>",
+  "?",
+  "!",
+  "~",
+  "+",
+  "-",
+  "*",
+  "%",
+  "&",
+  "|",
+  "^",
+  "<",
+  ">",
+  "&&",
+  "||",
+  "??",
+]);
+
+function maskRegexLiterals(src) {
+  const chars = src.split("");
+  let i = 0;
+  let previous = null;
+  const blank = (start, end) => {
+    for (let index = start; index < end; index++) {
+      if (chars[index] !== "\n" && chars[index] !== "\r") chars[index] = " ";
+    }
+  };
+
+  while (i < src.length) {
+    const ch = src[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "/") {
+      const start = i;
+      while (i < src.length && src[i] !== "\n" && src[i] !== "\r") i++;
+      blank(start, i);
+      continue;
+    }
+    if (ch === "/" && src[i + 1] === "*") {
+      const start = i;
+      const end = src.indexOf("*/", i + 2);
+      i = end < 0 ? src.length : end + 2;
+      blank(start, i);
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      const quote = ch;
+      i++;
+      while (i < src.length) {
+        if (src[i] === "\\") i += 2;
+        else if (src[i++] === quote) break;
+      }
+      previous = "value";
+      continue;
+    }
+    if (
+      ch === "/" &&
+      (previous === null ||
+        REGEX_PREFIX_KEYWORDS.has(previous) ||
+        REGEX_PREFIX_TOKENS.has(previous))
+    ) {
+      const start = i;
+      i++;
+      let inCharacterClass = false;
+      let closed = false;
+      while (i < src.length && src[i] !== "\n" && src[i] !== "\r") {
+        if (src[i] === "\\") {
+          i += 2;
+          continue;
+        }
+        if (src[i] === "[") inCharacterClass = true;
+        else if (src[i] === "]") inCharacterClass = false;
+        else if (src[i] === "/" && !inCharacterClass) {
+          i++;
+          while (/[a-z]/i.test(src[i] ?? "")) i++;
+          closed = true;
+          break;
+        }
+        i++;
+      }
+      if (closed) {
+        blank(start, i);
+        previous = "value";
+      } else {
+        i = start + 1;
+        previous = "/";
+      }
+      continue;
+    }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const start = i++;
+      while (i < src.length && /[\w$]/.test(src[i])) i++;
+      const token = src.slice(start, i);
+      previous = token;
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      i++;
+      while (i < src.length && /[\w.]/.test(src[i])) i++;
+      previous = "value";
+      continue;
+    }
+
+    const token = ["===", "!==", "=>", "==", "!=", "<=", ">=", "&&", "||", "??", "++", "--", "?.", "**"]
+      .find((candidate) => src.startsWith(candidate, i)) ?? ch;
+    i += token.length;
+    previous = [")", "]", "}", "++", "--", "?.", "."].includes(token) ? "value" : token;
+  }
+
+  return chars.join("");
+}
 
 /**
  * Every `const t = useTranslations("ns")` with the OFFSET it occurs at.
@@ -315,6 +462,11 @@ function finiteSets(src) {
     put(m[1], [...m[2].matchAll(/["'`]([^"'`]+)["'`]/g)].map((v) => v[1]));
   }
   for (const m of src.matchAll(
+    /\(\s*\[([^\]]*)\]\s+as\s+const\s*\)\s*\.map\(\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*=>/g,
+  )) {
+    put(m[2], [...m[1].matchAll(/["'`]([^"'`]+)["'`]/g)].map((v) => v[1]));
+  }
+  for (const m of src.matchAll(
     /type\s+([A-Za-z_$][\w$]*)\s*=\s*((?:\s*\|?\s*["'][^"']+["'])+)\s*;/g,
   )) {
     put(m[1], [...m[2].matchAll(/["']([^"']+)["']/g)].map((v) => v[1]));
@@ -362,6 +514,12 @@ function remember(index, name, values) {
   }
 }
 
+function rememberMember(index, name, type) {
+  const existing = index.get(name);
+  if (existing === undefined) index.set(name, type);
+  else if (existing !== type) index.set(name, null);
+}
+
 const APP_INDEX = new Map();
 
 /**
@@ -374,7 +532,7 @@ const APP_INDEX = new Map();
 function globalIndex(surfaceDir) {
   const cacheKey = surfaceDir ?? "*";
   if (APP_INDEX.has(cacheKey)) return APP_INDEX.get(cacheKey);
-  const GLOBAL_INDEX = { unions: new Map(), returns: new Map() };
+  const GLOBAL_INDEX = { unions: new Map(), returns: new Map(), members: new Map() };
   APP_INDEX.set(cacheKey, GLOBAL_INDEX);
   for (const dir of [surfaceDir ?? SURFACES[0].dir, "packages"]) {
     for (const file of walk(join(ROOT, dir))) {
@@ -389,6 +547,15 @@ function globalIndex(surfaceDir) {
       )) {
         const values = [...m[2].matchAll(/["']([^"']+)["']/g)].map((v) => v[1]);
         if (values.length) remember(GLOBAL_INDEX.unions, m[1], values);
+      }
+      for (const m of src.matchAll(
+        /(?:export\s+)?interface\s+([A-Za-z_$][\w$]*)\s*\{([\s\S]*?)\n\}/g,
+      )) {
+        for (const property of m[2].matchAll(
+          /(?:readonly\s+)?([A-Za-z_$][\w$]*)\??\s*:\s*([A-Za-z_$][\w$]*)\s*[;,]/g,
+        )) {
+          rememberMember(GLOBAL_INDEX.members, `${m[1]}.${property[1]}`, property[2]);
+        }
       }
       // `type X = (typeof XS)[number]` — the union IS the array's values, and
       // that array is the declaration the call site really depends on.
@@ -433,20 +600,33 @@ function globalIndex(surfaceDir) {
  */
 function resolveHole(expr, localSets, src, surfaceDir) {
   const trimmed = expr.trim();
-  const { unions, returns } = globalIndex(surfaceDir);
+  const { unions, returns, members } = globalIndex(surfaceDir);
 
   // `dueCopyKey(due.tone)` → the helper's declared return union.
   const call = /^([A-Za-z_$][\w$]*)\s*\(/.exec(trimmed);
   if (call) return returns.get(call[1]) ?? localSets.get(call[1]) ?? null;
 
-  const ident = trimmed.split(/[.?[]/).pop().trim();
-  const head = trimmed.split(/[.?[]/)[0].trim();
+  const replacedMember = /^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\.replaceAll\(\s*["']\.["']\s*,\s*["_"]\s*\)$/.exec(trimmed);
+  if (replacedMember) {
+    const [, variable, property] = replacedMember;
+    const variableType = new RegExp(`\\b${variable}\\s*\\??:\\s*([A-Za-z_$][\\w$]*)`).exec(src)?.[1];
+    const propertyType = variableType && members.get(`${variableType}.${property}`);
+    const values = propertyType && unions.get(propertyType);
+    if (values) return values.map((value) => value.replaceAll(".", "_"));
+  }
+
+  const path = /^([A-Za-z_$][\w$]*)(?:(?:\?\.|\.)[A-Za-z_$][\w$]*)*$/.exec(trimmed);
+  const pathParts = path?.[0].match(/[A-Za-z_$][\w$]*/g) ?? [];
+  const ident = pathParts.at(-1) ?? "";
+  const head = pathParts[0] ?? "";
 
   // A finite set declared in THIS file under a name matching the identifier —
   // the `const GRADES = [...] as const` / `t(\`grades.${g}\`)` pattern. A very
   // short identifier (`s`, `f`) is not evidence of anything: matching it by
   // name picks an unrelated set and reports defects that do not exist.
   if (ident.length >= 3) {
+    const exact = localSets.get(ident);
+    if (exact) return exact;
     for (const [setName, values] of localSets) {
       const lower = setName.toLowerCase();
       if (
@@ -620,11 +800,12 @@ function translationCalls(src, bindings, boundaries, sets, surfaceDir) {
 
 export function checkSource({ src, file, catalog, bounded = [], surfaceDir }) {
   const findings = [];
-  const bindings = translatorBindings(src);
+  const scanSrc = maskRegexLiterals(src);
+  const bindings = translatorBindings(scanSrc);
   if (bindings.length === 0) return findings;
-  const sets = finiteSets(src);
+  const sets = finiteSets(scanSrc);
 
-  for (const call of translationCalls(src, bindings, scopeBoundaries(src), sets, surfaceDir)) {
+  for (const call of translationCalls(scanSrc, bindings, scopeBoundaries(scanSrc), sets, surfaceDir)) {
     const path = call.ns ? `${call.ns}.${call.key}` : call.key;
     if (call.dynamic && call.raw) continue; // t.raw intentionally returns structured content
     if (call.dynamic) {
@@ -715,6 +896,9 @@ function run() {
     let catalog;
     try {
       catalog = JSON.parse(readFileSync(join(ROOT, surface.catalog), "utf8"));
+      if (surface.overlay) {
+        catalog = mergeCatalog(catalog, JSON.parse(readFileSync(join(ROOT, surface.overlay), "utf8")));
+      }
     } catch {
       continue;
     }
@@ -739,6 +923,29 @@ function selfTest() {
       count: "{count, plural, one {# item} other {# items}}",
       group: { nested: "Nested" },
       broken: "{count, plural}",
+      tabs: { ok: "Tab" },
+    },
+  };
+  const exportDatasetCatalog = {
+    platformB: {
+      exportJob: {
+        datasets: Object.fromEntries(
+          [
+            "platform_tenants",
+            "platform_operators",
+            "platform_learners",
+            "platform_financial",
+            "platform_audit",
+            "platform_compliance",
+            "org_learners",
+            "org_staff",
+            "org_audit",
+            "org_compliance",
+            "school_reports",
+            "sped_caseload",
+          ].map((key) => [key, key]),
+        ),
+      },
     },
   };
   const cases = [
@@ -759,6 +966,12 @@ function selfTest() {
       "MISSING_ARGUMENT",
     ],
     [
+      "missing mobile overlay key is caught",
+      `const t = useTranslations("mobileOnly");\nt("missing");`,
+      "MISSING_KEY",
+      mergeCatalog(catalog, { mobileOnly: { label: "Mobile label" } }),
+    ],
+    [
       "malformed ICU in the catalog is caught",
       `const t = useTranslations("ns");\nt("broken", { count: 1 });`,
       "MALFORMED_MESSAGE",
@@ -776,6 +989,19 @@ function selfTest() {
       `const t = useTranslations("ns");\nt("greet", { name: n });`,
     ],
     [
+      "a regex literal beside a translation call is ignored",
+      `const t = useTranslations("ns");\nconst pattern = /t("missing")/;\nt("ok");`,
+    ],
+    [
+      "an inline finite set takes precedence over a similarly named set",
+      `const TABS = ["missing"] as const;\nconst t = useTranslations("ns");\n(["ok"] as const).map((tab) => t(\`tabs.\${tab}\`));`,
+    ],
+    [
+      "typed replaceAll dynamic keys resolve from the imported union",
+      `const t = useTranslations("platformB.exportJob");\nfunction render({ job }: { job: ExportJob }) {\n  return t(\`datasets.\${job.dataset.replaceAll(".", "_")}\`);\n}`,
+      exportDatasetCatalog,
+    ],
+    [
       "t.raw on a structured key passes",
       `const t = useTranslations("ns");\nt.raw("group");`,
     ],
@@ -787,17 +1013,22 @@ function selfTest() {
       "authored braces/maths in a comment are not call sites",
       `const t = useTranslations("ns");\n// {x} + {y} = {z}\nt("ok");`,
     ],
+    [
+      "mobile overlay keys resolve without weakening missing-key checks",
+      `const t = useTranslations("mobileOnly");\nt("label");`,
+      mergeCatalog(catalog, { mobileOnly: { label: "Mobile label" } }),
+    ],
   ];
 
   let failures = 0;
-  for (const [name, src, expected] of cases) {
-    const found = checkSource({ src, file: "fixture.tsx", catalog });
+  for (const [name, src, expected, fixtureCatalog = catalog] of cases) {
+    const found = checkSource({ src, file: "fixture.tsx", catalog: fixtureCatalog });
     const hit = found.some((f) => f.code === expected);
     console.log(`${hit ? "  ok  " : " FAIL "} ${name} → expected ${expected}`);
     if (!hit) failures++;
   }
-  for (const [name, src] of clean) {
-    const found = checkSource({ src, file: "fixture.tsx", catalog }).filter(
+  for (const [name, src, fixtureCatalog = catalog] of clean) {
+    const found = checkSource({ src, file: "fixture.tsx", catalog: fixtureCatalog }).filter(
       // The finite-expansion fixture legitimately produces no findings; any
       // other finding here is a false positive.
       (f) => f.code !== "DYNAMIC_KEY" || !src.includes("KEYS"),

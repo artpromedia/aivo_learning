@@ -75,7 +75,7 @@ export interface LeadRow {
 
 export interface LeadListPage {
   leads: LeadRow[];
-  total: number;
+  total: number | null;
   page: number;
   pageSize: number;
 }
@@ -126,7 +126,7 @@ export function adaptLeadListPage(wire: unknown): LeadListPage {
   const leads = Array.isArray(w.leads) ? w.leads.map(adaptLeadRow).filter((l) => l.id) : [];
   return {
     leads,
-    total: Number.isFinite(Number(w.total)) ? Number(w.total) : leads.length,
+    total: w.total != null && Number.isFinite(Number(w.total)) ? Number(w.total) : null,
     page: Number.isFinite(Number(w.page)) ? Number(w.page) : 1,
     pageSize: Number.isFinite(Number(w.pageSize)) ? Number(w.pageSize) : leads.length,
   };
@@ -167,13 +167,6 @@ export interface LeadListFilters {
 
 const BASE = "admin/api/admin-svc/leads";
 
-/**
- * Empty, honest dev fixture (rendered only with NEXT_PUBLIC_PLATFORM_FIXTURES
- * in non-production builds): an empty queue, never invented leads.
- */
-const EMPTY_PAGE = (): LeadListPage => ({ leads: [], total: 0, page: 1, pageSize: 50 });
-const EMPTY_SUMMARY = (): LeadHandoffSummary => ({ crmConfigured: false, needsAttention: 0, byStatus: {}, byType: {} });
-
 export function listLeads(filters: LeadListFilters = {}): Promise<Result<LeadListPage>> {
   const q = new URLSearchParams();
   if (filters.type) q.set("type", filters.type);
@@ -185,11 +178,11 @@ export function listLeads(filters: LeadListFilters = {}): Promise<Result<LeadLis
   if (filters.page) q.set("page", String(filters.page));
   if (filters.pageSize) q.set("pageSize", String(filters.pageSize));
   const qs = q.toString();
-  return bffGet<LeadListPage>(`${BASE}${qs ? `?${qs}` : ""}`, EMPTY_PAGE, adaptLeadListPage);
+  return bffGet<LeadListPage>(`${BASE}${qs ? `?${qs}` : ""}`, () => null, adaptLeadListPage);
 }
 
 export function getLeadHandoffSummary(): Promise<Result<LeadHandoffSummary>> {
-  return bffGet<LeadHandoffSummary>(`${BASE}/handoff/summary`, EMPTY_SUMMARY, adaptLeadHandoffSummary);
+  return bffGet<LeadHandoffSummary>(`${BASE}/handoff/summary`, () => null, adaptLeadHandoffSummary);
 }
 
 /** PATCH /leads/:id/owner — `"me"` resolves to the caller; `null` clears. */

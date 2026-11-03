@@ -129,6 +129,28 @@ const mission: MissionDTO = {
   whyParams: { step: "3", total: "6" },
 };
 
+const nextMission: MissionDTO = {
+  ...mission,
+  kind: "start",
+  lessonId: null,
+  title: "Ready for something new",
+  currentStepIndex: null,
+  totalSteps: null,
+  resumeSessionId: null,
+  nextExpectedAction: "start_lesson",
+  whyKey: "nextSkill",
+  whyParams: null,
+};
+
+const inProgressRun = {
+  id: "sess-live",
+  learnerId: "learner-1",
+  tutorId: "nova",
+  subject: "math",
+  title: "Comparing fractions",
+  status: "in_progress",
+} satisfies LessonRun;
+
 function learner(level: 1 | 2 | 3 | 4 | 5): Learner {
   return {
     id: "learner-1",
@@ -147,12 +169,12 @@ function learner(level: 1 | 2 | 3 | 4 | 5): Learner {
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function mount(): Promise<HTMLElement> {
+async function mount(name = "Sam"): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<LearnerHomeV2 userId="learner-1" name="Sam" />);
+    root!.render(<LearnerHomeV2 userId="learner-1" name={name} />);
   });
   return host;
 }
@@ -257,11 +279,59 @@ describe("known home", () => {
   it("renders the mission hero with the resume deep link", async () => {
     const el = await mount();
     expect(el.querySelector('[data-testid="safe-unknown-banner"]')).toBeNull();
+    expect(el.querySelectorAll("[data-primary-action]")).toHaveLength(1);
     expect(
       el.querySelector<HTMLAnchorElement>('[data-testid="mission-cta"]')!.getAttribute("href"),
     ).toBe("/learner/stage/nova?resume=sess-abc");
     expect(el.textContent).toContain("Step 3 of 6");
     expect(el.textContent).not.toContain("%");
+  });
+
+  it("uses an in-progress lesson run as the single primary action", async () => {
+    getLearnerMission.mockResolvedValue({ status: "success", data: { mission: nextMission } });
+    listLessonRuns.mockResolvedValue({ status: "success", data: [inProgressRun] });
+
+    const el = await mount();
+    expect(el.querySelectorAll("[data-primary-action]")).toHaveLength(1);
+    const cta = el.querySelector<HTMLAnchorElement>('[data-testid="mission-cta"]');
+    expect(cta?.getAttribute("href")).toBe("/learner/stage/nova?resume=sess-live");
+    expect(cta?.textContent).toContain("Continue with Nova");
+    expect(el.textContent).toContain("Comparing fractions");
+  });
+
+  it("uses the next mission as the single primary action without an in-progress run", async () => {
+    getLearnerMission.mockResolvedValue({ status: "success", data: { mission: nextMission } });
+    listLessonRuns.mockResolvedValue({ status: "success", data: [] });
+
+    const el = await mount();
+    expect(el.querySelectorAll("[data-primary-action]")).toHaveLength(1);
+    expect(el.textContent).toContain("Ready for something new");
+    expect(el.querySelector<HTMLAnchorElement>('[data-testid="mission-cta"]')?.getAttribute("href"))
+      .toBe("/learner/stage/nova");
+  });
+
+  it("resolves failed mission reads to one Choose a lesson primary action", async () => {
+    getLearnerMission.mockResolvedValue({
+      status: "error",
+      error: { code: "NETWORK", message: "Network error" },
+    });
+    const el = await mount();
+    const primary = el.querySelectorAll('a[href="/learner/stages"]');
+    expect(primary).toHaveLength(1);
+    expect(el.querySelectorAll("[data-primary-action]")).toHaveLength(1);
+    expect(primary[0].textContent).toContain("Choose a lesson");
+    expect(el.querySelector('[data-testid="home-skeleton"]')).toBeNull();
+  });
+
+  it("uses the learner profile name when the session has no display name", async () => {
+    getLearner.mockResolvedValue({
+      status: "success",
+      data: { ...learner(1), firstName: "Liam" },
+    });
+
+    const el = await mount("");
+    expect(el.textContent).toContain("Liam");
+    expect(el.textContent).not.toContain("Hi!");
   });
 
   it("renders the pick-a-tutor card rather than an empty hero", async () => {

@@ -187,11 +187,11 @@ function SignatureLine({
     return (
       <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
         <Header t={t} learnerName={learnerName} versionNumber={versionNumber} />
-        <div role="status" className="rounded-[16px] border border-default bg-surface p-4">
-          <h2 className="text-[13.5px] font-extrabold text-ink">{t("statusUnavailableTitle")}</h2>
-          <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-ink-2">{t("statusUnavailableBody")}</p>
+        <div role="status" className="rounded-lg border border-default bg-surface p-4">
+          <h2 className="text-sm font-extrabold text-ink">{t("statusUnavailableTitle")}</h2>
+          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("statusUnavailableBody")}</p>
           {loadMessage && (
-            <p className="mt-2 text-[12px] text-muted">
+            <p className="mt-2 text-xs text-muted">
               {t("serverSaid")} <span className="font-bold">{loadMessage}</span>
             </p>
           )}
@@ -267,34 +267,34 @@ function SignatureLine({
     <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
       <Header t={t} learnerName={learnerName} versionNumber={versionNumber} />
 
-      <p className="text-[12.5px] font-semibold text-muted">
-        {t("bindingLine")} <span className="font-mono text-[11.5px]">{shortHash(status.contentHash)}</span>
+      <p className="text-xs font-semibold text-muted">
+        {t("bindingLine")} <span className="font-mono text-xs">{shortHash(status.contentHash)}</span>
       </p>
 
       {signError && (
-        <div role="alert" className="rounded-[12px] border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
+        <div role="alert" className="rounded-lg border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
           {/* Reviewed copy for the structured code, in the reader's language.
               The bare code used to be printed underneath it: a machine token in
               a signature banner is untranslated system vocabulary, and it is
               not what the person needs in order to decide what to do. The
               support reference below replaces it when the service gave one —
               that is the value support can actually act on. */}
-          <p className="text-[12.5px] font-bold text-[#B91C1C]">{signError.message}</p>
+          <p className="text-xs font-bold text-[#B91C1C]">{signError.message}</p>
           {signError.ref ? (
-            <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">
+            <p className="mt-0.5 font-mono text-xs text-[#7F1D1D]">
               {tErrors("supportRef", { ref: signError.ref })}
             </p>
           ) : null}
           {signError.code === "version_hash_mismatch" && (
-            <p className="mt-1 text-[12px] leading-relaxed text-[#7F1D1D]">{t("hashMismatchHint")}</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#7F1D1D]">{t("hashMismatchHint")}</p>
           )}
         </div>
       )}
 
       {recorded && (
-        <div role="status" className="rounded-[16px] border border-[#A7F3D0] bg-[#ECFDF5] p-4">
-          <h2 className="text-[13.5px] font-extrabold text-[#047857]">{t("recordedInlineTitle")}</h2>
-          <p className="mt-1 text-[13px] font-semibold text-[#065F46]">
+        <div role="status" className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-4">
+          <h2 className="text-sm font-extrabold text-[#047857]">{t("recordedInlineTitle")}</h2>
+          <p className="mt-1 text-sm font-semibold text-[#065F46]">
             {t("recordedInlineBody", {
               name: recorded.typedName ?? viewer.name,
               date: fmtDateTime(recorded.signedAt) ?? recorded.signedAt,
@@ -304,24 +304,24 @@ function SignatureLine({
       )}
 
       {!myLine && !recorded && (
-        <div role="status" className="rounded-[16px] border border-default bg-surface p-4">
-          <h2 className="text-[13.5px] font-extrabold text-ink">{t("notYourLineTitle")}</h2>
-          <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-ink-2">{t("notYourLineBody")}</p>
+        <div role="status" className="rounded-lg border border-default bg-surface p-4">
+          <h2 className="text-sm font-extrabold text-ink">{t("notYourLineTitle")}</h2>
+          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("notYourLineBody")}</p>
         </div>
       )}
 
       {myLine?.signed && !recorded && (
-        <div role="status" className="rounded-[16px] border border-[#A7F3D0] bg-[#ECFDF5] p-4">
-          <h2 className="text-[13.5px] font-extrabold text-[#047857]">{t("alreadySignedTitle")}</h2>
-          <p className="mt-1 text-[13px] font-semibold text-[#065F46]">{t("alreadySignedBody")}</p>
+        <div role="status" className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-4">
+          <h2 className="text-sm font-extrabold text-[#047857]">{t("alreadySignedTitle")}</h2>
+          <p className="mt-1 text-sm font-semibold text-[#065F46]">{t("alreadySignedBody")}</p>
         </div>
       )}
 
       {myLine && !myLine.signed && !recorded && (
-        <div className="rounded-[16px] border border-violet-300 bg-card p-4">
-          <div className="text-[13.5px] font-extrabold text-ink">
+        <div className="rounded-lg border border-violet-300 bg-card p-4">
+          <div className="text-sm font-extrabold text-ink">
             {t("yourLine")}
-            <span className="ml-2 rounded-pill bg-violet-100 px-2 py-0.5 text-[10.5px] font-extrabold text-violet-800">
+            <span className="ml-2 rounded-pill bg-violet-100 px-2 py-0.5 text-xs font-extrabold text-violet-800">
               {viewer.name}
             </span>
           </div>
@@ -333,37 +333,37 @@ function SignatureLine({
                 type="button"
                 aria-pressed={!!aff[i]}
                 onClick={() => setAff((prev) => ({ ...prev, [i]: !prev[i] }))}
-                className="flex min-h-[48px] items-center gap-2.5 rounded-[10px] px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                className="flex min-h-[48px] items-center gap-2.5 rounded-md px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
               >
                 <span
                   aria-hidden
-                  className={`grid size-7 flex-none place-items-center rounded-[9px] border-2 text-[14px] font-extrabold ${
+                  className={`grid size-7 flex-none place-items-center rounded-md border-2 text-sm font-extrabold ${
                     aff[i] ? "border-violet-600 bg-violet-600 text-white" : "border-[#D6CCBE] bg-card text-transparent"
                   }`}
                 >
                   ✓
                 </span>
-                <span className="text-[13.5px] font-bold leading-snug text-ink-2">{label}</span>
+                <span className="text-sm font-bold leading-snug text-ink-2">{label}</span>
               </button>
             ))}
           </div>
 
           <div className="mt-3 border-t border-dashed border-default pt-3">
-            <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">{signedText}</p>
+            <p className="rounded-md bg-surface px-3 py-2 text-xs leading-relaxed text-ink-2">{signedText}</p>
             <label className="mt-2.5 block">
-              <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("typedNameLabel")}</span>
+              <span className="mb-1 block text-xs font-bold text-muted">{t("typedNameLabel")}</span>
               <input
                 value={typedName}
                 onChange={(e) => setTypedName(e.target.value)}
-                className="w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </label>
-            {!affAll && <p className="mt-2 text-[12px] font-semibold text-muted">{t("affHint")}</p>}
+            {!affAll && <p className="mt-2 text-xs font-semibold text-muted">{t("affHint")}</p>}
             <button
               type="button"
               disabled={busy || !affAll}
               onClick={() => void sign()}
-              className="mt-2.5 inline-flex min-h-[52px] items-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="mt-2.5 inline-flex min-h-[52px] items-center rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {busy ? t("signing") : t("signCta")}
             </button>
@@ -371,7 +371,7 @@ function SignatureLine({
         </div>
       )}
 
-      <p className="text-[12px] font-semibold leading-relaxed text-muted" role="note">
+      <p className="text-xs font-semibold leading-relaxed text-muted" role="note">
         {t("consentSeparate")}
       </p>
       <BackToPlanLink learnerId={learnerId} />
@@ -391,7 +391,7 @@ function Header({
   return (
     <header>
       <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
+      <p className="mt-1 text-sm leading-relaxed text-muted">
         {versionNumber !== null
           ? t("subtitleVersion", { version: versionNumber })
           : t("subtitle")}
@@ -406,7 +406,7 @@ function BackToPlanLink({ learnerId }: { learnerId: string }) {
   return (
     <Link
       href={`/family/${encodeURIComponent(learnerId)}/iep`}
-      className="inline-flex min-h-[44px] items-center self-start rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+      className="inline-flex min-h-[44px] items-center self-start rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
     >
       {t("backToPlan")}
     </Link>

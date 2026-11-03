@@ -20,6 +20,7 @@
  */
 import { ACCESSIBILITY_FIELDS, type AccessibilityProfile } from "@aivo/accessibility-contract";
 import { SUPPORT_FLOOR, type SupportFloorId } from "@/components/home/contract";
+import type { LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
 /** The profile's boolean fields: everything except the AAC method and timing. */
 export type BooleanPrefField = Exclude<
@@ -30,33 +31,33 @@ export type BooleanPrefField = Exclude<
 export interface PrefRow {
   field: BooleanPrefField;
   /** Decorative only. The label is always rendered as text beside it. */
-  emoji: string;
+  icon: LearnerUiIconName;
 }
 
 /**
- * One glyph per boolean field. `satisfies Record<BooleanPrefField, ...>` is
+ * One icon per boolean field. `satisfies Record<BooleanPrefField, ...>` is
  * the compile-time completeness check: a contract field with no entry here
  * fails the build.
  */
-export const PREF_EMOJI = {
-  largeText: "🔠",
-  dyslexiaFriendlyFont: "🔡",
-  readAloud: "🔊",
-  captionsAlwaysOn: "🎧",
-  visualSupports: "🖼️",
-  audioFirst: "🎵",
-  shorterSteps: "🪜",
-  extraWaitTime: "🐢",
-  breakReminders: "🫧",
-  extraHints: "💡",
-  reducedMotion: "🌫️",
-  highContrast: "🌗",
-  calmAudioCues: "🎐",
-  hapticsEnabled: "📳",
-  quietCelebration: "🔉",
-  keyboardOptimized: "⌨️",
-  aacEnabled: "🅰️",
-} as const satisfies Record<BooleanPrefField, string>;
+export const PREF_ICON = {
+  largeText: "numbers",
+  dyslexiaFriendlyFont: "book",
+  readAloud: "volume",
+  captionsAlwaysOn: "headphones",
+  visualSupports: "image",
+  audioFirst: "music",
+  shorterSteps: "check",
+  extraWaitTime: "timer",
+  breakReminders: "waves",
+  extraHints: "lightbulb",
+  reducedMotion: "activity",
+  highContrast: "eye",
+  calmAudioCues: "music",
+  hapticsEnabled: "activity",
+  quietCelebration: "volumeOff",
+  keyboardOptimized: "keyboard",
+  aacEnabled: "hand",
+} as const satisfies Record<BooleanPrefField, LearnerUiIconName>;
 
 /**
  * Board order: how it looks, how it sounds, how it paces, how it feeds back,
@@ -85,7 +86,7 @@ export const ORDERED_PREF_FIELDS: readonly BooleanPrefField[] = [
 
 export const PREF_ROWS: readonly PrefRow[] = ORDERED_PREF_FIELDS.map((field) => ({
   field,
-  emoji: PREF_EMOJI[field],
+  icon: PREF_ICON[field],
 }));
 
 /** Boolean contract fields that have no row yet. Empty by construction. */
@@ -106,16 +107,16 @@ export function missingPrefRows(): string[] {
  * so this map annotates the floor and never re-declares it: a floor entry
  * added upstream shows up here as a type error, not as a missing chip.
  */
-export const FLOOR_CHIP: Readonly<Record<SupportFloorId, { emoji: string; key: string }>> = {
-  help: { emoji: "🙋", key: "help" },
-  break: { emoji: "🫧", key: "break" },
-  read_aloud: { emoji: "🔊", key: "readAloud" },
-  repeat: { emoji: "🔁", key: "repeat" },
-  show_differently: { emoji: "🔀", key: "showDifferently" },
-  scratchpad: { emoji: "✏️", key: "scratchpad" },
-  aac_input: { emoji: "🅰️", key: "aacInput" },
-  save_exit: { emoji: "💾", key: "saveExit" },
-  emergency_help: { emoji: "🆘", key: "emergencyHelp" },
+export const FLOOR_CHIP: Readonly<Record<SupportFloorId, { icon: LearnerUiIconName; key: string }>> = {
+  help: { icon: "hand", key: "help" },
+  break: { icon: "waves", key: "break" },
+  read_aloud: { icon: "volume", key: "readAloud" },
+  repeat: { icon: "repeat", key: "repeat" },
+  show_differently: { icon: "shuffle", key: "showDifferently" },
+  scratchpad: { icon: "pencil", key: "scratchpad" },
+  aac_input: { icon: "hand", key: "aacInput" },
+  save_exit: { icon: "save", key: "saveExit" },
+  emergency_help: { icon: "lifeBuoy", key: "emergencyHelp" },
 };
 
 /** The floor, in the shared order. Never a hand-written second list. */

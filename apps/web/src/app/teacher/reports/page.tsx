@@ -26,15 +26,15 @@ export default function TeacherReportsPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {kpis.status === "success" && kpis.data!.map((k, i) => (
-          <div key={k.label} className="rounded-[16px] border border-default bg-card p-4">
+          <div key={k.label} className="rounded-lg border border-default bg-card p-4">
             <div className="text-xs font-extrabold text-muted">{kpiLabel(t, k.label)}</div>
-            <div className={cn("mt-1 font-heading text-[26px] font-bold", KPI_COLOR[i % 4])}>{k.value}</div>
-            {k.delta && <div className="text-[11.5px] font-bold text-emerald-500">{k.delta}</div>}
+            <div className={cn("mt-1 font-heading text-2xl font-bold", KPI_COLOR[i % 4])}>{k.value}</div>
+            {k.delta && <div className="text-xs font-bold text-emerald-500">{k.delta}</div>}
           </div>
         ))}
       </div>
@@ -48,15 +48,15 @@ export default function TeacherReportsPage() {
         {reports.status === "success" && (reports.data?.length ?? 0) > 0 && (
           <div className="flex flex-col gap-2.5">
             {reports.data!.map((r) => (
-              <div key={r.id} className="flex items-center gap-4 rounded-[16px] border border-default bg-card px-[18px] py-4">
-                <span className="grid size-[42px] shrink-0 place-items-center rounded-[12px] bg-teal-50">
+              <div key={r.id} className="flex items-center gap-4 rounded-lg border border-default bg-card px-[18px] py-4">
+                <span className="grid size-[42px] shrink-0 place-items-center rounded-lg bg-teal-50">
                   <FileBarChart className="size-5 text-teal-600" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14.5px] font-extrabold text-ink">{r.title}</div>
-                  <div className="text-[12.5px] text-muted">{t(`reportDesc.${r.type}`)}</div>
+                  <div className="text-sm font-extrabold text-ink">{r.title}</div>
+                  <div className="text-xs text-muted">{t(`reportDesc.${r.type}`)}</div>
                 </div>
-                <div className="hidden text-[12.5px] font-bold text-muted-strong sm:block">{formatDate(r.generatedAt)}</div>
+                <div className="hidden text-xs font-bold text-muted-strong sm:block">{formatDate(r.generatedAt)}</div>
                 <button
                   type="button"
                   onClick={async () => {
@@ -101,7 +101,7 @@ export default function TeacherReportsPage() {
                     downloadPdf(`${r.title.replace(/\s+/g, "-").toLowerCase()}.pdf`, r.title, lines);
                     toast(tc("states.downloadToast"));
                   }}
-                  className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-teal-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="shrink-0 rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-teal-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >{t("view")}</button>
               </div>
             ))}

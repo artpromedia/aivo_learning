@@ -21,6 +21,7 @@ export interface ComplianceEvidence {
   reported: ReportedResult;
   evidenceLevel: EvidenceLevel;
   basis: string;
+  basisValues?: { state: EvidenceLevel };
   source: typeof COMPLIANCE_SOURCE;
   checkedAt: string | null;
   candidate: null;
@@ -53,14 +54,15 @@ export function classifyComplianceControl(
   const evidenceLevel = parseEvidenceState(control.evidenceState);
   const basis =
     evidenceLevel === "configured"
-      ? "Configured — not verified."
+      ? "platformB.complianceWork.basis.configured"
       : evidenceLevel === "unknown"
-        ? "Server evidence state is missing, invalid, or unknown."
-        : `Server evidence state: ${evidenceLevel}.`;
+        ? "platformB.complianceWork.basis.unknown"
+        : "platformB.complianceWork.basis.serverState";
   return {
     reported,
     evidenceLevel,
     basis,
+    ...(basis.endsWith("serverState") ? { basisValues: { state: evidenceLevel } } : {}),
     source: COMPLIANCE_SOURCE,
     checkedAt,
     candidate: null,

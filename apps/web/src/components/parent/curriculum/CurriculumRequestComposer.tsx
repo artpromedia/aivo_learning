@@ -173,8 +173,8 @@ export function CurriculumRequestComposer({
               aria-pressed={existingMode}
               onClick={() => setUseExisting(true)}
               className={cn(
-                "min-h-[44px] rounded-xl border-[1.5px] px-3 py-2 text-[13px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                existingMode ? "border-primary bg-primary/5 text-primary" : "border-default bg-card text-muted-strong",
+                "min-h-[44px] rounded-xl border px-3 py-2 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                existingMode ? "border-action bg-surface text-action" : "border-default bg-card text-muted-strong",
               )}
             >
               {t("composer.existingTeacher")}
@@ -184,8 +184,8 @@ export function CurriculumRequestComposer({
               aria-pressed={!existingMode}
               onClick={() => setUseExisting(false)}
               className={cn(
-                "min-h-[44px] rounded-xl border-[1.5px] px-3 py-2 text-[13px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                !existingMode ? "border-primary bg-primary/5 text-primary" : "border-default bg-card text-muted-strong",
+                "min-h-[44px] rounded-xl border px-3 py-2 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                !existingMode ? "border-action bg-surface text-action" : "border-default bg-card text-muted-strong",
               )}
             >
               {t("composer.byEmail")}
@@ -200,7 +200,7 @@ export function CurriculumRequestComposer({
               id={`${idp}-teacher`}
               value={teacherPick || teachers[0]?.email || ""}
               onChange={(e) => setTeacherPick(e.target.value)}
-              className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[48px] w-full rounded-input border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {teachers.map((m) => (
                 <option key={m.id} value={m.email}>
@@ -229,7 +229,7 @@ export function CurriculumRequestComposer({
               id={`${idp}-subject`}
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[48px] w-full rounded-input border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {subjects.map((s) => (
                 <option key={s} value={s}>
@@ -244,7 +244,7 @@ export function CurriculumRequestComposer({
               id={`${idp}-grade`}
               value={grade}
               onChange={(e) => setGrade(e.target.value)}
-              className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[48px] w-full rounded-input border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               <option value="">—</option>
               {GRADES.map((g) => (
@@ -260,7 +260,7 @@ export function CurriculumRequestComposer({
               id={`${idp}-year`}
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[48px] w-full rounded-input border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {YEARS.map((y) => (
                 <option key={y} value={y}>
@@ -275,7 +275,7 @@ export function CurriculumRequestComposer({
               id={`${idp}-term`}
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[48px] w-full rounded-input border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               <option value="">—</option>
               {TERMS.map((n) => (
@@ -300,23 +300,23 @@ export function CurriculumRequestComposer({
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t("composer.messagePlaceholder")}
             rows={3}
-            className="w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[14px] text-ink placeholder:text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full rounded-input border border-default bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
         </div>
 
         {deliveryFailed && (
-          <div role="alert" className="flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
+          <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
             <AlertTriangle className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />
-            <p className="text-[13px] font-bold leading-relaxed text-amber-900">{t("composer.deliveryFailed")}</p>
+            <p className="text-sm font-bold leading-relaxed text-amber-900">{t("composer.deliveryFailed")}</p>
           </div>
         )}
 
         {error === "seatLimit" && (
-          <div role="alert" className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
-            <p className="text-[13px] font-bold leading-relaxed text-amber-900">{t("composer.seatLimit")}</p>
+          <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="text-sm font-bold leading-relaxed text-amber-900">{t("composer.seatLimit")}</p>
             <Link
               href={`/parent/learners/${learnerId}/team`}
-              className="mt-1.5 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
+              className="mt-1.5 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-action hover:underline"
             >
               {t("composer.manageTeam")}
               <ArrowRight className="size-[14px]" aria-hidden />

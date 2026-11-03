@@ -90,15 +90,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           <article className="min-w-0">
             <header className="mb-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                {category ? <Link href={`/${category.slug}`} className="rounded-pill bg-[#F3EEFE] px-2.5 py-1 text-[12px] font-bold text-primary">{category.title}</Link> : null}
+                {category ? <Link href={`/${category.slug}`} className="rounded-pill bg-surface-hover px-2.5 py-1 text-xs font-bold text-primary">{category.title}</Link> : null}
                 {badges.map((a) => (
-                  <span key={a} className="rounded-pill border border-[#E6E0F4] px-2.5 py-1 text-[12px] font-bold text-[#5B5470]">{AUDIENCE_LABELS[a]}</span>
+                  <span key={a} className="rounded-pill border border-default px-2.5 py-1 text-xs font-bold text-muted">{AUDIENCE_LABELS[a]}</span>
                 ))}
               </div>
-              <h1 className="font-heading text-[32px] font-bold leading-tight text-[#1C1733]">{article.title}</h1>
-              <p className="mt-2.5 text-[17px] leading-relaxed text-[#5B5470]">{article.summary}</p>
+              <h1 className="font-heading text-3xl font-bold leading-tight text-ink">{article.title}</h1>
+              <p className="mt-2.5 text-lg leading-relaxed text-muted">{article.summary}</p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#6B6485]">
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
                 <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden /> {t("readingTime", { minutes })}</span>
                 {article.updatedAt ? <span>{t("updated")} {formatDate(article.updatedAt)}</span> : null}
                 {article.lastReviewedAt ? <span className="inline-flex items-center gap-1.5"><CalendarCheck className="size-4" aria-hidden /> {t("reviewed")} {formatDate(article.lastReviewedAt)}</span> : null}
@@ -109,10 +109,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
             {/* Mobile TOC */}
             {toc.length > 1 ? (
-              <details className="mb-6 rounded-[14px] border border-[#EFEAF8] bg-[#FBFAFE] p-4 lg:hidden">
-                <summary className="cursor-pointer text-[14px] font-bold text-[#1C1733]">{t("onThisPage")}</summary>
+              <details className="mb-6 rounded-lg border border-default bg-surface p-4 lg:hidden">
+                <summary className="cursor-pointer text-sm font-bold text-ink">{t("onThisPage")}</summary>
                 <ul className="mt-2 flex flex-col gap-1.5">
-                  {toc.map((e) => <li key={e.id}><a href={`#${e.id}`} className="text-[14px] text-[#5B5470] hover:text-primary">{e.text}</a></li>)}
+                  {toc.map((e) => <li key={e.id}><a href={`#${e.id}`} className="text-sm text-muted hover:text-primary">{e.text}</a></li>)}
                 </ul>
               </details>
             ) : null}
@@ -123,15 +123,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {(prev || next) ? (
               <nav aria-label={t("moreInCategory")} className="mt-10 grid gap-3 sm:grid-cols-2">
                 {prev ? (
-                  <Link href={`/articles/${prev.slug}`} className="group rounded-[14px] border border-[#EFEAF8] p-4 hover:border-[#E0D6F7] hover:shadow-card">
-                    <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#6B6485]"><ArrowLeft className="size-3.5" aria-hidden /> {t("previous")}</span>
-                    <div className="mt-1 font-bold text-[#1C1733] group-hover:text-primary">{prev.title}</div>
+                  <Link href={`/articles/${prev.slug}`} className="group rounded-lg border border-default p-4 hover:border-default hover:">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-muted"><ArrowLeft className="size-3.5" aria-hidden /> {t("previous")}</span>
+                    <div className="mt-1 font-bold text-ink group-hover:text-primary">{prev.title}</div>
                   </Link>
                 ) : <span />}
                 {next ? (
-                  <Link href={`/articles/${next.slug}`} className="group rounded-[14px] border border-[#EFEAF8] p-4 text-right hover:border-[#E0D6F7] hover:shadow-card">
-                    <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#6B6485]">{t("next")} <ArrowRight className="size-3.5" aria-hidden /></span>
-                    <div className="mt-1 font-bold text-[#1C1733] group-hover:text-primary">{next.title}</div>
+                  <Link href={`/articles/${next.slug}`} className="group rounded-lg border border-default p-4 text-right hover:border-default hover:">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-muted">{t("next")} <ArrowRight className="size-3.5" aria-hidden /></span>
+                    <div className="mt-1 font-bold text-ink group-hover:text-primary">{next.title}</div>
                   </Link>
                 ) : <span />}
               </nav>
@@ -143,7 +143,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {/* Related */}
             {related.length > 0 ? (
               <section className="mt-10">
-                <h2 className="mb-3 font-heading text-xl font-bold text-[#1C1733]">{t("related")}</h2>
+                <h2 className="mb-3 font-heading text-xl font-bold text-ink">{t("related")}</h2>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {related.map((a) => <ArticleListItem key={a.slug} article={a} />)}
                 </div>
@@ -151,9 +151,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             ) : null}
 
             {/* Contact escalation */}
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#EAE4F7] bg-[#F4F1FB] px-5 py-4">
-              <div className="flex items-center gap-2 text-[15px] font-bold text-[#1C1733]"><LifeBuoy className="size-5 text-primary" aria-hidden /> {t("stillStuck")}</div>
-              <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple">{t("contactSupport")} <ArrowRight className="size-4" aria-hidden /></Link>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-surface px-5 py-4">
+              <div className="flex items-center gap-2 text-base font-bold text-ink"><LifeBuoy className="size-5 text-primary" aria-hidden /> {t("stillStuck")}</div>
+              <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-4 py-2 text-sm font-semibold text-action-fg ">{t("contactSupport")} <ArrowRight className="size-4" aria-hidden /></Link>
             </div>
           </article>
 
@@ -161,9 +161,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {toc.length > 1 ? (
             <aside className="hidden lg:block">
               <nav aria-label={t("onThisPage")} className="sticky top-24">
-                <div className="mb-2 text-[12px] font-extrabold uppercase tracking-wide text-[#6B6485]">{t("onThisPage")}</div>
-                <ul className="flex flex-col gap-1.5 border-s border-[#ECE7F6] ps-3">
-                  {toc.map((e) => <li key={e.id}><a href={`#${e.id}`} className="block text-[13.5px] leading-snug text-[#5B5470] hover:text-primary">{e.text}</a></li>)}
+                <div className="mb-2 text-xs font-extrabold uppercase tracking-wide text-muted">{t("onThisPage")}</div>
+                <ul className="flex flex-col gap-1.5 border-s border-default ps-3">
+                  {toc.map((e) => <li key={e.id}><a href={`#${e.id}`} className="block text-sm leading-snug text-muted hover:text-primary">{e.text}</a></li>)}
                 </ul>
               </nav>
             </aside>

@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "暂不可用"
+    },
+    "parentFocus": {
+      "activated": "{learner} 的 Aivo Focus 专注模式已开启。",
+      "restored": "已恢复 — {learner} 的 Aivo Focus 专注模式已开启。"
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "返回",
+    "retry": "重试",
+    "offline": "离线",
+    "offlineBody": "无法获取实时数据。请重新连接后再进行更改。",
+    "reconnecting": "正在重新连接",
+    "reconnectingBody": "正在检查连接。数据尚未确认。",
+    "loadingTitle": "正在加载",
+    "loadingBody": "正在获取最新信息。",
+    "unavailableTitle": "暂不可用",
+    "unavailableBody": "无法确认此信息。请重试。",
+    "emptyTitle": "无记录",
+    "emptyBody": "服务已确认没有可显示的记录。",
+    "permissionTitle": "需要访问权限",
+    "permissionBody": "您没有查看此信息的权限。",
+    "errorTitle": "无法加载",
+    "errorBody": "请求失败。请重试。",
+    "selectLearner": "选择学习者",
+    "canonicalNotEnabled": "此机构尚未启用规范 IEP 记录。",
+    "noPlan": "此学习者暂无可用的规范 IEP 计划。",
+    "noLearner": "请选择学习者以查看其 IEP。",
+    "cacheUnavailable": "此设备上没有保存的 IEP。请重新连接并重试。"
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "您的访问权限",
+      "effectivePermissions": "生效的权限",
+      "accessUnavailableTitle": "访问信息不可用",
+      "accessUnavailableBody": "无法确认您可访问的学习者及其有效权限。请检查网络连接后重试。"
+    },
+    "authScreens": {
+      "title": "验证账户"
+    },
+    "baseline": {
+      "title": "学习基线"
+    },
+    "changePassword": {
+      "title": "更改密码"
+    },
+    "classwork": {
+      "title": "课堂作业"
+    },
+    "classworkItem": {
+      "title": "作业详情",
+      "recordNotFound": "此作业已不可用。",
+      "recordNotFoundBody": "它可能已被删除，或课堂服务已不再提供。"
+    },
+    "clerkAuth": {
+      "title": "登录"
+    },
+    "entryCheck": {
+      "title": "学习签到"
+    },
+    "learnerBaseline": {
+      "title": "学习基线"
+    },
+    "learnerDownloads": {
+      "title": "下载"
+    },
+    "learnerMyWork": {
+      "title": "我的作业"
+    },
+    "learnerPortfolio": {
+      "title": "作品集"
+    },
+    "badges": {
+      "title": "徽章",
+      "unavailable": "目前无法查看已获得的徽章。"
+    },
+    "calm": {
+      "title": "放松工具"
+    },
+    "complete": {
+      "title": "课程已完成"
+    },
+    "focusDeviceSetup": {
+      "title": "设置设备"
+    },
+    "homework": {
+      "title": "家庭作业"
+    },
+    "homeworkSession": {
+      "title": "作业学习"
+    },
+    "iepCreate": {
+      "title": "创建学习计划"
+    },
+    "iepImport": {
+      "title": "导入学习计划"
+    },
+    "iepLivingCanonical": {
+      "title": "学习计划"
+    },
+    "inviteGate": {
+      "title": "邀请"
+    },
+    "learnerHome": {
+      "title": "首页"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "你的项目",
+      "emptyBody": "开始一个项目后，它会显示在这里。",
+      "templatesUnavailable": "无法加载项目模板。请重试。",
+      "createFailed": "无法开始该项目，未创建任何内容。请重试。"
+    },
+    "play": {
+      "coinPrice": "{count} 枚金币"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "不可用",
+      "none": "暂无项目可显示"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "该学生目前还没有已评分的作业结果。"
+    },
+    "resources": {
+      "openMessages": "给家长发消息",
+      "save": "保存",
+      "unsave": "从已保存中移除",
+      "savedTag": "已保存",
+      "articleTakeaway": "要点"
+    },
+    "settings": {
+      "profileReadHint": "移动设备无法读取你的个人资料。请输入全名和电子邮件地址后再保存。"
+    },
+    "messages": {
+      "highlightsUnavailable": "消息服务目前尚未提供每周亮点。"
+    }
+  }
+}

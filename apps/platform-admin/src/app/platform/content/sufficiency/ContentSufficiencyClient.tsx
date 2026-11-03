@@ -11,8 +11,11 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/primitives";
-import { contentCoverageDimensions } from "@/lib/platform-api/content-lifecycle";
+import { SnapshotGrid } from "@/components/platform-admin-a/SnapshotGrid";
+import { forecastShortageState, inventoryComplete } from "@/components/platform-admin-a/forecast-evidence";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { CONTENT_SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { Button, Badge } from "@/components/primitives";
 import {
   CONTENT_KINDS,
   CONTENT_RESPONSE_MODES,
@@ -39,7 +42,6 @@ import {
   demandForHorizon,
   excludedStatusCounts,
   filterForecastCells,
-  isFirstShortageCell,
   isSufficientForHorizon,
   isValidScenario,
   runOnce,
@@ -98,10 +100,11 @@ function StatusCard({
   );
 }
 
-export function ContentSufficiencyListClient() {
+export function ContentSufficiencyListClient({ canManage = false }: { canManage?: boolean }) {
   const t = useTranslations("contentSufficiency");
   const router = useRouter();
   const [state, setState] = useState<ReadState>("loading");
+  useSectionSource(CONTENT_SOURCE_IDS.sufficiency, { kind: "list", status: state === "loading" ? "loading" : ["success", "empty"].includes(state) ? "ready" : "failed", freshness: ["success", "empty"].includes(state) ? "live" : "unavailable" });
   const [scopes, setScopes] = useState<ContentSufficiencyScope[]>([]);
   const [summary, setSummary] = useState<
     Record<string, ContentSufficiencyForecast | null>
@@ -213,64 +216,19 @@ export function ContentSufficiencyListClient() {
         </p>
       ) : null}
       {scopes.length > 0 ? (
-        <section className="overflow-x-auto rounded-xl border border-plane-200 bg-white p-4">
-          <h2 className="mb-3 font-semibold">{t("list.scopes")}</h2>
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr>
-                {(
-                  [
-                    "name",
-                    "scopeKey",
-                    "language",
-                    "tenant",
-                    "firstShortage",
-                    "confidence",
-                  ] as const
-                ).map((key) => (
-                  <th key={key} className="p-2">
-                    {t(`list.columns.${key}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {scopes.map((scope) => {
-                const forecast = summary[scope.id];
-                const shortage = forecast?.firstShortage;
-                return (
-                  <tr key={scope.id} className="border-t">
-                    <td className="p-2">
-                      <Link
-                        className="font-semibold underline"
-                        href={`/platform/content/sufficiency/${encodeURIComponent(scope.id)}`}
-                      >
-                        {scope.name}
-                      </Link>
-                    </td>
-                    <td className="p-2 font-mono text-xs">{scope.scopeKey}</td>
-                    <td className="p-2">{scope.language}</td>
-                    <td className="p-2">
-                      {scope.tenantId ?? t("list.global")}
-                    </td>
-                    <td className="p-2">
-                      {shortage
-                        ? `${shortage.skillId} | day ${shortage.day}`
-                        : forecast
-                          ? t("forecast.noShortage")
-                          : "-"}
-                    </td>
-                    <td className="p-2">
-                      {forecast ? t(`confidence.${forecast.confidence}`) : "-"}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </section>
+        <SnapshotGrid sourceId={CONTENT_SOURCE_IDS.sufficiency} heading={t("list.scopes")} asOf={null} rows={scopes} emptyTitle={t("states.empty")} emptyBody={t("subtitle")} columns={[
+          { key: "name", label: t("list.columns.name"), cardRole: "title", cell: (scope) => <Link className="font-semibold underline" href={`/platform/content/sufficiency/${encodeURIComponent(scope.id)}`}>{scope.name}</Link> },
+          { key: "scopeKey", label: t("list.columns.scopeKey"), cell: (scope) => <code>{scope.scopeKey}</code> },
+          { key: "language", label: t("list.columns.language"), cell: (scope) => scope.language },
+          { key: "tenant", label: t("list.columns.tenant"), cell: (scope) => scope.tenantId ?? t("list.global") },
+          { key: "shortage", label: t("list.columns.firstShortage"), cardRole: "badge", cell: (scope) => {
+            const forecast = summary[scope.id], status = forecastShortageState(forecast);
+            return <Badge tone={status === "unknown" ? "neutral" : status === "shortage" ? "warn" : "ok"}>{status === "unknown" ? t("forecast.partialInventory") : status === "shortage" ? t("forecast.day", { day: forecast!.firstShortage!.day }) : t("forecast.noShortage")}</Badge>;
+          } },
+          { key: "confidence", label: t("list.columns.confidence"), cell: (scope) => summary[scope.id] ? t(`confidence.${summary[scope.id]!.confidence}`) : t("forecast.unknown") },
+        ]} />
       ) : null}
-      {state !== "forbidden" && state !== "unavailable" ? (
+      {canManage && (state === "success" || state === "empty") ? (
         <section className="rounded-xl border border-plane-200 bg-white p-5">
           <h2 className="font-semibold">{t("list.newScope")}</h2>
           <form
@@ -504,9 +462,12 @@ export function ContentSufficiencyDetailClient({
   canManage: boolean;
 }) {
   const t = useTranslations("contentSufficiency");
+  const copy = useTranslations("paA.sufficiency");
+  const common = useTranslations("platformB.common");
   const forecastLock = useRef(false);
   const [state, setState] = useState<ReadState>("loading");
   const [scope, setScope] = useState<ContentSufficiencyScope | null>(null);
+
   const [scenario, setScenario] = useState<ScenarioInput>(DEFAULT_SCENARIO);
   const [forecasts, setForecasts] = useState<ContentSufficiencyForecast[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -517,6 +478,7 @@ export function ContentSufficiencyDetailClient({
   const [busy, setBusy] = useState(false);
   const [taskBusy, setTaskBusy] = useState("");
   const [stale, setStale] = useState(false);
+  const preserveScenario = useRef(false);
   const [message, setMessage] = useState("");
   const [reviewDrafts, setReviewDrafts] = useState<
     Record<
@@ -567,7 +529,8 @@ export function ContentSufficiencyDetailClient({
       return;
     }
     setScope(scopeResult.data.scope);
-    setScenario(scopeResult.data.scope.scenario);
+    if (!preserveScenario.current) setScenario(scopeResult.data.scope.scenario);
+    preserveScenario.current = false;
     setForecasts(forecastResult.data.forecasts);
     setSelectedId((current) =>
       current &&
@@ -585,6 +548,7 @@ export function ContentSufficiencyDetailClient({
 
   const selectedForecast =
     forecasts.find((item) => item.id === selectedId) ?? null;
+  useSectionSource(CONTENT_SOURCE_IDS.sufficiency, { kind: "list", status: state === "loading" ? "loading" : state === "success" ? "ready" : "failed", freshness: state !== "success" ? "unavailable" : stale ? "stale" : selectedForecast && !inventoryComplete(selectedForecast) ? "partial" : "live" });
   const filteredCells = useMemo(
     () =>
       selectedForecast && scope
@@ -605,7 +569,7 @@ export function ContentSufficiencyDetailClient({
 
   const saveScenario = async (event: FormEvent) => {
     event.preventDefault();
-    if (!scope || !isValidScenario(scenario)) {
+    if (stale || !scope || !isValidScenario(scenario)) {
       setMessage(t("states.validation"));
       return;
     }
@@ -621,6 +585,7 @@ export function ContentSufficiencyDetailClient({
         setScenario(result.data.scope.scenario);
         setMessage(t("states.saved"));
       } else if (result.status === "error" && result.code === "STALE_VERSION") {
+        preserveScenario.current = true;
         setStale(true);
         setMessage("");
       } else setMessage(t("states.unavailable"));
@@ -633,7 +598,7 @@ export function ContentSufficiencyDetailClient({
 
   const runForecast = () =>
     runOnce(forecastLock, async () => {
-      if (!scope) return;
+      if (stale || !scope) return;
       setBusy(true);
       setMessage(t("states.pending"));
       const result = await runContentSufficiencyForecast(
@@ -646,6 +611,7 @@ export function ContentSufficiencyDetailClient({
         await load();
         setSelectedId(result.data.forecast.id);
       } else if (result.status === "error" && result.code === "STALE_VERSION") {
+        preserveScenario.current = true;
         setStale(true);
         setMessage("");
       } else setMessage(t("states.unavailable"));
@@ -667,6 +633,7 @@ export function ContentSufficiencyDetailClient({
     }));
   };
   const reviewTask = async (task: ReplenishmentTask) => {
+    if (stale) return;
     const draft = reviewDrafts[task.id] ?? {
       state: "in_review",
       note: "",
@@ -761,7 +728,7 @@ export function ContentSufficiencyDetailClient({
           </div>
           {canManage ? (
             <button
-              disabled={busy}
+              disabled={busy || stale}
               onClick={() => void runForecast()}
               className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50"
             >
@@ -772,7 +739,7 @@ export function ContentSufficiencyDetailClient({
         <form className="mt-4" onSubmit={saveScenario}>
           <ScenarioFields scenario={scenario} setScenario={setScenario} t={t} />
           {canManage ? (
-            <Button type="submit" disabled={busy} className="mt-3">
+            <Button type="submit" disabled={busy || stale} className="mt-3">
               {t("actions.saveScenario")}
             </Button>
           ) : null}
@@ -856,61 +823,20 @@ export function ContentSufficiencyDetailClient({
               ))}
             </div>
             {CONTENT_KINDS.map((kind) => (
-              <div key={kind} className="mt-5 overflow-x-auto">
+              <div
+                key={kind}
+                tabIndex={0}
+                role="region"
+                aria-label={common("tableRegion")}
+                className="mt-5 overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              >
                 <h3 className="mb-2 font-semibold">{t(`kinds.${kind}`)}</h3>
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr>
-                      <th className="p-2">{t("forecast.skill")}</th>
-                      <th className="p-2">{t("forecast.eligibleDemand")}</th>
-                      <th className="p-2">{t("forecast.repeatCapacity")}</th>
-                      <th className="p-2">{t("forecast.shortageWindow")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {grouped[kind].map((cell, index) => (
-                      <tr
-                        key={`${cell.skillId}-${cell.language}-${cell.responseMode}-${index}`}
-                        className={`border-t ${isFirstShortageCell(cell, selectedForecast.firstShortage) ? "bg-amber-100 font-semibold" : ""}`}
-                      >
-                        <td className="p-2">
-                          {contentCoverageDimensions(cell, scope.targetSkills)}
-                          {isFirstShortageCell(
-                            cell,
-                            selectedForecast.firstShortage,
-                          )
-                            ? ` | ${t("forecast.firstShortage")}`
-                            : ""}
-                          {!isSufficientForHorizon(cell, horizon) ? (
-                            <Link
-                              className="block underline"
-                              href="/platform/content#pack-details"
-                            >
-                              {t("tasks.openContentReview")}
-                            </Link>
-                          ) : null}
-                        </td>
-                        <td className="p-2">
-                          {cell.eligible} / {demandForHorizon(cell, horizon)}{" "}
-                          {isSufficientForHorizon(cell, horizon) ? "OK" : "!"}
-                        </td>
-                        <td className="p-2">
-                          {cell.eligible} x {scope.scenario.maxExposuresPerItem}{" "}
-                          = {cell.eligible * scope.scenario.maxExposuresPerItem}
-                          ; {t("forecast.pendingAssumption")}:{" "}
-                          {cell.pendingSupply}
-                        </td>
-                        <td className="p-2">
-                          {cell.firstInsufficientDay == null
-                            ? t("forecast.noShortage")
-                            : t("forecast.day", {
-                                day: cell.firstInsufficientDay,
-                              })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <SnapshotGrid sourceId={CONTENT_SOURCE_IDS.sufficiency} asOf={selectedForecast.asOf} heading={t(`kinds.${kind}`)} rows={grouped[kind].map((cell, index) => ({ ...cell, id: `${cell.skillId}:${cell.language}:${cell.responseMode}:${index}` }))} emptyTitle={t("forecast.noCells")} emptyBody={t("forecast.planningNotice")} columns={[
+                  { key: "skill", label: t("forecast.skill"), cardRole: "title", cell: (cell) => <div>{t("forecast.dimensions", { grade: scope.targetSkills.filter((target) => target.skillId === cell.skillId).map((target) => target.gradeBand).join(", ") || t("forecast.unknown"), skill: cell.skillId, language: cell.language, mode: cell.responseMode })}{!isSufficientForHorizon(cell, horizon) && <Link className="block underline" href="/platform/content#pack-details">{t("tasks.openContentReview")}</Link>}</div> },
+                  { key: "eligible", label: t("forecast.eligibleDemand"), align: "right", cell: (cell) => <span>{inventoryComplete(selectedForecast) ? cell.eligible : t("forecast.unknown")} / {demandForHorizon(cell, horizon)}</span> },
+                  { key: "repeat", label: t("forecast.repeatCapacity"), align: "right", cell: (cell) => inventoryComplete(selectedForecast) ? cell.eligible * scope.scenario.maxExposuresPerItem : t("forecast.unknown") },
+                  { key: "shortage", label: t("forecast.shortageWindow"), cardRole: "badge", cell: (cell) => <Badge tone={!inventoryComplete(selectedForecast) ? "neutral" : cell.firstInsufficientDay == null ? "ok" : "warn"}>{!inventoryComplete(selectedForecast) ? t("forecast.partialInventory") : cell.firstInsufficientDay == null ? t("forecast.noShortage") : t("forecast.day", { day: cell.firstInsufficientDay })}</Badge> },
+                ]} />
               </div>
             ))}
             <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -925,10 +851,8 @@ export function ContentSufficiencyDetailClient({
               <div>
                 <h3 className="font-semibold">{t("forecast.unknowns")}</h3>
                 <p className="text-sm">
-                  {t("forecast.unknownCoverage", {
-                    percent: Math.round(
-                      (unknownCoverageShare(selectedForecast) ?? 0) * 100,
-                    ),
+                  {unknownCoverageShare(selectedForecast) == null ? t("forecast.unknown") : t("forecast.unknownCoverage", {
+                    percent: Math.round(unknownCoverageShare(selectedForecast)! * 100),
                   })}
                 </p>
                 <ul className="list-disc pl-5 text-sm">
@@ -957,7 +881,7 @@ export function ContentSufficiencyDetailClient({
                   {t("forecast.inventoryStatus")}
                 </h3>
                 <p className="text-sm">
-                  {t("forecast.eligibleAcrossCells", {
+                  {!inventoryComplete(selectedForecast) ? t("forecast.partialInventory") : t("forecast.eligibleAcrossCells", {
                     count: selectedForecast.cells.reduce(
                       (sum, cell) => sum + cell.eligible,
                       0,
@@ -999,9 +923,10 @@ export function ContentSufficiencyDetailClient({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">{t("tasks.title")}</h2>
           <select
+            aria-label={copy("reviewState")}
             value={reviewState}
             onChange={(e) => setReviewState(e.target.value)}
-            className="rounded border p-2"
+            className="rounded-md border p-2"
           >
             <option value="">{t("tasks.allStates")}</option>
             {REPLENISHMENT_TASK_STATES.map((value) => (
@@ -1047,6 +972,7 @@ export function ContentSufficiencyDetailClient({
                   {canManage ? (
                     <div className="mt-3 grid gap-2 md:grid-cols-3">
                       <select
+                        aria-label={copy("reviewState")}
                         value={draft.state}
                         onChange={(e) =>
                           updateDraft(task.id, "state", e.target.value)
@@ -1137,7 +1063,7 @@ export function ContentSufficiencyDetailClient({
                         className="rounded border p-2 md:col-span-2"
                       />
                       <Button
-                        disabled={taskBusy === task.id}
+                        disabled={stale || taskBusy === task.id}
                         onClick={() => void reviewTask(task)}
                       >
                         {taskBusy === task.id

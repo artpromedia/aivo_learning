@@ -9,11 +9,14 @@ import {
 } from "@/lib/platform-api/release-evidence";
 
 export function ManifestFacts({ manifest }: { manifest: ReleaseManifest }) {
-  const t = useTranslations("d05Operations.manifest");
+  const t = useTranslations("platformB.compliance.manifest");
   return (
     <div className="space-y-3">
       <p role="status">
-        {t("verdict")}: <strong>{manifest.verdict}</strong>
+        {t("verdict")}: <strong>{manifest.verdict}</strong>{" "}
+        {t.has(`verdicts.${manifest.verdict}`) ? (
+          <span>({t(`verdicts.${manifest.verdict}`)})</span>
+        ) : null}
       </p>
       <p>
         {manifest.schema} · {manifest.generatedAt}
@@ -31,7 +34,7 @@ export function ManifestFacts({ manifest }: { manifest: ReleaseManifest }) {
 }
 
 export function ReleaseEvidence() {
-  const t = useTranslations("d05Operations.manifest");
+  const t = useTranslations("platformB.compliance.manifest");
   const [manifest, setManifest] = useState<ReleaseManifest | null>(null);
   const [state, setState] = useState<"empty" | "reading" | "invalid" | "ok">(
     "empty",

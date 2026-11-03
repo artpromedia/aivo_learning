@@ -9,6 +9,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Check, ExternalLink } from "lucide-react";
 import { SourceStatusChip } from "@/components/classroom-sync/bits";
 
 export function PracticeReceipt({
@@ -25,21 +26,24 @@ export function PracticeReceipt({
   const t = useTranslations("learner.classwork");
   return (
     <div role="status" className="mt-4 rounded-card border border-emerald-200 bg-emerald-50 p-4">
-      <p className="text-[14px] font-extrabold text-emerald-800">✓ {t("receiptTitle")}</p>
+      <p className="flex items-center gap-1.5 text-sm font-extrabold text-emerald-800">
+        <Check className="size-4" aria-hidden /> {t("receiptTitle")}
+      </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {sourceStatus ? (
           <SourceStatusChip status={sourceStatus} />
         ) : (
-          <p className="text-[12.5px] font-bold text-emerald-900">{t("receiptTurnIn", { provider })}</p>
+          <p className="text-xs font-bold text-emerald-900">{t("receiptTurnIn", { provider })}</p>
         )}
         {alternateUrl ? (
           <a
             href={alternateUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center rounded-input px-2 text-[12.5px] font-extrabold text-emerald-900 underline"
+            className="inline-flex min-h-[44px] items-center rounded-input px-2 text-xs font-extrabold text-emerald-900 underline"
           >
-            {t("checkInSource", { provider })} ↗
+            {t("checkInSource", { provider })}
+            <ExternalLink className="ms-1 inline size-3.5" aria-hidden />
           </a>
         ) : null}
       </div>

@@ -6,6 +6,8 @@ import {
 import { platformRoleFromWire } from "@/lib/rbac/roles";
 import { PLATFORM_NAV } from "@/components/nav/platform-admin-nav";
 import { PLATFORM_ADMIN_ROLES } from "@aivo/security/platform";
+import { createTranslator } from "next-intl";
+import deMessages from "../../../../messages/de.json";
 
 const ROLE_IDS = Object.keys(ROLES) as PlatformRole[];
 const NAV_KEYS = PLATFORM_NAV.flatMap((group) => group.items.map((item) => item.navKey));
@@ -37,6 +39,7 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // and nobody else (org admins never browse unrelated business leads).
   leads: { super: "M", sales: "M" },
   learners: { super: "M", security: "R", support: "R", care: "R" },
+  "learning-evidence": { super: "R" },
   billing: { super: "M", finance: "M", sales: "R" },
   subscriptions: { super: "M", finance: "M", sales: "R" },
   coupons: { super: "M", finance: "M", sales: "R" },
@@ -237,5 +240,23 @@ describe("capability areas cover the whole console set", () => {
     expect(assigned.filter((key) => !NAV_KEYS.includes(key))).toEqual([]);
     expect(NAV_KEYS.filter((key) => key !== "settings" && !assigned.includes(key))).toEqual([]);
     expect(assigned.length).toBe(new Set(assigned).size);
+  });
+});
+
+
+describe("localized RBAC display metadata", () => {
+  it("resolves every role, team, and capability label without changing wire values", () => {
+    const settings = createTranslator({ locale: "de", messages: deMessages, namespace: "settings" });
+    const access = createTranslator({ locale: "de", messages: deMessages, namespace: "operatorLifecycle" });
+    for (const role of ROLE_IDS) {
+      expect(ROLES[role].labelKey).toBe(`profile.roles.${role}`);
+      expect(settings(ROLES[role].labelKey)).toBe(deMessages.settings.profile.roles[role]);
+      expect(access(ROLES[role].teamKey)).toBe(deMessages.operatorLifecycle.teams[role]);
+      expect(access(ROLES[role].teamKey)).not.toBe(ROLES[role].teamKey);
+    }
+    for (const area of CAP_AREAS) {
+      expect(access(area.labelKey)).not.toBe(area.labelKey);
+      expect(access(area.labelKey)).not.toBe(area.label);
+    }
   });
 });

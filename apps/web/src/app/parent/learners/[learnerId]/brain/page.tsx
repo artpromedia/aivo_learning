@@ -33,12 +33,14 @@ export default function ParentBrainPage() {
     return <AccessEndedGate learnerId={learnerId} learnerName={t("title")} endedAt={null} />;
   }
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <header className="flex items-center gap-2">
-        <BrainCircuit className="h-5 w-5 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-[12px] text-muted">{t("subtitle")}</p>
+    <div className="mx-auto max-w-4xl space-y-4">
+      <header className="mb-1 flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-subtle bg-surface">
+          <BrainCircuit className="size-5 text-action" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-ink-2">{t("subtitle")}</p>
         </div>
       </header>
       <RoleLensHeader learnerId={learnerId} />

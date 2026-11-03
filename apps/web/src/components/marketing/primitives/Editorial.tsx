@@ -27,11 +27,11 @@ export function Eyebrow({
 }) {
   const tone =
     surface === "dark"
-      ? "border-glass-weak bg-glass-faint text-primary-light"
-      : "border-violet-200 bg-card text-primary-dark";
+      ? "border-glass-weak bg-glass-faint text-ink-inverse"
+      : "border-subtle bg-surface text-muted-strong";
   return (
     <p
-      className={`editorial-eyebrow inline-flex max-w-full items-center gap-2 rounded-chip border px-3.5 py-1.5 font-body text-[13px] font-bold ${tone} ${className}`}
+      className={`editorial-eyebrow inline-flex max-w-full items-center gap-2 rounded-chip border px-3.5 py-1.5 font-body text-sm font-bold ${tone} ${className}`}
     >
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
       <span className="min-w-0">{children}</span>
@@ -112,7 +112,7 @@ export function CloudCoach({
 export function CoachBubble({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <p
-      className={`relative rounded-2xl rounded-es-md border border-violet-200 bg-card px-4 py-3 font-body text-[13.5px] font-semibold leading-snug text-ink shadow-card ${className}`}
+      className={`relative rounded-2xl rounded-es-md border border-violet-200 bg-card px-4 py-3 font-body text-sm font-semibold leading-snug text-ink shadow-card ${className}`}
     >
       {children}
     </p>
@@ -137,13 +137,13 @@ export function ProductFrame({
   className?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-[22px] border border-violet-100 bg-card shadow-[var(--shadow-card-cool)] ${className}`}>
+    <div className={`relative overflow-hidden rounded-lg border border-violet-100 bg-card shadow-[var(--shadow-card-cool)] ${className}`}>
       <div className="flex flex-wrap items-center gap-1.5 border-b border-violet-100 bg-violet-50/60 px-4 py-2.5">
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         <span aria-hidden className="size-2 rounded-full bg-violet-200" />
         {label ? (
-          <span className="ms-2 min-w-0 flex-[1_1_8rem] break-words font-body text-[11.5px] font-bold leading-snug text-muted-strong">{label}</span>
+          <span className="ms-2 min-w-0 flex-[1_1_8rem] break-words font-body text-xs font-bold leading-snug text-muted-strong">{label}</span>
         ) : null}
         {badge ? <div className="ms-auto flex shrink-0 [&>*]:static">{badge}</div> : null}
       </div>
@@ -162,7 +162,7 @@ export function JourneyRail({ steps, label }: { steps: string[]; label: string }
     <ol aria-label={label} className="flex flex-wrap items-center gap-x-2 gap-y-3">
       {steps.map((step, i) => (
         <li key={step} className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-pill border border-violet-200 bg-card px-3.5 py-1.5 font-body text-[13px] font-bold text-primary-dark shadow-card">
+          <span className="inline-flex items-center gap-2 rounded-pill border border-subtle bg-card px-3.5 py-1.5 font-body text-sm font-bold text-muted-strong shadow-card">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
             {step}
           </span>

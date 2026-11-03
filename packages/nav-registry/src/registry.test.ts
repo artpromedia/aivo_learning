@@ -5,6 +5,8 @@ import {
   desktopSections,
   destinationForPath,
   destinationsFor,
+  desktopMoreDestinations,
+  desktopPrimaryDestinations,
   drawerDestinations,
   moreMenu,
   nativeDestinations,
@@ -65,6 +67,20 @@ describe("complete discoverability", () => {
         expect(tablet.has(destination.id), `${role}/${destination.id} missing from tablet`).toBe(true);
         expect(phone.has(destination.id), `${role}/${destination.id} missing from phone`).toBe(true);
       }
+    }
+  });
+
+  it("keeps the desktop primary list to seven and places the rest in More", () => {
+    for (const role of ROLES) {
+      const primary = desktopPrimaryDestinations(role);
+      const more = desktopMoreDestinations(role);
+      expect(primary.length, `${role} desktop primary count`).toBeLessThanOrEqual(7);
+      expect(new Set([...primary, ...more]).size, `${role} desktop duplicates`).toBe(
+        primary.length + more.length,
+      );
+      expect([...primary, ...more].map((item) => item.id).sort()).toEqual(
+        webDestinations(role).map((item) => item.id).sort(),
+      );
     }
   });
 

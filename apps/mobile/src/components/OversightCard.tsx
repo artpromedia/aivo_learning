@@ -16,7 +16,7 @@ export function OversightCard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("oversight");
   const res = useData<LearnerOversight | null>(() => getLearnerOversight(learnerId), [learnerId], null);
   const chip = (reason: OversightOutcome | undefined) => (
-    <Text testID="oversight-state-chip" style={{ fontFamily: FONT.adultRegular, fontWeight: "700", fontSize: 12, color: reason ? C.amber : C.muted }}>
+    <Text testID="oversight-state-chip" style={{ fontFamily: FONT.adultRegular, fontWeight: "700", fontSize: 12, color: reason ? C.warnInkDeep : C.muted }}>
       {t(`state.${reason ?? "ok"}`)}
     </Text>
   );

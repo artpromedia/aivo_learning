@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 import type { SubscriptionLifecycleStatus } from "@aivo/billing-entitlements";
 import type { BillingState } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";
@@ -11,7 +11,7 @@ import { useTranslations } from "@mobile/i18n";
  * Switches ONLY on the canonical lifecycle enum (@aivo/billing-entitlements
  * SUBSCRIPTION_LIFECYCLE_STATUSES) + purchase origin — never on raw store
  * payloads. Variants:
- *   active/trialing      → purple card, renews line
+ *   active/trialing      → current-plan card with renewal details
  *   grace_period /
  *   billing_retry        → warn wash, deadline (graceExpiresAt) + fix-payment
  *                          CTA routed to the ORIGIN's store surface
@@ -191,29 +191,28 @@ export function SubscriptionStatusCard({
 }
 
 const s = StyleSheet.create({
-  // active/trialing — the existing purple current-plan card
-  current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
+  current: { flexDirection: "row", alignItems: "center", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 18 },
   curRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  curName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: "#fff" },
-  activePill: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  activeText: { color: "#fff", fontWeight: "800", fontSize: 11 },
-  curMeta: { fontSize: 12.5, color: "rgba(255,255,255,0.85)", marginTop: 4, fontWeight: "600" },
-  curOrigin: { fontSize: 11.5, color: "rgba(255,255,255,0.75)", marginTop: 3, fontWeight: "700" },
+  curName: { fontFamily: FONT.headingMd, fontSize: 18, color: C.ink },
+  activePill: { backgroundColor: C.actionBg, borderRadius: 6, paddingHorizontal: 9, paddingVertical: 3 },
+  activeText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  curMeta: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.muted, marginTop: 4 },
+  curOrigin: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, marginTop: 3 },
   // non-active lifecycle cards
-  card: { borderWidth: 1, borderRadius: RADIUS.card, padding: 16 },
-  warnCard: { backgroundColor: C.warnWash, borderColor: C.warnBorderGoldSoft },
-  infoCard: { backgroundColor: C.primaryWash2, borderColor: C.borderSoft },
-  dangerCard: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5 },
+  card: { borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 16 },
+  warnCard: { backgroundColor: C.warnWash },
+  infoCard: { backgroundColor: C.primaryWash2 },
+  dangerCard: { backgroundColor: C.dangerWash },
+  cardTitle: { fontFamily: FONT.headingMd, fontSize: 16 },
   warnTitle: { color: C.warnInk },
   infoTitle: { color: C.ink },
   dangerTitle: { color: C.dangerInk },
-  cardBody: { fontSize: 13, fontWeight: "600", marginTop: 4, lineHeight: 18 },
+  cardBody: { fontFamily: FONT.adultRegular, fontSize: 14, marginTop: 4, lineHeight: 18 },
   warnBody: { color: C.warnInkBronze },
   infoBody: { color: C.ink2 },
   dangerBody: { color: C.dangerInk },
-  originLine: { fontSize: 11.5, color: C.muted, fontWeight: "700", marginTop: 8 },
+  originLine: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, marginTop: 8 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 12 },
-  actionBtn: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 9 },
-  actionText: { fontWeight: "800", fontSize: 13, color: C.primary },
+  actionBtn: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 9 },
+  actionText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.actionBg },
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { Volume2 } from "lucide-react";
+
 /**
  * Round read-aloud button (Aivo redesign W1 §7.1.2), extracted from
  * LearnerHomeV2 so the Today plan surface reuses the same control instead of
@@ -34,7 +36,7 @@ export function ReadAloudButton({
         fontSize: size >= 64 ? 26 : 19,
       }}
     >
-      <span aria-hidden>🔊</span>
+      <Volume2 aria-hidden className="size-5 text-ink" />
     </button>
   );
 }

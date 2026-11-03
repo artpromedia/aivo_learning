@@ -149,11 +149,11 @@ export function PadHeroSection() {
       <div className="mx-auto grid max-w-[1200px] gap-[52px] px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
         {/* Stage + thumbnails */}
         <div className="min-w-0">
-          <div className="relative h-[380px] overflow-hidden rounded-[28px] border border-[#EFEAF8] bg-[radial-gradient(ellipse_90%_80%_at_50%_20%,#F8F6FD_0%,#F3F0FA_100%)] lg:h-[560px]">
+          <div className="relative h-[380px] overflow-hidden rounded-lg border border-[#EFEAF8] bg-[radial-gradient(ellipse_90%_80%_at_50%_20%,#F8F6FD_0%,#F3F0FA_100%)] lg:h-[560px]">
             <div role="img" aria-label={viewAlt(viewIdx)} style={{ ...layerBase, backgroundImage: `url("${layers.a}")`, opacity: layers.showB ? 0 : 1 }} />
             <div aria-hidden style={{ ...layerBase, backgroundImage: layers.b ? `url("${layers.b}")` : undefined, opacity: layers.showB ? 1 : 0, visibility: layers.b ? undefined : "hidden" }} />
-            <span className="absolute left-4 top-4 rounded-pill border border-[#EFEAF8] bg-white/85 px-3.5 py-[7px] text-[13px] font-extrabold text-[#4B4663] backdrop-blur-sm">
-              AIVO Pad · {variant.name}
+            <span className="absolute left-4 top-4 rounded-pill border border-[#EFEAF8] bg-white/85 px-3.5 py-[7px] text-sm font-extrabold text-[#4B4663] backdrop-blur-sm">
+              Aivo Pad · {variant.name}
             </span>
             <button
               type="button"
@@ -163,7 +163,7 @@ export function PadHeroSection() {
                 trackPadEvent({ event: "product_image_zoomed", view: VIEWS[viewIdx].id });
               }}
               aria-label={t("gallery.zoomAria")}
-              className="absolute bottom-4 right-4 inline-flex items-center gap-[7px] rounded-pill border border-[#E4DDF4] bg-white/90 px-4 py-[9px] text-[13px] font-extrabold text-[#4B4663] transition hover:border-violet-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="absolute bottom-4 right-4 inline-flex items-center gap-[7px] rounded-pill border border-[#E4DDF4] bg-white/90 px-4 py-[9px] text-sm font-extrabold text-[#4B4663] transition hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <circle cx="11" cy="11" r="7" />
@@ -180,36 +180,36 @@ export function PadHeroSection() {
                 onClick={() => selectView(i)}
                 aria-label={t(`gallery.views.${v.id}`, { name: variant.name })}
                 aria-pressed={i === viewIdx}
-                className={`h-16 w-[88px] flex-none rounded-[14px] border-2 bg-cover bg-center ${i === viewIdx ? "border-primary" : "border-[#EFEAF8]"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+                className={`h-16 w-[88px] flex-none rounded-lg border-2 bg-cover bg-center ${i === viewIdx ? "border-ink" : "border-subtle"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink`}
                 style={{ backgroundColor: "#F6F4FB", backgroundImage: `url("${viewSrc(i)}")` }}
               />
             ))}
           </div>
-          <div className="mt-0.5 text-[12.5px] text-[#A8A2BC]">{t("gallery.detailNote")}</div>
+          <div className="mt-0.5 text-xs text-[#A8A2BC]">{t("gallery.detailNote")}</div>
         </div>
 
         {/* Buy panel */}
         <div className="min-w-0">
-          <span className="mb-[18px] inline-flex items-center gap-2 rounded-pill bg-brand-wash px-4 py-2 text-[12.5px] font-extrabold uppercase tracking-[2px] text-primary">
+          <span className="mb-[18px] inline-flex items-center gap-2 rounded-pill bg-surface px-4 py-2 text-xs font-extrabold uppercase tracking-[2px] text-muted-strong">
             {t("hero.eyebrow")}
           </span>
-          <h1 className="mb-2.5 font-heading text-[54px] font-bold leading-[1.02] tracking-[-1px] text-ink">{AIVO_PAD_CONFIG.name}</h1>
-          <div className="mb-3.5 font-heading text-2xl font-semibold text-primary">{t("hero.tagline")}</div>
-          <p className="mb-[22px] max-w-[470px] text-[16.5px] leading-relaxed text-muted">{t("hero.support")}</p>
+          <h1 className="mb-2.5 font-heading text-6xl font-bold leading-[1.02] tracking-[-1px] text-ink">{AIVO_PAD_CONFIG.name}</h1>
+          <div className="mb-3.5 font-heading text-2xl font-semibold text-ink">{t("hero.tagline")}</div>
+          <p className="mb-[22px] max-w-[470px] text-base leading-relaxed text-muted">{t("hero.support")}</p>
 
           <div className="mb-1.5 flex flex-wrap items-baseline gap-3.5">
-            <span className="font-heading text-[26px] font-bold text-ink">{priceLine}</span>
-            <span className="inline-flex items-center gap-[7px] rounded-pill bg-[#ECFDF5] px-3 py-[5px] text-[12.5px] font-extrabold text-[#059669]">
+            <span className="font-heading text-2xl font-bold text-ink">{priceLine}</span>
+            <span className="inline-flex items-center gap-[7px] rounded-pill bg-[#ECFDF5] px-3 py-[5px] text-xs font-extrabold text-[#059669]">
               <span aria-hidden className="size-[7px] rounded-full bg-emerald-500" />
               {t("hero.availability")}
             </span>
           </div>
-          <div className="mb-[22px] text-[13.5px] font-semibold text-[#8A82A0]">{t(`price.${price.status}.sub`)}</div>
+          <div className="mb-[22px] text-sm font-semibold text-[#8A82A0]">{t(`price.${price.status}.sub`)}</div>
 
           <div className="border-t border-[#F0EEF6] pt-5">
             <div className="mb-3 flex items-center gap-2.5">
-              <span className="text-[14.5px] font-extrabold text-ink">{t("hero.colorLabel")}</span>
-              <span className="text-[14.5px] font-bold text-primary">{variant.name}</span>
+              <span className="text-sm font-extrabold text-ink">{t("hero.colorLabel")}</span>
+              <span className="text-sm font-bold text-ink">{variant.name}</span>
             </div>
             <div role="group" aria-label={t("hero.chooseColor")} className="flex flex-wrap gap-2">
               {AIVO_PAD_VARIANTS.map((v) => {
@@ -221,12 +221,12 @@ export function PadHeroSection() {
                     onClick={() => selectColor(v.id)}
                     aria-label={t("hero.selectColor", { name: v.name })}
                     aria-pressed={on}
-                    className="flex w-[78px] flex-none flex-col items-center gap-[7px] rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="flex w-[78px] flex-none flex-col items-center gap-[7px] rounded-xl py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                   >
                     <span
                       aria-hidden
-                      className="relative block size-11 rounded-full border-[3px] border-white"
-                      style={{ background: v.swatch, boxShadow: `0 0 0 2px ${on ? "var(--brand-600)" : "#E4DDF4"}, 0 4px 10px rgba(30,20,60,0.14)` }}
+                      className={`relative block size-11 rounded-full border-[3px] border-white ${on ? "ring-2 ring-ink" : ""}`}
+                      style={{ background: v.swatch, boxShadow: "0 4px 10px rgba(30,20,60,0.14)" }}
                     >
                       {v.accentSwatch && (
                         <span
@@ -235,7 +235,7 @@ export function PadHeroSection() {
                         />
                       )}
                     </span>
-                    <span className={`text-center text-[11.5px] leading-tight ${on ? "font-extrabold text-primary" : "font-semibold text-[#6B6485]"}`}>{v.name}</span>
+                    <span className={`text-center text-xs leading-tight ${on ? "font-extrabold text-ink" : "font-semibold text-[#6B6485]"}`}>{v.name}</span>
                   </button>
                 );
               })}
@@ -243,13 +243,13 @@ export function PadHeroSection() {
           </div>
 
           <div className="mb-3.5 mt-5 flex flex-wrap gap-[13px]">
-            <PadPrimaryCta placement="hero" className="px-8 py-[15px] text-[17px]">
+            <PadPrimaryCta placement="hero" className="px-8 py-[15px] text-lg">
               {t("common.cta")}
             </PadPrimaryCta>
             <a
               href="#specs"
               onClick={() => trackPadEvent({ event: "specifications_opened", via: "hero_link" })}
-              className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E4DDF4] bg-white px-[26px] py-[15px] font-heading text-[17px] font-semibold text-ink transition hover:border-violet-300 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E4DDF4] bg-white px-[26px] py-[15px] font-heading text-lg font-semibold text-ink transition hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
               {t("hero.viewSpecs")}
             </a>
@@ -263,9 +263,9 @@ export function PadHeroSection() {
               : t("hero.trustFree")}
           </div>
           {AIVO_PAD_CONFIG.depositEnabled && (
-            <div className="mt-3 rounded-[14px] border border-[#EFEAF8] bg-[#FBF9FE] px-4 py-3 text-[13.5px] font-semibold text-muted">
+            <div className="mt-3 rounded-lg border border-[#EFEAF8] bg-[#FBF9FE] px-4 py-3 text-sm font-semibold text-muted">
               {t("hero.depositLine", { amount: `$${AIVO_PAD_CONFIG.minDeposit}` })}{" "}
-              <PadReserveLink placement="deposit_link" deposit className="font-extrabold text-primary hover:underline">
+              <PadReserveLink placement="deposit_link" deposit className="font-extrabold text-ink hover:underline">
                 {t("hero.depositCta")}
               </PadReserveLink>
             </div>
@@ -281,7 +281,7 @@ export function PadHeroSection() {
             ref={closeBtnRef}
             onClick={() => setLightbox(false)}
             aria-label={t("gallery.close")}
-            className="absolute right-[26px] top-[22px] size-[46px] rounded-full border border-white/25 bg-white/10 text-[19px] text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+            className="absolute right-[26px] top-[22px] size-[46px] rounded-full border border-white/25 bg-white/10 text-lg text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             ✕
           </button>
@@ -289,7 +289,7 @@ export function PadHeroSection() {
             type="button"
             onClick={() => selectView((viewIdx + VIEWS.length - 1) % VIEWS.length)}
             aria-label={t("gallery.prev")}
-            className="absolute left-[22px] top-1/2 size-12 -translate-y-1/2 rounded-full border border-white/25 bg-white/10 text-xl text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+            className="absolute left-[22px] top-1/2 size-12 -translate-y-1/2 rounded-full border border-white/25 bg-white/10 text-xl text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             ‹
           </button>
@@ -297,7 +297,7 @@ export function PadHeroSection() {
             type="button"
             onClick={() => selectView((viewIdx + 1) % VIEWS.length)}
             aria-label={t("gallery.next")}
-            className="absolute right-[22px] top-1/2 size-12 -translate-y-1/2 rounded-full border border-white/25 bg-white/10 text-xl text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+            className="absolute right-[22px] top-1/2 size-12 -translate-y-1/2 rounded-full border border-white/25 bg-white/10 text-xl text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             ›
           </button>
@@ -305,10 +305,10 @@ export function PadHeroSection() {
             <div
               role="img"
               aria-label={viewAlt(viewIdx)}
-              className="h-[68vh] w-[min(1100px,86vw)] rounded-[18px] bg-[#F6F4FB] bg-contain bg-center bg-no-repeat"
+              className="h-[68vh] w-[min(1100px,86vw)] rounded-lg bg-[#F6F4FB] bg-contain bg-center bg-no-repeat"
               style={{ backgroundImage: `url("${currentSrc}")` }}
             />
-            <div className="mt-3.5 text-[14.5px] font-bold text-[#D9C8F7]">{viewAlt(viewIdx)}</div>
+            <div className="mt-3.5 text-sm font-bold text-[#D9C8F7]">{viewAlt(viewIdx)}</div>
           </div>
         </div>
       )}

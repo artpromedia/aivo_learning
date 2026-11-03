@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgeCount, displayName, initialsFrom, shortNameFrom } from "./index";
+import { badgeCount, displayName, displayNameFor, initialsFrom, shortNameFrom } from "./index";
 
 describe("initialsFrom", () => {
   it("takes first + last initial for Latin names", () => {
@@ -47,6 +47,40 @@ describe("displayName", () => {
 
   it("returns null rather than inviting an id fallback", () => {
     expect(displayName(undefined, null, "")).toBeNull();
+  });
+});
+
+describe("displayNameFor", () => {
+  it("prefers a trimmed person name over email", () => {
+    expect(displayNameFor({ name: "  Sarah Hill ", email: "sarah.k@x.org" })).toBe("Sarah Hill");
+  });
+
+  it("derives a capitalized first email token when the name is an id", () => {
+    expect(displayNameFor({ name: "ppl-alvarez", email: "sarah.k@x.org" })).toBe("Sarah");
+    expect(displayNameFor({ name: "550e8400-e29b-41d4-a716-446655440000", email: "sarah.k@x.org" })).toBe("Sarah");
+  });
+
+  it("does not display a name equal to the user id", () => {
+    expect(displayNameFor({ name: "user-123", userId: "user-123" })).toBeNull();
+  });
+
+  it("keeps a human name when it differs from the user id by case", () => {
+    expect(displayNameFor({ name: "Liam", userId: "liam" })).toBe("Liam");
+  });
+
+  it("rejects prefixed slugs, UUIDs, and long hex identifiers", () => {
+    expect(displayNameFor({ name: "ppl-alvarez" })).toBeNull();
+    expect(displayNameFor({ name: "550e8400-e29b-41d4-a716-446655440000" })).toBeNull();
+    expect(displayNameFor({ name: "a1b2c3d4e5" })).toBeNull();
+  });
+
+  it("rejects an exact case-sensitive user id", () => {
+    expect(displayNameFor({ name: "liam", userId: "liam" })).toBeNull();
+  });
+
+  it("returns null when no non-id display value exists", () => {
+    expect(displayNameFor({})).toBeNull();
+    expect(displayNameFor({ name: " ", email: "1234@x.org" })).toBeNull();
   });
 });
 

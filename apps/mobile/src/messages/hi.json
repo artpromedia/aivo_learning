@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "उपलब्ध नहीं"
+    },
+    "parentFocus": {
+      "activated": "{learner} के लिए Aivo Focus सक्रिय है।",
+      "restored": "पुनर्स्थापित — {learner} के लिए Aivo Focus सक्रिय है।"
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "वापस",
+    "retry": "फिर कोशिश करें",
+    "offline": "ऑफ़लाइन",
+    "offlineBody": "लाइव डेटा उपलब्ध नहीं है। बदलाव करने से पहले दोबारा कनेक्ट करें।",
+    "reconnecting": "दोबारा कनेक्ट हो रहा है",
+    "reconnectingBody": "कनेक्शन जाँचा जा रहा है। डेटा की अभी पुष्टि नहीं हुई है।",
+    "loadingTitle": "लोड हो रहा है",
+    "loadingBody": "नवीनतम जानकारी प्राप्त की जा रही है।",
+    "unavailableTitle": "अनुपलब्ध",
+    "unavailableBody": "इस जानकारी की पुष्टि नहीं हो सकी। फिर कोशिश करें।",
+    "emptyTitle": "कोई रिकॉर्ड नहीं",
+    "emptyBody": "सेवा ने पुष्टि की है कि दिखाने के लिए कोई रिकॉर्ड नहीं है।",
+    "permissionTitle": "पहुँच आवश्यक है",
+    "permissionBody": "आपको यह जानकारी देखने की अनुमति नहीं है।",
+    "errorTitle": "लोड नहीं हो सका",
+    "errorBody": "अनुरोध विफल रहा। फिर कोशिश करें।",
+    "selectLearner": "शिक्षार्थी चुनें",
+    "canonicalNotEnabled": "इस संगठन के लिए प्रामाणिक IEP रिकॉर्ड सक्षम नहीं हैं।",
+    "noPlan": "इस शिक्षार्थी के लिए कोई प्रामाणिक IEP योजना उपलब्ध नहीं है।",
+    "noLearner": "IEP देखने के लिए शिक्षार्थी चुनें।",
+    "cacheUnavailable": "इस डिवाइस पर कोई IEP सहेजा नहीं गया है। दोबारा कनेक्ट करके कोशिश करें।"
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "आपकी पहुँच",
+      "effectivePermissions": "प्रभावी अनुमतियाँ",
+      "accessUnavailableTitle": "पहुँच उपलब्ध नहीं है",
+      "accessUnavailableBody": "आप किन विद्यार्थियों तक पहुँच सकते हैं और उनकी प्रभावी अनुमतियों की पुष्टि नहीं हो सकी। अपना कनेक्शन जाँचें और फिर कोशिश करें।"
+    },
+    "authScreens": {
+      "title": "अपने खाते की पुष्टि करें"
+    },
+    "baseline": {
+      "title": "सीखने का प्रारंभिक स्तर"
+    },
+    "changePassword": {
+      "title": "पासवर्ड बदलें"
+    },
+    "classwork": {
+      "title": "कक्षा का काम"
+    },
+    "classworkItem": {
+      "title": "कार्य का विवरण",
+      "recordNotFound": "यह कार्य अब उपलब्ध नहीं है।",
+      "recordNotFoundBody": "हो सकता है इसे हटा दिया गया हो या कक्षा सेवा इसे अब उपलब्ध न कराती हो।"
+    },
+    "clerkAuth": {
+      "title": "साइन इन करें"
+    },
+    "entryCheck": {
+      "title": "सीखने की जांच"
+    },
+    "learnerBaseline": {
+      "title": "सीखने का प्रारंभिक स्तर"
+    },
+    "learnerDownloads": {
+      "title": "डाउनलोड"
+    },
+    "learnerMyWork": {
+      "title": "मेरा काम"
+    },
+    "learnerPortfolio": {
+      "title": "पोर्टफोलियो"
+    },
+    "badges": {
+      "title": "बैज",
+      "unavailable": "अभी अर्जित बैज उपलब्ध नहीं हैं।"
+    },
+    "calm": {
+      "title": "शांत रहने के साधन"
+    },
+    "complete": {
+      "title": "पाठ पूरा हुआ"
+    },
+    "focusDeviceSetup": {
+      "title": "डिवाइस सेट करें"
+    },
+    "homework": {
+      "title": "होमवर्क"
+    },
+    "homeworkSession": {
+      "title": "होमवर्क सत्र"
+    },
+    "iepCreate": {
+      "title": "सीखने की योजना बनाएं"
+    },
+    "iepImport": {
+      "title": "सीखने की योजना आयात करें"
+    },
+    "iepLivingCanonical": {
+      "title": "सीखने की योजना"
+    },
+    "inviteGate": {
+      "title": "आमंत्रण"
+    },
+    "learnerHome": {
+      "title": "होम"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "आपके प्रोजेक्ट",
+      "emptyBody": "जब आप कोई प्रोजेक्ट शुरू करेंगे, वह यहाँ दिखेगा।",
+      "templatesUnavailable": "प्रोजेक्ट टेम्पलेट लोड नहीं हो सके। फिर से प्रयास करें।",
+      "createFailed": "प्रोजेक्ट शुरू नहीं हो सका। कुछ भी नहीं बनाया गया। कृपया फिर से प्रयास करें।"
+    },
+    "play": {
+      "coinPrice": "{count} सिक्के"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "उपलब्ध नहीं",
+      "none": "दिखाने के लिए कोई आइटम नहीं"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "इस विद्यार्थी के लिए अभी तक कोई अंकित कार्य वापस नहीं आया है।"
+    },
+    "resources": {
+      "openMessages": "अभिभावक को संदेश भेजें",
+      "save": "सहेजें",
+      "unsave": "सहेजे गए से हटाएँ",
+      "savedTag": "सहेजा गया",
+      "articleTakeaway": "मुख्य बात"
+    },
+    "settings": {
+      "profileReadHint": "मोबाइल पर आपकी प्रोफ़ाइल जानकारी नहीं पढ़ी जा सकती। सहेजने के लिए अपना पूरा नाम और ईमेल पता दर्ज करें।"
+    },
+    "messages": {
+      "highlightsUnavailable": "मैसेजिंग सेवा अभी साप्ताहिक हाइलाइट उपलब्ध नहीं कराती है।"
+    }
+  }
+}

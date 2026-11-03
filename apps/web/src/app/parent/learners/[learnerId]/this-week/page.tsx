@@ -9,11 +9,12 @@
  * FamilyAdaptiveOverview cluster mounts here. The API it reads re-enforces
  * guardianship server-side (assertCanReadLearner).
  */
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { FamilyAdaptiveOverview } from "@/components/parent-adaptive/FamilyAdaptiveOverview";
 
 export default function ParentAdaptiveThisWeekPage() {
   const { learnerId } = useParams<{ learnerId: string }>();
-  return <FamilyAdaptiveOverview learnerId={learnerId} />;
+  return <ParentPageSurface><FamilyAdaptiveOverview learnerId={learnerId} /></ParentPageSurface>;
 }

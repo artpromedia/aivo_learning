@@ -1,10 +1,14 @@
 import * as React from "react";
 import { View, Text, Pressable, Image, StyleSheet } from "react-native";
-import { C, FONT } from "@mobile/theme";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { PinPad } from "@mobile/components/PinPad";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { UnitAvatar, UnitChip, UnitNotice } from "@mobile/components/mobile-learner-auth-b";
 
-const CLOUD = require("@assets/cloud-coach.png");
+const LOGO = require("@assets/aivo-logo-purple.png");
 
 /** Kid-safe PIN entry. The entered code is passed to onUnlock for real verification (identity-svc);
  *  errors (wrong/locked PIN) surface via the `error` prop.
@@ -14,47 +18,54 @@ const CLOUD = require("@assets/cloud-coach.png");
  *  attribute so a flow can prove WHICH child's gate opened — a gate addressed
  *  to a specific learner never falls back to roster order. `pin-gate-root` /
  *  `pin-gate-title` are additive; the historical auth-pin-* ids stay. */
-export function PinGate({ name, learnerId, bg, img, onUnlock, error, onExit }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
+export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
   const t = useTranslations("mobile.pages.pinGate");
   return (
-    <View style={s.wrap} testID="pin-gate-root" accessibilityValue={{ text: learnerId }}>
-      <View style={s.top} testID="auth-pin-screen">
-        <Pressable onPress={onExit} style={s.exit} testID="auth-pin-exit"><Text style={s.exitText}>←  {t("exitToParent")}</Text></Pressable>
-        <View style={s.kidsafe}><Text style={s.kidsafeText}>🔒 {t("kidSafe")}</Text></View>
-      </View>
-      <View style={s.center}>
-        <Image source={CLOUD} style={s.cloud} />
-        <View style={s.hi}>
-          {img ? <Image source={img} style={s.avatarImg} /> : <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0] ?? ""}</Text></View>}
-          <Text style={s.hiText} testID="pin-gate-title" accessibilityRole="header">{t("hi", { name })}</Text>
+    <MobileThemeProvider tone="learner">
+      <SafeAreaView edges={["left", "right", "bottom"]} style={s.wrap} testID="pin-gate-root" accessibilityValue={{ text: learnerId }}>
+        <View style={s.top} testID="auth-pin-screen">
+          <Pressable onPress={onExit} style={s.exit} testID="auth-pin-exit" accessibilityRole="button" accessibilityLabel={t("exitToParent")}>
+            <Icon name="chevronLeft" color={C.ink} />
+            <Text style={s.exitText}>{t("exitToParent")}</Text>
+          </Pressable>
+          <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
         </View>
-        <Text style={s.title}>{t("title")}</Text>
-        <Text style={s.sub}>{t("sub")}</Text>
-        <View style={{ height: 18 }} />
-        <PinPad onComplete={onUnlock} />
-        {error ? <Text style={s.error} accessibilityLiveRegion="polite" testID="auth-pin-error">{error}</Text> : null}
-        <Text style={s.forgot}>{t("forgot")}<Text style={{ color: C.primary }}>{t("askGrownUp")}</Text></Text>
-      </View>
-    </View>
+        <View style={s.center}>
+          <View style={s.card}>
+            <View style={s.hi}>
+              {img ? <Image source={img} style={s.avatarImg} /> : <UnitAvatar name={name} />}
+              <Text style={s.hiText} testID="pin-gate-title" accessibilityRole="header">{t("hi", { name })}</Text>
+            </View>
+            <View style={s.kidsafe}>
+              <Icon name="lock" color={C.primaryDark} size={16} />
+              <UnitChip label={t("kidSafe")} tone="learner" />
+            </View>
+            <Text style={s.title}>{t("title")}</Text>
+            <Text style={s.sub}>{t("sub")}</Text>
+            <PinPad onComplete={onUnlock} />
+            {error ? <View testID="auth-pin-error"><UnitNotice tone="danger">{error}</UnitNotice></View> : null}
+            <Text style={s.forgot}>{t("forgot")}<Text style={s.forgotStrong}>{t("askGrownUp")}</Text></Text>
+          </View>
+        </View>
+      </SafeAreaView>
+    </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, padding: 18 },
-  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  exit: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 9999, paddingHorizontal: 14, paddingVertical: 8 },
-  exitText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
-  kidsafe: { flexDirection: "row", alignItems: "center" },
-  kidsafeText: { fontWeight: "800", fontSize: 13, color: C.slateMuted },
-  center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  cloud: { width: 100, height: 100, resizeMode: "contain" },
-  hi: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
-  avatar: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  avatarImg: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.primaryWash3, resizeMode: "cover" },
-  avatarText: { color: C.white, fontWeight: "800", fontSize: 13 },
-  hiText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink2 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink, marginTop: 6 },
-  sub: { fontSize: 14, color: C.muted, textAlign: "center", marginTop: 4, fontFamily: FONT.body },
-  forgot: { fontSize: 13, color: C.muted, fontWeight: "700", marginTop: 22 },
-  error: { color: C.dangerInk, fontWeight: "800", fontSize: 13.5, marginTop: 14, textAlign: "center" },
+  wrap: { flex: 1, backgroundColor: C.bg },
+  top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: SPACE.lg, paddingTop: SPACE.md, gap: SPACE.md },
+  exit: { minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: SPACE.xs, paddingHorizontal: SPACE.sm, borderRadius: RADIUS.action, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
+  exitText: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.ink },
+  logo: { width: 96, height: 32 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACE.lg },
+  card: { width: "100%", maxWidth: 440, alignItems: "center", gap: SPACE.md, padding: SPACE.xl, borderRadius: RADIUS.panel, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
+  hi: { alignItems: "center", gap: SPACE.sm },
+  avatarImg: { width: 64, height: 64, borderRadius: 32 },
+  hiText: { fontFamily: FONT.heading, fontSize: 26, color: C.ink, textAlign: "center" },
+  kidsafe: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  title: { fontFamily: FONT.heading, fontSize: 20, color: C.ink, textAlign: "center" },
+  sub: { fontFamily: FONT.bodyMd, fontSize: 16, lineHeight: 22, color: C.muted, textAlign: "center" },
+  forgot: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, textAlign: "center" },
+  forgotStrong: { fontFamily: FONT.bodyBold, color: C.primaryDark },
 });

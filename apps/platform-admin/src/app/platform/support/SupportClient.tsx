@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { Drawer, DrawerHeader } from "@/components/ui/Drawer";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { addSupportComment, createSupportCase, fetchSupportCase, updateSupportCase } from "@/lib/platform-api";
@@ -20,19 +22,11 @@ import { DialogTrap } from "@aivo/overlay-kit";
 import { RECORD_PARAM } from "@aivo/admin-contracts/record-links";
 
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const STATUSES: SupportStatus[] = ["open", "in_progress", "escalated", "resolved", "closed"];
 const EDITABLE_STATUSES: SupportStatus[] = ["open", "in_progress", "escalated"];
 const PRIORITIES: SupportPriority[] = ["low", "normal", "high", "urgent"];
-const STATUS_LABEL: Record<SupportStatus, string> = {
-  open: "Open",
-  in_progress: "In progress",
-  escalated: "Escalated",
-  resolved: "Resolved",
-  closed: "Closed",
-};
-
 const priorityTone = (p: SupportPriority) => (p === "urgent" || p === "high" ? "danger" : "neutral");
 const statusTone = (s: SupportStatus) =>
   s === "escalated" ? "danger" : s === "resolved" || s === "closed" ? "ok" : "warn";
@@ -62,18 +56,19 @@ const adaptCase = (wire: unknown): SupportTicketRow => {
 function resultError(
   result: Result<unknown>,
   setAuthority: (state: Authority) => void,
+  messages: { denied: string; signedOut: string; failed: string; unknown: string },
 ): string {
   const classification = classifyMutation(result);
   if (classification === "denied") {
     setAuthority("denied");
-    return "The support service refused case access for your role.";
+    return messages.denied;
   }
   if (classification === "session_expired") {
     setAuthority("signed_out");
-    return "Your session ended. Sign in again.";
+    return messages.signedOut;
   }
-  if (result.status === "error") return result.error;
-  return "The support service could not confirm this change.";
+  if (result.status === "error") return messages.failed;
+  return messages.unknown;
 }
 
 export function SupportClient({
@@ -85,12 +80,33 @@ export function SupportClient({
   selfId: string;
   initialCaseId?: string | null;
 }) {
+  const t = useTranslations("platformB.support");
+  const common = useTranslations("platformB.common");
   const router = useRouter();
   const [authority, setAuthority] = useState<Authority>("ok");
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(initialCaseId);
   const [reload, setReload] = useState(0);
   const effectiveManage = canManage && authority === "ok";
+  const messages = {
+    denied: t("errors.denied"),
+    signedOut: t("errors.signedOut"),
+    failed: t("errors.mutationFailed"),
+    unknown: t("errors.unknownOutcome"),
+  };
+  const statusLabels: Record<SupportStatus, string> = {
+    open: t("statuses.open"),
+    in_progress: t("statuses.inProgress"),
+    escalated: t("statuses.escalated"),
+    resolved: t("statuses.resolved"),
+    closed: t("statuses.closed"),
+  };
+  const priorityLabels: Record<SupportPriority, string> = {
+    low: t("priorities.low"),
+    normal: t("priorities.normal"),
+    high: t("priorities.high"),
+    urgent: t("priorities.urgent"),
+  };
 
   const changeAuthority = useCallback((state: Authority) => {
     setAuthority(state);
@@ -127,47 +143,48 @@ export function SupportClient({
   }, [router]);
 
   const columns: GridColumn<SupportTicketRow>[] = [
-    { key: "id", label: "Ticket", sortable: true, cell: (r) => <code className="text-[12px] text-slate-600">{r.id.slice(0, 8)}</code> },
-    { key: "subject", label: "Subject", sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.subject}</span> },
-    { key: "tenant", label: "Tenant", sortable: true, cell: (r) => <span className="text-slate-700">{r.tenant}</span> },
-    { key: "priority", label: "Priority", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={priorityTone(r.priority)}>{r.priority}</Badge> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{STATUS_LABEL[r.status]}</Badge> },
-    { key: "updatedAt", label: "Updated", sortable: true, cell: (r) => <span className="text-slate-400">{r.updatedAt.slice(0, 10)}</span> },
+    { key: "id", label: t("columns.ticket"), sortable: true, cell: (r) => <code className="text-xs text-slate-600">{r.id.slice(0, 8)}</code> },
+    { key: "subject", label: t("columns.subject"), sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.subject}</span> },
+    { key: "tenant", label: t("columns.tenant"), sortable: true, cell: (r) => <span className="text-slate-700">{r.tenant}</span> },
+    { key: "priority", label: t("columns.priority"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={priorityTone(r.priority)}>{priorityLabels[r.priority]}</Badge> },
+    { key: "status", label: t("columns.status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabels[r.status]}</Badge> },
+    { key: "updatedAt", label: t("columns.updated"), sortable: true, cell: (r) => <span className="text-slate-500">{r.updatedAt.slice(0, 10)}</span> },
   ];
 
   return (
     <>
       {authority === "denied" ? (
-        <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700">
-          The support service refused case access for your role.
+        <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          {t("errors.denied")}
         </p>
       ) : authority === "signed_out" ? (
-        <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800">
-          Your session ended. <Link href="/login" className="underline">Sign in again.</Link>
+        <p role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          {t("errors.sessionEnded")} <Link href="/login" className="underline">{t("errors.signInAgain")}</Link>
         </p>
       ) : null}
 
       {effectiveManage ? (
         <div className="mb-3 flex justify-end">
-          <Button onClick={() => setCreating(true)}>New case</Button>
+          <Button onClick={() => setCreating(true)}>{t("actions.newCase")}</Button>
         </div>
       ) : null}
 
       <AdminDataGrid
-        heading="All cases"
+        sourceId={SOURCE_IDS.supportTickets}
+        heading={t("gridHeading")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.subject}
         canManage={effectiveManage}
         onRowClick={(r) => setOpenId(r.id)}
         tabs={[
-          { key: "Open", label: "Open" },
-          { key: "In progress", label: "In progress" },
-          { key: "Escalated", label: "Escalated" },
-          { key: "Resolved", label: "Resolved" },
+          { key: "Open", label: t("tabs.open") },
+          { key: "In progress", label: t("tabs.inProgress") },
+          { key: "Escalated", label: t("tabs.escalated") },
+          { key: "Resolved", label: t("tabs.resolved") },
         ]}
-        emptyTitle="No support cases"
-        emptyBody="Cases opened by tenants or operators appear here."
+        emptyTitle={t("empty.title")}
+        emptyBody={t("empty.body")}
         reloadKey={reload}
       />
 
@@ -175,6 +192,7 @@ export function SupportClient({
         <NewCaseDialog
           onClose={() => setCreating(false)}
           setAuthority={changeAuthority}
+          messages={messages}
           onCreated={(id) => {
             setCreating(false);
             mutated();
@@ -189,6 +207,7 @@ export function SupportClient({
           canManage={effectiveManage}
           selfId={selfId}
           setAuthority={changeAuthority}
+          messages={messages}
           onClose={closeCase}
           onChanged={mutated}
         />
@@ -201,11 +220,15 @@ function NewCaseDialog({
   onClose,
   onCreated,
   setAuthority,
+  messages,
 }: {
   onClose: () => void;
   onCreated: (id: string) => void;
   setAuthority: (state: Authority) => void;
+  messages: { denied: string; signedOut: string; failed: string; unknown: string };
 }) {
+  const t = useTranslations("platformB.support");
+  const common = useTranslations("platformB.common");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [tenantId, setTenantId] = useState("");
@@ -213,11 +236,17 @@ function NewCaseDialog({
   const [priority, setPriority] = useState<SupportPriority>("normal");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const priorityLabels: Record<SupportPriority, string> = {
+    low: t("priorities.low"),
+    normal: t("priorities.normal"),
+    high: t("priorities.high"),
+    urgent: t("priorities.urgent"),
+  };
 
   const submit = () => {
     setError(null);
     if (!subject.trim()) {
-      setError("A subject is required.");
+      setError(t("dialog.errors.subjectRequired"));
       return;
     }
     startTransition(async () => {
@@ -229,46 +258,46 @@ function NewCaseDialog({
         priority,
       });
       if (res.status === "success") onCreated(res.data.ticket.id);
-      else setError(resultError(res, setAuthority));
+      else setError(resultError(res, setAuthority, messages));
     });
   };
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label="New support case" className="relative z-[1] w-full max-w-[520px] rounded-2xl bg-white p-6 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={t("dialog.title")} className="relative z-[1] w-full max-w-[520px] rounded-xl bg-white p-6 shadow-2xl">
         <DialogTrap onClose={onClose} />
-        <h2 className="font-heading text-lg font-bold text-ink">New support case</h2>
-        <p className="mt-0.5 text-[13px] text-slate-500">Opens a durable case in the platform queue.</p>
+        <h2 className="font-heading text-lg font-bold text-ink">{t("dialog.title")}</h2>
+        <p className="mt-0.5 text-sm text-slate-500">{t("dialog.description")}</p>
 
-        <label className="mt-4 block text-[13px] font-semibold text-slate-700">
-          Subject
-          <input className={FIELD} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Short summary" autoFocus />
+        <label className="mt-4 block text-sm font-semibold text-slate-700">
+          {t("dialog.subject")}
+          <input className={FIELD} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t("dialog.subjectPlaceholder")} autoFocus />
         </label>
-        <label className="mt-3 block text-[13px] font-semibold text-slate-700">
-          Description
-          <textarea className={FIELD} rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder="What happened, links, repro…" />
+        <label className="mt-3 block text-sm font-semibold text-slate-700">
+          {t("dialog.descriptionLabel")}
+          <textarea className={FIELD} rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("dialog.descriptionPlaceholder")} />
         </label>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="block text-[13px] font-semibold text-slate-700">
-            Priority
+          <label className="block text-sm font-semibold text-slate-700">
+            {t("columns.priority")}
             <select className={FIELD} value={priority} onChange={(e) => setPriority(e.target.value as SupportPriority)}>
-              {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
+              {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabels[p]}</option>)}
             </select>
           </label>
-          <label className="block text-[13px] font-semibold text-slate-700">
-            Tenant ID <span className="font-normal text-slate-400">(optional)</span>
-            <input className={FIELD} value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder="Platform-level if blank" />
+          <label className="block text-sm font-semibold text-slate-700">
+            {t("dialog.tenantId")} <span className="font-normal text-slate-500">{t("dialog.optional")}</span>
+            <input className={FIELD} value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder={t("dialog.tenantPlaceholder")} />
           </label>
         </div>
-        <label className="mt-3 block text-[13px] font-semibold text-slate-700">
-          User ID <span className="font-normal text-slate-400">(optional)</span>
-          <input className={FIELD} value={userId} onChange={(e) => setUserId(e.target.value)} placeholder="Reporting user" />
+        <label className="mt-3 block text-sm font-semibold text-slate-700">
+          {t("dialog.userId")} <span className="font-normal text-slate-500">{t("dialog.optional")}</span>
+          <input className={FIELD} value={userId} onChange={(e) => setUserId(e.target.value)} placeholder={t("dialog.userPlaceholder")} />
         </label>
-        {error ? <p role="alert" className="mt-3 text-[13px] font-semibold text-red-600">{error}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={pending}>Cancel</Button>
-          <Button onClick={submit} disabled={pending || !subject.trim()}>{pending ? "Creating…" : "Create case"}</Button>
+          <Button variant="ghost" onClick={onClose} disabled={pending}>{common("cancel")}</Button>
+          <Button onClick={submit} disabled={pending || !subject.trim()}>{pending ? t("dialog.creating") : t("dialog.create")}</Button>
         </div>
       </div>
     </div>
@@ -280,6 +309,7 @@ function CaseDrawer({
   canManage,
   selfId,
   setAuthority,
+  messages,
   onClose,
   onChanged,
 }: {
@@ -287,9 +317,12 @@ function CaseDrawer({
   canManage: boolean;
   selfId: string;
   setAuthority: (state: Authority) => void;
+  messages: { denied: string; signedOut: string; failed: string; unknown: string };
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const t = useTranslations("platformB.support");
+  const common = useTranslations("platformB.common");
   const [detail, setDetail] = useState<SupportTicketDetail | null | "loading" | "error">("loading");
   const [detailFailure, setDetailFailure] = useState<DetailFailure | null>(null);
   const [comment, setComment] = useState("");
@@ -298,6 +331,19 @@ function CaseDrawer({
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [pending, startTransition] = useTransition();
+  const statusLabels: Record<SupportStatus, string> = {
+    open: t("statuses.open"),
+    in_progress: t("statuses.inProgress"),
+    escalated: t("statuses.escalated"),
+    resolved: t("statuses.resolved"),
+    closed: t("statuses.closed"),
+  };
+  const priorityLabels: Record<SupportPriority, string> = {
+    low: t("priorities.low"),
+    normal: t("priorities.normal"),
+    high: t("priorities.high"),
+    urgent: t("priorities.urgent"),
+  };
 
   const load = useCallback((clearUncertain = false) => {
     setDetail("loading");
@@ -341,7 +387,7 @@ function CaseDrawer({
         if (successMessage) setAnnouncement(successMessage);
         onChanged();
         load();
-      } else setError(resultError(res, setAuthority));
+      } else setError(resultError(res, setAuthority, messages));
     });
   };
 
@@ -358,71 +404,71 @@ function CaseDrawer({
         const classification = classifyMutation(res);
         if (classification === "uncertain") {
           setCommentUncertain(true);
-          setError("We couldn't confirm the comment was saved. Reload the activity before posting again.");
-        } else setError(resultError(res, setAuthority));
+          setError(t("errors.commentUncertain"));
+        } else setError(resultError(res, setAuthority, messages));
       }
     });
   };
 
   const ticket = detail && typeof detail === "object" ? detail : null;
-  const resolutionHint = "Add a resolution note before resolving or closing this case.";
+  const resolutionHint = t("drawer.resolutionHint");
 
   return (
     <Drawer open onClose={onClose} width={620}>
       <DrawerHeader onClose={onClose}>
-        <p className="text-[12px] font-semibold uppercase tracking-wide text-slate-400">Case {id.slice(0, 8)}</p>
-        <h2 className="mt-0.5 font-heading text-lg font-bold text-ink">{ticket ? ticket.subject : "Support case"}</h2>
+        <p className="text-xs font-semibold text-slate-500">{t("drawer.caseId", { id: id.slice(0, 8) })}</p>
+        <h2 className="mt-0.5 font-heading text-lg font-bold text-ink">{ticket ? ticket.subject : t("drawer.title")}</h2>
       </DrawerHeader>
 
       <div className="px-[22px] py-5">
-        {detail === "loading" ? <p className="text-[13px] text-slate-500">Loading…</p> : null}
-        {detail === "error" && detailFailure === "not_found" ? <p role="alert" className="text-[13px] font-semibold text-red-600">Case not found or outside your tenant.</p> : null}
-        {detail === "error" && detailFailure === "denied" ? <p role="alert" className="text-[13px] font-semibold text-red-600">The support service refused case access for your role.</p> : null}
-        {detail === "error" && detailFailure === "signed_out" ? <p role="alert" className="text-[13px] font-semibold text-red-600">Your session ended. Sign in again.</p> : null}
+        {detail === "loading" ? <p className="text-sm text-slate-500">{common("loading")}</p> : null}
+        {detail === "error" && detailFailure === "not_found" ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.notFound")}</p> : null}
+        {detail === "error" && detailFailure === "denied" ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.denied")}</p> : null}
+        {detail === "error" && detailFailure === "signed_out" ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.sessionEnded")} {t("errors.signInAgain")}</p> : null}
         {detail === "error" && detailFailure === "unavailable" ? (
-          <div role="alert" className="text-[13px] font-semibold text-red-600">
-            <p>Support service unavailable.</p>
-            <Button className="mt-2" variant="ghost" onClick={() => load()}>Retry</Button>
+          <div role="alert" className="text-sm font-semibold text-red-700">
+            <p>{t("errors.unavailable")}</p>
+            <Button className="mt-2" variant="ghost" onClick={() => load()}>{common("retry")}</Button>
           </div>
         ) : null}
-        {detail === null ? <p role="alert" className="text-[13px] font-semibold text-red-600">Case not found or outside your tenant.</p> : null}
+        {detail === null ? <p role="alert" className="text-sm font-semibold text-red-700">{t("errors.notFound")}</p> : null}
 
         {ticket ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={statusTone(ticket.status)}>{STATUS_LABEL[ticket.status]}</Badge>
-              <Badge tone={priorityTone(ticket.priority)}>{ticket.priority}</Badge>
-              <span className="text-[12px] text-slate-400">Tenant: {ticket.tenant}</span>
+              <Badge tone={statusTone(ticket.status)}>{statusLabels[ticket.status]}</Badge>
+              <Badge tone={priorityTone(ticket.priority)}>{priorityLabels[ticket.priority]}</Badge>
+              <span className="text-xs text-slate-500">{t("drawer.tenant", { tenant: ticket.tenant })}</span>
             </div>
-            {ticket.body ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-plane-50 p-3 text-[13.5px] text-slate-700">{ticket.body}</p> : null}
+            {ticket.body ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-plane-50 p-3 text-sm text-slate-700">{ticket.body}</p> : null}
 
             {canManage ? (
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <label className="block text-[13px] font-semibold text-slate-700">
-                  Status
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("columns.status")}
                   <select
                     className={FIELD}
                     value={ticket.status}
                     disabled={pending}
                     onChange={(event) => patch({ status: event.target.value as SupportStatus })}
                   >
-                    {RESOLVED_STATES.has(ticket.status) ? <option value={ticket.status} disabled>{STATUS_LABEL[ticket.status]}</option> : null}
-                    {EDITABLE_STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABEL[status]}</option>)}
+                    {RESOLVED_STATES.has(ticket.status) ? <option value={ticket.status} disabled>{statusLabels[ticket.status]}</option> : null}
+                    {EDITABLE_STATUSES.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}
                   </select>
                 </label>
-                <label className="block text-[13px] font-semibold text-slate-700">
-                  Priority
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("columns.priority")}
                   <select className={FIELD} value={ticket.priority} disabled={pending} onChange={(event) => patch({ priority: event.target.value as SupportPriority })}>
-                    {PRIORITIES.map((priority) => <option key={priority} value={priority}>{priority}</option>)}
+                    {PRIORITIES.map((priority) => <option key={priority} value={priority}>{priorityLabels[priority]}</option>)}
                   </select>
                 </label>
-                <label className="col-span-2 block text-[13px] font-semibold text-slate-700">
-                  Assignee ID
+                <label className="col-span-2 block text-sm font-semibold text-slate-700">
+                  {t("drawer.assignee")}
                   <input
                     className={FIELD}
                     defaultValue={ticket.assigneeId ?? ""}
                     disabled={pending}
-                    placeholder="Operator user id"
+                    placeholder={t("drawer.assigneePlaceholder")}
                     onBlur={(event) => {
                       const value = event.target.value.trim();
                       if (value !== (ticket.assigneeId ?? "")) patch({ assigneeId: value || null });
@@ -430,11 +476,11 @@ function CaseDrawer({
                   />
                 </label>
                 <div className="col-span-2 flex gap-2">
-                  <Button variant="ghost" disabled={pending || ticket.assigneeId === selfId} onClick={() => patch({ assigneeId: selfId })}>Assign to me</Button>
-                  <Button variant="ghost" disabled={pending || !ticket.assigneeId} onClick={() => patch({ assigneeId: null })}>Unassign</Button>
+                  <Button variant="ghost" disabled={pending || ticket.assigneeId === selfId} onClick={() => patch({ assigneeId: selfId })}>{t("drawer.assignToMe")}</Button>
+                  <Button variant="ghost" disabled={pending || !ticket.assigneeId} onClick={() => patch({ assigneeId: null })}>{t("drawer.unassign")}</Button>
                 </div>
-                <label className="col-span-2 block text-[13px] font-semibold text-slate-700">
-                  Resolution note
+                <label className="col-span-2 block text-sm font-semibold text-slate-700">
+                  {t("drawer.resolutionNote")}
                   <textarea
                     id="support-resolution"
                     className={FIELD}
@@ -442,37 +488,37 @@ function CaseDrawer({
                     value={resolution}
                     disabled={pending}
                     onChange={(event) => setResolution(event.target.value)}
-                    placeholder="Required to resolve or close"
+                    placeholder={t("drawer.resolutionPlaceholder")}
                     aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined}
                   />
                 </label>
-                {!resolution.trim() ? <p id="support-resolution-hint" className="col-span-2 -mt-2 text-[12px] text-slate-500">{resolutionHint}</p> : null}
+                {!resolution.trim() ? <p id="support-resolution-hint" className="col-span-2 -mt-2 text-xs text-slate-500">{resolutionHint}</p> : null}
                 <div className="col-span-2 flex gap-2">
-                  <Button disabled={pending || !resolution.trim()} aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined} onClick={() => patch({ status: "resolved", resolution: resolution.trim() }, "Case resolved.")}>Resolve case</Button>
-                  <Button variant="ghost" disabled={pending || !resolution.trim()} aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined} onClick={() => patch({ status: "closed", resolution: resolution.trim() }, "Case closed.")}>Close case</Button>
+                  <Button disabled={pending || !resolution.trim()} aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined} onClick={() => patch({ status: "resolved", resolution: resolution.trim() }, t("announcements.resolved"))}>{t("drawer.resolve")}</Button>
+                  <Button variant="ghost" disabled={pending || !resolution.trim()} aria-describedby={!resolution.trim() ? "support-resolution-hint" : undefined} onClick={() => patch({ status: "closed", resolution: resolution.trim() }, t("announcements.closed"))}>{t("drawer.close")}</Button>
                 </div>
               </div>
             ) : null}
 
             {error ? (
               <div className="mt-3">
-                <p role="alert" className="text-[13px] font-semibold text-red-600">{error}</p>
-                {commentUncertain ? <Button className="mt-2" variant="ghost" onClick={() => load(true)}>Reload activity</Button> : null}
+                <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>
+                {commentUncertain ? <Button className="mt-2" variant="ghost" onClick={() => load(true)}>{t("drawer.reloadActivity")}</Button> : null}
               </div>
             ) : null}
             <p aria-live="polite" className="sr-only">{announcement}</p>
 
-            <h3 className="mt-6 text-[13px] font-bold uppercase tracking-wide text-slate-500">Activity</h3>
+            <h3 className="mt-6 text-sm font-bold text-slate-500">{t("drawer.activity")}</h3>
             <ul className="mt-2 space-y-2">
-              {ticket.comments.length === 0 ? <li className="text-[13px] text-slate-400">No activity yet.</li> : null}
+              {ticket.comments.length === 0 ? <li className="text-sm text-slate-500">{t("drawer.emptyActivity")}</li> : null}
               {ticket.comments.map((item) => (
-                <li key={item.id} className={item.kind === "event" ? "text-[12.5px] text-slate-500" : "rounded-xl border border-plane-100 p-2.5"}>
+                <li key={item.id} className={item.kind === "event" ? "text-xs text-slate-500" : "rounded-xl border border-plane-100 p-2.5"}>
                   {item.kind === "event" ? (
-                    <span>• {item.body} <span className="text-slate-400">— {item.createdAt.slice(0, 16).replace("T", " ")}</span></span>
+                    <span>{t("drawer.activityLine", { body: item.body, time: item.createdAt.slice(0, 16).replace("T", " ") })}</span>
                   ) : (
                     <>
-                      <p className="text-[12px] font-semibold text-slate-500">{item.authorEmail || item.authorRole || "operator"} · {item.createdAt.slice(0, 16).replace("T", " ")}</p>
-                      <p className="mt-0.5 whitespace-pre-wrap text-[13.5px] text-slate-700">{item.body}</p>
+                      <p className="text-xs font-semibold text-slate-500">{t("drawer.commentBy", { author: item.authorEmail || item.authorRole || t("drawer.operator"), time: item.createdAt.slice(0, 16).replace("T", " ") })}</p>
+                      <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-700">{item.body}</p>
                     </>
                   )}
                 </li>
@@ -481,9 +527,12 @@ function CaseDrawer({
 
             {canManage ? (
               <div className="mt-4">
-                <textarea className={FIELD} rows={2} value={comment} disabled={pending} onChange={(event) => setComment(event.target.value)} placeholder="Add a comment…" />
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("drawer.comment")}
+                  <textarea className={FIELD} rows={2} value={comment} disabled={pending} onChange={(event) => setComment(event.target.value)} placeholder={t("drawer.commentPlaceholder")} />
+                </label>
                 <div className="mt-2 flex justify-end">
-                  <Button onClick={postComment} disabled={pending || !comment.trim() || commentUncertain}>Comment</Button>
+                  <Button onClick={postComment} disabled={pending || !comment.trim() || commentUncertain}>{t("drawer.postComment")}</Button>
                 </div>
               </div>
             ) : null}

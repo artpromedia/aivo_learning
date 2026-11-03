@@ -66,7 +66,7 @@ async function seedReservation(over: Partial<import("../db/schema").PadReservati
       email,
       emailNorm: email,
       color: "aivo-violet",
-      colorName: "AIVO Violet",
+      colorName: "Aivo Violet",
       amountCents: 10_000,
       currency: "USD",
       gateway: "stripe",

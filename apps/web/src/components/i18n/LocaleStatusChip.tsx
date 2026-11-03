@@ -160,7 +160,7 @@ export function LocaleStatusChip({
   return (
     <span
       id={id}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-[3px] text-[11.5px] font-bold ${TONE[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-[3px] text-xs font-bold ${TONE[variant]} ${className}`}
     >
       <Glyph variant={variant} />
       {word}

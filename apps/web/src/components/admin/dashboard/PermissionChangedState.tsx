@@ -4,6 +4,7 @@
  * safe destination, never a silent redirect (journey SPL-06).
  */
 import Link from "next/link";
+import { LockKeyhole } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 export async function PermissionChangedState({
@@ -20,8 +21,8 @@ export async function PermissionChangedState({
   const t = await getTranslations();
   return (
     <div className="mx-auto max-w-lg rounded-card border border-default bg-card p-8 text-center">
-      <div aria-hidden="true" className="mb-3 text-3xl">
-        🔒
+      <div aria-hidden="true" className="mb-3 flex justify-center">
+        <LockKeyhole className="size-8" />
       </div>
       <h1 className="font-heading text-xl font-bold text-ink">{t(titleKey)}</h1>
       <p className="mt-2 text-sm text-muted">{t(bodyKey)}</p>

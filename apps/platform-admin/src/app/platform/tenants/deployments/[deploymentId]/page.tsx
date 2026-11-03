@@ -1,4 +1,4 @@
-import { requireConsole, mayManage } from "@/lib/auth/console";
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { DeploymentDetailClient } from "./DeploymentDetailClient";
 import { getTranslations } from "next-intl/server";
@@ -10,7 +10,7 @@ export default async function DeploymentDetailPage({ params }: { params: Promise
   return (
     <>
       <PageHeader title={t("detailTitle")} subtitle={t("detailSubtitle")} />
-      <DeploymentDetailClient id={deploymentId} canManage={mayManage(session, "tenants")} />
+      <DeploymentDetailClient id={deploymentId} canManage={mayManage(session, "tenants")} operator={operatorOf(session)} />
     </>
   );
 }

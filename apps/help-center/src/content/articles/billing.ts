@@ -23,15 +23,15 @@ const planRows = PLAN_REGISTRY.map((p) => [p.name, p.priceLabel, tutorCell(p), t
 
 const [FREE, PRO, PREMIUM, ENTERPRISE] = PLAN_REGISTRY;
 
-// The AIVO Focus add-on — all facts (price, trial, eligibility) come from the
+// The Aivo Focus add-on — all facts (price, trial, eligibility) come from the
 // registry snapshot, which the drift gate pins to ADDON_CATALOG.
 const FOCUS = getAddOn("focus");
 
 export const billingArticles = [
   defineArticle({
     slug: "plans-and-entitlements",
-    title: "AIVO plans and what's included",
-    summary: "AIVO has four plans — Free, Pro, Premium, and Enterprise. Here's exactly what each includes.",
+    title: "Aivo plans and what's included",
+    summary: "Aivo has four plans — Free, Pro, Premium, and Enterprise. Here's exactly what each includes.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "district_admin", "public"],
@@ -39,7 +39,7 @@ export const billingArticles = [
     tags: ["plans", "pricing", "free", "pro", "premium", "enterprise", "how do aivo free pro premium and enterprise differ", "entitlements", "what's included"],
     related: ["free-plan", "aivo-pro", "aivo-premium", "enterprise-sponsorship", "trial-policy", "aivo-focus-add-on"],
     blocks: [
-      p(`AIVO has **four plans**: **${FREE.name}**, **${PRO.name}**, **${PREMIUM.name}**, and **${ENTERPRISE.name}**. This table is generated from the current plan registry, so it matches what you'll see at checkout. For current prices, see the [pricing page](pricing).`),
+      p(`Aivo has **four plans**: **${FREE.name}**, **${PRO.name}**, **${PREMIUM.name}**, and **${ENTERPRISE.name}**. This table is generated from the current plan registry, so it matches what you'll see at checkout. For current prices, see the [pricing page](pricing).`),
       table(["Plan", "Price", "Tutors", "Trial"], planRows),
       note(`Paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial — no card is required to start**. Billing begins only if you add a payment method; without one, the plan pauses at trial end and you keep ${FREE.name}-level access. ${FREE.name} never needs a card. ${PREMIUM.name} and ${ENTERPRISE.name} include all ${TUTOR_COUNT} tutors; ${FREE.name} and ${PRO.name} include a subset.`, "Trials & tutor access"),
       h2(FREE.name),
@@ -50,13 +50,13 @@ export const billingArticles = [
       ul(...PREMIUM.features),
       h2(ENTERPRISE.name),
       ul(...ENTERPRISE.features),
-      p("Next: read about the [Free plan](article:free-plan), [AIVO Pro](article:aivo-pro), [AIVO Premium](article:aivo-premium), the [Trial policy](article:trial-policy), or [Contact Sales](article:contact-sales) for Enterprise."),
+      p("Next: read about the [Free plan](article:free-plan), [Aivo Pro](article:aivo-pro), [Aivo Premium](article:aivo-premium), the [Trial policy](article:trial-policy), or [Contact Sales](article:contact-sales) for Enterprise."),
     ],
   }),
 
   defineArticle({
     slug: "free-plan",
-    title: "AIVO Free",
+    title: "Aivo Free",
     summary: "Start at no cost with a weekly usage allowance and a starter set of tutors.",
     categoryId: CAT,
     subcategoryId: "plans",
@@ -69,13 +69,13 @@ export const billingArticles = [
       ul(...FREE.features),
       h2("Weekly usage"),
       p("The Free plan includes a **weekly usage allowance**. When you reach it, learning pauses until the allowance resets — or you can upgrade for more. See [Usage and weekly limits](article:free-plan-usage-limits)."),
-      tip("Ready for more tutors, subjects, or learning time? See [AIVO Pro](article:aivo-pro) and [AIVO Premium](article:aivo-premium), or [request an upgrade](article:request-an-upgrade)."),
+      tip("Ready for more tutors, subjects, or learning time? See [Aivo Pro](article:aivo-pro) and [Aivo Premium](article:aivo-premium), or [request an upgrade](article:request-an-upgrade)."),
     ],
   }),
 
   defineArticle({
     slug: "aivo-pro",
-    title: "AIVO Pro",
+    title: "Aivo Pro",
     summary: "More learning time and your choice of additional subjects, with a 14-day free trial and no card required.",
     categoryId: CAT,
     subcategoryId: "plans",
@@ -87,7 +87,7 @@ export const billingArticles = [
       p(`**${PRO.name}** builds on Free with more usage and your **choice of additional subjects**.`),
       ul(...PRO.features),
       h2("Choosing your subjects"),
-      p("Pro lets you select additional subjects beyond the Free starter set — see [Choosing Pro subjects](article:pro-additional-subject-selection). Want every subject and tutor instead? See [AIVO Premium](article:aivo-premium)."),
+      p("Pro lets you select additional subjects beyond the Free starter set — see [Choosing Pro subjects](article:pro-additional-subject-selection). Want every subject and tutor instead? See [Aivo Premium](article:aivo-premium)."),
       note(`Pro includes a **${PRO.trialDays}-day free trial** — **no card is required to start** — see [Trial policy](article:trial-policy).`),
     ],
   }),
@@ -95,7 +95,7 @@ export const billingArticles = [
   defineArticle({
     slug: "pro-additional-subject-selection",
     title: "Choosing Pro subjects",
-    summary: "How to pick the additional subjects included with AIVO Pro.",
+    summary: "How to pick the additional subjects included with Aivo Pro.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent"],
@@ -103,19 +103,19 @@ export const billingArticles = [
     tags: ["pro subjects", "additional subject selection", "choose subjects", "pro"],
     related: ["aivo-pro", "aivo-premium", "tutor-and-subject-mapping"],
     blocks: [
-      p("With AIVO Pro you choose the additional subjects your learner gets beyond the Free starter set."),
+      p("With Aivo Pro you choose the additional subjects your learner gets beyond the Free starter set."),
       steps(
         { title: "Open billing", text: "From the dashboard, go to **Billing** and select **Manage subjects**." },
         { title: "Pick your subjects", text: "Choose the subjects to include. Each maps to a tutor — see [Tutor and subject mapping](article:tutor-and-subject-mapping)." },
         { title: "Save", text: "Your selection applies right away." },
       ),
-      tip("Want all 14 tutors and every subject without choosing? That's [AIVO Premium](article:aivo-premium)."),
+      tip("Want all 14 tutors and every subject without choosing? That's [Aivo Premium](article:aivo-premium)."),
     ],
   }),
 
   defineArticle({
     slug: "aivo-premium",
-    title: "AIVO Premium",
+    title: "Aivo Premium",
     summary: "Full access to all 14 tutors and every subject, with a 14-day free trial and no card required.",
     categoryId: CAT,
     subcategoryId: "plans",
@@ -192,8 +192,8 @@ export const billingArticles = [
 
   defineArticle({
     slug: "aivo-focus-add-on",
-    title: "AIVO Focus add-on",
-    summary: "An optional per-learner add-on for distraction-free AIVO learning — what it does, what it costs, and how it works on each device.",
+    title: "Aivo Focus add-on",
+    summary: "An optional per-learner add-on for distraction-free Aivo learning — what it does, what it costs, and how it works on each device.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "district_admin", "public"],
@@ -201,19 +201,19 @@ export const billingArticles = [
     tags: ["focus", "aivo focus", "add-on", "addon", "focus mode", "distraction free", "device lock", "screen pinning", "screen time", "aivo pad"],
     related: ["plans-and-entitlements", "per-learner-subscriptions", "cancellation", "enterprise-sponsorship"],
     blocks: [
-      p(`**${FOCUS.name}** (${FOCUS.priceLabel}) is an optional add-on for **distraction-free AIVO learning**. During a Focus session, your learner's AIVO lesson, homework, or quiz stays front and center on their device. It is an independent per-learner subscription: it works alongside ${FREE.name}, ${PRO.name}, and ${PREMIUM.name}, and it **never changes learning content** — no tutors, subjects, or minutes are added or removed. It is not a general parental-control app.`),
+      p(`**${FOCUS.name}** (${FOCUS.priceLabel}) is an optional add-on for **distraction-free Aivo learning**. During a Focus session, your learner's Aivo lesson, homework, or quiz stays front and center on their device. It is an independent per-learner subscription: it works alongside ${FREE.name}, ${PRO.name}, and ${PREMIUM.name}, and it **never changes learning content** — no tutors, subjects, or minutes are added or removed. It is not a general parental-control app.`),
       ul(...FOCUS.features),
       h2("What Focus protects — honestly"),
-      p("Protection depends on the device, and AIVO always tells you which level a device really has:"),
+      p("Protection depends on the device, and Aivo always tells you which level a device really has:"),
       ul(
-        "**AIVO Pad and school-managed Android devices** can fully lock to AIVO during a session — the strongest level.",
-        "**Standard Android devices** pin the AIVO app — a strong helper, not a full lock: your child can exit with the device's own unlock.",
-        "**iPhone and iPad** shield the apps you choose using Apple's Screen Time tools; the apps you pick stay private on the device (AIVO only sees counts, never app names).",
-        "**Everywhere else**, Focus Guard protects the AIVO app itself — other apps on the device stay open.",
+        "**Aivo Pad and school-managed Android devices** can fully lock to Aivo during a session — the strongest level.",
+        "**Standard Android devices** pin the Aivo app — a strong helper, not a full lock: your child can exit with the device's own unlock.",
+        "**iPhone and iPad** shield the apps you choose using Apple's Screen Time tools; the apps you pick stay private on the device (Aivo only sees counts, never app names).",
+        "**Everywhere else**, Focus Guard protects the Aivo app itself — other apps on the device stay open.",
       ),
       note("We only say “locked” when a device is verifiably locked. Emergency exit, breaks, read-aloud, and accessibility tools are never blocked by Focus."),
-      h2("Devices and the AIVO Pad"),
-      p("One Focus subscription covers the learner's **linked personal devices**. The **AIVO Pad includes Focus on the Pad at no extra charge** — a subscription is only needed for the learner's other devices."),
+      h2("Devices and the Aivo Pad"),
+      p("One Focus subscription covers the learner's **linked personal devices**. The **Aivo Pad includes Focus on the Pad at no extra charge** — a subscription is only needed for the learner's other devices."),
       h2("Billing and cancellation"),
       ul(
         `Focus is priced **per learner** (${FOCUS.priceLabel}) — each learner's Focus is their own subscription, just like base plans.`,
@@ -258,7 +258,7 @@ export const billingArticles = [
     tags: ["trial", "free trial", "14 day", "credit card", "no card", "when am i charged"],
     related: ["start-checkout", "cancellation", "free-plan"],
     blocks: [
-      p(`AIVO's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial**. **No card is required to start the trial** — you can explore full features before any payment.`),
+      p(`Aivo's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial**. **No card is required to start the trial** — you can explore full features before any payment.`),
       ul(
         `The trial lasts ${PRO.trialDays} days from when you start.`,
         "Checkout does not ask for a card to start the trial, and nothing is charged during the trial.",
@@ -274,7 +274,7 @@ export const billingArticles = [
   defineArticle({
     slug: "payment-methods",
     title: "Payment methods",
-    summary: "Which payment methods AIVO accepts and how they're handled.",
+    summary: "Which payment methods Aivo accepts and how they're handled.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent"],
@@ -282,8 +282,8 @@ export const billingArticles = [
     tags: ["payment", "card", "payment method", "pay"],
     related: ["update-payment-information", "failed-payments", "start-checkout"],
     blocks: [
-      p("When you move to a paid plan, AIVO accepts major payment methods through a secure, PCI-compliant payment processor. AIVO never stores your full card number. (The Free plan never needs a payment method; paid-plan trials start without a card, and nothing is charged during the trial.)"),
-      privacy("Card details are handled by the payment processor, not stored by AIVO. We keep only what's needed to manage your subscription (such as the last four digits and billing status)."),
+      p("When you move to a paid plan, Aivo accepts major payment methods through a secure, PCI-compliant payment processor. Aivo never stores your full card number. (The Free plan never needs a payment method; paid-plan trials start without a card, and nothing is charged during the trial.)"),
+      privacy("Card details are handled by the payment processor, not stored by Aivo. We keep only what's needed to manage your subscription (such as the last four digits and billing status)."),
       p("To change your card, see [Updating payment information](article:update-payment-information)."),
     ],
   }),
@@ -342,7 +342,7 @@ export const billingArticles = [
       p("If a payment fails on a paid plan, your subscription may move to a past-due state and access can drop (often back to Free-level) until it's resolved."),
       steps(
         { title: "Update your payment method", text: "Add a valid card — see [Updating payment information](article:update-payment-information)." },
-        { title: "Retry the charge", text: "AIVO retries automatically; you can also retry from billing." },
+        { title: "Retry the charge", text: "Aivo retries automatically; you can also retry from billing." },
       ),
       tip("Access should restore shortly after a successful payment. If a tutor is still locked, see [Billing status mismatch](article:billing-status-mismatch)."),
     ],
@@ -470,7 +470,7 @@ export const billingArticles = [
         "Have your invoice or receipt handy — see [Invoices and receipts](article:invoices-and-receipts).",
         "The 14-day trial is designed so you can try paid plans before any charge — no card is required to start — see [Trial policy](article:trial-policy).",
       ),
-      note("Specific refund eligibility follows current AIVO policy and your local consumer protections. [Contact Support](contact) for your situation."),
+      note("Specific refund eligibility follows current Aivo policy and your local consumer protections. [Contact Support](contact) for your situation."),
     ],
   }),
 
@@ -497,7 +497,7 @@ export const billingArticles = [
   defineArticle({
     slug: "contact-sales",
     title: "Contact Sales",
-    summary: "Reach the AIVO sales team for Enterprise and district pricing.",
+    summary: "Reach the Aivo sales team for Enterprise and district pricing.",
     categoryId: CAT,
     subcategoryId: "billing-help",
     audiences: ["district_admin", "school_admin", "public"],

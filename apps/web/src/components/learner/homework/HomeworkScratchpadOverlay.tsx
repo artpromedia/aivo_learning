@@ -54,11 +54,11 @@ export function HomeworkScratchpadOverlay({
       <div
         role="dialog"
         aria-label={t("title")}
-        className="relative w-[min(780px,94vw)] rounded-[20px] p-4 shadow-[0_24px_70px_rgba(26,26,46,0.4)]"
+        className="relative w-[min(780px,94vw)] rounded-lg p-4 shadow-[0_24px_70px_rgba(26,26,46,0.4)]"
         style={{ background: "#FFFDF8" }}
       >
         <div className="mb-2 flex items-center gap-3">
-          <span className="font-heading text-[17px] font-semibold text-ink">{t("title")}</span>
+          <span className="font-heading text-lg font-semibold text-ink">{t("title")}</span>
           <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("hint")}
           </span>
@@ -73,14 +73,14 @@ export function HomeworkScratchpadOverlay({
         </div>
         <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={420} />
         <div className="mt-2 flex items-center justify-between gap-3">
-          <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+          <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("note")}
           </span>
           <button
             type="button"
             onClick={onClose}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-pill px-5 text-[14px] font-extrabold text-white",
+              "inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white",
               FOCUS_RING,
             )}
             style={{ background: "var(--brand-600)" }}

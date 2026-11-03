@@ -10,7 +10,7 @@ export function StateChip({ tone, children }: { tone: ChipTone; children: ReactN
   return (
     <span
       className={
-        "inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold " +
+        "inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-extrabold " +
         chipToneClasses[tone]
       }
     >

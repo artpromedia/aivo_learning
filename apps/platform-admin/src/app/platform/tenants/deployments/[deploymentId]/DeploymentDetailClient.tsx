@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/primitives";
 import { useTranslations } from "next-intl";
+import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import {
   attestMilestone, blockMilestone, createDeploymentTask, getDeployment, patchDeployment, patchDeploymentTask,
   previewDeploymentReview, refreshDeploymentSignals, submitDeploymentReview, unblockMilestone,
@@ -60,10 +62,11 @@ const countSignals = (signals: Record<string, unknown>): Record<string, number |
   return counts;
 };
 
-export function DeploymentDetailClient({ id, canManage }: { id: string; canManage: boolean }) {
+export function DeploymentDetailClient({ id, canManage, operator }: { id: string; canManage: boolean; operator: Operator }) {
   const t = useTranslations("schoolDeployments");
   const localizedError = (r: { error?: string; code?: string }) => {
     if (r.code === "STALE_VERSION") return t("stale");
+    if (r.error === "NETWORK" || /^HTTP_5\d\d$/.test(r.error ?? "")) return t("unavailable");
     const key = r.code && errorKeys[r.code as keyof typeof errorKeys];
     return key ? `${t(key)}${r.error ? `: ${r.error}` : ""}` : errorText(r);
   };
@@ -78,6 +81,8 @@ export function DeploymentDetailClient({ id, canManage }: { id: string; canManag
   const [state, setState] = useState<"loading" | "success" | "empty" | "error">("loading");
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState("");
+  const [confirmation, setConfirmation] = useState<ConfirmConfig | null>(null);
+  const { run: runStepUp, node: stepUpNode } = useStepUp(operator);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [refs, setRefs] = useState("");
@@ -90,19 +95,21 @@ export function DeploymentDetailClient({ id, canManage }: { id: string; canManag
   const [planId, setPlanId] = useState("");
   const [preview, setPreview] = useState<DeploymentDetail["reviews"][number]["entitlementPreview"] | null>(null);
   const [execute, setExecute] = useState(false);
-  const load = () => {
-    setError(""); setState("loading"); getDeployment(id).then((r) => {
-      if (r.status === "success") {
-        const dep = r.data.deployment;
-        setData(r.data); setLaunchScopeText(JSON.stringify(dep.launchScope, null, 2));
-        setObjectivesText(JSON.stringify(dep.objectives, null, 2)); setMilestonePlanText(JSON.stringify(dep.milestonePlan, null, 2));
-        setReviewScheduleText(JSON.stringify(dep.reviewSchedule, null, 2)); setSchoolContact(dep.schoolContact);
-        setOwnerId(dep.aivoOwnerUserId); setOwnerRole(dep.aivoOwnerRole); setState("success");
-      }
-      else { setState(r.status === "empty" ? "empty" : "error"); setError(r.status === "error" && r.error.includes("403") ? t("forbidden") : r.status === "error" ? localizedError(r) : t("unavailable")); }
-    });
+  const load = async () => {
+    setError(""); setState("loading");
+    const r = await getDeployment(id);
+    if (r.status === "success") {
+      const dep = r.data.deployment;
+      setData(r.data); setLaunchScopeText(JSON.stringify(dep.launchScope, null, 2));
+      setObjectivesText(JSON.stringify(dep.objectives, null, 2)); setMilestonePlanText(JSON.stringify(dep.milestonePlan, null, 2));
+      setReviewScheduleText(JSON.stringify(dep.reviewSchedule, null, 2)); setSchoolContact(dep.schoolContact);
+      setOwnerId(dep.aivoOwnerUserId); setOwnerRole(dep.aivoOwnerRole); setState("success");
+    } else {
+      setState(r.status === "empty" ? "empty" : "error");
+      setError(r.status === "error" && r.error.includes("403") ? t("forbidden") : r.status === "error" ? localizedError(r) : t("unavailable"));
+    }
   };
-  useEffect(load, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (state === "loading") return <p className="text-sm text-slate-500">{t("loading")}</p>;
   if (state === "empty") return <p className="rounded-xl bg-plane-50 p-4 text-sm text-slate-600">{t("emptyBody")}</p>;
   if (!data) return <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error || t("unavailable")} <button className="ml-2 underline" onClick={load}>{t("reload")}</button></div>;
@@ -130,8 +137,19 @@ export function DeploymentDetailClient({ id, canManage }: { id: string; canManag
     if (r.status === "success") load(); else if (r.status === "error") setError(localizedError(r));
   };
   const transitionStatus = async (to: DeploymentStatus) => {
-    if (busy || !window.confirm(t("transitionConfirm", { to: t(`to_${to}` as never) }))) return;
-    await mutate(() => patchDeployment(id, { expectedVersion: d.version, status: to }));
+    if (busy) return;
+    const label = t(`to_${to}` as never);
+    setConfirmation({
+      operationKey: `status-${to}`,
+      title: t("status"),
+      body: t("transitionConfirm", { to: label }),
+      confirmLabel: label,
+      onConfirm: () => runStepUp("billing.mutate", label, async (stepUpToken) => {
+        const result = await patchDeployment(id, { expectedVersion: d.version, status: to }, stepUpToken);
+        if (result.status === "success") await load();
+        return result;
+      }),
+    });
   };
   const milestoneAction = async (m: Milestone, action: "attest" | "block" | "unblock") => {
     if (busy) return; setBusy(true); setError("");
@@ -148,14 +166,38 @@ export function DeploymentDetailClient({ id, canManage }: { id: string; canManag
     if (r.status === "success") setPreview(r.data.entitlementPreview); else if (r.status === "error") setError(localizedError(r));
   };
   const submitReview = async () => {
-    if (!preview || (execute && !window.confirm(t("executeConfirm")))) return;
+    if (!preview) return;
     let proposed: Record<string, unknown>;
     try { proposed = proposedEntitlement(); } catch { setError(t("validation")); return; }
-    if (busy) return; setBusy(true);
-    const r = await submitDeploymentReview(id, { expectedVersion: d.version, kind: reviewKind, outcome, reasons: [note || "Operator review"], evidence: {}, entitlementPreviewDigest: preview.digest, execute, proposedEntitlement: proposed });
-    setBusy(false); if (r.status === "success") { setReceipt(`${t("receipt")}: ${JSON.stringify(r.data.review.billingReceipt ?? r.data.review)}`); setPreview(null); load(); } else if (r.status === "error") setError(localizedError(r));
+    if (busy) return;
+    const input = { expectedVersion: d.version, kind: reviewKind, outcome, reasons: [note || "Operator review"], evidence: {}, entitlementPreviewDigest: preview.digest, execute, proposedEntitlement: proposed };
+    const commit = async (stepUpToken?: string) => {
+      setBusy(true);
+      const result = await submitDeploymentReview(id, input, stepUpToken);
+      setBusy(false);
+      if (result.status === "success") {
+        setReceipt(`${t("receipt")}: ${JSON.stringify(result.data.review.billingReceipt ?? result.data.review)}`);
+        setPreview(null);
+        await load();
+      } else if (result.status === "error") setError(localizedError(result));
+      return result;
+    };
+    if (execute) {
+      setConfirmation({
+        operationKey: `review-${preview.digest}`,
+        title: t("review"),
+        body: t("executeConfirm"),
+        confirmLabel: t("submit"),
+        tone: "danger",
+        onConfirm: () => runStepUp("billing.mutate", t("review"), commit),
+      });
+      return;
+    }
+    await commit();
   };
   return <div className="space-y-6">
+    <ConfirmDialog config={confirmation} onClose={() => setConfirmation(null)} />
+    {stepUpNode}
     {busy ? <p role="status" className="text-sm text-slate-500">{t("pending")}</p> : null}
     {error ? <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error} {error.includes(t("stale")) ? <button className="ml-2 underline" onClick={load}>{t("reloadLatest")}</button> : null}</div> : null}
     {receipt ? <div className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{receipt}</div> : null}
@@ -175,7 +217,7 @@ export function DeploymentDetailClient({ id, canManage }: { id: string; canManag
       </div>
     </section>
     <section className="rounded-2xl border border-plane-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold">{t("milestones")}</h2><div className="mt-3 grid gap-3 md:grid-cols-2">{data.milestones.map((m) => <div key={m.id} className="rounded-xl border border-plane-100 p-3"><b>{m.key}</b><p className="text-sm">{t("status")}: {({ not_started: t("milestoneNotStarted"), observed: t("milestoneObserved"), attested: t("milestoneAttested"), blocked: t("milestoneBlocked") } as Record<string, string>)[m.status] || m.status}</p><p className="text-xs text-slate-500">{t("observation")}: {m.observed?.status || t("noData")} · {m.observed?.at || t("noData")}</p><p className="text-xs text-slate-500">{t("attestation")}: {m.attested?.note || t("noData")} · {m.attested?.at || t("noData")}</p>{m.blocker ? <p className="mt-1 text-sm text-red-700">{t("blocker")}: {m.blocker}</p> : null}{canManage ? <div className="mt-2 flex flex-wrap gap-2"><Button disabled={busy || !refs.trim() || !note.trim()} onClick={() => milestoneAction(m, "attest")}>{t("attest")}</Button>{m.status === "blocked" ? <Button disabled={busy} onClick={() => milestoneAction(m, "unblock")}>{t("unblock")}</Button> : <Button disabled={busy || !blocker.trim()} onClick={() => milestoneAction(m, "block")}>{t("block")}</Button>}</div> : null}</div>)}</div><div className="mt-3 grid gap-2 md:grid-cols-2"><input className={inputClass} placeholder={t("evidenceRefs")} value={refs} onChange={(e) => setRefs(e.target.value)} /><input className={inputClass} placeholder={t("blocker")} value={blocker} onChange={(e) => setBlocker(e.target.value)} /><textarea className={`${inputClass} md:col-span-2`} placeholder={t("note")} value={note} onChange={(e) => setNote(e.target.value)} /></div></section>
-    <section className="rounded-2xl border border-plane-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold">{t("tasks")}</h2>{data.tasks.map((task) => { const history = Array.isArray(task.evidence?.history) ? task.evidence.history as Record<string, unknown>[] : []; const latest = history.at(-1); return <div key={task.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-plane-100 py-2 text-sm"><span>{task.title}</span><select className={inputClass} value={task.status} disabled={!canManage || busy} onChange={(e) => mutate(() => patchDeploymentTask(id, task.id, { expectedVersion: d.version, status: e.target.value as never }))}><option value="open">{t("taskOpen")}</option><option value="in_progress">{t("taskInProgress")}</option><option value="done">{t("taskDone")}</option><option value="dismissed">{t("taskDismissed")}</option></select><span className="text-xs text-slate-500">{String(latest?.actorId ?? task.updatedBy ?? t("system"))} · {String(latest?.at ?? task.createdAt ?? task.updatedAt ?? t("noData"))}</span></div>; })}{canManage ? <div className="mt-3 flex gap-2"><input className={inputClass} placeholder={t("taskTitle")} value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} /><Button disabled={busy || !taskTitle.trim()} onClick={() => mutate(() => createDeploymentTask(id, { expectedVersion: d.version, kind: "manual", title: taskTitle }))}>{t("addTask")}</Button></div> : null}</section>
+    <section className="rounded-2xl border border-plane-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold">{t("tasks")}</h2>{data.tasks.map((task) => { const history = Array.isArray(task.evidence?.history) ? task.evidence.history as Record<string, unknown>[] : []; const latest = history.at(-1); return <div key={task.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-plane-100 py-2 text-sm"><span>{task.title}</span><select aria-label={t("taskStatusFor", { title: task.title })} className={inputClass} value={task.status} disabled={!canManage || busy} onChange={(e) => mutate(() => patchDeploymentTask(id, task.id, { expectedVersion: d.version, status: e.target.value as never }))}><option value="open">{t("taskOpen")}</option><option value="in_progress">{t("taskInProgress")}</option><option value="done">{t("taskDone")}</option><option value="dismissed">{t("taskDismissed")}</option></select><span className="text-xs text-slate-500">{String(latest?.actorId ?? task.updatedBy ?? t("system"))} · {String(latest?.at ?? task.createdAt ?? task.updatedAt ?? t("noData"))}</span></div>; })}{canManage ? <div className="mt-3 flex gap-2"><input className={inputClass} placeholder={t("taskTitle")} value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} /><Button disabled={busy || !taskTitle.trim()} onClick={() => mutate(() => createDeploymentTask(id, { expectedVersion: d.version, kind: "manual", title: taskTitle }))}>{t("addTask")}</Button></div> : null}</section>
     {REVIEWABLE.has(d.status) ? <section className="rounded-2xl border border-plane-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold">{t("review")}</h2><div className="grid gap-3 md:grid-cols-3"><label className="text-sm">{t("reviewKind")}<select className={inputClass} value={reviewKind} disabled={!canManage} onChange={(e) => setReviewKind(e.target.value as ReviewKind)}><option value="midpoint">{t("midpoint")}</option><option value="final">{t("final")}</option><option value="renewal">{t("renewal")}</option></select></label><label className="text-sm">{t("outcome")}<select className={inputClass} value={outcome} disabled={!canManage} onChange={(e) => { setOutcome(e.target.value as DeploymentOutcome); setPreview(null); }}><option value="expand">{t("expand")}</option><option value="revise">{t("revise")}</option><option value="extend">{t("extend")}</option><option value="pause">{t("pause")}</option><option value="end">{t("end")}</option></select></label><label className="text-sm">{t("seatLimit")}<input type="number" min={0} step={1} className={inputClass} value={seatLimit} disabled={!canManage} onChange={(e) => { setSeatLimit(e.target.value); setPreview(null); }} /></label><label className="text-sm">{t("extendDays")}<input type="number" min={1} max={3650} step={1} className={inputClass} value={extendDays} disabled={!canManage} onChange={(e) => { setExtendDays(e.target.value); setPreview(null); }} /></label><label className="text-sm">{t("planId")}<input className={inputClass} value={planId} disabled={!canManage} onChange={(e) => { setPlanId(e.target.value); setPreview(null); }} /></label></div><div className="mt-3 flex flex-wrap gap-2">{canManage ? <Button disabled={busy} onClick={runPreview}>{t("preview")}</Button> : null}{preview ? <span className="rounded-lg bg-plane-50 p-2 text-xs">{t("digest")}: {preview.digest}<br />{t("previewBefore")}: {JSON.stringify(preview.before)}<br />{t("previewAfter")}: {JSON.stringify(preview.after)}<br />{t("learnersAffected")}: {preview.learnersAffected}</span> : null}</div>{preview ? <div className="mt-3 flex items-center gap-3"><label className="text-sm"><input type="checkbox" checked={execute} disabled={!canManage} onChange={(e) => setExecute(e.target.checked)} /> {t("execute")}</label><Button disabled={busy || !canManage} onClick={submitReview}>{t("submit")}</Button></div> : <p className="mt-2 text-sm text-slate-500">{t("noPreview")}</p>}</section> : <section className="rounded-2xl border border-plane-200 bg-white p-5"><h2 className="font-heading text-lg font-semibold">{t("review")}</h2><p className="mt-2 text-sm text-slate-500">{t("reviewUnavailable", { status: deploymentStatusLabel })}</p></section>}
   </div>;
 }

@@ -35,8 +35,8 @@ export async function platformMetadata(ns: PlatformNs, path: string): Promise<Me
     description,
     keywords: t("keywords"),
     alternates: await localizedAlternates(path),
-    openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description, images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }] },
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+    openGraph: { type: "website", locale: ogLocale[locale as keyof typeof ogLocale] ?? "en_US", url: `${SITE_URL}${path}`, siteName: SITE_NAME, title, description},
+    twitter: { card: "summary_large_image", title, description},
   };
 }
 

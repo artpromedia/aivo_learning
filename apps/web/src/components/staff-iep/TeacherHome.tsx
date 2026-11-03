@@ -120,7 +120,7 @@ export function TeacherHome() {
         </section>
       )}
 
-      <p className="text-[12.5px] text-muted-strong">
+      <p className="text-xs text-muted-strong">
         <Link
           href="/teacher/implementation"
           className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -130,7 +130,7 @@ export function TeacherHome() {
         {t("implementationNote")}
       </p>
 
-      <p className="text-[12.5px] text-muted-strong">
+      <p className="text-xs text-muted-strong">
         <Link
           href="/teacher/iep"
           className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -145,23 +145,23 @@ export function TeacherHome() {
 
 function RosterRow({ student, cta, href }: { student: RosterStudent; cta: string; href: string }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-[16px] border border-default bg-card p-4">
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
       <span
-        className="grid size-[34px] shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+        className="grid size-[34px] shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
         style={{ background: student.avatarColor }}
         aria-hidden
       >
         {student.initials}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-extrabold text-ink">{student.name}</div>
-        <div className="text-[12px] text-muted">{student.focus}</div>
+        <div className="text-sm font-extrabold text-ink">{student.name}</div>
+        <div className="text-xs text-muted">{student.focus}</div>
         {student.flag && (
           <div
             className={
               student.flag.tone === "warn"
-                ? "mt-0.5 text-[11.5px] font-bold text-amber-800"
-                : "mt-0.5 text-[11.5px] font-semibold text-muted-strong"
+                ? "mt-0.5 text-xs font-bold text-amber-800"
+                : "mt-0.5 text-xs font-semibold text-muted-strong"
             }
           >
             {student.flag.note}
@@ -170,7 +170,7 @@ function RosterRow({ student, cta, href }: { student: RosterStudent; cta: string
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {cta}
       </Link>

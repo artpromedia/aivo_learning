@@ -2,13 +2,22 @@
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import Link from "next/link";
 import { listSupportCases } from "@/lib/api";
 import {
   SUPPORT_CASE_STATUSES,
   type SupportCaseRecord,
 } from "@/lib/contracts/support-cases";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPermissionDeniedPanel } from "@/components/admin/ui/AdminStatePanels";
+import {
+  ADMIN_FIELD_LABEL,
+  ADMIN_INPUT,
+  ADMIN_PANEL,
+  ADMIN_PANEL_TITLE,
+  ADMIN_PRIMARY_BUTTON,
+} from "@/components/admin/ui/admin-console-classes";
 import { buildSupportCaseFilters, supportCaseErrorCode } from "./support-case-workflows";
 import { SupportCaseAvailabilityPanel } from "./SupportCaseAvailabilityPanel";
 
@@ -20,6 +29,9 @@ export function SupportCaseQueue({
   actorId: string;
 }) {
   const t = useTranslations("supportCases");
+  const ts = useTranslations("admin.schoolConsole");
+  const locale = useLocale();
+  const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const [cases, setCases] = useState<SupportCaseRecord[]>([]);
   const [status, setStatus] = useState("");
   const [ownerMode, setOwnerMode] = useState<"all" | "mine" | "specific">("all");
@@ -59,87 +71,81 @@ export function SupportCaseQueue({
     setAppliedFilters({ status, ownerMode, ownerUserId, learnerId });
   };
 
+  const gridState: AdminGridState<SupportCaseRecord> = loading
+    ? { status: "loading" }
+    : errorCode
+      ? { status: "error", reason: t(`errors.${errorCode in ERROR_KEYS ? errorCode : "SERVICE_UNREACHABLE"}`) }
+      : { status: "ready", rows: cases, total: cases.length };
+
+  const columns: AdminGridColumn<SupportCaseRecord>[] = [
+    { key: "id", label: t("caseId"), cell: (item) => <span className="font-mono text-xs">{item.id}</span>, cardRole: "title" },
+    { key: "learner", label: t("learnerId"), cell: (item) => <span className="font-mono text-xs">{item.learnerId}</span> },
+    { key: "category", label: t("category"), cell: (item) => t(`values.categories.${item.category}`) },
+    { key: "status", label: t("status"), cell: (item) => t(`values.statuses.${item.status}`), cardRole: "badge" },
+    { key: "urgency", label: t("urgency"), cell: (item) => t(`values.urgencies.${item.urgency}`), cardRole: "badge" },
+    { key: "owner", label: t("owner"), cell: (item) => item.ownerUserId ?? t("unassigned") },
+    {
+      key: "sla",
+      label: t("sla"),
+      cell: (item) => {
+        const due = item.nextActionDueAt ?? item.reviewDeadlineAt;
+        return due ? <time dateTime={due}>{dateFmt.format(new Date(due))}</time> : t("noDeadline");
+      },
+    },
+  ];
+
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <header className="mb-6">
-        <h1 className="text-2xl font-black text-ink">{t("title")}</h1>
-        <p className="mt-2 max-w-3xl text-sm text-muted">{t("intro")}</p>
-      </header>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader title={t("title")} lede={t("intro")} className="mb-0" />
       <SupportCaseAvailabilityPanel actorId={actorId} />
-      <section aria-labelledby="case-queue-title" className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-6">
-        <h2 id="case-queue-title" className="text-lg font-extrabold text-ink">{t("queueTitle")}</h2>
-        <form onSubmit={onSubmit} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <label className="grid gap-1 text-sm font-bold text-ink">
+      <section aria-labelledby="case-queue-filters" className={ADMIN_PANEL}>
+        <h2 id="case-queue-filters" className={ADMIN_PANEL_TITLE}>{ts("supportCases.filtersHeading")}</h2>
+        <form onSubmit={onSubmit} className="mt-3 grid gap-3 min-[834px]:grid-cols-2 min-[1200px]:grid-cols-5">
+          <label className={`grid gap-1 ${ADMIN_FIELD_LABEL}`}>
             {t("filterStatus")}
-            <select value={status} onChange={(event) => setStatus(event.target.value)} className="min-h-11 rounded-xl border border-line bg-white px-3">
+            <select value={status} onChange={(event) => setStatus(event.target.value)} className={ADMIN_INPUT}>
               <option value="">{t("all")}</option>
               {SUPPORT_CASE_STATUSES.map((value) => <option key={value} value={value}>{t(`values.statuses.${value}`)}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-sm font-bold text-ink">
+          <label className={`grid gap-1 ${ADMIN_FIELD_LABEL}`}>
             {t("filterOwner")}
-            <select value={ownerMode} onChange={(event) => setOwnerMode(event.target.value as typeof ownerMode)} className="min-h-11 rounded-xl border border-line bg-white px-3">
+            <select value={ownerMode} onChange={(event) => setOwnerMode(event.target.value as typeof ownerMode)} className={ADMIN_INPUT}>
               <option value="all">{t("allOwners")}</option>
               <option value="mine">{t("mine")}</option>
               <option value="specific">{t("specificOwner")}</option>
             </select>
           </label>
           {ownerMode === "specific" && (
-            <label className="grid gap-1 text-sm font-bold text-ink">
+            <label className={`grid gap-1 ${ADMIN_FIELD_LABEL}`}>
               {t("ownerUserId")}
-              <input value={ownerUserId} onChange={(event) => setOwnerUserId(event.target.value)} className="min-h-11 rounded-xl border border-line bg-white px-3" />
+              <input value={ownerUserId} onChange={(event) => setOwnerUserId(event.target.value)} className={ADMIN_INPUT} />
             </label>
           )}
-          <label className="grid gap-1 text-sm font-bold text-ink">
+          <label className={`grid gap-1 ${ADMIN_FIELD_LABEL}`}>
             {t("learnerId")}
-            <input value={learnerId} onChange={(event) => setLearnerId(event.target.value)} className="min-h-11 rounded-xl border border-line bg-white px-3" />
+            <input value={learnerId} onChange={(event) => setLearnerId(event.target.value)} className={ADMIN_INPUT} />
           </label>
-          <button type="submit" className="min-h-11 self-end rounded-xl bg-primary px-4 font-extrabold text-white hover:opacity-90">
+          <button type="submit" className={`${ADMIN_PRIMARY_BUTTON} self-end`}>
             {t("applyFilters")}
           </button>
         </form>
-        {loading && <p role="status" className="mt-5 text-sm text-muted">{t("loading")}</p>}
-        {!loading && errorCode && (
-          <div role="alert" className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-ink">
-            <strong>{errorCode === "FORBIDDEN" ? t("forbidden") : t("unavailable")}</strong>
-            <p className="mt-1">{t(`errors.${errorCode in ERROR_KEYS ? errorCode : "SERVICE_UNREACHABLE"}`)}</p>
-          </div>
-        )}
-        {!loading && !errorCode && cases.length === 0 && (
-          <p className="mt-5 rounded-xl bg-canvas p-5 text-sm text-muted" data-state-id="empty">{t("empty")}</p>
-        )}
-        {!loading && !errorCode && cases.length > 0 && (
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead><tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
-                <th className="px-3 py-3">{t("caseId")}</th>
-                <th className="px-3 py-3">{t("learnerId")}</th>
-                <th className="px-3 py-3">{t("category")}</th>
-                <th className="px-3 py-3">{t("status")}</th>
-                <th className="px-3 py-3">{t("urgency")}</th>
-                <th className="px-3 py-3">{t("owner")}</th>
-                <th className="px-3 py-3">{t("sla")}</th>
-              </tr></thead>
-              <tbody>
-                {cases.map((item) => (
-                  <tr key={item.id} className="border-b border-line last:border-0">
-                    <td className="px-3 py-3 font-bold">
-                      <Link className="text-primary underline-offset-2 hover:underline" href={`/admin/school/support-cases/${encodeURIComponent(item.id)}`}>{item.id}</Link>
-                    </td>
-                    <td className="px-3 py-3">{item.learnerId}</td>
-                    <td className="px-3 py-3">{t(`values.categories.${item.category}`)}</td>
-                    <td className="px-3 py-3">{t(`values.statuses.${item.status}`)}</td>
-                    <td className="px-3 py-3">{t(`values.urgencies.${item.urgency}`)}</td>
-                    <td className="px-3 py-3">{item.ownerUserId ?? t("unassigned")}</td>
-                    <td className="px-3 py-3">{item.nextActionDueAt ?? item.reviewDeadlineAt ?? t("noDeadline")}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </section>
-    </main>
+      {!loading && errorCode === "FORBIDDEN" ? (
+        <AdminPermissionDeniedPanel title={t("forbidden")} body={t("errors.FORBIDDEN")} backHref="/admin/school" />
+      ) : (
+        <AdminDataGrid
+          heading={t("queueTitle")}
+          columns={columns}
+          state={gridState}
+          sourceId="school-support-cases"
+          onRetry={() => setAppliedFilters((f) => ({ ...f }))}
+          rowName={(item) => item.id}
+          rowHref={(item) => `/admin/school/support-cases/${encodeURIComponent(item.id)}`}
+          emptyTitle={t("empty")}
+        />
+      )}
+    </div>
   );
 }
 

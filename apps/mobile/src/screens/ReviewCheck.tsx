@@ -230,8 +230,8 @@ function ResultPanel({
         <View style={[s.outcomeChip, { backgroundColor: OUTCOME_BG[outcome] }]}>
           <Text style={[s.outcomeChipText, { color: OUTCOME_FG[outcome] }]}>{t(CHIP_KEY[outcome])}</Text>
         </View>
-        <View style={[s.outcomeChip, { backgroundColor: C.slateSurface }]}>
-          <Text style={[s.outcomeChipText, { color: C.slateMuted }]}>{t("chipNext", { next })}</Text>
+        <View style={[s.outcomeChip, { backgroundColor: C.card }]}>
+          <Text style={[s.outcomeChipText, { color: C.muted }]}>{t("chipNext", { next })}</Text>
         </View>
       </View>
       {outcome !== "remembered" && supportBody ? (
@@ -255,7 +255,7 @@ function ResultPanel({
 }
 
 const s = StyleSheet.create({
-  back: { fontFamily: FONT.body, fontWeight: "800", fontSize: 13, color: C.primary },
+  back: { fontFamily: FONT.body, fontSize: 13, color: C.primary },
   card: {
     borderRadius: RADIUS.card,
     borderWidth: 1,
@@ -266,12 +266,12 @@ const s = StyleSheet.create({
     ...shadow(3),
   },
   header: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 },
-  kicker: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, color: C.warnInk, fontFamily: FONT.body },
-  learnedAgo: { fontSize: 12, fontWeight: "700", color: C.muted, fontFamily: FONT.body, marginTop: 1 },
+  kicker: { fontSize: 12, textTransform: "uppercase", letterSpacing: 1, color: C.warnInk, fontFamily: FONT.body },
+  learnedAgo: { fontSize: 12, color: C.muted, fontFamily: FONT.body, marginTop: 1 },
   queuedChip: { borderRadius: RADIUS.pill, backgroundColor: C.warnWash, paddingHorizontal: 10, paddingVertical: 4 },
-  queuedChipText: { fontSize: 11, fontWeight: "800", color: C.warnInk, fontFamily: FONT.body },
-  prompt: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink, lineHeight: 25 },
-  noRush: { marginTop: 6, marginBottom: 8, fontFamily: FONT.body, fontWeight: "700", fontSize: 13, color: C.muted },
+  queuedChipText: { fontSize: 12, color: C.warnInk, fontFamily: FONT.body },
+  prompt: { fontFamily: FONT.heading, fontSize: 19, color: C.ink, lineHeight: 25 },
+  noRush: { marginTop: 6, marginBottom: 8, fontFamily: FONT.body, fontSize: 13, color: C.muted },
   choiceRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -280,25 +280,25 @@ const s = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: C.border,
-    backgroundColor: C.slateBg,
+    backgroundColor: C.bg,
     paddingHorizontal: 14,
   },
-  radioDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.slateBorder },
+  radioDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.border },
   choiceEmoji: { fontSize: 17 },
-  choiceLabel: { flex: 1, fontFamily: FONT.body, fontWeight: "800", fontSize: 14.5, color: C.ink },
+  choiceLabel: { flex: 1, fontFamily: FONT.body, fontSize: 14.5, color: C.ink },
   skipRow: { alignSelf: "flex-end", marginTop: 8, minHeight: TARGET.min, justifyContent: "center" },
-  skip: { fontFamily: FONT.body, fontWeight: "800", fontSize: 12.5, color: C.muted },
+  skip: { fontFamily: FONT.body, fontSize: 12.5, color: C.muted },
   queuedPanel: { borderRadius: RADIUS.lg, backgroundColor: C.warnWash, padding: 16 },
-  answeredPanel: { borderRadius: RADIUS.lg, backgroundColor: C.slateBg, padding: 16 },
+  answeredPanel: { borderRadius: RADIUS.lg, backgroundColor: C.bg, padding: 16 },
   resultPanel: { borderRadius: RADIUS.lg, padding: 16 },
-  panelTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink },
-  panelBody: { marginTop: 5, fontFamily: FONT.body, fontWeight: "700", fontSize: 13.5, lineHeight: 19, color: C.ink2 },
+  panelTitle: { fontFamily: FONT.heading, fontSize: 18, color: C.ink },
+  panelBody: { marginTop: 5, fontFamily: FONT.body, fontSize: 13.5, lineHeight: 19, color: C.ink2 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   outcomeChip: { borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 5, alignSelf: "flex-start" },
-  outcomeChipText: { fontSize: 12, fontWeight: "800", fontFamily: FONT.body },
+  outcomeChipText: { fontSize: 12, fontFamily: FONT.body },
   supportPanel: { marginTop: 10, borderRadius: RADIUS.lg, backgroundColor: C.primaryWash, padding: 14 },
-  supportKicker: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 1, color: C.primaryDeep, fontFamily: FONT.body },
-  supportBody: { marginTop: 4, fontFamily: FONT.body, fontWeight: "700", fontSize: 13, lineHeight: 18, color: C.ink2 },
+  supportKicker: { fontSize: 12, textTransform: "uppercase", letterSpacing: 1, color: C.primaryDeep, fontFamily: FONT.body },
+  supportBody: { marginTop: 4, fontFamily: FONT.body, fontSize: 13, lineHeight: 18, color: C.ink2 },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 16 },
   cta: {
     minHeight: TARGET.min,
@@ -308,7 +308,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  ctaText: { color: C.white, fontWeight: "800", fontSize: 13.5, fontFamily: FONT.headingMd },
+  ctaText: { color: C.white, fontSize: 13.5, fontFamily: FONT.headingMd },
   outlineBtn: {
     minHeight: TARGET.min,
     borderRadius: RADIUS.pill,
@@ -319,6 +319,6 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  outlineBtnText: { fontWeight: "800", fontSize: 13.5, color: C.ink2, fontFamily: FONT.body },
-  footer: { textAlign: "center", fontFamily: FONT.body, fontWeight: "700", fontSize: 11, color: C.muted },
+  outlineBtnText: { fontSize: 13.5, color: C.ink2, fontFamily: FONT.body },
+  footer: { textAlign: "center", fontFamily: FONT.body, fontSize: 12, color: C.muted },
 });

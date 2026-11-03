@@ -10,11 +10,11 @@ import {
 } from "@/lib/api/admin-scim";
 import { StepUpDialog } from "@/components/admin/StepUpDialog";
 import { OneTimeSecretDisplay, CopyChip } from "@/components/admin/SecurityFields";
-import { ErrorState } from "@/components/states/ErrorState";
-import { Loading } from "@/components/states/Loading";
-import { EmptyState } from "@/components/states/EmptyState";
 import { cn } from "@/lib/cn";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 
 /**
  * ★SCIM console (admin design doc 09; packet A8; journey DA-05; board 1f).
@@ -41,10 +41,13 @@ const SCIM_SCHEMAS = [
 
 export default function DistrictScimPage() {
   const t = useTranslations("admin.scim");
+  const tdistrict = useTranslations("admin.district.pages");
   const [state, setState] = React.useState<OrgScimState | null>(null);
   const [unavailable, setUnavailable] = React.useState(false);
   const [tab, setTab] = React.useState<"tokens" | "activity" | "groups" | "diagnostics">("tokens");
   const [activity, setActivity] = React.useState<ScimActivityPage | null>(null);
+  const [activityLoading, setActivityLoading] = React.useState(false);
+  const [activityFailed, setActivityFailed] = React.useState(false);
   const [oneTime, setOneTime] = React.useState<string | null>(null);
   const [stepUp, setStepUp] = React.useState<null | { action: string; run: (token: string) => Promise<void> }>(null);
   const [issueOpen, setIssueOpen] = React.useState(false);
@@ -58,11 +61,19 @@ export default function DistrictScimPage() {
   React.useEffect(() => { void load(); }, [load]);
 
   React.useEffect(() => {
-    if (tab !== "activity" || activity !== null) return;
+    if (tab !== "activity" || activity !== null || activityLoading || activityFailed) return;
+    setActivityLoading(true);
     void listScimActivity().then((res) => {
-      setActivity(res.status === "success" && res.data ? res.data : { rows: [], nextCursor: null });
-    });
-  }, [tab, activity]);
+      if (res.status === "success" && res.data) setActivity(res.data);
+      else setActivityFailed(true);
+    }).finally(() => setActivityLoading(false));
+  }, [tab, activity, activityLoading, activityFailed]);
+
+  const retryActivity = () => {
+    setActivity(null);
+    setActivityFailed(false);
+    setActivityLoading(false);
+  };
 
   const loadOlderActivity = () => {
     const cursor = activity?.nextCursor;
@@ -79,12 +90,25 @@ export default function DistrictScimPage() {
   if (unavailable) {
     return (
       <div>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-        <div className="mt-6 max-w-xl"><ErrorState body={t("notConfigured")} onRetry={() => void load()} /></div>
+        <AdminPageHeader title={t("title")} />
+        <div className="mt-6 max-w-xl"><AdminUnavailablePanel title={t("notConfigured")} onRetry={() => void load()} /></div>
       </div>
     );
   }
-  if (!state) return <Loading label={t("title")} />;
+  if (!state) {
+    return (
+      <div>
+        <AdminPageHeader title={t("title")} />
+        <AdminDataGrid<{ id: string }>
+          heading={t("title")}
+          columns={[]}
+          state={{ status: "loading" }}
+          rowName={() => t("title")}
+          emptyTitle={t("title")}
+        />
+      </div>
+    );
+  }
 
   const tabs = [
     ["tokens", t("tabTokens")], ["activity", t("tabActivity")], ["groups", t("tabGroups")],
@@ -93,18 +117,20 @@ export default function DistrictScimPage() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-        <span className="rounded-pill bg-surface px-3 py-1 text-[12px] font-bold text-muted">
-          {state.lastSyncAt ? t("lastSync", { when: state.lastSyncAt }) : t("neverSynced")}
-        </span>
-      </div>
-      <p className="mt-0.5 text-sm text-muted">{t("subtitle")}</p>
+      <AdminPageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <span className="rounded-chip bg-surface px-3 py-1 text-xs font-bold text-muted">
+            {state.lastSyncAt ? t("lastSync", { when: state.lastSyncAt }) : t("neverSynced")}
+          </span>
+        }
+      />
 
       <div role="tablist" className="mt-5 flex flex-wrap gap-1 border-b border-default">
         {tabs.map(([key, label]) => (
           <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={cn("-mb-px border-b-2 px-3 py-2 text-[13px] font-extrabold",
+            className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-extrabold",
               tab === key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink-2")}>
             {label}
           </button>
@@ -121,100 +147,95 @@ export default function DistrictScimPage() {
         {tab === "tokens" ? (
           <div className="space-y-3">
             <button type="button" onClick={() => setIssueOpen(true)}
-              className="inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark">
+              className="inline-flex items-center gap-2 rounded-sm bg-action px-4 py-2 text-sm font-extrabold text-action-fg hover:bg-action-hover">
               <KeyRound className="size-4" aria-hidden /> {t("issueToken")}
             </button>
 
-            {state.tokens.length === 0 ? (
-              <EmptyState variant="compact" title={t("noTokens")} />
-            ) : (
-              <ul className="space-y-2">
-                {state.tokens.map((token) => (
-                  <li key={token.id}>
-                    <TokenRow
-                      t={t}
-                      token={token}
-                      onRotate={(overlapDays) =>
-                        setStepUp({
-                          action: t("rotate"),
-                          run: async (grant) => {
-                            const res = await rotateScimToken(token.id, { overlapDays, stepUpToken: grant });
-                            if (res.status === "success" && res.data) setOneTime(res.data.plaintext);
-                          },
-                        })
-                      }
-                      onRevoke={(reason, emergency) =>
-                        setStepUp({
-                          action: emergency ? t("emergencyRevoke") : t("revoke"),
-                          run: async (grant) => {
-                            await revokeScimToken(token.id, { reason, emergency, stepUpToken: grant });
-                            void load();
-                          },
-                        })
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <AdminDataGrid
+              heading={t("tabTokens")}
+              columns={[{
+                key: "token",
+                label: t("tabTokens"),
+                cardRole: "title",
+                cell: (token) => (
+                  <TokenRow
+                    t={t}
+                    notRecorded={tdistrict("notRecorded")}
+                    token={token}
+                    onRotate={(overlapDays) =>
+                      setStepUp({
+                        action: t("rotate"),
+                        run: async (grant) => {
+                          const res = await rotateScimToken(token.id, { overlapDays, stepUpToken: grant });
+                          if (res.status === "success" && res.data) setOneTime(res.data.plaintext);
+                        },
+                      })
+                    }
+                    onRevoke={(reason, emergency) =>
+                      setStepUp({
+                        action: emergency ? t("emergencyRevoke") : t("revoke"),
+                        run: async (grant) => {
+                          await revokeScimToken(token.id, { reason, emergency, stepUpToken: grant });
+                          void load();
+                        },
+                      })
+                    }
+                  />
+                ),
+              }]}
+              state={{ status: "ready", rows: state.tokens }}
+              onRetry={() => void load()}
+              rowName={(token) => token.name}
+              emptyTitle={t("noTokens")}
+            />
           </div>
         ) : null}
 
         {tab === "activity" ? (
-          activity === null ? (
-            <Loading label={t("tabActivity")} />
-          ) : activity.rows.length === 0 ? (
-            <EmptyState variant="compact" title={t("activityEmpty")} />
-          ) : (
-            <div className="space-y-2">
-              {/* No retry controls: the trail records completed writes only
-                  (every row is "ok" today), so there is nothing to retry. */}
-              <ul className="space-y-1">
-                {activity.rows.map((row) => (
-                  <li key={row.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2 text-[12.5px]">
-                    {row.outcome === "ok" ? <BadgeCheck className="size-3.5 shrink-0 text-emerald-600" aria-hidden />
-                      : row.outcome === "failed" ? <CircleAlert className="size-3.5 shrink-0 text-error" aria-hidden />
-                      : <XCircle className="size-3.5 shrink-0 text-muted" aria-hidden />}
-                    <span className="font-bold text-ink-2">{row.kind}</span>
-                    <span className="font-mono text-ink-2">{row.subject}</span>
-                    <span className="text-muted">{row.at}</span>
-                    {row.errorClass ? <span className="font-mono text-[11px] font-bold text-error">{row.errorClass}</span> : null}
-                    {row.skippedWhy ? <span className="text-[11.5px] text-muted">{row.skippedWhy}</span> : null}
-                  </li>
-                ))}
-              </ul>
-              {activity.nextCursor ? (
-                <button type="button" onClick={loadOlderActivity}
-                  className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
-                  {t("activityLoadMore")}
-                </button>
-              ) : null}
-            </div>
-          )
+          <AdminDataGrid
+            heading={t("tabActivity")}
+            columns={[
+              { key: "kind", label: t("tabActivity"), cardRole: "title", cell: (row) => row.kind },
+              { key: "subject", label: t("tabActivity"), cell: (row) => row.subject },
+              {
+                key: "outcome",
+                label: t("statusActive"),
+                cardRole: "badge",
+                cell: (row) => row.outcome === "ok" ? <BadgeCheck className="size-3.5 text-emerald-600" aria-hidden /> : row.outcome === "failed" ? <CircleAlert className="size-3.5 text-error" aria-hidden /> : <XCircle className="size-3.5 text-muted" aria-hidden />,
+              },
+              { key: "at", label: t("tokenCreated"), cell: (row) => row.at },
+              { key: "detail", label: t("tokenScope"), cell: (row) => row.errorClass ?? row.skippedWhy ?? "" },
+            ]}
+            state={activityLoading ? { status: "loading" } : activityFailed ? { status: "error" } : { status: "ready", rows: activity?.rows ?? [] }}
+            rowName={(row) => `${row.kind} ${row.subject}`}
+            onRetry={retryActivity}
+            emptyTitle={t("activityEmpty")}
+            footer={activity?.nextCursor ? (
+              <button type="button" onClick={loadOlderActivity} className="rounded-sm border border-default px-3 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface">
+                {t("activityLoadMore")}
+              </button>
+            ) : null}
+          />
         ) : null}
 
         {tab === "groups" ? (
-          state.unmappedGroups.length === 0 ? (
-            <EmptyState variant="compact" title={t("groupsEmpty")} />
-          ) : (
-            <ul className="space-y-2">
-              {state.unmappedGroups.map((group) => (
-                <li key={group.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 text-[13px]">
-                  <span className="font-bold text-ink">{group.displayName}</span>
-                  <span className="rounded-pill bg-surface px-2 py-0.5 font-mono text-[11px] font-bold text-muted">{group.reason}</span>
-                  <span className="text-[12px] text-muted">{t("affected", { count: group.memberCount })}</span>
-                  {/* One honest action: resolve marks the group reviewed
-                      (resolver + audit). Role/school mapping is not applied
-                      server-side yet, so no map-to-role control is offered. */}
-                  <button type="button"
-                    onClick={() => void resolveScimGroup(group.id).then(() => void load())}
-                    className="ml-auto rounded-pill bg-primary px-3 py-1 text-[12px] font-extrabold text-white hover:bg-primary-dark">
-                    {t("resolve")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
+          <AdminDataGrid
+            heading={t("tabGroups")}
+            columns={[
+              { key: "name", label: t("tabGroups"), cardRole: "title", cell: (group) => group.displayName },
+              { key: "reason", label: t("notConfigured"), cell: (group) => group.reason },
+              { key: "members", label: t("tabGroups"), align: "end", cell: (group) => t("affected", { count: group.memberCount }) },
+            ]}
+            state={{ status: "ready", rows: state.unmappedGroups }}
+            rowName={(group) => group.displayName}
+            emptyTitle={t("groupsEmpty")}
+            rowActions={(group) => (
+              <button type="button" onClick={() => void resolveScimGroup(group.id).then(() => void load())}
+                className="rounded-sm bg-action px-3 py-1 text-xs font-extrabold text-action-fg hover:bg-action-hover">
+                {t("resolve")}
+              </button>
+            )}
+          />
         ) : null}
 
         {tab === "diagnostics" ? (
@@ -226,8 +247,8 @@ export default function DistrictScimPage() {
               <CopyChip label={t("endpoint")} value="/scim/v2" />
               {SCIM_SCHEMAS.map((schema) => <CopyChip key={schema} label={t("schemas")} value={schema} />)}
             </div>
-            <p className="text-[12px] text-muted">{t("endpointHostNote")}</p>
-            <ul className="space-y-1.5 text-[12.5px] text-ink-2">
+            <p className="text-xs text-muted">{t("endpointHostNote")}</p>
+            <ul className="space-y-1.5 text-xs text-ink-2">
               <li className="rounded-xl bg-surface px-3.5 py-2">{t("error401")}</li>
               <li className="rounded-xl bg-surface px-3.5 py-2">{t("error403")}</li>
               <li className="rounded-xl bg-surface px-3.5 py-2">{t("error409")}</li>
@@ -270,9 +291,10 @@ export default function DistrictScimPage() {
 }
 
 function TokenRow({
-  t, token, onRotate, onRevoke,
+  t, notRecorded, token, onRotate, onRevoke,
 }: {
   t: ReturnType<typeof useTranslations>;
+  notRecorded: string;
   token: ScimTokenRow;
   onRotate: (overlapDays: number) => void;
   onRevoke: (reason: string, emergency: boolean) => void;
@@ -288,25 +310,25 @@ function TokenRow({
   return (
     <article className="rounded-card border border-default bg-card p-4" aria-label={token.name}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13.5px] font-extrabold text-ink">{token.name}</span>
-        <span className={cn("rounded-pill px-2 py-0.5 text-[11px] font-extrabold", statusCls)}>
+        <span className="text-sm font-extrabold text-ink">{token.name}</span>
+        <span className={cn("rounded-chip px-2 py-0.5 text-xs font-extrabold", statusCls)}>
           {token.status === "active" ? t("statusActive") : token.status === "revoked" ? t("statusRevoked") : t("statusExpired")}
         </span>
-        <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-bold text-muted">{token.scope}</span>
+        <span className="rounded-chip bg-surface px-2 py-0.5 text-xs font-bold text-muted">{token.scope}</span>
         {/* Identity, never the secret: prefix + fingerprint only. */}
-        <span className="ml-auto font-mono text-[11px] text-muted">
+        <span className="ml-auto font-mono text-xs text-muted">
           {token.prefix}…{token.fingerprint ? <> · {t("fingerprint")} {token.fingerprint}</> : null}
         </span>
       </div>
-      <p className="mt-1 text-[12px] text-muted">
-        {t("tokenCreated")} {token.createdAt} · {t("tokenExpiry")} {token.expiresAt ?? "—"} ·{" "}
+      <p className="mt-1 text-xs text-muted">
+        {t("tokenCreated")} {token.createdAt} · {t("tokenExpiry")} {token.expiresAt ?? notRecorded} ·{" "}
         {token.lastUsedAt ? `${t("tokenLastUsed")} ${token.lastUsedAt}${token.lastSourceIp ? ` (${token.lastSourceIp})` : ""}` : t("tokenNeverUsed")}
       </p>
       {token.status === "active" ? (
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
           {!rotating ? (
             <button type="button" onClick={() => setRotating(true)}
-              className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
+              className="rounded-sm border border-default px-3 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface">
               {t("rotate")}
             </button>
           ) : (
@@ -314,18 +336,18 @@ function TokenRow({
               <label className="sr-only" htmlFor={`rotate-overlap-${token.id}`}>{t("rotateOverlap")}</label>
               <select id={`rotate-overlap-${token.id}`} value={overlapDays}
                 onChange={(e) => setOverlapDays(Number(e.target.value))}
-                className="rounded-xl border border-default bg-card px-3 py-1.5 text-[12.5px] font-bold text-ink">
+                className="rounded-sm border border-default bg-card px-3 py-1.5 text-xs font-bold text-ink">
                 {[0, 7, 14, 30].map((d) => <option key={d} value={d}>{t("overlapDays", { days: d })}</option>)}
               </select>
               <button type="button" onClick={() => onRotate(overlapDays)}
-                className="rounded-pill bg-primary px-3 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark">
+                className="rounded-sm bg-action px-3 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover">
                 {t("rotateConfirm")}
               </button>
             </span>
           )}
           {!revoking ? (
             <button type="button" onClick={() => setRevoking(true)}
-              className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
+              className="rounded-sm border border-default px-3 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface">
               {t("revoke")}
             </button>
           ) : (
@@ -333,14 +355,14 @@ function TokenRow({
               <label className="sr-only" htmlFor={`revoke-reason-${token.id}`}>{t("revokeReason")}</label>
               <input id={`revoke-reason-${token.id}`} value={reason} onChange={(e) => setReason(e.target.value)}
                 placeholder={t("revokeReason")}
-                className="w-52 rounded-xl border border-default px-3 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary" />
+                className="w-52 rounded-sm border border-default px-3 py-1.5 text-xs text-ink outline-none focus:border-primary" />
               <button type="button" disabled={reason.trim().length < 5} onClick={() => onRevoke(reason.trim(), false)}
-                className="rounded-pill border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-ink-2 disabled:opacity-40">
+                className="rounded-sm border border-default px-3 py-1.5 text-xs font-extrabold text-ink-2 disabled:opacity-40">
                 {t("revoke")}
               </button>
               <button type="button" disabled={reason.trim().length < 5} onClick={() => onRevoke(reason.trim(), true)}
                 title={t("emergencyHint")}
-                className="inline-flex items-center gap-1.5 rounded-pill bg-red-600 px-3 py-1.5 text-[12.5px] font-extrabold text-white disabled:opacity-40">
+                className="inline-flex items-center gap-1.5 rounded-sm bg-red-600 px-3 py-1.5 text-xs font-extrabold text-white disabled:opacity-40">
                 <Siren className="size-3.5" aria-hidden /> {t("emergencyRevoke")}
               </button>
             </span>
@@ -367,18 +389,18 @@ function IssueTokenDialog({
       <DialogTrap onClose={onClose} />
       <div className="absolute inset-0 bg-ink/40" onClick={onClose} />
       <div className="relative m-4 w-full max-w-md rounded-card border border-default bg-card p-5 shadow-modal">
-        <h2 className="text-[15px] font-extrabold text-ink">{t("issueToken")}</h2>
+        <h2 className="text-base font-extrabold text-ink">{t("issueToken")}</h2>
         <div className="mt-3 space-y-3">
           <label className="block">
-            <span className="mb-1 block text-[12.5px] font-extrabold text-ink-2">{t("tokenName")}</span>
+            <span className="mb-1 block text-xs font-extrabold text-ink-2">{t("tokenName")}</span>
             <input value={name} onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-default px-3.5 py-2 text-[13px] text-ink outline-none focus:border-primary" />
+              className="w-full rounded-sm border border-default px-3.5 py-2 text-sm text-ink outline-none focus:border-primary" />
           </label>
           <fieldset>
-            <legend className="mb-1 text-[12.5px] font-extrabold text-ink-2">{t("tokenScope")}</legend>
+            <legend className="mb-1 text-xs font-extrabold text-ink-2">{t("tokenScope")}</legend>
             <div className="flex gap-2">
               {([["users", t("scopeUsers")], ["groups", t("scopeGroups")], ["both", t("scopeBoth")]] as const).map(([key, label]) => (
-                <label key={key} className={cn("cursor-pointer rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold",
+                <label key={key} className={cn("cursor-pointer rounded-sm border px-3 py-1.5 text-xs font-extrabold",
                   scope === key ? "border-primary bg-primary/10 text-primary" : "border-default text-muted")}>
                   <input type="radio" name="scim-scope" className="sr-only" checked={scope === key} onChange={() => setScope(key)} />
                   {label}
@@ -387,9 +409,9 @@ function IssueTokenDialog({
             </div>
           </fieldset>
           <label className="block max-w-[160px]">
-            <span className="mb-1 block text-[12.5px] font-extrabold text-ink-2">{t("tokenExpiry")}</span>
+            <span className="mb-1 block text-xs font-extrabold text-ink-2">{t("tokenExpiry")}</span>
             <select value={expiryDays} onChange={(e) => setExpiryDays(Number(e.target.value))}
-              className="w-full rounded-xl border border-default bg-card px-3 py-2 text-[13px] font-bold text-ink">
+              className="w-full rounded-sm border border-default bg-card px-3 py-2 text-sm font-bold text-ink">
               {[30, 90, 180, 365].map((d) => <option key={d} value={d}>{t("expiryDays", { days: d })}</option>)}
             </select>
           </label>
@@ -399,14 +421,14 @@ function IssueTokenDialog({
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" onClick={onClose}
-            className="rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface">
+            className="rounded-sm border border-default px-3.5 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface">
             ✕
           </button>
           <button
             type="button"
             disabled={name.trim().length < 3}
             onClick={() => onIssue({ name: name.trim(), scope, expiryDays })}
-            className="rounded-pill bg-primary px-4 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40"
+            className="rounded-sm bg-action px-4 py-1.5 text-xs font-extrabold text-action-fg hover:bg-action-hover disabled:opacity-40"
           >
             {t("issueToken")}
           </button>

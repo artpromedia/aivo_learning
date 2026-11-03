@@ -5,8 +5,8 @@
  * env alone.
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://help.aivolearning.com").replace(/\/$/, "");
-export const SITE_NAME = "AIVO Help Center";
-export const ORG_NAME = "AIVO Learning";
+export const SITE_NAME = "Aivo Help Center";
+export const ORG_NAME = "Aivo Learning";
 export const LEGAL_NAME = "Aivo AI Learning Technologies Inc.";
 export const SUPPORT_EMAIL = "support@aivolearning.com";
 export const PRIVACY_EMAIL = "privacy@aivolearning.com";

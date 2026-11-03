@@ -163,16 +163,16 @@ export function AttemptSyncStatus({
       data-attempt-key={state.attemptKey}
       data-receipt-id={state.phase === "committed" ? state.receiptId : undefined}
       data-replayed={state.phase === "committed" && state.replayed ? "true" : undefined}
-      className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[18px] px-4 py-3.5", FOCUS_RING, className)}
+      className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 rounded-lg px-4 py-3.5", FOCUS_RING, className)}
       style={style.card}
     >
       <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1.5">
         <span
-          className="inline-flex max-w-full items-center gap-2 self-start rounded-pill px-3 py-1 text-[13px] font-extrabold leading-snug"
+          className="inline-flex max-w-full items-center gap-2 self-start rounded-pill px-3 py-1 text-sm font-extrabold leading-snug"
           style={style.pill}
         >
           {/* Static glyph: no spinner, so a long wait never animates. */}
-          <span aria-hidden className="shrink-0 text-[14px] leading-none">
+          <span aria-hidden className="shrink-0 text-sm leading-none">
             {presentation.glyph}
           </span>
           <span className="min-w-0 whitespace-normal break-words">{t(presentation.labelKey)}</span>
@@ -187,7 +187,7 @@ export function AttemptSyncStatus({
             />
           )}
         </span>
-        <p className="text-[13.5px] font-semibold leading-relaxed" style={{ color: style.ink }}>
+        <p className="text-sm font-semibold leading-relaxed" style={{ color: style.ink }}>
           {t(presentation.bodyKey, { tutor: tutorName })}
         </p>
       </div>
@@ -198,7 +198,7 @@ export function AttemptSyncStatus({
           onClick={onRetry}
           data-testid="attempt-sync-retry"
           className={cn(
-            "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1.5 self-center whitespace-normal rounded-pill px-4 py-2 text-start text-[13.5px] font-extrabold text-white",
+            "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1.5 self-center whitespace-normal rounded-pill px-4 py-2 text-start text-sm font-extrabold text-white",
             FOCUS_RING,
           )}
           style={{ background: "#B45309" }}
@@ -214,7 +214,7 @@ export function AttemptSyncStatus({
           onClick={onLeave}
           data-testid="attempt-sync-leave"
           className={cn(
-            "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1.5 self-center whitespace-normal rounded-pill px-4 py-2 text-start text-[13.5px] font-extrabold text-white",
+            "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1.5 self-center whitespace-normal rounded-pill px-4 py-2 text-start text-sm font-extrabold text-white",
             FOCUS_RING,
           )}
           style={{ background: "#991B1B" }}
@@ -247,7 +247,7 @@ export function AttemptSyncDiagnostic({ state, sessionId, outboxPending }: Attem
   return (
     <div
       data-testid="attempt-sync-diagnostic"
-      className="mt-3 rounded-[12px] border border-slate-200 bg-slate-50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-700"
+      className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700"
     >
       <div className="font-extrabold uppercase tracking-wide text-slate-500">{t("diagnosticTitle")}</div>
       <code className="block whitespace-pre-wrap break-all font-mono">

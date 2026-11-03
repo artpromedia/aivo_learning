@@ -1,21 +1,23 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import {C, FONT, RADIUS, shadow, useSizeClass} from "@mobile/theme";
+import { View, Text, TextInput, StyleSheet } from "react-native";
+import { C, FONT, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";
 import type { BaselineReadiness, BaselineReadinessEntry } from "@/lib/api";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { DataState, ContributorStatusPills } from "@mobile/components/StateKit";
+import { ContributorStatusPills } from "@mobile/components/StateKit";
 import { mapContributorRow, memberStatusInputs } from "@/lib/journey/contributor-row";
 import { conflictValues, type ContributionMemberWire, type InformantConflictWire } from "@/lib/api/wire/family";
-import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
+import { Avatar, Tag } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { RequirementChip, EvidenceStateBadge } from "@mobile/components/ReadinessKit";
 import { initialsFor } from "@mobile/presentation";
 import { consequencePreviewFor, entryForMember, isOrgSource } from "@/lib/readiness/model";
 import { orgLabelKeyFor, parseDueDateInput } from "@mobile/lib/readinessDisplay";
+import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, resultState, type ParentResult, ParentCard } from "@mobile/components/mobile-parent";
+import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
 
 /** Invitable roles. Labels are message KEYS: the card is the parent's first
  *  read of what each role can see, and it was shipping English to every
@@ -169,10 +171,10 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   if (!id) {
     return (
       <View testID="care-team-root">
-        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
+        <Text style={{ fontFamily: FONT.heading,  fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
         <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerBody")}</Text>
-        <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Text style={{ color: C.white, fontWeight: "800" }}>{t("backHome")}</Text>
+        <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.actionBg, paddingHorizontal: 16, paddingVertical: 10 }}>
+          <Text style={{ color: C.white, fontFamily: FONT.adultExtraBold }}>{t("backHome")}</Text>
         </Pressable>
       </View>
     );
@@ -186,7 +188,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
       </Pressable>
 
       <View style={s.head}>
-        <View style={s.headIcon}><Icon name="learners" size={20} color={C.primary} /></View>
+        <View style={s.headIcon}><Icon name="learners" size={20} color={C.actionBg} /></View>
         <View style={{ flex: 1 }}>
           <Text style={s.title}>{t("title", { name })}</Text>
           <Text style={s.sub}>{t("sub", { name })}</Text>
@@ -200,18 +202,21 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
         accessibilityRole="button"
         style={s.readinessLink}
       >
-        <Icon name="reports" size={15} color={C.primary} />
+        <Icon name="reports" size={15} color={C.actionBg} />
         <Text style={s.readinessLinkText}>{tct("readinessLink")}</Text>
-        <Icon name="chevron" size={14} color={C.primary} />
+        <Icon name="chevron" size={14} color={C.actionBg} />
       </Pressable>
 
       {banner ? (
         <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner}</Text></View>
       ) : null}
+      <OptionalReadState result={contrib} />
+      <OptionalReadState result={ent} />
+      <OptionalReadState result={readinessRes} />
 
       {(() => {
         const inviteCard = (
-        <Card testID="care-team-invite-form">
+        <ParentCard testID="care-team-invite-form">
             <Text style={s.cardHead}>{t("inviteHead")}</Text>
             <Text style={s.cardSub}>{t("inviteSub")}</Text>
 
@@ -221,7 +226,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
                 {SEAT_ROLES.map((rk) => {
                   const rs = ent.data!.roles?.[rk];
                   if (!rs) return null;
-                  const full = rs.limit != null && (rs.availableCount ?? 0) <= 0;
+                  const full = rs.limit != null && rs.availableCount != null && rs.availableCount <= 0;
                   const label = rs.limit == null ? `${occupied(rs)}` : `${occupied(rs)}/${rs.limit}`;
                   return (
                     <View key={rk} style={[s.seatPill, full && s.seatPillFull]}>
@@ -237,14 +242,14 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
             <View style={{ gap: 9 }}>
               {ROLES.map((rr) => (
                 <Pressable key={rr.id} testID={`care-team-invite-role-${rr.id}`} onPress={() => setRole(rr.id)} style={[s.role, role === rr.id && s.roleActive]}>
-                  <View style={[s.roleIcon, role === rr.id && { backgroundColor: C.primaryWash }]}>
-                    <Icon name={rr.icon} size={17} color={role === rr.id ? C.primary : C.muted} />
+                  <View style={[s.roleIcon, role === rr.id && { backgroundColor: C.actionFg }]}>
+                    <Icon name={rr.icon} size={17} color={role === rr.id ? C.actionBg : C.muted} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.roleLabel}>{t(rr.labelKey)}</Text>
-                    <Text style={s.roleSub}>{t(rr.subKey)}</Text>
+                    <Text style={[s.roleLabel, role === rr.id && s.roleLabelActive]}>{t(rr.labelKey)}</Text>
+                    <Text style={[s.roleSub, role === rr.id && s.roleSubActive]}>{t(rr.subKey)}</Text>
                   </View>
-                  {role === rr.id ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
+                  {role === rr.id ? <Icon name="check" size={16} color={C.actionFg} strokeWidth={2.6} /> : null}
                 </Pressable>
               ))}
             </View>
@@ -293,18 +298,18 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
               </View>
             ) : (
               <View style={{ marginTop: 12 }}>
-                <GradientButton testID="care-team-invite-send" label={sending ? tstep("sending") : t("sendInvite")} icon="messages" onPress={send} />
+                <MobileButton testID="care-team-invite-send" label={sending ? tstep("sending") : t("sendInvite")} icon="messages" onPress={send} />
               </View>
             )}
-          </Card>
+          </ParentCard>
         );
         const teamSection = (
           <View>
             <View style={[s.onTeamHead, tablet && { marginTop: 0 }]}>
               <Text style={s.cardHead}>{t("onTeam")}</Text>
-              <DataState<TeamMember[]> r={r}>{(team) => <Text style={s.count}>{t("peopleCount", { count: team.filter((m) => !removed.has(m.id)).length })}</Text>}</DataState>
+              {r.status === "success" ? <Text style={s.count}>{t("peopleCount", { count: (r.data ?? []).filter((m) => !removed.has(m.id)).length })}</Text> : null}
             </View>
-            <DataState<TeamMember[]> r={r} isEmpty={(d) => d.filter((m) => !removed.has(m.id)).length === 0}>
+            <ParentResultBoundary<TeamMember[]> result={r} isEmpty={(d) => (d ?? []).filter((m) => !removed.has(m.id)).length === 0}>
               {(team) => (
                 <View style={{ gap: 12 }}>
                   {team.filter((m) => !removed.has(m.id)).map((m) => {
@@ -314,7 +319,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
                     // non-requirement members (explicitly not requirement proof).
                     const reqInfo = entryForMember(readiness, m.id);
                     return (
-                      <Card key={m.id} testID={`care-team-seat-${m.id}`}>
+                      <ParentCard key={m.id} testID={`care-team-seat-${m.id}`}>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
                           <Avatar text={initialsFor(m.name)} size={42} />
                           <View style={{ flex: 1, minWidth: 0 }}>
@@ -379,12 +384,12 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
                             </Pressable>
                           ) : null}
                         </View>
-                      </Card>
+                      </ParentCard>
                     );
                   })}
                 </View>
               )}
-            </DataState>
+            </ParentResultBoundary>
           </View>
         );
         if (tablet) {
@@ -397,6 +402,21 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
         }
         return <>{inviteCard}{teamSection}</>;
       })()}
+    </View>
+  );
+}
+
+function OptionalReadState<T>({ result }: { result: ParentResult<T> }) {
+  const state = resultState(result);
+  if (!state.kind) return null;
+  const code = String(result.error?.code ?? "").toUpperCase();
+  const expiredSession = ["401", "SVC_401"].includes(code);
+  const kind = state.kind === "error" && !expiredSession ? "unavailable" : state.kind;
+  return (
+    <View>
+      {state.connection
+        ? <MobileConnectionBanner {...state.connection} />
+        : <ParentResultPanel kind={kind} onRetry={state.onRetry} />}
     </View>
   );
 }
@@ -507,64 +527,66 @@ function RequirementTogglePanel({
 }
 
 const p = StyleSheet.create({
-  wrap: { marginTop: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 12 },
-  orgNote: { fontSize: 12.5, fontWeight: "700", color: C.dangerInk, lineHeight: 18 },
+  wrap: { marginTop: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: 8, padding: 12 },
+  orgNote: { fontSize: 12, fontFamily: FONT.adultBold, color: C.dangerInk, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  label: { fontWeight: "800", fontSize: 13, color: C.ink },
-  desc: { fontSize: 11.5, color: C.muted, marginTop: 1 },
+  label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink },
+  desc: { fontSize: 12, color: C.muted, marginTop: 1 },
   track: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
-  trackOn: { backgroundColor: C.primary },
-  thumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.card, alignSelf: "flex-start" },
+  trackOn: { backgroundColor: C.actionBg },
+  thumb: { width: 20, height: 20, borderRadius: 8, backgroundColor: C.card, alignSelf: "flex-start" },
   thumbOn: { alignSelf: "flex-end" },
-  preview: { marginTop: 8, fontSize: 12, fontWeight: "700", color: C.muted },
-  saveBtn: { borderRadius: 10, backgroundColor: C.primary, paddingHorizontal: 13, paddingVertical: 8 },
-  saveText: { color: C.white, fontWeight: "800", fontSize: 12.5 },
-  notice: { fontSize: 12, fontWeight: "700", flexShrink: 1 },
+  preview: { marginTop: 8, fontSize: 12, fontFamily: FONT.adultBold, color: C.muted },
+  saveBtn: { borderRadius: 8, backgroundColor: C.actionBg, paddingHorizontal: 13, paddingVertical: 8 },
+  saveText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  notice: { fontSize: 12, fontFamily: FONT.adultBold, flexShrink: 1 },
 });
 
 const s = StyleSheet.create({
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted },
   head: { flexDirection: "row", gap: 12, marginBottom: 16 },
-  headIcon: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 3, lineHeight: 19, fontFamily: FONT.adultRegular },
-  readinessLink: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.primaryBorderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10, marginBottom: 14 },
-  readinessLinkText: { fontWeight: "800", fontSize: 13, color: C.primary },
-  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
-  cardSub: { fontSize: 13, color: C.muted, marginTop: 3, marginBottom: 6, fontFamily: FONT.adultRegular },
+  headIcon: { width: 44, height: 44, borderRadius: 8, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: FONT.heading,  fontSize: 22, color: C.ink },
+  sub: { fontSize: 14, color: C.muted, marginTop: 3, lineHeight: 19, fontFamily: FONT.adultRegular },
+  readinessLink: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.primaryBorderSoft, backgroundColor: C.primaryWash2, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10, marginBottom: 14 },
+  readinessLinkText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.actionBg },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  bannerText: { color: C.teal, fontFamily: FONT.adultExtraBold, fontSize: 14 },
+  cardHead: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.ink },
+  cardSub: { fontSize: 12, color: C.muted, marginTop: 3, marginBottom: 6, fontFamily: FONT.adultRegular },
   seatStrip: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4, marginBottom: 4 },
-  seatPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 6 },
+  seatPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
   seatPillFull: { borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach },
-  seatRole: { fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "capitalize" },
-  seatCount: { fontSize: 12, fontWeight: "800", color: C.ink },
-  seatBlocked: { marginTop: 12, borderWidth: 1, borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
-  seatBlockedText: { color: C.warnInk, fontWeight: "700", fontSize: 13, lineHeight: 18 },
-  label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 15, marginBottom: 9 },
-  role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
-  roleActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  roleIcon: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.slateBorderSoft, alignItems: "center", justifyContent: "center" },
-  roleLabel: { fontWeight: "800", fontSize: 14.5, color: C.ink },
-  roleSub: { fontSize: 12, color: C.muted },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  requiredRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 15, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
-  requiredLabel: { fontWeight: "800", fontSize: 13.5, color: C.ink },
-  requiredNote: { fontSize: 11.5, color: C.muted, marginTop: 2, lineHeight: 16 },
+  seatRole: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted, textTransform: "capitalize" },
+  seatCount: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.ink },
+  seatBlocked: { marginTop: 12, borderWidth: 1, borderColor: C.warnBorderPeach, backgroundColor: C.warnWashPeach, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11 },
+  seatBlockedText: { color: C.warnInk, fontFamily: FONT.adultBold, fontSize: 12, lineHeight: 18 },
+  label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2, marginTop: 15, marginBottom: 9 },
+  role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12 },
+  roleActive: { borderColor: C.actionBg, backgroundColor: C.actionBg },
+  roleIcon: { width: 34, height: 34, borderRadius: 8, backgroundColor: C.slateBorderSoft, alignItems: "center", justifyContent: "center" },
+  roleLabel: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
+  roleLabelActive: { color: C.actionFg },
+  roleSub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted },
+  roleSubActive: { color: C.actionFg },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, height: 48, fontSize: 14, color: C.ink, fontFamily: FONT.adultBold },
+  requiredRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 15, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12 },
+  requiredLabel: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
+  requiredNote: { fontSize: 12, color: C.muted, marginTop: 2, lineHeight: 16 },
   switchTrack: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
-  switchTrackOn: { backgroundColor: C.primary },
-  switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.card, alignSelf: "flex-start" },
+  switchTrackOn: { backgroundColor: C.actionBg },
+  switchThumb: { width: 20, height: 20, borderRadius: 8, backgroundColor: C.card, alignSelf: "flex-start" },
   switchThumbOn: { alignSelf: "flex-end" },
-  fieldError: { marginTop: 6, fontSize: 12, fontWeight: "700", color: C.dangerInk },
+  fieldError: { marginTop: 6, fontSize: 12, fontFamily: FONT.adultBold, color: C.dangerInk },
   onTeamHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 20, marginBottom: 12 },
-  count: { fontSize: 13, color: C.muted, fontWeight: "700" },
-  memberName: { fontWeight: "800", fontSize: 15, color: C.ink },
-  memberEmail: { fontSize: 12.5, color: C.muted },
-  statusLine: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
+  count: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  memberName: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
+  memberEmail: { fontSize: 12, color: C.muted },
+  statusLine: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold, marginTop: 10 },
   actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 10 },
-  remind: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 7 },
+  remind: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 7 },
   remindDone: { borderColor: C.successBorder, backgroundColor: C.successWash },
-  remindText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
-  remove: { fontWeight: "800", fontSize: 13, color: C.dangerInk },
+  remindText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2 },
+  remove: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.dangerInk },
 });

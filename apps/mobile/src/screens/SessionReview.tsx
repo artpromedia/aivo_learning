@@ -1,14 +1,13 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import { ParentPressable as Pressable, ParentResultBoundary } from "@mobile/components/mobile-parent";
 import type { SessionSummary } from "@aivo/lesson-shell";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { C, FONT, TARGET } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState, Skeleton } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
-import { navIntent } from "@mobile/routeParity";
 
 /**
  * Per-session lesson review for a guardian — web
@@ -108,7 +107,7 @@ function ParentSessionReview({ tablet }: { tablet?: boolean }) {
 
       <Text style={s.title} accessibilityRole="header">{t("title")}</Text>
 
-      <DataState<SummaryRow | undefined> r={row} isEmpty={(d) => !d?.summary}>
+      <ParentResultBoundary<SummaryRow | undefined> result={row} isEmpty={(d) => !d?.summary}>
         {(d) => {
           const summary = d!.summary;
           // The link named a learner: prove the session is THAT learner's
@@ -116,7 +115,7 @@ function ParentSessionReview({ tablet }: { tablet?: boolean }) {
           if (learnerId && summary.learnerId && summary.learnerId !== learnerId) return notFound;
           return <SummaryBody summary={summary} t={t} summaryT={summaryT} d03T={d03T} engagementT={engagementT} />;
         }}
-      </DataState>
+      </ParentResultBoundary>
     </View>
   );
 }
@@ -173,7 +172,7 @@ function SummaryBody({
     : null;
 
   return (
-    <View style={[s.card, shadow(2)]}>
+    <View style={[s.card]}>
       <Text style={s.headline}>
         {t("finished", { learner: summary.learner, lesson: summary.lesson, tutor: summary.tutorName })}
       </Text>
@@ -305,22 +304,22 @@ export const s = StyleSheet.create({
     paddingRight: 12,
     marginBottom: 2,
   },
-  backText: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.muted },
+  backText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.muted },
   title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 12 },
   card: {
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.border,
-    borderRadius: RADIUS.card,
+    borderRadius: 8,
     padding: 18,
   },
-  headline: { fontFamily: FONT.headingMd, fontSize: 16.5, lineHeight: 23, color: C.ink },
-  meta: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginTop: 3 },
+  headline: { fontFamily: FONT.headingMd, fontSize: 16, lineHeight: 23, color: C.ink },
+  meta: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 3 },
   pill: {
     alignSelf: "flex-start",
     fontFamily: FONT.adultBold,
-    fontSize: 11.5,
-    borderRadius: 999,
+    fontSize: 12,
+    borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
     marginTop: 10,
@@ -334,16 +333,14 @@ export const s = StyleSheet.create({
     flexBasis: "22%",
     minWidth: 74,
     backgroundColor: C.divider,
-    borderRadius: RADIUS.md,
+    borderRadius: 8,
     paddingHorizontal: 11,
     paddingVertical: 9,
   },
   statValue: { fontFamily: FONT.headingMd, fontSize: 18, color: C.ink },
   statLabel: {
     fontFamily: FONT.adultBold,
-    fontSize: 10.5,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
+    fontSize: 12,
     color: C.muted,
     marginTop: 1,
   },
@@ -354,70 +351,64 @@ export const s = StyleSheet.create({
     gap: 10,
     marginTop: 16,
   },
-  estimateLabel: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
-  estimateValue: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
+  estimateLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
+  estimateValue: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
   estimateTrack: {
     height: 9,
-    borderRadius: 999,
+    borderRadius: 12,
     backgroundColor: C.divider,
     overflow: "hidden",
     marginTop: 6,
   },
-  estimateFill: { height: 9, borderRadius: 999, backgroundColor: C.primary },
-  estimateDisclaimer: { fontFamily: FONT.adultRegular, fontSize: 12.5, lineHeight: 18, color: C.muted, marginTop: 9 },
-  estimateSplit: { fontFamily: FONT.adultBold, fontSize: 12.5, lineHeight: 18, color: C.ink2, marginTop: 5 },
+  estimateFill: { height: 9, borderRadius: 12, backgroundColor: C.actionBg },
+  estimateDisclaimer: { fontFamily: FONT.adultRegular, fontSize: 12, lineHeight: 18, color: C.muted, marginTop: 9 },
+  estimateSplit: { fontFamily: FONT.adultBold, fontSize: 12, lineHeight: 18, color: C.ink2, marginTop: 5 },
   sectionHead: {
     fontFamily: FONT.adultBold,
-    fontSize: 11.5,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
+    fontSize: 12,
     color: C.muted,
     marginTop: 16,
     marginBottom: 5,
   },
-  bodyLine: { fontFamily: FONT.adultRegular, fontSize: 13.5, lineHeight: 20, color: C.ink2 },
-  quiet: { fontFamily: FONT.adultRegular, fontSize: 12.5, lineHeight: 18, color: C.muted, marginTop: 12 },
+  bodyLine: { fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 20, color: C.ink2 },
+  quiet: { fontFamily: FONT.adultRegular, fontSize: 12, lineHeight: 18, color: C.muted, marginTop: 12 },
   nextCard: {
     backgroundColor: C.primaryWash2,
     borderWidth: 1,
     borderColor: C.primaryBorderSoft,
-    borderRadius: RADIUS.md,
+    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 11,
     marginTop: 16,
   },
   nextHead: {
     fontFamily: FONT.adultBold,
-    fontSize: 11,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
-    color: C.primary,
+    fontSize: 12,
+    color: C.actionBg,
   },
-  nextBody: { fontFamily: FONT.adultBold, fontSize: 13.5, lineHeight: 19, color: C.ink, marginTop: 2 },
+  nextBody: { fontFamily: FONT.adultBold, fontSize: 14, lineHeight: 19, color: C.ink, marginTop: 2 },
   tieCard: {
     backgroundColor: C.tealWash,
     borderWidth: 1,
     borderColor: C.successBorderTint,
-    borderRadius: RADIUS.md,
+    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 11,
     marginTop: 8,
   },
   tieHead: {
     fontFamily: FONT.adultBold,
-    fontSize: 11,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
+    fontSize: 12,
     color: C.teal,
   },
-  tieBody: { fontFamily: FONT.adultBold, fontSize: 13.5, lineHeight: 19, color: C.ink, marginTop: 2 },
+  tieBody: { fontFamily: FONT.adultBold, fontSize: 14, lineHeight: 19, color: C.ink, marginTop: 2 },
   explainer: {
     backgroundColor: C.divider,
-    borderRadius: RADIUS.md,
+    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginTop: 12,
   },
-  explainerLine: { fontFamily: FONT.adultRegular, fontSize: 12.5, lineHeight: 18, color: C.ink2 },
-  explainerNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, lineHeight: 16, color: C.muted, marginTop: 2 },
+  explainerLine: { fontFamily: FONT.adultRegular, fontSize: 12, lineHeight: 18, color: C.ink2 },
+  explainerNote: { fontFamily: FONT.adultRegular, fontSize: 12, lineHeight: 16, color: C.muted, marginTop: 2 },
 });

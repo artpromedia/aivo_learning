@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -19,11 +20,12 @@ import { PlanRetentionHealth } from "@/components/adaptive-intel/PlanRetentionHe
 export default async function AdaptiveHealthPage() {
   await requireConsole("intel-overview");
   const planes = readPlanRetentionHealth();
+  const t = await getTranslations("platformB.intelPages.adaptiveHealth");
   return (
     <>
       <PageHeader
-        title="Today Plan & Retention health"
-        subtitle="Operational health of the Today-Plan composer and the retention/review scheduler. These planes serve learners from the web-local seam; their telemetry is not yet exported to the control plane."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={<ReadOnlyPill />}
       />
       <PlanRetentionHealth planes={planes} />

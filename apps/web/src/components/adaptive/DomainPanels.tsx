@@ -70,30 +70,30 @@ export function DomainList({
               active ? "border-violet-300 bg-violet-50" : "border-subtle bg-white hover:bg-slate-50"
             }`}
           >
-            <span aria-hidden className="text-[20px]">{TUTOR_EMOJI[d.tutorSlug] ?? "•"}</span>
+            <span aria-hidden className="text-xl">{TUTOR_EMOJI[d.tutorSlug] ?? "•"}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] font-extrabold text-ink">
+              <span className="block truncate text-sm font-extrabold text-ink">
                 {d.subject} · {tutorLabel(d.tutorSlug)}
               </span>
               <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
                 <EvidenceClassChip cls={d.evidenceClass} detail={d.evidenceBasis === "lesson_evidence" ? t("lessonEvidence") : d.evidenceBasis === "baseline_legacy" ? t("legacy") : null} />
                 {d.evidenceClass === "not_assessed" && d.entryCheck.available ? (
-                  <span className="text-[10.5px] font-bold text-slate-500">{t("entryCheckPlanned")}</span>
+                  <span className="text-xs font-bold text-slate-500">{t("entryCheckPlanned")}</span>
                 ) : null}
               </span>
             </span>
-            <span className="shrink-0 text-[11px] text-muted">
+            <span className="shrink-0 text-xs text-muted">
               <EvidenceFreshnessBadge lastAt={d.lastEvidenceAt} />
             </span>
           </Link>
         );
       })}
       {compact && domains.length > 8 ? (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="w-full rounded-xl py-1.5 text-[12px] font-bold text-violet-700 hover:bg-violet-50">
+        <button type="button" onClick={() => setShowAll((v) => !v)} className="w-full rounded-xl py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-50">
           {showAll ? t("showFewer") : t("moreDomains", { n: domains.length - 8 })}
         </button>
       ) : null}
-      <p className="px-1 pt-1 text-[11.5px] leading-snug text-muted">{t("noGlobalLevel")}</p>
+      <p className="px-1 pt-1 text-xs leading-snug text-muted">{t("noGlobalLevel")}</p>
     </nav>
   );
 }
@@ -102,30 +102,30 @@ export function TargetObjectiveCard({ target, learnerId }: { target: NonNullable
   const t = useTranslations("adaptive.domain.target");
   const validated = target.targetStatus === "validated";
   return (
-    <section className="rounded-[22px] bg-ink p-5 text-white shadow-card" aria-labelledby="target-heading">
+    <section className="rounded-lg bg-ink p-5 text-white shadow-card" aria-labelledby="target-heading">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 id="target-heading" className="text-[11px] font-extrabold uppercase tracking-wide text-white/70">
+        <h3 id="target-heading" className="text-xs font-extrabold uppercase tracking-wide text-white/70">
           {t("heading", { grade: target.targetGrade })}
         </h3>
         <TargetStatusChip status={target.targetStatus} />
         {target.servedRole ? <LessonRoleChip role={target.servedRole} /> : null}
       </div>
-      <p className="mt-2 font-heading text-[18px] font-bold leading-snug">
+      <p className="mt-2 font-heading text-lg font-bold leading-snug">
         {validated && target.objectiveText
           ? `${target.standardCodes[0] ? `${target.standardCodes[0]} — ` : ""}${target.objectiveText}`
           : t("noValidatedObjective", { grade: target.targetGrade })}
       </p>
       {!target.creditsTargetGrade ? (
-        <p className="mt-2 text-[12.5px] font-semibold text-amber-100">
+        <p className="mt-2 text-xs font-semibold text-amber-100">
           {t("notCreditedYet", { targetGrade: target.targetGrade })}
         </p>
       ) : null}
       {target.boundSkill ? (
-        <p className="mt-1 text-[12.5px] text-white/80">
+        <p className="mt-1 text-xs text-white/80">
           {t("currentlyPractising", { skill: target.boundSkill.title })}
         </p>
       ) : null}
-      <p className="mt-1 text-[12.5px] text-white/75">
+      <p className="mt-1 text-xs text-white/75">
         {[
           target.authority ? t("authority", { authority: target.authority.replace(/_/g, " ") }) : null,
           target.curriculumVersionId ? t("version", { version: target.curriculumVersionId }) : null,
@@ -136,33 +136,33 @@ export function TargetObjectiveCard({ target, learnerId }: { target: NonNullable
           .join(" · ") || t("aivoDefault")}
       </p>
       {!validated ? (
-        <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[12.5px] leading-snug text-amber-100">
+        <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-xs leading-snug text-amber-100">
           {target.targetStatus === "bridge_only"
             ? t("bridgeOnlyNote", { grade: target.targetGrade, objectiveGrade: target.objectiveGradeBand ?? "?" })
             : t("unresolvedNote", { grade: target.targetGrade })}
-          {target.remediation ? <span className="block font-mono text-[11px] text-white/60">{target.remediation}</span> : null}
+          {target.remediation ? <span className="block font-mono text-xs text-white/60">{target.remediation}</span> : null}
         </p>
       ) : null}
       {target.bridgeSkills.length > 0 ? (
         <ul className="mt-3 space-y-1">
           {target.bridgeSkills.map((b) => (
-            <li key={b.id} className="flex flex-wrap items-center gap-2 text-[12.5px]">
+            <li key={b.id} className="flex flex-wrap items-center gap-2 text-xs">
               <LessonRoleChip role="bridge" code={b.standardCode ?? b.id} />
               <span>{b.title}</span>
               {b.gradeBand ? <span className="text-white/60">{t("bridgeGrade", { grade: b.gradeBand })}</span> : null}
             </li>
           ))}
-          <li className="text-[11.5px] text-white/60">{t("bridgeNeverCredits")}</li>
+          <li className="text-xs text-white/60">{t("bridgeNeverCredits")}</li>
         </ul>
       ) : null}
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-white/70">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/70">
         <span>{t("readingDemand", { band: target.readingDemand })}</span>
         <span>{t("language", { lang: target.instructionLanguage })}</span>
         {target.requiredAccommodations.length ? <span>{t("required", { list: target.requiredAccommodations.join(", ") })}</span> : null}
         <ContentSourceChip source={target.contentSource} />
-        <span className="font-mono text-[10.5px] text-white/50">{target.contractVersion} · {target.contractDigest.slice(0, 15)}…</span>
+        <span className="font-mono text-xs text-white/50">{target.contractVersion} · {target.contractDigest.slice(0, 15)}…</span>
       </div>
-      <p className="mt-3 text-[11.5px] text-white/60">
+      <p className="mt-3 text-xs text-white/60">
         {t("changeHint")}{" "}
         <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/curriculum`} className="font-bold text-white underline-offset-2 hover:underline">
           {t("changeLink")}
@@ -178,18 +178,18 @@ function TileRow({ tile }: { tile: AdaptiveSkillTile }) {
   return (
     <li className="flex flex-wrap items-center gap-2 py-1.5">
       <SixStateChip state={tile.state} />
-      <span className="min-w-0 flex-1 text-[13px] font-bold text-ink">
-        <span className="font-mono text-[12px]">{label}</span>
+      <span className="min-w-0 flex-1 text-sm font-bold text-ink">
+        <span className="font-mono text-xs">{label}</span>
         {tile.isBridge ? <span className="ml-2"><LessonRoleChip role="bridge" /></span> : null}
       </span>
-      <span className="text-[11.5px] text-muted">
+      <span className="text-xs text-muted">
         {tile.state === "mastered_independent"
           ? t("independentItems", { n: tile.independentItems })
           : t("supportedItems", { n: tile.supportedItems })}
         {tile.evidence?.status === "regressed" ? ` · ${t("regressed")}` : ""}
         {tile.evidence?.needsRetentionCheck ? ` · ${t("retentionDue")}` : ""}
       </span>
-      <span className="text-[11px]"><EvidenceFreshnessBadge lastAt={tile.lastAt} /></span>
+      <span className="text-xs"><EvidenceFreshnessBadge lastAt={tile.lastAt} /></span>
     </li>
   );
 }
@@ -200,26 +200,26 @@ export function SkillTilesPanel({ independent, supported, evidenceClass }: { ind
     <div className="grid gap-4 md:grid-cols-2">
       <Card padding="md">
         <div className="flex items-center justify-between">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("independent")}</h3>
+          <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("independent")}</h3>
           <EvidenceClassChip cls={independent.length ? "measured" : "not_assessed"} />
         </div>
         {independent.length ? (
           <ul className="mt-2 divide-y divide-subtle">{independent.map((tile) => <TileRow key={tile.skillId} tile={tile} />)}</ul>
         ) : (
-          <p className="mt-2 text-[12.5px] text-muted">{t("noneIndependent")}</p>
+          <p className="mt-2 text-xs text-muted">{t("noneIndependent")}</p>
         )}
       </Card>
       <Card padding="md">
         <div className="flex items-center justify-between">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("supported")}</h3>
+          <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("supported")}</h3>
           <EvidenceClassChip cls={supported.length ? "measured" : evidenceClass === "not_assessed" ? "not_assessed" : "measured"} />
         </div>
         {supported.length ? (
           <ul className="mt-2 divide-y divide-subtle">{supported.map((tile) => <TileRow key={tile.skillId} tile={tile} />)}</ul>
         ) : (
-          <p className="mt-2 text-[12.5px] text-muted">{t("noneSupported")}</p>
+          <p className="mt-2 text-xs text-muted">{t("noneSupported")}</p>
         )}
-        <p className="mt-2 text-[11.5px] text-muted">{t("supportedNote")}</p>
+        <p className="mt-2 text-xs text-muted">{t("supportedNote")}</p>
       </Card>
     </div>
   );
@@ -230,13 +230,13 @@ export function EstimateCard({ estimate, domain }: { estimate: AdaptiveDomainDet
   return (
     <Card padding="md">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
+        <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
         <EvidenceClassChip cls={estimate.evidenceClass} />
         <ConfidenceTierChip tier={estimate.confidenceTier} />
       </div>
-      <p className="mt-2 text-[14px] font-semibold leading-relaxed text-ink">{estimate.text}</p>
+      <p className="mt-2 text-sm font-semibold leading-relaxed text-ink">{estimate.text}</p>
       {estimate.independentBand || estimate.supportedBand || estimate.instructionalBand ? (
-        <p className="mt-1 text-[12px] text-muted">
+        <p className="mt-1 text-xs text-muted">
           {t("bands", {
             independent: estimate.independentBand ?? "—",
             supported: estimate.supportedBand ?? "—",
@@ -249,15 +249,15 @@ export function EstimateCard({ estimate, domain }: { estimate: AdaptiveDomainDet
         <EvidenceVolumeMeter items={estimate.volume.independentItems} required={estimate.volume.required} domain={domain} policyVersion={estimate.volume.policyVersion} />
       </div>
       {estimate.exactGradeEquivalent.shown ? (
-        <p className="mt-2 text-[11.5px] font-semibold text-ink">
+        <p className="mt-2 text-xs font-semibold text-ink">
           {t("exactGrade", { value: estimate.exactGradeEquivalent.value, expires: estimate.exactGradeEquivalent.expiresAt ?? "—" })}
         </p>
       ) : estimate.exactGradeEquivalent.reason === "scale_expired" ? (
-        <p className="mt-2 text-[11.5px] text-muted">
+        <p className="mt-2 text-xs text-muted">
           {t("scaleExpiredNotice", { date: estimate.exactGradeEquivalent.expiredAt ?? "" })}
         </p>
       ) : (
-        <p className="mt-2 text-[11.5px] text-muted">{t("noExactGrade")}</p>
+        <p className="mt-2 text-xs text-muted">{t("noExactGrade")}</p>
       )}
     </Card>
   );
@@ -273,7 +273,7 @@ export function ExternalEvidenceChip({ evidence }: { evidence: AdaptiveDomainDet
   const label = evidence.instrument === "slp_record" ? t("slpRecord") : (evidence.instrument ?? t("externalRecord"));
   const date = evidence.measuredAt ? format.dateTime(new Date(evidence.measuredAt), { dateStyle: "medium" }) : null;
   return (
-    <p data-testid="external-evidence-chip" className="mt-2 text-[11.5px] font-semibold text-muted">
+    <p data-testid="external-evidence-chip" className="mt-2 text-xs font-semibold text-muted">
       {evidence.evidenceClass === "measured"
         ? t("measured", { instrument: label, date: date ?? t("noDate") })
         : t("reported", { instrument: label })}
@@ -285,21 +285,21 @@ export function NextChecksList({ checks }: { checks: AdaptiveDomainDetail["nextC
   const t = useTranslations("adaptive.domain.nextChecks");
   return (
     <Card padding="md">
-      <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
+      <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
       {checks.length ? (
         <ul className="mt-2 space-y-1.5">
           {checks.map((c, i) => (
-            <li key={`${c.kind}-${i}`} className="flex flex-wrap items-baseline gap-2 text-[12.5px]">
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-slate-600">{t(c.kind)}</span>
+            <li key={`${c.kind}-${i}`} className="flex flex-wrap items-baseline gap-2 text-xs">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-slate-600">{t(c.kind)}</span>
               <span className="text-ink">{c.label}</span>
               <span className="text-muted">{c.dueAt ? t("dueAfter", { date: new Date(c.dueAt).toLocaleDateString() }) : t("noDate")}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-[12.5px] text-muted">{t("none")}</p>
+        <p className="mt-2 text-xs text-muted">{t("none")}</p>
       )}
-      <p className="mt-2 text-[11.5px] text-muted">{t("notScheduledNote")}</p>
+      <p className="mt-2 text-xs text-muted">{t("notScheduledNote")}</p>
     </Card>
   );
 }
@@ -311,17 +311,17 @@ export function WhyPanel({ ledger, policyVersion }: { ledger: AdaptiveDomainDeta
     <Card padding="md">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between text-left">
         <span>
-          <span className="block font-heading text-[15px] font-bold text-ink">{t("heading")}</span>
-          <span className="block text-[12px] text-muted">{t("sub", { n: ledger.length })}</span>
+          <span className="block font-heading text-base font-bold text-ink">{t("heading")}</span>
+          <span className="block text-xs text-muted">{t("sub", { n: ledger.length })}</span>
         </span>
-        <span className="text-[12px] font-bold text-violet-700">{open ? t("collapse") : t("expand")}</span>
+        <span className="text-xs font-bold text-violet-700">{open ? t("collapse") : t("expand")}</span>
       </button>
       {open ? (
         ledger.length ? (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full border-collapse text-[12px]">
+            <table className="w-full border-collapse text-xs">
               <thead>
-                <tr className="border-b border-subtle text-left text-[10.5px] uppercase tracking-wide text-muted-faint">
+                <tr className="border-b border-subtle text-left text-xs uppercase tracking-wide text-muted-faint">
                   <th className="py-1.5 pr-3">{t("cols.item")}</th>
                   <th className="py-1.5 pr-3">{t("cols.objective")}</th>
                   <th className="py-1.5 pr-3">{t("cols.independence")}</th>
@@ -335,7 +335,7 @@ export function WhyPanel({ ledger, policyVersion }: { ledger: AdaptiveDomainDeta
               <tbody>
                 {ledger.map((row) => (
                   <tr key={row.id} className="border-b border-subtle align-top">
-                    <td className="py-1.5 pr-3 font-mono text-[11px]">{row.id.slice(0, 8)}</td>
+                    <td className="py-1.5 pr-3 font-mono text-xs">{row.id.slice(0, 8)}</td>
                     <td className="py-1.5 pr-3">
                       <span className="font-mono">{row.standardCode ?? row.skillId}</span>
                       {row.isBridge ? <span className="ml-1"><LessonRoleChip role="bridge" /></span> : null}
@@ -353,7 +353,7 @@ export function WhyPanel({ ledger, policyVersion }: { ledger: AdaptiveDomainDeta
                       {row.countsTowardMastery ? t("counts") : t(row.reasonCode ? `reason.${row.reasonCode}` : "notCounted")}
                     </td>
                     <td className="py-1.5 pr-3 text-muted">
-                      <span className="font-mono text-[11px]">{row.sessionId.slice(0, 8)}</span> · {row.at ? new Date(row.at).toLocaleDateString() : "—"}
+                      <span className="font-mono text-xs">{row.sessionId.slice(0, 8)}</span> · {row.at ? new Date(row.at).toLocaleDateString() : "—"}
                     </td>
                   </tr>
                 ))}
@@ -361,10 +361,10 @@ export function WhyPanel({ ledger, policyVersion }: { ledger: AdaptiveDomainDeta
             </table>
           </div>
         ) : (
-          <p className="mt-3 text-[12.5px] text-muted">{t("empty")}</p>
+          <p className="mt-3 text-xs text-muted">{t("empty")}</p>
         )
       ) : null}
-      <p className="mt-3 text-[11.5px] text-muted">{t("rule", { policy: policyVersion })}</p>
+      <p className="mt-3 text-xs text-muted">{t("rule", { policy: policyVersion })}</p>
     </Card>
   );
 }

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readLearnersSource } from "@/lib/platform-api/server";
 import { LearnersClient } from "./LearnersClient";
+import { getTranslations } from "next-intl/server";
 
 /**
  * /platform/learners — cross-tenant directory (minimised PII). Opening a profile
@@ -11,6 +12,7 @@ import { LearnersClient } from "./LearnersClient";
  */
 export default async function LearnersPage() {
   const session = await requireConsole("learners");
+  const t = await getTranslations("platformB.learners");
   const canImpersonate = mayManage(session, "learners");
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time, so the
@@ -25,17 +27,17 @@ export default async function LearnersPage() {
   return (
     <>
       <PageHeader
-        title="Learners"
-        subtitle="Cross-tenant learner directory. PII is FERPA/COPPA Tier-1 — minimised here, field-scoped and audited on view."
+        title={t("learners")}
+        subtitle={t("directoryDescription")}
         actions={<ReadOnlyPill />}
       />
       <StatStrip
         provenance={src}
         items={[
-          { label: "Learners", value: v(learners.length.toLocaleString()) },
-          { label: "Needs review", value: v(String(review)), tone: review ? "warn" : "ok" },
-          { label: "Level 4–5", value: v(String(lv45)), tone: "info" },
-          { label: "Tenants", value: v(String(new Set(learners.map((l) => l.tenant)).size)) },
+          { label: t("learners"), value: v(learners.length.toLocaleString()) },
+          { label: t("needsReview"), value: v(String(review)), tone: review ? "warn" : "ok" },
+          { label: t("level45"), value: v(String(lv45)), tone: "info" },
+          { label: t("tenants"), value: v(String(new Set(learners.map((l) => l.tenant)).size)) },
         ]}
       />
       <LearnersClient canImpersonate={canImpersonate} operator={operatorOf(session)} />

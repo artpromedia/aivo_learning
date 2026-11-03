@@ -185,8 +185,8 @@ export function AttachmentUploader({
   if (disabledReason) {
     return (
       <div>
-        <span className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("label")} <span className="font-normal text-[#6B6485]">{t("optional")}</span></span>
-        <div className="flex items-center gap-2 rounded-[12px] border border-dashed border-[#E6E0F4] bg-[#FBFAFE] px-3.5 py-3 text-[13.5px] text-[#6B6485]">
+        <span className="mb-1.5 block text-sm font-bold text-ink">{t("label")} <span className="font-normal text-muted">{t("optional")}</span></span>
+        <div className="flex items-center gap-2 rounded-md border border-dashed border-default bg-surface px-3.5 py-3 text-sm text-muted">
           <AlertCircle className="size-4 shrink-0" aria-hidden />
           {disabledReason}
         </div>
@@ -196,8 +196,8 @@ export function AttachmentUploader({
 
   return (
     <div>
-      <span id="attachments-label" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">
-        {t("label")} <span className="font-normal text-[#6B6485]">{t("optional")}</span>
+      <span id="attachments-label" className="mb-1.5 block text-sm font-bold text-ink">
+        {t("label")} <span className="font-normal text-muted">{t("optional")}</span>
       </span>
       <span aria-live="polite" className="sr-only">{announce}</span>
 
@@ -215,8 +215,8 @@ export function AttachmentUploader({
           if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
         }}
         aria-describedby="attachments-hint"
-        className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-[12px] border border-dashed px-3.5 py-3 text-[14px] font-semibold transition focus-visible:ring-2 focus-visible:ring-primary/30 ${
-          dragOver ? "border-primary bg-[#F7F3FE] text-primary" : "border-[#D6CEEC] bg-[#FBFAFE] text-[#5B5470] hover:border-primary/60"
+        className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3.5 py-3 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-primary/30 ${
+          dragOver ? "border-primary bg-surface text-primary" : "border-default bg-surface text-muted hover:border-primary/60"
         }`}
       >
         <Paperclip className="size-4" aria-hidden />
@@ -235,44 +235,44 @@ export function AttachmentUploader({
           e.target.value = "";
         }}
       />
-      <p id="attachments-hint" className="mt-1 text-[13px] text-[#6B6485]">{t("hint")}</p>
+      <p id="attachments-hint" className="mt-1 text-sm text-muted">{t("hint")}</p>
 
       {chips.length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1.5" aria-label={t("listLabel")}>
           {chips.map((chip) => (
-            <li key={chip.key} className="rounded-[12px] border border-[#EFEAF8] bg-white px-3 py-2">
+            <li key={chip.key} className="rounded-lg border border-default bg-canvas px-3 py-2">
               <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-[#1C1733]">
-                  {chip.file.name} <span className="font-normal text-[#6B6485]">· {humanSize(chip.file.size)}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                  {chip.file.name} <span className="font-normal text-muted">· {humanSize(chip.file.size)}</span>
                 </span>
                 {chip.state.phase === "uploading" ? (
                   <>
-                    <span className="text-[12.5px] font-bold text-primary">{t("uploadingPct", { pct: chip.state.pct })}</span>
-                    <button type="button" onClick={() => cancel(chip)} className="flex size-8 items-center justify-center rounded-lg text-[#6B6485] hover:bg-[#F3EEFE]" aria-label={t("cancelAria", { name: chip.file.name })}>
+                    <span className="text-xs font-bold text-primary">{t("uploadingPct", { pct: chip.state.pct })}</span>
+                    <button type="button" onClick={() => cancel(chip)} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-hover" aria-label={t("cancelAria", { name: chip.file.name })}>
                       <X className="size-4" aria-hidden />
                     </button>
                   </>
                 ) : chip.state.phase === "attached" ? (
                   <>
-                    <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#15803D]">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--status-ok-fg)]">
                       <CheckCircle2 className="size-3.5" aria-hidden /> {t("attached")}
                     </span>
                     {/* pending_scan = quarantined until a clean verdict ("unscanned" = legacy server copy) */}
                     {chip.state.scanStatus === "pending_scan" || chip.state.scanStatus === "unscanned" ? (
-                      <span className="inline-flex items-center gap-1 rounded-pill bg-[#FFF8EE] px-2 py-0.5 text-[11.5px] font-bold text-[#B45309]" title={t("unscannedTitle")}>
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs font-bold text-[var(--status-warn-fg)]" title={t("unscannedTitle")}>
                         <ShieldAlert className="size-3" aria-hidden /> {t("unscanned")}
                       </span>
                     ) : null}
-                    <button type="button" onClick={() => remove(chip)} className="flex size-8 items-center justify-center rounded-lg text-[#6B6485] hover:bg-[#F3EEFE]" aria-label={t("removeAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => remove(chip)} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-hover" aria-label={t("removeAria", { name: chip.file.name })}>
                       <X className="size-4" aria-hidden />
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => retry(chip)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[12.5px] font-bold text-primary hover:bg-[#F3EEFE]" aria-label={t("retryAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => retry(chip)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-surface-hover" aria-label={t("retryAria", { name: chip.file.name })}>
                       <RefreshCw className="size-3.5" aria-hidden /> {t("retry")}
                     </button>
-                    <button type="button" onClick={() => remove(chip)} className="flex size-8 items-center justify-center rounded-lg text-[#6B6485] hover:bg-[#F3EEFE]" aria-label={t("removeAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => remove(chip)} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-hover" aria-label={t("removeAria", { name: chip.file.name })}>
                       <X className="size-4" aria-hidden />
                     </button>
                   </>
@@ -285,13 +285,13 @@ export function AttachmentUploader({
                   aria-valuemax={100}
                   aria-valuenow={chip.state.pct}
                   aria-label={t("progressAria", { name: chip.file.name })}
-                  className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-[#F3EEFE]"
+                  className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-surface-hover"
                 >
                   <div className="h-full rounded-pill bg-primary transition-[width]" style={{ width: `${chip.state.pct}%` }} />
                 </div>
               ) : null}
               {chip.state.phase === "failed" ? (
-                <p role="alert" className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-error">
+                <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-semibold text-error">
                   <AlertCircle className="size-3.5 shrink-0" aria-hidden /> {chip.state.reason}
                 </p>
               ) : null}

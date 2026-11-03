@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, Share, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
 import { api } from "@mobile/shared";
 import type { Result } from "@mobile/shared";
 import type { ResourceLibrary, ResourceLibraryItem, SavedResourceRef } from "@/lib/api";
@@ -10,9 +11,9 @@ import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { MobileButton, MobileCard, MobileState } from "@mobile/components/mobile-foundation";
+import { ResultState, ScreenTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
 
 /**
  * Exact resource article by slug (web /parent/resources/[slug] and
@@ -34,6 +35,7 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const isCaregiver = role === "caregiver";
   const t = useTranslations(isCaregiver ? "caregiver.resources" : "parent.resources");
+  const resourceT = useTranslations("mobileStaffCaregiver.resources");
   const td = useTranslations("mobile.pages.resourceDetail");
   const tc = useTranslations("common");
 
@@ -44,6 +46,7 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
     undefined as never,
   );
   const [savedOverride, setSavedOverride] = React.useState<SavedResourceRef[] | null>(null);
+  const [saveError, setSaveError] = React.useState(false);
 
   const backToLibrary = () => {
     if (canGoBack) goBack();
@@ -64,10 +67,11 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
   }
 
   return (
-    <DataState<ResourceLibrary | undefined> r={content} isEmpty={(d) => !d}>
+    <ResultState<ResourceLibrary | undefined> r={content}>
       {(data) => {
+        if (!data) return <MobileState kind="unavailable" onRetry={content.reload} />;
         if (isCaregiver) {
-          const card = (data!.cards ?? []).find((c) => slugifyGuideTitle(c.title) === slug);
+          const card = (data.cards ?? []).find((c) => slugifyGuideTitle(c.title) === slug);
           if (!card) {
             return (
               <RecoveryCard
@@ -83,10 +87,10 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
             <View style={tablet ? { maxWidth: 700 } : undefined}>
               <BackRow label={t("title")} onPress={backToLibrary} />
               <View style={s.cgHead}>
-                <Text style={s.cgEmoji}>{card.emoji}</Text>
+                <Icon name="resources" color={C.primary} size={24} />
                 <Text style={s.h1} accessibilityRole="header">{card.title}</Text>
               </View>
-              <Card><Text style={s.paragraph}>{body}</Text></Card>
+              <MobileCard><Text style={s.paragraph}>{body}</Text></MobileCard>
               <ShareButton label={td("share")} path={`/caregiver/resources/${slug}`} title={card.title} />
             </View>
           );
@@ -95,8 +99,8 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
         // Parent: the server library items already carry their stable keys
         // (materialized from the same catalogs the web page re-keys), so the
         // shared resolveGuide matches key-first, slugified-title second.
-        const recommended = data!.recommended ?? [];
-        const library = data!.library ?? [];
+        const recommended = data.recommended ?? [];
+        const library = data.library ?? [];
         const item = resolveGuide(slug, [...recommended, ...library]);
         if (!item) {
           return (
@@ -108,7 +112,7 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
             />
           );
         }
-        const savedList = savedOverride ?? data!.saved ?? [];
+        const savedList = savedOverride ?? data.saved ?? [];
         const saved = savedList.some((r) => r.resourceKey === item.key);
         const category = data!.categories?.[item.cat] ?? t(`categories.${item.cat}`);
         // The written guide body from the shared catalog; a missing article
@@ -125,28 +129,35 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
           .slice(0, 3);
 
         const toggleSave = async () => {
-          const res = await api.setResourceSaved(item.key, !saved, { title: item.title, category: item.cat });
-          if (res.status === "success" && res.data) setSavedOverride(res.data.saved);
+          setSaveError(false);
+          try {
+            const res = await api.setResourceSaved(item.key, !saved, { title: item.title, category: item.cat });
+            if (res.status === "success" && res.data) setSavedOverride(res.data.saved);
+            else setSaveError(true);
+          } catch {
+            setSaveError(true);
+          }
         };
 
         return (
           <View style={tablet ? { maxWidth: 700 } : undefined}>
             <BackRow label={t("title")} onPress={backToLibrary} />
-            <Text style={s.h1} accessibilityRole="header">{item.title}</Text>
+            <ScreenTitle title={item.title} />
             <View style={s.metaRow}>
-              <Tag label={category} tone="info" />
+              <StatusBadge label={category} tone="info" />
               <Pressable
                 onPress={toggleSave}
                 accessibilityRole="button"
                 accessibilityState={{ selected: saved }}
-                accessibilityLabel={`${saved ? t("unsave") : t("save")}: ${item.title}`}
+                accessibilityLabel={`${saved ? resourceT("unsave") : resourceT("save")}: ${item.title}`}
                 style={s.saveBtn}
               >
-                <Text style={[s.saveStar, saved && { color: C.primary }]}>{saved ? "★" : "☆"}</Text>
-                <Text style={s.saveLabel}>{saved ? t("savedTag") : t("save")}</Text>
+                <Icon name="resources" color={saved ? C.primary : C.muted} size={20} />
+                <Text style={s.saveLabel}>{saved ? resourceT("savedTag") : resourceT("save")}</Text>
               </Pressable>
             </View>
-            <Card style={{ marginTop: 14 }}>
+            {saveError ? <MobileState kind="error" /> : null}
+            <MobileCard style={{ marginTop: SPACE.md }}>
               {article ? (
                 <>
                   <Text style={s.paragraph}>{article.intro}</Text>
@@ -157,19 +168,19 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
                     </View>
                   ))}
                   <View style={s.takeaway}>
-                    <Text style={s.takeawayLabel}>{t("articleTakeaway")}</Text>
+                    <Text style={s.takeawayLabel}>{resourceT("articleTakeaway")}</Text>
                     <Text style={s.takeawayText}>{article.takeaway}</Text>
                   </View>
                 </>
               ) : (
                 <Text style={s.paragraph}>{item.desc}</Text>
               )}
-            </Card>
+            </MobileCard>
             <ShareButton label={td("share")} path={`/parent/resources/${slug}`} title={item.title} />
             {related.length > 0 ? (
               <>
                 <Text style={s.relatedHead}>{td("related")}</Text>
-                <View style={{ gap: 10 }}>
+                <View style={{ gap: SPACE.sm }}>
                   {related.map((r) => (
                     <RelatedRow key={r.key} item={r} intentPath={`/parent/resources/${slugifyGuideTitle(r.title)}`} />
                   ))}
@@ -179,7 +190,7 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
           </View>
         );
       }}
-    </DataState>
+    </ResultState>
   );
 }
 
@@ -196,11 +207,7 @@ function ShareButton({ label, path, title }: { label: string; path: string; titl
     // The canonical web URL — the same record on either platform.
     void Share.share({ message: `${title}\n${apiUrl(path)}` }).catch(() => {});
   };
-  return (
-    <Pressable onPress={share} accessibilityRole="button" style={s.shareBtn}>
-      <Text style={s.shareText}>{label}</Text>
-    </Pressable>
-  );
+  return <MobileButton label={label} variant="outline" onPress={share} />;
 }
 
 function RelatedRow({ item, intentPath }: { item: ResourceLibraryItem & { key: string }; intentPath: string }) {
@@ -229,25 +236,21 @@ function RelatedRow({ item, intentPath }: { item: ResourceLibraryItem & { key: s
 }
 
 const s = StyleSheet.create({
-  back: { alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", marginBottom: 6 },
-  backText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
-  h1: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, marginTop: 4 },
-  h2: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5, color: C.ink },
-  metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
-  saveBtn: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: TARGET.min, paddingHorizontal: 8 },
-  saveStar: { fontSize: 20, color: C.muted },
-  saveLabel: { fontWeight: "800", fontSize: 12.5, color: C.ink2 },
-  paragraph: { fontSize: 14.5, lineHeight: 22, color: C.ink2, fontFamily: FONT.adultRegular },
-  takeaway: { marginTop: 18, borderWidth: 2, borderColor: C.primaryWash3, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 14 },
-  takeawayLabel: { fontSize: 11.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5, color: C.primary },
-  takeawayText: { marginTop: 4, fontSize: 14, fontWeight: "700", lineHeight: 21, color: C.ink },
-  shareBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: TARGET.min, justifyContent: "center", marginTop: 14, ...shadow(2) },
-  shareText: { fontWeight: "800", fontSize: 13.5, color: C.primary },
-  relatedHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginTop: 20, marginBottom: 10 },
-  relatedRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14 },
+  back: { alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", marginBottom: SPACE.xs },
+  backText: { color: C.primary, fontWeight: "800", fontSize: 14 },
+  h1: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginTop: SPACE.xs },
+  h2: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink },
+  metaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: SPACE.sm },
+  saveBtn: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, minHeight: TARGET.min, paddingHorizontal: SPACE.xs },
+  saveLabel: { fontWeight: "800", fontSize: 12, color: C.ink2 },
+  paragraph: { fontSize: 16, lineHeight: 22, color: C.ink2, fontFamily: FONT.adultRegular },
+  takeaway: { marginTop: SPACE.lg, borderWidth: 2, borderColor: C.primaryWash3, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: SPACE.md },
+  takeawayLabel: { fontSize: 12, fontWeight: "800", letterSpacing: 0.5, color: C.primary },
+  takeawayText: { marginTop: SPACE.xs, fontSize: 16, fontWeight: "700", lineHeight: 21, color: C.ink },
+  relatedHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, marginTop: SPACE.lg, marginBottom: SPACE.sm },
+  relatedRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: SPACE.md },
   relatedTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
-  relatedDesc: { fontSize: 12.5, color: C.muted, marginTop: 2 },
+  relatedDesc: { fontSize: 14, color: C.muted, marginTop: SPACE.xs },
   relatedArrow: { fontWeight: "800", fontSize: 16, color: C.muted },
-  cgHead: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4, marginBottom: 12 },
-  cgEmoji: { fontSize: 26 },
+  cgHead: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginTop: SPACE.xs, marginBottom: SPACE.sm },
 });

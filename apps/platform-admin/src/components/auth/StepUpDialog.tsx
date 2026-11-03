@@ -204,48 +204,48 @@ export function StepUpDialog({
         <p className="mt-1.5 text-sm leading-snug text-slate-500">{t("subtitle")}</p>
 
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-plane-100 bg-plane-50 px-[15px] py-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-aivo-primary-light to-aivo-primary text-[14px] font-extrabold text-white">{operator.initials}</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-aivo-primary-light to-aivo-primary text-sm font-extrabold text-white">{operator.initials}</span>
           <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-bold text-ink">{operator.name}</div>
-            <div className="text-[12px] text-slate-400">{operator.email}</div>
+            <div className="text-sm font-bold text-ink">{operator.name}</div>
+            <div className="text-xs text-slate-500">{operator.email}</div>
           </div>
-          <span className="rounded-full border border-aivo-primary/30 bg-aivo-primary/5 px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.04em] text-aivo-primary-dark uppercase">{t("signedIn")}</span>
+          <span className="rounded-full border border-aivo-primary/30 bg-aivo-primary/5 px-2.5 py-0.5 text-xs font-extrabold text-aivo-primary-dark">{t("signedIn")}</span>
         </div>
 
         <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
           <AlertTriangle className="mt-px h-4 w-4 shrink-0 text-amber-700" />
-          <div className="text-[12.5px] leading-snug text-amber-800">
+          <div className="text-xs leading-snug text-amber-800">
             {t.rich("elevating", { action: () => <strong>{actionLabel}</strong> })}
           </div>
         </div>
 
         {phase === null ? (
           <>
-            <button onClick={passkey} disabled={busy} className="mt-[18px] flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-aivo-primary/30 bg-aivo-primary/5 text-[14.5px] font-bold text-aivo-primary-dark hover:bg-aivo-primary/10">
+            <button onClick={passkey} disabled={busy} className="mt-[18px] flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-aivo-primary/30 bg-aivo-primary/5 text-sm font-bold text-aivo-primary-dark hover:bg-aivo-primary/10">
               <Fingerprint className="h-[19px] w-[19px]" /> {t("verifyPasskey")}
             </button>
 
             <div className="my-4 flex items-center gap-3">
               <span className="h-px flex-1 bg-plane-200" />
-              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-slate-400">{t("orCode")}</span>
+              <span className="text-xs font-bold text-slate-500">{t("orCode")}</span>
               <span className="h-px flex-1 bg-plane-200" />
             </div>
 
             <div className="flex flex-col gap-2">
-              <button onClick={() => void startCode("totp")} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-plane-200 text-[13.5px] font-bold text-slate-700 hover:bg-plane-50">
+              <button onClick={() => void startCode("totp")} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-plane-200 text-sm font-bold text-slate-700 hover:bg-plane-50">
                 <KeyRound className="h-4 w-4" /> {t("totpButton")}
               </button>
-              <button onClick={() => void startCode("email")} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-plane-200 text-[13.5px] font-bold text-slate-700 hover:bg-plane-50">
+              <button onClick={() => void startCode("email")} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-plane-200 text-sm font-bold text-slate-700 hover:bg-plane-50">
                 <Mail className="h-4 w-4" /> {t("emailButton")}
               </button>
-              <button onClick={() => void startCode("recovery")} disabled={busy} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl text-[12.5px] font-bold text-slate-500 hover:text-slate-700">
+              <button onClick={() => void startCode("recovery")} disabled={busy} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700">
                 <LifeBuoy className="h-3.5 w-3.5" /> {t("recoveryButton")}
               </button>
             </div>
           </>
         ) : phase.kind === "recovery" ? (
           <div className="mt-[18px] flex flex-col gap-2.5">
-            <p className="text-[13px] leading-snug text-slate-600">
+            <p className="text-sm leading-snug text-slate-600">
               {t("recoveryHelp")}
             </p>
             <input
@@ -257,7 +257,7 @@ export function StepUpDialog({
               onChange={(e) => setRecoveryCode(e.target.value)}
               placeholder={t("recoveryPlaceholder")}
               aria-label={t("recoveryAria")}
-              className="h-12 w-full rounded-xl border border-plane-200 px-3.5 font-mono text-[14px] tracking-[0.06em] text-ink outline-none focus:border-aivo-primary"
+              className="h-12 w-full rounded-xl border border-plane-200 px-3.5 font-mono text-sm tracking-[0.06em] text-ink outline-none focus:border-aivo-primary"
             />
             <Button
               disabled={busy || recoveryCode.trim().length < 6}
@@ -266,13 +266,13 @@ export function StepUpDialog({
             >
               {t("verifyRecovery")}
             </Button>
-            <button onClick={() => { setPhase(null); setRecoveryCode(""); setError(null); }} disabled={busy} className="text-[12.5px] font-bold text-slate-500 hover:text-slate-700">
+            <button onClick={() => { setPhase(null); setRecoveryCode(""); setError(null); }} disabled={busy} className="text-xs font-bold text-slate-500 hover:text-slate-700">
               {t("back")}
             </button>
           </div>
         ) : (
           <div className="mt-[18px] flex flex-col gap-2.5">
-            <p className="text-[13px] leading-snug text-slate-600">
+            <p className="text-sm leading-snug text-slate-600">
               {phase.issuedFactor === "email"
                 ? t.rich("emailSent", {
                     dest: () => <strong>{phase.sentTo ?? t("emailFallbackDest")}</strong>,
@@ -284,18 +284,18 @@ export function StepUpDialog({
               <button
                 onClick={() => void startCode(phase.kind)}
                 disabled={busy}
-                className="self-start text-[12.5px] font-bold text-aivo-primary-dark hover:underline"
+                className="self-start text-xs font-bold text-aivo-primary-dark hover:underline"
               >
                 {t("resend")}
               </button>
             ) : null}
-            <button onClick={() => { setPhase(null); setError(null); }} disabled={busy} className="self-start text-[12.5px] font-bold text-slate-500 hover:text-slate-700">
+            <button onClick={() => { setPhase(null); setError(null); }} disabled={busy} className="self-start text-xs font-bold text-slate-500 hover:text-slate-700">
               {t("back")}
             </button>
           </div>
         )}
 
-        {error ? <div className="mt-4 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">{t(error)}</div> : null}
+        {error ? <div className="mt-4 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-sm font-semibold text-red-700">{t(error)}</div> : null}
 
         <Button variant="ghost" onClick={onClose} className="mt-2.5 h-11 w-full">{t("cancel")}</Button>
       </div>

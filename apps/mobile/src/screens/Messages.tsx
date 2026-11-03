@@ -1,6 +1,8 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { ResultState, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
+import { MobileCard, MobileButton, MobileField as ComposerField } from "@mobile/components/mobile-foundation";
+import { View, Text, Pressable, TextInput as NativeTextInput, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Conversation, Message } from "@mobile/shared";
 import type { ThreadRead } from "@/lib/api";
@@ -9,36 +11,17 @@ import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { DataState } from "@mobile/components/StateKit";
+
 import { Avatar } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { formatDateTime } from "@/lib/time";
-import {
-  BLOCK_COPY,
-  ROW_ACCESS_KEY,
-  blockBodyKey,
-  blockReasonForAccess,
-  blockReasonForRefusal,
-  endSupersedingRefusal,
-  historyCutoff,
-  historyWithheld,
-  historyWithheldBodyKey,
-  readPathAccess,
-  readPathDisagrees,
-  transientSupersedingRefusal,
-  type ThreadAccessLike,
-  type ThreadBlockReason,
-} from "@/lib/messaging/threadAccess";
+import { BLOCK_COPY, ROW_ACCESS_KEY, blockBodyKey, blockReasonForAccess, blockReasonForRefusal, endSupersedingRefusal, historyCutoff, historyWithheld, historyWithheldBodyKey, readPathAccess, readPathDisagrees, transientSupersedingRefusal, type ThreadAccessLike, type ThreadBlockReason } from "@/lib/messaging/threadAccess";
 import { participantsLine } from "@/lib/messaging/participantsLine";
 import type { ThreadLearner } from "@/lib/messaging/threadLearners";
-import {
-  classifySendFailure,
-  refusalAccess,
-  refusalCode,
-  subjectLabel,
-  threadSubject,
-  type ThreadSubject,
-} from "@/components/parent/views/messages/threadScope";
+import { classifySendFailure, refusalAccess, refusalCode, subjectLabel, threadSubject, type ThreadSubject } from "@/components/parent/views/messages/threadScope";
+
+type TextInput = NativeTextInput;
+const TextInput = ComposerField;
 
 /**
  * Shared messages for every adult role — listConversations is user-scoped, so the same screen
@@ -80,7 +63,7 @@ export function Messages() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
       {role === "parent" ? <HighlightsCard /> : null}
-      <DataState<Conversation[]> r={threads} isEmpty={(d) => !d || d.length === 0}>
+      <ResultState<Conversation[]> r={threads} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
             {list.map((c) => {
@@ -88,7 +71,7 @@ export function Messages() {
               const rowAccess = blockReasonForAccess(c.access);
               return (
                 <Pressable key={c.id} onPress={() => setOpen(c)} accessibilityRole="button">
-                  <View style={s.threadRow}>
+                  <MobileCard style={s.threadRow}>
                     <Avatar text={c.initials} bg={c.avatarColor} size={44} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.threadName} numberOfLines={1}>{c.name}</Text>
@@ -105,13 +88,13 @@ export function Messages() {
                       ) : null}
                     </View>
                     {c.unread > 0 ? <View style={s.badge}><Text style={s.badgeText}>{c.unread}</Text></View> : null}
-                  </View>
+                  </MobileCard>
                 </Pressable>
               );
             })}
           </View>
         )}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
@@ -149,24 +132,12 @@ type Refusal =
  */
 function HighlightsCard() {
   const t = useTranslations("mobile.pages.messages");
-  const rows: { label: string; val: string; valColor: string; iconName: string; iconColor: string }[] = [
-    { label: t("hlReading"), val: "↑ 18%", valColor: C.teal, iconName: "check", iconColor: C.teal },
-    { label: t("hlTimeOnTask"), val: "↑ 15 min", valColor: C.teal, iconName: "check", iconColor: C.teal },
-    { label: t("hlSightWords"), val: t("hlGreatJob"), valColor: C.warnInkStrong, iconName: "rewards", iconColor: C.warnInkStrong },
-  ];
+  const tm = useTranslations("mobileStaffCaregiver.messages");
   return (
-    <View style={s.highlights}>
+    <MobileCard style={s.highlights}>
       <Text style={s.highlightsTitle}>{t("highlightsTitle")}</Text>
-      <View style={{ gap: 6 }}>
-        {rows.map((r) => (
-          <View key={r.label} style={s.highlightsRow}>
-            <Icon name={r.iconName} size={14} color={r.iconColor} strokeWidth={2.4} />
-            <Text style={s.highlightsLabel}>{r.label}</Text>
-            <Text style={[s.highlightsVal, { color: r.valColor }]}>{r.val}</Text>
-          </View>
-        ))}
-      </View>
-    </View>
+      <UnavailableValue reason={tm("highlightsUnavailable")} />
+    </MobileCard>
   );
 }
 
@@ -506,10 +477,7 @@ function Thread({
 
   return (
     <View>
-      <Pressable onPress={onBack} style={s.back} accessibilityRole="button">
-        <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>{t("title")}</Text>
-      </Pressable>
+      <MobileButton onPress={onBack} variant="outline" icon="chevronLeft" label={t("title")} />
       <Text style={s.title} numberOfLines={1}>{convo.name}</Text>
       {/* Which child, from the reader's own list (or the truthful caption), and
           the recipients the service named — under the subject in every state. */}
@@ -518,9 +486,9 @@ function Thread({
       {/* A re-read that failed over a transcript the reader had renders that
           transcript (held), with the stale note below — never the error state
           over a blank pane; a FIRST load that failed still renders the error. */}
-      <DataState<ThreadRead> r={shownRead} isEmpty={() => false}>
+      <ResultState<ThreadRead> r={shownRead} isEmpty={() => false}>
         {({ messages: msgs }) => (
-          <View style={{ gap: 8, marginTop: 10 }}>
+          <View style={{ gap: SPACE.sm, marginTop: 10 }}>
             {withheld ? (
               // C02 `historyWithheld`: no trustworthy cutoff exists, so the
               // service returned no history — an explained state, not "no messages".
@@ -546,7 +514,7 @@ function Thread({
             ) : null}
           </View>
         )}
-      </DataState>
+      </ResultState>
       {historyStale ? (
         // What is above is real, just possibly older than the server's — and
         // the `access` it stated (cutoff, closed composer) is kept, not dropped.
@@ -554,9 +522,7 @@ function Thread({
           <Text style={[s.bannerTitle, s.bannerInkWarn]}>◷ {ts("staleTitle")}</Text>
           {/* "…before replying" only while replying is possible (verifier round-9 F2). */}
           <Text style={[s.bannerBody, s.bannerInkWarn]}>{blocked ? ts("staleBodyClosed") : ts("staleBody")}</Text>
-          <Pressable onPress={r.reload} accessibilityRole="button" style={s.bannerAction}>
-            <Text style={s.bannerActionText}>{ts("refresh")}</Text>
-          </Pressable>
+          <MobileButton onPress={r.reload} variant="outline" label={ts("refresh")} />
         </View>
       ) : null}
       {mismatchBanner ? (
@@ -592,94 +558,83 @@ function Thread({
         <View style={s.sendErr} accessibilityLiveRegion="polite"><Text style={s.sendErrText}>{sendErr}</Text></View>
       ) : null}
       <View style={s.composer}>
-        <TextInput
-          ref={inputRef}
-          value={draft}
-          onChangeText={(v) => {
-            setDraft(v);
-            // An emptied box holds no refused words: the mismatch (and the
-            // Send pinned to the composed-for learner) ends here.
-            if (refusal?.kind === "mismatch" && v.trim() === "") setRefusal(null);
-          }}
-          editable={!composerOff}
-          // Whether the keyboard is in the box, so a composer that closes
-          // under it can hand the accessibility focus to the banner (see above).
-          onFocus={() => {
-            inputHasFocus.current = true;
-          }}
-          onBlur={() => {
-            inputHasFocus.current = false;
-          }}
-          // The closed box says so itself, and points a screen reader at the
-          // reason it is closed — the ACCESS explanation, never the mismatch one.
-          placeholder={blocked ? ts("composerOff") : t("composerPlaceholder")}
-          placeholderTextColor={C.muted}
-          accessibilityLabel={t("composerPlaceholder")}
-          accessibilityHint={blocked && blockedBanner ? `${blockedBanner.title}. ${blockedBanner.body}` : undefined}
-          accessibilityState={{ disabled: composerOff }}
-          style={[s.input, blocked && { opacity: 0.6 }]}
-          multiline
-        />
-        <Pressable
+        <View style={{ flex: 1 }}>
+          <TextInput
+            ref={inputRef}
+            label={t("composerPlaceholder")}
+            value={draft}
+            onChangeText={(v) => {
+              setDraft(v);
+              if (refusal?.kind === "mismatch" && v.trim() === "") setRefusal(null);
+            }}
+            editable={!composerOff}
+            onFocus={() => {
+              inputHasFocus.current = true;
+            }}
+            onBlur={() => {
+              inputHasFocus.current = false;
+            }}
+            placeholder={blocked ? ts("composerOff") : t("composerPlaceholder")}
+            accessibilityHint={blocked && blockedBanner ? `${blockedBanner.title}. ${blockedBanner.body}` : undefined}
+            accessibilityState={{ disabled: composerOff }}
+            style={[s.input, blocked && { opacity: 0.6 }]}
+            multiline
+          />
+        </View>
+        <MobileButton
           onPress={send}
           disabled={composerOff || !draft.trim()}
-          style={[s.sendBtn, (composerOff || !draft.trim()) && { opacity: 0.5 }]}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: composerOff || !draft.trim() }}
-        >
-          <Text style={s.sendText}>{sending ? "…" : t("send")}</Text>
-        </Pressable>
+          loading={sending}
+          label={sending ? "…" : t("send")}
+        />
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14 },
   // The child caption and the recipients line wrap freely (no numberOfLines): read in full.
-  about: { fontSize: 12.5, fontWeight: "700", color: C.primary, marginTop: 2 },
-  withLine: { fontSize: 12.5, fontWeight: "700", color: C.muted, marginTop: 2 },
-  rowAbout: { fontSize: 11.5, fontWeight: "700", color: C.primary, marginTop: 1 },
-  threadRow: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 12 },
-  threadName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  preview: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  about: { fontSize: 12, fontWeight: "700", color: C.primary, marginTop: 2 },
+  withLine: { fontSize: 12, fontWeight: "700", color: C.muted, marginTop: 2 },
+  rowAbout: { fontSize: 12, fontWeight: "700", color: C.primary, marginTop: 1 },
+  threadRow: { flexDirection: "row", alignItems: "center", gap: SPACE.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: SPACE.md },
+  threadName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
+  preview: { fontSize: 12, color: C.muted, marginTop: 2 },
+  badge: { minWidth: 22, height: 22, borderRadius: RADIUS.md, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   badgeText: { color: C.white, fontWeight: "800", fontSize: 12 },
-  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 10 },
+  back: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, marginBottom: 10 },
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
-  bubble: { maxWidth: "84%", borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 9 },
+  bubble: { maxWidth: "84%", borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 9 },
   mine: { alignSelf: "flex-end", backgroundColor: C.primary, borderBottomRightRadius: 4 },
   theirs: { alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderBottomLeftRadius: 4 },
   bubbleText: { fontSize: 14, color: C.ink, lineHeight: 19 },
-  sendErr: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 12 },
-  sendErrText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 12.5 },
+  sendErr: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 9, marginTop: SPACE.md },
+  sendErrText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 12 },
   // Access / refusal banner — glyph + words + colour, never colour alone; text wraps freely.
-  banner: { borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12, gap: 2 },
+  banner: { borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 10, marginTop: SPACE.md, gap: 2 },
   bannerDanger: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
   bannerWarn: { backgroundColor: C.warnWash, borderColor: C.warnBorder },
-  bannerTitle: { fontWeight: "800", fontSize: 13 },
-  bannerBody: { fontSize: 12.5, lineHeight: 17 },
+  bannerTitle: { fontWeight: "800", fontSize: 14 },
+  bannerBody: { fontSize: 12, lineHeight: 17 },
   bannerInkDanger: { color: C.dangerInkDeep },
   bannerInkWarn: { color: C.warnInkStrong },
   // The stale note's Refresh: a ≥44 pt hit target (D01 a11y principles).
-  bannerAction: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: 12, marginTop: 4, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.warnBorder },
-  bannerActionText: { fontWeight: "800", fontSize: 13, color: C.warnInkStrong },
-  note: { borderWidth: 1, borderStyle: "dashed", borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
-  noteTitle: { fontWeight: "800", fontSize: 13, color: C.ink },
-  noteBody: { fontSize: 12.5, color: C.muted, marginTop: 2, lineHeight: 17 },
-  cutoff: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4 },
-  cutoffText: { fontSize: 11.5, fontWeight: "700", color: C.muted, flexShrink: 1, textAlign: "center" },
-  rowAccess: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4, marginTop: 2 },
-  rowAccessText: { fontSize: 11.5, fontWeight: "700", color: C.muted, flexShrink: 1 },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 14 },
+  bannerAction: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingHorizontal: SPACE.md, marginTop: SPACE.xs, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.warnBorder },
+  bannerActionText: { fontWeight: "800", fontSize: 14, color: C.warnInkStrong },
+  note: { borderWidth: 1, borderStyle: "dashed", borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 10 },
+  noteTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
+  noteBody: { fontSize: 12, color: C.muted, marginTop: 2, lineHeight: 17 },
+  cutoff: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6, marginTop: SPACE.xs },
+  cutoffText: { fontSize: 12, fontWeight: "700", color: C.muted, flexShrink: 1, textAlign: "center" },
+  rowAccess: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.xs, marginTop: 2 },
+  rowAccessText: { fontSize: 12, fontWeight: "700", color: C.muted, flexShrink: 1 },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: SPACE.sm, marginTop: 14 },
   // minHeight 44: the composer is a ≥44 pt hit target (D01 a11y principles).
-  input: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 14.5, color: C.ink, maxHeight: 120 },
-  sendBtn: { backgroundColor: C.primary, borderRadius: RADIUS.lg, paddingHorizontal: 18, height: 44, alignItems: "center", justifyContent: "center" },
-  sendText: { color: C.white, fontWeight: "800", fontSize: 14.5 },
-  highlights: { borderWidth: 1, borderColor: C.successBorderStrong, backgroundColor: C.tealWash, borderRadius: RADIUS.lg, padding: 13, marginBottom: 12 },
-  highlightsTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 13, color: C.teal, marginBottom: 8 },
-  highlightsRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  highlightsLabel: { flex: 1, fontSize: 13, color: C.ink, fontWeight: "600" },
-  highlightsVal: { fontWeight: "800", fontSize: 13 },
+  input: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 14, color: C.ink, maxHeight: 120 },
+  sendBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, height: 44, alignItems: "center", justifyContent: "center" },
+  sendText: { color: C.white, fontWeight: "800", fontSize: 14 },
+  highlights: { borderWidth: 1, borderColor: C.successBorderStrong, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 13, marginBottom: SPACE.md },
+  highlightsTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 14, color: C.teal, marginBottom: SPACE.sm },
 });

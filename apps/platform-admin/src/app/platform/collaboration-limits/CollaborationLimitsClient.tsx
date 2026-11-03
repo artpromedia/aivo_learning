@@ -5,6 +5,7 @@ import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
 import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";
+import { useSectionSource } from "@/components/ui/SectionState";
 import { useState } from "react";
 import { Card, Button } from "@/components/primitives";
 import { getContractCollaborationLimits, setContractCollaborationLimits } from "@/lib/platform-api";
@@ -49,9 +50,10 @@ export function CollaborationLimitsClient({ canManage, operator }: { canManage: 
   });
   const [version, setVersion] = useState("");
   const [busy, setBusy] = useState(false);
-  const [, setReadStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle");
+  const [readStatus, setReadStatus] = useState<"idle" | "loading" | "ready" | "failed">("idle");
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
+  useSectionSource("admin-svc · collaboration-limits", readStatus === "idle" ? null : { kind: "summary", status: readStatus, freshness: readStatus === "failed" ? "unavailable" : "live" }, () => { void load(); });
 
   const apply = (c: ContractCollaborationLimits) => {
     setLoaded(c);

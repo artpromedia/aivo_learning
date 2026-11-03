@@ -42,7 +42,7 @@ export function RecoveryScreen({ capabilities }: { capabilities?: AuthCapabiliti
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       <ul className="mt-6 space-y-3">
         {options.map(({ key, href, icon: Icon, method }) => (
@@ -56,8 +56,8 @@ export function RecoveryScreen({ capabilities }: { capabilities?: AuthCapabiliti
                 <Icon className="size-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-heading text-[15px] font-bold text-ink">{t(`${key}Title`)}</span>
-                <span className="block text-[13px] leading-snug text-muted">{t(`${key}Body`)}</span>
+                <span className="block font-heading text-base font-bold text-ink">{t(`${key}Title`)}</span>
+                <span className="block text-sm leading-snug text-muted">{t(`${key}Body`)}</span>
               </span>
             </Link>
           </li>
@@ -65,8 +65,8 @@ export function RecoveryScreen({ capabilities }: { capabilities?: AuthCapabiliti
       </ul>
 
       <div className="mt-6 rounded-input border-[1.5px] border-dashed border-default px-4 py-4 text-center">
-        <p className="font-heading text-[15px] font-bold text-ink">{t("nothingTitle")}</p>
-        <p className="mt-1 text-[13px] leading-snug text-muted">{t("nothingBody")}</p>
+        <p className="font-heading text-base font-bold text-ink">{t("nothingTitle")}</p>
+        <p className="mt-1 text-sm leading-snug text-muted">{t("nothingBody")}</p>
         <Link
           href="/signin/review"
           onClick={() => trackAuthEvent("auth_recovery_method_selected", { method: "identity_review" })}
@@ -78,7 +78,7 @@ export function RecoveryScreen({ capabilities }: { capabilities?: AuthCapabiliti
       </div>
 
       <div className="mt-5 rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5 text-left">
-        <p className="flex items-start gap-2 text-[13.5px] font-bold leading-snug text-teal-800">
+        <p className="flex items-start gap-2 text-sm font-bold leading-snug text-teal-800">
           <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
           {tLearner("unaffected")}
         </p>

@@ -30,7 +30,7 @@ export function DashboardToolbar({
   const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-      <span className="text-[13px] font-extrabold text-slate-700">{t("workspace", { team })}</span>
+      <span className="text-sm font-extrabold text-slate-700">{t("workspace", { team })}</span>
 
       {vm.periodAware ? (
         <nav aria-label={t("periodLabel")} className="inline-flex rounded-full bg-ws-surface p-1">
@@ -42,7 +42,7 @@ export function DashboardToolbar({
                 href={`/platform?period=${p}`}
                 aria-current={active ? "true" : undefined}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-[12.5px] font-extrabold transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aivo-primary",
+                  "rounded-full px-3.5 py-1.5 text-xs font-extrabold transition motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-aivo-primary",
                   active ? "bg-ws-pill text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-ink",
                 )}
               >
@@ -52,12 +52,12 @@ export function DashboardToolbar({
           })}
         </nav>
       ) : (
-        <span className="rounded-full bg-ws-surface px-3 py-1.5 text-[12px] font-extrabold text-slate-600">
+        <span className="rounded-full bg-ws-surface px-3 py-1.5 text-xs font-extrabold text-slate-600">
           {t("currentSnapshot")}
         </span>
       )}
 
-      <span className="text-[12px] font-bold text-slate-500" title={t("timestampsUtc")}>
+      <span className="text-xs font-bold text-slate-500" title={t("timestampsUtc")}>
         {t("utc")}
       </span>
 
@@ -67,7 +67,7 @@ export function DashboardToolbar({
       })} />
 
       <span className="ms-auto inline-flex flex-wrap items-center gap-2.5">
-        <span data-e2e="read-at" className="text-[12.5px] font-bold text-slate-600 tabular-nums">
+        <span data-e2e="read-at" className="font-mono text-xs font-bold text-slate-600 tabular-nums">
           {t("readFromSource", { time: utcTime(vm.snapshot.readAt) })}
         </span>
         <SnapshotStatus snapshot={vm.snapshot} />

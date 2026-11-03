@@ -16,7 +16,7 @@ import {
 import { journeyRoleFor } from "@/lib/journey/roles";
 import { RoleBadge } from "@mobile/components/journey/JourneyChips";
 import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
-import { GradientButton } from "@mobile/components/ui";
+import { MobileButton } from "@mobile/components/mobile-foundation";
 
 /**
  * Onboarding "Who should contribute?" station (web contributors-step parity,
@@ -165,13 +165,13 @@ export function ContributorsStep({
               style={[s.role, on && s.roleOn]}
             >
               <View style={[s.roleIcon, on && { backgroundColor: C.primaryWash }]}>
-                <Icon name={ROLE_ICONS[r] ?? "learners"} size={17} color={on ? C.primary : C.slateMuted} />
+                <Icon name={ROLE_ICONS[r] ?? "learners"} size={17} color={on ? C.actionBg : C.slateMuted} />
               </View>
-              <Text style={[s.roleLabel, on && { color: C.primary }]}>{r === "parent" ? t("roleParent") : tr(r)}</Text>
+              <Text style={[s.roleLabel, on && { color: C.actionBg }]}>{r === "parent" ? t("roleParent") : tr(r)}</Text>
               {/* Same six-role identity system as web: a guardian card is
                   visibly ⬤ Guardian, never a caregiver wash. */}
               {journeyRoleFor(r) ? <RoleBadge role={journeyRoleFor(r)!} /> : null}
-              {on ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
+              {on ? <Icon name="check" size={20} color={C.actionBg} strokeWidth={1.75} /> : null}
             </Pressable>
           );
         })}
@@ -284,17 +284,18 @@ export function ContributorsStep({
       ) : null}
 
       <View style={{ marginTop: 14 }}>
-        <GradientButton
+        <MobileButton
           label={sending ? t("sending") : t("sendInvite")}
           icon="mail"
-          onPress={sending || form.email.trim().length === 0 ? undefined : () => void sendInvite()}
-          style={sending || form.email.trim().length === 0 ? { opacity: 0.55 } : undefined}
+          loading={sending}
+          disabled={form.email.trim().length === 0}
+          onPress={() => void sendInvite()}
         />
       </View>
 
       {invite.kind === "sent" ? (
         <View style={s.sentRow} accessibilityLiveRegion="polite">
-          <Icon name="check" size={13} color={C.teal} strokeWidth={2.6} />
+          <Icon name="check" size={20} color={C.successInk} strokeWidth={1.75} />
           <Text style={s.sentText}>{invite.text}</Text>
         </View>
       ) : null}
@@ -304,7 +305,7 @@ export function ContributorsStep({
 
       {/* Continue / skip — the system minimum: "just you" is always enough. */}
       <View style={{ marginTop: 18 }}>
-        <GradientButton label={t("continue")} onPress={continueNow} />
+        <MobileButton label={t("continue")} onPress={continueNow} />
       </View>
       <Pressable onPress={sending ? undefined : onContinue} accessibilityRole="button" style={s.skipBtn}>
         <Text style={s.skipText}>{t("skip")}</Text>
@@ -314,37 +315,37 @@ export function ContributorsStep({
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.slateInk },
   sub: { fontSize: 14, color: C.slateMuted, marginTop: 4, marginBottom: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
-  justYou: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, padding: 13, marginTop: 8 },
-  justYouTitle: { fontWeight: "800", fontSize: 14, color: C.teal },
-  justYouBody: { fontSize: 12.5, color: C.slateInk2, fontWeight: "600", marginTop: 2, lineHeight: 18 },
-  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.slateInk, marginTop: 20 },
-  label: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2, marginTop: 15, marginBottom: 9 },
-  parentAccess: { fontWeight: "800", fontSize: 12.5, color: C.primary, marginTop: 12 },
-  parentDistinct: { fontSize: 12.5, color: C.slateMuted, marginTop: 4, lineHeight: 18, fontFamily: FONT.adultRegular },
-  parentConsequence: { marginTop: 8, backgroundColor: C.primaryWash, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 8, fontSize: 12, fontWeight: "700", color: C.primary, lineHeight: 17 },
+  justYou: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.row, padding: 13, marginTop: 8 },
+  justYouTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.successInk },
+  justYouBody: { fontSize: 14, color: C.slateInk2, fontFamily: FONT.adult, marginTop: 2, lineHeight: 18 },
+  cardHead: { fontFamily: FONT.heading, fontSize: 17, color: C.slateInk, marginTop: 20 },
+  label: { fontFamily: FONT.adultBold, fontSize: 14, color: C.slateInk2, marginTop: 15, marginBottom: 9 },
+  parentAccess: { fontFamily: FONT.adultBold, fontSize: 14, color: C.actionBg, marginTop: 12 },
+  parentDistinct: { fontSize: 14, color: C.slateMuted, marginTop: 4, lineHeight: 18, fontFamily: FONT.adultRegular },
+  parentConsequence: { marginTop: 8, backgroundColor: C.warmSoftBg, borderRadius: RADIUS.chip, paddingHorizontal: 12, paddingVertical: 8, fontSize: 12, fontFamily: FONT.adultBold, color: C.actionBg, lineHeight: 17 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  chip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 9, minHeight: 40, justifyContent: "center" },
-  chipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  chipText: { fontWeight: "800", fontSize: 13, color: C.slateInk2 },
-  chipTextOn: { color: C.primary },
-  role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 12, minHeight: TARGET.min },
-  roleOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  roleIcon: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.slateBorderSoft, alignItems: "center", justifyContent: "center" },
-  roleLabel: { flex: 1, fontWeight: "800", fontSize: 14.5, color: C.slateInk },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.slateInk, fontWeight: "600" },
-  requiredRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 15, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.md, padding: 12, minHeight: TARGET.min },
-  requiredLabel: { fontWeight: "800", fontSize: 13.5, color: C.slateInk },
-  requiredNote: { fontSize: 11.5, color: C.slateMuted, marginTop: 2, lineHeight: 16 },
+  chip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.chip, paddingHorizontal: 13, paddingVertical: 9, minHeight: TARGET.min, justifyContent: "center" },
+  chipOn: { borderColor: C.actionBg, backgroundColor: C.warmSoftBg },
+  chipText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.slateInk2 },
+  chipTextOn: { color: C.actionBg },
+  role: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.row, padding: 12, minHeight: TARGET.min },
+  roleOn: { borderColor: C.actionBg, backgroundColor: C.warmSoftBg },
+  roleIcon: { width: 34, height: 34, borderRadius: RADIUS.chip, backgroundColor: C.slateBorderSoft, alignItems: "center", justifyContent: "center" },
+  roleLabel: { flex: 1, fontFamily: FONT.adultBold, fontSize: 16, color: C.slateInk },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.row, paddingHorizontal: 14, height: 48, fontSize: 16, color: C.slateInk, fontFamily: FONT.adult },
+  requiredRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 15, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.row, padding: 12, minHeight: TARGET.min },
+  requiredLabel: { fontFamily: FONT.adultBold, fontSize: 14, color: C.slateInk },
+  requiredNote: { fontSize: 14, color: C.slateMuted, marginTop: 2, lineHeight: 16 },
   switchTrack: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
-  switchTrackOn: { backgroundColor: C.primary },
+  switchTrackOn: { backgroundColor: C.actionBg },
   switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.card, alignSelf: "flex-start" },
   switchThumbOn: { alignSelf: "flex-end" },
-  fieldError: { marginTop: 6, fontSize: 12, fontWeight: "700", color: C.dangerInk },
-  sentRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
-  sentText: { flex: 1, color: C.teal, fontWeight: "800", fontSize: 12.5 },
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginTop: 12 },
+  fieldError: { marginTop: 6, fontSize: 12, fontFamily: FONT.adultBold, color: C.dangerInk },
+  sentRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 12, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.row, paddingHorizontal: 13, paddingVertical: 10 },
+  sentText: { flex: 1, color: C.successInk, fontFamily: FONT.adultBold, fontSize: 14 },
+  error: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 13, marginTop: 12 },
   skipBtn: { alignItems: "center", padding: 14, minHeight: TARGET.min, justifyContent: "center" },
-  skipText: { fontWeight: "800", fontSize: 13.5, color: C.slateMuted },
+  skipText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.slateMuted },
 });

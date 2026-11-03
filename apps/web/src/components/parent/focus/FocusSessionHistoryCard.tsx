@@ -41,7 +41,7 @@ export function FocusSessionHistoryCard({
     <Card padding="lg">
       <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
       {history.length === 0 ? (
-        <p className="mt-2 text-[13.5px] text-muted">{t("empty", { learner: learnerName })}</p>
+        <p className="mt-2 text-sm text-muted">{t("empty", { learner: learnerName })}</p>
       ) : (
         <ul className="mt-3 grid gap-2">
           {history.slice(0, 10).map((s) => {
@@ -54,14 +54,14 @@ export function FocusSessionHistoryCard({
             return (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default px-4 py-3">
                 <div className="min-w-0">
-                  <div className="truncate text-[13px] font-extrabold text-ink">
+                  <div className="truncate text-sm font-extrabold text-ink">
                     {tSession(`type.${s.sessionType}`)} · {device?.name ?? t("unknownDevice")}
                   </div>
-                  <div className="text-[12px] text-muted">
+                  <div className="text-xs text-muted">
                     {formatDate(s.startedAt)} {formatTime(s.startedAt)} · {tAll(capabilityLabelKey(cap))}
                   </div>
                 </div>
-                <span className={cn("rounded-pill px-2.5 py-1 text-[10.5px] font-extrabold", OUTCOME_TONE[outcome] ?? OUTCOME_TONE.expired)}>
+                <span className={cn("rounded-pill px-2.5 py-1 text-xs font-extrabold", OUTCOME_TONE[outcome] ?? OUTCOME_TONE.expired)}>
                   {t(`outcome.${outcome}`)}
                 </span>
               </li>

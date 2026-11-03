@@ -203,7 +203,8 @@ describe("WeeklyPlanList", () => {
 
   it("an expired plan reads 'Past week' — never anything current", () => {
     render(<WeeklyPlanList plans={[plan({ status: "expired", weekStart: "2026-08-03", weekEnd: "2026-08-09" })]} onChanged={() => {}} />);
-    expect(host!.textContent).toContain("○ Past week");
+    expect(host!.textContent).toContain("Past week");
+    expect(host!.querySelector("svg.lucide-circle")).not.toBeNull();
     expect(host!.textContent).not.toContain("Active this week");
   });
 });

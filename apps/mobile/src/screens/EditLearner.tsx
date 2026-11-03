@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, ActivityIndicator, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { View, Text, TextInput, StyleSheet } from "react-native";
+import { C, FONT, TARGET, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -13,8 +13,8 @@ import {
   supportRef,
   type ResultError,
 } from "@/lib/errors/presentation";
-import { DataState, FieldError } from "@mobile/components/StateKit";
-import { Card } from "@mobile/components/ui";
+import { MobileButton, MobileCard, MobileField } from "@mobile/components/mobile-foundation";
+import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState } from "@mobile/components/mobile-parent";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
@@ -35,6 +35,8 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   const tActions = useTranslations("mobile.actions");
   const tState = useTranslations("mobile.states");
   const tErrors = useTranslations("errors");
+  const sizeClass = useSizeClass();
+  const wide = tablet ?? sizeClass !== "compact";
 
   // The learner comes from the route intent (deep link) or the tapped roster
   // row (detail). Never "the first learner" — a missing id is a recovery
@@ -75,12 +77,14 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
 
   if (!learnerId) {
     return (
-      <RecoveryCard
-        kind="not-found"
-        title={tState("emptyTitle")}
-        body={tState("permBody")}
-        actions={[{ label: tActions("back"), onPress: () => { if (!goBack()) navigate("learners"); } }]}
-      />
+      <ParentPage title={t("title")}>
+        <RecoveryCard
+          kind="not-found"
+          title={tState("emptyTitle")}
+          body={tState("permBody")}
+          actions={[{ label: tActions("back"), onPress: () => { if (!goBack()) navigate("learners"); } }]}
+        />
+      </ParentPage>
     );
   }
 
@@ -110,27 +114,31 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
     if (invalidFields(res.error, ["name", "firstName"]).length > 0) nameInput.current?.focus();
   };
 
+  const state = resultState(learner, { isEmpty: (data) => !data });
+  const resultPanelKind = state.kind;
   return (
-    <View style={tablet ? { maxWidth: 560 } : undefined}>
-      <DataState<Learner | undefined> r={learner} isEmpty={(d) => !d}>
-        {() => (
-          <Card>
-            <Text style={s.title} accessibilityRole="header">{t("title")}</Text>
-            <Text style={s.sub}>{t("subtitle")}</Text>
-
-            <Text style={s.label} nativeID="edit-name-label">{t("nameLabel")}</Text>
-            <TextInput
+    <View style={[{ width: "100%" }, wide && { maxWidth: 560 }]}>
+      <ParentPage title={t("title")} subtitle={t("subtitle")} connection={state.connection}>
+        {resultPanelKind ? (
+          <ParentResultPanel
+            kind={resultPanelKind}
+            title={resultPanelKind === "empty" ? tState("emptyTitle") : undefined}
+            reason={resultPanelKind === "empty" ? tState("permBody") : undefined}
+            onRetry={state.onRetry}
+          />
+        ) : learner.status === "success" && learner.data ? (
+          <MobileCard>
+            <MobileField
               ref={nameInput}
+              label={t("nameLabel")}
               value={name}
               onChangeText={setName}
               onBlur={() => setTouched(true)}
               editable={!busy}
               accessibilityLabel={t("nameLabel")}
               accessibilityLabelledBy="edit-name-label"
-              style={[s.input, nameError && { borderColor: C.dangerAccent }]}
+              error={nameError ? t("nameRequired") : undefined}
             />
-            {nameError ? <FieldError>{t("nameRequired")}</FieldError> : null}
-
             <Text style={[s.label, { marginTop: 16 }]}>{t("gradeLabel")}</Text>
             <View style={s.gradeGrid}>
               {GRADES.map((g) => (
@@ -147,65 +155,42 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
                 </Pressable>
               ))}
             </View>
-
             {failure ? (
               <View accessibilityLiveRegion="assertive" style={s.errorBox} testID="edit-learner-error">
-                <Text style={s.errorText}>
-                  {errorText(failure, tErrors, t("error"))}
-                </Text>
+                <Text style={s.errorText}>{errorText(failure, tErrors, t("error"))}</Text>
                 {supportRef(failure) ? (
-                  // An opaque correlation id the service actually returned —
-                  // useful to support, so it is kept, but as a labelled
-                  // reference rather than as the explanation.
-                  <Text style={s.errorRef}>
-                    {tErrors("supportRef", { ref: supportRef(failure)! })}
-                  </Text>
+                  <Text style={s.errorRef}>{tErrors("supportRef", { ref: supportRef(failure)! })}</Text>
                 ) : null}
                 {isRetryable(failure) ? (
-                  <Pressable
-                    onPress={save}
-                    accessibilityRole="button"
-                    style={s.errorRetry}
-                    testID="edit-learner-retry"
-                  >
+                  <Pressable onPress={save} accessibilityRole="button" style={s.errorRetry} testID="edit-learner-retry">
                     <Text style={s.errorRetryText}>{tState("retry")}</Text>
                   </Pressable>
                 ) : null}
               </View>
             ) : null}
-
-            <Pressable
-              onPress={save}
-              disabled={busy}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: busy }}
-              style={[s.saveBtn, busy && { opacity: 0.7 }]}
-            >
-              {busy ? <ActivityIndicator color="#fff" /> : null}
-              <Text style={s.saveText}>{busy ? t("saving") : t("save")}</Text>
-            </Pressable>
-          </Card>
-        )}
-      </DataState>
+            <MobileButton label={busy ? t("saving") : t("save")} onPress={save} loading={busy} disabled={busy} />
+          </MobileCard>
+        ) : null}
+      </ParentPage>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
-  label: { fontWeight: "800", fontSize: 13, color: C.ink, marginBottom: 8 },
-  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.ink, fontFamily: FONT.adultRegular },
+  title: { fontFamily: FONT.heading,  fontSize: 18, color: C.ink },
+  sub: { fontSize: 14, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
+  label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink, marginBottom: 8 },
+  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, height: 50, fontSize: 14, color: C.ink, fontFamily: FONT.adultRegular },
   gradeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  gradeBtn: { flexGrow: 1, flexBasis: "45%", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingVertical: 12, backgroundColor: C.card },
-  gradeBtnOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  gradeText: { fontWeight: "700", fontSize: 13.5, color: C.ink2 },
-  gradeTextOn: { color: C.primary, fontWeight: "800" },
-  errorBox: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderWarm, borderRadius: RADIUS.md, padding: 12, marginTop: 14 },
-  errorText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 13 },
-  errorRef: { color: C.dangerInkDeep, fontWeight: "600", fontSize: 11.5, marginTop: 6, opacity: 0.85 },
+  gradeBtn: { flexGrow: 1, flexBasis: "45%", borderWidth: 1.5, borderColor: C.border, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingVertical: 12, backgroundColor: C.card },
+  gradeBtnOn: { borderColor: C.actionBg, backgroundColor: C.actionBg },
+  gradeText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink2 },
+  gradeTextOn: { color: C.actionFg, fontFamily: FONT.adultExtraBold },
+  errorBox: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderWarm, borderRadius: 8, padding: 12, marginTop: 14 },
+  errorText: { color: C.dangerInkDeep, fontFamily: FONT.adultBold, fontSize: 12 },
+  errorRef: { color: C.dangerInkDeep, fontFamily: FONT.adultBold, fontSize: 12, marginTop: 6, opacity: 0.85 },
   errorRetry: { marginTop: 10, minHeight: TARGET.min, justifyContent: "center" },
-  errorRetryText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 13, textDecorationLine: "underline" },
-  saveBtn: { flexDirection: "row", gap: 8, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: 50, alignItems: "center", justifyContent: "center", marginTop: 18, ...shadow(4) },
-  saveText: { color: C.white, fontWeight: "800", fontSize: 15 },
+  errorRetryText: { color: C.dangerInkDeep, fontFamily: FONT.adultExtraBold, fontSize: 12, textDecorationLine: "underline" },
+  saveBtn: { flexDirection: "row", gap: 8, backgroundColor: C.actionBg, borderRadius: 8, minHeight: 50, alignItems: "center", justifyContent: "center", marginTop: 18 },
+  saveText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 14 },
 });

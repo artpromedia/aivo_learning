@@ -40,7 +40,7 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
     return (
       <Card padding="lg">
         <Eyebrow />
-        <p className="mt-2 text-[13px] text-muted">{t("unavailable")}</p>
+        <p className="mt-2 text-sm text-muted">{t("unavailable")}</p>
         <FocusCenterLink label={t("openCenter")} />
       </Card>
     );
@@ -72,11 +72,11 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
         <div>
           <Eyebrow />
           <div className="mt-1 font-heading text-base font-bold text-ink">{t("title")}</div>
-          <p className="mt-0.5 text-[13px] text-muted">{t("blurb")}</p>
+          <p className="mt-0.5 text-sm text-muted">{t("blurb")}</p>
         </div>
         <span
           className={cn(
-            "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+            "rounded-pill px-2.5 py-1 text-xs font-extrabold",
             granted ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong",
           )}
         >
@@ -85,10 +85,10 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
       </div>
 
       {/* Pad-included: no charge, no Restore Purchase — ever. */}
-      {padIncluded && <p className="mt-3 text-[13px] font-bold text-emerald-800">{te("padIncludedNote")}</p>}
+      {padIncluded && <p className="mt-3 text-sm font-bold text-emerald-800">{te("padIncludedNote")}</p>}
 
       {granted && !padIncluded && (
-        <p className="mt-3 text-[12.5px] text-muted">
+        <p className="mt-3 text-xs text-muted">
           {originLabel ? t("managedOn", { origin: originLabel }) : null} {t("cancelIndependence")}
         </p>
       )}
@@ -97,10 +97,10 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
         <div className="mt-3">
           <div className="text-sm font-bold text-ink">
             {wire.displayPrice}
-            <span className="ml-2 text-[12px] font-semibold text-muted">{t("noTrial")}</span>
+            <span className="ml-2 text-xs font-semibold text-muted">{t("noTrial")}</span>
           </div>
-          <p className="mt-1 text-[12.5px] text-muted">{t("cancelIndependence")}</p>
-          <label className="mt-2.5 flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+          <p className="mt-1 text-xs text-muted">{t("cancelIndependence")}</p>
+          <label className="mt-2.5 flex items-start gap-2.5 text-sm font-semibold text-ink">
             <input
               type="checkbox"
               checked={consent}
@@ -123,7 +123,7 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
       )}
 
       {state === "managed_by_another_origin" && originLabel && (
-        <p className="mt-3 text-[13px] font-bold text-sky-800">{te("managedElsewhere", { origin: originLabel })}</p>
+        <p className="mt-3 text-sm font-bold text-sky-800">{te("managedElsewhere", { origin: originLabel })}</p>
       )}
 
       <FocusCenterLink label={t("openCenter")} learnerId={learnerId} />
@@ -134,7 +134,7 @@ export function FocusAddonCard({ learnerId, tenantId }: { learnerId: string; ten
 function Eyebrow() {
   const t = useTranslations("parent.focus.addonCard");
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-pill bg-primary/10 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-primary">
+    <span className="inline-flex items-center gap-1.5 rounded-pill bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide text-primary">
       <Sparkles className="size-3" aria-hidden /> {t("eyebrow")}
     </span>
   );
@@ -144,7 +144,7 @@ function FocusCenterLink({ label, learnerId }: { label: string; learnerId?: stri
   return (
     <Link
       href={learnerId ? `/parent/focus?learner=${encodeURIComponent(learnerId)}` : "/parent/focus"}
-      className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-extrabold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {label} <ArrowRight className="size-[15px]" aria-hidden />
     </Link>

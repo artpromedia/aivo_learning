@@ -50,7 +50,7 @@ export default async function PlatformHandoffPage() {
       <div className="w-full max-w-md text-center" data-testid="platform-handoff">
         <ShieldCheck className="mx-auto mb-5 size-10 text-primary" aria-hidden />
         <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">{t("body")}</p>
+        <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">{t("body")}</p>
         <a
           href={PLATFORM_LOGIN_URL}
           className="mt-6 inline-flex min-h-11 items-center justify-center rounded-input bg-primary px-6 py-2.5 font-bold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2"

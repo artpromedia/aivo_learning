@@ -2,6 +2,7 @@
 // Stateless — client islands may import freely.
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { FreshnessBadge, SourceLine, UnavailableValue } from "@/components/ui/FreshnessBadge";
 import { freshnessOf, utcTime } from "@/lib/dashboard/provenance";
 import type { OverviewSourceResult } from "@/lib/platform-api/types";
@@ -24,28 +25,29 @@ export function RightsPills({
   trainingNote?: string;
   className?: string;
 }) {
+  const t = useTranslations("platformB.intelRights");
   return (
     <div className={cn("flex flex-col items-start gap-1", className)}>
       <span
         className={cn(
-          "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em] ring-1 ring-inset",
+          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-extrabold ring-1 ring-inset",
           instructional
             ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
             : "bg-plane-100 text-slate-500 ring-plane-200",
         )}
       >
-        Instructional · {instructional ? "allowed" : "not allowed"}
+        {t("instructional")} · {instructional ? t("allowed") : t("notAllowed")}
       </span>
       <span
         title={trainingNote}
         className={cn(
-          "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em] ring-1 ring-inset",
+          "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-extrabold ring-1 ring-inset",
           training
             ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
             : "bg-red-50 text-red-700 ring-red-200",
         )}
       >
-        Model training · {training ? "permitted" : "prohibited"}
+        {t("modelTraining")} · {training ? t("permitted") : t("prohibited")}
       </span>
     </div>
   );
@@ -68,7 +70,7 @@ export function IntelBadge({ tone, children, title }: { tone: IntelTone; childre
     <span
       title={title}
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-extrabold ring-1 ring-inset",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-extrabold ring-1 ring-inset",
         TONE_CLS[tone],
       )}
     >
@@ -80,7 +82,7 @@ export function IntelBadge({ tone, children, title }: { tone: IntelTone; childre
 /** Monospace identity chip: ids, versions, digests, condition codes. */
 export function MonoCode({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
-    <code className={cn("font-mono text-[11px] font-bold text-slate-500", className)} title={title}>
+    <code className={cn("font-mono text-xs font-bold text-slate-500", className)} title={title}>
       {children}
     </code>
   );
@@ -118,12 +120,12 @@ export function HealthCard<T>({
   return (
     <Link
       href={href}
-      className="group block rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+      className="group block rounded-lg border border-plane-200 bg-white p-5  transition hover:border-plane-300  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className={cn("h-2 w-2 shrink-0 rounded-full", dot[resolvedTone])} />
-          <span className="truncate text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <span className="truncate text-xs font-extrabold text-slate-500">
             {label}
           </span>
         </div>
@@ -132,12 +134,12 @@ export function HealthCard<T>({
       {data == null ? (
         <div className="mt-2.5">
           <UnavailableValue />
-          {read.reasonCode ? <MonoCode className="ml-2 text-red-600">{read.reasonCode.toUpperCase()}</MonoCode> : null}
+          {read.reasonCode ? <MonoCode className="ml-2 text-red-700">{read.reasonCode.toUpperCase()}</MonoCode> : null}
         </div>
       ) : (
-        <div className="mt-2 font-heading text-[23px] font-semibold tabular-nums text-ink">{value(data)}</div>
+        <div className="mt-2 font-heading text-xl font-semibold tabular-nums text-ink">{value(data)}</div>
       )}
-      {footText ? <div className="mt-0.5 text-[11.5px] font-semibold text-slate-400">{footText}</div> : null}
+      {footText ? <div className="mt-0.5 text-xs font-semibold text-slate-500">{footText}</div> : null}
       <div className="mt-3 border-t border-plane-100 pt-2">
         <SourceLine source={read.source} updated={`read ${utcTime(read.readAt)} UTC`} />
       </div>
@@ -170,12 +172,12 @@ export function PostureTile({
   };
   return (
     <div className="rounded-2xl border border-plane-100 bg-plane-50/60 px-4 py-3">
-      <div className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">{label}</div>
-      <div className={cn("mt-1.5 flex items-center gap-1.5 text-[13.5px] font-extrabold", text[tone])}>
+      <div className="text-xs font-extrabold text-slate-500">{label}</div>
+      <div className={cn("mt-1.5 flex items-center gap-1.5 text-sm font-extrabold", text[tone])}>
         <span className={cn("h-2 w-2 rounded-full", dot[tone])} />
         {state}
       </div>
-      <div className="mt-0.5 text-[11.5px] font-semibold leading-snug text-slate-500">{note}</div>
+      <div className="mt-0.5 text-xs font-semibold leading-snug text-slate-500">{note}</div>
     </div>
   );
 }
@@ -186,7 +188,7 @@ export function PostureTile({
  */
 export function ConsoleFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">
       {children}
     </div>
   );

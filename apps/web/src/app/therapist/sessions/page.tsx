@@ -168,7 +168,7 @@ export default function TherapistSessionsPage() {
     return (
       <div>
         <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
-        <h1 className="font-heading text-[30px] font-bold text-ink">
+        <h1 className="font-heading text-2xl font-bold text-ink">
           {learnerName ? `${t("title")} · ${learnerName}` : t("title")}
         </h1>
         <EmptyState
@@ -186,10 +186,10 @@ export default function TherapistSessionsPage() {
   return (
     <div>
       <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
-      <h1 className="font-heading text-[30px] font-bold text-ink">
+      <h1 className="font-heading text-2xl font-bold text-ink">
         {learnerName ? `${t("title")} · ${learnerName}` : t("title")}
       </h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
 
       {/* Gentle-scoring roll-up for the active client: accepted attempts,
           typed fallbacks, confidence chips and never-scored check-ins from the
@@ -211,20 +211,20 @@ export default function TherapistSessionsPage() {
             {rows.map((s) => {
               const upcoming = Date.parse(s.startsAt) >= now;
               return (
-                <div key={s.id} className="flex items-center gap-4 rounded-[16px] border border-default bg-card px-[18px] py-[15px] shadow-card">
+                <div key={s.id} className="flex items-center gap-4 rounded-lg border border-default bg-card px-[18px] py-[15px] shadow-card">
                   <div className="w-12 shrink-0 text-center">
-                    <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
-                    <div className="font-heading text-[20px] font-bold text-ink">{dayOfMonth(s.startsAt)}</div>
+                    <div className="text-xs font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
+                    <div className="font-heading text-xl font-bold text-ink">{dayOfMonth(s.startsAt)}</div>
                   </div>
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: COLORS[s.title.length % COLORS.length] }}>{initials(s.title)}</span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ background: COLORS[s.title.length % COLORS.length] }}>{initials(s.title)}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[14.5px] font-extrabold text-ink">{s.title}</div>
-                    <div className="text-[12.5px] text-muted">{formatTime(s.startsAt)} · {s.focus}</div>
+                    <div className="text-sm font-extrabold text-ink">{s.title}</div>
+                    <div className="text-xs text-muted">{formatTime(s.startsAt)} · {s.focus}</div>
                   </div>
-                  <span className={cn("hidden shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold sm:inline-block", upcoming ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-600")}>
+                  <span className={cn("hidden shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold sm:inline-block", upcoming ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-600")}>
                     {upcoming ? t("upcoming") : t("done")}
                   </span>
-                  <button type="button" onClick={() => openSession(s)} className="shrink-0 rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => openSession(s)} className="shrink-0 rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     {upcoming ? t("prep") : t("note")}
                   </button>
                 </div>
@@ -241,8 +241,8 @@ export default function TherapistSessionsPage() {
         description={active ? `${formatTime(active.startsAt)}${active.focus ? ` · ${active.focus}` : ""}` : undefined}
         footer={
           <>
-            <button type="button" onClick={closeModal} disabled={saving} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50">{tc("actions.cancel")}</button>
-            <button type="button" onClick={saveNote} disabled={saving || notes.trim().length === 0} className="rounded-[11px] bg-pink-700 px-4 py-2 text-[13px] font-extrabold text-white hover:brightness-105 disabled:opacity-50">{saving ? tc("states.loading") : tc("actions.save")}</button>
+            <button type="button" onClick={closeModal} disabled={saving} className="rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50">{tc("actions.cancel")}</button>
+            <button type="button" onClick={saveNote} disabled={saving || notes.trim().length === 0} className="rounded-md bg-pink-700 px-4 py-2 text-sm font-extrabold text-white hover:brightness-105 disabled:opacity-50">{saving ? tc("states.loading") : tc("actions.save")}</button>
           </>
         }
       >
@@ -252,23 +252,23 @@ export default function TherapistSessionsPage() {
             and this section renders only the reduced fields (supports, breaks,
             confidence, honest per-session counts). */}
         {active?.learnerId && <GentleLessonShellSummariesSection learnerId={active.learnerId} className="mb-5 mt-0" />}
-        <label className="mb-2 block text-[13px] font-extrabold text-slate-700">{t("note")}</label>
+        <label className="mb-2 block text-sm font-extrabold text-slate-700">{t("note")}</label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={5}
           disabled={saving}
           placeholder={activeUpcoming ? t("prepPlaceholder") : t("notePlaceholder")}
-          className="w-full resize-none rounded-[11px] border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none placeholder:text-muted-faint focus-within:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-60"
+          className="w-full resize-none rounded-md border-[1.5px] border-default bg-card px-3.5 py-2.5 text-base text-ink outline-none placeholder:text-muted-faint focus-within:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:opacity-60"
         />
         {notesLoadFailed && (
-          <p className="mt-3 text-[12.5px] font-bold text-rose-700">{t("notesLoadError")}</p>
+          <p className="mt-3 text-xs font-bold text-rose-700">{t("notesLoadError")}</p>
         )}
         {existing.length > 0 && (
           <div className="mt-4 flex flex-col gap-2">
             {existing.map((n) => (
-              <div key={n.id} className="rounded-[10px] border border-subtle bg-surface px-3.5 py-2.5">
-                <div className="mb-1 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              <div key={n.id} className="rounded-md border border-subtle bg-surface px-3.5 py-2.5">
+                <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                   {/* GL-F06: the canonical states. A draft is a working copy
                       (what "prep" meant); a filed note carries its version so
                       an amendment is visible as one. */}
@@ -279,7 +279,7 @@ export default function TherapistSessionsPage() {
                       : t("note")}{" "}
                   · {formatTime(n.createdAt)}
                 </div>
-                <div className="whitespace-pre-wrap text-[13.5px] text-ink">{n.body}</div>
+                <div className="whitespace-pre-wrap text-sm text-ink">{n.body}</div>
               </div>
             ))}
           </div>

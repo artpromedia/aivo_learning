@@ -120,7 +120,7 @@ jest.mock("@/lib/api", () => {
 let mockView: Record<string, unknown> = {};
 // The options the stage hands the machine (P04: its durable completion
 // intent store), captured so the wiring can be asserted.
-let mockSessionOptions: Record<string, any> = {};
+let mockSessionOptions: Partial<Parameters<typeof import("@/lib/lesson-shell/useLessonSession").useLessonSession>[0]> = {};
 jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
   prepareResolverErrorAction: (code: string | null) => {
     if (code === "lesson_generation_unavailable") return "retry";
@@ -133,7 +133,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
       "content_quarantined",
     ].includes(code ?? "") ? "back" : null;
   },
-  useLessonSession: (options: Record<string, any>) => {
+  useLessonSession: (options: Parameters<typeof import("@/lib/lesson-shell/useLessonSession").useLessonSession>[0]) => {
     mockSessionOptions = options;
     return { engagement: { snapshot: { status: "idle", pendingCount: 0, droppedCount: 0 }, appState: jest.fn() }, ...mockView };
   },

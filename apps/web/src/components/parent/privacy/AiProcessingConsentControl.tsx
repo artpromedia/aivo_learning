@@ -82,7 +82,7 @@ export function AiProcessingConsentControl({
   const disabled = busy || status !== "ready" || !baseActive;
 
   return (
-    <div className="mt-3 rounded-[12px] border border-subtle bg-surface p-3" data-testid={`ai-processing-control-${learnerId}`}>
+    <div className="mt-3 rounded-lg border border-subtle bg-surface p-3" data-testid={`ai-processing-control-${learnerId}`}>
       <div className="flex items-start gap-3">
         <input
           id={inputId}
@@ -93,19 +93,19 @@ export function AiProcessingConsentControl({
           checked={allowed}
           disabled={disabled}
           onChange={(e) => void onToggle(e.currentTarget.checked)}
-          className="mt-0.5 size-4 accent-primary disabled:opacity-50"
+          className="mt-0.5 size-4 accent-action disabled:opacity-50"
         />
         <div className="flex-1">
-          <label htmlFor={inputId} className="block text-[13.5px] font-bold text-ink">
+          <label htmlFor={inputId} className="block text-sm font-bold text-ink">
             {t("aiProcessingLabel", { name: learnerName })}
           </label>
-          <p id={hintId} className="mt-0.5 text-[12.5px] leading-relaxed text-muted">
+          <p id={hintId} className="mt-0.5 text-xs leading-relaxed text-muted">
             {t("aiProcessingHint")}{" "}
-            <Link href={AI_PROCESSING_POLICY_HREF} className="font-bold text-primary hover:underline">
+            <Link href={AI_PROCESSING_POLICY_HREF} className="font-bold text-action hover:underline">
               {t("aiProcessingLearnMore")}
             </Link>
           </p>
-          <p className="mt-1 text-[12px] text-muted" data-testid={`ai-processing-state-${learnerId}`}>
+          <p className="mt-1 text-xs text-muted" data-testid={`ai-processing-state-${learnerId}`}>
             {status === "loading"
               ? t("aiProcessingLoading")
               : status === "unavailable"
@@ -117,7 +117,7 @@ export function AiProcessingConsentControl({
                     : t("aiProcessingStateOff")}
           </p>
           {notice ? (
-            <p className="mt-1 text-[12px] font-bold text-ink" role="status" aria-live="polite">{notice}</p>
+            <p className="mt-1 text-xs font-bold text-ink" role="status" aria-live="polite">{notice}</p>
           ) : null}
         </div>
       </div>

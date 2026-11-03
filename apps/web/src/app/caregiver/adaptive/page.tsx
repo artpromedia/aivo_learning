@@ -30,7 +30,7 @@ export default function CaregiverAdaptivePage() {
         <Sparkles className="h-5 w-5 text-primary" aria-hidden />
         <div>
           <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-[12px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+          <p className="text-xs text-muted">{t("subtitle", { learner: learnerName })}</p>
         </div>
       </header>
       {scope.status === "loading" ? (
@@ -47,9 +47,9 @@ export default function CaregiverAdaptivePage() {
           <ContributeEvidenceForm learnerId={learnerId} />
         </>
       ) : (
-        <div className="rounded-[18px] border border-dashed border-default bg-card p-5 text-center">
-          <p className="font-heading text-[15px] font-bold text-ink">{t("noLearnerTitle")}</p>
-          <p className="mt-1 text-[13px] text-muted">{t("noLearnerBody")}</p>
+        <div className="rounded-lg border border-dashed border-default bg-card p-5 text-center">
+          <p className="font-heading text-base font-bold text-ink">{t("noLearnerTitle")}</p>
+          <p className="mt-1 text-sm text-muted">{t("noLearnerBody")}</p>
         </div>
       )}
     </div>

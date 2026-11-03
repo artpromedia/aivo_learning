@@ -2,12 +2,14 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { BadgeCheck, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button, type ButtonProps } from "@/components/primitives";
 import {
   canIntel,
   requiresCaption,
   type IntelCapability,
   type IntelRole,
+  type IntelRoleTranslator,
 } from "@/lib/rbac/intel";
 import { cn } from "@/lib/cn";
 
@@ -23,8 +25,9 @@ export function GatedButton(
 ) {
   const { role, capability, disabled, className, ...rest } = props;
   const allowed = canIntel(role, capability);
+  const roleT = useTranslations("platformB.intelRoles") as unknown as IntelRoleTranslator;
   return (
-    <span title={allowed ? undefined : requiresCaption(capability)} className="inline-flex">
+    <span title={allowed ? undefined : requiresCaption(capability, roleT)} className="inline-flex">
       <Button
         {...(rest as ButtonProps)}
         disabled={disabled || !allowed}
@@ -68,6 +71,7 @@ export function useIntelReceipts(): ReceiptContextValue {
  * blanket claim."
  */
 export function IntelReceiptHost({ children }: { children: ReactNode }) {
+  const t = useTranslations("platformB.intel.receipt");
   const [receipts, setReceipts] = useState<(IntelReceipt & { key: number })[]>([]);
   const push = useCallback((r: IntelReceipt) => {
     const key = Date.now() + Math.random();
@@ -86,19 +90,18 @@ export function IntelReceiptHost({ children }: { children: ReactNode }) {
             className="pointer-events-auto rounded-2xl border border-plane-200 bg-white p-4 shadow-[0_20px_25px_-5px_rgba(15,23,42,0.12)]"
           >
             <div className="flex items-center gap-2">
-              <span className="text-[12.5px] font-extrabold text-ink">Operation receipt</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                <BadgeCheck className="h-3 w-3" aria-hidden /> Recorded
+              <span className="text-xs font-extrabold text-ink">{t("title")}</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                <BadgeCheck className="h-3 w-3" aria-hidden /> {t("recorded")}
               </span>
             </div>
-            <div className="mt-1.5 text-[13px] font-bold text-slate-700">{r.action}</div>
-            <div className="text-[12px] font-semibold text-slate-500">{r.target}</div>
-            <div className="mt-1.5 font-mono text-[11px] font-bold text-slate-400">
+            <div className="mt-1.5 text-sm font-bold text-slate-700">{r.action}</div>
+            <div className="text-xs font-semibold text-slate-500">{r.target}</div>
+            <div className="mt-1.5 font-mono text-xs font-bold text-slate-500">
               {r.receiptId} · {r.atUtc} · {r.actor}
             </div>
-            <div className="mt-1.5 border-t border-plane-100 pt-1.5 text-[10.5px] font-semibold leading-snug text-slate-400">
-              Confirmed by the audit service · delivery status rides on this receipt, not on a
-              blanket claim.
+            <div className="mt-1.5 border-t border-plane-100 pt-1.5 text-xs font-semibold leading-snug text-slate-500">
+              {t("confirmedBy")}
             </div>
           </div>
         ))}

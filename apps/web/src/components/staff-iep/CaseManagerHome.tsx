@@ -207,7 +207,7 @@ export function CaseManagerHome() {
         )}
       </section>
 
-      <p className="text-[12.5px] text-muted-strong">
+      <p className="text-xs text-muted-strong">
         <Link
           href="/staff/me/caseload"
           className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -237,26 +237,26 @@ function ActionRow({
   const urgent = dueMs !== null && dueMs - now <= WEEK_MS;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-[16px] border border-default bg-card p-4">
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-extrabold text-ink">
+          <span className="text-sm font-extrabold text-ink">
             {action.learnerName ?? caseloadRow?.learnerName ?? tName("nameUnavailable")}
           </span>
           {caseloadRow ? (
             <LifecycleStateChip state={caseloadRow.lifecycleState} />
           ) : (
-            <span className="text-[11px] font-bold text-muted-faint">{tCm("lifecycleUnavailable")}</span>
+            <span className="text-xs font-bold text-muted-faint">{tCm("lifecycleUnavailable")}</span>
           )}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px]">
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
           <span
-            className="inline-flex items-center rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold"
+            className="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-extrabold"
             style={{ color: sev.text, backgroundColor: sev.bg }}
           >
             {tCm(`severity.${action.severity}` as "severity.advisory")}
           </span>
-          <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
             {tCm(`kind.${action.kind}` as "kind.deadline")}
           </span>
           <span className="text-ink-2">{action.description}</span>
@@ -275,7 +275,7 @@ function ActionRow({
         />
         <Link
           href={`/learners/${encodeURIComponent(action.learnerId)}/iep`}
-          className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("openCase")}
         </Link>

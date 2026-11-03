@@ -17,13 +17,13 @@ export async function DistrictRolesAside() {
           {roles.map((role) => (
             <li key={role.title} className="py-3 first:pt-0 last:pb-0">
               <p className="font-body text-sm font-extrabold text-ink">{role.title}</p>
-              <p className="mt-1 font-body text-[13px] leading-relaxed text-muted-strong">{role.body}</p>
+              <p className="mt-1 font-body text-sm leading-relaxed text-muted-strong">{role.body}</p>
             </li>
           ))}
         </ul>
       </ProductFrame>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <figcaption className="font-body text-[11.5px] font-semibold leading-snug text-muted-strong">{t("caption")}</figcaption>
+        <figcaption className="font-body text-xs font-semibold leading-snug text-muted-strong">{t("caption")}</figcaption>
         <CloudCoach alt="" size="small" className="shrink-0" />
       </div>
     </figure>

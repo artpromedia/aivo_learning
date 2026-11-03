@@ -96,19 +96,11 @@ jest.mock("@mobile/shared", () => {
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { IepCreate } from "@mobile/screens/IepCreate";
-import { IepLiving } from "@mobile/screens/IepLiving";
 
 /** Exposes the shell navigation state so tests can assert setScreen/setDetail. */
 function ScreenProbe() {
   const { screen: current, detail } = useApp();
   return <Text>{`probe:${current}:${detail?.id ?? "none"}`}</Text>;
-}
-
-/** Sets the active learner detail (the shell does this before iep-living/import). */
-function WithLearner({ id, name, children }: { id: string; name: string; children: React.ReactNode }) {
-  const { detail, setDetail } = useApp();
-  React.useEffect(() => { setDetail({ kind: "learner", id, title: name }); }, [id, name, setDetail]);
-  return detail ? <>{children}</> : null;
 }
 
 beforeEach(() => {
@@ -246,46 +238,5 @@ describe("IepCreate — wizard validation, goal add, durable draft save", () => 
     ]);
     // The durable draft landed → the shell navigates to the Living-IEP hub.
     await waitFor(() => expect(screen.getByText("probe:iep-living:l-none")).toBeTruthy());
-  });
-});
-
-describe("IepLiving — goal bank add + error state", () => {
-  it("adds a goal from the goal bank via api.addIepGoal (goalBankId carried)", async () => {
-    render(
-      <AppProvider>
-        <WithLearner id="l-has" name="Ana Reed">
-          <IepLiving />
-        </WithLearner>
-      </AppProvider>,
-    );
-    await waitFor(() => expect(screen.getByText("Ana Reed · IEP")).toBeTruthy());
-    fireEvent.press(screen.getByText("Goals & Objectives"));
-    fireEvent.press(await screen.findByText("Add from goal bank"));
-    await waitFor(() => expect(screen.getByText("IEP Goal Bank")).toBeTruthy());
-    fireEvent.press(await screen.findByText("Add to IEP"));
-    await waitFor(() => expect(mockAddIepGoal).toHaveBeenCalledWith(
-      "l-has",
-      expect.objectContaining({ goalBankId: "gb-1", domain: "Reading" }),
-    ));
-  });
-
-  it("renders the shared error state with retry when the IEP read fails", async () => {
-    mockGetLivingIep.mockImplementation(() =>
-      Promise.resolve({ status: "error", error: { code: "SVC_500", message: "boom", ref: "AIVO-500" } }),
-    );
-    render(
-      <AppProvider>
-        <WithLearner id="l-has" name="Ana Reed">
-          <IepLiving />
-        </WithLearner>
-      </AppProvider>,
-    );
-    expect(await screen.findByText("Something went wrong")).toBeTruthy();
-    expect(screen.getByText("Try again")).toBeTruthy();
-
-    // Retry re-issues the read and recovers.
-    mockGetLivingIep.mockImplementation(() => success(LIVING_IEP));
-    fireEvent.press(screen.getByText("Try again"));
-    await waitFor(() => expect(screen.getByText("Ana Reed · IEP")).toBeTruthy());
   });
 });

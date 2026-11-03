@@ -41,7 +41,7 @@ export function ContextRestoredNote({ adultUserId }: { adultUserId: string }) {
       data-testid="auth-context-restored-note"
       className="mb-4 flex items-start justify-between gap-3 rounded-input border border-primary-light/60 bg-primary/5 px-4 py-3"
     >
-      <p className="text-[13.5px] leading-snug text-ink">
+      <p className="text-sm leading-snug text-ink">
         {t("restoredNote", { learnerName: note.learnerName })}{" "}
         <button
           type="button"

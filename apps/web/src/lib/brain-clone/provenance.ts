@@ -29,7 +29,7 @@ export const SOURCE_LABELS: Record<SourceType, string> = {
   support_plan: "From support plan",
   accessibility_preference: "Accessibility preference you set",
   curriculum_context: "From curriculum context",
-  system_inference: "AIVO inference",
+  system_inference: "Aivo inference",
 };
 
 /** The chip text for a source. */
@@ -137,7 +137,7 @@ export interface ConflictSignal {
 }
 
 const SUPPORTIVE_PARENT_COPY =
-  "We received different information about this area. AIVO will start with the more supportive option " +
+  "We received different information about this area. Aivo will start with the more supportive option " +
   "and continue learning from {name}'s experience.";
 
 /**

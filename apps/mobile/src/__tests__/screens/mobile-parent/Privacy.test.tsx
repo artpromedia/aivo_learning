@@ -8,7 +8,16 @@ jest.mock("@mobile/useData", () => ({
   useData: (_fetcher: unknown, deps: unknown[]) => deps.length ? mockLearnerRead : mockSessionRead,
 }));
 jest.mock("@mobile/shared", () => ({
-  useResult: jest.requireActual("@/lib/api/useResult").useResult,
+  useResult: (fetcher: unknown, deps: unknown[], options?: unknown) => {
+    const isLearnerRead = deps[0] === "adult-1";
+    const useResult = jest.requireActual("@/lib/api/useResult").useResult as (...args: unknown[]) => unknown;
+    const result = useResult(
+      isLearnerRead ? () => new Promise(() => {}) : fetcher,
+      deps,
+      isLearnerRead ? { enabled: false } : options,
+    );
+    return isLearnerRead ? mockLearnerRead : result;
+  },
   api: {
     getConsentStatus: jest.fn(),
     listLearnersForParent: jest.fn(),

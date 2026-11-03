@@ -17,7 +17,7 @@ import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-type
 import type { AivoPadConfig } from "@/lib/aivo-pad";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_WEB_SITE_URL ?? "https://aivolearning.com").replace(/\/$/, "");
-export const SITE_NAME = "AIVO Learning";
+export const SITE_NAME = "Aivo Learning";
 export const LEGAL_NAME = "Aivo AI Learning Technologies Inc.";
 
 /** Absolute URL for a site-relative path. */
@@ -51,7 +51,6 @@ export async function marketingOpenGraph(opts: { title: string; description: str
     siteName: SITE_NAME,
     title: opts.title,
     description: opts.description,
-    images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }],
   };
 }
 
@@ -309,7 +308,7 @@ export function padProductSchema(cfg: AivoPadConfig, opts: { description: string
     name: cfg.name,
     description: opts.description,
     url: `${SITE_URL}/aivo-pad`,
-    brand: { "@type": "Brand", name: "AIVO" },
+    brand: { "@type": "Brand", name: "Aivo" },
     category: "Educational tablet",
     image: cfg.variants.map((v) => abs(v.images.hero)),
     ...(purchasable

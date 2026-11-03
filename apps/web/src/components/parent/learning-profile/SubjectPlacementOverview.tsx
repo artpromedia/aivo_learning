@@ -42,8 +42,8 @@ export function SubjectPlacementOverview({
 
   return (
     <section aria-label={t("title")}>
-      <h2 className="font-heading text-[15px] font-bold text-ink">{t("title")}</h2>
-      <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{t("subtitle")}</p>
+      <h2 className="font-heading text-base font-bold text-ink">{t("title")}</h2>
+      <p className="mt-0.5 text-xs leading-relaxed text-muted">{t("subtitle")}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {AREA_ORDER.map((meta) => {
           const row = byKey.get(meta.key)!;

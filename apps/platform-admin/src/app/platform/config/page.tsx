@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -17,17 +19,19 @@ import { ConfigClient } from "./ConfigClient";
  * Access (doc 03): super manages; devops, security and engineering read.
  */
 export default async function PlatformConfigPage() {
+  const t = await getTranslations("platformB.config");
   const session = await requireConsole("platform-config");
   const canManage = mayManage(session, "platform-config");
 
   return (
     <>
       <PageHeader
-        title="Platform configuration"
-        subtitle="Versioned configuration changes with validation, diff, justification and rollback. Applying requires a fresh step-up and a change reference."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? null : <ReadOnlyPill />}
       />
       <ConfigClient canManage={canManage} operator={operatorOf(session)} />
+      <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
     </>
   );
 }

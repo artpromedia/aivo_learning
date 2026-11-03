@@ -349,7 +349,9 @@ const card = () => document.querySelector('[data-testid="focus-guard-card"]');
 const backdrop = () => document.querySelector('[data-testid="focus-guard-card"]')?.parentElement?.querySelector("button[aria-hidden]") ?? null;
 const exitButton = () => host.querySelector<HTMLButtonElement>('[data-testid="lesson-exit"]')!;
 const presymExitButton = () =>
-  Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.includes("💾"))!;
+  Array.from(host.querySelectorAll<HTMLButtonElement>("button")).find((button) =>
+    button.textContent?.toLowerCase().includes("save & exit"),
+  )!;
 
 async function click(el: Element) {
   await act(async () => {

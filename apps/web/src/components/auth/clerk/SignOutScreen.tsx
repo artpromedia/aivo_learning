@@ -38,7 +38,7 @@ export function SignOutScreen() {
     <div className="text-center" aria-live="polite">
       <Loader2 className="mx-auto mb-5 size-10 animate-spin text-primary motion-reduce:hidden" aria-hidden />
       <FocusHeading className="font-heading text-2xl font-bold text-ink">{t("title")}</FocusHeading>
-      <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">{t("body")}</p>
+      <p className="mx-auto mt-3 max-w-sm text-base text-muted">{t("body")}</p>
     </div>
   );
 }

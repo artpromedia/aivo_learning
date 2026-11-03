@@ -76,17 +76,17 @@ export function ReadinessBanner({
   const showStart = (state === "ready" || state === "ready_optional_pending") && readiness.canStart && onStartBaseline;
 
   return (
-    <div role="status" className={cn("flex flex-wrap items-start gap-3.5 rounded-[18px] border p-5", meta.tone)}>
+    <div role="status" className={cn("flex flex-wrap items-start gap-3.5 rounded-lg border p-5", meta.tone)}>
       <Icon className="mt-0.5 size-6 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">
-        <div className="font-heading text-[17px] font-bold">{meta.title}</div>
-        <p className="mt-0.5 text-[13.5px] leading-relaxed opacity-90">{meta.body}</p>
+        <div className="font-heading text-lg font-bold">{meta.title}</div>
+        <p className="mt-0.5 text-sm leading-relaxed opacity-90">{meta.body}</p>
       </div>
       {showStart && (
         <button
           type="button"
           onClick={onStartBaseline}
-          className="rounded-[12px] bg-gradient-primary px-4 py-2.5 font-heading text-[14px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="rounded-lg bg-gradient-primary px-4 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("banner.readyCta")}
         </button>

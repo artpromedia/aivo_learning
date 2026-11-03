@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // the index so it never competes with "/", while its links stay crawlable.
     robots: { index: false, follow: true },
     openGraph: await marketingOpenGraph({ title, description, path: PATH }),
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+    twitter: { card: "summary_large_image", title, description},
   };
 }
 

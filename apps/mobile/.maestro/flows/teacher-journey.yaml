@@ -111,7 +111,7 @@ tags:
 - runFlow:
     file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
-    visible: "Living IEPs for your students — AIVO keeps present levels and goals current."
+    visible: 'Living IEPs for your students — Aivo keeps present levels and goals current\.'
     timeout: 20000
 - runFlow:
     file: ../helpers/nav-back.yaml

@@ -226,7 +226,7 @@ test("REGRESSION: the plan CTA uses the learner's OWN hit target, not a fixed 44
   render(<TodayGate />);
   await waitFor(() => expect(screen.getByTestId("today-plan-root")).toBeTruthy(), WAIT);
   const cta = screen.getByTestId("plan-cta-build");
-  const flat = [cta.props.style, ...(cta.findAll?.(() => true) ?? []).map((n: any) => n.props?.style)]
+  const flat = [cta.props.style, ...(cta.findAll?.(() => true) ?? []).map((n) => n.props?.style)]
     .flat(Infinity)
     .filter(Boolean) as Array<{ minHeight?: number }>;
   expect(flat.some((style) => style?.minHeight === 96)).toBe(true);

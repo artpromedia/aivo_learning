@@ -182,16 +182,16 @@ export function EducationContextSection({
   const notReady = confirmCell.k != null;
 
   const card = (id: string, children: React.ReactNode) => (
-    <div className="mb-7 rounded-[22px] border-[1.5px] border-subtle bg-white p-6 shadow-[0_3px_10px_rgba(60,40,110,0.04)]">
+    <div className="mb-7 rounded-lg border border-subtle bg-white p-6 ">
       <div className="mb-2 flex items-center gap-2.5">
-        <span className="rounded-md bg-[#F4F1FB] px-2 py-0.5 font-mono text-[12px] font-bold text-primary-dark">
+        <span className="rounded-md bg-surface px-2 py-0.5 font-mono text-xs font-bold text-action">
           {id}
         </span>
-        <span className="text-[13px] font-bold text-muted-faint">
+        <span className="text-sm font-bold text-muted">
           {ti(`q.parent.educationContext.${id}.label`, { name: learnerName })}
         </span>
       </div>
-      <h3 className="font-heading text-[21px] font-semibold leading-snug text-ink">
+      <h3 className="font-heading text-xl font-semibold leading-snug text-ink">
         {ti(`q.parent.educationContext.${id}.stem`, { name: learnerName })}
       </h3>
       {children}
@@ -205,16 +205,16 @@ export function EducationContextSection({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "flex min-h-[52px] w-full items-center gap-3 rounded-[14px] border-[1.5px] px-4 py-3 text-left text-[15px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "flex min-h-[52px] w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
         selected
-          ? "border-primary bg-[#F6F0FF] text-primary-dark"
-          : "border-subtle bg-white text-ink hover:border-primary-light",
+          ? "border-action bg-action/5 text-action"
+          : "border-subtle bg-white text-ink hover:border-action",
       )}
     >
       <span
         className={cn(
           "grid size-[22px] shrink-0 place-items-center rounded-full border-2",
-          selected ? "border-primary bg-primary" : "border-[#D8D0EA] bg-white",
+          selected ? "border-action bg-action" : "border-default bg-white",
         )}
       >
         {selected && <Check className="size-3 text-white" strokeWidth={3.5} aria-hidden />}
@@ -225,16 +225,16 @@ export function EducationContextSection({
 
   return (
     <div>
-      <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
+      <span className="mb-5 inline-block rounded-sm bg-teal-50 px-[18px] py-2 text-sm font-bold text-action">
         {sk("eyebrow")}
       </span>
-      <h1 className="font-heading text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[44px]">
+      <h1 className="font-heading text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl">
         {sk("title")}
       </h1>
       <p className="mb-6 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">{sk("sub")}</p>
-      <div className="mb-8 flex max-w-[620px] gap-3 rounded-[18px] bg-primary/5 p-5">
-        <Info className="mt-0.5 size-[22px] shrink-0 text-primary" aria-hidden />
-        <p className="text-[15px] leading-relaxed text-[#4B4364]">{sk("info")}</p>
+      <div className="mb-8 flex max-w-[620px] gap-3 rounded-lg bg-action/5 p-5">
+        <Info className="mt-0.5 size-[22px] shrink-0 text-action" aria-hidden />
+        <p className="text-base leading-relaxed text-muted-strong">{sk("info")}</p>
       </div>
 
       {/* EDU-MODE — the ONLY schooling-mode question anywhere in onboarding. */}
@@ -271,10 +271,10 @@ export function EducationContextSection({
                   setCell(S, "EDU-YEAR", { k: yearCell.k === ks.id ? null : ks.id, v: null })
                 }
                 className={cn(
-                  "rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  "rounded-sm border px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
                   yearCell.k === ks.id
-                    ? "border-primary bg-[#F6F0FF] text-primary-dark"
-                    : "border-dashed border-[#C9BEE8] bg-white text-muted",
+                    ? "border-action bg-action/5 text-action"
+                    : "border-dashed border-default bg-white text-muted",
                 )}
               >
                 {ti(`knowledge.${ks.id}`)}
@@ -318,19 +318,19 @@ export function EducationContextSection({
                   });
                 }}
                 className={cn(
-                  "mt-4 rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  "mt-4 rounded-sm border px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
                   getCell(S, "EDU-SCHOOL").k === "unsure"
-                    ? "border-primary bg-[#F6F0FF] text-primary-dark"
-                    : "border-dashed border-[#C9BEE8] bg-white text-muted",
+                    ? "border-action bg-action/5 text-action"
+                    : "border-dashed border-default bg-white text-muted",
                 )}
               >
                 {te("schoolUnsure")}
               </button>
             </div>
           ) : (
-            <div className="mt-4 flex items-start gap-2.5 rounded-[14px] border border-teal-100 bg-teal-50 px-4 py-3">
+            <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-teal-100 bg-teal-50 px-4 py-3">
               <Lock className="mt-0.5 size-[18px] shrink-0 text-teal-700" aria-hidden />
-              <p className="text-[13px] leading-relaxed text-teal-800">{te("schoolNaNote")}</p>
+              <p className="text-sm leading-relaxed text-teal-800">{te("schoolNaNote")}</p>
             </div>
           ),
         )}
@@ -341,8 +341,8 @@ export function EducationContextSection({
         card(
           "EDU-SUBJECTS",
           <>
-            <p className="mt-2 text-[14px] leading-relaxed text-muted">{te("subjectsHint")}</p>
-            <p className="mt-2 text-[13px] font-bold text-muted-faint" aria-live="polite">
+            <p className="mt-2 text-sm leading-relaxed text-muted">{te("subjectsHint")}</p>
+            <p className="mt-2 text-sm font-bold text-muted" aria-live="polite">
               {te("subjectsProgress", {
                 mapped: subjectEntries.length,
                 total: EDUCATION_SUBJECTS.length,
@@ -354,9 +354,9 @@ export function EducationContextSection({
                 return (
                   <div
                     key={subject}
-                    className="flex items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-subtle bg-white px-4 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-subtle bg-white px-4 py-2.5"
                   >
-                    <span className="text-[14.5px] font-bold text-ink">
+                    <span className="text-sm font-bold text-ink">
                       {ti(`opts.${subject}`)}
                     </span>
                     <div className="flex gap-1.5" role="group" aria-label={ti(`opts.${subject}`)}>
@@ -369,9 +369,9 @@ export function EducationContextSection({
                             aria-pressed={selected}
                             onClick={() => setSubject(subject, selected ? null : source)}
                             className={cn(
-                              "rounded-full border-[1.5px] px-3.5 py-1.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                              "rounded-sm border px-3.5 py-1.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
                               selected
-                                ? "border-primary bg-[#F6F0FF] text-primary-dark"
+                                ? "border-action bg-action/5 text-action"
                                 : "border-subtle bg-white text-muted",
                             )}
                           >
@@ -391,16 +391,16 @@ export function EducationContextSection({
       {card(
         "EDU-CONFIRM",
         <>
-          <label className="mt-4 flex cursor-pointer items-start gap-3.5 rounded-[16px] border-[1.5px] border-subtle bg-[#FBFAFE] p-4">
+          <label className="mt-4 flex cursor-pointer items-start gap-3.5 rounded-lg border border-subtle bg-surface p-4">
             <input
               type="checkbox"
               checked={confirmed}
               onChange={() =>
                 setCell(S, "EDU-CONFIRM", confirmed ? { v: null, k: null } : { v: "confirm_accurate", k: null })
               }
-              className="mt-0.5 size-[22px] accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="mt-0.5 size-[22px] accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
-            <span className="text-[15px] font-bold leading-relaxed text-ink">
+            <span className="text-base font-bold leading-relaxed text-ink">
               {te("confirmLabel")}
             </span>
           </label>
@@ -412,16 +412,16 @@ export function EducationContextSection({
                 setCell(S, "EDU-CONFIRM", { k: notReady ? null : "unsure", v: null })
               }
               className={cn(
-                "rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "rounded-sm border px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
                 notReady
-                  ? "border-primary bg-[#F6F0FF] text-primary-dark"
-                  : "border-dashed border-[#C9BEE8] bg-white text-muted",
+                  ? "border-action bg-action/5 text-action"
+                  : "border-dashed border-default bg-white text-muted",
               )}
             >
               {te("notReady")}
             </button>
           </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-muted-faint">{te("confirmHint")}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{te("confirmHint")}</p>
         </>,
       )}
     </div>

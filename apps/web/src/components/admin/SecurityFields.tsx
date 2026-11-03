@@ -36,7 +36,7 @@ export function SecretField({
   const [value, setValue] = React.useState("");
   return (
     <div className={className}>
-      <span className="mb-1 block text-[12.5px] font-extrabold text-ink-2">{label}</span>
+      <span className="mb-1 block text-xs font-extrabold text-ink-2">{label}</span>
       {editing ? (
         <div className="flex gap-2">
           <input
@@ -44,20 +44,20 @@ export function SecretField({
             autoComplete="new-password"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="w-full rounded-xl border border-default px-3.5 py-2 font-mono text-[13px] text-ink outline-none focus:border-primary"
+            className="w-full rounded-xl border border-default px-3.5 py-2 font-mono text-sm text-ink outline-none focus:border-primary"
           />
           <button
             type="button"
             disabled={!value}
             onClick={() => { onReplace(value); setValue(""); setEditing(false); }}
-            className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white disabled:opacity-40"
+            className="rounded-pill bg-primary px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-40"
           >
             {t("save")}
           </button>
         </div>
       ) : (
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-default bg-surface px-3.5 py-2 font-mono text-[13px] text-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-default bg-surface px-3.5 py-2 font-mono text-sm text-muted">
             <KeySquare className="size-3.5" aria-hidden />
             {isSet ? "••••••••••••" : "—"}
           </span>
@@ -65,14 +65,14 @@ export function SecretField({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="rounded-pill border border-default px-3 py-1.5 text-[12px] font-extrabold text-ink-2 hover:bg-surface"
+              className="rounded-pill border border-default px-3 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface"
             >
               {t("replaceSecret")}
             </button>
           ) : null}
         </div>
       )}
-      <p className="mt-1 text-[11.5px] text-muted">{t("secretWriteOnly")}</p>
+      <p className="mt-1 text-xs text-muted">{t("secretWriteOnly")}</p>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function OneTimeSecretDisplay({
   const [copied, setCopied] = React.useState(false);
   return (
     <div className="rounded-card border border-amber-200 bg-amber-50 p-4">
-      <p className="flex items-center gap-2 text-[13px] font-extrabold text-amber-900">
+      <p className="flex items-center gap-2 text-sm font-extrabold text-amber-900">
         <ShieldAlert className="size-4 shrink-0" aria-hidden />
         {t("oneTimeWarning")}
       </p>
@@ -102,7 +102,7 @@ export function OneTimeSecretDisplay({
         <code
           aria-label={revealed ? undefined : "hidden token"}
           className={cn(
-            "min-w-0 flex-1 overflow-x-auto rounded-xl border border-amber-300 bg-card px-3.5 py-2.5 font-mono text-[13px] text-ink",
+            "min-w-0 flex-1 overflow-x-auto rounded-xl border border-amber-300 bg-card px-3.5 py-2.5 font-mono text-sm text-ink",
             !revealed && "select-none blur-[6px]",
           )}
         >
@@ -112,7 +112,7 @@ export function OneTimeSecretDisplay({
           <button
             type="button"
             onClick={() => setRevealed(true)}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100"
           >
             <Eye className="size-3.5" aria-hidden /> {t("reveal")}
           </button>
@@ -123,7 +123,7 @@ export function OneTimeSecretDisplay({
               void navigator.clipboard?.writeText(plaintext).then(() => setCopied(true));
             }}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[12.5px] font-extrabold",
+              "inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-extrabold",
               copied ? "bg-emerald-50 text-emerald-700" : "bg-primary text-white hover:bg-primary-dark",
             )}
           >
@@ -132,14 +132,14 @@ export function OneTimeSecretDisplay({
           </button>
         )}
       </div>
-      <p className="mt-2 text-[11.5px] font-semibold text-amber-800">{t("neverAgain")}</p>
+      <p className="mt-2 text-xs font-semibold text-amber-800">{t("neverAgain")}</p>
       <div className="mt-3 flex justify-end">
         <button
           type="button"
           disabled={!copied}
           title={copied ? undefined : t("copyToContinue")}
           onClick={onDone}
-          className="rounded-pill bg-primary px-4 py-1.5 text-[12.5px] font-extrabold text-white disabled:opacity-40"
+          className="rounded-pill bg-primary px-4 py-1.5 text-xs font-extrabold text-white disabled:opacity-40"
         >
           {t("done")}
         </button>
@@ -175,15 +175,15 @@ export function CertificateStatus({
       {tier === "ok"
         ? <ShieldCheck className="size-4 shrink-0 text-emerald-600" aria-hidden />
         : <ShieldAlert className={cn("size-4 shrink-0", tier === "danger" ? "text-error" : "text-amber-700")} aria-hidden />}
-      <span className="font-mono text-[12px] font-bold text-ink">{subject}</span>
+      <span className="font-mono text-xs font-bold text-ink">{subject}</span>
       <span className={cn(
-        "text-[12px] font-bold",
+        "text-xs font-bold",
         tier === "danger" ? "text-error" : tier === "warning" ? "text-amber-800" : "text-muted",
       )}>
         {t("certExpires", { date: expiresAt, days: Math.max(0, daysLeft) })}
       </span>
       {tier !== "ok" ? (
-        <span className="w-full text-[11.5px] font-semibold text-amber-800">
+        <span className="w-full text-xs font-semibold text-amber-800">
           {tier === "danger" ? t("certDanger") : t("certWarning")}
         </span>
       ) : null}
@@ -204,7 +204,7 @@ export function CopyChip({ label, value }: { label: string; value: string }) {
           setTimeout(() => setCopied(false), 1500);
         });
       }}
-      className="inline-flex max-w-full items-center gap-1.5 rounded-pill border border-default bg-surface px-3 py-1 text-[12px] font-bold text-ink-2 hover:bg-card"
+      className="inline-flex max-w-full items-center gap-1.5 rounded-pill border border-default bg-surface px-3 py-1 text-xs font-bold text-ink-2 hover:bg-card"
     >
       <span className="shrink-0 font-extrabold text-muted">{label}</span>
       <span className="truncate font-mono">{value}</span>

@@ -75,7 +75,7 @@ export const caregiversArticles = [
       p("Caregivers play a key role in consistency and encouragement."),
       ul(
         "Help set a calm, regular learning routine.",
-        "Sit alongside for homework — AIVO coaches understanding, not answers — see [Homework support](article:homework-support).",
+        "Sit alongside for homework — Aivo coaches understanding, not answers — see [Homework support](article:homework-support).",
         "Celebrate effort and progress.",
       ),
     ],

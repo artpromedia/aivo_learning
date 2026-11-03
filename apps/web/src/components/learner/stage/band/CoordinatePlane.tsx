@@ -104,8 +104,8 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
   };
 
   return (
-    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#0F172A,#1E293B)" }}>
-      <p aria-live="polite" role="status" className="mb-3 text-[14.5px] font-bold text-white/90">
+    <div className="rounded-lg p-5" style={{ background: "linear-gradient(180deg,#0F172A,#1E293B)" }}>
+      <p aria-live="polite" role="status" className="mb-3 text-sm font-bold text-white/90">
         {status}
       </p>
       <div className="overflow-x-auto">
@@ -155,12 +155,12 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
         </svg>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-[13.5px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
           {t("hint")}
         </button>
         {placed && (
           <form onSubmit={submit} className="flex items-center gap-2 motion-safe:animate-pop-in">
-            <label htmlFor="coord-area" className="text-[13.5px] font-extrabold text-white/85">
+            <label htmlFor="coord-area" className="text-sm font-extrabold text-white/85">
               {t("areaQuestion")}
             </label>
             <input
@@ -169,13 +169,13 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
               pattern="[0-9]*"
               value={area}
               onChange={(event) => setArea(event.target.value.replace(/\D/g, "").slice(0, 3))}
-              className={cn("h-12 w-20 rounded-[12px] border-2 border-white/30 bg-white/95 text-center font-heading text-[20px] font-bold text-slate-900", FOCUS_RING)}
+              className={cn("h-12 w-20 rounded-lg border-2 border-white/30 bg-white/95 text-center font-heading text-xl font-bold text-slate-900", FOCUS_RING)}
               style={ringStyle(tutor.color)}
             />
             <button
               type="submit"
               disabled={locked || area.trim() === ""}
-              className={cn("h-12 rounded-pill px-6 font-heading text-[16px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+              className={cn("h-12 rounded-pill px-6 font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
               style={{ background: tutor.color, ...ringStyle(tutor.color) }}
             >
               {t("check")}

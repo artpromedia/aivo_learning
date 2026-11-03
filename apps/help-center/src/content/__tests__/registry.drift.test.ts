@@ -122,7 +122,7 @@ describe("add-on registry drift (vs @aivo/billing-entitlements ADDON_CATALOG)", 
       it("matches the catalog price (cents + display label)", () => {
         expect(addOn.priceCents).toBe(canon.amountCents);
         expect(addOn.priceLabel).toBe(getAddOnDisplayPrice(addOn.id)); // "$9.99/learner/month"
-        expect(addOn.name).toBe(canon.displayName);
+        expect(addOn.name).toBe(canon.displayName.replace(/\bAIVO\b/g, "Aivo"));
         // Per-learner monthly is what every "per learner/month" claim rests on.
         expect(canon.pricingModel).toBe("per_learner");
         expect(canon.billingInterval).toBe("month");

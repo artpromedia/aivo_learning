@@ -27,11 +27,11 @@ describe("privacy execution mapping", () => {
   it("requires explicit boolean full confirmation, not fulfilled status or export cleanup", () => {
     for (const fullDsarConfirmed of [undefined, false, "true"]) {
       const entries = privacyEvidenceEntries([{ exportArtifactsErased: 10, fullDsarConfirmed }], []);
-      expect(privacyFulfillmentMessage("fulfilled", entries)).toContain("not full request fulfillment");
+      expect(privacyFulfillmentMessage("fulfilled", entries)).toBe("scopedUnconfirmed");
     }
     const entries = privacyEvidenceEntries([], [{ detail: { receipt: { scope: "declared_classes", fullDsarConfirmed: true } } }]);
-    expect(privacyFulfillmentMessage("fulfilled", entries)).toContain("explicitly confirmed");
-    expect(privacyFulfillmentMessage("fulfilling", entries)).toContain("not confirmed");
+    expect(privacyFulfillmentMessage("fulfilled", entries)).toBe("fullConfirmed");
+    expect(privacyFulfillmentMessage("fulfilling", entries)).toBe("notConfirmed");
   });
 });
 

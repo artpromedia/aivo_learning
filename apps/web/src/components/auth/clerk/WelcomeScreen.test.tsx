@@ -67,8 +67,8 @@ describe("welcomeContinueHref", () => {
 
 describe("WelcomeScreen plan handoff", () => {
   it("carries the plan into learner setup and the sessionStorage fallback", async () => {
-    await mount({ plan: "AIVO Pro", carriedPlan: "pro", maskedEmail: "j***@example.com" });
-    expect(container!.textContent).toContain('planPreserved{"plan":"AIVO Pro"}');
+    await mount({ plan: "Aivo Pro", carriedPlan: "pro", maskedEmail: "j***@example.com" });
+    expect(container!.textContent).toContain('planPreserved{"plan":"Aivo Pro"}');
     await consentAndContinue();
     expect(push).toHaveBeenCalledWith("/onboarding/learner/new?plan=pro");
     expect(window.sessionStorage.getItem(SIGNUP_PLAN_STORAGE_KEY)).toBe("pro");
@@ -89,7 +89,7 @@ describe("WelcomeScreen plan handoff", () => {
   });
 
   it("never navigates before consent", async () => {
-    await mount({ plan: "AIVO Pro", carriedPlan: "pro", maskedEmail: null });
+    await mount({ plan: "Aivo Pro", carriedPlan: "pro", maskedEmail: null });
     const button = Array.from(container!.querySelectorAll("button")).find((b) => b.textContent?.includes("cta"))!;
     await act(async () => button.click());
     expect(push).not.toHaveBeenCalled();

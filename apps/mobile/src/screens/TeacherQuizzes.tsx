@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, ActivityIndicator, Share, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { View, Text, Pressable, ActivityIndicator, Share, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeacherQuiz, QuizResultRow } from "@mobile/shared";
 import type { QuizQuestion, QuizQuestionType } from "@/lib/contracts/types";
@@ -8,8 +8,9 @@ import { apiUrl } from "@/lib/api/wire/base";
 import { masteryColor } from "@/lib/grade";
 import { useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
-import { Card, Tag, GradientButton } from "@mobile/components/ui";
+import { FieldError } from "@mobile/components/StateKit";
+import { MobileCard, MobileButton, MobileField, MobileState } from "@mobile/components/mobile-foundation";
+import { StatusBadge, ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { Icon } from "@mobile/icons";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
@@ -128,9 +129,9 @@ export function TeacherQuizzes({ tablet }: { tablet?: boolean }) {
         <View style={s.rail}>{list}</View>
         <View style={{ flex: 1, minWidth: 0 }}>
           {detail ?? (
-            <Card>
+            <MobileCard>
               <Text style={s.selectHint}>{t("selectHint")}</Text>
-            </Card>
+            </MobileCard>
           )}
         </View>
       </View>
@@ -172,13 +173,15 @@ function QuizListPane({
           onCancel={() => setComposerOpen(false)}
         />
       ) : (
-        <GradientButton label={t("newQuiz")} onPress={() => setComposerOpen(true)} style={{ marginBottom: 14 }} />
+        <View style={{ marginBottom: 14 }}>
+          <MobileButton label={t("newQuiz")} onPress={() => setComposerOpen(true)} />
+        </View>
       )}
 
-      <DataState<TeacherQuiz[]> r={quizzes} isEmpty={() => false}>
+      <ResultState<TeacherQuiz[]> r={quizzes} isEmpty={() => false}>
         {(rows) =>
           rows.length === 0 ? (
-            <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
+            <MobileState kind="empty" title={t("emptyTitle")} reason={t("emptyBody")} />
           ) : (
             <View style={{ gap: 10 }}>
               {rows.map((q) => {
@@ -191,7 +194,7 @@ function QuizListPane({
                     accessibilityState={{ selected }}
                     accessibilityLabel={`${q.title} — ${statusLabel(q.status, t)}`}
                   >
-                    <Card style={selected ? [s.rowCard, s.rowCardSelected] : s.rowCard}>
+                    <MobileCard style={selected ? [s.rowCard, s.rowCardSelected] : s.rowCard}>
                       <View style={s.row}>
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text style={s.name} numberOfLines={1}>{q.title}</Text>
@@ -200,17 +203,17 @@ function QuizListPane({
                             {t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}
                           </Text>
                         </View>
-                        <Tag label={statusLabel(q.status, t)} tone={STATUS_TONE[q.status] ?? "info"} />
+                        <StatusBadge label={statusLabel(q.status, t)} tone={STATUS_TONE[q.status] ?? "info"} />
                         <Icon name="chevron" size={16} color={C.slateMutedLight} />
                       </View>
-                    </Card>
+                    </MobileCard>
                   </Pressable>
                 );
               })}
             </View>
           )
         }
-      </DataState>
+      </ResultState>
     </View>
   );
 }
@@ -244,10 +247,9 @@ function CreateQuizCard({ onCreated, onCancel }: { onCreated: (id: string) => vo
   };
 
   return (
-    <Card style={{ marginBottom: 14 }}>
+    <MobileCard style={{ marginBottom: 14 }}>
       <Text style={s.cardHeading}>{t("newQuiz")}</Text>
-      <Text style={s.label} nativeID="tq-create-title">{t("titleLabel")}</Text>
-      <TextInput
+      <MobileField label={t("titleLabel")}
         value={title}
         onChangeText={setTitle}
         onBlur={() => setTouched(true)}
@@ -255,23 +257,20 @@ function CreateQuizCard({ onCreated, onCancel }: { onCreated: (id: string) => vo
         placeholder={t("titlePlaceholder")}
         placeholderTextColor={C.slateMutedLight}
         accessibilityLabel={t("titleLabel")}
-        accessibilityLabelledBy="tq-create-title"
         style={[s.input, touched && !title.trim() ? s.inputError : null]}
       />
       {touched && !title.trim() ? <FieldError>{t("titleRequired")}</FieldError> : null}
-      <Text style={[s.label, { marginTop: 12 }]} nativeID="tq-create-subject">{t("subjectLabel")}</Text>
-      <TextInput
+      <MobileField label={t("subjectLabel")}
         value={subject}
         onChangeText={setSubject}
         editable={!busy}
         placeholder={t("subjectPlaceholder")}
         placeholderTextColor={C.slateMutedLight}
         accessibilityLabel={t("subjectLabel")}
-        accessibilityLabelledBy="tq-create-subject"
         style={s.input}
       />
       {err ? (
-        <View style={[s.banner, s.bannerWarn, { marginTop: 12, marginBottom: 0 }]} accessibilityLiveRegion="polite">
+        <View style={[s.banner, s.bannerWarn, { marginTop: SPACE.md, marginBottom: 0 }]} accessibilityLiveRegion="polite">
           <Text style={[s.bannerText, s.bannerWarnText]}>{err}</Text>
         </View>
       ) : null}
@@ -290,7 +289,7 @@ function CreateQuizCard({ onCreated, onCancel }: { onCreated: (id: string) => vo
           <Text style={s.ghostBtnText}>{t("cancel")}</Text>
         </Pressable>
       </View>
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -448,7 +447,7 @@ function QuizDetail({
     <View>
       {!tablet ? <BackPill onPress={onBack} label={t("backToList")} /> : null}
 
-      <DataState<QuizDetailShape | undefined> r={quiz} isEmpty={(d) => !d}>
+      <ResultState<QuizDetailShape | undefined> r={quiz} isEmpty={(d) => !d}>
         {(d) => (
           <View>
             <View style={s.headRow}>
@@ -459,7 +458,7 @@ function QuizDetail({
                   {t("questionCount", { count: d!.questions.length })}
                 </Text>
               </View>
-              <Tag label={statusLabel(status, t)} tone={STATUS_TONE[status] ?? "info"} />
+              <StatusBadge label={statusLabel(status, t)} tone={STATUS_TONE[status] ?? "info"} />
             </View>
 
             {banner ? <BannerView banner={banner} /> : null}
@@ -560,7 +559,7 @@ function QuizDetail({
             ) : (
               <View style={{ gap: 10 }}>
                 {d!.questions.map((q, i) => (
-                  <Card key={q.id} style={s.qCard}>
+                  <MobileCard key={q.id} style={s.qCard}>
                     <View style={s.qRow}>
                       <View style={s.qNum}>
                         <Text style={s.qNumText}>{i + 1}</Text>
@@ -571,7 +570,7 @@ function QuizDetail({
                           {typeLabel(q.type, t)} · {t("pointsCount", { count: q.points })}
                         </Text>
                         {q.type === "multiple_choice" && (q.options?.length ?? 0) > 0 ? (
-                          <View style={{ marginTop: 8, gap: 4 }}>
+                          <View style={{ marginTop: SPACE.sm, gap: SPACE.xs }}>
                             {q.options!.map((opt) => {
                               const correct = opt === q.correctAnswer;
                               return (
@@ -606,7 +605,7 @@ function QuizDetail({
                         )}
                       </Pressable>
                     </View>
-                  </Card>
+                  </MobileCard>
                 ))}
               </View>
             )}
@@ -617,9 +616,9 @@ function QuizDetail({
               onAdded={() => { refresh(); onListChanged(); }}
             />
 
-            <Card style={{ marginTop: 14 }}>
+            <MobileCard style={{ marginTop: 14 }}>
               <Text style={s.cardHeading}>{t("resultsTitle")}</Text>
-              <DataState<QuizResultRow[]> r={results} isEmpty={() => false}>
+              <ResultState<QuizResultRow[]> r={results} isEmpty={() => false}>
                 {(rows) =>
                   rows.length === 0 ? (
                     <Text style={s.noResults}>{t("noResults")}</Text>
@@ -635,11 +634,11 @@ function QuizDetail({
                     </View>
                   )
                 }
-              </DataState>
-            </Card>
+              </ResultState>
+            </MobileCard>
           </View>
         )}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
@@ -691,10 +690,9 @@ function DetailsEditor({
   };
 
   return (
-    <Card style={{ marginBottom: 14 }}>
+    <MobileCard style={{ marginBottom: 14 }}>
       <Text style={s.cardHeading}>{t("editDetails")}</Text>
-      <Text style={s.label} nativeID="tq-edit-title">{t("titleLabel")}</Text>
-      <TextInput
+      <MobileField label={t("titleLabel")}
         value={title}
         onChangeText={setTitle}
         onBlur={() => setTouched(true)}
@@ -702,19 +700,16 @@ function DetailsEditor({
         placeholder={t("titlePlaceholder")}
         placeholderTextColor={C.slateMutedLight}
         accessibilityLabel={t("titleLabel")}
-        accessibilityLabelledBy="tq-edit-title"
         style={[s.input, touched && !title.trim() ? s.inputError : null]}
       />
       {touched && !title.trim() ? <FieldError>{t("titleRequired")}</FieldError> : null}
-      <Text style={[s.label, { marginTop: 12 }]} nativeID="tq-edit-subject">{t("subjectLabel")}</Text>
-      <TextInput
+      <MobileField label={t("subjectLabel")}
         value={subject}
         onChangeText={setSubject}
         editable={!busy}
         placeholder={t("subjectPlaceholder")}
         placeholderTextColor={C.slateMutedLight}
         accessibilityLabel={t("subjectLabel")}
-        accessibilityLabelledBy="tq-edit-subject"
         style={s.input}
       />
       <View style={s.btnRow}>
@@ -729,7 +724,7 @@ function DetailsEditor({
           <Text style={s.primaryBtnText}>{busy ? t("saving") : t("save")}</Text>
         </Pressable>
       </View>
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -809,7 +804,7 @@ function AddQuestion({
   ];
 
   return (
-    <Card style={{ marginTop: 14 }}>
+    <MobileCard style={{ marginTop: 14 }}>
       <Text style={s.cardHeading}>{t("addQuestionTitle")}</Text>
 
       <Text style={s.label}>{t("typeLabel")}</Text>
@@ -832,22 +827,20 @@ function AddQuestion({
         })}
       </View>
 
-      <Text style={[s.label, { marginTop: 12 }]} nativeID="tq-q-prompt">{t("promptLabel")}</Text>
-      <TextInput
+      <MobileField label={t("promptLabel")}
         value={prompt}
         onChangeText={setPrompt}
         editable={!saving}
         placeholder={t("promptPlaceholder")}
         placeholderTextColor={C.slateMutedLight}
         accessibilityLabel={t("promptLabel")}
-        accessibilityLabelledBy="tq-q-prompt"
         style={s.input}
       />
 
       {type === "multiple_choice" ? (
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: SPACE.md }}>
           <Text style={s.label}>{t("optionsLabel")}</Text>
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: SPACE.sm }}>
             {options.map((opt, i) => (
               <View key={i} style={s.optionRow}>
                 <Pressable
@@ -862,7 +855,7 @@ function AddQuestion({
                     {correctIdx === i ? <Icon name="check" size={13} color={C.card} /> : null}
                   </View>
                 </Pressable>
-                <TextInput
+                <MobileField label={t("optionPlaceholder", { number: i + 1 })}
                   value={opt}
                   onChangeText={(v) => setOptions((o) => o.map((x, j) => (j === i ? v : x)))}
                   editable={!saving}
@@ -902,7 +895,7 @@ function AddQuestion({
       ) : null}
 
       {type === "true_false" ? (
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: SPACE.md }}>
           <Text style={s.label}>{t("tfLabel")}</Text>
           <View style={s.typeRow}>
             {(["true", "false"] as const).map((v) => {
@@ -927,16 +920,14 @@ function AddQuestion({
       ) : null}
 
       {type === "short_answer" ? (
-        <View style={{ marginTop: 12 }}>
-          <Text style={s.label} nativeID="tq-q-sa">{t("saLabel")}</Text>
-          <TextInput
+        <View style={{ marginTop: SPACE.md }}>
+          <MobileField label={t("saLabel")}
             value={saAnswer}
             onChangeText={setSaAnswer}
             editable={!saving}
             placeholder={t("saPlaceholder")}
             placeholderTextColor={C.slateMutedLight}
             accessibilityLabel={t("saLabel")}
-            accessibilityLabelledBy="tq-q-sa"
             style={s.input}
           />
           <Text style={s.hint}>{t("saHint")}</Text>
@@ -945,14 +936,12 @@ function AddQuestion({
 
       <View style={s.pointsRow}>
         <View style={{ width: 96 }}>
-          <Text style={s.label} nativeID="tq-q-points">{t("pointsLabel")}</Text>
-          <TextInput
+          <MobileField label={t("pointsLabel")}
             value={points}
             onChangeText={setPoints}
             editable={!saving}
             keyboardType="number-pad"
             accessibilityLabel={t("pointsLabel")}
-            accessibilityLabelledBy="tq-q-points"
             style={s.input}
           />
         </View>
@@ -968,92 +957,92 @@ function AddQuestion({
         </Pressable>
       </View>
       {fieldErr ? <FieldError>{fieldErr}</FieldError> : null}
-    </Card>
+    </MobileCard>
   );
 }
 
 /* --------------------------------- styles -------------------------------- */
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19, fontFamily: FONT.adultRegular },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14, lineHeight: 19, fontFamily: FONT.adultRegular },
   tabletRow: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
   rail: { width: 320, flexShrink: 0 },
-  selectHint: { fontSize: 13.5, color: C.muted, fontFamily: FONT.adult, textAlign: "center", paddingVertical: 24 },
+  selectHint: { fontSize: 14, color: C.muted, fontFamily: FONT.adult, textAlign: "center", paddingVertical: SPACE.xl },
 
   row: { flexDirection: "row", alignItems: "center", gap: 11 },
   rowCard: { padding: 14 },
   rowCardSelected: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  name: { fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 15, color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2, fontFamily: FONT.adultRegular },
+  name: { fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 16, color: C.ink },
+  meta: { fontSize: 12, color: C.muted, marginTop: 2, fontFamily: FONT.adultRegular },
 
-  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorderSoft, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12 },
-  bannerText: { color: C.successInkDeep, fontFamily: FONT.adultBold, fontWeight: "700", fontSize: 13 },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorderSoft, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 10, marginBottom: SPACE.md },
+  bannerText: { color: C.successInkDeep, fontFamily: FONT.adultBold, fontWeight: "700", fontSize: 14 },
   bannerWarn: { backgroundColor: C.dangerWashWarm, borderColor: C.dangerBorderWarm },
   bannerWarnText: { color: C.dangerInkDeep },
 
   cardHeading: { fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 16, color: C.ink, marginBottom: 10 },
-  label: { fontFamily: FONT.adultBold, fontWeight: "700", fontSize: 13, color: C.ink, marginBottom: 6 },
-  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: 48, fontSize: 15, color: C.ink, fontFamily: FONT.adultRegular },
+  label: { fontFamily: FONT.adultBold, fontWeight: "700", fontSize: 14, color: C.ink, marginBottom: 6 },
+  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: 48, fontSize: 16, color: C.ink, fontFamily: FONT.adultRegular },
   inputError: { borderColor: C.dangerAccent },
-  hint: { fontSize: 11.5, color: C.slateMutedLight, marginTop: 5, fontFamily: FONT.adultRegular },
+  hint: { fontSize: 12, color: C.slateMutedLight, marginTop: 5, fontFamily: FONT.adultRegular },
   btnRow: { flexDirection: "row", gap: 10, marginTop: 14 },
 
-  primaryBtn: { flexDirection: "row", gap: 8, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 18, ...shadow(3) },
+  primaryBtn: { flexDirection: "row", gap: SPACE.sm, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   primaryBtnText: { color: C.card, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14 },
-  ghostBtn: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  ghostBtnText: { color: C.slateInk2, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 13.5 },
-  dangerBtn: { flexDirection: "row", gap: 7, borderWidth: 1, borderColor: C.dangerBorderWarm, backgroundColor: C.card, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  ghostBtn: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.lg },
+  ghostBtnText: { color: C.slateInk2, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14 },
+  dangerBtn: { flexDirection: "row", gap: 7, borderWidth: 1, borderColor: C.dangerBorderWarm, backgroundColor: C.card, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.lg },
   dangerBtnArmed: { backgroundColor: C.dangerWashWarm },
-  dangerBtnText: { color: C.dangerInkDeep, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 13.5 },
+  dangerBtnText: { color: C.dangerInkDeep, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14 },
 
-  backPill: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 13, minHeight: TARGET.min, justifyContent: "center", marginBottom: 12 },
-  backText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 13.5 },
+  backPill: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: TARGET.min, justifyContent: "center", marginBottom: SPACE.md },
+  backText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14 },
 
-  headRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: 12 },
-  detailTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, color: C.ink },
-  actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  headRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginBottom: SPACE.md },
+  detailTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink },
+  actionRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginBottom: 14 },
 
-  shareCard: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorderSoft, borderRadius: RADIUS.lg, padding: 14, marginBottom: 14 },
-  shareTitle: { color: C.successInkDeep, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 13.5 },
-  shareBody: { color: C.muted, fontSize: 12.5, marginTop: 4, lineHeight: 18, fontFamily: FONT.adultRegular },
-  shareRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
-  shareLink: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.card, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 9, fontSize: 12.5, color: C.ink, fontFamily: FONT.adultBold, fontWeight: "700" },
+  shareCard: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorderSoft, borderRadius: RADIUS.md, padding: 14, marginBottom: 14 },
+  shareTitle: { color: C.successInkDeep, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14 },
+  shareBody: { color: C.muted, fontSize: 12, marginTop: SPACE.xs, lineHeight: 18, fontFamily: FONT.adultRegular },
+  shareRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginTop: 10 },
+  shareLink: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.card, borderRadius: RADIUS.sm, paddingHorizontal: 10, paddingVertical: 9, fontSize: 12, color: C.ink, fontFamily: FONT.adultBold, fontWeight: "700" },
   shareBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: TARGET.min, justifyContent: "center" },
-  shareBtnText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 12.5 },
+  shareBtnText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 12 },
 
   sectionTitle: { fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 16, color: C.ink, marginBottom: 10 },
-  noQuestions: { borderWidth: 1, borderStyle: "dashed", borderColor: C.border, borderRadius: RADIUS.lg, paddingVertical: 22, paddingHorizontal: 16, alignItems: "center" },
-  noQuestionsText: { fontSize: 13, color: C.muted, textAlign: "center", fontFamily: FONT.adultRegular },
+  noQuestions: { borderWidth: 1, borderStyle: "dashed", borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 22, paddingHorizontal: SPACE.lg, alignItems: "center" },
+  noQuestionsText: { fontSize: 14, color: C.muted, textAlign: "center", fontFamily: FONT.adultRegular },
 
   qCard: { padding: 14 },
   qRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  qNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", marginTop: 1 },
-  qNumText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 12.5 },
-  qPrompt: { fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14.5, color: C.ink, lineHeight: 20 },
+  qNum: { width: 26, height: 26, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  qNumText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 12 },
+  qPrompt: { fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14, color: C.ink, lineHeight: 20 },
   optLine: { flexDirection: "row", alignItems: "center", gap: 6 },
-  optText: { flex: 1, fontSize: 13, color: C.slateInk2, fontFamily: FONT.adult },
+  optText: { flex: 1, fontSize: 14, color: C.slateInk2, fontFamily: FONT.adult },
   optTextCorrect: { color: C.successInkGreen, fontFamily: FONT.adultExtraBold, fontWeight: "800" },
-  answerLine: { marginTop: 6, fontSize: 12.5, color: C.successInkGreen, fontFamily: FONT.adultBold, fontWeight: "700" },
+  answerLine: { marginTop: 6, fontSize: 12, color: C.successInkGreen, fontFamily: FONT.adultBold, fontWeight: "700" },
   qDelete: { minWidth: TARGET.min, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", marginTop: -8, marginRight: -8 },
   qDeleteText: { color: C.dangerInk, fontSize: 16, fontWeight: "800" },
 
-  typeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  typeChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 13, minHeight: TARGET.min, alignItems: "center", justifyContent: "center" },
+  typeRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  typeChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: TARGET.min, alignItems: "center", justifyContent: "center" },
   typeChipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  typeChipText: { color: C.slateInk2, fontFamily: FONT.adultBold, fontWeight: "700", fontSize: 13 },
+  typeChipText: { color: C.slateInk2, fontFamily: FONT.adultBold, fontWeight: "700", fontSize: 14 },
   typeChipTextOn: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800" },
 
-  optionRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  optionRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm },
   correctTap: { minWidth: TARGET.min, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", marginLeft: -8 },
-  correctDot: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
+  correctDot: { width: 26, height: 26, borderRadius: RADIUS.md, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
   correctDotOn: { borderColor: C.successAccent, backgroundColor: C.successAccent },
-  addOptionBtn: { alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", paddingHorizontal: 4, marginTop: 4 },
-  addOptionText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 13 },
+  addOptionBtn: { alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", paddingHorizontal: SPACE.xs, marginTop: SPACE.xs },
+  addOptionText: { color: C.primary, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14 },
   pointsRow: { flexDirection: "row", alignItems: "flex-end", gap: 10, marginTop: 14 },
 
-  noResults: { fontSize: 13, color: C.muted, fontFamily: FONT.adultRegular },
+  noResults: { fontSize: 14, color: C.muted, fontFamily: FONT.adultRegular },
   resRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: C.border },
-  resName: { flex: 1, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 13.5, color: C.ink },
-  resPct: { fontWeight: "800", fontSize: 14.5, width: 52, textAlign: "right", fontFamily: FONT.adultExtraBold },
+  resName: { flex: 1, fontFamily: FONT.adultExtraBold, fontWeight: "800", fontSize: 14, color: C.ink },
+  resPct: { fontWeight: "800", fontSize: 14, width: 52, textAlign: "right", fontFamily: FONT.adultExtraBold },
 });

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ArrowRight, Check } from "lucide-react";
+import { ChevronLeft, ArrowRight, Check, Medal, NotebookPen } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -43,20 +43,20 @@ export function QuizzesClient() {
         </Link>
         <div className="hidden items-center gap-3 sm:flex">
           <img src="/assets/cloud-coach.png" alt="" className="h-12 w-auto" aria-hidden />
-          <div className="rounded-[14px_14px_14px_2px] border border-subtle bg-white px-4 py-2.5 text-[14.5px] font-semibold text-muted">{t("coach")}</div>
+          <div className="rounded-[14px_14px_14px_2px] border border-subtle bg-white px-4 py-2.5 text-sm font-semibold text-muted">{t("coach")}</div>
         </div>
       </div>
 
-      <h1 className="mb-1 font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mb-5 text-[15px] text-muted">{t("intro")}</p>
+      <h1 className="mb-1 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mb-5 text-base text-muted">{t("intro")}</p>
 
       {quizzes.status === "loading" && <Loading label={tc("states.loading")} />}
       {quizzes.status === "error" && (
         <ErrorState onRetry={quizzes.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       )}
       {quizzes.status === "success" && (quizzes.data?.length ?? 0) === 0 && (
-        <div className="rounded-[18px] border border-subtle bg-white px-6 py-9 text-center">
-          <div className="text-[34px]" aria-hidden>📝</div>
+        <div className="rounded-lg border border-subtle bg-white px-6 py-9 text-center">
+          <NotebookPen className="mx-auto size-8" aria-hidden />
           <div className="mt-1.5 font-heading text-lg font-bold text-ink">{t("emptyTitle")}</div>
           <p className="mx-auto mt-1.5 max-w-sm text-sm font-semibold text-muted">{t("emptyBody")}</p>
         </div>
@@ -67,14 +67,14 @@ export function QuizzesClient() {
             <Link
               key={q.id}
               href={`/quiz/${q.id}`}
-              className="flex min-h-[92px] items-center gap-4 rounded-[18px] border border-subtle bg-white p-5 shadow-card hover:border-primary-light focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="flex min-h-[92px] items-center gap-4 rounded-lg border border-subtle bg-white p-5 shadow-card hover:border-primary-light focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              <span className="grid size-[52px] shrink-0 place-items-center rounded-[16px] bg-primary/10 text-[26px]" aria-hidden>
-                {q.submitted ? "🏅" : "📝"}
+              <span className="grid size-[52px] shrink-0 place-items-center rounded-lg bg-primary/10" aria-hidden>
+                {q.submitted ? <Medal className="size-7" /> : <NotebookPen className="size-7" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-heading text-[17px] font-bold text-ink">{q.title}</span>
-                <span className="mt-0.5 block text-[12.5px] font-bold text-muted-faint">
+                <span className="block truncate font-heading text-lg font-bold text-ink">{q.title}</span>
+                <span className="mt-0.5 block text-xs font-bold text-muted-faint">
                   {subjectLabel(q.subject) ? `${subjectLabel(q.subject)} · ` : ""}
                   {t("questions", { count: q.questionCount })}
                 </span>
@@ -82,21 +82,21 @@ export function QuizzesClient() {
                   {q.submitted ? (
                     <>
                       <span
-                        className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold"
+                        className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-extrabold"
                         style={{ background: "var(--learner-floor-bg, #ECFDF5)", color: "var(--learner-floor-fg, #065F46)" }}
                       >
                         <Check className="size-3" aria-hidden /> {t("done")}
                       </span>
                       {/* A score renders only where the server really has one. */}
                       {typeof q.pctCorrect === "number" && (
-                        <span className="text-[12.5px] font-extrabold" style={{ color: masteryColor(q.pctCorrect) }}>
+                        <span className="text-xs font-extrabold" style={{ color: masteryColor(q.pctCorrect) }}>
                           {t("score", { pct: q.pctCorrect })}
                         </span>
                       )}
                     </>
                   ) : (
                     <span
-                      className="inline-flex items-center rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold"
+                      className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-extrabold"
                       style={{ background: "var(--brand-wash)", color: "var(--brand-600)" }}
                     >
                       {t("new")}

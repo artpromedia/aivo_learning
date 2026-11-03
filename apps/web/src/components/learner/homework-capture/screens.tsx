@@ -18,6 +18,7 @@ import * as api from "@/lib/api";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import type { HomeworkCapturePresentation } from "@/components/home/contract";
 import { FOCUS_RING, PRIMARY_CTA_STYLE } from "../lesson-shell/identity";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
 /* ------------------------------------------------------------------ */
 /* Shared copy + registries                                            */
@@ -46,10 +47,10 @@ export function useHomeworkCopy() {
 
 /** The existing REAL local intake's subject chips (chip pick → subject tutor). */
 export const SUBJECT_CHIPS = [
-  { key: "math", emoji: "🔢", labelKey: "subjectMath", fallback: "Math" },
-  { key: "reading", emoji: "📚", labelKey: "subjectReading", fallback: "Reading" },
-  { key: "science", emoji: "🔬", labelKey: "subjectScience", fallback: "Science" },
-  { key: "other", emoji: "✨", labelKey: "subjectOther", fallback: "Other" },
+  { key: "math", icon: "numbers", labelKey: "subjectMath", fallback: "Math" },
+  { key: "reading", icon: "book", labelKey: "subjectReading", fallback: "Reading" },
+  { key: "science", icon: "microscope", labelKey: "subjectScience", fallback: "Science" },
+  { key: "other", icon: "sparkles", labelKey: "subjectOther", fallback: "Other" },
 ] as const;
 
 /**
@@ -120,7 +121,7 @@ export function HomeworkPhaseBar({ phase }: { phase: HomeworkPhase }) {
           />
         ))}
       </div>
-      <span className="text-[11px] font-extrabold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+      <span className="text-xs font-extrabold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {msg(current.labelKey, current.fallback)}
       </span>
     </div>
@@ -149,14 +150,14 @@ export function ProcessingCard({ fileName, vars }: { fileName: string | null; va
         className="grid h-[50px] w-[38px] shrink-0 place-items-center rounded-md border text-lg motion-safe:animate-pulse motion-reduce:animate-none"
         style={{ background: "#FBF6EC", borderColor: "var(--learner-warm-stage-idle)" }}
       >
-        📄
+        <LearnerUiIcon name="file" className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate font-heading font-semibold text-ink" style={{ fontSize: vars.h2 - 3 }}>
           {msg("processingTitle", "Reading your page…")}
         </p>
         {fileName && (
-          <p className="truncate text-[12px] font-bold text-muted" data-visual-mask>
+          <p className="truncate text-xs font-bold text-muted" data-visual-mask>
             {fileName}
           </p>
         )}
@@ -167,7 +168,7 @@ export function ProcessingCard({ fileName, vars }: { fileName: string | null; va
             style={{ background: "#7C3AED" }}
           />
         </div>
-        <p className="mt-2 text-[12.5px] font-semibold text-muted">
+        <p className="mt-2  font-semibold text-muted">
           {msg("processingBody", "I'm looking for the problems. This can take a few seconds.")}
         </p>
       </div>
@@ -193,17 +194,17 @@ export function OfflineHeldCard({ onCancel, vars }: { onCancel: () => void; vars
       className="mt-5 flex flex-col items-center gap-3 border px-6 py-8 text-center"
       style={{ borderRadius: vars.radius, background: "#FFF7E6", borderColor: "#F4D9A6" }}
     >
-      <span aria-hidden className="text-[38px]">📴</span>
+      <LearnerUiIcon name="wifiOff" className="size-9" />
       <h2 className="font-heading font-semibold" style={{ fontSize: vars.h2, color: "#8A5A00" }}>
         {msg("offlineHeldTitle", "You're offline — I'm holding your page")}
       </h2>
-      <p className="max-w-[380px] text-[13.5px] font-bold" style={{ color: "#8A5A00" }}>
+      <p className="max-w-[380px] text-sm font-bold" style={{ color: "#8A5A00" }}>
         {msg("offlineHeldBody", "It will send by itself the moment you're back online. Keep this screen open.")}
       </p>
       <button
         type="button"
         onClick={onCancel}
-        className={`mt-1 inline-flex min-h-12 items-center rounded-pill border-2 bg-white px-5 text-[13.5px] font-extrabold ${FOCUS_RING} focus-visible:ring-amber-500`}
+        className={`mt-1 inline-flex min-h-12 items-center rounded-pill border-2 bg-white px-5 text-sm font-extrabold ${FOCUS_RING} focus-visible:ring-amber-500`}
         style={{ borderColor: "#F4D9A6", color: "#8A5A00" }}
       >
         {msg("offlineHeldCancel", "Never mind — go back")}
@@ -244,7 +245,7 @@ export function RecognitionErrorCard({
       <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
         {msg("ocrErrTitle", "I couldn't read that page")}
       </h2>
-      <p className="max-w-[400px] text-[14px] font-semibold leading-relaxed text-muted">
+      <p className="max-w-[400px] text-sm font-semibold leading-relaxed text-muted">
         {msg(
           "ocrErrBody",
           "The photo didn't come through clearly. This happens! Try again with brighter light and the whole page in the picture — or tell me about it instead.",
@@ -262,7 +263,7 @@ export function RecognitionErrorCard({
         <button
           type="button"
           onClick={onAlternate}
-          className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-[14px] font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
+          className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-sm font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
         >
           {showTypedPath ? msg("ocrErrType", "Type it instead") : msg("ocrErrPick", "Pick the subject instead")}
         </button>
@@ -310,10 +311,10 @@ export function SubLockCard({
       className="mt-5 flex flex-col items-center gap-3 border bg-white px-6 py-8 text-center"
       style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
-      <span aria-hidden className="relative text-[42px] leading-none">
-        📝
-        <span className="absolute -bottom-1 -right-3 grid size-[26px] place-items-center rounded-full border bg-white text-[13px]" style={{ borderColor: "var(--learner-warm-control-border)" }}>
-          🔒
+      <span aria-hidden className="relative grid size-11 place-items-center">
+        <LearnerUiIcon name="file" className="size-10" />
+        <span className="absolute -bottom-1 -right-3 grid size-[26px] place-items-center rounded-full border bg-white" style={{ borderColor: "var(--learner-warm-control-border)" }}>
+          <LearnerUiIcon name="shield" className="size-4" />
         </span>
       </span>
       {askState !== "sent" && (
@@ -321,11 +322,11 @@ export function SubLockCard({
           <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
             {msg("lockTitle", "{subject} homework help isn't in your plan yet", { subject: subjectLabel })}
           </h2>
-          <p className="max-w-[400px] text-[14px] font-semibold leading-relaxed text-muted">
+          <p className="max-w-[400px] text-sm font-semibold leading-relaxed text-muted">
             {msg("lockBody", "A grown-up on your account can turn it on. Your lessons with your tutors still work just like always.")}
           </p>
           {askState === "failed" && (
-            <p role="status" className="rounded-[12px] bg-amber-50 px-4 py-2 text-[13px] font-bold text-amber-800">
+            <p role="status" className="rounded-lg bg-amber-50 px-4 py-2 text-sm font-bold text-amber-800">
               {msg("lockFailedTitle", "That note didn't send")} {msg("lockFailedBody", "Try again in a moment — nothing was lost.")}
             </p>
           )}
@@ -345,7 +346,7 @@ export function SubLockCard({
             <button
               type="button"
               onClick={onPickAnother}
-              className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-[14px] font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
+              className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-sm font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
             >
               {msg("lockOther", "Try another subject")}
             </button>
@@ -357,7 +358,7 @@ export function SubLockCard({
           <h2 role="status" className="font-heading font-semibold" style={{ fontSize: vars.h2, color: "#047857" }}>
             {msg("lockSentTitle", "Note sent to your grown-up")} <span aria-hidden>✓</span>
           </h2>
-          <p className="max-w-[400px] text-[14px] font-semibold leading-relaxed text-muted">
+          <p className="max-w-[400px]  font-semibold leading-relaxed text-muted">
             {msg("lockSentBody", "They'll see your request. You can keep going with another subject while you wait.")}
           </p>
           <button
@@ -423,12 +424,12 @@ export function ReviewCheck({
     ? SUBJECT_CHIPS.map((chip) => ({
         key: chip.key,
         label: msg(chip.labelKey, chip.fallback),
-        emoji: chip.emoji,
+        icon: chip.icon,
       }))
     : supportedSubjects.map((subject) => ({
         key: subject,
         label: detectedSubjectLabel(msg, subject),
-        emoji: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.emoji ?? "📚",
+        icon: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.icon ?? "book",
       }));
   const tutorKey = assignment.detectedSubject
     ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
@@ -440,7 +441,7 @@ export function ReviewCheck({
       className="mt-5 border bg-white p-5"
       style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
-      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
+      <p className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {msg("reviewEyebrow", "AIVO read your page as")}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -449,18 +450,18 @@ export function ReviewCheck({
         </h2>
         {tutorName && (
           <span
-            className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-[13px] font-extrabold"
+            className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-sm font-extrabold"
             style={{ background: "#EDE9FE", color: "#5B21B6" }}
           >
-            <img src={`/images/tutors/${tutorKey}.png`} alt="" aria-hidden className="size-[26px] rounded-[24%] object-cover" style={{ background: "#EDE9FE" }} />
+            <img src={`/images/tutors/${tutorKey}.png`} alt="" aria-hidden className="size-[26px] rounded-sm object-cover" style={{ background: "#EDE9FE" }} />
             {msg("reviewTutorChip", "{subject} → {tutor}", { subject: subjectLabel, tutor: tutorName })}
           </span>
         )}
       </div>
-      <p className="mt-2 text-[13.5px] font-bold text-muted">
+      <p className="mt-2 text-sm font-bold text-muted">
         {msg("reviewProblems", "Problems I found on your page: {count}", { count: assignment.problemCount })}
       </p>
-      <p className="mt-1 text-[12.5px] font-semibold text-muted">
+      <p className="mt-1 text-xs font-semibold text-muted">
         {msg("reviewNote", "You'll see every problem, made easy to read, on the next screen.")}
       </p>
 
@@ -481,7 +482,7 @@ export function ReviewCheck({
           type="button"
           aria-expanded={notRightOpen}
           onClick={() => setNotRightOpen((open) => !open)}
-          className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-[13.5px] font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
+          className={`inline-flex min-h-12 items-center rounded-pill border-2 border-subtle bg-white px-5 text-sm font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
         >
           {msg("reviewNotRight", "This doesn't look right")}
         </button>
@@ -489,7 +490,7 @@ export function ReviewCheck({
           type="button"
           aria-expanded={wrongSubjectOpen}
           onClick={() => setWrongSubjectOpen((open) => !open)}
-          className={`inline-flex min-h-11 items-center px-2 text-[12.5px] font-extrabold underline ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
+          className={`inline-flex min-h-11 items-center px-2 text-xs font-extrabold underline ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ color: "var(--brand-700)" }}
         >
           {msg("reviewWrongSubject", "This isn't the right subject")}
@@ -501,37 +502,37 @@ export function ReviewCheck({
           <button
             type="button"
             onClick={onRetake}
-            className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-teal-50/50 px-4 text-[13.5px] font-extrabold text-teal-900 ${FOCUS_RING} focus-visible:ring-teal-500`}
+            className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-teal-50/50 px-4 text-sm font-extrabold text-teal-900 ${FOCUS_RING} focus-visible:ring-teal-500`}
           >
-            <span aria-hidden>📷</span> {msg("reviewRetake", "Retake the photo")}
+            <LearnerUiIcon name="camera" className="size-4" /> {msg("reviewRetake", "Retake the photo")}
           </button>
           {showTypedPath && (
             <button
               type="button"
               onClick={onTypeInstead}
-              className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-subtle bg-white px-4 text-[13.5px] font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
+              className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-subtle bg-white px-4 text-sm font-extrabold text-ink ${FOCUS_RING} focus-visible:ring-teal-500`}
             >
-              <span aria-hidden>⌨️</span> {msg("reviewTypeInstead", "Type it instead")}
+              <LearnerUiIcon name="keyboard" className="size-4" /> {msg("reviewTypeInstead", "Type it instead")}
             </button>
           )}
         </div>
       )}
 
       {errorText && (
-        <p role="status" className="mt-3 rounded-[12px] bg-amber-50 px-4 py-2.5 text-[13px] font-bold text-amber-800">
+        <p role="status" className="mt-3 rounded-lg bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800">
           {errorText}
         </p>
       )}
 
       {correctionUnavailable && (
-        <div className="mt-3 rounded-[12px] bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-900" role="status">
+        <div className="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900" role="status">
           <p>{msg("reviewCorrectionUnavailable", "Changing the subject of an uploaded page isn't available yet. Your page is still here. Keep this subject and continue, retake or upload the page again, or type it as a new task.")}</p>
           <div className="mt-3 flex flex-wrap gap-2.5">
-            <button type="button" onClick={onRetake} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-[13px] font-extrabold text-amber-950 ${FOCUS_RING}`}>
+            <button type="button" onClick={onRetake} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-sm font-extrabold text-amber-950 ${FOCUS_RING}`}>
               {msg("reviewRetake", "Retake or upload again")}
             </button>
             {showTypedPath && (
-              <button type="button" onClick={onTypeInstead} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-[13px] font-extrabold text-amber-950 ${FOCUS_RING}`}>
+              <button type="button" onClick={onTypeInstead} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-sm font-extrabold text-amber-950 ${FOCUS_RING}`}>
                 {msg("reviewTypeNewTask", "Type it as a new task")}
               </button>
             )}
@@ -541,7 +542,7 @@ export function ReviewCheck({
 
       {wrongSubjectOpen && (
         <div className="mt-3">
-          <p className="text-[13px] font-semibold text-muted">{msg("reviewPickSubject", "Pick the right one and we'll start from there:")}</p>
+          <p className="text-sm font-semibold text-muted">{msg("reviewPickSubject", "Pick the right one and we'll start from there:")}</p>
           <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="group" aria-label={msg("reviewPickSubject", "Pick the right one and we'll start from there:")}>
             {subjectOptions.map((option) => (
               <button
@@ -549,9 +550,9 @@ export function ReviewCheck({
                 type="button"
                 disabled={detecting}
                 onClick={() => onPickSubject(option.key)}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[16px] border-2 border-subtle bg-white px-3 py-2 text-[13px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-subtle bg-white px-3 py-2 text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
               >
-                <span aria-hidden className="text-lg">{option.emoji}</span>
+                <LearnerUiIcon name={option.icon as LearnerUiIconName} className="size-5" />
                 {option.label}
               </button>
             ))}

@@ -1,11 +1,12 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT } from "@mobile/theme";
+import { C, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, IEPGoal } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
+import { MobileState } from "@mobile/components/mobile-foundation";
+import { ResultState, ScreenTitle, isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 import { GoalList } from "@mobile/components/RoleBits";
 import { useTranslations } from "@mobile/i18n";
 
@@ -54,8 +55,7 @@ export function TherapistGoals() {
   };
   return (
     <View>
-      <Text style={s.title}>{client ? tg("titleWithClient", { name: client.name }) : tg("title")}</Text>
-      <Text style={s.sub}>{tg("sub")}</Text>
+      <ScreenTitle title={client ? tg("titleWithClient", { name: client.name }) : tg("title")} subtitle={tg("sub")} />
 
       {list.length > 1 ? (
         <View style={s.switchRow}>
@@ -103,35 +103,35 @@ export function TherapistGoals() {
           )}
         </View>
       ) : null}
-      {!client && caseload.status === "success" ? <View><Text>{tg("title")}</Text><Text>{tg("sub")}</Text></View> : null}
-      {!client && hasExactIntent && caseload.status === "success" ? <Text>{unavailableRecovery}</Text> : null}
+      {caseload.status === "loading" ? <MobileState kind="loading" /> : null}
+      {caseload.status === "error" ? <MobileState kind={isPermissionError(caseload.error?.code) ? "permission" : "unavailable"} onRetry={caseload.reload} /> : null}
+      {!client && caseload.status === "success" && !hasExactIntent ? <MobileState kind="unavailable" title={tg("title")} reason={tg("sub")} /> : null}
+      {!client && hasExactIntent && caseload.status === "success" ? <MobileState kind="unavailable" reason={unavailableRecovery} onRetry={caseload.reload} /> : null}
       {requestedGoalId && r.status === "success" && !(r.data ?? []).some((goal) => goal.id === requestedGoalId) ? (
         <Text>{unavailableRecovery}</Text>
       ) : null}
 
-      <DataState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>
-        {(goals) => (
-          <GoalList
-            goals={goals}
-            // The SAME key the web therapist goals page labels its bar with,
-            // so the two surfaces say the same thing to a screen reader.
-            progressLabel={(title) => t("progressLabel", { title })}
-          />
-        )}
-      </DataState>
+      {client ? (
+        <ResultState<IEPGoal[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+          {(goals) => (
+            <GoalList
+              goals={goals}
+              progressLabel={(title) => t("progressLabel", { title })}
+            />
+          )}
+        </ResultState>
+      ) : null}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs, marginBottom: SPACE.md },
+  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.action, paddingHorizontal: SPACE.md, paddingVertical: SPACE.xs, minHeight: TARGET.min, justifyContent: "center" },
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  chipText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  chipText: { fontWeight: "800", fontSize: 14, color: C.muted },
   chipTextActive: { color: C.primary },
-  iepRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  iepBtn: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 },
-  iepBtnText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
+  iepRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs, marginBottom: SPACE.md },
+  iepBtn: { borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs, minHeight: TARGET.min, justifyContent: "center" },
+  iepBtnText: { color: C.primary, fontWeight: "800", fontSize: 12 },
 });

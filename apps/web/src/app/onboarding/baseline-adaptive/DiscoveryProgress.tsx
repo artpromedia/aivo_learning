@@ -57,10 +57,10 @@ export function DiscoveryProgress({
             key={area}
             aria-label={`${name}: ${t(`status.${status}`)}`}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold",
-              status === "active" && "bg-[#EDE9FE] text-brand-800 ring-2 ring-[#C4B5FD]",
+              "inline-flex items-center gap-1.5 rounded-sm px-3 py-1 text-xs font-extrabold",
+              status === "active" && "bg-action/10 text-action ring-1 ring-action",
               status === "done" && "bg-[#DCFCE7] text-[#166534]",
-              status === "upcoming" && "bg-[#F1EFFA] text-[#8A83A0]",
+              status === "upcoming" && "bg-surface text-muted",
             )}
           >
             {status === "done" && <Check className="h-3.5 w-3.5" aria-hidden />}

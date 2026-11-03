@@ -58,23 +58,23 @@ export function BrainReviewStatus({
   return (
     <section
       aria-labelledby="bc-review-heading"
-      className="rounded-[14px] border border-amber-200 bg-amber-50/70 px-4 py-3.5"
+      className="rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3.5"
     >
       <div className="flex items-center gap-2">
         <ShieldCheck className="size-5 text-amber-700" aria-hidden />
-        <h2 id="bc-review-heading" className="font-heading text-[14px] font-bold text-ink">
+        <h2 id="bc-review-heading" className="font-heading text-sm font-bold text-ink">
           {learnerLabel} is built — waiting for your review
           {createdAt
             ? ` · created ${new Date(createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
             : ""}
         </h2>
       </div>
-      <p className="mt-1 text-[13px] font-semibold text-amber-900/90">{lessonsLine}</p>
-      <ul className="mt-2 flex flex-col gap-1 text-[12.5px] text-muted-strong">
+      <p className="mt-1 text-sm font-semibold text-amber-900/90">{lessonsLine}</p>
+      <ul className="mt-2 flex flex-col gap-1 text-xs text-muted-strong">
         {rows.map((r, i) => (
           <li key={i} className="flex items-center gap-2">
             {r.completedAt ? (
-              <Check className="size-3.5 text-emerald-600" aria-hidden />
+              <Check className="size-3.5 text-emerald-700" aria-hidden />
             ) : (
               <span aria-hidden className="inline-block size-3 rounded-full border border-amber-400" />
             )}
@@ -86,7 +86,7 @@ export function BrainReviewStatus({
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[12px] text-muted-strong">
+      <p className="mt-2 text-xs text-muted-strong">
         Approving turns these insights on for lessons. IEP changes are separate and only happen
         through the Living IEP review process.
       </p>

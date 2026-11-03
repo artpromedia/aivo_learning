@@ -28,6 +28,7 @@ import {
   controlStateOf,
   deriveTutorOpsBanner,
   stageActionBlockReason,
+  tutorSubjectKey,
   stepUpOperationKeyFor,
   typedPhraseFor,
   CONTROL_REASON_MIN_CHARS,
@@ -381,17 +382,17 @@ describe("Spec 5 — enablement map + step-up markers (display mirror of the ser
   });
 
   it("names the blocking rule for a stage outside the action's from-list", () => {
-    expect(stageActionBlockReason("start_canary", lc({ stage: "trained" }))).toMatch(/allowed from shadow/);
+    expect(stageActionBlockReason("start_canary", lc({ stage: "trained" }))).toEqual({ key: "shared.blockedStage", values: { stages: "shadow", stage: "trained" } });
     expect(stageActionBlockReason("start_canary", lc({ stage: "shadow" }))).toBeNull();
     expect(stageActionBlockReason("raise_traffic", lc({ stage: "canary" }))).toBeNull();
-    expect(stageActionBlockReason("raise_traffic", lc({ stage: "shadow" }))).toMatch(/current stage is shadow/);
+    expect(stageActionBlockReason("raise_traffic", lc({ stage: "shadow" }))).toEqual({ key: "shared.blockedStage", values: { stages: "canary / production", stage: "shadow" } });
     expect(stageActionBlockReason("rollback_profile", lc({ stage: "production" }))).toBeNull();
-    expect(stageActionBlockReason("rollback_profile", lc({ stage: "trained" }))).toMatch(/allowed from/);
+    expect(stageActionBlockReason("rollback_profile", lc({ stage: "trained" }))).toEqual({ key: "shared.blockedStage", values: { stages: "shadow / canary / production / degraded", stage: "trained" } });
   });
 
   it("names the recert hold as the blocker for advances only", () => {
     const held = lc({ stage: "canary", recertRequired: true });
-    expect(stageActionBlockReason("raise_traffic", held)).toMatch(/recertification hold/);
+    expect(stageActionBlockReason("raise_traffic", held)).toEqual({ key: "shared.blockedRecert" });
     expect(stageActionBlockReason("lower_traffic", held)).toBeNull();
     expect(stageActionBlockReason("rollback_profile", held)).toBeNull();
   });
@@ -407,6 +408,25 @@ describe("Spec 5 — enablement map + step-up markers (display mirror of the ser
     for (const entry of SPEC5_STAGE_LEGEND) {
       expect(entry.contract.length, entry.spec).toBeGreaterThan(0);
     }
+  });
+
+  it("returns message keys and wire values for blocked actions, and null for allowed actions", () => {
+    expect(stageActionBlockReason("start_canary", lc({ stage: "trained" }))).toEqual({
+      key: "shared.blockedStage", values: { stages: "shadow", stage: "trained" },
+    });
+    expect(stageActionBlockReason("raise_traffic", lc({ recertRequired: true }))).toEqual({
+      key: "shared.blockedRecert",
+    });
+    expect(stageActionBlockReason("start_canary", lc({ stage: "shadow" }))).toBeNull();
+    expect(stageActionBlockReason("lower_traffic", lc({ recertRequired: true }))).toBeNull();
+    expect(stageActionBlockReason("start_canary", lc({ stage: "" }))?.values?.stage).toBe("");
+  });
+
+  it("returns subject keys only for canonical tutor keys", () => {
+    expect(tutorSubjectKey("nova")).toBe("shared.subjects.nova");
+    expect(tutorSubjectKey("")).toBeNull();
+    expect(tutorSubjectKey("unrecognized")).toBeNull();
+    expect(tutorSubjectKey("constructor")).toBeNull();
   });
 
   it("marks exactly the kill-class + stage/tool mutations as step-up guarded", () => {

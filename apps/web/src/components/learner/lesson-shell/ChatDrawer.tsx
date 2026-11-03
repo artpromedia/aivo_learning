@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Send, X } from "lucide-react";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -89,10 +90,10 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
         className="absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-modal outline-none motion-safe:animate-slide-in-up sm:w-[340px]"
       >
         <header className="flex items-center gap-2.5 border-b px-4 py-3" style={{ background: tutor.tint, borderColor: tutor.border }}>
-          <span className="grid size-9 place-items-center rounded-full bg-white/80 text-[18px]" aria-hidden>
-            {tutor.emoji}
+          <span className="grid size-9 place-items-center rounded-full bg-white/80 text-lg" aria-hidden>
+            <TutorAvatar slug={tutor.slug} size={32} />
           </span>
-          <div className="min-w-0 truncate font-heading text-[15px] font-bold" style={{ color: tutorInk(tutor) }}>
+          <div className="min-w-0 truncate font-heading text-base font-bold" style={{ color: tutorInk(tutor) }}>
             {t("chatTitle", { tutor: tutor.name })}
           </div>
           <button
@@ -107,7 +108,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
         </header>
 
         {mode === "homework" && (
-          <div role="note" className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-[12.5px] font-extrabold text-amber-800">
+          <div role="note" className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-extrabold text-amber-800">
             {t("homeworkGuardrail")}
           </div>
         )}
@@ -117,15 +118,15 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
             <div
               key={i}
               className={cn(
-                "max-w-[85%] rounded-[16px] px-3.5 py-2.5 text-[13.5px] font-semibold leading-relaxed",
-                message.role === "user" ? "ml-auto rounded-br-[4px] bg-primary/10 text-primary-dark" : "rounded-bl-[4px] bg-surface text-ink",
+                "max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm font-semibold leading-relaxed",
+                message.role === "user" ? "ml-auto rounded-br-sm bg-primary/10 text-primary-dark" : "rounded-bl-sm bg-surface text-ink",
               )}
             >
               {message.text}
             </div>
           ))}
           {thinking && (
-            <div className="max-w-[85%] rounded-[16px] rounded-bl-[4px] bg-surface px-3.5 py-2.5 text-[13.5px] font-semibold text-muted" role="status">
+            <div className="max-w-[85%] rounded-lg rounded-bl-sm bg-surface px-3.5 py-2.5 text-sm font-semibold text-muted" role="status">
               <span className="motion-safe:animate-pulse-soft" aria-hidden>
                 …
               </span>
@@ -142,7 +143,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
                 disabled={thinking}
                 onClick={() => void send(chip)}
                 className={cn(
-                  "min-h-[44px] rounded-pill bg-surface px-3 py-1.5 text-[12px] font-bold text-primary hover:bg-primary/10 disabled:opacity-60 focus-visible:ring-primary",
+                  "min-h-[44px] rounded-pill bg-surface px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-60 focus-visible:ring-primary",
                   FOCUS_RING,
                 )}
               >
@@ -162,7 +163,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
               onChange={(event) => setInput(event.target.value)}
               placeholder={t("talkPlaceholder", { tutor: tutor.name })}
               aria-label={t("talkPlaceholder", { tutor: tutor.name })}
-              className="h-11 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-[14px] text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]"
+              className="h-11 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-sm text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]"
               style={ringStyle(tutor.color)}
             />
             <button

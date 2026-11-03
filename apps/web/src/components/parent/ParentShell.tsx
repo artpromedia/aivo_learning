@@ -6,17 +6,13 @@ import type { User } from "@/lib/contracts/types";
 import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "@/components/shell/ResponsiveNavigation";
 import { AccessRevoked } from "@/components/states/AccessStates";
 import { ParentLearnerProvider, useParentLearners } from "./ParentLearnerContext";
-import { ParentEncouragement } from "./ParentEncouragement";
 import { ParentTopbar } from "./ParentTopbar";
 
 /**
  * Parent shell.
  *
  * Navigation now comes from the shared registry-driven `ResponsiveNavigation`
- * (sidebar ≥1024px, 88px rail on tablets, labeled bottom tabs on phones) — the
- * hand-maintained `ParentSidebar` was desktop-only and had drifted from the
- * other roles' list. The parent-specific encouragement card survives as the
- * sidebar footer slot.
+ * (sidebar ≥1024px, 88px rail on tablets, labeled bottom tabs on phones).
  */
 export function ParentShell({ user, children }: { user: User; children: React.ReactNode }) {
   return (
@@ -44,7 +40,6 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
         role="parent"
         user={{ name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }}
         activeLearnerId={activeLearner?.id}
-        sidebarFooter={<ParentEncouragement />}
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <ParentTopbar user={user} />

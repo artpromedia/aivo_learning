@@ -9,7 +9,7 @@
  * docs/design/marketing-gtm-aligned-v2.md §5.
  */
 
-export type NavGroupId = "platform" | "families" | "institutions" | "trust" | "partners";
+export type NavGroupId = "families" | "institutions" | "trust";
 
 export interface NavItem {
   /** i18n key suffix under `marketing.nav.items`. */
@@ -21,34 +21,31 @@ export interface NavItem {
   description?: string;
   /** Hidden until the named approval flag is on. */
   requiresFlag?: "locale.ar.published";
+  /** Footer-only label from a nav group. */
+  labelGroup?: "platform" | "partners";
 }
 
 export interface NavGroup {
+  kind: "group";
   id: NavGroupId;
   /** i18n key suffix under `marketing.nav.groups`. */
   key: NavGroupId;
   items: NavItem[];
 }
 
+export interface NavLink {
+  kind: "link";
+  key: "pricing";
+  href: "/pricing";
+}
+
+export type NavEntry = NavGroup | NavLink;
+
 export const SHOP_URL = "https://shop.aivolearning.com/";
 
-export const NAV: readonly NavGroup[] = [
+export const NAV: readonly NavEntry[] = [
   {
-    id: "platform",
-    key: "platform",
-    items: [
-      { key: "howItWorks", href: "/platform", description: "howItWorks" },
-      { key: "learnerProfile", href: "/platform/learner-profile", description: "learnerProfile" },
-      { key: "tutors", href: "/platform/tutors", description: "tutors" },
-      { key: "teams", href: "/platform/teams", description: "teams" },
-      { key: "insights", href: "/platform/insights", description: "insights" },
-      { key: "iepSupport", href: "/platform/iep-support", description: "iepSupport" },
-      { key: "focus", href: "/platform/focus", note: "readinessGated", description: "focus" },
-      { key: "aivoPad", href: "/aivo-pad", note: "device", description: "aivoPad" },
-      { key: "whyAivo", href: "/why-aivo", description: "whyAivo" },
-    ],
-  },
-  {
+    kind: "group",
     id: "families",
     key: "families",
     items: [
@@ -59,6 +56,7 @@ export const NAV: readonly NavGroup[] = [
     ],
   },
   {
+    kind: "group",
     id: "institutions",
     key: "institutions",
     items: [
@@ -69,7 +67,9 @@ export const NAV: readonly NavGroup[] = [
       { key: "implementation", href: "/institutions/implementation" },
     ],
   },
+  { kind: "link", key: "pricing", href: "/pricing" },
   {
+    kind: "group",
     id: "trust",
     key: "trust",
     items: [
@@ -81,24 +81,17 @@ export const NAV: readonly NavGroup[] = [
       { key: "evidence", href: "/trust/evidence" },
     ],
   },
-  {
-    id: "partners",
-    key: "partners",
-    items: [
-      { key: "foundations", href: "/partners/foundations" },
-      { key: "referral", href: "/partners/referral" },
-      { key: "research", href: "/partners/research" },
-      { key: "government", href: "/partners/government" },
-    ],
-  },
 ] as const;
 
-/** Footer gets the nav groups plus a "More" column that is not a mega menu. */
+/** Footer keeps destinations removed from the acquisition header. */
 export const FOOTER_EXTRA: readonly NavItem[] = [
   { key: "pricing", href: "/pricing" },
+  { key: "howItWorks", href: "/platform", labelGroup: "platform" },
+  { key: "foundations", href: "/partners", labelGroup: "partners" },
   { key: "whyAivo", href: "/why-aivo" },
   { key: "aivoPad", href: "/aivo-pad" },
   { key: "contact", href: "/contact" },
+  { key: "shop", href: SHOP_URL },
 ] as const;
 
 export const FOOTER_LEGAL: readonly NavItem[] = [
@@ -137,6 +130,7 @@ export function isActive(href: string, pathname: string): boolean {
 /** The group a route belongs to, for the active-group treatment in the header. */
 export function groupForRoute(pathname: string): NavGroupId | null {
   for (const group of NAV) {
+    if (group.kind !== "group") continue;
     if (group.items.some((i) => isActive(i.href, pathname))) return group.id;
   }
   return null;

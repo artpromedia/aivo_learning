@@ -4,6 +4,9 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readImpersonationSource } from "@/lib/platform-api/server";
 import { ImpersonationClient } from "./ImpersonationClient";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { getTranslations } from "next-intl/server";
+import { ConsoleNote } from "@/components/platform-admin-b/ConsoleNote";
 
 /**
  * /platform/impersonation — read-only audit view of impersonation sessions.
@@ -11,6 +14,7 @@ import { ImpersonationClient } from "./ImpersonationClient";
  * PageHeader → client island.
  */
 export default async function ImpersonationPage() {
+  const t = await getTranslations("platformB.impersonation");
   const session = await requireConsole("impersonation");
   const canManage = mayManage(session, "impersonation");
   // The stat strip reads the CURRENT summary server-side; the list itself is
@@ -27,8 +31,8 @@ export default async function ImpersonationPage() {
   return (
     <>
       <PageHeader
-        title="Impersonation"
-        subtitle="Step-up gated. Every session is audited."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={
           canManage ? (
             // Starting a session requires choosing a subject (tenant or learner);
@@ -36,27 +40,29 @@ export default async function ImpersonationPage() {
             // drawers. Route the admin there instead of shipping an inert button.
             <Link
               href="/platform/tenants"
-              className="inline-flex items-center justify-center rounded-xl bg-aivo-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+              className="inline-flex items-center justify-center rounded-xl bg-aivo-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
-              Start session
+              {t("startSession")}
             </Link>
           ) : (
             <ReadOnlyPill />
           )
         }
       />
+      <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
       <p className="my-4">
         <Link href="/platform/impersonation/support-view-state" className="font-semibold text-aivo-primary hover:underline">
-          Read-only support-view consent and session evidence
+          {t("supportEvidence")}
         </Link>
       </p>
       <StatStrip
+        sourceId={SOURCE_IDS.impersonation}
         provenance={src}
         items={[
-          { label: "Sessions", value: v(rows.length), foot: "across the platform" },
-          { label: "Active", value: v(active), tone: "warn" },
-          { label: "Ended", value: v(ended), tone: "neutral" },
-          { label: "Today", value: v(todayCount), tone: "info" },
+          { label: t("sessions"), value: v(rows.length), foot: t("acrossPlatform") },
+          { label: t("active"), value: v(active), tone: "warn" },
+          { label: t("ended"), value: v(ended), tone: "neutral" },
+          { label: t("today"), value: v(todayCount), tone: "info" },
         ]}
       />
       <ImpersonationClient canManage={canManage} operator={operatorOf(session)} />

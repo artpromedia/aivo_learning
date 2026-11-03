@@ -28,7 +28,7 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
 
   if (record.renderedVersion === null) {
     return (
-      <p className="rounded-input border border-default bg-surface px-4 py-3 text-[13px] font-bold text-muted" role="status">
+      <p className="rounded-input border border-default bg-surface px-4 py-3 text-sm font-bold text-muted" role="status">
         {t("noVersion")}
       </p>
     );
@@ -43,19 +43,19 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("heading")}</h2>
-          <p className="text-[11.5px] font-semibold text-muted">{t("subheading", { count: goals.length })}</p>
+          <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("heading")}</h2>
+          <p className="text-xs font-semibold text-muted">{t("subheading", { count: goals.length })}</p>
         </div>
         <Link
           href={`/learners/${encodeURIComponent(record.learnerId)}/iep/evidence`}
-          className="rounded-pill border border-default bg-card px-3 py-1.5 text-[11.5px] font-extrabold text-ink-2 hover:bg-surface"
+          className="rounded-pill border border-default bg-card px-3 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface"
         >
           {t("openEvidenceMap")}
         </Link>
       </div>
 
       {goals.length === 0 ? (
-        <p className="rounded-input border border-default bg-surface px-4 py-3 text-[13px] font-bold text-muted">
+        <p className="rounded-input border border-default bg-surface px-4 py-3 text-sm font-bold text-muted">
           {t("noGoals")}
         </p>
       ) : (
@@ -69,12 +69,12 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
               goalId={g.id}
             />
             {g.progress?.ok && g.progress.data.dataFreshAsOf ? (
-              <p className="px-1 text-[11.5px] font-semibold text-muted">
+              <p className="px-1 text-xs font-semibold text-muted">
                 {t("dataFreshAsOf", { time: fmtDateTime(g.progress.data.dataFreshAsOf, locale) ?? g.progress.data.dataFreshAsOf })}
               </p>
             ) : null}
             {g.progress && !g.progress.ok ? (
-              <p className="px-1 text-[11.5px] font-semibold text-muted" role="status">
+              <p className="px-1 text-xs font-semibold text-muted" role="status">
                 {t("progressReadFailed", { reason: errorText(g.progress.error, tCommon("states.errorBody")) })}
               </p>
             ) : null}

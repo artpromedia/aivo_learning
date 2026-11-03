@@ -16,6 +16,7 @@
  *  - both buttons are at least 48px tall.
  */
 import * as React from "react";
+import { Cloud } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
@@ -74,13 +75,13 @@ export function BreakOfferDialog({ onAccept, onDecline }: BreakOfferDialogProps)
         onKeyDown={onKeyDown}
         className="w-full max-w-sm rounded-card border border-subtle bg-card px-6 py-7 text-center shadow-card motion-safe:animate-pop-in"
       >
-        <div className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-surface text-[26px]" aria-hidden>
-          ☁️
+        <div className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-surface" aria-hidden>
+          <Cloud className="size-7" />
         </div>
         <h2 id="break-offer-title" className="font-heading text-xl font-bold text-ink">
           {t("breakOfferTitle")}
         </h2>
-        <p id="break-offer-body" className="mx-auto mt-2 max-w-sm text-[14px] font-semibold leading-relaxed text-muted">
+        <p id="break-offer-body" className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-relaxed text-muted">
           {td03("breakOffer.voluntary")}
         </p>
         <div className="mt-5 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row">

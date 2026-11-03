@@ -1,4 +1,5 @@
 // Server-renderable, stateless.
+import { useTranslations } from "next-intl";
 import { IntelBadge, MonoCode } from "@/components/intel/IntelChrome";
 import type { CampaignDetailRow } from "@/lib/platform-api/operator-status";
 import { ExecutionPanel, Fact, UnknownValue } from "./IdentityPanel";
@@ -6,20 +7,16 @@ import { stageRank } from "./tokens";
 
 /** The runner topology named by the typed `jobKind` — the pack's rule that
  *  Kubernetes Jobs and Docker-managed RunPod Pods are never confused. */
-export function runnerTopology(jobKind: string | null): { label: string; note: string } {
+export type TopologyTranslator = (key: string, values?: Record<string, string>) => string;
+
+export function runnerTopology(jobKind: string | null, t: TopologyTranslator = (key) => key): { label: string; note: string } {
   if (jobKind === "qlora-adaptation") {
-    return {
-      label: "RunPod Secure Cloud Pod (Docker-managed)",
-      note: "Provisioned by the operator CLI `train` step under the budget ledger + watchdog lease; the runner executes ON the Pod under the service lease.",
-    };
+    return { label: t("topology.runpodLabel"), note: t("topology.runpodNote") };
   }
   if (jobKind) {
-    return {
-      label: `${jobKind} (Kubernetes Job)`,
-      note: "Track-B jobs run as infra/k8s/training-campaign-job.yaml Jobs, not as RunPod Pods.",
-    };
+    return { label: t("topology.k8sLabel", { jobKind }), note: t("topology.k8sNote") };
   }
-  return { label: "unknown", note: "jobKind not carried by the DTO (pre-migration row)." };
+  return { label: t("topology.unknownLabel"), note: t("topology.unknownNote") };
 }
 
 /**
@@ -31,11 +28,12 @@ export function runnerTopology(jobKind: string | null): { label: string; note: s
  * campaign row's own numbers and a missing key renders as unknown.
  */
 export function EnvironmentBudgetPanel({ detail }: { detail: CampaignDetailRow }) {
+  const t = useTranslations("platformB.intelExecution.environment");
   const ceiling = detail.pool.ceiling;
   const admitted = ceiling?.allowedDataClasses ?? null;
   const origins = detail.dataset.dataOrigins;
   const disallowed = admitted ? origins.filter((o) => !admitted.includes(o)) : [];
-  const topology = runnerTopology(detail.jobKind);
+  const topology = runnerTopology(detail.jobKind, t as unknown as TopologyTranslator);
   const spend = detail.spend;
   const requested = spend?.requestedUsd ?? null;
   const estimated = spend?.estimatedUsd ?? null;
@@ -44,34 +42,34 @@ export function EnvironmentBudgetPanel({ detail }: { detail: CampaignDetailRow }
   return (
     <ExecutionPanel
       id="environment"
-      title="Environment · budget"
-      subtitle="Pool, signed serving ceiling, admitted data classes, runner topology and measured spend."
+      title={t("title")}
+      subtitle={t("subtitle")}
       badges={
         ceiling ? (
-          <IntelBadge tone="warn" title={`Signed ceiling ${ceiling.name}: max stage ${ceiling.maxStage}`}>
-            ceiling · {ceiling.name} ≤ {ceiling.maxStage}
+          <IntelBadge tone="warn" title={t("ceilingTitle", { name: ceiling.name, stage: ceiling.maxStage })}>
+            {t("ceilingBadge", { name: ceiling.name, stage: ceiling.maxStage })}
           </IntelBadge>
         ) : (
-          <IntelBadge tone="neutral" title="No signed ceiling block in the DTO: nothing is admitted above offline by default.">
-            ceiling · unknown
+          <IntelBadge tone="neutral" title={t("noCeilingTitle")}>
+            {t("ceilingUnknown")}
           </IntelBadge>
         )
       }
     >
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Fact label="Pool" value={detail.pool.pool} mono unknownNote="no pool mapped for this family" />
+        <Fact label={t("pool")} value={detail.pool.pool} mono unknownNote={t("noPool")} />
         <Fact
-          label="Highest stage bound"
-          value={detail.pool.highestStage ?? "none"}
-          title="Highest deployment stage with a binding for this family/version"
+          label={t("highestStage")}
+          value={detail.pool.highestStage ?? t("none")}
+          title={t("highestStageTitle")}
         />
         <Fact
-          label="Ceiling max stage"
-          value={ceiling ? `${ceiling.maxStage}${ceilingRank != null && ceilingRank < 3 ? " (below traffic)" : ""}` : null}
-          unknownNote="no ceiling block"
+          label={t("ceilingMaxStage")}
+          value={ceiling ? `${ceiling.maxStage}${ceilingRank != null && ceilingRank < 3 ? t("belowTraffic") : ""}` : null}
+          unknownNote={t("noCeilingBlock")}
         />
         <Fact
-          label="Admitted data classes"
+          label={t("admittedClasses")}
           value={
             admitted ? (
               <span className="inline-flex flex-wrap gap-1">
@@ -81,33 +79,33 @@ export function EnvironmentBudgetPanel({ detail }: { detail: CampaignDetailRow }
                   </IntelBadge>
                 ))}
                 {disallowed.length ? (
-                  <IntelBadge tone="danger" title="Dataset classes the ceiling does not admit">
-                    outside ceiling · {disallowed.join(", ")}
+                  <IntelBadge tone="danger" title={t("outsideCeilingTitle")}>
+                    {t("outsideCeiling", { classes: disallowed.join(", ") })}
                   </IntelBadge>
                 ) : origins.length ? (
-                  <IntelBadge tone="ok" title="Every dataset class is admitted by the ceiling">
-                    dataset within ceiling
+                  <IntelBadge tone="ok" title={t("withinCeilingTitle")}>
+                    {t("withinCeiling")}
                   </IntelBadge>
                 ) : null}
               </span>
             ) : null
           }
-          unknownNote="ceiling absent — data-class admission cannot be judged here"
+          unknownNote={t("ceilingAbsent")}
         />
-        <Fact label="Runner topology" value={topology.label} title={topology.note} />
+        <Fact label={t("runnerTopology")} value={topology.label} title={topology.note} />
         <Fact
-          label="GPU profile"
+          label={t("gpuProfile")}
           value={detail.candidate?.gpuProfile ?? null}
           mono
-          unknownNote="measured at candidate export; the plan's profile lives in the operator plan document"
+          unknownNote={t("gpuProfileUnknown")}
         />
       </dl>
-      <p className="mt-2 text-[11.5px] font-semibold text-slate-400">{topology.note}</p>
+      <p className="mt-2 text-xs font-semibold text-slate-500">{topology.note}</p>
 
-      <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Spend (measured by the campaign row)</h3>
+      <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("spendHeading")}</h3>
       {spend == null ? (
-        <p className="mt-1.5 text-[12.5px] font-semibold text-slate-400">
-          <UnknownValue note="no spend block in the DTO — the budget ledger lives in the operator CLI state dir" />
+        <p className="mt-1.5 text-xs font-semibold text-slate-500">
+          <UnknownValue note={t("noSpend")} />
         </p>
       ) : (
         <dl className="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -116,7 +114,7 @@ export function EnvironmentBudgetPanel({ detail }: { detail: CampaignDetailRow }
               key={key}
               label={key.replace(/Usd$/, " (USD)")}
               value={value == null ? null : <span className="tabular-nums">{value.toLocaleString("en-US", { minimumFractionDigits: 2 })}</span>}
-              unknownNote="not measured"
+              unknownNote={t("notMeasured")}
             />
           ))}
         </dl>
@@ -125,11 +123,9 @@ export function EnvironmentBudgetPanel({ detail }: { detail: CampaignDetailRow }
         <div
           role="note"
           data-execution-state="cost-limit"
-          className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12px] font-bold text-amber-800"
+          className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800"
         >
-          Estimated spend has reached the requested cap (<MonoCode className="text-amber-800">estimatedUsd ≥ requestedUsd</MonoCode>). The
-          C04 budget ledger refuses further reservations at the cap; the CLI reports it as{" "}
-          <MonoCode className="text-amber-800">cost-limit</MonoCode> and nothing here raises a cap.
+          {t.rich("atCap", { code: (chunks) => <MonoCode className="text-amber-800">{chunks}</MonoCode> })}
         </div>
       ) : null}
     </ExecutionPanel>

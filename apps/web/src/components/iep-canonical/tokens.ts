@@ -7,6 +7,7 @@
  * this is the EXISTING AIVO palette, nothing new.
  */
 import type { CompliancePackState, EvidenceState, MigrationConflictKind, MigrationRunState, ProvenanceLabel, ServiceSessionOutcome } from "@aivo/iep-contracts";
+import type { LucideIcon } from "lucide-react";
 
 export interface StateVisual {
   glyph: string;
@@ -14,6 +15,8 @@ export interface StateVisual {
   text: string;
   bg: string;
   dashed?: boolean;
+  Icon?: LucideIcon;
+  iconName?: string;
 }
 
 export const PROVENANCE_META: Record<ProvenanceLabel, StateVisual> = {

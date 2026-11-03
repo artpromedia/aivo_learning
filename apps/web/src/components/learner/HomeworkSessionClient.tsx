@@ -96,7 +96,7 @@ export function HomeworkSessionClient({
         </Link>
         {session.status === "success" && session.data && (
           <span
-            className="rounded-pill px-4 py-2 text-[12.5px] font-extrabold uppercase tracking-wide"
+            className="rounded-pill px-4 py-2 text-xs font-extrabold uppercase tracking-wide"
             style={{ background: "#F0FDFA", border: "1px solid #99F6E4", color: "#0F766E" }}
           >
             {tutor ? `${session.data.subject} · ${tutor.name}` : session.data.subject}

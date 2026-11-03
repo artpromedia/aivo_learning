@@ -1,5 +1,5 @@
 import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   categoryPresentation,
@@ -98,16 +98,17 @@ export function ChartDataTable({
   headerTextClassName?: string;
   open?: boolean;
 }) {
+  const copy = useTranslations("platformB.common.charts");
   return (
     <details className="mt-2" open={open}>
-      <summary className="cursor-pointer text-[12px] font-extrabold text-aivo-primary-dark underline decoration-dotted underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary">
-        {disclosureLabel}
+      <summary className="cursor-pointer text-xs font-extrabold text-aivo-primary-dark underline decoration-dotted underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
+        {copy("viewTable")}
       </summary>
       <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-plane-100">
-        <table className="w-full text-[12.5px]">
+        <table className="w-full text-xs">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className={`border-b border-plane-100 bg-plane-50 text-left ${headerTextClassName} uppercase tracking-[0.06em] text-slate-400`}>
+            <tr className={`border-b border-plane-100 bg-plane-50 text-left ${headerTextClassName} text-xs uppercase tracking-[0.06em] text-slate-500`}>
               {columns.map((c) => (
                 <th key={c} scope="col" className="px-3 py-2 font-extrabold">{c}</th>
               ))}
@@ -158,8 +159,9 @@ export function AccessibleTrendChart({
   height?: number;
 }) {
   const locale = useLocale();
+  const copy = useTranslations("platformB.common.charts");
   if (series.some((item) => item.values.length !== labels.length)) {
-    return <p role="status" className="text-sm font-semibold text-aivo-error">Chart data is incomplete — values unavailable, not zero.</p>;
+    return <p role="status" className="text-sm font-semibold text-aivo-error">{copy("incomplete")}</p>;
   }
   const W = 640;
   const H = height;
@@ -222,21 +224,21 @@ export function AccessibleTrendChart({
         {labelIndices.map((index) => <span key={index} dir="auto">{labels[index]}</span>)}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="text-[11px] font-bold text-slate-400">{unit}</span>
+        <span className="text-xs font-bold text-slate-500">{unit}</span>
         {series.map((s, si) => {
           const style = SERIES_STYLE[si % SERIES_STYLE.length];
           return (
-            <span key={s.label} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
-              <span className={`h-2.5 w-2.5 ${style.marker === "circle" ? "rounded-full" : style.marker === "triangle" ? "[clip-path:polygon(50%_0,100%_100%,0_100%)]" : "rounded-[2px]"} ${SERIES_LEGEND[si % SERIES_LEGEND.length]}`} />
+            <span key={s.label} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <span className={`h-2.5 w-2.5 ${style.marker === "circle" ? "rounded-md" : style.marker === "triangle" ? "[clip-path:polygon(50%_0,100%_100%,0_100%)]" : "rounded-md"} ${SERIES_LEGEND[si % SERIES_LEGEND.length]}`} />
               {s.label}
-              {style.dash ? <span className="text-[10px] text-slate-400">(dashed)</span> : null}
+              {style.dash ? <span className="text-xs text-slate-500">{copy("dashed")}</span> : null}
             </span>
           );
         })}
       </div>
       <ChartDataTable
-        caption={`${title} — exact values`}
-        columns={["Day", ...series.map((s) => s.label)]}
+        caption={copy("exactValues", { title })}
+        columns={[copy("day"), ...series.map((s) => s.label)]}
         rows={labels.map((label, i) => [label, ...series.map((s) =>
           typeof s.values[i] === "number" && Number.isFinite(s.values[i]) ? formatMetric(s.values[i] as number, format, locale) ?? "—" : "—")])}
       />
@@ -270,6 +272,7 @@ export function AccessibleBarsChart({
   height?: number;
 }) {
   const locale = useLocale();
+  const copy = useTranslations("platformB.common.charts");
   const W = 640;
   const H = height;
   const padY = 6;
@@ -284,8 +287,8 @@ export function AccessibleBarsChart({
           {data.map((datum) => (
             <div key={datum.label} role="listitem" className="grid grid-cols-[minmax(0,1.3fr)_minmax(3rem,2fr)_auto] items-center gap-2 text-xs">
               <span className="break-words text-slate-600">{datum.label}</span>
-              <span className="h-3 overflow-hidden rounded-full bg-plane-100">
-                <span className={`block h-full rounded-full ${TONE_BAR[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
+              <span className="h-3 overflow-hidden rounded-md bg-plane-100">
+                <span className={`block h-full rounded-md ${TONE_BAR[datum.tone ?? "neutral"]}`} style={{ width: `${Math.max(0, Number.isFinite(datum.value) ? datum.value : 0) / maxValue * 100}%` }} />
               </span>
               <strong className="min-w-[3rem] text-end tabular-nums text-ink">{formatMetric(datum.value, format, locale) ?? "—"}</strong>
             </div>
@@ -311,10 +314,10 @@ export function AccessibleBarsChart({
           </div>
         </>
       )}
-      <div className="mt-1 text-[11px] font-bold text-slate-400">{unit}</div>
+      <div className="mt-1 text-xs font-bold text-slate-500">{unit}</div>
       <ChartDataTable
-        caption={`${title} — exact values`}
-        columns={["Category", unit]}
+        caption={copy("exactValues", { title })}
+        columns={[copy("category"), unit]}
         rows={data.map((d) => [d.label, formatMetric(d.value, format, locale) ?? "—"])}
       />
     </div>
@@ -351,6 +354,7 @@ export function AccessibleDonutChart({
   thickness?: number;
 }) {
   const locale = useLocale();
+  const copy = useTranslations("platformB.common.charts");
   const values = slices.map((slice) => Number.isFinite(slice.value) ? Math.max(0, slice.value) : 0);
   const total = values.reduce((sum, value) => sum + value, 0);
   const arcs = donutArcs(values, { size, thickness });
@@ -388,7 +392,7 @@ export function AccessibleDonutChart({
             const pct = total > 0 ? (values[i] / total) * 100 : 0;
             return (
               <li key={s.label} className="flex items-start gap-2 text-xs">
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${SLICE_LEGEND[i % SLICE_LEGEND.length]}`} />
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-md ${SLICE_LEGEND[i % SLICE_LEGEND.length]}`} />
                 <span className="min-w-0 flex-1 break-words text-slate-600">{s.label}</span>
                 <span className="shrink-0 font-bold tabular-nums text-ink">{formatMetric(s.value, format, locale) ?? "—"}</span>
                 <span className="shrink-0 text-end tabular-nums text-slate-500">{formatMetric(pct, METRIC_FORMATS.percent, locale) ?? "—"}</span>
@@ -398,8 +402,8 @@ export function AccessibleDonutChart({
         </ul>
       </div>
       <ChartDataTable
-        caption={`${title} — exact values`}
-        columns={["Category", "Count", "Share"]}
+        caption={copy("exactValues", { title })}
+        columns={[copy("category"), copy("count"), copy("share")]}
         rows={slices.map((s, i) => [s.label, formatMetric(s.value, format, locale) ?? "—", formatMetric(total > 0 ? (values[i] / total) * 100 : 0, METRIC_FORMATS.percent, locale) ?? "—"])}
       />
     </div>
@@ -419,15 +423,15 @@ export function ProgressBar({ value, max, label, tone = "#7C3AED", caption }: {
   return (
     <div>
       {label ? (
-        <div className="mb-1 flex items-center justify-between text-[12.5px]">
+        <div className="mb-1 flex items-center justify-between text-xs">
           <span className="font-semibold text-slate-600">{label}</span>
           <span className="font-bold tabular-nums text-ink">{Math.round(pct)}%</span>
         </div>
       ) : null}
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-ws-surface-strong">
-        <div className="h-full rounded-full transition-all motion-reduce:transition-none" style={{ width: `${pct}%`, background: tone }} />
+      <div className="h-2.5 w-full overflow-hidden rounded-md bg-ws-surface-strong">
+        <div className="h-full rounded-md transition-all motion-reduce:transition-none" style={{ width: `${pct}%`, background: tone }} />
       </div>
-      {caption ? <p className="mt-1 text-[11px] text-slate-400">{caption}</p> : null}
+      {caption ? <p className="mt-1 text-xs text-slate-500">{caption}</p> : null}
     </div>
   );
 }

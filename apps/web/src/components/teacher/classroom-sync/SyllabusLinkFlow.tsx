@@ -136,12 +136,12 @@ export function SyllabusLinkFlow() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <header>
-        <h1 className="font-heading text-[24px] font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-[13px] leading-5 text-muted-strong">{t("lead")}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-1 text-sm leading-5 text-muted-strong">{t("lead")}</p>
       </header>
 
       <section aria-labelledby="pick-class-title">
-        <h2 id="pick-class-title" className="text-[15px] font-bold text-ink">
+        <h2 id="pick-class-title" className="text-base font-bold text-ink">
           {t("pickClass")}
         </h2>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -152,7 +152,7 @@ export function SyllabusLinkFlow() {
               onClick={() => setClassId(c.id)}
               aria-pressed={classId === c.id}
               className={cn(
-                "min-h-[44px] rounded-input border px-4 py-2 text-left text-[13px] font-bold",
+                "min-h-[44px] rounded-input border px-4 py-2 text-left text-sm font-bold",
                 classId === c.id
                   ? "border-sky-400 bg-sky-50 text-sky-900"
                   : "border-default bg-card text-ink hover:bg-slate-50",
@@ -163,20 +163,20 @@ export function SyllabusLinkFlow() {
             </button>
           ))}
           {classrooms.length === 0 && (
-            <p className="text-[13px] text-muted-strong">{t("noClasses")}</p>
+            <p className="text-sm text-muted-strong">{t("noClasses")}</p>
           )}
         </div>
       </section>
 
       {classId && outcome.kind !== "parsing" && outcome.kind !== "linked" && (
         <section aria-labelledby="pick-source-title" className="space-y-3">
-          <h2 id="pick-source-title" className="text-[15px] font-bold text-ink">
+          <h2 id="pick-source-title" className="text-base font-bold text-ink">
             {t("pickSource")}
           </h2>
 
           <div className="rounded-card border border-default bg-card p-4">
-            <p className="text-[13px] font-bold text-ink">{t("upload.title")}</p>
-            <p className="text-[12px] text-muted-strong">{t("upload.hint")}</p>
+            <p className="text-sm font-bold text-ink">{t("upload.title")}</p>
+            <p className="text-xs text-muted-strong">{t("upload.hint")}</p>
             <input
               ref={fileRef}
               type="file"
@@ -191,20 +191,20 @@ export function SyllabusLinkFlow() {
               type="button"
               disabled={uploadBusy}
               onClick={() => fileRef.current?.click()}
-              className="mt-2 min-h-[44px] rounded-input border border-default bg-card px-4 text-[13px] font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
+              className="mt-2 min-h-[44px] rounded-input border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
             >
               {uploadBusy ? t("upload.uploading") : t("upload.choose")}
             </button>
             {uploadError && (
-              <p role="alert" className="mt-2 text-[12px] font-bold text-rose-700">
+              <p role="alert" className="mt-2 text-xs font-bold text-rose-700">
                 {t(`upload.${uploadError}`)}
               </p>
             )}
           </div>
 
           <div className="rounded-card border border-default bg-card p-4">
-            <p className="text-[13px] font-bold text-ink">{t("published.title")}</p>
-            <p className="text-[12px] text-muted-strong">{t("published.hint")}</p>
+            <p className="text-sm font-bold text-ink">{t("published.title")}</p>
+            <p className="text-xs text-muted-strong">{t("published.hint")}</p>
             {published.status === "success" && (published.data?.length ?? 0) > 0 ? (
               <ul className="mt-2 grid gap-2">
                 {(published.data ?? []).map((v) => (
@@ -213,7 +213,7 @@ export function SyllabusLinkFlow() {
                       type="button"
                       disabled={outcome.kind === "saving"}
                       onClick={() => void linkPublished(v.id)}
-                      className="min-h-[44px] w-full rounded-input border border-default bg-card px-4 text-left text-[13px] font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
+                      className="min-h-[44px] w-full rounded-input border border-default bg-card px-4 text-left text-sm font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
                     >
                       {v.title}
                       <span className="ml-2 font-normal text-muted-strong">{v.subject}</span>
@@ -222,30 +222,30 @@ export function SyllabusLinkFlow() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-[12px] text-muted-strong">{t("published.empty")}</p>
+              <p className="mt-2 text-xs text-muted-strong">{t("published.empty")}</p>
             )}
           </div>
 
           <div className="rounded-card border border-default bg-card p-4">
-            <p className="text-[13px] font-bold text-ink">{t("lms.title")}</p>
-            <p className="text-[12px] text-muted-strong">{t("lms.hint")}</p>
+            <p className="text-sm font-bold text-ink">{t("lms.title")}</p>
+            <p className="text-xs text-muted-strong">{t("lms.hint")}</p>
             <button
               type="button"
               disabled={outcome.kind === "saving"}
               onClick={() => void linkLmsCourse()}
-              className="mt-2 min-h-[44px] rounded-input border border-default bg-card px-4 text-[13px] font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
+              className="mt-2 min-h-[44px] rounded-input border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
             >
               {t("lms.action")}
             </button>
           </div>
 
           {outcome.kind === "conflict" && (
-            <p role="alert" className="text-[12px] font-bold text-amber-800">
+            <p role="alert" className="text-xs font-bold text-amber-800">
               {t("authorityConflict")}
             </p>
           )}
           {outcome.kind === "failed" && (
-            <p role="alert" className="text-[12px] font-bold text-rose-700">
+            <p role="alert" className="text-xs font-bold text-rose-700">
               {t("failed")}
             </p>
           )}
@@ -263,12 +263,12 @@ export function SyllabusLinkFlow() {
 
       {outcome.kind === "courseConnectedOnly" && (
         <div role="status" className="rounded-card border border-amber-200 bg-amber-50 p-4">
-          <p className="text-[13px] font-bold text-amber-900">◐ {t("courseConnectedTitle")}</p>
-          <p className="mt-1 text-[12px] leading-5 text-amber-800">{t("courseConnectedBody")}</p>
+          <p className="text-sm font-bold text-amber-900">◐ {t("courseConnectedTitle")}</p>
+          <p className="mt-1 text-xs leading-5 text-amber-800">{t("courseConnectedBody")}</p>
           <button
             type="button"
             onClick={() => setOutcome({ kind: "idle" })}
-            className="mt-2 min-h-[44px] rounded-input border border-amber-300 bg-card px-4 text-[13px] font-bold text-amber-900"
+            className="mt-2 min-h-[44px] rounded-input border border-amber-300 bg-card px-4 text-sm font-bold text-amber-900"
           >
             {t("courseConnectedAction")}
           </button>
@@ -277,14 +277,14 @@ export function SyllabusLinkFlow() {
 
       {outcome.kind === "linked" && (
         <div role="status" className="rounded-card border border-emerald-200 bg-emerald-50 p-4">
-          <p className="text-[13px] font-bold text-emerald-800">✓ {t("linkedTitle")}</p>
-          <p className="mt-1 text-[12px] leading-5 text-emerald-800">
+          <p className="text-sm font-bold text-emerald-800">✓ {t("linkedTitle")}</p>
+          <p className="mt-1 text-xs leading-5 text-emerald-800">
             {outcome.versionId ? t("linkedBodyVersioned", { versionId: outcome.versionId }) : t("linkedBody")}
           </p>
           <button
             type="button"
             onClick={() => router.push(`/teacher/classroom-sync?classId=${encodeURIComponent(classId)}`)}
-            className="mt-2 min-h-[44px] rounded-input border border-emerald-300 bg-card px-4 text-[13px] font-bold text-emerald-800"
+            className="mt-2 min-h-[44px] rounded-input border border-emerald-300 bg-card px-4 text-sm font-bold text-emerald-800"
           >
             {t("backToOverview")}
           </button>

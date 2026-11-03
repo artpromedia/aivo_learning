@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "사용할 수 없음"
+    },
+    "parentFocus": {
+      "activated": "{learner}의 Aivo Focus 집중 모드가 활성화되었습니다.",
+      "restored": "복원됨 — {learner}의 Aivo Focus 집중 모드가 활성화되었습니다."
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "뒤로",
+    "retry": "다시 시도",
+    "offline": "오프라인",
+    "offlineBody": "실시간 데이터를 사용할 수 없습니다. 변경하기 전에 다시 연결하세요.",
+    "reconnecting": "다시 연결 중",
+    "reconnectingBody": "연결을 확인하고 있습니다. 데이터가 아직 확인되지 않았습니다.",
+    "loadingTitle": "불러오는 중",
+    "loadingBody": "최신 정보를 가져오고 있습니다.",
+    "unavailableTitle": "사용할 수 없음",
+    "unavailableBody": "이 정보를 확인할 수 없습니다. 다시 시도하세요.",
+    "emptyTitle": "기록 없음",
+    "emptyBody": "표시할 기록이 없음을 서비스에서 확인했습니다.",
+    "permissionTitle": "접근 권한 필요",
+    "permissionBody": "이 정보를 볼 권한이 없습니다.",
+    "errorTitle": "불러오지 못함",
+    "errorBody": "요청에 실패했습니다. 다시 시도하세요.",
+    "selectLearner": "학습자 선택",
+    "canonicalNotEnabled": "이 조직에서는 정식 IEP 기록이 활성화되지 않았습니다.",
+    "noPlan": "이 학습자의 정식 IEP 계획을 사용할 수 없습니다.",
+    "noLearner": "IEP를 볼 학습자를 선택하세요.",
+    "cacheUnavailable": "이 기기에 저장된 IEP가 없습니다. 다시 연결하고 재시도하세요."
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "내 액세스",
+      "effectivePermissions": "적용되는 권한",
+      "accessUnavailableTitle": "접근 정보를 사용할 수 없어요",
+      "accessUnavailableBody": "접근 가능한 학습자와 적용되는 권한을 확인할 수 없어요. 연결을 확인한 뒤 다시 시도하세요."
+    },
+    "authScreens": {
+      "title": "계정 확인"
+    },
+    "baseline": {
+      "title": "학습 기준선"
+    },
+    "changePassword": {
+      "title": "비밀번호 변경"
+    },
+    "classwork": {
+      "title": "수업 과제"
+    },
+    "classworkItem": {
+      "title": "과제 세부 정보",
+      "recordNotFound": "이 과제는 더 이상 사용할 수 없습니다.",
+      "recordNotFoundBody": "삭제되었거나 수업 서비스에서 더 이상 제공되지 않을 수 있습니다."
+    },
+    "clerkAuth": {
+      "title": "로그인"
+    },
+    "entryCheck": {
+      "title": "학습 확인"
+    },
+    "learnerBaseline": {
+      "title": "학습 기준선"
+    },
+    "learnerDownloads": {
+      "title": "다운로드"
+    },
+    "learnerMyWork": {
+      "title": "내 과제"
+    },
+    "learnerPortfolio": {
+      "title": "포트폴리오"
+    },
+    "badges": {
+      "title": "배지",
+      "unavailable": "획득한 배지를 지금은 사용할 수 없습니다."
+    },
+    "calm": {
+      "title": "마음 안정 도구"
+    },
+    "complete": {
+      "title": "수업 완료"
+    },
+    "focusDeviceSetup": {
+      "title": "기기 설정"
+    },
+    "homework": {
+      "title": "숙제"
+    },
+    "homeworkSession": {
+      "title": "숙제 세션"
+    },
+    "iepCreate": {
+      "title": "학습 계획 만들기"
+    },
+    "iepImport": {
+      "title": "학습 계획 가져오기"
+    },
+    "iepLivingCanonical": {
+      "title": "학습 계획"
+    },
+    "inviteGate": {
+      "title": "초대"
+    },
+    "learnerHome": {
+      "title": "홈"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "내 프로젝트",
+      "emptyBody": "프로젝트를 시작하면 여기에 표시됩니다.",
+      "templatesUnavailable": "프로젝트 템플릿을 불러올 수 없습니다. 다시 시도하세요.",
+      "createFailed": "프로젝트를 시작할 수 없습니다. 아무것도 생성되지 않았습니다. 다시 시도하세요."
+    },
+    "play": {
+      "coinPrice": "{count}코인"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "사용할 수 없음",
+      "none": "표시할 항목이 없습니다"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "이 학습자에게는 아직 채점된 과제가 반환되지 않았습니다."
+    },
+    "resources": {
+      "openMessages": "보호자에게 메시지 보내기",
+      "save": "저장",
+      "unsave": "저장 목록에서 삭제",
+      "savedTag": "저장됨",
+      "articleTakeaway": "핵심 내용"
+    },
+    "settings": {
+      "profileReadHint": "모바일에서는 프로필 정보를 읽을 수 없습니다. 저장하려면 전체 이름과 이메일 주소를 모두 입력하세요."
+    },
+    "messages": {
+      "highlightsUnavailable": "메시지 서비스는 아직 주간 하이라이트를 제공하지 않습니다."
+    }
+  }
+}

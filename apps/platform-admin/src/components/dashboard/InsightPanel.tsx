@@ -23,7 +23,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
           : t("sourceUnavailable");
     return (
       <div className="grid h-40 place-items-center rounded-card border border-dashed border-plane-300 bg-white px-4 text-center">
-        <p className="text-[12.5px] font-semibold text-slate-600">{label}</p>
+        <p className="text-xs font-semibold text-slate-600">{label}</p>
       </div>
     );
   }
@@ -34,7 +34,7 @@ function PanelBody({ panel }: { panel: PanelView }) {
   if (empty) {
     return (
       <div className="grid h-40 place-items-center rounded-card border border-dashed border-ws-border bg-white px-4 text-center">
-        <p className="text-[12.5px] font-semibold text-slate-600">{t("noDataInWindow")}</p>
+        <p className="text-xs font-semibold text-slate-600">{t("noDataInWindow")}</p>
       </div>
     );
   }
@@ -82,8 +82,8 @@ export function InsightPanel({ panel }: { panel: PanelView }) {
   return (
     <div className="flex flex-col rounded-panel bg-ws-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <h3 className="font-heading text-[17px] font-semibold text-ink">{panel.title}</h3>
-        <span className="text-[12px] font-bold text-slate-500">
+        <h3 className="font-heading text-lg font-semibold text-ink">{panel.title}</h3>
+        <span className="text-xs font-bold text-slate-500">
           {panel.unit} · {panel.periodLabel}
         </span>
       </div>
@@ -91,13 +91,13 @@ export function InsightPanel({ panel }: { panel: PanelView }) {
         <PanelBody panel={panel} />
       </div>
       <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-ws-border pt-3">
-        <p className="min-w-0 flex-1 basis-56 text-[12.5px] text-slate-600">
+        <p className="min-w-0 flex-1 basis-56 text-xs text-slate-600">
           <span className="font-extrabold text-slate-700">{t("insightLabel")}</span> {panel.insight}
         </p>
         {panel.drill ? (
           <Link
             href={panel.drill.href}
-            className="shrink-0 text-[12.5px] font-extrabold text-aivo-primary-dark underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            className="shrink-0 text-xs font-extrabold text-aivo-primary-dark underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
           >
             {panel.drill.label} →
           </Link>

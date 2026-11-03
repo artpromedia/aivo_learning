@@ -457,6 +457,7 @@ export interface PlatformNotificationPage {
   }[];
   nextCursor: string | null;
   unreadCount: number;
+  unreadCountKnown?: boolean;
   degraded: string[];
 }
 export const getNotificationsPage = (opts?: { cursor?: string; filter?: "unread"; tone?: string; limit?: number }) => {
@@ -595,5 +596,5 @@ export const submitDomainItem = (id: string) =>
   bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/submit`);
 export const approveDomainItem = (id: string) =>
   bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/approve`);
-export const retireDomainItem = (id: string, reason: string) =>
-  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/retire`, { reason });
+export const retireDomainItem = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/retire`, { reason }, stepUpToken);

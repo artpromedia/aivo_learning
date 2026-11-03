@@ -92,9 +92,9 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
   };
 
   const pan = (units: number, hasX: boolean, side: "left" | "right") => (
-    <div className="flex min-h-[120px] w-[220px] flex-wrap content-end items-end justify-center gap-1.5 rounded-b-[22px] border-2 border-t-0 p-3" style={{ borderColor: "rgba(255,255,255,.35)", background: "rgba(255,255,255,.08)" }}>
+    <div className="flex min-h-[120px] w-[220px] flex-wrap content-end items-end justify-center gap-1.5 rounded-b-lg border-2 border-t-0 p-3" style={{ borderColor: "rgba(255,255,255,.35)", background: "rgba(255,255,255,.08)" }}>
       {hasX && (
-        <span className="grid h-12 w-14 place-items-center rounded-[10px] font-heading text-[20px] font-bold text-white" style={{ background: tutor.color }} aria-label={t("a11yXBlock")}>
+        <span className="grid h-12 w-14 place-items-center rounded-md font-heading text-xl font-bold text-white" style={{ background: tutor.color }} aria-label={t("a11yXBlock")}>
           x
         </span>
       )}
@@ -105,7 +105,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
           disabled={locked || xAlone}
           aria-label={t("a11yRemoveOne")}
           onClick={removeOne}
-          className={cn("grid size-11 place-items-center rounded-[10px] bg-white font-heading text-[17px] font-bold text-slate-900 shadow-sm active:scale-95", FOCUS_RING)}
+          className={cn("grid size-11 place-items-center rounded-md bg-white font-heading text-lg font-bold text-slate-900 shadow-sm active:scale-95", FOCUS_RING)}
           style={ringStyle(tutor.color)}
         >
           1
@@ -116,8 +116,8 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
   );
 
   return (
-    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#0F172A,#1E293B)" }}>
-      <p aria-live="polite" role="status" className={cn("mb-4 font-bold text-white/90", quiet ? "text-[14px]" : "text-[15.5px]")}>
+    <div className="rounded-lg p-5" style={{ background: "linear-gradient(180deg,#0F172A,#1E293B)" }}>
+      <p aria-live="polite" role="status" className={cn("mb-4 font-bold text-white/90", quiet ? "text-sm" : "text-base")}>
         {status}
       </p>
       {/* the beam stays level always — removals are paired by construction.
@@ -128,7 +128,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
           <div className="mb-1 h-1.5 w-[240px] rounded-pill" style={{ background: "rgba(255,255,255,.5)" }} aria-hidden />
           {pan(left, true, "left")}
         </div>
-        <div className="mb-10 grid size-12 place-items-center rounded-full border-2 font-heading text-[22px] font-bold text-white" style={{ borderColor: "rgba(255,255,255,.4)" }} aria-hidden>
+        <div className="mb-10 grid size-12 place-items-center rounded-full border-2 font-heading text-xl font-bold text-white" style={{ borderColor: "rgba(255,255,255,.4)" }} aria-hidden>
           =
         </div>
         <div className="flex flex-col items-center">
@@ -138,10 +138,10 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
       </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <span className="font-heading text-[19px] font-semibold text-amber-200" role="status">
+        <span className="font-heading text-lg font-semibold text-amber-200" role="status">
           x + {left} = {right}
         </span>
-        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-[13.5px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
           {t("hint")}
         </button>
         {xAlone && (
@@ -149,7 +149,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
             type="button"
             disabled={locked}
             onClick={confirm}
-            className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white motion-safe:animate-pop-in", FOCUS_RING)}
+            className={cn("h-12 rounded-pill px-6 font-heading text-lg font-semibold text-white motion-safe:animate-pop-in", FOCUS_RING)}
             style={{ background: tutor.color, ...ringStyle(tutor.color) }}
           >
             {t("confirmX", { value: right })}

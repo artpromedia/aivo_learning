@@ -32,7 +32,7 @@ export function ProvisioningBadge({ value }: { value?: ProvisioningValue }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+        "shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold",
         kind === "district" && "bg-teal-50 text-teal-700",
         kind === "parent" && "bg-amber-50 text-amber-700",
         // Both tracks at once: neither colour alone would be true.

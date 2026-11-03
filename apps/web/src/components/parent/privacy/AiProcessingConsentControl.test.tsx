@@ -95,7 +95,7 @@ describe("AiProcessingConsentControl", () => {
     expect(bodyText()).toContain("Controls whether outside AI helpers may process this learner's lesson context");
     const link = document.body.querySelector("a") as HTMLAnchorElement;
     expect(link.getAttribute("href")).toBe(AI_PROCESSING_POLICY_HREF);
-    expect(link.textContent).toContain("How AIVO uses partner AI");
+    expect(link.textContent).toContain("How Aivo uses partner AI");
     expect(box().getAttribute("aria-describedby")).toBe("ai-processing-l1-hint");
   });
 

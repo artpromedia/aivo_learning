@@ -39,9 +39,9 @@ export interface PatchFieldEditorProps {
   disabled?: boolean;
 }
 
-const labelCls = "text-[12px] font-extrabold text-ink-2";
+const labelCls = "text-xs font-extrabold text-ink-2";
 const inputCls =
-  "w-full rounded-md border border-default bg-surface p-2.5 text-[13px] text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60";
+  "w-full rounded-md border border-default bg-surface p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60";
 
 export function PatchFieldEditor({
   original,
@@ -65,14 +65,14 @@ export function PatchFieldEditor({
         className="rounded-input border border-dashed border-amber-300 bg-amber-50/60 p-3.5"
         data-testid={`patch-unsupported-${index}`}
       >
-        <h4 className="text-[13px] font-extrabold text-amber-900">
+        <h4 className="text-sm font-extrabold text-amber-900">
           {index + 1}. {spec.label}
         </h4>
-        <p className="mt-1 text-[12.5px] font-bold text-amber-900">
+        <p className="mt-1 text-xs font-bold text-amber-900">
           A change we can&apos;t edit as fields yet
         </p>
-        <p className="mt-1 text-[12.5px] text-ink-2">{spec.summary}</p>
-        <p className="mt-2 text-[12px] text-muted">
+        <p className="mt-1 text-xs text-ink-2">{spec.summary}</p>
+        <p className="mt-2 text-xs text-muted">
           You can read this proposal and approve, defer or reject it as written, but it
           cannot be edited here. Editing it blind is not offered on purpose.
         </p>
@@ -83,19 +83,19 @@ export function PatchFieldEditor({
   return (
     <div className="rounded-input border border-default bg-card p-3.5" data-testid={`patch-editor-${index}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-[13px] font-extrabold text-ink">
+        <h4 className="text-sm font-extrabold text-ink">
           {index + 1}. {spec.label}
         </h4>
         {edited ? (
           <div className="flex items-center gap-2">
-            <span className="rounded-pill bg-primary/10 px-2.5 py-0.5 text-[11px] font-extrabold text-primary-dark">
+            <span className="rounded-pill bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold text-primary-dark">
               Edited by you
             </span>
             <button
               type="button"
               disabled={disabled}
               onClick={() => onChange(original)}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-input px-2 text-[12px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-input px-2 text-xs font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <RotateCcw className="size-3.5" aria-hidden />
               Revert to the AI&apos;s version
@@ -120,7 +120,7 @@ export function PatchFieldEditor({
       </div>
 
       {spec.readOnlyNote ? (
-        <p className="mt-2.5 text-[12px] text-muted">{spec.readOnlyNote}</p>
+        <p className="mt-2.5 text-xs text-muted">{spec.readOnlyNote}</p>
       ) : null}
     </div>
   );
@@ -191,7 +191,7 @@ function Field({
               set(text.trim() === "" ? undefined : Number(text));
             }}
           />
-          {field.unit ? <span className="text-[12.5px] font-bold text-muted">{field.unit}</span> : null}
+          {field.unit ? <span className="text-xs font-bold text-muted">{field.unit}</span> : null}
         </div>
       ) : field.kind === "boolean" ? (
         <div className="mt-1 flex items-center gap-2">
@@ -204,7 +204,7 @@ function Field({
             aria-describedby={describedBy || undefined}
             onChange={(e) => set(e.target.checked)}
           />
-          <span className="text-[13px] text-ink-2">{raw === true ? "Yes" : "No"}</span>
+          <span className="text-sm text-ink-2">{raw === true ? "Yes" : "No"}</span>
         </div>
       ) : field.kind === "enum" ? (
         <select
@@ -240,19 +240,19 @@ function Field({
       )}
 
       {field.hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-[12px] text-muted">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-muted">
           {field.hint}
         </p>
       ) : null}
       {problem ? (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-[12px] font-extrabold text-red-700">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-xs font-extrabold text-red-700">
           {problem.message}
         </p>
       ) : null}
       {/* The AI's own value stays visible once the reviewer changes it, so
           the proposal being modified is never hidden behind the edit. */}
       {JSON.stringify(raw) !== JSON.stringify(proposed) ? (
-        <p className="mt-1 text-[12px] text-muted">
+        <p className="mt-1 text-xs text-muted">
           AI proposed: <span className="font-bold text-ink-2">{displayValue(proposed, field)}</span>
         </p>
       ) : null}

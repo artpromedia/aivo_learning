@@ -38,7 +38,7 @@ export function TenantDrawer({
     <Drawer open onClose={onClose}>
       <DrawerHeader onClose={onClose}>
         <div className="flex items-start gap-3">
-          <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] text-[16px] font-extrabold" style={{ background: `${tenant.color}1A`, color: tenant.color, border: `1px solid ${tenant.color}33` }}>
+          <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-lg text-base font-extrabold" style={{ background: `${tenant.color}1A`, color: tenant.color, border: `1px solid ${tenant.color}33` }}>
             {tenant.mono}
           </span>
           <div className="min-w-0">
@@ -46,7 +46,7 @@ export function TenantDrawer({
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <Badge tone="info">{tenant.plan ?? t("enterprise")}</Badge>
               <Badge tone={statusTone}>{t(tenant.status)}</Badge>
-              <span className="text-[12px] font-semibold capitalize text-slate-400">{t(tenant.type)}</span>
+              <span className="text-xs font-semibold capitalize text-slate-500">{t(tenant.type)}</span>
             </div>
           </div>
         </div>
@@ -56,7 +56,7 @@ export function TenantDrawer({
         <div className="flex flex-wrap gap-2.5">
           <Link
             href={`/platform/tenants/deployments?tenantId=${encodeURIComponent(tenant.id)}`}
-            className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-ink"
+            className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-sm font-bold text-ink"
           >
             {t("deployments")}
           </Link>
@@ -71,7 +71,7 @@ export function TenantDrawer({
                 onConfirm: (reason) => run("impersonation.start", `${t("logInToAccount")} ${tenant.name}`, (stepUpToken) => startTenantImpersonation(tenant.id, reason!, stepUpToken)),
               })
             }
-            className="inline-flex h-[38px] items-center gap-2 rounded-xl bg-internal px-4 text-[13px] font-bold text-white shadow-purple disabled:bg-plane-300"
+            className="inline-flex h-[38px] items-center gap-2 rounded-xl bg-internal px-4 text-sm font-bold text-white shadow-purple disabled:bg-plane-300"
             disabled={!canManage}
           >
             {t("logInToAccount")}
@@ -79,7 +79,7 @@ export function TenantDrawer({
           {canManage ? (
             <button
               onClick={() => onEdit(tenant)}
-              className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-ink"
+              className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-sm font-bold text-ink"
             >
               {t("editOrganization")}
             </button>
@@ -94,7 +94,7 @@ export function TenantDrawer({
                   onConfirm: (reason) => run("tenant.suspend", `${t("suspendTenant")} ${tenant.name}`, (stepUpToken) => suspendTenant(tenant.id, reason!, stepUpToken)),
                 })
               }
-              className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-amber-700"
+              className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-sm font-bold text-amber-700"
             >
               {t("suspendTenant")}
             </button>
@@ -108,7 +108,7 @@ export function TenantDrawer({
               { k: t("type"), v: <span className="capitalize">{t(tenant.type)}</span> },
               { k: t("seats"), v: new Intl.NumberFormat(locale).format(tenant.seats) },
               { k: t("onboarded"), v: tenant.created },
-              { k: t("tenantId"), v: <code className="font-mono text-[12px]">{tenant.id}</code> },
+              { k: t("tenantId"), v: <code className="font-mono text-xs">{tenant.id}</code> },
             ]}
           />
         </DrawerSection>

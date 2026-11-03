@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "next-intl";
-import { cursorFetcher } from "@/lib/platform-api/grid";
 import {
   createCurriculumMapping,
   updateCurriculumMapping,
@@ -14,12 +14,13 @@ import {
   previewJurisdiction,
   type CurriculumMappingInput,
 } from "@/lib/platform-api";
-import { describeJurisdictionPreview } from "@/lib/platform-api/curriculum-preview";
-import type { CurriculumMappingRow } from "@/lib/platform-api/types";
+import type { CurriculumMappingRow as BaseMappingRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
+type CurriculumMappingRow = BaseMappingRow & { zipCodesKnown?: boolean };
+
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
 // Client-safe port of server.ts's jurisdiction adapter (server.ts is
 // server-only and must not be imported here).
@@ -29,10 +30,11 @@ const adaptMapping = (wire: unknown): CurriculumMappingRow => {
   const r = wire as Record<string, unknown>;
   return {
     id: str(r?.id),
-    name: str(r?.name, "—"),
-    country: str(r?.country, "US"),
+    name: str(r?.name),
+    country: str(r?.country),
     region: str(r?.region, ""),
     state: str(r?.state, ""),
+    zipCodesKnown: Array.isArray(r?.zipCodes),
     zipCodes: Array.isArray(r?.zipCodes) ? r.zipCodes.map(String) : [],
     frameworkCode: str(r?.frameworkCode, ""),
     frameworkName: str(r?.frameworkName, ""),
@@ -48,6 +50,7 @@ function MappingDialog({
   onCancel: () => void;
   onSubmit: (v: CurriculumMappingInput) => Promise<void>;
 }) {
+  const copy = useTranslations("paA.curriculumMappings");
   const editing = Boolean(initial);
   const [id, setId] = useState(initial?.id ?? "");
   const [name, setName] = useState(initial?.name ?? "");
@@ -60,49 +63,42 @@ function MappingDialog({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label={editing ? "Edit mapping" : "New mapping"} className="w-[min(520px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={editing ? copy("editMapping") : copy("newMapping")} className="w-[min(520px,100%)] rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">{editing ? "Edit curriculum mapping" : "New curriculum mapping"}</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">
-          A jurisdiction routes a location (country + region/ZIP) to its governing standards framework.
-        </p>
+        <h2 className="font-heading text-lg font-semibold text-ink">{editing ? copy("editCurriculumMapping") : copy("newCurriculumMapping")}</h2>
+        <p className="mt-1.5 text-sm text-slate-500">
+          {" "}{copy("aJurisdictionRoutesALocationCountryRegion")}{" "}</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="block text-xs font-bold text-slate-600">
-            Jurisdiction id
-            <input value={id} disabled={editing} onChange={(e) => setId(e.target.value)} placeholder="us-ca-riverside" className={`${FIELD} ${editing ? "opacity-60" : ""}`} />
+            {" "}{copy("jurisdictionId")}{" "}<input value={id} disabled={editing} onChange={(e) => setId(e.target.value)} placeholder={"us-ca-riverside"} className={`${FIELD} ${editing ? "opacity-60" : ""}`} />
           </label>
           <label className="block text-xs font-bold text-slate-600">
-            Country (ISO)
-            <input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase())} maxLength={8} placeholder="US" className={FIELD} />
+            {" "}{copy("countryISO")}{" "}<input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase())} maxLength={8} placeholder={"US"} className={FIELD} />
           </label>
         </div>
         <label className="mt-3 block text-xs font-bold text-slate-600">
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Riverside USD" className={FIELD} />
+          {" "}{copy("name")}{" "}<input value={name} onChange={(e) => setName(e.target.value)} placeholder={"Riverside USD"} className={FIELD} />
         </label>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-xs font-bold text-slate-600">
-            Region
-            <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="CA / Nairobi" className={FIELD} />
+            {" "}{copy("region")}{" "}<input value={region} onChange={(e) => setRegion(e.target.value)} placeholder={"CA / Nairobi"} className={FIELD} />
           </label>
           <label className="block text-xs font-bold text-slate-600">
-            State (US)
-            <input value={state} onChange={(e) => setState(e.target.value)} placeholder="CA" className={FIELD} />
+            {" "}{copy("stateUS")}{" "}<input value={state} onChange={(e) => setState(e.target.value)} placeholder={"CA"} className={FIELD} />
           </label>
         </div>
         <label className="mt-3 block text-xs font-bold text-slate-600">
-          ZIP / postal codes (comma-separated)
-          <input value={zipCodes} onChange={(e) => setZipCodes(e.target.value)} placeholder="92501, 92503" className={FIELD} />
+          {" "}{copy("zIPPostalCodesCommaSeparated")}{" "}<input value={zipCodes} onChange={(e) => setZipCodes(e.target.value)} placeholder="92501, 92503" className={FIELD} />
         </label>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button variant="ghost" onClick={onCancel}>{copy("cancel")}</Button>
           <Button
             disabled={busy}
             onClick={async () => {
-              if (!editing && id.trim().length < 2) return setErr("Enter a jurisdiction id.");
-              if (name.trim().length < 2) return setErr("Enter a name.");
-              if (country.trim().length < 2) return setErr("Enter a country code.");
+              if (!editing && id.trim().length < 2) return setErr(copy("enterAJurisdictionId"));
+              if (name.trim().length < 2) return setErr(copy("enterAName"));
+              if (country.trim().length < 2) return setErr(copy("enterACountryCode"));
               setBusy(true);
               setErr(null);
               try {
@@ -115,13 +111,13 @@ function MappingDialog({
                   zipCodes: zipCodes.split(",").map((z) => z.trim()).filter(Boolean),
                 });
               } catch {
-                setErr("Save failed.");
+                setErr(copy("saveFailed"));
               } finally {
                 setBusy(false);
               }
             }}
           >
-            {busy ? "Saving…" : editing ? "Save changes" : "Create mapping"}
+            {busy ? copy("saving") : editing ? copy("saveChanges") : copy("createMapping")}
           </Button>
         </div>
       </div>
@@ -130,6 +126,7 @@ function MappingDialog({
 }
 
 function PreviewPanel() {
+  const copy = useTranslations("paA.curriculumMappings");
   const [country, setCountry] = useState("US");
   const [region, setRegion] = useState("");
   const [postalCode, setPostalCode] = useState("");
@@ -140,17 +137,16 @@ function PreviewPanel() {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <div className="mb-4 rounded-3xl border border-plane-200 bg-white p-5">
-      <h3 className="font-heading text-sm font-semibold text-ink">Preview resolution</h3>
-      <p className="mt-1 text-[12.5px] text-slate-500">
-        Dry-run: resolve a location to the authority edition, language and coverage state a learner there would receive today.
-      </p>
+    <div className="mb-4 rounded-xl border border-plane-200 bg-white p-5">
+      <h3 className="font-heading text-sm font-semibold text-ink">{copy("previewResolution")}</h3>
+      <p className="mt-1 text-xs text-slate-500">
+        {" "}{copy("dryRunResolveALocationToThe")}{" "}</p>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase())} placeholder="Country (US)" className={FIELD} />
-        <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Region" className={FIELD} />
-        <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder="ZIP / postal" className={FIELD} />
-        <input value={districtId} onChange={(e) => setDistrictId(e.target.value)} placeholder="District id" className={FIELD} />
-        <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Language (e.g. en)" className={FIELD} />
+        <input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase())} placeholder={copy("countryUS")} className={FIELD} />
+        <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder={copy("region")} className={FIELD} />
+        <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder={copy("zIPPostal")} className={FIELD} />
+        <input value={districtId} onChange={(e) => setDistrictId(e.target.value)} placeholder={copy("districtId")} className={FIELD} />
+        <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder={copy("languageEGEn")} className={FIELD} />
       </div>
       <div className="mt-3 flex items-center gap-3">
         <Button
@@ -170,32 +166,32 @@ function PreviewPanel() {
             if (res.status === "error") {
               setError(
                 res.error === "NETWORK"
-                  ? "Preview unavailable — the control plane could not reach admin-svc."
-                  : `Preview failed (${res.error}).`,
+                  ? copy("previewUnavailableTheControlPlaneCouldNot")
+                  : copy("previewFailedValue0", { value0: String(res.error) }),
               );
               return;
             }
-            const verdict = describeJurisdictionPreview(res.status === "success" ? res.data : undefined);
-            if ("result" in verdict) setResult(verdict.result);
-            else setError(verdict.error);
+            const data = res.status === "success" ? res.data : undefined;
+            if (data?.status === "resolved" && data.authority?.authorityId) {
+              setResult(copy("resolvedAuthority", { scope: data.districtName ?? data.districtId ?? copy("noSeededScope"), authority: data.authority.authorityId, edition: data.authority.edition ?? copy("unavailable"), language: data.authority.language ?? copy("unavailable"), coverage: data.coverage?.state ?? copy("unavailable") }));
+            } else if (data?.status === "unresolved" && data.reason) {
+              setError(copy("unresolvedResolution", { reason: data.reason, languages: data.availableLanguages?.join(", ") || copy("notRecorded"), detail: data.message ?? "" }));
+            } else if (data?.districtId) {
+              setResult(`${data.districtName ?? data.districtId} → ${data.frameworkName ?? data.frameworkCode ?? copy("unavailable")}`);
+            } else setError(copy("noResolution"));
           }}
         >
-          {busy ? "Resolving…" : "Resolve"}
+          {busy ? copy("resolving") : copy("resolve")}
         </Button>
-        {result ? <span className="text-[13px] font-semibold text-emerald-700">{result}</span> : null}
-        {error ? <span className="text-[13px] font-semibold text-internal">{error}</span> : null}
+        {result ? <span className="text-sm font-semibold text-emerald-700">{result}</span> : null}
+        {error ? <span className="text-sm font-semibold text-internal">{error}</span> : null}
       </div>
     </div>
   );
 }
 
-/**
- * Jurisdiction catalogue on the server-cursor grid: search, tabs, sort and
- * paging round-trip through admin-svc, so the browser holds one page, never
- * the full catalogue. Tab keys equal the old DataTable tab labels so existing
- * ?tab= deep links keep resolving.
- */
 export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) {
+  const copy = useTranslations("paA.curriculumMappings");
   const t = useTranslations("confirmDialog");
   const router = useRouter();
   const [dialog, setDialog] = useState<{ mode: "new" } | { mode: "edit"; row: CurriculumMappingRow } | null>(null);
@@ -205,39 +201,46 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
   const [reload, setReload] = useState(0);
 
   const fetcher = useMemo(
-    () => cursorFetcher("admin/api/admin-svc/curriculum/jurisdictions", adaptMapping),
+    () => async () => {
+      const response = await fetch("/api/bff/admin/api/admin-svc/curriculum/jurisdictions", { cache: "no-store", headers: { accept: "application/json" } });
+      if (!response.ok) throw new Error("mapping_read_unavailable");
+      const wire = await response.json();
+      if (!Array.isArray(wire?.districts) || !wire.districts.every((row: Record<string, unknown>) => row && typeof row.id === "string")) throw new Error("invalid_mapping_list");
+      const rows = wire.districts.map(adaptMapping) as CurriculumMappingRow[];
+      return { rows, total: rows.length, offset: 1, nextCursor: null, prevCursor: null, hiddenColumns: [], missingSources: [], asOf: "" };
+    },
     [],
   );
 
   const columns: GridColumn<CurriculumMappingRow>[] = [
-    { key: "name", label: "Jurisdiction", sortable: true, cardRole: "title", cell: (r) => (
+    { key: "name", label: copy("jurisdiction"), cardRole: "title", cell: (r) => (
       <div>
-        <div className="font-semibold text-ink">{r.name}</div>
-        <code className="text-[11.5px] text-slate-400">{r.id}</code>
+        <div className="font-semibold text-ink">{r.name || copy("unavailable")}</div>
+        <code className="text-xs text-slate-500">{r.id}</code>
       </div>
     ) },
-    { key: "country", label: "Location", sortable: true, cell: (r) => (
-      <span className="text-slate-500">{r.country}{r.region ? ` · ${r.region}` : ""}</span>
+    { key: "country", label: copy("location"), cell: (r) => (
+      <span className="text-slate-500">{r.country || copy("unavailable")}{r.region ? ` · ${r.region}` : ""}</span>
     ) },
-    { key: "frameworkCode", label: "Framework", sortable: true, cardRole: "badge", cell: (r) => (
-      r.frameworkCode ? <Badge tone="info">{r.frameworkCode}</Badge> : <span className="text-slate-300">—</span>
+    { key: "frameworkCode", label: copy("framework"), cardRole: "badge", cell: (r) => (
+      r.frameworkCode ? <Badge tone="info">{r.frameworkCode}</Badge> : <span className="text-slate-500">{copy("unavailable")}</span>
     ) },
-    { key: "zipCodes", label: "ZIPs", align: "right", sortable: true, cell: (r) => (
-      <span className="text-slate-400">{r.zipCodes.length || "—"}</span>
+    { key: "zipCodes", label: copy("zIPs"), align: "right", cell: (r) => (
+      <span className="text-slate-500">{!r.country ? copy("unavailable") : r.country !== "US" ? copy("notApplicable") : r.zipCodesKnown ? r.zipCodes.length : copy("unavailable")}</span>
     ) },
   ];
 
   const rowActions = (r: CurriculumMappingRow): GridRowAction<CurriculumMappingRow>[] => [
-    { label: "Edit", manage: true, onSelect: () => setDialog({ mode: "edit", row: r }) },
+    { label: copy("edit"), manage: true, onSelect: () => setDialog({ mode: "edit", row: r }) },
     {
-      label: "Delete",
+      label: copy("delete"),
       manage: true,
       onSelect: () =>
         setConfirm({
           operationKey: `curriculum-mapping.delete:${r.id}`,
-          title: `Delete mapping “${r.name}”?`,
-          body: "Removes the jurisdiction from the curriculum catalogue and reloads the read model. Learners in this location fall back to country/region resolution.",
-          confirmLabel: "Delete",
+          title: copy("deleteMappingValue0", { value0: String(r.name) }),
+          body: copy("removesTheJurisdictionFromTheCurriculumCatalogue"),
+          confirmLabel: copy("delete"),
           tone: "danger",
           needReason: false,
           onConfirm: async () => {
@@ -254,30 +257,27 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
 
   return (
     <>
-      <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[12.5px] text-amber-800">
-        Authoring writes persist and drive learner curriculum resolution only when curriculum-svc runs with
-        <code className="mx-1 rounded bg-amber-100 px-1">CURRICULUM_PERSISTENCE=postgres</code>
-        (or <code className="mx-1 rounded bg-amber-100 px-1">memory</code> in dev). In the default snapshot mode, writes return 503.
-      </div>
+      <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+        {" "}{copy("authoringWritesPersistAndDriveLearnerCurriculum")}{" "}<code className="mx-1 rounded bg-amber-100 px-1">{"CURRICULUM_PERSISTENCE=postgres"}</code>
+        {" "}{copy("or")}{" "}<code className="mx-1 rounded bg-amber-100 px-1">{"memory"}</code> {" "}{copy("inDevInTheDefaultSnapshotMode")}{" "}</div>
+      <p className="mb-4 text-xs text-muted">{copy("legacyAliasNote")}</p>
       <PreviewPanel />
       {canManage ? (
         <div className="mb-3 flex justify-end">
-          <Button onClick={() => setDialog({ mode: "new" })}>New mapping…</Button>
+          <Button onClick={() => setDialog({ mode: "new" })}>{copy("newMapping2")}</Button>
         </div>
       ) : null}
       <AdminDataGrid
-        heading="Curriculum mappings"
+        sourceId={SOURCE_IDS.curriculumJurisdictions}
+        heading={copy("curriculumMappings")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.name}
         canManage={canManage}
         rowActions={rowActions}
-        tabs={[
-          { key: "US", label: "US" },
-          { key: "International", label: "International" },
-        ]}
-        emptyTitle="No curriculum mappings yet"
-        emptyBody="Create a mapping to route a location to its standards framework."
+        queryControls={false}
+        emptyTitle={copy("noCurriculumMappingsYet")}
+        emptyBody={copy("createAMappingToRouteALocation")}
         reloadKey={reload}
       />
       {dialog ? (
@@ -285,12 +285,14 @@ export function CurriculumMappingsClient({ canManage }: { canManage: boolean }) 
           initial={dialog.mode === "edit" ? dialog.row : undefined}
           onCancel={() => setDialog(null)}
           onSubmit={async (v) => {
-            setDialog(null);
+            let result;
             if (dialog.mode === "edit") {
-              await updateCurriculumMapping(v.id, { name: v.name, country: v.country, region: v.region, state: v.state, zipCodes: v.zipCodes });
+              result = await updateCurriculumMapping(v.id, { name: v.name, country: v.country, region: v.region, state: v.state, zipCodes: v.zipCodes });
             } else {
-              await createCurriculumMapping(v);
+              result = await createCurriculumMapping(v);
             }
+            if (result.status !== "success") throw new Error("mapping_write_failed");
+            setDialog(null);
             setReload((n) => n + 1);
             router.refresh();
           }}

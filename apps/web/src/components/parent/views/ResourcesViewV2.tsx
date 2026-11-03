@@ -31,11 +31,11 @@ type Item = { key: string; title: string; desc: string; cat: string };
 
 const CATS = ["all", "learningTips", "iepSupport", "homeStrategies", "communication", "downloads"] as const;
 const CAT_TINT: Record<string, string> = {
-  learningTips: "bg-primary/10 text-primary-dark",
-  iepSupport: "bg-emerald-50 text-emerald-600",
-  homeStrategies: "bg-sky-50 text-sky-600",
-  communication: "bg-orange-50 text-orange-600",
-  downloads: "bg-amber-50 text-amber-600",
+  learningTips: "bg-action/10 text-action",
+  iepSupport: "bg-emerald-50 text-emerald-700",
+  homeStrategies: "bg-sky-50 text-sky-700",
+  communication: "bg-orange-50 text-orange-700",
+  downloads: "bg-amber-50 text-amber-800",
 };
 
 export function ResourcesViewV2() {
@@ -73,10 +73,10 @@ export function ResourcesViewV2() {
 
   return (
     <div className="space-y-[18px]">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-default pb-5">
         <div className="min-w-0">
-          <h1 className="font-heading text-[30px] font-bold leading-tight text-ink">{t("title")}</h1>
-          <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+          <h1 className="font-heading text-2xl font-bold leading-tight text-ink">{t("title")}</h1>
+          <p className="mt-1 text-base text-muted">{t("subtitle", { learner: name })}</p>
         </div>
         <div className="flex shrink-0 items-center gap-3 pt-1.5">
           <ParentLearnerSwitcher />
@@ -88,22 +88,22 @@ export function ResourcesViewV2() {
           {/* learner-bound recommendations carry the primary emphasis */}
           <section
             aria-label={t("recommendedFor", { learner: name })}
-            className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card"
+            className="rounded-card border border-action/20 bg-action/5 p-4 sm:p-6"
           >
             <div className="mb-3.5 flex items-center gap-2 font-heading text-base font-bold text-ink">
-              <Sparkles className="size-[18px] text-primary" aria-hidden /> {t("recommendedFor", { learner: name })}
+              <Sparkles className="size-[18px] text-action" aria-hidden /> {t("recommendedFor", { learner: name })}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {recommended.map((r) => (
-                <div key={r.key} className="rounded-[14px] border border-subtle bg-card p-4">
-                  <span className={cn("inline-block rounded-pill px-2.5 py-1 text-[10px] font-extrabold", CAT_TINT[r.cat])}>
+                <div key={r.key} className="rounded-lg border border-subtle bg-card p-4">
+                  <span className={cn("inline-block rounded-sm px-2.5 py-1 text-xs font-extrabold", CAT_TINT[r.cat])}>
                     {t(`categories.${r.cat}`)}
                   </span>
                   <div className="mt-2.5 text-sm font-extrabold text-ink">{r.title}</div>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{r.desc}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">{r.desc}</p>
                   <Link
                     href={`/parent/resources/${r.key}`}
-                    className="mt-2.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline"
+                    className="mt-2.5 inline-block text-xs font-extrabold text-action hover:underline"
                   >
                     {t("readGuide")} <ForwardArrow />
                   </Link>
@@ -122,8 +122,8 @@ export function ResourcesViewV2() {
                   onClick={() => setCat(c)}
                   aria-pressed={cat === c}
                   className={cn(
-                    "rounded-pill px-[15px] py-1.5 text-[12.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    cat === c ? "bg-primary text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
+                    "rounded-sm px-[15px] py-1.5 text-xs font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                    cat === c ? "bg-action text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
                   )}
                 >
                   {t(`categories.${c}`)}
@@ -136,7 +136,7 @@ export function ResourcesViewV2() {
               // a filtered-out library is NOT "no resources yet".
               <CompactEmptyState
                 className="mt-3"
-                icon="📚"
+                icon={<BookOpen className="size-4" aria-hidden />}
                 message={filterActive ? t("noMatches") : t("emptyBody", { learner: name })}
                 action={
                   filterActive ? (
@@ -146,7 +146,7 @@ export function ResourcesViewV2() {
                         setCat("all");
                         setQuery("");
                       }}
-                      className="shrink-0 font-extrabold text-primary hover:underline"
+                      className="shrink-0 font-extrabold text-action hover:underline"
                     >
                       {t("categories.all")}
                     </button>
@@ -156,31 +156,31 @@ export function ResourcesViewV2() {
             ) : (
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {filtered.map((r) => (
-                  <div key={r.key} className="flex gap-3.5 rounded-[14px] border border-default bg-card p-4 shadow-card">
-                    <span className={cn("grid size-10 shrink-0 place-items-center rounded-[11px]", CAT_TINT[r.cat])}>
+                  <div key={r.key} className="flex gap-3.5 rounded-lg border border-default bg-card p-4 shadow-card">
+                    <span className={cn("grid size-10 shrink-0 place-items-center rounded-md", CAT_TINT[r.cat])}>
                       <BookOpen className="size-5" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="text-[13.5px] font-extrabold leading-snug text-ink">{r.title}</div>
+                        <div className="text-sm font-extrabold leading-snug text-ink">{r.title}</div>
                         <button
                           type="button"
                           onClick={() => void toggleSave(r)}
                           aria-pressed={savedKeys.has(r.key)}
                           aria-label={`${savedKeys.has(r.key) ? t("unsave") : t("save")}: ${r.title}`}
-                          className="shrink-0 rounded-full p-1 text-muted transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          className="shrink-0 rounded-sm p-1 text-muted transition-colors hover:text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                         >
-                          <Star className={cn("size-4", savedKeys.has(r.key) && "fill-primary text-primary")} aria-hidden />
+                          <Star className={cn("size-4", savedKeys.has(r.key) && "fill-action text-action")} aria-hidden />
                         </button>
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-muted">{r.desc}</p>
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className={cn("inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold", CAT_TINT[r.cat])}>
+                        <span className={cn("inline-block rounded-sm px-2 py-0.5 text-xs font-extrabold", CAT_TINT[r.cat])}>
                           {t(`categories.${r.cat}`)}
                         </span>
                         <Link
                           href={`/parent/resources/${r.key}`}
-                          className="shrink-0 text-[12px] font-extrabold text-primary hover:underline"
+                          className="shrink-0 text-xs font-extrabold text-action hover:underline"
                         >
                           {t("readGuide")} <ForwardArrow />
                         </Link>
@@ -195,44 +195,45 @@ export function ResourcesViewV2() {
 
         {/* utility rail (doc 09: 340px ≥1280, stacks below) */}
         <div className="min-w-0 space-y-4">
-          <label className="flex items-center gap-2 rounded-[13px] border border-default bg-card px-3.5 py-3 text-[13px] text-muted-faint focus-within:border-primary">
+          <label className="flex flex-wrap items-center gap-2 rounded-sm border border-default bg-card px-3.5 py-3 text-sm text-muted focus-within:border-action">
+            <span className="w-full text-xs font-bold text-muted">{t("search")}</span>
             <Search className="size-[15px] shrink-0" aria-hidden />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("search")}
               aria-label={t("search")}
-              className="w-full border-none bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+              className="min-w-0 flex-1 border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             />
           </label>
           {savedList.length > 0 ? (
-            <section aria-label={t("savedTitle")} className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+            <section aria-label={t("savedTitle")} className="rounded-lg border border-default bg-card p-5 shadow-card">
               <HomeSectionHeader title={t("savedTitle")} className="mb-2" />
               <ul className="flex flex-col gap-1.5">
                 {savedList.map((r) => (
-                  <li key={r.resourceKey} className="flex items-center justify-between gap-2 text-[13px] font-bold text-ink">
+                  <li key={r.resourceKey} className="flex items-center justify-between gap-2 text-sm font-bold text-ink">
                     <span className="min-w-0 truncate">{r.title || r.resourceKey}</span>
                     <button
                       type="button"
                       onClick={() => void toggleSave({ key: r.resourceKey, title: r.title, desc: "", cat: r.category })}
                       aria-label={`${t("unsave")}: ${r.title || r.resourceKey}`}
-                      className="shrink-0 rounded-full p-1 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="shrink-0 rounded-sm p-1 text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                     >
-                      <Star className="size-4 fill-primary" aria-hidden />
+                      <Star className="size-4 fill-action" aria-hidden />
                     </button>
                   </li>
                 ))}
               </ul>
             </section>
           ) : null}
-          <div className="rounded-[18px] bg-gradient-to-br from-primary to-primary-dark p-5 text-white">
-            <div className="flex items-center gap-2 font-heading text-[15px] font-bold">
+          <div className="rounded-card border border-action bg-action p-5 text-white">
+            <div className="flex items-center gap-2 font-heading text-base font-bold">
               <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden /> {t("helpTitle")}
             </div>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-white/85">{t("helpBody")}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-white/85">{t("helpBody")}</p>
             <Link
               href="/parent/messages"
-              className="mt-3.5 block rounded-[11px] bg-white py-2.5 text-center text-[13px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+              className="mt-3.5 block rounded-md bg-white py-2.5 text-center text-sm font-extrabold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               {t("messageTeam")}
             </Link>

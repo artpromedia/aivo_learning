@@ -34,8 +34,8 @@ export function ConfirmDialog({
     <div
       className={
         tone === "danger"
-          ? "grid size-[52px] place-items-center rounded-[14px] bg-red-50"
-          : "grid size-[52px] place-items-center rounded-[14px] bg-primary/10"
+          ? "grid size-[52px] place-items-center rounded-lg bg-red-50"
+          : "grid size-[52px] place-items-center rounded-lg bg-primary/10"
       }
     >
       {tone === "danger" ? (

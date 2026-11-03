@@ -25,7 +25,7 @@ export function AppDownloadSection({
   if (links.length === 0) return null;
   return (
     <div className="mt-8 border-t border-white/15 pt-6" data-testid="app-download-section">
-      <p className="font-body text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-white/75">{prompt}</p>
+      <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-white/75">{prompt}</p>
       <AppDownloadButtons
         links={links}
         variant="dark"

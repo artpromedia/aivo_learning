@@ -5,6 +5,7 @@ import { readAccessDirectorySource, readAssignableRolesSource } from "@/lib/plat
 import { ROLES, CAP_AREAS, accessLevel, type PlatformRole } from "@/lib/rbac/roles";
 import { AccessClient, type MatrixRow } from "./AccessClient";
 import { Permission, hasPermission } from "@aivo/security/permissions";
+import { getTranslations } from "next-intl/server";
 
 /**
  * /platform/access — operator directory + the roles × capability matrix. The
@@ -13,6 +14,7 @@ import { Permission, hasPermission } from "@aivo/security/permissions";
  */
 export default async function AccessPage() {
   const session = await requireConsole("access");
+  const copy = await getTranslations("platformB.accessPage");
   const canManage = mayManage(session, "access");
   const canProvision = canManage && hasPermission(session.permissions, Permission.StaffProvision);
   const [src, assignableRoles] = await Promise.all([
@@ -22,14 +24,24 @@ export default async function AccessPage() {
   const operators = src.data?.operators ?? [];
 
   const roles = Object.keys(ROLES) as PlatformRole[];
+  const teamLabels: Record<PlatformRole, string> = {
+    super: copy("teamSuper"), devops: copy("teamDevops"), finance: copy("teamFinance"),
+    sales: copy("teamSales"), marketing: copy("teamMarketing"), security: copy("teamSecurity"),
+    support: copy("teamSupport"), engineering: copy("teamEngineering"), care: copy("teamCare"),
+  };
+  const areaLabels: Record<string, string> = {
+    overview: copy("areaOverview"), tenants: copy("areaTenancy"), billing: copy("areaBilling"),
+    security: copy("areaTrust"), "system-health": copy("areaOperations"),
+    access: copy("areaGovernance"), "intel-overview": copy("areaIntelligence"),
+  };
   const matrix: MatrixRow[] = CAP_AREAS.map((area) => ({
-    label: area.label,
+    label: areaLabels[area.keys[0]] ?? area.label,
     cells: roles.map((role) => {
       const levels = area.keys.map((k) => accessLevel(role, k));
       return levels.includes("manage") ? "manage" : levels.includes("read") ? "read" : "none";
     }),
   }));
-  const roleCols = roles.map((r) => ({ key: r, label: ROLES[r].team, color: ROLES[r].color }));
+  const roleCols = roles.map((r) => ({ key: r, label: teamLabels[r], color: ROLES[r].color }));
 
   const value = (count: number) => src.data == null ? null : String(count);
   const active = operators.filter((o) => o.status === "active").length;
@@ -38,15 +50,15 @@ export default async function AccessPage() {
 
   return (
     <>
-      <PageHeader title="Access & roles" subtitle="Platform operator directory and the roles × capability matrix." />
+      <PageHeader title={copy("title")} subtitle={copy("description")} />
       <StatStrip
         provenance={src}
         items={[
-          { label: "Operators", value: value(operators.length) },
-          { label: "Active", value: value(active), tone: "ok" },
-          { label: "Suspended", value: value(suspended), tone: "warn" },
-          { label: "Temporary credential pending", value: value(credentialPending), tone: "warn" },
-          { label: "Roles", value: value(roles.length), tone: "info" },
+          { label: copy("operators"), value: value(operators.length) },
+          { label: copy("active"), value: value(active), tone: "ok" },
+          { label: copy("suspended"), value: value(suspended), tone: "warn" },
+          { label: copy("credentialPending"), value: value(credentialPending), tone: "warn" },
+          { label: copy("roles"), value: value(roles.length), tone: "info" },
         ]}
       />
       <AccessClient

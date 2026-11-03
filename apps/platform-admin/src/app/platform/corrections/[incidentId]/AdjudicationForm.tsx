@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { AdjudicationInput } from "@/lib/platform-api/corrections";
 
 export function AdjudicationForm({
@@ -13,69 +14,61 @@ export function AdjudicationForm({
   busy: boolean;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
+  const copy = useTranslations("paA.corrections");
   return (
-    <section className="rounded-2xl border border-plane-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-plane-200 bg-white p-5 ">
       <h3 className="font-heading text-lg font-semibold text-ink">
-        Evidence adjudications
-      </h3>
+        {" "}{copy("evidenceAdjudications")}{" "}</h3>
       <p className="mt-1 text-sm text-slate-500">
-        {total} recorded · {delivered} delivered. Authoritative references
-        remain server-validated.
-      </p>
+        {total} {" "}{copy("recorded")}{" "}{delivered} {" "}{copy("deliveredAuthoritativeReferencesRemainServerValidated")}{" "}</p>
       <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={onSubmit}>
         <label className="grid gap-1 text-sm font-semibold">
-          Learner ID
-          <input
+          {" "}{copy("learnerID")}{" "}<input
             required
             name="learnerId"
             className="rounded-lg border border-plane-300 px-3 py-2 font-mono text-xs font-normal"
           />
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Evidence kind
-          <select
+          {" "}{copy("evidenceKind")}{" "}<select
             name="evidenceKind"
             className="rounded-lg border border-plane-300 px-3 py-2 font-normal"
           >
-            <option>mastery_observation</option>
-            <option>intake_batch</option>
-            <option>lesson_session_item</option>
+            <option value="mastery_observation">{copy("masteryObservation")}</option>
+            <option value="intake_batch">{copy("intakeBatch")}</option>
+            <option value="lesson_session_item">{copy("lessonSessionItem")}</option>
           </select>
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Evidence reference
-          <input
+          {" "}{copy("evidenceReference")}{" "}<input
             required
             name="evidenceRef"
             className="rounded-lg border border-plane-300 px-3 py-2 font-normal"
           />
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Decision
-          <select
+          {" "}{copy("decision")}{" "}<select
             name="adjudication"
             className="rounded-lg border border-plane-300 px-3 py-2 font-normal"
           >
-            <option>retract</option>
-            <option>correct</option>
-            <option>annotate</option>
-            <option>uphold</option>
+            <option value="retract">{copy("retract")}</option>
+            <option value="correct">{copy("correct")}</option>
+            <option value="annotate">{copy("annotate")}</option>
+            <option value="uphold">{copy("uphold")}</option>
           </select>
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Corrected score (for correct)
-          <select
+          {" "}{copy("correctedScoreForCorrect")}{" "}<select
             name="correct"
             className="rounded-lg border border-plane-300 px-3 py-2 font-normal"
           >
-            <option value="">Not set</option>
-            <option value="true">Correct</option>
-            <option value="false">Incorrect</option>
+            <option value="">{copy("notSet")}</option>
+            <option value="true">{copy("correct2")}</option>
+            <option value="false">{copy("incorrect")}</option>
           </select>
         </label>
         <label className="grid gap-1 text-sm font-semibold sm:col-span-2">
-          Authoritative references (JSON)
-          <textarea
+          {" "}{copy("authoritativeReferencesJSON")}{" "}<textarea
             name="authoritativeRefs"
             defaultValue={JSON.stringify(authoritativeRefs)}
             rows={2}
@@ -83,8 +76,7 @@ export function AdjudicationForm({
           />
         </label>
         <label className="grid gap-1 text-sm font-semibold sm:col-span-2">
-          Reason
-          <input
+          {" "}{copy("reason")}{" "}<input
             required
             name="reason"
             className="rounded-lg border border-plane-300 px-3 py-2 font-normal"
@@ -95,8 +87,7 @@ export function AdjudicationForm({
           disabled={busy}
           className="min-h-10 rounded-lg bg-aivo-primary px-4 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2"
         >
-          Record adjudication
-        </button>
+          {" "}{copy("recordAdjudication")}{" "}</button>
       </form>
     </section>
   );

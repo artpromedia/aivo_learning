@@ -38,7 +38,7 @@ export function AssistantSourceBadge({ authority }: { authority: AssistantAuthor
   return (
     <span
       data-authority={authority}
-      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+      className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold"
       style={{ backgroundColor: s.bg, borderColor: s.border, color: s.fg }}
     >
       <span aria-hidden="true" style={{ color: s.dot }}>
@@ -244,7 +244,7 @@ export function OwnershipStrip({
       data-testid="assistant-ownership-strip"
       className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2"
     >
-      <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
+      <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-400">
         {t("title")}
       </h2>
       <dl className="mt-1 flex flex-col gap-1">

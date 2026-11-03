@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: t("keywords"),
     alternates: await localizedAlternates(PATH),
     openGraph: await marketingOpenGraph({ title, description, path: PATH }),
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+    twitter: { card: "summary_large_image", title, description},
   };
 }
 
@@ -69,30 +69,30 @@ export default async function BlogPage() {
       {/* HERO */}
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_75%_at_30%_0%,#EEE7FC_0%,transparent_60%)]">
         <div className="mx-auto max-w-[1080px] px-6 pb-10 pt-10">
-          <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs font-bold text-[#8A82A0]">
+            <Link href="/" className="hover:text-ink">{tc("home")}</Link><span className="px-1.5">/</span>
             <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
-          <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-primary-dark">{hero.eyebrow}</span>
-          <h1 className="mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[50px]">{hero.title}</h1>
-          <p className="mt-4 max-w-[620px] text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
+          <span className="inline-flex items-center gap-2 rounded-pill bg-surface px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-strong">{hero.eyebrow}</span>
+          <h1 className="mt-4 max-w-[680px] font-heading text-4xl font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-5xl">{hero.title}</h1>
+          <p className="mt-4 max-w-[620px] text-lg leading-relaxed text-muted">{hero.sub}</p>
         </div>
       </section>
 
       <div className="mx-auto max-w-[1080px] px-6 pb-20 pt-4">
         {posts.length === 0 ? (
-          <div className="rounded-[20px] border border-dashed border-[#E3D9F7] bg-[#FBFAFE] p-12 text-center text-[15px] text-muted">{tc("noPostsYet")}</div>
+          <div className="rounded-lg border border-dashed border-[#E3D9F7] bg-[#FBFAFE] p-12 text-center text-base text-muted">{tc("noPostsYet")}</div>
         ) : (
           <>
             {/* featured */}
             {featured ? (
-              <Link href={`${PATH}/${featured.slug}`} className="group grid overflow-hidden rounded-[24px] border border-[#EFEAF8] bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-purple sm:grid-cols-[1fr_1.1fr]">
+              <Link href={`${PATH}/${featured.slug}`} className="group grid overflow-hidden rounded-lg border border-[#EFEAF8] bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-card sm:grid-cols-[1fr_1.1fr]">
                 <div className="flex min-h-[200px] items-center justify-center text-[72px]" style={{ background: POST_BG[0] }}>{featured.emoji}</div>
                 <div className="flex flex-col justify-center p-7 sm:p-9">
-                  <span className="text-[11.5px] font-extrabold uppercase tracking-wide text-primary">{featured.tag}</span>
-                  <h2 className="mt-2 font-heading text-[26px] font-bold leading-snug text-ink group-hover:text-primary">{featured.title}</h2>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted">{featured.excerpt}</p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] text-[#A8A2BC]">{fmtDate(featured.publishedAt)} · {t("readTime", { n: featured.readMinutes })} <ArrowRight className="size-3.5 text-primary transition group-hover:translate-x-0.5" aria-hidden /></span>
+                  <span className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">{featured.tag}</span>
+                  <h2 className="mt-2 font-heading text-2xl font-bold leading-snug text-ink group-hover:text-ink">{featured.title}</h2>
+                  <p className="mt-3 text-base leading-relaxed text-muted">{featured.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#A8A2BC]">{fmtDate(featured.publishedAt)} · {t("readTime", { n: featured.readMinutes })} <ArrowRight className="size-3.5 text-ink transition group-hover:translate-x-0.5" aria-hidden /></span>
                 </div>
               </Link>
             ) : null}
@@ -100,13 +100,13 @@ export default async function BlogPage() {
             {/* rest */}
             <div className="mt-6 grid gap-[22px] md:grid-cols-2 lg:grid-cols-3">
               {rest.map((p, i) => (
-                <Link key={p.id} href={`${PATH}/${p.slug}`} className="group overflow-hidden rounded-[20px] border border-[#EFEAF8] bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-purple">
-                  <div className="flex h-[140px] items-center justify-center text-[46px]" style={{ background: POST_BG[(i + 1) % POST_BG.length] }}>{p.emoji}</div>
+                <Link key={p.id} href={`${PATH}/${p.slug}`} className="group overflow-hidden rounded-lg border border-[#EFEAF8] bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-card">
+                  <div className="flex h-[140px] items-center justify-center text-5xl" style={{ background: POST_BG[(i + 1) % POST_BG.length] }}>{p.emoji}</div>
                   <div className="p-5">
-                    <span className="text-[11.5px] font-extrabold uppercase tracking-wide text-primary">{p.tag}</span>
-                    <h3 className="mb-1.5 mt-2 font-heading text-lg font-bold leading-snug text-ink group-hover:text-primary">{p.title}</h3>
+                    <span className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">{p.tag}</span>
+                    <h3 className="mb-1.5 mt-2 font-heading text-lg font-bold leading-snug text-ink group-hover:text-ink">{p.title}</h3>
                     <p className="mb-2.5 text-sm leading-relaxed text-muted">{p.excerpt}</p>
-                    <span className="text-[12.5px] text-[#A8A2BC]">{fmtDate(p.publishedAt)} · {t("readTime", { n: p.readMinutes })}</span>
+                    <span className="text-xs text-[#A8A2BC]">{fmtDate(p.publishedAt)} · {t("readTime", { n: p.readMinutes })}</span>
                   </div>
                 </Link>
               ))}

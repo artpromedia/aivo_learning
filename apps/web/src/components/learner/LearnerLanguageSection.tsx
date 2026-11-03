@@ -82,22 +82,22 @@ export function LearnerLanguageSection() {
     <section
       data-testid="learner-language-section"
       aria-labelledby={headingId}
-      className="mt-5 rounded-[18px] border border-subtle bg-white p-5 shadow-card"
+      className="mt-5 rounded-lg border border-subtle bg-white p-5 shadow-card"
     >
-      <h2 id={headingId} className="font-heading text-[19px] font-bold text-ink">
+      <h2 id={headingId} className="font-heading text-lg font-bold text-ink">
         {t("learnerPicker.title")}
       </h2>
-      <p className="mt-1 text-[14.5px] text-muted">
+      <p className="mt-1 text-sm text-muted">
         {t("learnerPicker.current", { locale: currentName })}
       </p>
 
       {guardianSet ? (
-        <p className="mt-3 flex items-center gap-2 rounded-xl bg-violet-50 px-3.5 py-2.5 text-[14px] font-bold text-violet-900">
+        <p className="mt-3 flex items-center gap-2 rounded-xl bg-violet-50 px-3.5 py-2.5 text-sm font-bold text-violet-900">
           <Lock className="size-4 shrink-0" aria-hidden /> {t("learnerPicker.locked")}
         </p>
       ) : null}
       {schoolLocked ? (
-        <p className="mt-3 flex items-center gap-2 rounded-xl bg-slate-100 px-3.5 py-2.5 text-[14px] font-bold text-slate-700">
+        <p className="mt-3 flex items-center gap-2 rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm font-bold text-slate-700">
           <Lock className="size-4 shrink-0" aria-hidden /> {t("learnerPicker.schoolLocked")}
         </p>
       ) : null}
@@ -117,7 +117,7 @@ export function LearnerLanguageSection() {
                 aria-pressed={selected}
                 disabled={!committable && !selected}
                 onClick={() => void choose(option.tag)}
-                className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 text-start text-[16px] font-bold transition-colors ${
+                className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 text-start text-base font-bold transition-colors ${
                   selected
                     ? "border-primary bg-violet-50 text-primary-dark"
                     : committable
@@ -136,7 +136,7 @@ export function LearnerLanguageSection() {
                 ) : null}
               </button>
               {failedTag === option.tag ? (
-                <p role="alert" className="mt-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-900">
+                <p role="alert" className="mt-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
                   {errorMessage(prefs.errorCode ?? "UNKNOWN", currentName)}
                 </p>
               ) : null}

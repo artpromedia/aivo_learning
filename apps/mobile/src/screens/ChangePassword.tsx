@@ -1,26 +1,28 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { PASSWORD_MIN_LENGTH } from "@aivo/security/password-policy-shared";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { Card, GradientButton } from "@mobile/components/ui";
-import { Icon } from "@mobile/icons";
+import { isDenied } from "@/lib/errors/presentation";
+import { MobileButton, MobileCard, MobileField, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 
 /** In-app change password (reached from Settings). */
-export function ChangePassword({ tablet }: { tablet?: boolean }) {
+export function ChangePassword(_props: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const t = useTranslations("mobile.pages.changePassword");
+  const tAuthA = useTranslations("mobileLearnerAuthA.changePassword");
+  const tErrors = useTranslations("errors");
   const errorText = useErrorText();
   const tPolicy = useTranslations("auth.passwordPolicy");
   const [cur, setCur] = React.useState("");
   const [pw, setPw] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [saving, setSaving] = React.useState(false);
-  const [message, setMessage] = React.useState<{ text: string; ok: boolean } | null>(null);
+  const [message, setMessage] = React.useState<{ text: string; ok: boolean; denied?: boolean } | null>(null);
   const strong = pw.length >= PASSWORD_MIN_LENGTH;
   const match = pw.length > 0 && pw === confirm;
   const ready = cur.length > 0 && strong && match;
@@ -39,54 +41,80 @@ export function ChangePassword({ tablet }: { tablet?: boolean }) {
       // reasons[] in the error details; show those over the generic line.
       const details = res.error?.details as { reasons?: string[]; minLength?: number } | undefined;
       const reasonText = passwordPolicyMessage(tPolicy, details?.reasons, details?.minLength ?? PASSWORD_MIN_LENGTH);
-      setMessage({ ok: false, text: reasonText ?? errorText(res.error, t("failed")) });
+      setMessage({
+        ok: false,
+        denied: isDenied(res.error),
+        text: reasonText ?? errorText(res.error, t("failed")),
+      });
     }
   };
 
   return (
-    <View>
-      <Pressable onPress={() => setScreen("settings")} style={s.back} accessibilityRole="button">
-        <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
-        <Text style={s.backText}>{t("settings")}</Text>
-      </Pressable>
+    <MobileThemeProvider tone="adult">
+      <View style={s.root}>
+        <MobileHeader
+          title={tAuthA("title")}
+          subtitle={t("sub", { min: PASSWORD_MIN_LENGTH })}
+          onBack={() => setScreen("settings")}
+        />
 
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("sub", { min: PASSWORD_MIN_LENGTH })}</Text>
+        {message ? (
+          <View style={[s.message, message.ok ? s.successMessage : s.errorMessage]} accessibilityLiveRegion="polite">
+            <Text style={[s.messageText, !message.ok && s.errorText]}>
+              {message.denied ? tErrors("denied") : message.text}
+            </Text>
+          </View>
+        ) : null}
 
-      {message ? (
-        <View style={[s.banner, !message.ok && s.errorBanner]} accessibilityLiveRegion="polite">
-          <Text style={[s.bannerText, !message.ok && s.errorText]}>{message.text}</Text>
-        </View>
-      ) : null}
+        <MobileCard style={s.formCard}>
+          <MobileField
+            label={t("current")}
+            value={cur}
+            onChangeText={setCur}
+            placeholder="••••••••"
+            secureTextEntry
+            testID="change-password-current"
+          />
+          <MobileField
+            label={t("new")}
+            value={pw}
+            onChangeText={setPw}
+            placeholder="••••••••"
+            secureTextEntry
+            hint={strong ? t("strong") : t("minChars", { min: PASSWORD_MIN_LENGTH })}
+            testID="change-password-new"
+          />
+          <MobileField
+            label={t("confirm")}
+            value={confirm}
+            onChangeText={setConfirm}
+            placeholder="••••••••"
+            secureTextEntry
+            error={confirm.length > 0 && !match ? t("noMatch") : undefined}
+            testID="change-password-confirm"
+          />
+        </MobileCard>
 
-      <Card>
-        <Text style={s.label}>{t("current")}</Text>
-        <TextInput value={cur} onChangeText={setCur} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-        <Text style={[s.label, { marginTop: 14 }]}>{t("new")}</Text>
-        <TextInput value={pw} onChangeText={setPw} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-        <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? t("strong") : t("minChars", { min: PASSWORD_MIN_LENGTH })}</Text>
-        <Text style={[s.label, { marginTop: 6 }]}>{t("confirm")}</Text>
-        <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-        {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>{t("noMatch")}</Text> : null}
-      </Card>
-
-      <View style={{ marginTop: 16, opacity: ready && !saving ? 1 : 0.45 }}>
-        <GradientButton label={saving ? t("updating") : t("update")} onPress={update} />
+        <MobileButton
+          label={saving ? t("updating") : t("update")}
+          onPress={update}
+          disabled={!ready}
+          loading={saving}
+          testID="change-password-submit"
+        />
       </View>
-    </View>
+    </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.body },
-  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  errorBanner: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
+  root: { gap: SPACE.md },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
+  sub: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, marginTop: SPACE.xs },
+  message: { borderWidth: 1, borderRadius: RADIUS.card, padding: SPACE.md },
+  messageText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.successInk },
+  successMessage: { backgroundColor: C.successWash, borderColor: C.successBorder },
+  errorMessage: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
   errorText: { color: C.dangerInk },
-  label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
-  hint: { fontSize: 12, fontWeight: "700", marginTop: 7 },
+  formCard: { gap: SPACE.md },
 });

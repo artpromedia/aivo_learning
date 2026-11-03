@@ -160,7 +160,7 @@ function Sel({ data, onRecord }: { data: SpecialNeedsData["sel"]; onRecord: (emo
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19 },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
@@ -171,12 +171,12 @@ const s = StyleSheet.create({
   tabTextOn: { color: C.white },
   twoCol: { maxWidth: 760 },
   rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 21, color: C.ink, marginTop: 12 },
+  cardTitle: { fontFamily: FONT.headingMd, fontSize: 21, color: C.ink, marginTop: 12 },
   meta: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 3 },
   soundRow: { flexDirection: "row", gap: 10, marginTop: 16 },
   soundBox: { width: 54, height: 54, borderRadius: RADIUS.md, borderWidth: 2, borderColor: C.primary, alignItems: "center", justifyContent: "center" },
-  soundText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.primary },
-  word: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, color: C.ink, letterSpacing: 2, marginTop: 14 },
+  soundText: { fontFamily: FONT.heading, fontSize: 22, color: C.primary },
+  word: { fontFamily: FONT.heading, fontSize: 32, color: C.ink, letterSpacing: 2, marginTop: 14 },
   actions: { flexDirection: "row", gap: 10, marginTop: 16 },
   action: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center", backgroundColor: C.card },
   primary: { backgroundColor: C.primary, borderColor: C.primary },

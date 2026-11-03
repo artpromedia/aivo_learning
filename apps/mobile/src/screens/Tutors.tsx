@@ -11,6 +11,7 @@ import { useApp, useLearnerApiId, useRouteIntent, useSessionUserId } from "@mobi
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { tutorCardEntitlementTestId } from "@mobile/lib/tutorEntitlement";
+import { Icon } from "@mobile/icons";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
@@ -108,7 +109,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
     });
     return () => { live = false; sub.remove(); };
   }, [learnerId]);
-  const readinessRows = readinessSnapshot?.learnerId === learnerId ? readinessSnapshot.rows : [];
+  const readinessRows = React.useMemo(() => readinessSnapshot?.learnerId === learnerId ? readinessSnapshot.rows : [], [readinessSnapshot, learnerId]);
   const readinessByTutor = React.useMemo(() => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)), [readinessRows]);
   const trd = useTranslations("learner.readiness");
   // Weekly usage limit · real entitlement read, surfaced only when limited.
@@ -127,7 +128,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const ageBand = resolution.ageBand ?? "g35";
   const p = learnerHomePresentation(mode, ageBand, { narrow: !tablet, sideNavCapable: tablet });
 
-  const lessonRuns = runs.status === "success" ? runs.data ?? [] : [];
+  const lessonRuns = React.useMemo(() => runs.status === "success" ? runs.data ?? [] : [], [runs.status, runs.data]);
   const inProgress = lessonRuns.find((r) => r.status === "in_progress");
   const readyTutorIds = new Set(lessonRuns.filter((r) => r.status === "ready").map((r) => r.tutorId as string));
   // Recently visited = real run history (started/completed), newest first,
@@ -373,7 +374,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       accessibilityRole="button"
                       style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
                     >
-                      <Text accessibilityElementsHidden style={{ fontSize: 17 }}>{chip.emoji}</Text>
+                      <Icon name="tutor" size={18} color={C.ink} strokeWidth={1.75} />
                       <Text style={s.intentChipText}>{t(chip.key)}</Text>
                     </Pressable>
                   );
@@ -525,69 +526,69 @@ const s = StyleSheet.create({
     width: 48, height: 48, borderRadius: 24, backgroundColor: "#fff",
     borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center",
   },
-  title: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk },
-  h3: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginBottom: 8 },
+  title: { flex: 1, fontFamily: FONT.headingMd, color: C.warmInk },
+  h3: { fontFamily: FONT.headingMd, color: C.warmInk, marginBottom: 8 },
   card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder },
 
   usageCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
-  usageText: { fontSize: 14, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
-  usageMeta: { fontSize: 12.5, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+  usageText: { fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
+  usageMeta: { fontSize: 12.5, color: C.warmInkFaint, fontFamily: FONT.body },
 
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
   skelBlock: { height: 104, backgroundColor: C.warmStageIdle, opacity: 0.5 },
-  loadingCaption: { marginTop: 10, textAlign: "center", fontSize: 13, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  loadingCaption: { marginTop: 10, textAlign: "center", fontSize: 13, color: C.warmInkSoft, fontFamily: FONT.body },
 
   downCard: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 30, gap: 8 },
-  downTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 22, color: C.warmInk, textAlign: "center" },
-  downBody: { fontSize: 14.5, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", lineHeight: 21, maxWidth: 380, fontFamily: FONT.body },
-  downMeta: { fontSize: 12, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+  downTitle: { fontFamily: FONT.headingMd, fontSize: 22, color: C.warmInk, textAlign: "center" },
+  downBody: { fontSize: 14.5, color: C.warmInkSoft, textAlign: "center", lineHeight: 21, maxWidth: 380, fontFamily: FONT.body },
+  downMeta: { fontSize: 12, color: C.warmInkFaint, fontFamily: FONT.body },
   solidBtn: {
     minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.primary,
     paddingHorizontal: 24, alignItems: "center", justifyContent: "center", marginTop: 6,
   },
-  solidBtnText: { color: "#fff", fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  solidBtnText: { color: "#fff", fontSize: 14.5, fontFamily: FONT.body },
   outlineBtn: {
     minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
     paddingHorizontal: 18, alignItems: "center", justifyContent: "center",
   },
-  outlineBtnText: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  outlineBtnText: { fontSize: 14, fontFamily: FONT.body },
 
   continueCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderColor: C.primaryBorderLight, borderWidth: 1.5, ...shadow(4) },
-  continueTitle: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  continueMeta: { fontSize: 13, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  continueTitle: { fontSize: 16, color: C.warmInk, fontFamily: FONT.body },
+  continueMeta: { fontSize: 13, color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
   continueChip: { minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.primary, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
-  continueChipText: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  continueChipText: { color: "#fff", fontSize: 14, fontFamily: FONT.body },
 
   madeCard: { flexDirection: "row", gap: 12, padding: 14, ...shadow(2) },
-  madeTitle: { fontSize: 14.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  madeWhy: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
-  madeVerb: { fontSize: 12.5, fontWeight: "800", marginTop: 3, fontFamily: FONT.body },
+  madeTitle: { fontSize: 14.5, color: C.warmInk, fontFamily: FONT.body },
+  madeWhy: { fontSize: 12.5, color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  madeVerb: { fontSize: 12.5, marginTop: 3, fontFamily: FONT.body },
 
   recentPill: {
     flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: "#fff",
     borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: RADIUS.pill,
     paddingVertical: 6, paddingLeft: 7, paddingRight: 14,
   },
-  recentName: { fontSize: 13.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  recentWhen: { fontSize: 11.5, fontWeight: "700", color: C.warmInkFaint, fontFamily: FONT.body },
+  recentName: { fontSize: 13.5, color: C.warmInk, fontFamily: FONT.body },
+  recentWhen: { fontSize: 12, color: C.warmInkFaint, fontFamily: FONT.body },
 
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
   intentChip: {
     minHeight: 48, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1.5,
     borderRadius: RADIUS.pill, paddingHorizontal: 15,
   },
-  intentChipText: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  intentChipText: { fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
 
   allHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  allCount: { fontSize: 12.5, fontWeight: "700", color: C.warmInkFaint, fontFamily: FONT.body },
+  allCount: { fontSize: 12.5, color: C.warmInkFaint, fontFamily: FONT.body },
   tutorCard: { flexDirection: "row", gap: 12, padding: 14, alignItems: "flex-start", ...shadow(2) },
   tutorNameRow: { flexDirection: "row", alignItems: "center", gap: 7, flexWrap: "wrap" },
-  tutorName: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  tutorName: { fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
   badge: { borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", fontFamily: FONT.body },
-  tutorSubject: { fontSize: 12, fontWeight: "700", marginTop: 1, fontFamily: FONT.body },
-  tutorPromise: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, lineHeight: 17, marginTop: 1, fontFamily: FONT.body },
-  tutorVerb: { fontSize: 12.5, fontWeight: "800", marginTop: 4, fontFamily: FONT.body },
+  badgeText: { fontSize: 12, textTransform: "uppercase", fontFamily: FONT.body },
+  tutorSubject: { fontSize: 12, marginTop: 1, fontFamily: FONT.body },
+  tutorPromise: { fontSize: 12.5, color: C.warmInkSoft, lineHeight: 17, marginTop: 1, fontFamily: FONT.body },
+  tutorVerb: { fontSize: 12.5, marginTop: 4, fontFamily: FONT.body },
 
   hwEntry: {
     flexDirection: "row", alignItems: "center", gap: 14, borderRadius: RADIUS.card,
@@ -597,6 +598,6 @@ const s = StyleSheet.create({
     width: 54, height: 54, borderRadius: RADIUS.xl, backgroundColor: "#fff",
     borderWidth: 1, borderColor: C.tealDot, alignItems: "center", justifyContent: "center",
   },
-  hwEntryTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.teal, marginBottom: 1 },
-  hwEntryBody: { fontSize: 13.5, fontWeight: "600", color: C.teal, opacity: 0.85, fontFamily: FONT.body },
+  hwEntryTitle: { fontFamily: FONT.headingMd, fontSize: 18, color: C.teal, marginBottom: 1 },
+  hwEntryBody: { fontSize: 13.5, color: C.teal, opacity: 0.85, fontFamily: FONT.body },
 });

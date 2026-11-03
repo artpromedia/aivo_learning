@@ -47,13 +47,13 @@ export function TeamBrainSection({
     return (
       <Card padding="md">
         <div className="flex items-center gap-2">
-          <BrainCircuit className="size-4.5 text-primary" aria-hidden />
-          <h2 className="font-heading text-[14px] font-bold text-ink">Learning Brain</h2>
-          <span className="ml-auto flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+          <BrainCircuit className="size-4.5 text-action" aria-hidden />
+          <h2 className="font-heading text-sm font-bold text-ink">Learning Brain</h2>
+          <span className="ml-auto flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">
             <Lock className="size-3" aria-hidden /> Read-only
           </span>
         </div>
-        <p className="mt-1.5 text-[12.5px] text-muted">
+        <p className="mt-1.5 text-xs text-muted">
           The role-scoped Learning Brain summary isn&apos;t available yet. You&apos;ll see the
           profile&apos;s classroom effects here once it is — never raw assessment answers.
         </p>
@@ -71,14 +71,14 @@ export function TeamBrainSection({
   return (
     <Card padding="md">
       <div className="flex flex-wrap items-center gap-2">
-        <BrainCircuit className="size-4.5 text-primary" aria-hidden />
-        <h2 className="font-heading text-[14px] font-bold text-ink">
+        <BrainCircuit className="size-4.5 text-action" aria-hidden />
+        <h2 className="font-heading text-sm font-bold text-ink">
           {s.learnerLabel} — {isTeacher ? "classroom summary" : "access & regulation summary"}
         </h2>
-        <span className="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+        <span className="flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">
           <Lock className="size-3" aria-hidden /> Read-only
         </span>
-        <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+        <span className="ml-auto rounded-sm bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
           {s.status === "approved" || s.status === "amended"
             ? `Approved${s.revision != null ? ` v${s.revision}` : ""}${
                 s.approvedAt
@@ -92,13 +92,13 @@ export function TeamBrainSection({
       </div>
 
       {awaitingFamily && (
-        <p className="mt-1.5 text-[12.5px] text-muted">
+        <p className="mt-1.5 text-xs text-muted">
           An updated profile is waiting for the family&apos;s review. Its classroom effects appear here
           once it&apos;s approved — nothing from it is used before then.
         </p>
       )}
       {s.status === "review_required" && !awaitingFamily && (
-        <p className="mt-1.5 text-[12.5px] text-muted">
+        <p className="mt-1.5 text-xs text-muted">
           No approved profile is in use right now. Its classroom effects appear here once the family
           approves an update — nothing unapproved is used.
         </p>
@@ -117,9 +117,9 @@ export function TeamBrainSection({
           )
             .filter(([, v]) => v)
             .map(([k, v]) => (
-              <div key={k} className="rounded-[10px] border border-subtle bg-surface px-2.5 py-2">
-                <div className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">{k}</div>
-                <div className="mt-0.5 text-[13px] font-bold text-ink">{v}</div>
+              <div key={k} className="rounded-md border border-subtle bg-surface px-2.5 py-2">
+                <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{k}</div>
+                <div className="mt-0.5 text-sm font-bold text-ink">{v}</div>
               </div>
             ))}
         </div>
@@ -128,10 +128,10 @@ export function TeamBrainSection({
       <div className={`mt-3 grid grid-cols-1 gap-3 ${isTeacher ? "lg:grid-cols-3" : ""}`}>
         {isTeacher && s.strengths.length > 0 && (
           <div>
-            <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">
               Strengths to build on
             </h3>
-            <ul className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+            <ul className="mt-1.5 flex flex-col gap-1.5 text-xs text-muted-strong">
               {s.strengths.map((row) => (
                 <li key={row.id} className="flex items-start gap-1.5">
                   <span aria-hidden className="mt-1 inline-block size-2 shrink-0 rounded-full" style={{ background: CATEGORY_COLOR[row.category] }} />
@@ -145,15 +145,15 @@ export function TeamBrainSection({
         )}
         {s.supports.length > 0 && (
           <div>
-            <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">
               {isTeacher ? "Supports in class today" : "Supports today"}
             </h3>
-            <ul className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+            <ul className="mt-1.5 flex flex-col gap-1.5 text-xs text-muted-strong">
               {s.supports.map((row, i) => (
                 <li key={i} className="flex flex-wrap items-center gap-1.5">
                   {row.label}
                   {row.fromIep && (
-                    <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary-dark">IEP</span>
+                    <span className="rounded-sm bg-action/10 px-1.5 py-0.5 text-xs font-bold text-action">IEP</span>
                   )}
                 </li>
               ))}
@@ -162,18 +162,18 @@ export function TeamBrainSection({
         )}
         {s.focus.length > 0 && (
           <div>
-            <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-strong">
               {isTeacher ? "Next instructional focus" : "Insights relevant to your discipline"}
             </h3>
-            <ul className="mt-1.5 flex flex-col gap-1.5 text-[12.5px] text-muted-strong">
+            <ul className="mt-1.5 flex flex-col gap-1.5 text-xs text-muted-strong">
               {s.focus.map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center gap-1.5">
                   <span aria-hidden className="inline-block size-2 rounded-full" style={{ background: CATEGORY_COLOR[row.category] }} />
                   <b className="text-ink">{row.title}</b>
                   <span>— {row.note}</span>
-                  <span className="text-[11px] text-muted">{CONFIDENCE_LABEL[row.confidence]}</span>
+                  <span className="text-xs text-muted">{CONFIDENCE_LABEL[row.confidence]}</span>
                   {row.open && (
-                    <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">open</span>
+                    <span className="rounded-sm bg-amber-50 px-1.5 py-0.5 text-xs font-bold text-amber-700">open</span>
                   )}
                 </li>
               ))}
@@ -192,7 +192,7 @@ export function TeamBrainSection({
             {suggestLabel ?? (isTeacher ? "Suggest an update →" : "Add your input →")}
           </Button>
         ) : null}
-        <p className="text-[11.5px] text-muted-faint">
+        <p className="text-xs text-muted">
           Suggestions become reviewed recommendations — nothing here edits the profile directly.
         </p>
       </div>

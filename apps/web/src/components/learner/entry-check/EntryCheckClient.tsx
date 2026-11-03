@@ -49,7 +49,7 @@ export function ActivityRail({ position, bound }: { position: number; bound: num
       {Array.from({ length: bound }, (_, i) => (
         <span
           key={i}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold"
           style={{
             background: i < position ? "var(--brand-600)" : "var(--learner-warm-chip, #F3EEE8)",
             color: i < position ? "#fff" : "var(--learner-warm-ink-faint)",
@@ -178,7 +178,7 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
   return (
     <section data-testid="entry-check" className="mx-auto max-w-md">
       <header className="mb-4">
-        <span data-testid="entry-check-pill" className="inline-flex items-center rounded-pill px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ background: "var(--learner-warm-chip, #F3EEE8)", color: "var(--learner-warm-ink-soft)" }}>
+        <span data-testid="entry-check-pill" className="inline-flex items-center rounded-pill px-3 py-1 text-xs font-extrabold uppercase tracking-wide" style={{ background: "var(--learner-warm-chip, #F3EEE8)", color: "var(--learner-warm-ink-soft)" }}>
           {t("headerPill")}
         </span>
         <h1 className="mt-2 font-heading text-2xl font-semibold">{t("title", { domain: session.domain })}</h1>
@@ -220,12 +220,12 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
         <div role="status" className="mt-3 rounded-card p-4" style={{ background: "var(--learner-warm-chip, #F3EEE8)" }}>
           <p className="font-heading font-semibold">{t("uncertain.title")}</p>
           <p className="mt-1 text-sm">{t("uncertain.body")}</p>
-          <span className="mt-2 inline-flex rounded-pill px-3 py-1 text-[11px] font-extrabold" style={{ background: "var(--learner-warm-card, #FFF)" }}>{t("uncertain.chip")}</span>
+          <span className="mt-2 inline-flex rounded-pill px-3 py-1 text-xs font-extrabold" style={{ background: "var(--learner-warm-card, #FFF)" }}>{t("uncertain.chip")}</span>
         </div>
       ) : null}
 
       {session.status === "active" && !current ? (
-        <button type="button" disabled={busy} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={() => void act(completeEntryCheck(learnerId, sessionId))}>
+        <button type="button" disabled={busy} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-base font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={() => void act(completeEntryCheck(learnerId, sessionId))}>
           {t("finish")}
         </button>
       ) : null}
@@ -265,7 +265,7 @@ function AccessSetupCard({ busy, onDone }: { busy: boolean; onDone: (audio: "ok"
       <p className="font-heading font-semibold">{t("title")}</p>
       <p className="mt-1 text-sm">{t("body")}</p>
       {phase === "idle" ? (
-        <button type="button" disabled={busy} data-testid="sound-check-play" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)" }}
+        <button type="button" disabled={busy} data-testid="sound-check-play" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-base font-extrabold text-white" style={{ background: "var(--brand-600)" }}
           onClick={async () => {
             setPhase("playing");
             taps.current = [];
@@ -324,7 +324,7 @@ function RhythmTapTask({ task, busy, onSubmit }: { task: TimingTask; busy: boole
       <p className="font-heading font-semibold">{t("timing.title")}</p>
       <p className="mt-1 text-sm">{task.modality === "visual_pulse" ? t("timing.visualBody") : t("timing.body")}</p>
       {!running ? (
-        <button type="button" disabled={busy} data-testid="timing-start" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={start}>
+        <button type="button" disabled={busy} data-testid="timing-start" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-base font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={start}>
           {t("timing.start")}
         </button>
       ) : (
@@ -387,7 +387,7 @@ function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: 
           </button>
         ))}
       </div>
-      <button type="button" disabled={busy || !choice} data-testid="choice-submit" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)", opacity: choice ? 1 : 0.5 }} onClick={() => choice && onSubmit(choice, false)}>
+      <button type="button" disabled={busy || !choice} data-testid="choice-submit" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-base font-extrabold text-white" style={{ background: "var(--brand-600)", opacity: choice ? 1 : 0.5 }} onClick={() => choice && onSubmit(choice, false)}>
         {t("choice.submit")}
       </button>
       <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => onSubmit("", true)}>

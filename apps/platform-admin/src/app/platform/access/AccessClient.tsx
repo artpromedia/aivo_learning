@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 import { DEFAULT_PAGE_SIZE, type SavedView } from "@aivo/admin-contracts/grid";
 import { Badge, Button, Card } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import {
   deactivateOperator,
@@ -58,7 +60,8 @@ import {
 } from "./OperatorLifecyclePanels";
 import type { OperatorRow, Result } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
-import { platformRoleFromWire, ROLES } from "@/lib/rbac/roles";
+import { CAP_AREAS, ROLES, type PlatformRole } from "@/lib/rbac/roles";
+import { roleLabel as localizedRoleLabel } from "@/lib/rbac/role-labels";
 
 export interface MatrixRow {
   label: string;
@@ -67,24 +70,19 @@ export interface MatrixRow {
 
 const ACCESS_TONE: Record<string, "ok" | "info" | "neutral"> = { manage: "ok", read: "info", none: "neutral" };
 const UNCERTAIN_INVITE_KEY = "aivo.access.uncertainInvite";
-const FIELD = "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+const FIELD = "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
 type Authority = "ok" | "denied" | "signed_out";
 type OperatorAction = "suspend" | "reactivate" | "reset";
 
-function roleLabel(role: string) {
-  const mapped = platformRoleFromWire(role);
-  return mapped ? ROLES[mapped].label : role;
-}
-
-function credentialDeliveryLine(delivery: CredentialDelivery) {
+function credentialDeliveryLine(delivery: CredentialDelivery, d: (key: string, values?: Record<string, string>) => string) {
   if (delivery.state === "queued") {
-    return "Credential email queued for delivery. Queued is not delivered — confirm the operator received it.";
+    return d("credentialQueued");
   }
   if (delivery.state === "failed") {
-    return `Credential email failed (${delivery.reason}). The account exists.`;
+    return d("credentialFailed", { reason: delivery.reason });
   }
-  return "The service did not report credential delivery.";
+  return d("credentialUnknown");
 }
 
 interface InviteRecord {
@@ -123,8 +121,10 @@ function ReasonDialog({
   onCancel: () => void;
   onConfirm: (reason: string) => Promise<void>;
 }) {
+  const t = useTranslations("operatorLifecycle");
+  const d = useTranslations("operatorLifecycle.access");
   const [reason, setReason] = useState("");
-  const label = action === "suspend" ? "Suspend operator" : action === "reactivate" ? "Reactivate operator" : "Reset credential";
+  const label = action === "suspend" ? d("suspendOperator") : action === "reactivate" ? d("reactivateOperator") : t("actions.reset_credential");
   const [validation, setValidation] = useState<string | null>(null);
 
   return (
@@ -137,10 +137,9 @@ function ReasonDialog({
       >
         <DialogTrap onClose={onCancel} />
         <h2 id="operator-reason-title" className="font-heading text-lg font-semibold text-ink">{label}</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">{row.name} · {row.email}</p>
+        <p className="mt-1.5 text-sm text-slate-500">{row.name} · {row.email}</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
-          Reason
-          <textarea
+          {t("dialog.reason")}<textarea
             required
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -149,23 +148,23 @@ function ReasonDialog({
             aria-describedby={validation ? "operator-reason-error" : undefined}
           />
         </label>
-        {validation ? <p id="operator-reason-error" role="alert" className="mt-2 text-[13px] font-semibold text-red-600">{validation}</p> : null}
-        {notice ? <p role="status" className="mt-3 text-[13px] font-semibold text-amber-800">{notice}</p> : null}
-        {error ? <p role="alert" className="mt-3 text-[13px] font-semibold text-red-600">{error}</p> : null}
+        {validation ? <p id="operator-reason-error" role="alert" className="mt-2 text-sm font-semibold text-red-700">{validation}</p> : null}
+        {notice ? <p role="status" className="mt-3 text-sm font-semibold text-amber-800">{notice}</p> : null}
+        {error ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel} disabled={busy}>Cancel</Button>
+          <Button variant="ghost" onClick={onCancel} disabled={busy}>{t("dialog.cancel")}</Button>
           <Button
             disabled={busy}
             onClick={() => {
               if (!reason.trim()) {
-                setValidation("A reason is required.");
+                setValidation(t("dialog.reasonRequired"));
                 return;
               }
               setValidation(null);
               void onConfirm(reason);
             }}
           >
-            {busy ? "Working…" : notice ? "Retry" : "Confirm"}
+            {busy ? t("dialog.working") : notice ? d("retry") : t("dialog.confirm")}
           </Button>
         </div>
       </div>
@@ -192,6 +191,10 @@ function InviteDialog({
   onRetryDelivery: (response: CreateStaffResponse) => void;
   onSubmit: (input: { email: string; name: string; role: string }) => Promise<InviteSubmission>;
 }) {
+  const t = useTranslations("operatorLifecycle");
+  const d = useTranslations("operatorLifecycle.access");
+  const settings = useTranslations("settings");
+  const roleText = (value: string) => localizedRoleLabel(settings, value);
   const [email, setEmail] = useState(initialRecord?.email ?? "");
   const [name, setName] = useState(initialRecord?.name ?? "");
   const provisionableRoles = assignableRoles.state === "available" ? assignableRoles.provisionable : [];
@@ -232,7 +235,7 @@ function InviteDialog({
       setResult({
         state: "created",
         response,
-        heading: `Account saved for ${response.email} as ${roleLabel(response.role)}.`,
+        heading: d("accountSaved", { email: response.email, role: roleText(response.role) }),
       });
       return;
     }
@@ -241,7 +244,7 @@ function InviteDialog({
       return;
     }
     if (submitted.state === "step_up_cancelled") {
-      setNotice("Step-up cancelled; nothing was changed.");
+      setNotice(d("stepUpCancelled"));
       return;
     }
     if (submitted.state === "authority_lost") {
@@ -268,15 +271,15 @@ function InviteDialog({
       onUncertainRecord(null);
       setResult({
         state: "directory",
-        heading: "Account found in directory; credential delivery is not confirmed.",
+        heading: d("directoryFound"),
       });
     } else if (lookup.state === "not_found") {
-      setNotice("No matching account is visible in the directory. Verify before submitting again.");
+      setNotice(d("directoryNotFound"));
     } else if (lookup.state === "denied") {
       onAuthorityChange("denied");
       onClose();
     } else {
-      setError("Directory check unavailable. The account creation outcome is still uncertain.");
+      setError(d("directoryUnavailable"));
     }
   };
 
@@ -293,10 +296,9 @@ function InviteDialog({
         onClick={(event) => event.stopPropagation()}
       >
         <DialogTrap onClose={onClose} />
-        <h2 id="create-operator-title" className="font-heading text-lg font-semibold text-ink">Create operator account</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">
-          Creates a platform account. The identity service may queue a temporary password email for this address, and the operator sets their own password at first sign-in. This is not an SSO invitation.
-        </p>
+        <h2 id="create-operator-title" className="font-heading text-lg font-semibold text-ink">{d("createAccountTitle")}</h2>
+        <p className="mt-1.5 text-sm text-slate-500">
+          {d("createAccountBody")}</p>
 
         {result ? (
           <div className={result.state === "created" && result.response.delivery.state === "failed"
@@ -311,22 +313,21 @@ function InviteDialog({
             </p>
             {result.state === "created" ? (
               result.response.delivery.state === "failed" ? (
-                <div role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800">
-                  <p>{credentialDeliveryLine(result.response.delivery)}</p>
+                <div role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                  <p>{credentialDeliveryLine(result.response.delivery, d)}</p>
                   {result.response.delivery.retryable && result.response.delivery.retryAction === "reset-password" ? (
                     <Button
                       className="mt-3"
                       onClick={() => onRetryDelivery(result.response)}
                     >
-                      Reset credential to resend
-                    </Button>
+                      {d("resetResend")}</Button>
                   ) : (
-                    <p className="mt-1">This failure can&apos;t be retried by resending; check the email address.</p>
+                    <p className="mt-1">{d("deliveryNotRetryable")}</p>
                   )}
                 </div>
               ) : (
-                <p className="mt-1 text-[13px] text-emerald-800">
-                  {credentialDeliveryLine(result.response.delivery)}
+                <p className="mt-1 text-sm text-emerald-800">
+                  {credentialDeliveryLine(result.response.delivery, d)}
                 </p>
               )
             ) : null}
@@ -334,16 +335,13 @@ function InviteDialog({
         ) : (
           <>
             <label className="mt-4 block text-xs font-bold text-slate-600">
-              Name
-              <input required className={FIELD} value={name} onChange={(event) => setName(event.target.value)} autoFocus />
+              {d("name")}<input required className={FIELD} value={name} onChange={(event) => setName(event.target.value)} autoFocus />
             </label>
             <label className="mt-3 block text-xs font-bold text-slate-600">
-              Work email
-              <input required type="email" className={FIELD} value={email} onChange={(event) => setEmail(event.target.value)} />
+              {t("create.email")}<input required type="email" className={FIELD} value={email} onChange={(event) => setEmail(event.target.value)} />
             </label>
             <label className="mt-3 block text-xs font-bold text-slate-600">
-              Role
-              <select
+              {t("create.role")}<select
                 className={FIELD}
                 value={role}
                 onChange={(event) => setRole(event.target.value)}
@@ -351,18 +349,18 @@ function InviteDialog({
                 aria-describedby="operator-role-description"
               >
                 {provisionableRoles.map((assignableRole) => (
-                  <option key={assignableRole.role} value={assignableRole.role}>{roleLabel(assignableRole.role)}</option>
+                  <option key={assignableRole.role} value={assignableRole.role}>{roleText(assignableRole.role)}</option>
                 ))}
               </select>
             </label>
             {selectedRole ? (
-              <p id="operator-role-description" className="mt-1 text-[12px] text-slate-500">{selectedRole.description}</p>
+              <p id="operator-role-description" className="mt-1 text-xs text-slate-500">{selectedRole.description}</p>
             ) : null}
             {assignableRoles.state === "available" && assignableRoles.privileged.length > 0 ? (
-              <ul className="mt-3 space-y-1 text-[12px] text-slate-500">
+              <ul className="mt-3 space-y-1 text-xs text-slate-500">
                 {assignableRoles.privileged.map((privilegedRole) => (
                   <li key={privilegedRole.role}>
-                    {roleLabel(privilegedRole.role)} isn&apos;t offered here: {privilegedRole.description}
+                    {d("roleNotOffered", { role: roleText(privilegedRole.role), description: privilegedRole.description })}
                   </li>
                 ))}
               </ul>
@@ -371,48 +369,47 @@ function InviteDialog({
         )}
 
         {uncertain && !result ? (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[13px] text-amber-900">
-            <p>We couldn&apos;t confirm whether the account was created. Don&apos;t submit again until you check the directory.</p>
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p>{d("uncertainCreate")}</p>
             {notice ? <p role="status" className="mt-2">{notice}</p> : null}
             {error ? <p role="alert" className="mt-2">{error}</p> : null}
             <div className="mt-3 flex gap-2">
-              <Button onClick={() => void checkDirectory()} disabled={busy}>Check directory</Button>
+              <Button onClick={() => void checkDirectory()} disabled={busy}>{d("checkDirectory")}</Button>
               {notice ? (
                 <Button
                   variant="ghost"
                   disabled={busy}
                   onClick={() => void submit({ email: uncertain.email, name: uncertain.name, role: uncertain.role })}
                 >
-                  Submit again
-                </Button>
+                  {d("submitAgain")}</Button>
               ) : null}
             </div>
           </div>
         ) : null}
-        {error && !uncertain ? <p role="alert" className="mt-3 text-[13px] font-semibold text-red-600">{error}</p> : null}
-        {notice && !uncertain ? <p role="status" className="mt-3 text-[13px] font-semibold text-amber-800">{notice}</p> : null}
+        {error && !uncertain ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
+        {notice && !uncertain ? <p role="status" className="mt-3 text-sm font-semibold text-amber-800">{notice}</p> : null}
 
         {!result ? (
           <div className="mt-5 flex justify-end gap-2.5">
-            <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+            <Button variant="ghost" onClick={onClose} disabled={busy}>{t("dialog.cancel")}</Button>
             {!uncertain ? (
               <Button
                 disabled={!canSubmit}
                 onClick={() => {
                   if (!/.+@.+\..+/.test(email.trim())) {
-                    setError("Enter a valid work email.");
+                    setError(t("create.emailInvalid"));
                     return;
                   }
                   void submit({ email: email.trim(), name: name.trim(), role });
                 }}
               >
-                {busy ? "Creating…" : "Create account"}
+                {busy ? d("creating") : d("createAccount")}
               </Button>
             ) : null}
           </div>
         ) : (
           <div className="mt-5 flex justify-end">
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>{d("done")}</Button>
           </div>
         )}
       </div>
@@ -481,6 +478,9 @@ export function AccessClient({
   roleCols: { key: string; label: string; color: string }[];
 }) {
   const t = useTranslations("operatorLifecycle");
+  const d = useTranslations("operatorLifecycle.access");
+  const settings = useTranslations("settings");
+  const common = useTranslations("platformB.common");
   const lifecycleActionLabel = (lifecycleAction: LifecycleAction) => t(`actions.${lifecycleAction}`);
   const scope = actorScope ?? selfId;
   const [inviting, setInviting] = useState(false);
@@ -606,13 +606,18 @@ export function AccessClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt per actor; changeAuthority only sets state
   }, [actorKey]);
 
-  const roleText = useCallback((role: string) => roleLabel(role), []);
+  const roleText = useCallback((role: string) => localizedRoleLabel(settings, role), [settings]);
   const describeRole = useCallback(
     (role: string) => (assignableRoles.state === "available"
       ? assignableRoles.provisionable.find((candidate) => candidate.role === role)?.description ?? null
       : null),
     [assignableRoles],
   );
+
+  const capabilityText = (label: string) => {
+    const area = CAP_AREAS.find((candidate) => candidate.label === label);
+    return area ? t(area.labelKey) : label;
+  };
 
   const denialText = (code: DenialCode | "forbidden") => t(`denied.${code === "insufficient_permission" ? "forbidden" : code}`);
 
@@ -793,7 +798,7 @@ export function AccessClient({
       actorId: selfId,
       idempotencyKey: newIdempotencyKey(),
       createdAt: new Date().toISOString(),
-      label: t("label.invite", { email: input.email, role: roleLabel(input.role) }),
+      label: t("label.invite", { email: input.email, role: roleText(input.role) }),
       request: {
         kind: "invitation",
         body: { contractVersion: INVITATION_CONTRACT, email: input.email, name: input.name, role: input.role },
@@ -812,9 +817,9 @@ export function AccessClient({
     if (!actionState) return;
     const { row, action } = actionState;
     const labels: Record<OperatorAction, string> = {
-      suspend: `Suspend operator ${row.email}`,
-      reactivate: `Reactivate operator ${row.email}`,
-      reset: `Reset credential for ${row.email}`,
+      suspend: d("suspendEmail", { email: row.email }),
+      reactivate: d("reactivateEmail", { email: row.email }),
+      reset: d("resetEmail", { email: row.email }),
     };
     lastMutation.current = null;
     lastMutationDelivery.current = null;
@@ -834,7 +839,7 @@ export function AccessClient({
     lastMutation.current = null;
     lastMutationDelivery.current = null;
     if (outcome.status === "step_up_cancelled") {
-      setActionState((state) => state ? { ...state, busy: false, notice: "Step-up cancelled; nothing was changed." } : state);
+      setActionState((state) => state ? { ...state, busy: false, notice: d("stepUpCancelled") } : state);
       return;
     }
     if (raw) {
@@ -842,10 +847,10 @@ export function AccessClient({
       if (classification === "confirmed") {
         const delivery = action === "reset" ? deliveryResult ?? { state: "unknown" as const } : null;
         const message = action === "suspend"
-          ? "Operator suspended (confirmed by identity service)."
+          ? d("suspendedConfirmed")
           : action === "reactivate"
-            ? "Operator reactivated (confirmed by identity service)."
-            : `Temporary credential re-issued. ${credentialDeliveryLine(delivery ?? { state: "unknown" })}`;
+            ? d("reactivatedConfirmed")
+            : d("credentialReissuedWithDelivery", { delivery: credentialDeliveryLine(delivery ?? { state: "unknown" }, d) });
         setAnnouncement(message);
         setActionResult(delivery ? { delivery } : null);
         setActionState(null);
@@ -864,19 +869,19 @@ export function AccessClient({
         ...state,
         busy: false,
         error: classification === "uncertain"
-          ? "We couldn't confirm whether this change was applied."
-          : raw.status === "error" ? raw.error : "The change was rejected.",
+          ? d("uncertainChange")
+          : raw.status === "error" ? raw.error : d("changeRejected"),
         notice: null,
       } : state);
       return;
     }
-    setActionState((state) => state ? { ...state, busy: false, error: "The identity service did not return a result.", notice: null } : state);
+    setActionState((state) => state ? { ...state, busy: false, error: d("noResult"), notice: null } : state);
   };
 
   const submitInvite = async (input: { email: string; name: string; role: string }): Promise<InviteSubmission> => {
     lastCreate.current = null;
     lastCreateResponse.current = null;
-    const outcome = await run("role.change", `Create operator account for ${input.email} as ${input.role}`, async (token) => {
+    const outcome = await run("role.change", d("createEmail", { email: input.email, role: roleText(input.role) }), async (token) => {
       const result = await inviteOperator(input, token);
       if (result.status === "success") {
         lastCreate.current = { status: "success", data: null };
@@ -906,7 +911,7 @@ export function AccessClient({
       return { state: "authority_lost" };
     }
     if (classification === "uncertain") return { state: "uncertain" };
-    return { state: "rejected", message: raw.status === "error" ? raw.error : "The account request was rejected." };
+    return { state: "rejected", message: raw.status === "error" ? raw.error : d("accountRejected") };
   };
 
   const roleChangeOptions = (row: AccessRow, grant: ActionGrant) =>
@@ -915,7 +920,7 @@ export function AccessClient({
   const columns: GridColumn<AccessRow>[] = [
     {
       key: "name",
-      label: "Name",
+      label: d("name"),
       sortable: v1 !== null,
       cardRole: "title",
       cell: (row) => {
@@ -924,22 +929,22 @@ export function AccessClient({
           <div>
             <span className="font-bold text-ink">{row.name}</span>
             {row.id === selfId ? (
-              <p className="text-[11px] text-slate-500">You can&apos;t change your own access here.</p>
+              <p className="text-xs text-slate-500">{d("selfAccess")}</p>
             ) : row.lifecycle ? (
-              firstDenial ? <p className="text-[11px] text-slate-500">{denialText(firstDenial)}</p>
-                : row.lifecycle.privilegedSeat ? <p className="text-[11px] text-slate-500">{t("row.privilegedSeat")}</p> : null
+              firstDenial ? <p className="text-xs text-slate-500">{denialText(firstDenial)}</p>
+                : row.lifecycle.privilegedSeat ? <p className="text-xs text-slate-500">{t("row.privilegedSeat")}</p> : null
             ) : !row.manageable ? (
-              <p className="text-[11px] text-slate-500">Privileged seat — managed outside staff provisioning.</p>
+              <p className="text-xs text-slate-500">{d("privilegedSeat")}</p>
             ) : null}
           </div>
         );
       },
     },
-    { key: "email", label: "Email", sortable: v1 !== null, cell: (row) => <code className="break-all text-[12px]">{row.email}</code> },
-    { key: "role", label: "Role", sortable: v1 !== null, cardRole: "badge", cell: (row) => <Badge tone="info">{roleLabel(row.role)}</Badge> },
+    { key: "email", label: d("email"), sortable: v1 !== null, cell: (row) => <code className="break-all text-xs">{row.email}</code> },
+    { key: "role", label: t("create.role"), sortable: v1 !== null, cardRole: "badge", cell: (row) => <Badge tone="info">{roleText(row.role)}</Badge> },
     {
       key: "status",
-      label: "Status",
+      label: d("status"),
       sortable: v1 !== null,
       cardRole: "badge",
       cell: (row) => (
@@ -952,13 +957,13 @@ export function AccessClient({
           </div>
         ) : (
           <div className="flex flex-wrap gap-1.5">
-            <Badge tone={row.status === "active" ? "ok" : "danger"}>{row.status === "active" ? "Active" : "Suspended"}</Badge>
-            {row.credentialPending ? <Badge tone="warn">Temporary credential not yet changed</Badge> : null}
+            <Badge tone={row.status === "active" ? "ok" : "danger"}>{row.status === "active" ? t("states.active") : t("states.suspended")}</Badge>
+            {row.credentialPending ? <Badge tone="warn">{d("credentialPending")}</Badge> : null}
           </div>
         )
       ),
     },
-    { key: "lastActive", label: "Last active", sortable: v1 !== null, cell: (row) => <span className="text-slate-400">{row.lastActive}</span> },
+    { key: "lastActive", label: d("lastActive"), sortable: v1 !== null, cell: (row) => <span className="text-slate-500">{row.lastActive}</span> },
   ];
 
   const rowActions = (row: AccessRow): GridRowAction<AccessRow>[] => {
@@ -983,15 +988,15 @@ export function AccessClient({
     if (mode?.kind !== "legacy" || !row.manageable) return [];
     return [
       ...(row.status === "active"
-        ? [{ label: "Suspend", danger: true, onSelect: () => {
+        ? [{ label: t("actions.suspend"), danger: true, onSelect: () => {
             setActionResult(null);
             setActionState({ row, action: "suspend", busy: false, notice: null, error: null });
           } }]
-        : [{ label: "Reactivate", onSelect: () => {
+        : [{ label: t("actions.reactivate"), onSelect: () => {
             setActionResult(null);
             setActionState({ row, action: "reactivate", busy: false, notice: null, error: null });
           } }]),
-      { label: "Reset credential", onSelect: () => {
+      { label: t("actions.reset_credential"), onSelect: () => {
         setActionResult(null);
         setActionState({ row, action: "reset", busy: false, notice: null, error: null });
       } },
@@ -1006,7 +1011,7 @@ export function AccessClient({
   const savedViews: SavedView[] | undefined = v1?.filterRoles.length
     ? v1.filterRoles.map((role) => ({
         id: `role-${role}`,
-        label: roleLabel(role),
+        label: roleText(role),
         query: { pageSize: DEFAULT_PAGE_SIZE, sort: null, filters: [{ field: "role", op: "eq", value: role }], search: "", tab: "" },
       }))
     : undefined;
@@ -1019,21 +1024,20 @@ export function AccessClient({
   const canCreateV1 = effectiveProvision && inviteRoleOptions.length > 0;
   const unavailableReason = assignableRoles.state === "unavailable"
     ? assignableRoles.reason === "denied"
-      ? "The identity service refused the assignable-role list for your account."
-      : "Onboarding is paused: the identity service's assignable-role list could not be loaded."
+      ? d("rolesDenied")
+      : d("rolesUnavailable")
     : v1
       ? v1.createDenial ? denialText(v1.createDenial) : t("create.unavailable")
-      : "No roles are provisionable for your account.";
+      : d("noRoles");
 
   return (
     <div className="flex flex-col gap-6">
       {authority === "denied" ? (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700">
-          The identity service refused directory access for your account.
-        </p>
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+          {d("directoryDenied")}</p>
       ) : authority === "signed_out" ? (
-        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800">
-          Your session ended. <Link href="/login" className="underline">Sign in again.</Link>
+        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          {d("sessionEnded")}{" "}<Link href="/login" className="underline">{d("signInAgain")}</Link>
         </p>
       ) : null}
       {pending && authority === "ok" ? (
@@ -1046,25 +1050,26 @@ export function AccessClient({
         />
       ) : null}
       {directoryIssue === "QUERY_UNSUPPORTED" ? (
-        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p>{t("directory.queryUnsupported")}</p>
           <Link href="/platform/access" className="mt-1 inline-block font-semibold underline">{t("directory.showAll")}</Link>
         </div>
       ) : directoryIssue ? (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700">
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
           {directoryIssue === "ACTOR_MISMATCH" ? t("directory.actorMismatch") : t("directory.malformed")}
         </p>
       ) : null}
-      <p className="rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[13px] text-slate-600">
+      <p className="rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-sm text-slate-600">
         {v1
           ? t("directory.v1Note")
-          : <>Lists every platform operator account the identity service returns. Server search, filters and paging aren&apos;t supported yet.</>}
+          : <>{d("legacyDirectoryNote")}</>}
       </p>
-      {notice ? <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-900">{notice}</p> : null}
+      {notice ? <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{notice}</p> : null}
       {receipt ? <ReceiptPanel receipt={receipt.receipt} label={receipt.label} onDismiss={() => setReceipt(null)} /> : null}
 
       <AdminDataGrid
-        heading="Operators"
+        sourceId={SOURCE_IDS.platformStaff}
+        heading={d("operators")}
         columns={columns}
         fetcher={fetcher}
         rowName={(row) => row.name}
@@ -1073,16 +1078,16 @@ export function AccessClient({
         reloadKey={reload}
         tabs={tabs}
         savedViews={savedViews}
-        emptyTitle="No operators yet"
-        emptyBody="Operators appear here once they are created in the identity service."
+        emptyTitle={d("emptyTitle")}
+        emptyBody={d("emptyBody")}
       />
 
       {effectiveProvision && mode ? (
         <div>
           {pending ? (
-            <p className="text-[12px] text-slate-600">{t("pending.blocking")}</p>
+            <p className="text-xs text-slate-600">{t("pending.blocking")}</p>
           ) : canCreateLegacy ? (
-            <Button onClick={() => setInviting(true)}>Create operator account</Button>
+            <Button onClick={() => setInviting(true)}>{d("createAccountTitle")}</Button>
           ) : canCreateV1 && createGrant ? (
             <Button onClick={() => {
               setReceipt(null);
@@ -1094,8 +1099,8 @@ export function AccessClient({
             </Button>
           ) : (
             <>
-              <span aria-describedby={unavailableReasonId}><Badge tone="warn">Operator creation unavailable</Badge></span>
-              <p id={unavailableReasonId} className="mt-2 text-[12px] text-slate-500">
+              <span aria-describedby={unavailableReasonId}><Badge tone="warn">{d("creationUnavailable")}</Badge></span>
+              <p id={unavailableReasonId} className="mt-2 text-xs text-slate-500">
                 {unavailableReason}
               </p>
             </>
@@ -1105,24 +1110,29 @@ export function AccessClient({
 
       <Card className="!p-0">
         <div className="px-5 pb-3 pt-[15px]">
-          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Roles × capabilities</h2>
-          <p className="text-[12px] text-slate-400">Mirrors the server permission policy. Reference only — every request is authorized server-side.</p>
+          <h2 className="font-heading text-base font-semibold text-ink">{d("matrixTitle")}</h2>
+          <p className="text-xs text-slate-500">{d("matrixBody")}</p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={common("tableRegion")}
+          className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        >
+          <table className="w-full text-sm">
             <thead>
-              <tr className="border-y border-plane-100 bg-plane-50 text-[10.5px] uppercase tracking-[0.06em] text-slate-400">
-                <th className="px-5 py-[11px] text-left font-extrabold">Capability</th>
-                {roleCols.map((role) => <th key={role.key} className="px-3 py-[11px] text-center font-extrabold">{role.label}</th>)}
+              <tr className="border-y border-plane-100 bg-plane-50 text-xs text-slate-500">
+                <th className="px-5 py-[11px] text-left font-extrabold">{d("capability")}</th>
+                {roleCols.map((role) => <th key={role.key} className="px-3 py-[11px] text-center font-extrabold">{Object.prototype.hasOwnProperty.call(ROLES, role.key) ? t(ROLES[role.key as PlatformRole].teamKey) : role.label}</th>)}
               </tr>
             </thead>
             <tbody>
               {matrix.map((row) => (
                 <tr key={row.label} className="border-t border-plane-100">
-                  <td className="px-5 py-3 font-bold text-ink">{row.label}</td>
+                  <td className="px-5 py-3 font-bold text-ink">{capabilityText(row.label)}</td>
                   {row.cells.map((level, index) => (
                     <td key={roleCols[index].key} className="px-3 py-3 text-center">
-                      {level === "none" ? <span className="text-slate-300">—</span> : <Badge tone={ACCESS_TONE[level]}>{level}</Badge>}
+                      {level === "none" ? <span className="text-slate-500">—</span> : <Badge tone={ACCESS_TONE[level]}>{wireValueLabel(level, (key) => common(key as never))}</Badge>}
                     </td>
                   ))}
                 </tr>
@@ -1134,13 +1144,13 @@ export function AccessClient({
 
       {!v1 ? (
         <Card>
-          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Not supported in this console</h2>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-600">
-            <li>Change role</li>
-            <li>Revoke operator sessions</li>
-            <li>Invitation revoke/expiry (platform staff still use emailed temporary credentials)</li>
+          <h2 className="font-heading text-base font-semibold text-ink">{d("unsupported")}</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <li>{t("actions.role_change")}</li>
+            <li>{d("revokeSessions")}</li>
+            <li>{d("invitationUnsupported")}</li>
           </ul>
-          <p className="mt-2 text-[12px] text-slate-500">The identity service has no endpoint for these yet.</p>
+          <p className="mt-2 text-xs text-slate-500">{d("noEndpoint")}</p>
         </Card>
       ) : null}
 
@@ -1149,11 +1159,11 @@ export function AccessClient({
         <div
           role={actionResult.delivery.state === "failed" ? "alert" : "status"}
           className={actionResult.delivery.state === "failed"
-            ? "rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-800"
-            : "rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[13px] text-slate-700"}
+            ? "rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800"
+            : "rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-sm text-slate-700"}
         >
-          <p className="font-semibold">Temporary credential re-issued.</p>
-          <p className="mt-1">{credentialDeliveryLine(actionResult.delivery)}</p>
+          <p className="font-semibold">{d("credentialReissued")}</p>
+          <p className="mt-1">{credentialDeliveryLine(actionResult.delivery, d)}</p>
         </div>
       ) : null}
       {actionState && authority === "ok" ? (

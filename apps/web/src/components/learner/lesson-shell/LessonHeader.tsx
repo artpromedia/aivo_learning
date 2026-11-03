@@ -76,10 +76,10 @@ export function LessonHeader({
             {/* The shell's one h1: the tutor owns this room, and the name is
                 present in every step state (the prompt heading changes per
                 step and is absent on welcome). */}
-            <h1 className="truncate font-heading text-[17px] font-semibold text-ink">{tutor.name}</h1>
+            <h1 className="truncate font-heading text-lg font-semibold text-ink">{tutor.name}</h1>
             {tutor.subject && (
               <span
-                className="hidden whitespace-nowrap rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.05em] sm:inline-block"
+                className="hidden whitespace-nowrap rounded-pill px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.05em] sm:inline-block"
                 style={{ background: tutor.tint, color: tutorInk(tutor) }}
               >
                 {tutor.subject}
@@ -88,19 +88,19 @@ export function LessonHeader({
           </div>
           {/* Promise line, hidden on phone (W2 §4.1); falls back to the
               lesson title when the identity payload has no promise. */}
-          <div className="hidden truncate text-[12px] font-semibold text-muted sm:block">
+          <div className="hidden truncate text-xs font-semibold text-muted sm:block">
             {tutor.promise ?? lessonTitle ?? ""}
           </div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {focusSession !== undefined && <FocusStatusChip session={focusSession} />}
           {minutesLeft != null && (
-            <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
+            <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
               {t("minutesLeftWeek", { minutes: minutesLeft })}
             </span>
           )}
           <span
-            className="hidden whitespace-nowrap rounded-pill px-3 py-1 text-[11.5px] font-extrabold md:inline-block"
+            className="hidden whitespace-nowrap rounded-pill px-3 py-1 text-xs font-extrabold md:inline-block"
             style={{ background: tutor.tint, color: tutorInk(tutor) }}
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
@@ -117,7 +117,7 @@ export function LessonHeader({
               {soundMuted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
             </button>
           )}
-          <span className="hidden items-center gap-1 whitespace-nowrap rounded-pill bg-emerald-50 px-3 py-1 text-[11.5px] font-extrabold text-emerald-700 lg:inline-flex">
+          <span className="hidden items-center gap-1 whitespace-nowrap rounded-pill bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700 lg:inline-flex">
             <Shield className="size-3" aria-hidden /> {t("safeSpace")}
           </span>
           {/* No aria-label: the visible "Save & exit" / "Exit" text IS the
@@ -129,7 +129,7 @@ export function LessonHeader({
             onClick={onExit}
             disabled={exiting}
             className={cn(
-              "inline-flex min-h-11 items-center whitespace-nowrap rounded-pill bg-white px-3.5 text-[13px] font-extrabold disabled:opacity-60 sm:px-4",
+              "inline-flex min-h-11 items-center whitespace-nowrap rounded-pill bg-white px-3.5 text-sm font-extrabold disabled:opacity-60 sm:px-4",
               FOCUS_RING,
             )}
             style={{

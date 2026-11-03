@@ -1,8 +1,8 @@
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
-import { Card, GradientButton } from "@mobile/components/ui";
+import { MobileButton, MobileCard, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import {
   startAdaptiveBaseline,
   respondAdaptiveBaseline,
@@ -24,6 +24,7 @@ import { listProfileRevisions } from "@/lib/api/profile-revisions";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
+import { Icon } from "@mobile/icons";
 
 type Phase =
   | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
@@ -56,6 +57,9 @@ export function Baseline({
   audience?: "learner" | "parent";
 }) {
   const t = useTranslations("mobile.pages.baseline");
+  const tob = useTranslations("onboarding.baseline");
+  const tae = useTranslations("assessmentEcosystem.baseline");
+  const tone = audience === "learner" ? "learner" : "adult";
   const [phase, setPhase] = React.useState<Phase>("intro");
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
@@ -141,7 +145,7 @@ export function Baseline({
       // FX01: "Here is where you start" before onboarding moves on.
       setPhase("result");
     },
-    [learnerId, onComplete],
+    [learnerId],
   );
 
   const start = React.useCallback(async () => {
@@ -231,43 +235,44 @@ export function Baseline({
 
   if (phase === "intro") {
     return (
-      <View style={s.center}>
-        <Card style={s.card}>
-          <Text style={s.eyebrow}>{t("eyebrow")}</Text>
-          <Text style={s.title}>{t("introTitle", { name })}</Text>
-          <Text style={s.sub}>{t("introSub")}</Text>
-          <View style={{ marginTop: 18 }}>
-            <GradientButton label={t("startCta", { name })} onPress={start} />
-          </View>
-          <Pressable onPress={onComplete} accessibilityRole="button" style={s.skip}>
-            <Text style={s.skipText}>{t("saveLater")}</Text>
-          </Pressable>
-        </Card>
-      </View>
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card}>
+            <Text style={s.eyebrow}>{t("eyebrow")}</Text>
+            <Text style={s.title}>{t("introTitle", { name })}</Text>
+            <Text style={s.sub}>{t("introSub")}</Text>
+            <MobileButton label={t("startCta", { name })} onPress={start} testID="baseline-start" />
+            <MobileButton label={t("saveLater")} onPress={onComplete} variant="outline" testID="baseline-save-later" />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
     );
   }
 
   if (phase === "result" || phase === "done") {
     return (
-      <BaselineResult
-        learnerId={learnerId}
-        name={name}
-        audience={audience}
-        onContinue={() => {
-          if (phase === "done") return;
-          setPhase("done");
-          onComplete();
-        }}
-      />
+      <MobileThemeProvider tone={tone}>
+        <BaselineResult
+          learnerId={learnerId}
+          name={name}
+          audience={audience}
+          onContinue={() => {
+            if (phase === "done") return;
+            setPhase("done");
+            onComplete();
+          }}
+        />
+      </MobileThemeProvider>
     );
   }
 
   if (phase === "loading" || phase === "finalizing") {
     return (
-      <View style={s.center}>
-        <ActivityIndicator color={C.primary} />
-        <Text style={s.loadingText}>{phase === "finalizing" ? t("building") : t("gettingReady")}</Text>
-      </View>
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileState kind="loading" title={phase === "finalizing" ? t("building") : t("gettingReady")} testID="baseline-loading" />
+        </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -297,28 +302,28 @@ export function Baseline({
     };
     const c = copy[kind] ?? copy.transaction;
     return (
-      <View style={s.center}>
-        <Card style={s.card} testID={`baseline-finalize-${kind}`}>
-          <Text style={s.title}>{c.title}</Text>
-          <Text style={s.sub}>{c.sub}</Text>
-          {retryable ? (
-            <View style={{ marginTop: 16 }}>
-              <GradientButton
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card} testID={`baseline-finalize-${kind}`}>
+            <Text style={s.title}>{c.title}</Text>
+            <Text style={s.sub}>{c.sub}</Text>
+            {retryable ? (
+              <MobileButton
                 label={c.cta ?? t("tryAgain")}
                 testID="baseline-finalize-retry"
                 onPress={() => {
                   if (sessionId) void finish(sessionId);
                 }}
               />
-            </View>
-          ) : null}
-          {finalizeFailure?.ref ? (
-            <Text style={s.refText} testID="baseline-finalize-ref">
-              {t("finalizeRef", { ref: finalizeFailure.ref })}
-            </Text>
-          ) : null}
-        </Card>
-      </View>
+            ) : null}
+            {finalizeFailure?.ref ? (
+              <Text style={s.refText} testID="baseline-finalize-ref">
+                {t("finalizeRef", { ref: finalizeFailure.ref })}
+              </Text>
+            ) : null}
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -327,33 +332,27 @@ export function Baseline({
   // items — just a gentle explanation and a refresh that re-checks the gate.
   if (phase === "waiting") {
     return (
-      <View style={s.center}>
-        <Card style={s.card}>
-          <Text style={s.waitingEmoji} accessibilityElementsHidden importantForAccessibility="no">🌱</Text>
-          <Text style={[s.title, { textAlign: "center" }]}>{t("waitingTitle")}</Text>
-          <Text style={[s.sub, { textAlign: "center" }]}>{t("waitingBody")}</Text>
-          <View style={{ marginTop: 18 }}>
-            <GradientButton label={t("waitingRefresh")} onPress={start} />
-          </View>
-        </Card>
-      </View>
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card} testID="baseline-prerequisite-waiting">
+            <Text style={s.title}>{t("waitingTitle")}</Text>
+            <Text style={s.sub}>{t("waitingBody")}</Text>
+            <MobileButton label={t("waitingRefresh")} onPress={start} testID="baseline-waiting-refresh" />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
     );
   }
 
   if (phase === "error") {
     return (
-      <View style={s.center}>
-        <Card style={s.card}>
-          <Text style={s.title}>{t("errorTitle")}</Text>
-          <Text style={s.sub}>{t("errorSub", { name })}</Text>
-          <View style={{ marginTop: 16 }}>
-            <GradientButton label={t("tryAgain")} onPress={start} />
-          </View>
-          <Pressable onPress={onComplete} accessibilityRole="button" style={s.skip}>
-            <Text style={s.skipText}>{t("continueForNow")}</Text>
-          </Pressable>
-        </Card>
-      </View>
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileState kind="unavailable" title={t("errorTitle")} reason={t("errorSub", { name })} testID="baseline-unavailable" />
+          <MobileButton label={t("tryAgain")} onPress={start} />
+          <MobileButton label={t("continueForNow")} onPress={onComplete} variant="outline" />
+        </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -362,15 +361,15 @@ export function Baseline({
   // card there is NO "Try again", only the truth and the way forward.
   if (phase === "unsupported") {
     return (
-      <View style={s.center}>
-        <Card style={s.card}>
-          <Text style={s.title}>{t("unsupportedTitle", { name })}</Text>
-          <Text style={s.sub}>{t("unsupportedSub", { name })}</Text>
-          <View style={{ marginTop: 16 }}>
-            <GradientButton label={t("continueForNow")} onPress={onComplete} />
-          </View>
-        </Card>
-      </View>
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card} testID="baseline-unsupported">
+            <Text style={s.title}>{t("unsupportedTitle", { name })}</Text>
+            <Text style={s.sub}>{t("unsupportedSub", { name })}</Text>
+            <MobileButton label={t("continueForNow")} onPress={onComplete} />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -379,44 +378,55 @@ export function Baseline({
   // every-5 cadence is server-driven here via offerBreak at section boundaries.
   if (showBreak) {
     return (
-      <View style={s.center}>
-        <Card style={s.card} testID="baseline-break">
-          <Text style={s.title}>{t("breakTitle")}</Text>
-          <Text style={s.sub}>{t("breakBody")}</Text>
-          <View style={{ marginTop: 16 }}>
-            <GradientButton label={t("breakKeepGoing")} testID="baseline-break-keep" onPress={() => setShowBreak(false)} />
-          </View>
-          <Pressable onPress={finishLater} accessibilityRole="button" style={s.skip} testID="baseline-break-finish-later">
-            <Text style={s.skipText}>{t("breakFinishLater")}</Text>
-          </Pressable>
-        </Card>
-      </View>
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card} testID="baseline-break">
+            <Text style={s.title}>{t("breakTitle")}</Text>
+            <Text style={s.sub}>{t("breakBody")}</Text>
+            <MobileButton label={t("breakKeepGoing")} testID="baseline-break-keep" onPress={() => setShowBreak(false)} />
+            <MobileButton label={t("breakFinishLater")} variant="outline" onPress={finishLater} testID="baseline-break-finish-later" />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
     );
   }
 
   // phase === "item"
   return (
-    <View style={s.itemWrap}>
-      {discovery ? <DiscoveryProgress coverage={discovery} currentArea={item?.section ?? null} t={t} /> : null}
-      {answered > 0 ? <Text style={s.progress}>{t("answeredDone", { answered })}</Text> : null}
-      <Card style={s.card}>
-        <Text style={s.prompt}>{item?.prompt}</Text>
-        <View style={{ gap: 10, marginTop: 16 }}>
-          {(item?.choices ?? []).map((c) => (
-            <Pressable
-              key={c.id}
-              onPress={() => pick(c.id)}
-              disabled={busy}
-              accessibilityRole="button"
-              accessibilityLabel={c.label}
-              style={[s.choice, busy && { opacity: 0.6 }]}
-            >
-              <Text style={s.choiceText}>{c.label}</Text>
-            </Pressable>
-          ))}
+    <MobileThemeProvider tone={tone}>
+      <View style={s.itemWrap}>
+        {discovery ? <DiscoveryProgress coverage={discovery} currentArea={item?.section ?? null} t={t} /> : null}
+        <View style={s.itemTop}>
+          <View style={s.warmup}>
+            <Icon name="calm" size={16} color={C.primaryDeep} strokeWidth={1.75} />
+            <Text style={s.warmupText}>{tae("assentSub")}</Text>
+          </View>
+          {answered > 0 ? <Text style={s.progress}>{t("answeredDone", { answered })}</Text> : null}
         </View>
-      </Card>
-    </View>
+        <MobileCard style={s.card}>
+          <Text style={s.prompt}>{item?.prompt}</Text>
+          <View style={s.choices}>
+            {(item?.choices ?? []).map((c) => (
+              <Pressable
+                key={c.id}
+                onPress={() => pick(c.id)}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={c.label}
+                style={({ pressed }) => [s.choice, pressed && s.choicePressed, busy && { opacity: 0.6 }]}
+              >
+                <Text style={s.choiceText}>{c.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </MobileCard>
+        {discovery ? (
+          <View style={s.breakRow}>
+            <MobileButton label={tob("takeBreak")} variant="outline" icon="calm" onPress={() => setShowBreak(true)} testID="baseline-take-break" />
+          </View>
+        ) : null}
+      </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -446,6 +456,7 @@ function DiscoveryProgress({
               status === "done" && s.progressPillDone,
             ]}
           >
+            {status === "done" ? <Icon name="check" size={14} color={C.successInk} strokeWidth={2} /> : null}
             <Text
               style={[
                 s.progressPillText,
@@ -453,7 +464,6 @@ function DiscoveryProgress({
                 status === "done" && s.progressPillTextDone,
               ]}
             >
-              {status === "done" ? "✓ " : ""}
               {t(`discoveryProgress.areas.${area}`)}
             </Text>
           </View>
@@ -464,26 +474,28 @@ function DiscoveryProgress({
 }
 
 const s = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20 },
-  itemWrap: { flex: 1, justifyContent: "center", padding: 20 },
-  card: { width: "100%", maxWidth: 520, alignSelf: "center", padding: 22 },
-  eyebrow: { fontSize: 11.5, fontWeight: "800", color: C.teal, letterSpacing: 1.2 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, marginTop: 6 },
-  sub: { fontSize: 14.5, color: C.muted, marginTop: 8, lineHeight: 21 },
-  loadingText: { marginTop: 12, fontSize: 14, color: C.muted, fontWeight: "700" },
-  prompt: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink, lineHeight: 27 },
-  choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
-  choiceText: { fontSize: 16, fontWeight: "700", color: C.ink },
-  progress: { textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10 },
-  progressStrip: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 12 },
-  progressPill: { borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft },
-  progressPillActive: { backgroundColor: C.primaryWash, borderColor: C.primaryBorderTint },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg, gap: SPACE.md },
+  itemWrap: { flex: 1, justifyContent: "center", padding: SPACE.lg, gap: SPACE.md },
+  card: { width: "100%", maxWidth: 560, alignSelf: "center", borderRadius: RADIUS.panel, padding: SPACE.xl, gap: SPACE.sm },
+  eyebrow: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primaryDeep, letterSpacing: 1.2 },
+  title: { fontFamily: FONT.heading, fontSize: 28, lineHeight: 34, color: C.ink, marginTop: SPACE.xs },
+  sub: { fontFamily: FONT.bodyMd, fontSize: 16, color: C.ink2, lineHeight: 24 },
+  prompt: { fontFamily: FONT.heading, fontSize: 28, color: C.ink, lineHeight: 34 },
+  choices: { gap: SPACE.sm, marginTop: SPACE.md },
+  choice: { minHeight: TARGET.tabLearner, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.row, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md, justifyContent: "center" },
+  choicePressed: { borderColor: C.primary, backgroundColor: C.primaryWash },
+  choiceText: { fontFamily: FONT.bodyBold, fontSize: 18, color: C.ink },
+  itemTop: { width: "100%", maxWidth: 560, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm },
+  warmup: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "flex-start", gap: SPACE.xs, backgroundColor: C.primaryWash, borderRadius: RADIUS.chip, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs },
+  warmupText: { flex: 1, flexShrink: 1, fontFamily: FONT.bodyBold, fontSize: 14, lineHeight: 20, color: C.primaryDeep },
+  breakRow: { width: "100%", maxWidth: 560, alignSelf: "center", alignItems: "flex-start" },
+  progress: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink2 },
+  progressStrip: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: SPACE.xs },
+  progressPill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: RADIUS.chip, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  progressPillActive: { backgroundColor: C.primaryWash, borderColor: C.primary },
   progressPillDone: { backgroundColor: C.successWash, borderColor: C.successBorder },
-  progressPillText: { fontSize: 11.5, fontWeight: "800", color: C.muted },
+  progressPillText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink2 },
   progressPillTextActive: { color: C.primaryDeep },
   progressPillTextDone: { color: C.successInk },
-  refText: { marginTop: 14, fontSize: 12, color: C.muted, fontWeight: "600" },
-  waitingEmoji: { fontSize: 44, textAlign: "center", marginBottom: 4 },
-  skip: { alignItems: "center", paddingVertical: 14 },
-  skipText: { fontWeight: "800", fontSize: 13.5, color: C.muted },
+  refText: { marginTop: SPACE.md, fontFamily: FONT.bodyMd, fontSize: 12, color: C.ink2 },
 });

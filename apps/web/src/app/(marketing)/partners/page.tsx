@@ -24,10 +24,10 @@ async function RoleGrid() {
               href={role.href}
               className="group rounded-card border border-subtle bg-card p-6 shadow-card transition duration-fast ease-out hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <h3 className="flex items-center gap-1.5 font-body text-[15px] font-extrabold text-ink">
+              <h3 className="flex items-center gap-1.5 font-body text-base font-extrabold text-ink">
                 {role.title}
                 <ArrowRight
-                  className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5 rtl:rotate-180"
+                  className="size-4 shrink-0 text-ink transition group-hover:translate-x-0.5 rtl:rotate-180"
                   aria-hidden
                 />
               </h3>

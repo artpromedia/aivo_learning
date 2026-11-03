@@ -86,7 +86,7 @@ type LoadState =
   | { status: "ready"; consents: ConsentWire[] };
 
 const fieldClass =
-  "w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 export function StaffConsentView({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.consent");
@@ -230,12 +230,12 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-[13px] text-muted">{t("subtitle")}</p>
+          <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowRequest((v) => !v)}
-          className="inline-flex min-h-[40px] items-center rounded-pill border border-violet-200 bg-card px-4 text-[12.5px] font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] items-center rounded-full border border-violet-200 bg-card px-4 text-xs font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-expanded={showRequest}
         >
           {t("requestCta")}
@@ -243,11 +243,11 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       </header>
 
       {showRequest && (
-        <div className="rounded-[14px] border border-default bg-card p-4">
-          <h2 className="text-[13.5px] font-extrabold text-ink">{t("requestTitle")}</h2>
-          <p className="mt-1 text-[12px] text-muted">{t("requestHint")}</p>
+        <div className="rounded-lg border border-default bg-card p-4">
+          <h2 className="text-sm font-extrabold text-ink">{t("requestTitle")}</h2>
+          <p className="mt-1  text-muted">{t("requestHint")}</p>
           <label className="mt-3 block">
-            <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("kindLabel")}</span>
+            <span className="mb-1 block  font-bold text-muted">{t("kindLabel")}</span>
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as RequestConsentInput["kind"])}
@@ -259,20 +259,20 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
             </select>
           </label>
           {kind === "amendment" && (
-            <div className="mt-3 rounded-[10px] border border-violet-200 bg-primary/5 p-3">
-              <p className="text-[12px] font-semibold text-primary-dark">{t("amendmentBindingHint")}</p>
+            <div className="mt-3 rounded-md border border-violet-200 bg-primary/5 p-3">
+              <p className="text-xs font-semibold text-primary-dark">{t("amendmentBindingHint")}</p>
 
-              {picker.status === "loading" && <p className="mt-2 text-[12px] text-muted">{t("picker.loading")}</p>}
+              {picker.status === "loading" && <p className="mt-2  text-muted">{t("picker.loading")}</p>}
 
               {picker.status === "ready" && picker.outstanding.length > 0 && (
                 <fieldset className="mt-3">
-                  <legend className="text-[11.5px] font-bold text-muted">{t("picker.title")}</legend>
-                  <p className="mb-2 mt-0.5 text-[12px] text-muted">{t("picker.hint")}</p>
+                  <legend className="text-xs font-bold text-muted">{t("picker.title")}</legend>
+                  <p className="mb-2 mt-0.5  text-muted">{t("picker.hint")}</p>
                   <div className="flex flex-col gap-2">
                     {picker.outstanding.map((r) => (
                       <label
                         key={r.id}
-                        className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-subtle bg-card p-3 hover:border-violet-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                        className="flex cursor-pointer items-start gap-2.5  border border-subtle bg-card p-3 hover:border-violet-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
                       >
                         <input
                           type="radio"
@@ -286,16 +286,16 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
                           className="mt-1 size-4 accent-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         />
                         <span className="flex-1">
-                          <span className="block text-[13px] font-extrabold text-ink">{r.title}</span>
-                          <span className="mt-0.5 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                          <span className="block  font-extrabold text-ink">{r.title}</span>
+                          <span className="mt-0.5 block  font-extrabold uppercase tracking-wide text-muted">
                             {t(`picker.states.${r.state}`)} · {t(`picker.origins.${r.origin}`)}
                           </span>
-                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">
+                          <span className="mt-1.5 block  font-extrabold uppercase tracking-wide text-primary-dark">
                             {t("picker.change")}
                           </span>
                           {r.patches.flatMap((patch, i) =>
                             patchChangeRows(patch).map((row, j) => (
-                              <span key={`${i}-${j}`} className="mt-0.5 block text-[12.5px] text-ink-2">
+                              <span key={`${i}-${j}`} className="mt-0.5 block  text-ink-2">
                                 <span className="font-bold">{row.label}: </span>
                                 <span className="font-semibold">
                                   {row.from === null
@@ -306,18 +306,18 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
                             )),
                           )}
                           {r.patches.length === 0 && (
-                            <span className="mt-0.5 block text-[12.5px] font-semibold text-muted">{t("picker.changeNone")}</span>
+                            <span className="mt-0.5 block  font-semibold text-muted">{t("picker.changeNone")}</span>
                           )}
-                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                          <span className="mt-1.5 block  font-extrabold uppercase tracking-wide text-muted">
                             {t("picker.impact")}
                           </span>
-                          <span className="block text-[12px] text-muted">{r.impact}</span>
-                          <span className="mt-1.5 block text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                          <span className="block  text-muted">{r.impact}</span>
+                          <span className="mt-1.5 block  font-extrabold uppercase tracking-wide text-muted">
                             {t("picker.evidence")}
                           </span>
                           {/* `RecommendationDetailWire.evidence` is a list of citations
                               (id + store), not readable prose — the count is the honest claim. */}
-                          <span className="block text-[12px] text-muted">
+                          <span className="block  text-muted">
                             {r.evidence.length > 0 ? t("picker.evidenceCount", { count: r.evidence.length }) : t("picker.evidenceNone")}
                           </span>
                         </span>
@@ -329,37 +329,37 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
 
               {manualEntry && (
                 <div className="mt-3">
-                  <p className="text-[12px] font-bold text-[#B45309]">
+                  <p className="text-xs font-bold text-[#B45309]">
                     {picker.status === "unavailable"
                       ? picker.reason === "no_plan"
                         ? t("picker.noPlan")
                         : t("picker.loadFailed")
                       : t("picker.empty")}
                   </p>
-                  <p className="mt-0.5 text-[12px] text-muted">{t("picker.manualFallback")}</p>
+                  <p className="mt-0.5  text-muted">{t("picker.manualFallback")}</p>
                   <label className="mt-2 block">
-                    <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("recommendationIdLabel")}</span>
+                    <span className="mb-1 block  font-bold text-muted">{t("recommendationIdLabel")}</span>
                     <input value={manualId} onChange={(e) => setManualId(e.target.value)} className={fieldClass} />
                   </label>
                 </div>
               )}
 
               <div className="mt-3" data-base-version-id={picked?.baseVersionId ?? ""}>
-                <span className="block text-[11.5px] font-bold text-muted">{t("picker.baseVersion")}</span>
+                <span className="block  font-bold text-muted">{t("picker.baseVersion")}</span>
                 {!picked && (
-                  <p className="mt-0.5 text-[12px] text-muted">
+                  <p className="mt-0.5  text-muted">
                     {manualEntry ? t("picker.baseVersionServerDerived") : t("picker.baseVersionUnpicked")}
                   </p>
                 )}
                 {picked && (
                   <>
-                    <p className="mt-0.5 text-[12.5px] font-semibold text-ink-2">
+                    <p className="mt-0.5  font-semibold text-ink-2">
                       {pickedBaseVersionNumber !== null
                         ? t("picker.baseVersionValue", { version: pickedBaseVersionNumber })
                         : t("picker.baseVersionValueUnnumbered")}
                     </p>
                     {pickedBaseIsStale && (
-                      <p className="mt-1 text-[12px] font-bold text-[#B45309]">
+                      <p className="mt-1  font-bold text-[#B45309]">
                         {activeVersionNumber !== null
                           ? t("picker.baseVersionStale", { version: activeVersionNumber })
                           : t("picker.baseVersionStaleUnnumbered")}
@@ -371,20 +371,20 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
             </div>
           )}
           <label className="mt-3 block">
-            <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("textLabel")}</span>
+            <span className="mb-1 block  font-bold text-muted">{t("textLabel")}</span>
             <textarea
               rows={4}
               value={consentText}
               onChange={(e) => setConsentText(e.target.value)}
-              className="w-full resize-y rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full resize-y  border border-subtle bg-surface px-3 py-2  text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </label>
-          {requestError && <p role="alert" className="mt-2 text-[12.5px] font-bold text-[#B91C1C]">{requestError}</p>}
+          {requestError && <p role="alert" className="mt-2  font-bold text-[#B91C1C]">{requestError}</p>}
           <button
             type="button"
             disabled={busy}
             onClick={() => void submitRequest()}
-            className="mt-3 inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-primary px-5  font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {busy ? t("requesting") : t("requestSubmit")}
           </button>
@@ -394,12 +394,12 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
       <div className="flex flex-col gap-2.5" aria-live="polite">
         {state.consents.length === 0 && <EmptyState title={t("empty")} body={t("emptyBody")} />}
         {state.consents.map((c) => (
-          <div key={c.id} className="rounded-[14px] border border-default bg-card p-4">
+          <div key={c.id} className="rounded-lg border border-default bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[13.5px] font-extrabold text-ink">{t(`kinds.${c.kind}`)}</div>
+              <div className="text-sm font-extrabold text-ink">{t(`kinds.${c.kind}`)}</div>
               <Pill visual={CONSENT_STATE_META[c.state] ?? { glyph: "•", label: c.state, text: "#475569", bg: "#F1F5F9" }} />
             </div>
-            <p className="mt-2 whitespace-pre-wrap rounded-[10px] bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">{c.consentText}</p>
+            <p className="mt-2 whitespace-pre-wrap  bg-surface px-3 py-2  leading-relaxed text-ink-2">{c.consentText}</p>
             {c.linkedRecommendationId && (
               <BoundChangeSummary
                 consent={c}
@@ -408,7 +408,7 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
                 activeVersionId={activeVersionId}
               />
             )}
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-muted">
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1  text-muted">
               <span>{t("requestedAt", { date: new Date(c.requestedAt).toLocaleDateString() })}</span>
               {c.decidedAt && <span>{t("decidedAt", { date: new Date(c.decidedAt).toLocaleDateString() })}</span>}
               {c.decisionMethod && <span>{t("decisionMethod", { method: c.decisionMethod })}</span>}
@@ -418,8 +418,8 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
         ))}
       </div>
 
-      <p className="text-[12px] font-semibold text-muted">{t("staffCannotDecide")}</p>
-      <p className="text-[11.5px] font-bold text-[#B91C1C]">{t("noOverride")}</p>
+      <p className="text-xs font-semibold text-muted">{t("staffCannotDecide")}</p>
+      <p className="text-xs font-bold text-[#B91C1C]">{t("noOverride")}</p>
     </div>
   );
 }
@@ -466,12 +466,12 @@ function BoundChangeSummary({
   const nextKey = STAFF_NEXT_ACTION[decision];
 
   return (
-    <div className="mt-2 rounded-[10px] border border-subtle bg-surface px-3 py-2.5" data-amendment-decision={decision}>
+    <div className="mt-2 rounded-md border border-subtle bg-surface px-3 py-2.5" data-amendment-decision={decision}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("bound.heading")}</span>
+        <span className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("bound.heading")}</span>
         <Pill visual={{ ...AMENDMENT_DECISION_META[decision], label: t(`bound.status.${decision}`) }} />
       </div>
-      <p className="mt-1 text-[12.5px] font-semibold text-ink-2">
+      <p className="mt-1 text-xs font-semibold text-ink-2">
         {bound
           ? bound.title
           : listState === "loading"
@@ -482,7 +482,7 @@ function BoundChangeSummary({
                 ref: consent.linkedRecommendationId ?? "",
               })}
       </p>
-      {nextKey && <p className="mt-1 text-[12px] font-bold text-muted">{t("bound.next", { action: t(nextKey) })}</p>}
+      {nextKey && <p className="mt-1 text-xs font-bold text-muted">{t("bound.next", { action: t(nextKey) })}</p>}
     </div>
   );
 }

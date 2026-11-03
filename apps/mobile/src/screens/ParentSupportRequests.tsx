@@ -1,9 +1,16 @@
-import * as React from "react";
 import { Text, View } from "react-native";
+import { C, FONT, SPACE } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useSupportRequests } from "@/hooks/useSupportRequests";
-import { Button, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import {
+  ListGroup,
+  ListGroupRow,
+  ParentPage,
+  ParentResultPanel,
+  StatusPill,
+} from "@mobile/components/mobile-parent";
+import { MobileButton } from "@mobile/components/mobile-foundation";
 
 export function ParentSupportRequests() {
   const { activeLearnerId, role } = useApp();
@@ -13,32 +20,96 @@ export function ParentSupportRequests() {
 
 function SupportInbox({ learnerId }: { learnerId: string | null }) {
   const t = useTranslations("learningExperience");
-  const { entries, reload, acknowledge, ackState, loading, acknowledging } = useSupportRequests(learnerId ? [learnerId] : []);
+  const { entries, reload, acknowledge, ackState, loading, acknowledging } =
+    useSupportRequests(learnerId ? [learnerId] : []);
   const entry = learnerId ? entries[learnerId] : undefined;
-  return <Page title={t("supportRequests.title")}>
-    <Text style={styles.body}>{t("supportRequests.description")}</Text>
-    {!learnerId ? <Notice>{t("supportRequests.selectLearner")}</Notice> : <>
-      <Button label={t("supportRequests.refresh")} disabled={loading || acknowledging} onPress={() => void reload()} />
-      {loading ? <Text accessibilityLiveRegion="polite" style={styles.body}>{t("supportRequests.loading")}</Text> : null}
-      {entry?.state === "unavailable" || entry?.state === "denied" ? <Text accessibilityRole="alert" style={styles.body}>{t(entry.state === "denied" ? "supportRequests.denied" : "supportRequests.unavailable")}</Text> : null}
-      {entry?.state === "ready" && entry.shares.length === 0 ? <Notice>{t("supportRequests.empty")}</Notice> : null}
-      {entry?.shares.map((share) => <View key={share.id} style={styles.card}>
-        <Heading>{t("supportRequests.shared")}</Heading>
-        {entry.state !== "ready" ? <Text accessibilityLiveRegion="polite" style={styles.body}>{t("supportRequests.stale")}</Text> : null}
-        <Text accessibilityLiveRegion="polite" style={styles.body}>{t("supportRequests.status", { state: t(`supportRequests.states.${share.ackStatus === "pending" ? "sent" : share.ackStatus}`) })}</Text>
-        {(["strengths", "preferences", "usefulSupports", "requests"] as const).map((field) => {
-          const values = share.preview[field];
-          return Array.isArray(values) && values.length ? <View key={field}>
-            <Heading>{t(`voice.cardFields.${field === "usefulSupports" ? "helpfulSupport" : field}`)}</Heading>
-            {values.map((value, index) => {
-              const item = value as { key?: string; expression?: { value?: string }; requestKey?: string };
-              return <Text key={index} style={styles.body}>{item.expression?.value ?? item.key ?? item.requestKey}</Text>;
-            })}
-          </View> : null;
-        })}
-        {share.ackStatus === "pending" ? <Button label={t(ackState(learnerId, share.id) === "pending" ? "supportRequests.ackPending" : "supportRequests.acknowledge")} disabled={loading || entry.state !== "ready" || ackState(learnerId, share.id) === "pending"} onPress={() => void acknowledge(learnerId, share.id)} /> : null}
-        {ackState(learnerId, share.id) === "failed" ? <Text accessibilityRole="alert" style={styles.body}>{t("supportRequests.ackFailed")}</Text> : null}
-      </View>)}
-    </>}
-  </Page>;
+
+  return (
+    <ParentPage
+      title={t("supportRequests.title")}
+      subtitle={t("supportRequests.description")}
+      actions={learnerId ? (
+        <MobileButton
+          label={t("supportRequests.refresh")}
+          disabled={loading || acknowledging}
+          loading={loading}
+          onPress={() => void reload()}
+        />
+      ) : undefined}
+    >
+      {!learnerId ? (
+        <ParentResultPanel kind="empty" title={t("supportRequests.selectLearner")} />
+      ) : loading || entry?.state === "loading" ? (
+        <ParentResultPanel kind="loading" reason={t("supportRequests.loading")} />
+      ) : entry?.state === "denied" ? (
+        <ParentResultPanel kind="permission" title={t("supportRequests.denied")} />
+      ) : entry?.state === "unavailable" && entry.shares.length === 0 ? (
+        <ParentResultPanel
+          kind="error"
+          title={t("supportRequests.unavailable")}
+          onRetry={() => void reload()}
+        />
+      ) : entry?.state === "ready" && entry.shares.length === 0 ? (
+        <ParentResultPanel kind="empty" title={t("supportRequests.empty")} />
+      ) : entry?.shares.length ? (
+        <View style={{ gap: SPACE.md }}>
+          {entry.state === "unavailable" ? (
+            <ParentResultPanel
+              kind="error"
+              title={t("supportRequests.unavailable")}
+              onRetry={() => void reload()}
+            />
+          ) : null}
+          {entry.shares.map((share) => (
+            <ListGroup key={share.id}>
+              <ListGroupRow
+                title={t("supportRequests.shared")}
+                meta={t("supportRequests.status", {
+                  state: t(`supportRequests.states.${share.ackStatus === "pending" ? "sent" : share.ackStatus}`),
+                })}
+                trailing={
+                  <StatusPill
+                    label={t(`supportRequests.states.${share.ackStatus === "pending" ? "sent" : share.ackStatus}`)}
+                    tone={share.ackStatus === "acknowledged" ? "ok" : share.ackStatus === "pending" ? "info" : "neutral"}
+                  />
+                }
+              />
+              {entry.state !== "ready" ? (
+                <ListGroupRow title={t("supportRequests.stale")} />
+              ) : null}
+              {(["strengths", "preferences", "usefulSupports", "requests"] as const).flatMap((field) => {
+                const values = share.preview[field];
+                if (!Array.isArray(values) || !values.length) return [];
+                const title = t(`voice.cardFields.${field === "usefulSupports" ? "helpfulSupport" : field}`);
+                return values.map((value, index) => {
+                  const item = value as { key?: string; expression?: { value?: string }; requestKey?: string };
+                  return (
+                    <ListGroupRow
+                      key={`${field}-${index}`}
+                      title={title}
+                      meta={item.expression?.value ?? item.key ?? item.requestKey}
+                    />
+                  );
+                });
+              })}
+              {share.ackStatus === "pending" ? (
+                <View style={{ padding: SPACE.sm }}>
+                  <MobileButton
+                    label={t(ackState(learnerId, share.id) === "pending" ? "supportRequests.ackPending" : "supportRequests.acknowledge")}
+                    disabled={loading || entry.state !== "ready" || ackState(learnerId, share.id) === "pending"}
+                    onPress={() => void acknowledge(learnerId, share.id)}
+                  />
+                </View>
+              ) : null}
+              {ackState(learnerId, share.id) === "failed" ? (
+                <Text accessibilityRole="alert" style={{ color: C.ink, fontFamily: FONT.bodyMd }}>
+                  {t("supportRequests.ackFailed")}
+                </Text>
+              ) : null}
+            </ListGroup>
+          ))}
+        </View>
+      ) : null}
+    </ParentPage>
+  );
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { getTranslations } from "next-intl/server";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 import { serviceBaseUrl } from "@/lib/platform-api/service-registry";
 import { getGeneratedLessonsFlag } from "@/lib/platform-api/server";
 import type { MetricFamily, ScorecardState } from "@/lib/generation-health/parse";
@@ -57,11 +59,13 @@ function aiSvcBaseUrl(): string | null {
   return raw ? raw.replace(/\/$/, "") : null;
 }
 
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
 type JsonRead =
   | { ok: true; body: unknown }
   | { ok: false; reason: "absent" | "unreachable"; detail: string };
 
-async function fetchJson(url: string, headers?: Record<string, string>): Promise<JsonRead> {
+async function fetchJson(url: string, t: Translate, headers?: Record<string, string>): Promise<JsonRead> {
   try {
     const res = await fetch(url, {
       headers: { accept: "application/json", ...(headers ?? {}) },
@@ -81,7 +85,7 @@ async function fetchJson(url: string, headers?: Record<string, string>): Promise
     return {
       ok: false,
       reason: "unreachable",
-      detail: name === "TimeoutError" || name === "AbortError" ? "timed out" : "network error",
+      detail: name === "TimeoutError" || name === "AbortError" ? t("timeout") : t("networkError"),
     };
   }
 }
@@ -92,12 +96,12 @@ export type RecentServesRead =
   | { state: "unreachable"; path: string; detail: string }
   | { state: "read"; path: string; records: ServeRecord[] };
 
-async function readRecentServes(): Promise<RecentServesRead> {
+async function readRecentServes(t: Translate): Promise<RecentServesRead> {
   const base = serviceBaseUrl("learning");
   if (!base) return { state: "not_configured" };
   const token = process.env.INTERNAL_SERVICE_TOKEN;
   const path = `${RECENT_SERVES_PATH}?limit=${RECENT_SERVES_LIMIT}`;
-  const read = await fetchJson(`${base}${path}`, token ? { "x-service-token": token } : undefined);
+  const read = await fetchJson(`${base}${path}`, t, token ? { "x-service-token": token } : undefined);
   if (!read.ok) {
     return read.reason === "absent"
       ? { state: "endpoint_absent", path: RECENT_SERVES_PATH, detail: read.detail }
@@ -106,31 +110,32 @@ async function readRecentServes(): Promise<RecentServesRead> {
   return { state: "read", path: RECENT_SERVES_PATH, records: normalizeServeRecords(read.body) };
 }
 
-async function readGatewayHealth(): Promise<GatewayHealth> {
+async function readGatewayHealth(t: Translate): Promise<GatewayHealth> {
   const base = aiSvcBaseUrl();
   if (!base) return { state: "not_configured" };
-  const read = await fetchJson(`${base}/health/llm`);
+  const read = await fetchJson(`${base}/health/llm`, t);
   if (!read.ok) {
     return {
       state: "unreachable",
       detail:
         read.reason === "absent"
-          ? `ai-svc does not export /health/llm (${read.detail}) — gateway posture is unknown`
-          : `ai-svc /health/llm ${read.detail} — gateway posture is unknown, not ok`,
+          ? t("gatewayAbsent", { detail: read.detail })
+          : t("gatewayUnreachable", { detail: read.detail }),
     };
   }
   return parseGatewayHealth(read.body);
 }
 
-async function readKillSwitch(): Promise<KillSwitchReading> {
+async function readKillSwitch(t: Translate, common: Translate): Promise<KillSwitchReading> {
   const flag = await getGeneratedLessonsFlag();
   if (flag.state === "unavailable") {
-    return { state: "unknown", detail: `admin-svc feature-flag inventory unavailable (${flag.reason})` };
+    const reason = wireValueLabel(flag.reason, common, "unknown");
+    return { state: "unknown", detail: t("flagUnavailable", { reason }) };
   }
   if (flag.state === "absent") {
     return {
       state: "unknown",
-      detail: "admin-svc does not publish the generatedLessons flag in its inventory",
+      detail: t("flagAbsent"),
     };
   }
   // The flag is a kill switch: EXPLICITLY false forces authored_only. Active
@@ -140,22 +145,31 @@ async function readKillSwitch(): Promise<KillSwitchReading> {
     : { state: "engaged", source: "admin-svc feature-flag inventory" };
 }
 
-function summarizeScorecard(card: ScorecardState): { state: string; detail: string | null } {
+function summarizeScorecard(card: ScorecardState, t: Translate, common: Translate): { state: string; detail: string | null } {
   switch (card.state) {
     case "not_configured":
       return {
-        state: "not certification-bound",
-        detail: "LESSON_SCORECARD_PATH is unset in this environment — a gap, not a pass",
+        state: t("notBound"),
+        detail: t("scorecardUnconfigured"),
       };
     case "missing":
-      return { state: "scorecard missing", detail: `no file at ${card.path}` };
-    case "invalid":
-      return { state: "seal invalid", detail: card.reason };
-    case "sealed":
-      return {
-        state: `sealed · ${card.status ?? "no status field"}`,
-        detail: card.sealedAt ? `sealed ${card.sealedAt}` : null,
+      return { state: t("scorecardMissing"), detail: t("fileMissing", { path: card.path }) };
+    case "invalid": {
+      const reasonKeys: Record<string, string> = {
+        "not valid JSON": "scorecardNotJson",
+        "not a JSON object": "scorecardNotObject",
+        "missing sha256 seal": "scorecardSealMissing",
+        "sha256 seal does not match the document body": "scorecardSealMismatch",
       };
+      return { state: t("sealInvalid"), detail: reasonKeys[card.reason] ? t(reasonKeys[card.reason]) : card.reason };
+    }
+    case "sealed": {
+      const status = card.status ? wireValueLabel(card.status, common, "unknown") : t("noStatus");
+      return {
+        state: t("sealedState", { status }),
+        detail: card.sealedAt ? t("sealedAt", { time: card.sealedAt }) : null,
+      };
+    }
   }
 }
 
@@ -178,10 +192,15 @@ export async function getServeModeView(input: {
   learningMetricsReachable: boolean;
   lessonScorecard: ScorecardState;
 }): Promise<ServeModeView> {
+  const [t, common] = await Promise.all([
+    getTranslations("paA.generationHealth.server"),
+    getTranslations("platformB.common"),
+  ]);
+  const commonTranslator = common as unknown as Translate;
   const [gateway, serves, killSwitch] = await Promise.all([
-    readGatewayHealth(),
-    readRecentServes(),
-    readKillSwitch(),
+    readGatewayHealth(t),
+    readRecentServes(t),
+    readKillSwitch(t, commonTranslator),
   ]);
 
   const records = serves.state === "read" ? serves.records : [];
@@ -190,11 +209,11 @@ export async function getServeModeView(input: {
     mode != null
       ? null
       : serves.state === "read"
-        ? "no recent serve record carries a generationMode — nothing has been served yet, or the rows predate the provenance columns"
+        ? t("noMode")
         : serves.state === "not_configured"
-          ? "LEARNING_SVC_URL is not configured for the control plane"
+          ? t("learningUnconfigured")
           : serves.state === "endpoint_absent"
-            ? `learning-svc exports no ${serves.path} read — the effective AIVO_LESSON_SCRIPT_MODE is not published on any endpoint this console can reach`
+            ? t("servesAbsent", { path: serves.path })
             : `learning-svc ${serves.path} ${serves.detail}`;
 
   return {
@@ -205,7 +224,7 @@ export async function getServeModeView(input: {
       modeUnknownReason,
       killSwitch,
       sourceModes: observeSourceModes(input.learningFamilies),
-      scorecard: summarizeScorecard(input.lessonScorecard),
+      scorecard: summarizeScorecard(input.lessonScorecard, t, commonTranslator),
     },
     fallback: summarizeAuthoredFallback(input.learningFamilies),
     gateway,

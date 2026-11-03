@@ -131,7 +131,7 @@ describe("TeacherRecommendationDecisions", () => {
     const text = el.textContent ?? "";
     expect(text).toContain("Recommendations · you decide");
     expect(text).toContain("Two solve-together steps this week; concept gap from the re-teach ledger.");
-    expect(text).toContain("AIVO is confident in this");
+    expect(text).toContain("Aivo is confident in this");
   });
 
   it("Accept records the decision and confirms with the lesson-plan copy plus a review link", async () => {
@@ -161,7 +161,7 @@ describe("TeacherRecommendationDecisions", () => {
       button("Not now").click();
     });
     expect(dismiss).toHaveBeenCalledWith("rec-1");
-    expect(el.textContent).toContain("Not now — AIVO will not re-suggest for 2 weeks.");
+    expect(el.textContent).toContain("Not now — Aivo will not re-suggest for 2 weeks.");
   });
 
   it("'Not now' falls back to the recorded-decision copy without a server window", async () => {

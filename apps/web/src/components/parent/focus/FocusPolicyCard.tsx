@@ -75,33 +75,33 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
   };
 
   const limits = FOCUS_POLICY_LIMITS;
-  const checkboxCls = "mt-0.5 size-4 shrink-0 accent-[#7C5CD6]";
+  const checkboxCls = "mt-0.5 size-4 shrink-0 accent-action";
   const chipCls = (on: boolean) =>
     cn(
-      "min-h-[44px] rounded-pill border px-3.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-      on ? "border-primary bg-primary text-white" : "border-default bg-card text-muted-strong hover:bg-surface",
+      "min-h-[44px] rounded-pill border px-3.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+      on ? "border-action bg-action text-white" : "border-default bg-card text-muted-strong hover:bg-surface",
     );
 
   return (
     <Card padding="lg">
       <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
-      <p className="mt-1 text-[13px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+      <p className="mt-1 text-sm text-muted">{t("subtitle", { learner: learnerName })}</p>
       <p role="status" aria-live="polite" className="sr-only">
         {savedNote}
       </p>
 
       {/* Focus on/off */}
-      <label className="mt-4 flex items-start gap-2.5 text-[13.5px] font-semibold text-ink">
+      <label className="mt-4 flex items-start gap-2.5 text-sm font-semibold text-ink">
         <input type="checkbox" checked={draft.enabled} onChange={(e) => set("enabled", e.target.checked)} className={checkboxCls} />
         <span>
           {t("enabled")}
-          <span className="block text-[12px] font-normal text-muted">{t("enabledHint")}</span>
+          <span className="block text-xs font-normal text-muted">{t("enabledHint")}</span>
         </span>
       </label>
 
       {/* Protected session types */}
       <fieldset className="mt-4">
-        <legend className="text-[13px] font-extrabold text-ink">{t("sessionTypes")}</legend>
+        <legend className="text-sm font-extrabold text-ink">{t("sessionTypes")}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {PROTECTED_SESSION_TYPES.map((type) => {
             const on = draft.protectedSessionTypes.includes(type);
@@ -116,7 +116,7 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
 
       {/* Max duration 5–120 */}
       <div className="mt-4">
-        <label htmlFor="focus-max-minutes" className="text-[13px] font-extrabold text-ink">
+        <label htmlFor="focus-max-minutes" className="text-sm font-extrabold text-ink">
           {t("maxDuration")}
         </label>
         <div className="mt-1.5 flex items-center gap-3">
@@ -137,9 +137,9 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
                 Math.min(limits.maxSessionMinutes.max, Math.max(limits.maxSessionMinutes.min, draft.maxSessionMinutes)),
               )
             }
-            className="h-11 w-24 rounded-[11px] border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-11 w-24 rounded-md border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
-          <span className="text-[12.5px] text-muted">
+          <span className="text-xs text-muted">
             {t("maxDurationRange", { min: limits.maxSessionMinutes.min, max: limits.maxSessionMinutes.max })}
           </span>
         </div>
@@ -147,8 +147,8 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
 
       {/* Break allowance */}
       <div className="mt-4">
-        <span className="text-[13px] font-extrabold text-ink">{t("breaks")}</span>
-        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12.5px] text-muted">
+        <span className="text-sm font-extrabold text-ink">{t("breaks")}</span>
+        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-muted">
           <label className="flex items-center gap-2">
             {t("breakCount")}
             <input
@@ -162,7 +162,7 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
                 if (Number.isFinite(v))
                   set("breakAllowance", { ...draft.breakAllowance, count: Math.min(limits.breakCount.max, Math.max(limits.breakCount.min, Math.round(v))) });
               }}
-              className="h-11 w-20 rounded-[11px] border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-11 w-20 rounded-md border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
           </label>
           <label className="flex items-center gap-2">
@@ -178,7 +178,7 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
                 if (Number.isFinite(v))
                   set("breakAllowance", { ...draft.breakAllowance, minutes: Math.min(limits.breakMinutes.max, Math.max(limits.breakMinutes.min, Math.round(v))) });
               }}
-              className="h-11 w-20 rounded-[11px] border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="h-11 w-20 rounded-md border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
           </label>
         </div>
@@ -186,11 +186,11 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
 
       {/* Reduced protection — always the honest Guard-Only label */}
       <fieldset className="mt-4">
-        <legend className="text-[13px] font-extrabold text-ink">{t("reduced.title")}</legend>
-        <p className="mt-0.5 text-[12.5px] text-muted">{t("reduced.honest")}</p>
+        <legend className="text-sm font-extrabold text-ink">{t("reduced.title")}</legend>
+        <p className="mt-0.5 text-xs text-muted">{t("reduced.honest")}</p>
         <div className="mt-2 grid gap-1.5">
           {(["never", "ask", "allow"] as const).map((opt) => (
-            <label key={opt} className="flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+            <label key={opt} className="flex items-start gap-2.5 text-sm font-semibold text-ink">
               <input
                 type="radio"
                 name="reduced-protection"
@@ -200,7 +200,7 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
               />
               <span>
                 {t(`reduced.${opt}`)}
-                <span className="block text-[12px] font-normal text-muted">{t(`reduced.${opt}Hint`)}</span>
+                <span className="block text-xs font-normal text-muted">{t(`reduced.${opt}Hint`)}</span>
               </span>
             </label>
           ))}
@@ -209,26 +209,26 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
 
       {/* Platform preferences */}
       <div className="mt-4 grid gap-2">
-        <label className="flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+        <label className="flex items-start gap-2.5 text-sm font-semibold text-ink">
           <input type="checkbox" checked={draft.screenPinningAllowed} onChange={(e) => set("screenPinningAllowed", e.target.checked)} className={checkboxCls} />
           <span>
             {t("pinning")}
-            <span className="block text-[12px] font-normal text-muted">{t("pinningHint")}</span>
+            <span className="block text-xs font-normal text-muted">{t("pinningHint")}</span>
           </span>
         </label>
-        <label className="flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+        <label className="flex items-start gap-2.5 text-sm font-semibold text-ink">
           <input type="checkbox" checked={draft.iosShieldsRequired} onChange={(e) => set("iosShieldsRequired", e.target.checked)} className={checkboxCls} />
           <span>
             {t("iosShields")}
-            <span className="block text-[12px] font-normal text-muted">{t("iosShieldsHint")}</span>
+            <span className="block text-xs font-normal text-muted">{t("iosShieldsHint")}</span>
           </span>
         </label>
       </div>
 
       {/* Release roles */}
       <fieldset className="mt-4">
-        <legend className="text-[13px] font-extrabold text-ink">{t("releaseRoles")}</legend>
-        <p className="mt-0.5 text-[12.5px] text-muted">{t("releaseRolesHint")}</p>
+        <legend className="text-sm font-extrabold text-ink">{t("releaseRoles")}</legend>
+        <p className="mt-0.5 text-xs text-muted">{t("releaseRolesHint")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {FOCUS_RELEASE_ROLES.filter((r) => r !== "platform_support").map((role) => {
             const on = draft.releaseRoles.includes(role);
@@ -243,8 +243,8 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
 
       {/* Schedule windows */}
       <fieldset className="mt-4">
-        <legend className="text-[13px] font-extrabold text-ink">{t("schedule")}</legend>
-        <p className="mt-0.5 text-[12.5px] text-muted">{t("scheduleHint")}</p>
+        <legend className="text-sm font-extrabold text-ink">{t("schedule")}</legend>
+        <p className="mt-0.5 text-xs text-muted">{t("scheduleHint")}</p>
         <div className="mt-2 grid gap-3">
           {draft.schedule.map((win, i) => (
             <ScheduleWindowRow
@@ -269,29 +269,29 @@ export function FocusPolicyCard({ learnerId, learnerName }: { learnerId: string;
         <Button onClick={() => void save()} disabled={saving} className="min-h-[44px]">
           {saving ? t("saving") : t("save")}
         </Button>
-        <span className="text-[12.5px] text-muted-faint">{t("nextSessionNote")}</span>
+        <span className="text-xs text-muted-faint">{t("nextSessionNote")}</span>
       </div>
       <fieldset className="mt-5" data-testid="focus-policy-browser-lock">
-        <legend className="text-[13px] font-extrabold text-ink">{t("browserLock.label")}</legend>
+        <legend className="text-sm font-extrabold text-ink">{t("browserLock.label")}</legend>
         <div className="mt-2 grid gap-2">
           {(["save_and_exit", "strict"] as const).map((mode) => (
-            <label key={mode} className="flex min-h-[48px] items-start gap-2.5 rounded-xl border border-default p-3 text-[13px] font-semibold">
+            <label key={mode} className="flex min-h-[48px] items-start gap-2.5 rounded-xl border border-default p-3 text-sm font-semibold">
               <input
                 type="radio"
                 name="browserLessonLock"
                 value={mode}
                 checked={draft.browserLessonLock === mode}
                 onChange={() => set("browserLessonLock", mode)}
-                className="mt-1 size-4 accent-[#7C5CD6]"
+                className="mt-1 size-4 accent-action"
               />
               <span>{t(`browserLock.${mode === "save_and_exit" ? "saveExit" : "strict"}`)}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      {savedNote && <p className="mt-2 text-[13px] font-bold text-emerald-700">{savedNote}</p>}
+      {savedNote && <p className="mt-2 text-sm font-bold text-emerald-700">{savedNote}</p>}
       {saveError && (
-        <p role="alert" className="mt-2 text-[13px] font-semibold text-error">
+        <p role="alert" className="mt-2 text-sm font-semibold text-error">
           {saveError}
         </p>
       )}
@@ -323,8 +323,8 @@ function ScheduleWindowRow({
                 onChange({ ...win, days: on ? win.days.filter((d) => d !== idx) : [...win.days, idx].sort((a, b) => a - b) })
               }
               className={cn(
-                "grid size-11 place-items-center rounded-full border text-[12px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                on ? "border-primary bg-primary text-white" : "border-default bg-card text-muted-strong hover:bg-surface",
+                "grid size-11 place-items-center rounded-full border text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                on ? "border-action bg-action text-white" : "border-default bg-card text-muted-strong hover:bg-surface",
               )}
             >
               {t(`day.${day}`)}
@@ -332,14 +332,14 @@ function ScheduleWindowRow({
           );
         })}
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-[12.5px] text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted">
         <label className="flex items-center gap-2">
           {t("from")}
           <input
             type="time"
             value={win.start}
             onChange={(e) => onChange({ ...win, start: e.target.value })}
-            className="h-11 rounded-[11px] border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-11 rounded-md border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
         </label>
         <label className="flex items-center gap-2">
@@ -348,13 +348,13 @@ function ScheduleWindowRow({
             type="time"
             value={win.end}
             onChange={(e) => onChange({ ...win, end: e.target.value })}
-            className="h-11 rounded-[11px] border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-11 rounded-md border border-default bg-card px-3 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
         </label>
         <button
           type="button"
           onClick={onRemove}
-          className="min-h-[44px] rounded-[11px] px-3 text-[12.5px] font-extrabold text-error hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-[44px] rounded-md px-3 text-xs font-extrabold text-error hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {t("removeWindow")}
         </button>

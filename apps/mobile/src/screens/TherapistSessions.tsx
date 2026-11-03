@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
@@ -8,8 +8,9 @@ import { useRouteIntent, useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+import { MobileCard, MobileField } from "@mobile/components/mobile-foundation";
+import { ResultState, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
+
 
 /**
  * GL-F05: `endsAt` is null when the session records no duration (the
@@ -138,16 +139,16 @@ export function TherapistSessions() {
     <View>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
-      <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
-        {(list) => (
-          <View style={{ gap: 10 }}>
+      <ResultState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+        {() => (
+          <View style={{ gap: SPACE.sm }}>
             {visibleSessions.map((e) => {
               // Notes saved this visit for THIS session (already persisted).
               const savedHere = saved.filter((n) => n.sessionId === e.id);
               const draft = drafts[e.id] ?? "";
               const canSave = !saving && !!draft.trim();
               return (
-                <Card key={e.id}>
+                <MobileCard key={e.id}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t("openNotesA11y", { title: e.title })}
@@ -162,13 +163,13 @@ export function TherapistSessions() {
                         {e.focus ? ` · ${e.focus}` : ""}
                         </Text>
                       </View>
-                      <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
+                      <StatusBadge label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
                     </View>
                   </Pressable>
                   {openId === e.id && (
                     <View style={s.notes}>
                       <Text style={s.notesHead}>{t("notesHead")}</Text>
-                      <DataState<api.SessionNote[]>
+                      <ResultState<api.SessionNote[]>
                         r={notes}
                         // A session with no history but a just-saved note is
                         // NOT empty — the merged view below must render.
@@ -198,8 +199,9 @@ export function TherapistSessions() {
                             </View>
                           );
                         }}
-                      </DataState>
-                      <TextInput
+                      </ResultState>
+                      <MobileField
+                        label={t("notePlaceholder")}
                         value={draft}
                         onChangeText={(t) => setDrafts((cur) => ({ ...cur, [e.id]: t }))}
                         editable={!saving}
@@ -228,35 +230,35 @@ export function TherapistSessions() {
                       </Pressable>
                     </View>
                   )}
-                </Card>
+                </MobileCard>
               );
             })}
           </View>
         )}
-      </DataState>
+      </ResultState>
       {hasExactIntent && r.status === "success" && visibleSessions.length === 0 ? (
-        <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{stateT("errorBody")}</Text></View>
+        <View><Text style={s.title}>{stateT("errorTitle")}</Text><Text style={s.sub}>{unavailableRecovery}</Text></View>
       ) : null}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  name: { fontSize: 15, fontWeight: "700", color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  notes: { marginTop: 10, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateLine },
-  notesHead: { fontSize: 12.5, fontWeight: "700", color: C.ink, marginBottom: 6 },
-  noteMeta: { fontSize: 11.5, color: C.muted },
-  noteBody: { fontSize: 13.5, color: C.ink, marginTop: 1 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 64, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: 10 },
-  errRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 8 },
-  errText: { flex: 1, color: C.dangerInk, fontWeight: "700", fontSize: 12.5 },
-  retryBtn: { backgroundColor: C.dangerInk, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: SPACE.md },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.sm },
+  name: { fontSize: 14, fontWeight: "700", color: C.ink },
+  meta: { fontSize: 12, color: C.muted, marginTop: 2 },
+  notes: { marginTop: SPACE.sm, paddingTop: SPACE.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateLine },
+  notesHead: { fontSize: 12, fontWeight: "700", color: C.ink, marginBottom: SPACE.xs },
+  noteMeta: { fontSize: 12, color: C.muted },
+  noteBody: { fontSize: 14, color: C.ink, marginTop: 1 },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: SPACE.sm, minHeight: 64, fontSize: 14, color: C.ink, fontWeight: "600", textAlignVertical: "top", marginTop: SPACE.sm },
+  errRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm, backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 8 },
+  errText: { flex: 1, color: C.dangerInk, fontWeight: "700", fontSize: 12 },
+  retryBtn: { backgroundColor: C.dangerInk, borderRadius: RADIUS.chip, paddingHorizontal: 12, paddingVertical: SPACE.xs },
   retryText: { color: "#fff", fontWeight: "800", fontSize: 12 },
   saveBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, alignItems: "center", paddingVertical: 11, marginTop: 8 },
   saveBtnDisabled: { opacity: 0.45 },
-  saveText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
+  saveText: { color: "#fff", fontWeight: "800", fontSize: 14 },
 });

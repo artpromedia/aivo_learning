@@ -172,7 +172,7 @@ export function SecurityCenter() {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <FocusHeading className="font-heading text-3xl font-bold text-ink">{t("title")}</FocusHeading>
-      <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t("subtitle")}</p>
+      <p className="mt-2 max-w-xl text-base leading-relaxed text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 space-y-3">
         {notice && <Banner tone="success">{notice}</Banner>}
@@ -181,7 +181,7 @@ export function SecurityCenter() {
         {!user.twoFactorEnabled && <Banner tone="info">{t("mfaOffHint")}</Banner>}
       </div>
 
-      <h2 className="mb-3 mt-7 text-[13px] font-extrabold uppercase tracking-wide text-primary">
+      <h2 className="mb-3 mt-7 text-sm font-extrabold uppercase tracking-wide text-primary">
         {t("methodsHeading")}
       </h2>
       <div className="space-y-3">
@@ -401,7 +401,7 @@ export function SecurityCenter() {
       {flow.kind === "totp-setup" && (
         <div className="mt-6 rounded-input border border-default bg-card p-5">
           <p className="text-sm font-bold text-ink">{t("totpSetup")}</p>
-          <p className="mt-2 break-all rounded-input bg-surface px-3 py-2 font-mono text-[13px] text-ink">{flow.secret}</p>
+          <p className="mt-2 break-all rounded-input bg-surface px-3 py-2 font-mono text-sm text-ink">{flow.secret}</p>
           <div className="mt-4">
             <OtpInput
               value={code}
@@ -422,7 +422,7 @@ export function SecurityCenter() {
         </div>
       )}
 
-      <h2 className="mb-3 mt-8 text-[13px] font-extrabold uppercase tracking-wide text-primary">
+      <h2 className="mb-3 mt-8 text-sm font-extrabold uppercase tracking-wide text-primary">
         {t("connectHeading")}
       </h2>
       <div className="space-y-3">
@@ -433,7 +433,7 @@ export function SecurityCenter() {
         ))}
       </div>
 
-      <p className="mt-7 rounded-input bg-surface px-4 py-3 text-[13px] leading-snug text-muted">
+      <p className="mt-7 rounded-input bg-surface px-4 py-3 text-sm leading-snug text-muted">
         {t("learnerNote")}
       </p>
     </div>

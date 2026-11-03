@@ -4,6 +4,17 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import messages from "../../../../messages/en.json";
 vi.mock("server-only", () => ({}));
+vi.mock("next-intl/server", async () => {
+  const { default: catalog } = await import("../../../../messages/en.json");
+  const lookup = (path: string) => path.split(".").reduce((value: any, part) => value?.[part], catalog as any);
+  return {
+    getTranslations: async (namespace: string) => Object.assign(
+      (key: string, values: Record<string, unknown> = {}) =>
+        String(lookup(`${namespace}.${key}`)).replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? `{${name}}`)),
+      { has: (key: string) => typeof lookup(`${namespace}.${key}`) === "string" },
+    ),
+  };
+});
 import { SupportViewState, SupportSessionFacts } from "@/app/platform/impersonation/support-view-state/SupportViewState";
 import { PolicyDependencies, PolicyApproval } from "@/app/platform/compliance/PolicyDependencies";
 import { d05MayView } from "../d05-console-links";
@@ -30,6 +41,7 @@ describe("D05 visibility and read-only rendering", () => {
     expect(html).toContain("Permission-limited");
     expect(html).toContain("Unavailable");
     expect(html).toContain(messages.platformB.supportViewState.subtitle);
+    expect(html).toContain("Read-only evidence");
     expect(html).not.toContain("no active session");
     expect(html).not.toContain('href="/platform/audit"');
     expect(html).toContain('href="/platform/impersonation"');
@@ -45,35 +57,39 @@ describe("D05 visibility and read-only rendering", () => {
     const html = renderSupport(<SupportSessionFacts now={Date.parse(readAt)} session={{
       id: "s", actorId: "actor", subjectId: "subject", tenantId: "tenant", startedAt: "2026-10-01T11:00:00Z", endsAt: readAt, reason: "help", justificationTicketId: "ticket", consentId: "consent", consentBasis: "basis", allowWrites: true,
     }} />);
-    for (const text of ["expired-unrecorded", "server did not record an end", "actor", "subject", "tenant", "ticket", "basis", "Unknown — not readable by operators", "not current validity", "wire allowWrites is true", "read-only"]) expect(html).toContain(text);
+    for (const text of ["expired-unrecorded", "server did not record an end event", "actor", "subject", "tenant", "ticket", "basis", "Unknown — not readable by operators", "absence is not established", "wire allowWrites is true", "read-only"]) expect(html).toContain(text);
   });
   it("draft never renders approved; active requires independent approval evidence", () => {
-    const render = (status: string, extra = {}) => renderToStaticMarkup(<PolicyApproval policy={{ version: "v", status, ...extra }} />);
-    expect(render("draft")).toBe("Proposed — pending independent approval");
+    const render = (status: string, extra = {}) => renderSupport(<PolicyApproval policy={{ version: "v", status, ...extra }} />);
+    expect(render("draft")).toBe(messages.platformB.complianceWork.dependencies.policyStatus.draft);
     expect(render("draft").toLowerCase()).not.toContain("approved");
-    expect(render("active")).toContain("approval evidence missing");
-    expect(render("active", { proposed_by: "a", approved_by: "a", approved_at: readAt })).toContain("approval evidence missing");
-    expect(render("active", { proposed_by: "a", approved_by: "b", approved_at: "bad" })).toContain("approval evidence missing");
-    expect(render("active", { proposed_by: "a", approved_by: "b", approved_at: readAt })).toContain("Approved (proposer");
-    expect(render("retired")).toBe("Retired");
-    expect(render("other")).toContain("Unknown policy state");
+    expect(render("active")).toContain(messages.platformB.complianceWork.dependencies.policyStatus.activeMissing);
+    expect(render("active", { proposed_by: "a", approved_by: "a", approved_at: readAt }))
+      .toContain(messages.platformB.complianceWork.dependencies.policyStatus.activeMissing);
+    expect(render("active", { proposed_by: "a", approved_by: "b", approved_at: "bad" }))
+      .toContain(messages.platformB.complianceWork.dependencies.policyStatus.activeMissing);
+    expect(render("active", { proposed_by: "a", approved_by: "b", approved_at: readAt })).toContain("Approved by");
+    expect(render("retired")).toBe(messages.platformB.complianceWork.dependencies.policyStatus.retired);
+    expect(render("other")).toContain(messages.platformB.complianceWork.dependencies.policyStatus.unknown.replace("{status}", messages.platformB.common.unknown));
   });
-  it("hides unauthorized dependency links and preserves refusal", () => {
-    const html = renderToStaticMarkup(<PolicyDependencies billing={{ state: "permission_limited", data: null, readAt }} canModels={false} canStatus={false} canRights={false} canSessions={false} />);
-    expect(html).toContain("Permission-limited: PLATFORM_ADMIN only");
+  it("hides unauthorized dependency links and preserves refusal", async () => {
+    const element = await PolicyDependencies({ billing: { state: "permission_limited", data: null, readAt }, canModels: false, canStatus: false, canRights: false, canSessions: false });
+    const html = renderSupport(element);
+    expect(html).toContain(messages.platformB.complianceWork.dependencies.billingPermissionLimited);
     expect(html).not.toContain("href=");
     expect(html).not.toContain("<button");
-    expect(html).toContain("pending_second_approval remains pending");
+    expect(html).toContain(messages.platformB.complianceWork.dependencies.proposalWrites);
   });
-  it("shows authorized links, proposal presence and versions without approval inflation", () => {
-    const html = renderToStaticMarkup(<PolicyDependencies billing={{ state: "ok", readAt, data: { proposedDefaultPresent: true, policies: [{ version: "v-draft", status: "draft" }] } }} canModels canStatus canRights canSessions />);
-    expect(html).toContain("proposal, not approval");
-    expect(html).toContain("v-draft: Proposed");
+  it("shows authorized links, proposal presence and versions without approval inflation", async () => {
+    const element = await PolicyDependencies({ billing: { state: "ok", readAt, data: { proposedDefaultPresent: true, policies: [{ version: "v-draft", status: "draft" }] } }, canModels: true, canStatus: true, canRights: true, canSessions: true });
+    const html = renderSupport(element);
+    expect(html).toContain(messages.platformB.complianceWork.dependencies.proposalOnly);
+    expect(html).toContain(`v-draft: ${messages.platformB.complianceWork.dependencies.policyStatus.draft}`);
     for (const path of ["/platform/model-readiness", "/platform/intel/campaigns", "/platform/intel/licenses", "/platform/impersonation/support-view-state"]) expect(html).toContain(path);
   });
-  it("distinguishes unavailable and genuine empty policy reads", () => {
-    const render = (billing: Parameters<typeof PolicyDependencies>[0]["billing"]) => renderToStaticMarkup(<PolicyDependencies billing={billing} canModels={false} canStatus={false} canRights={false} canSessions={false} />);
-    expect(render({ state: "unavailable", data: null, readAt })).toContain("Unavailable — needs a successful billing");
-    expect(render({ state: "ok", data: { policies: [], proposedDefaultPresent: false }, readAt })).toContain("No policy versions returned; no approval inferred");
+  it("distinguishes unavailable and genuine empty policy reads", async () => {
+    const render = async (billing: Parameters<typeof PolicyDependencies>[0]["billing"]) => renderSupport(await PolicyDependencies({ billing, canModels: false, canStatus: false, canRights: false, canSessions: false }));
+    expect(await render({ state: "unavailable", data: null, readAt })).toContain(messages.platformB.complianceWork.dependencies.billingUnavailable);
+    expect(await render({ state: "ok", data: { policies: [], proposedDefaultPresent: false }, readAt })).toContain(messages.platformB.complianceWork.dependencies.noPolicyVersions);
   });
 });

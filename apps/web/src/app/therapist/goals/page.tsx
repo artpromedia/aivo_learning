@@ -86,10 +86,10 @@ export default function TherapistGoalsPage() {
         <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">
+          <h1 className="font-heading text-2xl font-bold text-ink">
             {clientName ? t("title", { name: clientName }) : t("titleGeneric")}
           </h1>
-          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
         </div>
         {clientId && !requestedLearnerMissing && !scopeLoading && !scopeError && (
           <div className="flex gap-2.5">
@@ -106,7 +106,7 @@ export default function TherapistGoalsPage() {
                 if (r.status === "success") toast(t("contributedToast"), { tone: "success" });
                 else toast(errorText(r.error, tc("states.errorBody")), { tone: "error" });
               }}
-              className="rounded-[11px] bg-pink-700 px-[18px] py-2.5 text-[13.5px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+              className="rounded-md bg-pink-700 px-[18px] py-2.5 text-sm font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
             >{t("contribute")}</button>
           </div>
         )}
@@ -130,9 +130,9 @@ export default function TherapistGoalsPage() {
               {exactGoals.map((g) => {
                 const c = areaColor(g.area);
                 return (
-                  <div key={g.id} className="rounded-[14px] border border-default bg-card p-5 shadow-card">
+                  <div key={g.id} className="rounded-lg border border-default bg-card p-5 shadow-card">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", c.bg, c.text)}>
+                      <span className={cn("rounded-pill px-2.5 py-1 text-xs font-extrabold", c.bg, c.text)}>
                         {g.area ?? t("areaUnrecorded")}
                       </span>
                       {/* GL-F05: a trial TARGET is not recorded anywhere, so

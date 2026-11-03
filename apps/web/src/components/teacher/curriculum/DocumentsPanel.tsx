@@ -47,7 +47,7 @@ export function DocumentsPanel() {
         <ErrorState onRetry={docs.reload} className="px-4 py-6" />
       )}
       {docs.status === "success" && (docs.data ?? []).length === 0 && (
-        <p className="rounded-input border border-dashed border-default bg-surface/40 px-3 py-5 text-center text-[13px] text-muted">
+        <p className="rounded-input border border-dashed border-default bg-surface/40 px-3 py-5 text-center text-sm text-muted">
           {t("documents.empty")}
         </p>
       )}
@@ -63,14 +63,14 @@ export function DocumentsPanel() {
                 className="rounded-input border border-default bg-surface/40 px-3 py-2.5"
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary/10">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary/10">
                     <FileText className="size-4 text-primary" aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13px] font-extrabold text-ink" title={doc.fileName}>
+                    <div className="truncate text-sm font-extrabold text-ink" title={doc.fileName}>
                       {doc.fileName}
                     </div>
-                    <div className="text-[11.5px] text-muted">
+                    <div className="text-xs text-muted">
                       {humanSize(doc.byteSize)}
                       {doc.uploadedAt ? ` · ${formatDate(doc.uploadedAt)}` : ""}
                     </div>
@@ -85,7 +85,7 @@ export function DocumentsPanel() {
                       variant="secondary"
                       size="sm"
                       shape="rounded"
-                      className="h-8 px-3 text-[12px]"
+                      className="h-8 px-3 text-xs"
                       loading={retryingId === doc.id}
                       onClick={() => retry(doc.id)}
                       leftIcon={<RotateCcw className="size-3.5" aria-hidden />}
@@ -98,7 +98,7 @@ export function DocumentsPanel() {
                     // with the same-origin request).
                     <a
                       href={`/api/bff/family/api/teacher/curriculum/documents/${encodeURIComponent(doc.id)}/download`}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <Download className="size-3.5" aria-hidden />
                       {t("documents.download")}

@@ -3,8 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/primitives/Button";
 import { trackHomeEvent } from "./contract";
+import { HomePrimaryAction } from "./HomePrimaryAction";
 
 /**
  * L1 — exactly one per home, resolved from server state via the role ladder
@@ -29,8 +29,7 @@ export function PrimaryActionCard({
   role: string;
   /** Ladder rung id — analytics only, never rendered. */
   actionType: string;
-  /** Emoji signifier. */
-  icon?: string;
+  icon?: React.ReactNode;
   title: string;
   /** Evidence/due/duration line — server-provided facts only. */
   why?: string;
@@ -58,7 +57,7 @@ export function PrimaryActionCard({
     <section
       aria-labelledby={`${whyId}-title`}
       className={cn(
-        "animate-slide-in-up rounded-panel border border-ws-border bg-ws-panel p-5 motion-reduce:animate-none sm:p-7",
+        "motion-safe:animate-slide-in-up rounded-panel border border-ws-border bg-ws-panel p-5 sm:p-7",
         className,
       )}
     >
@@ -72,23 +71,23 @@ export function PrimaryActionCard({
         {icon && (
           <span
             aria-hidden
-            className="grid size-14 shrink-0 place-items-center rounded-ws-row border border-ws-border bg-card text-[28px]"
+            className="grid size-14 shrink-0 place-items-center rounded-ws-row border border-ws-border bg-card text-2xl"
           >
             {icon}
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">
+          <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-ink">
             {t("nextForYou")}
           </p>
           <h2
             id={`${whyId}-title`}
-            className="mt-1 break-words font-heading text-[21px] font-bold leading-snug tracking-[-0.01em] text-ink sm:text-[23px]"
+            className="mt-1 break-words font-heading text-xl font-bold leading-snug tracking-[-0.01em] text-ink"
           >
             {title}
           </h2>
           {why && (
-            <p id={whyId} className="mt-1.5 break-words text-[14px] text-muted">
+            <p id={whyId} className="mt-1.5 break-words text-sm text-muted">
               {why}
             </p>
           )}
@@ -100,24 +99,19 @@ export function PrimaryActionCard({
               : "w-full sm:ms-auto sm:w-auto",
           )}
         >
-          {href && !disabled ? (
-            <Button shape="rounded" href={href} aria-describedby={why ? whyId : undefined} onClick={act}>
-              {ctaLabel}
-            </Button>
-          ) : (
-            <Button
-              shape="rounded"
-              onClick={act}
-              disabled={disabled}
-              loading={loading}
-              aria-describedby={why ? whyId : undefined}
-            >
-              {ctaLabel}
-            </Button>
-          )}
+          <HomePrimaryAction
+            href={href}
+            onClick={act}
+            disabled={disabled}
+            loading={loading}
+            ariaDescribedBy={why ? whyId : undefined}
+            className="min-h-12"
+          >
+            {ctaLabel}
+          </HomePrimaryAction>
         </div>
       </div>
-      {reassurance && <p className="mt-3 text-[12.5px] text-muted-faint">{reassurance}</p>}
+      {reassurance && <p className="mt-3 text-xs text-muted-faint">{reassurance}</p>}
     </section>
   );
 }

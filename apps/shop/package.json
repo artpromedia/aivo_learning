@@ -20,7 +20,9 @@
     "react-dom": "^19.0.0",
     "stripe": "^20.0.0",
     "postgres": "^3.4.7",
-    "ioredis": "5.10.1"
+    "ioredis": "5.10.1",
+    "@aivo/design-tokens": "workspace:*",
+    "lucide-react": "^0.469.0"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

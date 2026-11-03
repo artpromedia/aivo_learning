@@ -4,7 +4,7 @@
  * hardcode plan or tutor data inline (enforced by the integrity gate).
  *
  * Plans (approved product policy — see docs/help-center-audit.md): four
- * customer-facing tiers — **Free, AIVO Pro, AIVO Premium, AIVO Enterprise**.
+ * customer-facing tiers — **Free, Aivo Pro, Aivo Premium, Aivo Enterprise**.
  * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
  * card required** (PLAN_CATALOG v2026-08-15.1); at trial end the family
  * chooses whether to add a payment method and continue. Free never needs a
@@ -17,7 +17,7 @@
  * model) by the drift gate, so a stale number fails CI instead of shipping.
  *
  * Add-ons (approved product policy): independent per-learner subscriptions
- * layered on a base plan — today only **AIVO Focus**. Add-ons are NOT plans:
+ * layered on a base plan — today only **Aivo Focus**. Add-ons are NOT plans:
  * they never appear as a tier, never change learning content, and cancel
  * independently of the base plan. Their facts are snapshotted in
  * ADDON_REGISTRY below and pinned to @aivo/billing-entitlements ADDON_CATALOG
@@ -71,7 +71,7 @@ export interface PlanFacts {
 export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
     id: "free",
-    name: "AIVO Free",
+    name: "Aivo Free",
     priceLabel: "Free",
     priceCents: 0,
     tagline: "Start learning at no cost, with a weekly usage allowance.",
@@ -93,7 +93,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   },
   {
     id: "pro",
-    name: "AIVO Pro",
+    name: "Aivo Pro",
     priceLabel: "$39.99/learner/month",
     priceCents: 3999,
     tagline: "More learning time and your choice of additional subjects.",
@@ -115,7 +115,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   },
   {
     id: "premium",
-    name: "AIVO Premium",
+    name: "Aivo Premium",
     priceLabel: "$59.99/learner/month",
     priceCents: 5999,
     tagline: "Full access to all 14 tutors and subjects.",
@@ -137,7 +137,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   },
   {
     id: "enterprise",
-    name: "AIVO Enterprise",
+    name: "Aivo Enterprise",
     priceLabel: "Contact Sales",
     priceCents: null,
     tagline: "For schools and districts — sponsored seats, billed by contract.",
@@ -205,20 +205,20 @@ export interface AddOnFacts {
 export const ADDON_REGISTRY: readonly AddOnFacts[] = [
   {
     id: "focus",
-    name: "AIVO Focus",
+    name: "Aivo Focus",
     priceLabel: "$9.99/learner/month",
     priceCents: 999,
-    tagline: "Distraction-free AIVO learning — an optional per-learner add-on.",
+    tagline: "Distraction-free Aivo learning — an optional per-learner add-on.",
     selfServe: true,
     trialDays: 0,
     eligibleBasePlans: ["free", "pro", "premium"],
     enterpriseContractEligible: true,
     changesLearningContent: false,
     features: [
-      "Keeps AIVO lessons, homework, and quizzes front and center during a Focus session",
+      "Keeps Aivo lessons, homework, and quizzes front and center during a Focus session",
       "Works with Free, Pro, and Premium — the base plan is unchanged",
       "One subscription covers the learner's linked personal devices",
-      "Included on the AIVO Pad at no extra charge",
+      "Included on the Aivo Pad at no extra charge",
       "No free trial — starts right away; cancel anytime, independently of the base plan",
     ],
   },

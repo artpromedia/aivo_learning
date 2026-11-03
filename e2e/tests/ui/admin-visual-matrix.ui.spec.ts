@@ -55,14 +55,21 @@ test.describe("admin visual fixture matrix (doc 16, customer shells)", () => {
         await signInAs(context, baseURL!, shell.role);
         const page = await context.newPage();
         await page.goto("/admin");
-        await page.getByRole("navigation", { name: "Main navigation" }).locator("visible=true").first().waitFor();
+        // The rail is the navigation on wide shells; below the drawer breakpoint
+        // the only visible navigation affordance is the drawer trigger.
+        await page
+          .getByRole("navigation", { name: "Main navigation" })
+          .or(page.getByRole("button", { name: "Open navigation" }))
+          .filter({ visible: true })
+          .first()
+          .waitFor();
         // The dashboard content is part of the golden — wait for the main
         // region and the network to settle so the captured state (loaded or
         // an honest unavailable card) is the stable one.
         await page.getByRole("main").waitFor();
         await page.waitForLoadState("networkidle");
         await expect(page).toHaveScreenshot(`admin-shell-${shell.slug}-${vp.width}.png`, {
-mask: [
+          mask: [
             page.locator("[role=status]"),
             page.locator("[data-provenance]"),
             // Per-request correlation id — a fresh value on every render.

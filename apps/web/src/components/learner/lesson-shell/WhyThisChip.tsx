@@ -22,7 +22,7 @@ export function WhyThisChip({ text }: { text: string }) {
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "inline-flex min-h-[44px] items-center gap-1 rounded-pill border-[1.5px] border-dashed border-violet-300 bg-violet-50 px-3 py-1 text-[11.5px] font-extrabold text-violet-700 hover:bg-violet-100 focus-visible:ring-violet-400",
+          "inline-flex min-h-[44px] items-center gap-1 rounded-pill border-[1.5px] border-dashed border-violet-300 bg-violet-50 px-3 py-1 text-xs font-extrabold text-violet-700 hover:bg-violet-100 focus-visible:ring-violet-400",
           FOCUS_RING,
         )}
       >
@@ -32,7 +32,7 @@ export function WhyThisChip({ text }: { text: string }) {
         <div
           id={id}
           role="note"
-          className="absolute left-0 top-[calc(100%+6px)] z-20 w-64 rounded-[14px] bg-violet-950 px-3.5 py-3 text-[12.5px] font-semibold leading-relaxed text-violet-50 shadow-modal motion-safe:animate-pop-in"
+          className="absolute left-0 top-[calc(100%+6px)] z-20 w-64 rounded-lg bg-violet-950 px-3.5 py-3 text-xs font-semibold leading-relaxed text-violet-50 shadow-modal motion-safe:animate-pop-in"
         >
           {text}
         </div>

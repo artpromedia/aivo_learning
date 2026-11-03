@@ -964,12 +964,6 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     note: "Queued outbox endpoint, replayed later with its recorded method (POST).",
   },
   {
-    file: "apps/mobile/src/lib/learning-experience/api.ts",
-    expr: "\"/api/bff/family/api/family\"",
-    covers: [],
-    note: "Unused constant in the mobile learning-experience client.",
-  },
-  {
     file: "apps/mobile/src/lib/learning-experience/offlinePackages.ts",
     expr: "\"/api/bff/learning/api/learning\"",
     covers: ["GET learning /api/learning/offline/grants/:param/assets/:param"],

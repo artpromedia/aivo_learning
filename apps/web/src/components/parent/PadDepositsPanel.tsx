@@ -185,22 +185,22 @@ function DepositInbox() {
       data-testid="pad-deposits"
       aria-busy={busy || refreshing}
       className={cn(
-        "rounded-[18px] border border-default bg-card p-5 shadow-card",
+        "rounded-lg border border-default bg-card p-5 shadow-card",
         styles.controls,
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="font-heading text-[15px] font-bold text-ink">
+        <h2 className="font-heading text-base font-bold text-ink">
           {t("title")}
         </h2>
         <Link
           href="/aivo-pad"
-          className="text-[12.5px] font-extrabold text-primary underline"
+          className="text-xs font-extrabold text-primary underline"
         >
           {t("openPad")} →
         </Link>
       </div>
-      <p className="mt-0.5 text-[13px] text-muted">
+      <p className="mt-0.5 text-sm text-muted">
         {t("subtitle")} {t("note")}
       </p>
       {refreshButton}
@@ -270,7 +270,7 @@ function DepositInbox() {
                 </dl>
               )}
             </div>
-            <span className="font-heading text-[15px] font-bold text-ink">
+            <span className="font-heading text-base font-bold text-ink">
               {money(d)}
             </span>
             <span

@@ -47,6 +47,11 @@ tags:
       id: "learner-detail-root"
       text: "${MAESTRO_LEARNER_ID}"
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "${MAESTRO_LEARNER_A_NAME}.*"
+    direction: UP
+    timeout: 20000
 - extendedWaitUntil:
     visible: "${MAESTRO_LEARNER_A_NAME}.*"
     timeout: 10000

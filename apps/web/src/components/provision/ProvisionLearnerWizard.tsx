@@ -84,6 +84,15 @@ export function ProvisionLearnerWizard({
 }) {
   const showSchoolPicker = audience === "district";
   const ts = useTranslations("provision.supportNeeds");
+  const fullNameInputId = React.useId();
+  const gradeSelectId = React.useId();
+  const guardianEmailInputId = React.useId();
+  const guardianNameInputId = React.useId();
+  const teacherEmailInputId = React.useId();
+  const schoolSelectId = React.useId();
+  const zipCodeInputId = React.useId();
+  const countryInputId = React.useId();
+  const regionInputId = React.useId();
   const stepLabels = [STEPS[0], ts("stepLabel"), ...STEPS.slice(1)];
   const [step, setStep] = React.useState(0);
   const [form, setForm] = React.useState<Form>(EMPTY);
@@ -169,13 +178,13 @@ export function ProvisionLearnerWizard({
           <React.Fragment key={label}>
             <div className="flex items-center gap-2">
               <span
-                className={`grid size-7 place-items-center rounded-full text-[12.5px] font-bold ${
-                  i < step ? "bg-primary text-white" : i === step ? "bg-primary/15 text-primary" : "bg-slate-100 text-muted-faint"
+                className={`grid size-7 place-items-center rounded-full text-xs font-bold ${
+                  i < step ? "bg-action text-action-fg" : i === step ? "bg-action/10 text-action" : "bg-surface text-muted-faint"
                 }`}
               >
                 {i < step ? <Check className="size-4" aria-hidden /> : i + 1}
               </span>
-              <span className={`hidden text-[12.5px] font-extrabold sm:inline ${i === step ? "text-ink" : "text-muted-faint"}`}>
+              <span className={`hidden text-xs font-extrabold sm:inline ${i === step ? "text-ink" : "text-muted-faint"}`}>
                 {label}
               </span>
             </div>
@@ -184,14 +193,14 @@ export function ProvisionLearnerWizard({
         ))}
       </div>
 
-      <div className="rounded-[18px] border border-default bg-card p-6 shadow-card">
+      <div className="rounded-md border border-default bg-card p-5 sm:p-6">
         {step === 0 && (
-          <Section icon={<GraduationCap className="size-5 text-primary" />} title="About the learner" sub="Their name and grade help us place the right curriculum.">
-            <Field label="Full name" required>
-              <input className={inputCls} value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Jordan Rivera" />
+          <Section icon={<GraduationCap className="size-5 text-action" />} title="About the learner" sub="Their name and grade help us place the right curriculum.">
+            <Field label="Full name" required htmlFor={fullNameInputId}>
+              <input id={fullNameInputId} className={inputCls} value={form.name} onChange={(e) => set({ name: e.target.value })} placeholder="e.g. Jordan Rivera" />
             </Field>
-            <Field label="Grade">
-              <select className={inputCls} value={form.gradeLevel} onChange={(e) => set({ gradeLevel: e.target.value })}>
+            <Field label={ts("gradeLabel")} htmlFor={gradeSelectId}>
+              <select id={gradeSelectId} className={inputCls} value={form.gradeLevel} onChange={(e) => set({ gradeLevel: e.target.value })}>
                 <option value="">Not specified</option>
                 {GRADES.map((g) => (
                   <option key={g} value={g}>{g}</option>
@@ -202,9 +211,9 @@ export function ProvisionLearnerWizard({
         )}
 
         {step === 1 && (
-          <Section icon={<HeartHandshake className="size-5 text-primary" />} title={ts("title")} sub={ts("sub")}>
+          <Section icon={<HeartHandshake className="size-5 text-action" />} title={ts("title")} sub={ts("sub")}>
             <fieldset>
-              <legend className="mb-1.5 block text-[13px] font-extrabold text-ink">{ts("iepLabel")}</legend>
+              <legend className="mb-1.5 block text-sm font-extrabold text-ink">{ts("iepLabel")}</legend>
               <div className="flex gap-2">
                 {IEP_ON_FILE.map((o) => (
                   <button
@@ -213,8 +222,8 @@ export function ProvisionLearnerWizard({
                     aria-pressed={form.hasIep === o}
                     data-testid={`support-iep-${o}`}
                     onClick={() => set({ hasIep: form.hasIep === o ? "" : o })}
-                    className={`min-h-11 flex-1 rounded-[11px] border px-3 text-[13.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      form.hasIep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-card text-muted-strong"
+                    className={`min-h-11 flex-1 rounded-md border px-3 text-sm font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
+                      form.hasIep === o ? "border-action bg-action/5 text-action" : "border-default bg-card text-muted-strong"
                     }`}
                   >
                     {ts(`iep.${o}`)}
@@ -236,15 +245,15 @@ export function ProvisionLearnerWizard({
               </select>
             </Field>
             <fieldset>
-              <legend className="mb-1.5 block text-[13px] font-extrabold text-ink">{ts("sensoryLabel")}</legend>
+              <legend className="mb-1.5 block text-sm font-extrabold text-ink">{ts("sensoryLabel")}</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {SENSORY_FLAGS.map((f) => {
                   const checked = form.sensoryFlags.includes(f);
                   return (
-                    <label key={f} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[11px] border border-default bg-card px-3 text-[13.5px] text-ink">
+                    <label key={f} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-default bg-card px-3 text-sm text-ink">
                       <input
                         type="checkbox"
-                        className="size-4 accent-[var(--color-primary)]"
+                        className="size-4 accent-[var(--action-bg)]"
                         checked={checked}
                         data-testid={`support-sensory-${f}`}
                         onChange={() =>
@@ -257,27 +266,27 @@ export function ProvisionLearnerWizard({
                 })}
               </div>
             </fieldset>
-            <p className="rounded-[12px] bg-primary/5 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-muted">{ts("assessmentWins")}</p>
+            <p className="rounded-md bg-action/5 px-3.5 py-2.5 text-xs leading-relaxed text-muted">{ts("assessmentWins")}</p>
           </Section>
         )}
 
         {step === GUARDIAN_STEP && (
-          <Section icon={<Mail className="size-5 text-primary" />} title="Guardian" sub="The guardian receives an onboarding invite to complete the parent assessment and help their child through the first activities.">
-            <Field label="Guardian email" required>
-              <input className={inputCls} type="email" value={form.guardianEmail} onChange={(e) => set({ guardianEmail: e.target.value })} placeholder="Guardian's email address" />
+          <Section icon={<Mail className="size-5 text-action" />} title="Guardian" sub="The guardian receives an onboarding invite to complete the parent assessment and help their child through the first activities.">
+            <Field label="Guardian email" required htmlFor={guardianEmailInputId}>
+              <input id={guardianEmailInputId} className={inputCls} type="email" value={form.guardianEmail} onChange={(e) => set({ guardianEmail: e.target.value })} placeholder="Guardian's email address" />
               {form.guardianEmail && !EMAIL_RE.test(form.guardianEmail.trim()) && (
-                <p className="mt-1 text-[12.5px] font-semibold text-error">Enter a valid email address.</p>
+                <p className="mt-1 text-xs font-semibold text-journey-status-failure-fg">Enter a valid email address.</p>
               )}
             </Field>
-            <Field label="Guardian name">
-              <input className={inputCls} value={form.guardianName} onChange={(e) => set({ guardianName: e.target.value })} placeholder="Optional" />
+            <Field label="Guardian name" htmlFor={guardianNameInputId}>
+              <input id={guardianNameInputId} className={inputCls} value={form.guardianName} onChange={(e) => set({ guardianName: e.target.value })} placeholder="Optional" />
             </Field>
           </Section>
         )}
 
         {step === GUARDIAN_STEP + 1 && (
           <Section
-            icon={<UserPlus className="size-5 text-primary" />}
+            icon={<UserPlus className="size-5 text-action" />}
             title="Teacher (optional)"
             sub={
               audience === "teacher"
@@ -285,20 +294,20 @@ export function ProvisionLearnerWizard({
                 : "Link a teacher to this learner's caseload. If they don't have an account yet, they'll get an invite."
             }
           >
-            <Field label="Teacher email">
-              <input className={inputCls} type="email" value={form.teacherEmail} onChange={(e) => set({ teacherEmail: e.target.value })} placeholder="Teacher's email address (optional)" />
+            <Field label="Teacher email" htmlFor={teacherEmailInputId}>
+              <input id={teacherEmailInputId} className={inputCls} type="email" value={form.teacherEmail} onChange={(e) => set({ teacherEmail: e.target.value })} placeholder="Teacher's email address (optional)" />
               {form.teacherEmail && !EMAIL_RE.test(form.teacherEmail.trim()) && (
-                <p className="mt-1 text-[12.5px] font-semibold text-error">Enter a valid email address.</p>
+                <p className="mt-1 text-xs font-semibold text-journey-status-failure-fg">Enter a valid email address.</p>
               )}
             </Field>
           </Section>
         )}
 
         {step === GUARDIAN_STEP + 2 && (
-          <Section icon={<School className="size-5 text-primary" />} title="School & location" sub="The location resolves the curriculum framework automatically; you can override it later.">
+          <Section icon={<School className="size-5 text-action" />} title="School & location" sub="The location resolves the curriculum framework automatically; you can override it later.">
             {showSchoolPicker ? (
-              <Field label="School">
-                <select className={inputCls} value={form.schoolId} onChange={(e) => set({ schoolId: e.target.value })}>
+              <Field label="School" htmlFor={schoolSelectId}>
+                <select id={schoolSelectId} className={inputCls} value={form.schoolId} onChange={(e) => set({ schoolId: e.target.value })}>
                   <option value="">No specific school</option>
                   {(schools.data ?? []).map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
@@ -306,36 +315,36 @@ export function ProvisionLearnerWizard({
                 </select>
               </Field>
             ) : (
-              <p className="rounded-[12px] bg-primary/5 px-3.5 py-2.5 text-[13px] text-muted">
+              <p className="rounded-md bg-action/5 px-3.5 py-2.5 text-sm text-muted">
                 The learner will be added to your school.
               </p>
             )}
             <div className="grid grid-cols-2 gap-3">
-              <Field label="ZIP / postal code">
-                <input className={inputCls} value={form.zipCode} onChange={(e) => set({ zipCode: e.target.value })} placeholder="e.g. 94016" />
+              <Field label="ZIP / postal code" htmlFor={zipCodeInputId}>
+                <input id={zipCodeInputId} className={inputCls} value={form.zipCode} onChange={(e) => set({ zipCode: e.target.value })} placeholder="e.g. 94016" />
               </Field>
-              <Field label="Country">
-                <input className={inputCls} value={form.country} onChange={(e) => set({ country: e.target.value })} placeholder="US" />
+              <Field label="Country" htmlFor={countryInputId}>
+                <input id={countryInputId} className={inputCls} value={form.country} onChange={(e) => set({ country: e.target.value })} placeholder="US" />
               </Field>
             </div>
-            <Field label="State / region">
-              <input className={inputCls} value={form.region} onChange={(e) => set({ region: e.target.value })} placeholder="Optional" />
+            <Field label="State / region" htmlFor={regionInputId}>
+              <input id={regionInputId} className={inputCls} value={form.region} onChange={(e) => set({ region: e.target.value })} placeholder="Optional" />
             </Field>
 
             {/* Live curriculum preview — the exact resolver create-learner runs. */}
-            <div className="mt-1 rounded-[12px] border border-default bg-surface px-3.5 py-3">
-              <div className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
+            <div className="mt-1 rounded-md border border-default bg-surface px-3.5 py-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-faint">
                 <MapPin className="size-3.5" aria-hidden /> Curriculum preview
               </div>
               {previewing ? (
-                <p className="mt-1 text-[13px] text-muted">Resolving…</p>
+                <p className="mt-1 text-sm text-muted">Resolving…</p>
               ) : preview?.curriculumFramework ? (
-                <p className="mt-1 text-[13.5px] text-ink">
+                <p className="mt-1 text-sm text-ink">
                   <span className="font-bold">{preview.curriculumFramework}</span>
                   {preview.districtName ? <span className="text-muted"> · {preview.districtName}</span> : null}
                 </p>
               ) : (
-                <p className="mt-1 text-[13px] text-muted-faint">
+                <p className="mt-1 text-sm text-muted-faint">
                   Enter a ZIP / country to preview the matched curriculum. Without a location, curriculum
                   alignment needs manual review.
                 </p>
@@ -345,8 +354,8 @@ export function ProvisionLearnerWizard({
         )}
 
         {step === REVIEW_STEP && (
-          <Section icon={<ClipboardCheck className="size-5 text-primary" />} title="Review" sub="Confirm the details before provisioning.">
-            <dl className="divide-y divide-default rounded-[12px] border border-default">
+          <Section icon={<ClipboardCheck className="size-5 text-action" />} title="Review" sub="Confirm the details before provisioning.">
+            <dl className="divide-y divide-default rounded-md border border-default">
               <Row k="Learner" v={form.name + (form.gradeLevel ? ` · Grade ${form.gradeLevel}` : "")} />
               <Row k={ts("reviewLabel")} v={supportSummary(form, ts)} />
               <Row k="Guardian" v={`${form.guardianEmail}${form.guardianName ? ` (${form.guardianName})` : ""}`} />
@@ -355,17 +364,17 @@ export function ProvisionLearnerWizard({
               <Row k="Curriculum" v={preview?.curriculumFramework ? preview.curriculumFramework + (preview.districtName ? ` · ${preview.districtName}` : "") : "Pending review"} />
               <Row k="Location" v={[form.zipCode, form.region, form.country].filter(Boolean).join(", ") || "—"} />
             </dl>
-            {error && <p className="mt-3 rounded-[12px] bg-red-50 px-3.5 py-2.5 text-[13px] font-semibold text-error">{error}</p>}
+            {error && <p className="mt-3 rounded-md border border-journey-status-failure-border bg-journey-status-failure-bg px-3.5 py-2.5 text-sm font-semibold text-journey-status-failure-fg">{error}</p>}
           </Section>
         )}
 
         <div className="mt-6 flex items-center justify-between">
           {step > 0 ? (
-            <button type="button" onClick={() => setStep((s) => s - 1)} className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-muted hover:text-ink">
+            <button type="button" onClick={() => setStep((s) => s - 1)} className="inline-flex items-center gap-1.5 rounded-sm text-sm font-extrabold text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
               <ArrowLeft className="size-4" aria-hidden /> Back
             </button>
           ) : (
-            <Link href={backHref} className="text-[14px] font-extrabold text-muted hover:text-ink">Cancel</Link>
+            <Link href={backHref} className="rounded-sm text-sm font-extrabold text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">Cancel</Link>
           )}
 
           {step < REVIEW_STEP ? (
@@ -373,7 +382,7 @@ export function ProvisionLearnerWizard({
               type="button"
               disabled={!stepValid(step)}
               onClick={() => setStep((s) => s + 1)}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-primary px-5 py-2.5 font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-5 font-heading text-base font-semibold text-action-fg hover:bg-action-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               Continue <ArrowRight className="size-4" aria-hidden />
             </button>
@@ -382,7 +391,7 @@ export function ProvisionLearnerWizard({
               type="button"
               disabled={busy || !stepValid(GUARDIAN_STEP)}
               onClick={submit}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-primary px-5 py-2.5 font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-5 font-heading text-base font-semibold text-action-fg hover:bg-action-hover disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {busy ? "Provisioning…" : "Provision learner"} <Check className="size-4" aria-hidden />
             </button>
@@ -422,16 +431,16 @@ function ProvisionResult({
   const tch = result.provisioning?.teacher;
   return (
     <div className="mx-auto max-w-[600px]">
-      <div className="rounded-[18px] border border-default bg-card p-7 shadow-card">
+      <div className="rounded-md border border-default bg-card p-5 sm:p-7">
         <div className="mb-3.5 grid size-[64px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-9 text-emerald-500" strokeWidth={2.4} aria-hidden />
         </div>
-        <h1 className="font-heading text-[24px] font-bold text-ink">{result.learner.name} is provisioned</h1>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
+        <h1 className="font-heading text-2xl font-bold text-ink">{result.learner.name} is provisioned</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
           The learner is set up{schoolName ? ` at ${schoolName}` : ""}. Here&apos;s what happened next.
         </p>
 
-        <dl className="mt-5 divide-y divide-default rounded-[12px] border border-default">
+        <dl className="mt-5 divide-y divide-default rounded-md border border-default">
           <Row k="Curriculum" v={result.learner.curriculumFramework || result.learner.districtName || "Pending review"} />
           {g && (
             <Row
@@ -460,14 +469,14 @@ function ProvisionResult({
         </dl>
 
         {g?.inviteUrl && (
-          <div className="mt-4 rounded-[12px] bg-amber-50 px-3.5 py-3">
-            <p className="text-[12.5px] font-extrabold text-amber-800">Dev invite link (email not configured)</p>
+          <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-3">
+            <p className="text-xs font-extrabold text-amber-800">Dev invite link (email not configured)</p>
             <div className="mt-1.5 flex items-center gap-2">
-              <code className="flex-1 truncate rounded bg-white px-2 py-1 text-[12px] text-amber-900">{g.inviteUrl}</code>
+              <code className="flex-1 truncate rounded bg-white px-2 py-1 text-xs text-amber-900">{g.inviteUrl}</code>
               <button
                 type="button"
                 onClick={() => navigator.clipboard?.writeText(g.inviteUrl!)}
-                className="inline-flex items-center gap-1 rounded-[8px] bg-amber-200 px-2 py-1 text-[12px] font-extrabold text-amber-900"
+                className="inline-flex min-h-9 items-center gap-1 rounded-sm bg-amber-200 px-2 py-1 text-xs font-extrabold text-amber-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
                 <Copy className="size-3.5" aria-hidden /> Copy
               </button>
@@ -475,11 +484,11 @@ function ProvisionResult({
           </div>
         )}
 
-        <div className="mt-6 flex items-center gap-3">
-          <button type="button" onClick={onAnother} className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-primary px-5 py-2.5 font-heading text-[15px] font-semibold text-white shadow-purple">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={onAnother} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-5 font-heading text-base font-semibold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
             Provision another <ArrowRight className="size-4" aria-hidden />
           </button>
-          <Link href={backHref} className="text-[14px] font-extrabold text-muted hover:text-ink">Done</Link>
+          <Link href={backHref} className="rounded-sm text-sm font-extrabold text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">Done</Link>
         </div>
       </div>
     </div>
@@ -487,14 +496,14 @@ function ProvisionResult({
 }
 
 const inputCls =
-  "w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-[14.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "w-full rounded-md border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 function Section({ icon, title, sub, children }: { icon: React.ReactNode; title: string; sub: string; children: React.ReactNode }) {
   return (
     <div>
-      <span className="mb-3 inline-flex size-[44px] items-center justify-center rounded-[13px] bg-primary/10">{icon}</span>
-      <h2 className="font-heading text-[20px] font-bold text-ink">{title}</h2>
-      <p className="mb-5 mt-1 text-[13.5px] leading-relaxed text-muted">{sub}</p>
+      <span className="mb-3 inline-flex size-[44px] items-center justify-center rounded-md bg-action/10">{icon}</span>
+      <h2 className="font-heading text-xl font-bold text-ink">{title}</h2>
+      <p className="mb-5 mt-1 text-sm leading-relaxed text-muted">{sub}</p>
       <div className="space-y-4">{children}</div>
     </div>
   );
@@ -513,9 +522,9 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-extrabold text-ink">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-extrabold text-ink">
         {label}
-        {required && <span className="text-error"> *</span>}
+        {required && <span className="text-journey-status-failure-fg"> *</span>}
       </label>
       {children}
     </div>
@@ -525,8 +534,8 @@ function Field({
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex items-start justify-between gap-4 px-3.5 py-2.5">
-      <dt className="text-[13px] font-extrabold text-muted-faint">{k}</dt>
-      <dd className="text-right text-[13.5px] font-semibold text-ink">{v}</dd>
+      <dt className="text-sm font-extrabold text-muted-faint">{k}</dt>
+      <dd className="text-right text-sm font-semibold text-ink">{v}</dd>
     </div>
   );
 }

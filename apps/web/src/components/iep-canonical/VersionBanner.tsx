@@ -52,22 +52,22 @@ export function VersionBanner({
       )}
       <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1">
         <span aria-hidden="true">{meta.glyph}</span>
-        <span className="text-[13px] font-extrabold tracking-wide">{meta.label}</span>
-        <span className="text-[13px] font-bold">— Version {versionNumber}</span>
+        <span className="text-sm font-extrabold tracking-wide">{meta.label}</span>
+        <span className="text-sm font-bold">— Version {versionNumber}</span>
         {effectiveStart && (
-          <span className="text-[12.5px] font-semibold opacity-90">
+          <span className="text-xs font-semibold opacity-90">
             effective {effectiveStart}
             {effectiveEnd ? ` – ${effectiveEnd}` : ""}
           </span>
         )}
       </div>
       {isDraft && (
-        <p className="relative mt-1 text-[12.5px] font-semibold">
+        <p className="relative mt-1 text-xs font-semibold">
           Draft amendment — the changes shown here are proposed and are not yet part of the legal record.
         </p>
       )}
       {isHistorical && (
-        <p className="relative mt-1 text-[12.5px] font-semibold">
+        <p className="relative mt-1 text-xs font-semibold">
           {supersededByVersionNumber != null
             ? `Superseded by Version ${supersededByVersionNumber}.`
             : "Superseded — successor version is unavailable in this view."}

@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { View, Text, StyleSheet, Platform } from "react-native";
+import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import type {
@@ -11,8 +11,8 @@ import { useApp, useRouteIntent, useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
-import { GradientButton, OutlineButton } from "@mobile/components/ui";
+import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, resultState, type ParentResult } from "@mobile/components/mobile-parent";
+import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
 import {
   getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported,
   showManageSubscriptions, type IapProduct,
@@ -120,6 +120,8 @@ function EntitlementCard({
 }) {
   const t = useTranslations("parent.focus");
   const tm = useTranslations("mobile.pages.parentFocus");
+  const mp = useTranslations("mobileParent");
+  const foundation = useTranslations("mobileFoundation");
   const tid = useSessionTenantId();
   const { setScreen } = useApp();
   const entR = useData<FocusEntitlementWire | undefined>(
@@ -205,11 +207,11 @@ function EntitlementCard({
         if (verify.data?.pending) { setNotice(tm("pendingStore")); return; }
       }
       const active = await confirmActivation();
-      setNotice(active ? tm("activated", { learner: learnerName(learner) }) : t("entitlement.confirmSlow"));
+      setNotice(active ? mp("parentFocus.activated", { learner: learnerName(learner) }) : t("entitlement.confirmSlow"));
     } finally {
       setBusy(null);
     }
-  }, [busy, tid, learner.id, learnerName(learner), playProduct, t, tm, confirmActivation]);
+  }, [busy, tid, learner, playProduct, t, tm, mp, confirmActivation, focusInRelease]);
 
   const restore = React.useCallback(async () => {
     if (busy) return;
@@ -232,11 +234,11 @@ function EntitlementCard({
         if (res.status !== "success") { setError(tm("restoreFailed")); return; }
       }
       const active = await confirmActivation();
-      setNotice(active ? tm("restored", { learner: learnerName(learner) }) : t("entitlement.state.reconciliation_delayed"));
+      setNotice(active ? mp("parentFocus.restored", { learner: learnerName(learner) }) : t("entitlement.state.reconciliation_delayed"));
     } finally {
       setBusy(null);
     }
-  }, [busy, tid, learnerName(learner), t, tm, confirmActivation]);
+  }, [busy, tid, learner, t, tm, mp, confirmActivation]);
 
   const manage = React.useCallback(async () => {
     if (busy) return;
@@ -252,12 +254,15 @@ function EntitlementCard({
   }, [busy, source, setScreen]);
 
   const displayState = ent ? displayStateOf(ent) : "not_purchased";
-  const originLabel = t(`entitlement.origin.${source === "none" ? "stripe" : source}` as never);
+  const originLabel = source === "none"
+    ? mp("common.unavailable")
+    : t(`entitlement.origin.${source}` as never);
 
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("entitlement.title")}</Text>
-      <DataState r={entR} isEmpty={() => false}>
+      {source === "none" ? <Text style={s.body}>{foundation("unavailableBody")}</Text> : null}
+      <ParentResultBoundary result={entR} isEmpty={() => false}>
         {() => (
           <View style={{ gap: 8 }}>
             <Text style={s.stateLine}>{t(`entitlement.state.${displayState}` as never)}</Text>
@@ -275,7 +280,7 @@ function EntitlementCard({
             ) : granted ? (
               <View style={{ gap: 8 }}>
                 <Text style={s.hint}>{t("entitlement.cancelIndependent")}</Text>
-                <OutlineButton
+                <MobileButton variant="outline"
                   label={source === "stripe"
                     ? t("entitlement.manageWeb")
                     : t("entitlement.manageStore", { origin: originLabel })}
@@ -297,11 +302,11 @@ function EntitlementCard({
                 </Text>
                 <Text style={s.hint}>{t("addonCard.noTrial")}</Text>
                 <Text style={s.hint}>{t("addonCard.cancelIndependence")}</Text>
-                <GradientButton
+                <MobileButton
                   label={busy === "purchase" ? tm("purchasing") : tm("purchaseCta")}
                   onPress={purchase}
                 />
-                <OutlineButton
+                <MobileButton variant="outline"
                   label={busy === "restore" ? tm("restoring") : tm("restoreCta")}
                   onPress={restore}
                 />
@@ -311,7 +316,7 @@ function EntitlementCard({
             )}
           </View>
         )}
-      </DataState>
+      </ParentResultBoundary>
     </View>
   );
 }
@@ -384,6 +389,15 @@ function SessionCard({
     }
   }, [active, busy, releaseInFlight, learner.id, t]);
 
+  if (sessionsR.status !== "success") {
+    return (
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{t("session.title")}</Text>
+        <FocusReadState result={sessionsR} />
+      </View>
+    );
+  }
+
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("session.title")}</Text>
@@ -408,7 +422,7 @@ function SessionCard({
           ) : null}
           {error ? <Text style={s.error} accessibilityLiveRegion="assertive">{error}</Text> : null}
           {!releaseInFlight ? (
-            <OutlineButton
+            <MobileButton variant="outline"
               label={busy
                 ? t("release.requesting")
                 : release && RELEASE_DEAD.has(release.state)
@@ -452,7 +466,7 @@ function DevicesCard({ learner, bump }: { learner: Learner; bump: number }) {
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("devices.title")}</Text>
-      <DataState r={devicesR} isEmpty={(rows) => rows.length === 0}>
+      <ParentResultBoundary result={devicesR} isEmpty={(rows) => (rows ?? []).length === 0}>
         {(rows) => (
           <View style={{ gap: 10 }}>
             {rows.map((d) => (
@@ -493,7 +507,7 @@ function DevicesCard({ learner, bump }: { learner: Learner; bump: number }) {
             ))}
           </View>
         )}
-      </DataState>
+      </ParentResultBoundary>
     </View>
   );
 }
@@ -567,6 +581,16 @@ function PairingCard({ learner, onLinked }: { learner: Learner; onLinked: () => 
     [busy, learner.id, onLinked, t],
   );
 
+  if (pairingsR.status !== "success") {
+    return (
+      <View style={s.card}>
+        <Text style={s.cardTitle}>{t("pairing.title")}</Text>
+        <Text style={s.hint}>{t("pairing.subtitle", { learner: learnerName(learner) })}</Text>
+        <FocusReadState result={pairingsR} />
+      </View>
+    );
+  }
+
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("pairing.title")}</Text>
@@ -585,7 +609,7 @@ function PairingCard({ learner, onLinked }: { learner: Learner; onLinked: () => 
             <Text style={s.error}>{t("pairing.reassignNotice")}</Text>
           ) : null}
           {error ? <Text style={s.error} accessibilityLiveRegion="assertive">{error}</Text> : null}
-          <GradientButton
+          <MobileButton
             label={busy === "confirm"
               ? t("pairing.confirming")
               : pending.reassignFromLearnerId
@@ -593,7 +617,7 @@ function PairingCard({ learner, onLinked }: { learner: Learner; onLinked: () => 
                 : t("pairing.confirmCta")}
             onPress={() => resolve(pending.id, "confirm", pending.reassignFromLearnerId ? true : undefined)}
           />
-          <OutlineButton label={t("pairing.declineCta")} onPress={() => resolve(pending.id, "decline")} />
+          <MobileButton variant="outline" label={t("pairing.declineCta")} onPress={() => resolve(pending.id, "decline")} />
         </View>
       ) : minted ? (
         <View style={{ gap: 8, marginTop: 8 }}>
@@ -607,12 +631,27 @@ function PairingCard({ learner, onLinked }: { learner: Learner; onLinked: () => 
       ) : (
         <View style={{ marginTop: 8 }}>
           {error ? <Text style={s.error}>{error}</Text> : null}
-          <GradientButton
+          <MobileButton
             label={busy === "mint" ? t("pairing.minting") : t("pairing.mintCta")}
             onPress={mint}
           />
         </View>
       )}
+    </View>
+  );
+}
+
+function FocusReadState<T>({ result }: { result: ParentResult<T> }) {
+  const state = resultState(result);
+  if (!state.kind) return null;
+  const code = String(result.error?.code ?? "").toUpperCase();
+  const expiredSession = ["401", "SVC_401"].includes(code);
+  const kind = state.kind === "error" && !expiredSession ? "unavailable" : state.kind;
+  return (
+    <View>
+      {state.connection
+        ? <MobileConnectionBanner {...state.connection} />
+        : <ParentResultPanel kind={kind} onRetry={state.onRetry} />}
     </View>
   );
 }
@@ -627,23 +666,23 @@ const s = StyleSheet.create({
   sub: { fontFamily: FONT.adult, fontSize: 14, color: C.muted, marginBottom: 4 },
   pickerRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8,
     borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card,
     minHeight: 44, justifyContent: "center",
   },
-  chipOn: { backgroundColor: C.primaryWash, borderColor: C.primary },
-  chipText: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 14, color: C.ink },
-  chipTextOn: { color: C.primary },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 14, gap: 6, ...shadow(1) },
+  chipOn: { backgroundColor: C.actionBg, borderColor: C.actionBg },
+  chipText: { fontFamily: FONT.adultBold,  fontSize: 14, color: C.ink },
+  chipTextOn: { color: C.actionFg },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 8, padding: 14, gap: 6 },
   cardTitle: { fontFamily: FONT.heading, fontSize: 16, color: C.ink },
-  stateLine: { fontFamily: FONT.adult, fontWeight: "800", fontSize: 15, color: C.ink },
+  stateLine: { fontFamily: FONT.adultExtraBold,  fontSize: 14, color: C.ink },
   body: { fontFamily: FONT.adult, fontSize: 14, color: C.ink2, lineHeight: 20 },
-  hint: { fontFamily: FONT.adult, fontSize: 13, color: C.muted, lineHeight: 18 },
+  hint: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 18 },
   meta: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
-  notice: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 13, color: C.infoInkOcean },
-  error: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 13, color: C.dangerInk },
+  notice: { fontFamily: FONT.adultBold,  fontSize: 12, color: C.infoInkOcean },
+  error: { fontFamily: FONT.adultBold,  fontSize: 12, color: C.dangerInk },
   price: { fontFamily: FONT.heading, fontSize: 18, color: C.ink },
   deviceRow: { gap: 3, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.border, paddingTop: 8 },
-  deviceName: { fontFamily: FONT.adult, fontWeight: "800", fontSize: 15, color: C.ink },
+  deviceName: { fontFamily: FONT.adultExtraBold,  fontSize: 14, color: C.ink },
   code: { fontFamily: FONT.heading, fontSize: 28, letterSpacing: 4, color: C.ink, textAlign: "center" },
 });

@@ -1,6 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ProvisionWizard } from "./ProvisionWizard";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Platform provisioning wizard (§24). A guided, multi-step flow over the
@@ -12,13 +13,14 @@ import { ProvisionWizard } from "./ProvisionWizard";
  * result screen links to. PLATFORM_ADMIN + step-up gated.
  */
 export default async function ProvisionPage() {
+  const t = await getTranslations("platformB.provision");
   const session = await requireConsole("provision");
   const canManage = mayManage(session, "provision");
   return (
     <>
       <PageHeader
-        title="Provision organization"
-        subtitle="Guided setup for a district, nonprofit, or foundation — pilot or subscription — in a few steps."
+        title={t("pageTitle")}
+        subtitle={t("pageSubtitle")}
       />
       <ProvisionWizard canManage={canManage} operator={operatorOf(session)} />
     </>

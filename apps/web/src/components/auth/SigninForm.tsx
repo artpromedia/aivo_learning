@@ -72,10 +72,10 @@ export function SigninForm({
   return (
     <>
       <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("signin.title")}</h1>
-      <p className="mt-1.5 text-center text-[15px] text-muted">{t("signin.subtitle")}</p>
+      <p className="mt-1.5 text-center text-base text-muted">{t("signin.subtitle")}</p>
 
       {errorCode && (
-        <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-[13.5px] font-bold text-red-700">
+        <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700">
           {errorCode === "missing_credentials"
             ? t("signin.errors.missing_credentials")
             : errorCode === "identity_unconfigured"
@@ -100,7 +100,7 @@ export function SigninForm({
                 aria-pressed={on}
                 onClick={() => setRole(id)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-[13px] border-[1.5px] px-3 py-2.5 text-left text-sm font-extrabold transition-all",
+                  "flex items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2.5 text-left text-sm font-extrabold transition-all",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                   on
                     ? "border-primary bg-gradient-primary text-white"
@@ -132,7 +132,7 @@ export function SigninForm({
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted">{t("signin.emailHelp")}</p>
+        <p className="mb-4 mt-1.5 text-sm text-muted">{t("signin.emailHelp")}</p>
 
         <Label htmlFor="signin-password">{t("signin.password")}</Label>
         <PasswordInput id="signin-password" name="password" autoComplete="current-password" />
@@ -150,7 +150,7 @@ export function SigninForm({
 
       <div className="my-4 flex items-center gap-3.5">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-[13px] font-bold text-muted">or</span>
+        <span className="text-sm font-bold text-muted">or</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
@@ -164,7 +164,7 @@ export function SigninForm({
         {t("signin.sso")}
       </button>
       {ssoError && (
-        <p role="alert" className="mt-2 text-center text-[13.5px] font-bold text-red-600">{ssoError}</p>
+        <p role="alert" className="mt-2 text-center text-sm font-bold text-red-600">{ssoError}</p>
       )}
 
       <p className="mt-6 text-center text-sm text-muted">

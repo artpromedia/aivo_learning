@@ -442,12 +442,12 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useGuardianLearners("],
   },
   {
-    component: "ParentIepReview",
+    component: "ParentIepReviewCanonical",
     consumes: ["learnerId"],
     optionalQuery: [],
     fragments: [],
     subviews: [],
-    evidence: ["useApp("],
+    evidence: ["<CanonicalIepRoute audience=\"family\""],
   },
   {
     component: "BrainInsights",

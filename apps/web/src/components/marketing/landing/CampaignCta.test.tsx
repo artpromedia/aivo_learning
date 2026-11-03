@@ -59,7 +59,7 @@ describe("CampaignCta", () => {
         `&utm_term=${"a".repeat(65)}` +
         `&gclid=abc123&plan=premium&learner=42`,
     );
-    const anchor = render(<CampaignCta from="start_hero">Start on AIVO Free</CampaignCta>);
+    const anchor = render(<CampaignCta from="start_hero">Start on Aivo Free</CampaignCta>);
 
     expect(anchor.getAttribute("href")).toBe(`${BASE}&utm_source=meta&utm_medium=paid_social&utm_campaign=${CAMPAIGN}`);
     const url = new URL(anchor.getAttribute("href")!);
@@ -89,7 +89,7 @@ describe("CampaignCta", () => {
 
   it("a click tracks family_signup_started with the placement label only and never preventDefaults", () => {
     land(`?utm_campaign=${CAMPAIGN}`);
-    const anchor = render(<CampaignCta from="start_band">Start on AIVO Free</CampaignCta>);
+    const anchor = render(<CampaignCta from="start_band">Start on Aivo Free</CampaignCta>);
 
     // Observe whether the island cancelled the navigation, then cancel it
     // ourselves so jsdom does not attempt to navigate.

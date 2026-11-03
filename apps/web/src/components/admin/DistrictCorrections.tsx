@@ -15,8 +15,11 @@ import type {
   CorrectionJobStatus,
 } from "@/lib/contracts/corrections";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { Card } from "@/components/primitives/Card";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { gridStateFrom } from "@/lib/admin-dashboard/grid-state";
 
 const dateTimeOptions = { dateStyle: "medium", timeStyle: "short" } as const;
 
@@ -139,35 +142,36 @@ function StatusCard({ children }: { children: string }) {
   return <p role="status" className="rounded-xl border border-subtle bg-white p-5 text-sm text-muted">{children}</p>;
 }
 
-function IncidentSummary({
-  incident,
-  labels,
-  format,
-}: {
-  incident: CorrectionIncident;
-  labels: CorrectionLabels;
-  format: DateFormatter;
-}) {
-  const { t } = labels;
-  return (
-    <Link href={`/admin/district/corrections/${encodeURIComponent(incident.id)}`} className="block rounded-xl border border-subtle bg-white p-4 hover:border-primary">
-      <div className="flex flex-wrap justify-between gap-2">
-        <strong className="text-ink">{label(incident.kind, labels.incidentKind, labels.other)}</strong>
-        <span className="rounded-full bg-surface px-2 py-1 text-xs font-semibold">
-          {label(incident.status, labels.incidentStatus, labels.other)}
-        </span>
-      </div>
-      <p className="mt-2 text-sm text-muted">{t("scope")}: {describeScope(incident.affectedRef, incident.kind, labels)}</p>
-      <p className="mt-1 text-xs text-muted-faint">{formattedDate(format, incident.createdAt)}</p>
-    </Link>
-  );
-}
-
 export function DistrictCorrectionsList() {
   const labels = useCorrectionLabels();
   const format = useFormatter();
   const { t } = labels;
   const list = useResult(() => api.listCorrectionIncidents(), []);
+  const state = gridStateFrom(list, (data) => ({ rows: data.incidents, asOf: data.asOf }));
+  const columns: AdminGridColumn<CorrectionIncident>[] = [
+    {
+      key: "kind",
+      label: t("title"),
+      cell: (incident) => label(incident.kind, labels.incidentKind, labels.other),
+      cardRole: "title",
+    },
+    {
+      key: "status",
+      label: t("status"),
+      cell: (incident) => label(incident.status, labels.incidentStatus, labels.other),
+      cardRole: "badge",
+    },
+    {
+      key: "scope",
+      label: t("scope"),
+      cell: (incident) => describeScope(incident.affectedRef, incident.kind, labels),
+    },
+    {
+      key: "createdAt",
+      label: t("servingWindow"),
+      cell: (incident) => formattedDate(format, incident.createdAt),
+    },
+  ];
 
   if (list.status === "loading") return <main className="mx-auto max-w-5xl p-6"><Loading label={t("loading")} /></main>;
   if (list.status === "error" || !list.data) {
@@ -175,18 +179,22 @@ export function DistrictCorrectionsList() {
       <main className="mx-auto max-w-5xl p-6">
         {isForbidden(list.error)
           ? <StatusCard>{t("forbidden")}</StatusCard>
-          : <ErrorState title={t("unavailable")} onRetry={list.reload} retryLabel={t("retry")} />}
+          : <AdminUnavailablePanel onRetry={list.reload} />}
       </main>
     );
   }
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-6">
-      <header><h1 className="text-2xl font-extrabold text-ink">{t("title")}</h1><p className="mt-1 text-sm text-muted">{t("managedByPlatform")}</p></header>
-      {list.data.incidents.length === 0
-        ? <StatusCard>{t("empty")}</StatusCard>
-        : <div className="space-y-3">{list.data.incidents.map((incident) => (
-            <IncidentSummary key={incident.id} incident={incident} labels={labels} format={format} />
-          ))}</div>}
+      <AdminPageHeader title={t("title")} description={t("managedByPlatform")} />
+      <AdminDataGrid
+        heading={t("title")}
+        columns={columns}
+        state={state}
+        rowName={(incident) => label(incident.kind, labels.incidentKind, labels.other)}
+        rowHref={(incident) => `/admin/district/corrections/${encodeURIComponent(incident.id)}`}
+        onRetry={list.reload}
+        emptyTitle={t("empty")}
+      />
     </main>
   );
 }
@@ -205,20 +213,28 @@ export function DistrictCorrectionDetail({ incidentId }: { incidentId: string })
         {isForbidden(detail.error)
           ? <StatusCard>{t("forbidden")}</StatusCard>
           : detail.error?.code === "SVC_404"
-            ? <StatusCard>{t("notFound")}</StatusCard>
-            : <ErrorState title={t("unavailable")} onRetry={detail.reload} retryLabel={t("retry")} />}
+            ? <AdminEmptyPanel title={t("notFound")} />
+            : <AdminUnavailablePanel onRetry={detail.reload} />}
       </main>
     );
   }
 
   const { incident, impact, adjudications, jobs } = detail.data;
+  const jobColumns: AdminGridColumn<(typeof jobs)[number]>[] = [
+    { key: "kind", label: t("jobs"), cell: (job) => label(job.kind, labels.jobKind, labels.other), cardRole: "title" },
+    { key: "runNo", label: t("status"), cell: (job) => job.runNo },
+    { key: "status", label: t("status"), cell: (job) => label(job.status, labels.jobStatus, labels.other), cardRole: "badge" },
+  ];
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-6">
-      <Link href="/admin/district/corrections" className="text-sm font-semibold text-primary">{t("back")}</Link>
-      <header>
-        <h1 className="text-2xl font-extrabold text-ink">{label(incident.kind, labels.incidentKind, labels.other)}</h1>
-        <p className="mt-1 text-sm text-muted">{t("managedByPlatform")}</p>
-      </header>
+      <AdminPageHeader
+        title={label(incident.kind, labels.incidentKind, labels.other)}
+        description={t("managedByPlatform")}
+        breadcrumbs={[
+          { label: t("back"), href: "/admin/district/corrections" },
+          { label: label(incident.kind, labels.incidentKind, labels.other) },
+        ]}
+      />
       <Card padding="md"><dl className="grid gap-3 sm:grid-cols-2">
         <div>
           <dt className="text-xs text-muted">{t("status")}</dt>
@@ -252,17 +268,13 @@ export function DistrictCorrectionDetail({ incidentId }: { incidentId: string })
           : <p className="mt-2 text-sm text-muted">{t("noImpact")}</p>}
         <p className="mt-3 text-sm text-muted">{t("adjudications", { total: adjudications.total, delivered: adjudications.delivered })}</p>
       </Card>
-      <Card padding="md">
-        <h2 className="font-bold">{t("jobs")}</h2>
-        {jobs.length
-          ? <ul className="mt-3 space-y-2">{jobs.map((job) => (
-              <li key={job.id} className="flex justify-between border-b border-subtle py-2 text-sm">
-                <span>{label(job.kind, labels.jobKind, labels.other)} · {job.runNo}</span>
-                <span>{label(job.status, labels.jobStatus, labels.other)}</span>
-              </li>
-            ))}</ul>
-          : <p className="mt-2 text-sm text-muted">{t("noJobs")}</p>}
-      </Card>
+      <AdminDataGrid
+        heading={t("jobs")}
+        columns={jobColumns}
+        state={{ status: "ready", rows: jobs, asOf: impact?.asOf }}
+        rowName={(job) => `${label(job.kind, labels.jobKind, labels.other)} ${job.runNo}`}
+        emptyTitle={t("noJobs")}
+      />
     </main>
   );
 }

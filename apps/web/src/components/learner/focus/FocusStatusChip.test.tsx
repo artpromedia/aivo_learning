@@ -38,15 +38,15 @@ const D8: Record<string, string> = {
   "learner.focus.chip.a11yState": "Focus, {state}",
   "learner.focus.chip.a11yStateTime": "Focus, {state}, {minutes} min left",
   "learner.focus.scope.tab": "Focus on, this tab only",
-  "learner.focus.scope.app": "Focus on, inside AIVO only",
+  "learner.focus.scope.app": "Focus on, inside Aivo only",
   "learner.focus.scope.appPinned": "Focus on, this app is pinned",
   "learner.focus.scope.appsShielded": "Focus on, some apps are shielded",
   "learner.focus.scope.managedDevice": "Focus on, this device is set up for focus",
-  "learner.focus.scope.detail.tab": "AIVO keeps this tab on your activity. Nothing else is changed.",
+  "learner.focus.scope.detail.tab": "Aivo keeps this tab on your activity. Nothing else is changed.",
   "learner.focus.scope.detail.app":
-    "AIVO keeps your activity in front inside the app. Nothing else is changed.",
+    "Aivo keeps your activity in front inside the app. Nothing else is changed.",
   "learner.focus.scope.detail.appsShielded":
-    "Apps a grown-up chose are shielded while you focus. AIVO itself is not pinned.",
+    "Apps a grown-up chose are shielded while you focus. Aivo itself is not pinned.",
   "learner.focus.scope.detail.appPinned":
     "This app is pinned to the screen, so it stays in front. Nothing else is changed.",
   "learner.focus.scope.detail.managedDevice":
@@ -68,7 +68,7 @@ const D8: Record<string, string> = {
   "learner.focus.card.releaseRequested.body":
     "Focus is finishing up safely. Your work is being saved.",
   "learner.focus.card.released.title": "Focus is off now",
-  "learner.focus.card.released.body": "This focus session has ended. You can move around AIVO again.",
+  "learner.focus.card.released.body": "This focus session has ended. You can move around Aivo again.",
   "learner.focus.card.degraded.title": "Focus is paused",
   "learner.focus.card.degraded.keepGoing": "You can keep going. Your work is saved.",
   "learner.focus.card.recovery.title": "An adult needs to start focus again",
@@ -81,14 +81,14 @@ const D8: Record<string, string> = {
   "learner.focus.card.offlineExpiry.body":
     "This device could not check in, so focus ended when it was set to end. No extra time was added.",
   "learner.focus.card.adultRelease.title": "An adult ended this focus session",
-  "learner.focus.card.adultRelease.body": "You can move around AIVO again.",
+  "learner.focus.card.adultRelease.body": "You can move around Aivo again.",
   "learner.focus.card.unknown.title": "We could not check focus",
   "learner.focus.card.unknown.body": "You can keep going, and help is always here.",
   "learner.focus.card.startedAt": "Started at {time}.",
   "learner.focus.card.endedAt": "Ended at {time}.",
   "learner.focus.card.endedBy": "Ended by {who}.",
   "learner.focus.card.endedByAt": "Ended by {who} at {time}.",
-  "learner.focus.card.adultCanRestart": "An adult can start focus again from their AIVO app.",
+  "learner.focus.card.adultCanRestart": "An adult can start focus again from their Aivo app.",
   "learner.focus.card.close": "Close",
   "learner.focus.reason.capability_not_verified": "This device did not confirm it could hold focus.",
   "learner.focus.reason.capability_downgraded": "This device turned part of the protection off.",

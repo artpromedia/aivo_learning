@@ -45,16 +45,16 @@ function GoalRow({
     <div className="flex items-start gap-3">
       <span
         aria-hidden
-        className="grid size-[34px] shrink-0 place-items-center rounded-[11px] text-[16px]"
+        className="grid size-[34px] shrink-0 place-items-center rounded-md text-base"
         style={{ background: tileBg }}
       >
         {emoji}
       </span>
       <div className="min-w-0">
-        <div className="text-[12px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
+        <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
           {label}
         </div>
-        <div className="mt-0.5 text-[14.5px] font-bold leading-relaxed" style={{ color: WARM.ink }}>
+        <div className="mt-0.5 text-sm font-bold leading-relaxed" style={{ color: WARM.ink }}>
           {children}
         </div>
       </div>
@@ -78,7 +78,7 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
         action={
           <Link
             href={`/family/${learnerId}`}
-            className="inline-flex min-h-[44px] items-center rounded-full px-4 text-[12.5px] font-extrabold"
+            className="inline-flex min-h-[44px] items-center rounded-full px-4 text-xs font-extrabold"
             style={{ border: `1.5px solid ${WARM.purpleBorder}`, background: WARM.purpleTint, color: WARM.purpleText }}
           >
             {t("goalNotFoundCta")}
@@ -114,10 +114,10 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
       <BackPill href={`/family/${learnerId}`} label={backLabel} />
 
       <div>
-        <div className="text-[12px] font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
+        <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
           {goal.domain.replace(/_/g, " ")}
         </div>
-        <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+        <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
           {t("goalTitle")}
         </h1>
       </div>
@@ -132,7 +132,7 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
       </WarmCard>
 
       <div
-        className="rounded-2xl px-4 py-3 text-[13px] font-semibold leading-relaxed"
+        className="rounded-2xl px-4 py-3 text-sm font-semibold leading-relaxed"
         style={{ background: WARM.softBg, border: `1px solid ${WARM.softBorder}`, color: WARM.secondary }}
       >
         <span className="font-extrabold">{t("goalHonestyTitle")}</span> {t("goalHonestyBody")}

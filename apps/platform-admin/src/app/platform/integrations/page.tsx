@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { getIntegrationsFleet } from "@/lib/platform-api/server";
+import { getTranslations } from "next-intl/server";
 import { IntegrationsClient } from "./IntegrationsClient";
 
 /**
@@ -17,20 +18,21 @@ import { IntegrationsClient } from "./IntegrationsClient";
  */
 export default async function PlatformIntegrationsPage() {
   await requireConsole("integrations");
+  const t = await getTranslations("platformB.integrations");
   const fleet = await getIntegrationsFleet();
 
   return (
     <>
       <PageHeader
-        title="Integrations health"
-        subtitle="Fleet-wide provider connections — aggregates only; district consoles hold the tenant-scoped detail."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={
           /* Versioned provider lifecycle console (D01/CC-01). */
           <Link
             href="/platform/integrations/providers"
-            className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+            className="text-xs font-bold text-aivo-primary hover:underline"
           >
-            Provider registry →
+            {t("providerRegistry")} →
           </Link>
         }
       />

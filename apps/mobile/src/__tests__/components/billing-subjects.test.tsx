@@ -201,3 +201,12 @@ test("a server rejection surfaces honestly — localized copy, never fake succes
   // The dirty state persists so the parent can adjust and retry.
   expect(screen.getByText("Unsaved changes")).toBeTruthy();
 });
+
+test("a failed subscription read never labels the plan Free", async () => {
+  api.getBilling.mockImplementationOnce(() =>
+    Promise.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE" } }),
+  );
+  renderBilling();
+  await screen.findByText("Pro", {}, WAIT);
+  expect(screen.queryByText("Free")).toBeNull();
+});

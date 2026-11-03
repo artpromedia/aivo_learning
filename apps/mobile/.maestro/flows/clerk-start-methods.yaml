@@ -46,7 +46,7 @@ tags:
 # Email code (B) is the primary lane.
 - assertVisible:
     id: "auth-clerk-email-method"
-- assertVisible: "Continue with email"
+- assertVisible: "Email me a code"
 # Password (P) and enterprise SSO stay reachable as links.
 # Password-link tap and iOS retry behavior are covered in clerk-password-escape.yaml.
 - assertVisible:

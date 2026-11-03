@@ -58,13 +58,13 @@ export function DiscoveryBundleProgress({
     <section
       data-discovery-bundle={coverage.basis}
       aria-label={td("title")}
-      className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 "
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-[15px] font-bold text-ink">{td("title")}</h2>
+        <h2 className="font-heading text-base font-bold text-ink">{td("title")}</h2>
         <span
           data-bundle-status={coverage.status}
-          className="rounded-pill bg-surface px-2.5 py-1 text-[11.5px] font-extrabold text-muted-strong"
+          className="rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong"
         >
           {status}
         </span>
@@ -81,24 +81,24 @@ export function DiscoveryBundleProgress({
             <div
               key={meta.key}
               data-section={meta.key}
-              className={cn("rounded-[12px] border-t-[3px] bg-surface px-3 py-2.5", meta.borderClass)}
+              className={cn("rounded-lg border-t-[3px] bg-surface px-3 py-2.5", meta.borderClass)}
             >
               {/* Every DiscoveryAreaKey is a subjects.* leaf. */}
-              <div className="text-[12.5px] font-extrabold text-ink">{t(`subjects.${meta.key}`)}</div>
+              <div className="text-xs font-extrabold text-ink">{t(`subjects.${meta.key}`)}</div>
               <div className="mt-1.5">
                 <CoverageChip
                   state={state}
                   subdomains={row?.subdomains?.map((s) => ({ key: s.key, state: s.state })) ?? null}
                 />
               </div>
-              {detail && <div className="mt-1 text-[10.5px] text-muted-faint">{detail}</div>}
+              {detail && <div className="mt-1 text-xs text-muted-faint">{detail}</div>}
             </div>
           );
         })}
       </div>
 
       {footer && (
-        <p className="mt-3 flex items-start gap-1.5 text-[11.5px] leading-relaxed text-muted">
+        <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-muted">
           <Pause className="mt-0.5 size-[13px] shrink-0 text-muted-faint" aria-hidden />
           <span>{footer}</span>
         </p>
@@ -108,7 +108,7 @@ export function DiscoveryBundleProgress({
         <button
           type="button"
           onClick={onResume}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-subtle bg-card px-4 py-2 text-[12.5px] font-extrabold text-primary-dark hover:bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-subtle bg-card px-4 py-2 text-xs font-extrabold text-ink hover:bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
           <PlayCircle className="size-[15px]" aria-hidden />
           {td("resume")}

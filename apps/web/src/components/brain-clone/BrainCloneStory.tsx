@@ -27,6 +27,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Clapperboard, FileText, Pause, Play, RotateCcw } from "lucide-react";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { Button } from "@/components/primitives/Button";
 import {
   CARD_IN_DELAY,
@@ -266,7 +267,7 @@ export function BrainCloneStory({
   return (
     <section
       aria-labelledby="bcs-heading"
-      className={`overflow-hidden rounded-[18px] border border-subtle bg-card p-4 sm:p-5 ${className ?? ""}`}
+      className={`overflow-hidden rounded-lg border border-subtle bg-card p-4 sm:p-5 ${className ?? ""}`}
       data-motion={reducedMotion ? "reduced" : "full"}
     >
       <style>{STORY_CSS}</style>
@@ -274,11 +275,11 @@ export function BrainCloneStory({
       <div className="flex flex-wrap items-center gap-2">
         <h3
           id="bcs-heading"
-          className="text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-muted-faint"
+          className="text-xs font-extrabold uppercase tracking-[0.14em] text-muted"
         >
           {t("eyebrow", { name })}
         </h3>
-        <span className="rounded-full border border-subtle bg-surface px-2.5 py-0.5 text-[11px] font-extrabold text-muted-strong">
+        <span className="rounded-sm border border-subtle bg-surface px-2.5 py-0.5 text-xs font-extrabold text-muted-strong">
           {t("badge")}
         </span>
       </div>
@@ -368,7 +369,7 @@ export function BrainCloneStory({
                       className="bcs-dot-face"
                       style={{ animationDelay: `${CUE.tutors}s` }}
                     >
-                      {tutor.emoji}
+                      <TutorAvatar slug={tutor.slug} size={42} />
                     </span>
                   </div>
                 );
@@ -533,7 +534,7 @@ export function BrainCloneStory({
 
       {!reducedMotion && (
         <p
-          className="mt-3 text-[14px] font-bold leading-relaxed text-ink"
+          className="mt-3 text-sm font-bold leading-relaxed text-ink"
           // Announce the story once, while the first loop plays. A looping film must not keep
           // re-announcing itself to a screen-reader user forever.
           aria-live={cycle === 0 && playing ? "polite" : "off"}
@@ -590,39 +591,39 @@ export function BrainCloneStory({
 
       {(reducedMotion || showText) && (
         <div className="mt-3" data-testid="bcs-storyboard">
-          <div className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">
             {t("storyboardTitle")}
           </div>
           <ol className="mt-2 flex flex-col gap-2">
             {storyboard.map((scene, i) => (
               <li
                 key={scene.id}
-                className="rounded-[12px] border border-subtle bg-surface px-3 py-2.5"
+                className="rounded-lg border border-subtle bg-surface px-3 py-2.5"
                 data-scene={scene.id}
               >
                 <div className="flex items-center gap-2">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-extrabold text-primary-dark">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-action/10 text-xs font-extrabold text-action">
                     {i + 1}
                   </span>
-                  <span className="text-[13px] font-extrabold text-ink">
+                  <span className="text-sm font-extrabold text-ink">
                     {sceneName(scene.id)}
                   </span>
-                  <span className="ml-auto text-[11.5px] font-bold text-muted-faint">
+                  <span className="ml-auto text-xs font-bold text-muted">
                     {t("sceneSeconds", { seconds: scene.duration })}
                   </span>
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted-strong">
+                <p className="mt-1 text-sm leading-relaxed text-muted-strong">
                   {caption(scene.id)}
                 </p>
-                <p className="mt-0.5 text-[12.5px] text-muted">{sceneDesc(scene.id)}</p>
-                <p className="mt-1 text-[12.5px] text-muted-faint">{scene.details.join(" · ")}</p>
+                <p className="mt-0.5 text-xs text-muted">{sceneDesc(scene.id)}</p>
+                <p className="mt-1 text-xs text-muted">{scene.details.join(" · ")}</p>
               </li>
             ))}
           </ol>
         </div>
       )}
 
-      <p className="mt-3 text-[12.5px] leading-relaxed text-muted">{t("footnote")}</p>
+      <p className="mt-3 text-xs leading-relaxed text-muted">{t("footnote")}</p>
     </section>
   );
 }

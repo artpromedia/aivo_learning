@@ -21,18 +21,18 @@ describe("brain-clone language truthfulness (prompt §1)", () => {
     expect(checkCopy(DISCLOSURE).ok).toBe(true);
   });
 
-  it("permits negated medical/biological mentions (explaining what AIVO is NOT)", () => {
+  it("permits negated medical/biological mentions (explaining what Aivo is NOT)", () => {
     expect(checkCopy("This is not a copy of their biological brain.").ok).toBe(true);
-    expect(checkCopy("AIVO does not perform a brain scan.").ok).toBe(true);
+    expect(checkCopy("Aivo does not perform a brain scan.").ok).toBe(true);
   });
 
   it("rejects biological-replication / cloning claims", () => {
     expect(checkCopy("We have cloned your child's brain.").ok).toBe(false);
-    expect(checkCopy("AIVO now thinks exactly like your child.").ok).toBe(false);
+    expect(checkCopy("Aivo now thinks exactly like your child.").ok).toBe(false);
   });
 
   it("rejects diagnosis and clinical-certainty language", () => {
-    expect(checkCopy("AIVO has diagnosed your child.").ok).toBe(false);
+    expect(checkCopy("Aivo has diagnosed your child.").ok).toBe(false);
     expect(checkCopy("This medically certain result is final.").ok).toBe(false);
   });
 
@@ -55,7 +55,7 @@ describe("brain-clone language truthfulness (prompt §1)", () => {
   it("uses explanatory replay language vs present-tense live language (prompt §7)", () => {
     const replay = openingCopy("Sam", "replay");
     const live = openingCopy("Sam", "live");
-    expect(replay.title).toMatch(/^How AIVO built/);
+    expect(replay.title).toMatch(/^How Aivo built/);
     expect(live.title).toMatch(/^Creating/); // doc 11: "Building {name}'s AIVO learning brain" → "Creating {label}"
     // Neither claims a percentage or ongoing computation in replay.
     expect(checkCopy(replay.title + " " + replay.body).ok).toBe(true);

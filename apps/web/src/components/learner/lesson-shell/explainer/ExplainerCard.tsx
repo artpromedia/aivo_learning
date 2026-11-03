@@ -28,6 +28,9 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Play } from "lucide-react";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
 import { cn } from "@/lib/cn";
@@ -94,9 +97,9 @@ export function ExplainerCard({
   const minutesBadge = t("offerBadge");
 
   const readInsteadBlock = transcriptOpen && transcript.length > 0 && (
-    <div className="mt-3 max-h-[280px] overflow-y-auto rounded-[14px] border border-subtle bg-white p-3" role="region" aria-label={t("transcript")}>
+    <div className="mt-3 max-h-[280px] overflow-y-auto rounded-lg border border-subtle bg-white p-3" role="region" aria-label={t("transcript")}>
       {transcript.map((block) => (
-        <p key={block.sceneId} className="mb-2 text-[13px] leading-relaxed">
+        <p key={block.sceneId} className="mb-2 text-sm leading-relaxed">
           <span className="font-extrabold" style={{ color: tutor.color }}>{block.label}</span>{" "}
           <span className="font-semibold text-body">{block.text}</span>
         </p>
@@ -126,13 +129,13 @@ export function ExplainerCard({
         ref={reportInvokerRef}
         type="button"
         onClick={() => setReportOpen(true)}
-        className={cn("min-h-[44px] rounded-[10px] px-2 text-[12px] font-extrabold text-muted hover:text-body", FOCUS_RING)}
+        className={cn("min-h-[44px] rounded-md px-2 text-xs font-extrabold text-muted hover:text-body", FOCUS_RING)}
         style={ringStyle(tutor.color)}
       >
         {t("reportLink")}
       </button>
       {reportSent && (
-        <span role="status" className="text-[12px] font-bold text-success">
+        <span role="status" className="text-xs font-bold text-success">
           {t("reportThanks")}
         </span>
       )}
@@ -144,11 +147,11 @@ export function ExplainerCard({
     if (transcript.length === 0 && keyIdeas.length === 0) return null;
     return (
       <section
-        className="rounded-[16px] border px-4 py-3.5"
+        className="rounded-lg border px-4 py-3.5"
         style={{ background: tutor.tint, borderColor: tutor.border }}
         aria-label={t("previewName", { tutor: tutor.name })}
       >
-        <p className="text-[13.5px] font-bold text-ink">{t("failedLine")}</p>
+        <p className="text-sm font-bold text-ink">{t("failedLine")}</p>
         {transcript.length > 0 && (
           <button
             type="button"
@@ -159,7 +162,7 @@ export function ExplainerCard({
               });
               onEvent("explainer_fallback_used", { fallbackKind: "transcript", cause: "failed" });
             }}
-            className={cn("mt-2 min-h-[44px] rounded-[12px] border border-subtle bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+            className={cn("mt-2 min-h-[44px] rounded-lg border border-subtle bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
             style={{ color: tutor.color, ...ringStyle(tutor.color) }}
           >
             {t("readPreview")}
@@ -175,12 +178,12 @@ export function ExplainerCard({
   // ---- settled: the one quiet line (skipped, or completed elsewhere) ----
   if (view === "settled") {
     return (
-      <section className="flex items-center gap-3 rounded-[16px] border border-subtle bg-surface px-4 py-3">
-        <span className="text-[13px] font-bold text-muted">{t("settledLine")}</span>
+      <section className="flex items-center gap-3 rounded-lg border border-subtle bg-surface px-4 py-3">
+        <span className="text-sm font-bold text-muted">{t("settledLine")}</span>
         <button
           type="button"
           onClick={() => onReplay("full")}
-          className={cn("min-h-[44px] rounded-pill border bg-white px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
+          className={cn("min-h-[44px] rounded-pill border bg-white px-4 text-xs font-extrabold", FOCUS_RING)}
           style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }}
         >
           {t("reopen")}
@@ -193,7 +196,7 @@ export function ExplainerCard({
   if (view === "playing") {
     return (
       <section
-        className="rounded-[16px] border p-3"
+        className="rounded-lg border p-3"
         style={{ background: tutor.tint, borderColor: tutor.border }}
       >
         {/* Skip lives INSIDE the player chrome now (board 2g): always
@@ -221,23 +224,23 @@ export function ExplainerCard({
   if (view === "completed") {
     return (
       <section
-        className="rounded-[16px] border px-5 py-4"
+        className="rounded-lg border px-5 py-4"
         style={{ background: tutor.tint, borderColor: tutor.border }}
       >
         <div className="flex items-center gap-3">
-          <span aria-hidden className="text-[28px]">{tutor.emoji}</span>
-          <h4 className="font-heading text-[17px] font-bold text-ink" role="status">
+          <TutorAvatar slug={tutor.slug} size={28} />
+          <h4 className="font-heading text-lg font-bold text-ink" role="status">
             {t("completedLine")}
           </h4>
         </div>
         {keyIdeas.length > 0 && (
           <div className="mt-3">
-            <div className="text-[11.5px] font-extrabold uppercase tracking-wide" style={{ color: tutor.color }}>
+            <div className="text-xs font-extrabold uppercase tracking-wide" style={{ color: tutor.color }}>
               {t("keyIdeas")}
             </div>
             <ul className="mt-1.5 space-y-1">
               {keyIdeas.map((idea) => (
-                <li key={idea} className="text-[13.5px] font-bold text-ink">• {idea}</li>
+                <li key={idea} className="text-sm font-bold text-ink">• {idea}</li>
               ))}
             </ul>
           </div>
@@ -246,7 +249,7 @@ export function ExplainerCard({
           <button
             type="button"
             onClick={() => onReplay("full")}
-            className={cn("min-h-[44px] rounded-[12px] border bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+            className={cn("min-h-[44px] rounded-lg border bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
             style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }}
           >
             ↺ {t("watchAgain")}
@@ -259,7 +262,7 @@ export function ExplainerCard({
                 return !open;
               });
             }}
-            className={cn("min-h-[44px] rounded-[12px] px-3 text-[13px] font-extrabold text-muted hover:text-body", FOCUS_RING)}
+            className={cn("min-h-[44px] rounded-lg px-3 text-sm font-extrabold text-muted hover:text-body", FOCUS_RING)}
             style={ringStyle(tutor.color)}
           >
             {t("transcript")}
@@ -275,38 +278,38 @@ export function ExplainerCard({
   // ---- offer ------------------------------------------------------------
   return (
     <section
-      className="rounded-[16px] border px-4 py-4"
+      className="rounded-lg border px-4 py-4"
       style={{ background: tutor.tint, borderColor: tutor.border }}
       aria-label={t("previewName", { tutor: tutor.name })}
     >
-      <div className="flex items-center gap-2 text-[12px] font-extrabold" style={{ color: tutor.color }}>
-        <span aria-hidden>{tutor.emoji}</span>
+      <div className="flex items-center gap-2 text-xs font-extrabold" style={{ color: tutor.color }}>
+        <TutorAvatar slug={tutor.slug} size={20} />
         {t("previewName", { tutor: tutor.name })}
       </div>
-      <h4 className={cn("mt-1 font-heading font-bold text-ink", largeText ? "text-[19px]" : "text-[17px]")}>
+      <h4 className={cn("mt-1 font-heading font-bold text-ink", largeText ? "text-lg" : "text-lg")}>
         {t("offerTitle")}
       </h4>
-      <p className="mt-1 text-[12.5px] font-bold text-muted">
-        <span aria-hidden>⏱ </span>
+      <p className="mt-1 text-xs font-bold text-muted">
+        <LearnerUiIcon name="clock" className="mr-1 inline size-3.5 align-text-bottom" />
         {minutesBadge} · {t("captionsOnChip")}
       </p>
-      <p className="mt-0.5 text-[12.5px] font-semibold text-muted">
-        <span aria-hidden>✨ </span>
+      <p className="mt-0.5 text-xs font-semibold text-muted">
+        <LearnerUiIcon name="sparkles" className="mr-1 inline size-3.5 align-text-bottom" />
         {t("madeForYouLine")}
       </p>
       <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
         <button
           type="button"
           onClick={onBegin}
-          className={cn("min-h-[56px] flex-1 rounded-[16px] font-heading text-[16px] font-bold text-white", FOCUS_RING)}
+          className={cn("min-h-[56px] flex-1 rounded-lg font-heading text-base font-bold text-white", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}
         >
-          ▶ {t("watch")}
+          <Play className="me-1 inline size-4" aria-hidden /> {t("watch")}
         </button>
         <button
           type="button"
           onClick={() => onSkip("offer")}
-          className={cn("min-h-[56px] rounded-[16px] border border-subtle bg-white px-5 font-heading text-[14px] font-bold text-muted hover:bg-surface", FOCUS_RING)}
+          className={cn("min-h-[56px] rounded-lg border border-subtle bg-white px-5 font-heading text-sm font-bold text-muted hover:bg-surface", FOCUS_RING)}
           style={ringStyle(tutor.color)}
         >
           {t("skip")}
@@ -321,7 +324,7 @@ export function ExplainerCard({
               return !open;
             });
           }}
-          className={cn("mt-2 min-h-[44px] rounded-[10px] px-2 text-[12.5px] font-extrabold underline-offset-2 hover:underline", FOCUS_RING)}
+          className={cn("mt-2 min-h-[44px] rounded-md px-2 text-xs font-extrabold underline-offset-2 hover:underline", FOCUS_RING)}
           style={{ color: tutor.color, ...ringStyle(tutor.color) }}
         >
           {t("readInstead")}
@@ -355,9 +358,9 @@ function ReportDialog({
   }, [onClose]);
   return (
     <div role="dialog" aria-modal="true" aria-label={t("reportLink")} className="fixed inset-0 z-[60] grid place-items-center bg-slate-900/40 px-6">
-      <div ref={dialogRef} className="w-[380px] max-w-full rounded-[20px] bg-white px-5 py-5 shadow-modal">
-        <h5 className="font-heading text-[16px] font-bold text-ink">{t("reportLink")}</h5>
-        <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("reportBody")}</p>
+      <div ref={dialogRef} className="w-[380px] max-w-full rounded-lg bg-white px-5 py-5 shadow-modal">
+        <h5 className="font-heading text-base font-bold text-ink">{t("reportLink")}</h5>
+        <p className="mt-1 text-xs font-semibold text-muted">{t("reportBody")}</p>
         <div className="mt-3 flex flex-col gap-1.5">
           {REPORT_CATEGORIES.map((cat) => (
             <button
@@ -365,7 +368,7 @@ function ReportDialog({
               type="button"
               onClick={() => setPicked(cat.id)}
               aria-pressed={picked === cat.id}
-              className={cn("min-h-[44px] rounded-[12px] border px-3 text-left text-[13px] font-bold text-body", FOCUS_RING)}
+              className={cn("min-h-[44px] rounded-lg border px-3 text-left text-sm font-bold text-body", FOCUS_RING)}
               style={{
                 borderColor: picked === cat.id ? tutorColor : "#E2E8F0",
                 background: picked === cat.id ? `color-mix(in srgb, ${tutorColor} 8%, white)` : "#fff",
@@ -381,7 +384,7 @@ function ReportDialog({
             type="button"
             disabled={!picked}
             onClick={() => picked && onPick(picked)}
-            className={cn("min-h-[44px] flex-1 rounded-[12px] font-heading text-[14px] font-bold text-white disabled:opacity-50", FOCUS_RING)}
+            className={cn("min-h-[44px] flex-1 rounded-lg font-heading text-sm font-bold text-white disabled:opacity-50", FOCUS_RING)}
             style={{ background: tutorColor, ...ringStyle(tutorColor) }}
           >
             {t("reportSend")}
@@ -389,7 +392,7 @@ function ReportDialog({
           <button
             type="button"
             onClick={onClose}
-            className={cn("min-h-[44px] rounded-[12px] border border-subtle bg-white px-4 text-[13px] font-extrabold text-muted", FOCUS_RING)}
+            className={cn("min-h-[44px] rounded-lg border border-subtle bg-white px-4 text-sm font-extrabold text-muted", FOCUS_RING)}
             style={ringStyle(tutorColor)}
           >
             {t("reportCancel")}

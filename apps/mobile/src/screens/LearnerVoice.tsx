@@ -15,7 +15,7 @@ import {
 } from "@mobile/lib/learning-experience/api";
 import { useLearningExperienceAvailability } from "@mobile/lib/learning-experience/capabilities";
 import type { LearnerGoal, SupportAudience, SupportCard } from "@mobile/lib/learning-experience/types";
-import { Button, Field, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { Button, Field, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/mobile-learner-auth-b/lx";
 
 /**
  * Learner voice — goals, reflection and the support card (web /learner/voice).

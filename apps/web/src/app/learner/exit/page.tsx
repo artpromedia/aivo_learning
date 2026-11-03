@@ -36,11 +36,11 @@ export default async function LearnerExitPage() {
       <SessionEndCleanup />
       <div className="mx-auto w-full max-w-[440px]">
         <AuthCard>
-          <p className="text-center text-[36px] leading-none" aria-hidden>
+          <p className="text-center text-3xl leading-none" aria-hidden>
             🔑
           </p>
           <h1 className="mt-1.5 text-center font-heading text-3xl font-bold text-ink">{t("adultOnly")}</h1>
-          <p className="mt-2 text-center text-[15px] leading-relaxed text-muted">{t("exitBody")}</p>
+          <p className="mt-2 text-center text-base leading-relaxed text-muted">{t("exitBody")}</p>
           <SignOutForm className="mt-6">
             <button
               type="submit"

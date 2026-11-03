@@ -1,4 +1,5 @@
 import * as React from "react";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +20,7 @@ export function AuthShell({
         className,
       )}
     >
-      <div className="w-full max-w-[520px] rounded-[30px] border border-white bg-card p-8 shadow-auth sm:p-10">
+      <div className="w-full max-w-[520px] rounded-lg border border-white bg-card p-8 shadow-auth sm:p-10">
         {children}
       </div>
       {aside && <aside className="hidden flex-1 lg:block">{aside}</aside>}
@@ -53,7 +54,9 @@ export function AuthAside({
       {trust && (
         <div className="mt-5 flex max-w-sm items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5">
           <ShieldCheck className="size-6 shrink-0 text-teal-600" aria-hidden />
-          <span className="text-[13px] leading-snug text-slate-600">{trust}</span>
+          <Link href="/trust/privacy-child-data" className="text-sm leading-snug text-slate-600 underline-offset-2 hover:underline">
+            {trust}
+          </Link>
         </div>
       )}
     </div>

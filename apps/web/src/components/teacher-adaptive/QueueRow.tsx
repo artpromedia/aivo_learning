@@ -127,8 +127,8 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
       }
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[15px] font-extrabold text-slate-900">{row.learnerRef.name}</span>
-        <span className="text-[12px] font-bold text-slate-500">
+        <span className="text-base font-extrabold text-slate-900">{row.learnerRef.name}</span>
+        <span className="text-xs font-bold text-slate-500">
           {t("grade", { grade: row.learnerRef.grade })}
         </span>
         <StateChip tone={TYPE_TONE[row.type]}>{t("type." + TYPE_KEY[row.type])}</StateChip>
@@ -136,17 +136,17 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
         {dismissed ? <StateChip tone="unknown">{t("status.dismissed")}</StateChip> : null}
       </div>
 
-      <ul className="mt-2 space-y-0.5 text-[13px] font-semibold text-slate-600">
+      <ul className="mt-2 space-y-0.5 text-sm font-semibold text-slate-600">
         {row.reasonCodes.map((code) => (
           <li key={code}>{reasonText(code)}</li>
         ))}
       </ul>
 
-      <p className="mt-2 text-[13px] font-semibold text-slate-700">
+      <p className="mt-2 text-sm font-semibold text-slate-700">
         {t("proposed." + row.proposedActionKey)}
       </p>
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold text-slate-500">
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-slate-500">
         <span>
           {t("evidence.label")}
           {": "}
@@ -155,7 +155,7 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
             : t("evidence.noFreshness")}
         </span>
         {row.evidence.checkIds.length > 0 ? (
-          <span className="font-mono text-[11px] text-slate-400" data-testid="evidence-check-ids">
+          <span className="font-mono text-xs text-slate-400" data-testid="evidence-check-ids">
             {t("evidence.checkIds")}: {row.evidence.checkIds.join(", ")}
           </span>
         ) : null}
@@ -168,7 +168,7 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
       </div>
 
       {dismissed ? (
-        <p className="mt-2 text-[12px] font-semibold text-slate-500" data-testid="dismissed-line">
+        <p className="mt-2 text-xs font-semibold text-slate-500" data-testid="dismissed-line">
           {recorded
             ? t("actions.dismissRecorded") + " · " + recorded
             : row.dismissedReason
@@ -180,7 +180,7 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
           <button
             type="button"
             onClick={runApprove}
-            className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-[13px] font-extrabold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
           >
             {t("actions.approve")}
           </button>
@@ -194,20 +194,20 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder={t("actions.dismissReasonPlaceholder")}
-                className="min-h-11 rounded-xl border border-slate-300 px-3 text-[13px] font-semibold text-slate-800"
+                className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-800"
               />
               <button
                 type="button"
                 onClick={() => void runDismiss()}
                 disabled={reason.trim().length === 0 || busy}
-                className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-4 text-[13px] font-extrabold text-white disabled:opacity-40"
+                className="inline-flex min-h-11 items-center rounded-full bg-slate-900 px-4 text-sm font-extrabold text-white disabled:opacity-40"
               >
                 {t("actions.dismissConfirm")}
               </button>
               <button
                 type="button"
                 onClick={() => setDismissOpen(false)}
-                className="inline-flex min-h-11 items-center rounded-full px-3 text-[13px] font-extrabold text-slate-500"
+                className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-extrabold text-slate-500"
               >
                 {t("actions.dismissCancel")}
               </button>
@@ -216,7 +216,7 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
             <button
               type="button"
               onClick={() => setDismissOpen(true)}
-              className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-[13px] font-extrabold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
             >
               {t("actions.dismiss")}
             </button>
@@ -230,8 +230,8 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
           data-testid="honest-unavailable"
           className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"
         >
-          <p className="text-[13px] font-extrabold text-amber-800">{notice.title}</p>
-          <p className="mt-0.5 text-[12px] font-semibold text-amber-700">{notice.body}</p>
+          <p className="text-sm font-extrabold text-amber-800">{notice.title}</p>
+          <p className="mt-0.5 text-xs font-semibold text-amber-700">{notice.body}</p>
         </div>
       ) : null}
     </li>

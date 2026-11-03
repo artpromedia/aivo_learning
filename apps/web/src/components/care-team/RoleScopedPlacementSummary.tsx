@@ -59,9 +59,9 @@ function AreaTable({ summary }: { summary: Summary }) {
   const t = useTranslations("careTeam.placementSummary");
   const ts = useTranslations("parent.learningProfile");
   return (
-    <table className="mt-3 w-full border-collapse text-left text-[13px]">
+    <table className="mt-3 w-full border-collapse text-left text-sm">
       <thead>
-        <tr className="border-b border-subtle text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <tr className="border-b border-subtle text-xs font-extrabold uppercase tracking-wide text-muted-faint">
           <th scope="col" className="py-1.5 pr-2">{t("columns.area")}</th>
           <th scope="col" className="px-2 py-1.5">{t("columns.classTarget")}</th>
           <th scope="col" className="px-2 py-1.5">{t("columns.startAt")}</th>
@@ -105,12 +105,12 @@ function SupportsBody({ summary }: { summary: Summary }) {
   return (
     <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
       {summary.areas.map((area) => (
-        <div key={area.key} data-summary-area={area.key} className="rounded-[12px] bg-surface px-3 py-2.5">
+        <div key={area.key} data-summary-area={area.key} className="rounded-lg bg-surface px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-extrabold text-ink">{ts(`subjects.${area.key}`)}</span>
+            <span className="text-xs font-extrabold text-ink">{ts(`subjects.${area.key}`)}</span>
             <CoverageChip state={area.evidence.state} />
           </div>
-          <p className="mt-1 text-[12px] text-ink-2">{area.supports.length > 0 ? area.supports.join(", ") : "—"}</p>
+          <p className="mt-1 text-xs text-ink-2">{area.supports.length > 0 ? area.supports.join(", ") : "—"}</p>
         </div>
       ))}
     </div>
@@ -122,10 +122,10 @@ function LockedRows({ omitted }: { omitted: readonly OmittedGroup[] }) {
   if (omitted.length === 0) return null;
   return (
     <div className="mt-3">
-      <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("lockedTitle")}</div>
+      <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("lockedTitle")}</div>
       <ul className="mt-1.5 flex flex-col gap-1">
         {omitted.map((group) => (
-          <li key={group} data-locked={group} className="flex items-center gap-2 text-[12.5px] text-muted">
+          <li key={group} data-locked={group} className="flex items-center gap-2 text-xs text-muted">
             <Lock className="size-[13px] shrink-0 text-muted-faint" aria-hidden />
             <span className="font-bold text-ink-2">{t(`omitted.${group}`)}</span>
             <span className="text-muted-faint">· {t("notInGrant")}</span>
@@ -154,13 +154,13 @@ export function RoleScopedPlacementSummaryCard({
   return (
     <Card padding="md" data-care-summary={summary.role}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-[15px] font-bold text-ink">{t("title")}</h2>
-        <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-2.5 py-1 text-[11px] font-extrabold text-muted-strong">
+        <h2 className="font-heading text-base font-bold text-ink">{t("title")}</h2>
+        <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
           <ShieldCheck className="size-[13px]" aria-hidden />
           {t("readOnly")}
         </span>
       </div>
-      <p className="mt-0.5 text-[12px] text-muted-faint">
+      <p className="mt-0.5 text-xs text-muted-faint">
         <ApprovedLine summary={summary} />
       </p>
 
@@ -168,16 +168,16 @@ export function RoleScopedPlacementSummaryCard({
 
       {summary.communication && (
         <section className="mt-3">
-          <div className="text-[12px] font-extrabold text-ink-2">{t("communicationTitle")}</div>
+          <div className="text-xs font-extrabold text-ink-2">{t("communicationTitle")}</div>
           <dl className="mt-1 flex flex-col gap-1">
             {summary.communication.dimensions.map((d) => (
-              <div key={d.key} className="flex items-baseline justify-between gap-3 text-[12.5px]">
+              <div key={d.key} className="flex items-baseline justify-between gap-3 text-xs">
                 <dt className="text-muted">{ts(`speech.dimensions.${d.key}`)}</dt>
                 <dd className="font-extrabold text-ink">{d.level}</dd>
               </div>
             ))}
             {summary.communication.accessMode && (
-              <div className="flex items-baseline justify-between gap-3 text-[12.5px]">
+              <div className="flex items-baseline justify-between gap-3 text-xs">
                 <dt className="text-muted">{t("accessMode")}</dt>
                 <dd className="font-extrabold text-ink">{summary.communication.accessMode}</dd>
               </div>
@@ -188,15 +188,15 @@ export function RoleScopedPlacementSummaryCard({
 
       {summary.sel && (
         <section className="mt-3">
-          <div className="text-[12px] font-extrabold text-ink-2">{t("selTitle")}</div>
+          <div className="text-xs font-extrabold text-ink-2">{t("selTitle")}</div>
           {summary.sel.strengths && summary.sel.strengths.length > 0 && (
-            <p className="mt-1 text-[12.5px] text-ink-2">
+            <p className="mt-1 text-xs text-ink-2">
               <span className="font-extrabold">{t("strengths")}: </span>
               {summary.sel.strengths.join(", ")}
             </p>
           )}
           {summary.sel.supports.length > 0 && (
-            <p className="mt-0.5 text-[12.5px] text-ink-2">
+            <p className="mt-0.5 text-xs text-ink-2">
               <span className="font-extrabold">{t("supports")}: </span>
               {summary.sel.supports.join(", ")}
             </p>
@@ -206,12 +206,12 @@ export function RoleScopedPlacementSummaryCard({
 
       <LockedRows omitted={summary.omitted} />
 
-      <p className="mt-3 border-t border-subtle pt-2.5 text-[11.5px] leading-relaxed text-muted-faint">{t(footerKey)}</p>
+      <p className="mt-3 border-t border-subtle pt-2.5 text-xs leading-relaxed text-muted-faint">{t(footerKey)}</p>
 
       {inputHref && (
         <a
           href={inputHref}
-          className="mt-2 inline-flex min-h-11 items-center text-[12.5px] font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-2 inline-flex min-h-11 items-center text-xs font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {addLabel}
         </a>

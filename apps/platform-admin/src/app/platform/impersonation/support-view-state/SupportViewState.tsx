@@ -3,6 +3,7 @@
 import { CrossServiceRead, SupportConsentRead } from "@/components/platform-admin-b/CrossServiceRead";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ConsoleNote } from "@/components/platform-admin-b/ConsoleNote";
 import {
   classifySupportSession,
   supportHistoryForDisplay,
@@ -21,6 +22,7 @@ export function SupportSessionFacts({
   now: number;
   consent?: D05Read<SupportConsent>;
 }) {
+  const t = useTranslations("platformB.common");
   const copy = useTranslations("platformB.supportViewState");
   const state = classifySupportSession(session, now);
   return (
@@ -87,7 +89,7 @@ export function SupportViewState({
   return (
     <section>
       <h1>{t("title")}</h1>
-      <p className="my-3 rounded-xl border border-plane-200 p-4 text-sm">{t("subtitle")}</p>
+      <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
       <p>{t("activeSource", { readAt: active.readAt })}</p>
       <h2>{t("activeRead")}</h2>
       {active.state !== "ok" ? (
@@ -138,6 +140,14 @@ export function SupportViewState({
         <p>{t("noSessions")}</p>
       )}
       <CrossServiceRead kind="revocations" />
+      {!consents ? (
+        <>
+          <h2>{t("revocationsUnavailable")}</h2>
+          <p>
+            {t("consentDependency")} {t("revocationReadUnavailable")}
+          </p>
+        </>
+      ) : null}
       {canAudit ? (
         <p>
           <Link href="/platform/audit">{t("auditConsole")}</Link>

@@ -36,7 +36,7 @@ export function RoleHomeShell({
 
   const main = (
     <div className="min-w-0 space-y-5">
-      {primary}
+      {primary ? <section data-home-primary>{primary}</section> : null}
       {inbox}
       {story}
       {utility}

@@ -22,7 +22,27 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { UserPlus, Shield } from "lucide-react";
+import { initialsFrom } from "@aivo/identity-display";
+import {
+  BarChart3,
+  Bell,
+  BookOpen,
+  Brain,
+  CalendarDays,
+  Camera,
+  Compass,
+  Flame,
+  Library,
+  Lightbulb,
+  Lock,
+  MessageCircle,
+  PenLine,
+  Shield,
+  ShieldCheck,
+  Sparkles,
+  Sprout,
+  Users,
+} from "lucide-react";
 import type { IEP, Learner, Recommendation, Session } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import type { LearnerDashboard } from "@/lib/api";
@@ -39,6 +59,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 import {
   CompactEmptyState,
   CompactMetricStrip,
@@ -59,7 +80,6 @@ import {
   isToday,
   nextUpcomingSession,
   resolveNeedsBaseline,
-  resolveParentPrimary,
   timeLabel,
   trackHomeEvent,
   type ContextOption,
@@ -78,37 +98,50 @@ export function ParentHomeV2({
   parentName,
   learningExperienceFlags = DEFAULT_LEARNING_EXPERIENCE_FLAGS,
 }: {
-  parentName: string;
+  parentName: string | null;
   learningExperienceFlags?: LearningExperienceFlags;
 }) {
   const t = useTranslations("parent.home");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
   const { status, activeLearner, reload } = useParentLearners();
+  const hour = new Date().getHours();
+  const greetingKey =
+    hour < 12 ? "greetingMorning" : hour < 18 ? "greetingAfternoon" : "greetingEvening";
+  const greeting = parentName
+    ? t(greetingKey, { name: parentName })
+    : t(`${greetingKey}NoName`);
+  const header = <h1 className="font-heading text-3xl font-bold text-ink">{greeting}</h1>;
 
   if (status === "loading") return <HomeSkeleton label={th("loadingHome")} />;
   if (status === "error") {
     return (
-      <ErrorState
-        title={tc("states.errorTitle")}
-        body={tc("states.errorBody")}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-        onRetry={reload}
+      <RoleHomeShell
+        role="parent"
+        header={header}
+        primary={<HomePrimaryAction onClick={reload}>{tc("actions.tryAgain")}</HomePrimaryAction>}
+        story={
+          <ErrorState
+            title={tc("states.errorTitle")}
+            body={tc("states.errorBody")}
+            helpLabel={tc("actions.getHelp")}
+          />
+        }
       />
     );
   }
   if (!activeLearner) {
     // The one allowed full-size empty: it carries a real onboarding action.
     return (
-      <EmptyState
-        title={t("emptyTitle")}
-        body={t("emptyBody")}
-        action={
-          <Button leftIcon={<UserPlus className="size-[18px]" aria-hidden />} href="/onboarding/learner/new">
+      <RoleHomeShell
+        role="parent"
+        header={header}
+        primary={
+          <HomePrimaryAction href="/onboarding/learner/new">
             {t("addFirstLearner")}
-          </Button>
+          </HomePrimaryAction>
         }
+        story={<EmptyState title={t("emptyTitle")} body={t("emptyBody")} />}
       />
     );
   }
@@ -119,7 +152,7 @@ export function ParentHomeV2({
       <LearnerSwitchAnnouncer learnerId={activeLearner.id} name={activeLearner.firstName} />
       <ParentHomeV2Content
         key={activeLearner.id}
-        parentName={parentName}
+        parentName={parentName ?? ""}
         learner={activeLearner}
         learningExperienceFlags={learningExperienceFlags}
       />
@@ -275,7 +308,7 @@ function ParentHomeV2Content({
   const header = (
     <>
       <HomeContextHeader
-        greeting={t(greetingKey, { name: parentName })}
+        greeting={parentName ? t(greetingKey, { name: parentName }) : t(`${greetingKey}NoName`)}
         dateLine={dateLine}
         freshness={
           firstRun
@@ -351,34 +384,8 @@ function ParentHomeV2Content({
   const brainReviewTask = openTasks.find((task) => task.kind === "brain_review");
   const profileAckTask = openTasks.find((task) => task.kind === "profile_change");
 
-  const primaryKind = resolveParentPrimary({
-    // Unreachable here in practice (needsBaseline routes to the first-run
-    // page above) — passed anyway so the ladder input is never a lie.
-    needsBaseline,
-    brainReviewPending: Boolean(brainReviewTask),
-    profileAckPending: Boolean(profileAckTask),
-    recommendationPending: pendingRecs.length > 0,
-    iepSignatureRequired: signaturesWaiting > 0,
-    meetingWithinHour: Boolean(meetingSoon),
-    lessonActiveOrReady: runs.some((r) => r.status === "in_progress" || r.status === "ready"),
-    // Preferred source: may raise the brain-review/profile-ack rungs the
-    // task feed missed; never suppresses an open task.
-    projection,
-  });
-
-  const primary = buildPrimaryCard({
-    kind: primaryKind,
-    t,
-    learner,
-    brainTask: brainReviewTask ?? profileAckTask,
-    firstRec: pendingRecs[0],
-    meeting: meetingSoon ? upcoming : undefined,
-    lessonActive: runs.some((r) => r.status === "in_progress"),
-    locale,
-    // With failed task sources, "nothing needs your attention" would be a
-    // false all-clear — the default card drops its why-line instead.
-    taskStateUnknown: failedTaskSources.length > 0,
-  });
+  const primaryKind: ParentPrimaryKind = "seeProgress";
+  const primary = buildPrimaryCard({ t, learner });
 
   const inboxTasks = buildInboxTasks({
     t,
@@ -430,7 +437,7 @@ function ParentHomeV2Content({
               metrics={metrics}
               trailing={
                 activeRun ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-pill border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[12.5px] font-extrabold text-emerald-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-pill border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-700">
                     <span aria-hidden>●</span>
                     {t("today.inLessonNowWith", {
                       subject: tTutors(`subjects.${activeRun.subject}`),
@@ -443,10 +450,10 @@ function ParentHomeV2Content({
             {hwCount > 0 && (
               <Link
                 href={`/parent/learners/${id}/homework`}
-                className="mt-2.5 flex items-center justify-between gap-2 rounded-[14px] border border-default bg-card px-4 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
+                className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-default bg-card px-4 py-2.5 text-sm font-bold text-ink hover:bg-surface"
               >
                 <span>
-                  <span aria-hidden>📸 </span>
+                  <Camera size={18} strokeWidth={1.75} aria-hidden />
                   {t("today.homeworkRow", { count: hwCount })}
                 </span>
                 <span className="font-extrabold text-primary">
@@ -461,11 +468,11 @@ function ParentHomeV2Content({
         <>
           <RoleQuickActions
             actions={[
-              { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: "📊" },
-              { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: "🗓" },
-              { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: "💬" },
-              { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: "👥" },
-              { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: "📚" },
+              { id: "reports", label: t("qa.viewReports"), href: "/parent/reports", icon: <BarChart3 size={18} strokeWidth={1.75} aria-hidden /> },
+              { id: "calendar", label: t("qa.schedule"), href: "/parent/calendar", icon: <CalendarDays size={18} strokeWidth={1.75} aria-hidden /> },
+              { id: "messages", label: t("qa.messageTeam"), href: "/parent/messages", icon: <MessageCircle size={18} strokeWidth={1.75} aria-hidden /> },
+              { id: "careTeam", label: t("qa.careTeam"), href: `/parent/learners/${id}/team`, icon: <Users size={18} strokeWidth={1.75} aria-hidden /> },
+              { id: "resources", label: t("qa.resources"), href: "/parent/resources", icon: <Library size={18} strokeWidth={1.75} aria-hidden /> },
             ]}
           />
           <CapabilityLinks learnerId={id} role="parent" flags={learningExperienceFlags} />
@@ -508,13 +515,19 @@ export function ParentLearnerSwitcher() {
   const t = useTranslations("parent.home");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
 
-  const options: ContextOption[] = learners.map((l) => ({
-    id: l.id,
-    label: l.firstName,
-    meta: t("ageGrade", { age: l.age, grade: l.gradeBand }),
-    avatarUrl: l.avatarUrl,
-    initial: l.firstName.charAt(0),
-  }));
+  const options: ContextOption[] = learners.map((l) => {
+    const learnerName = [l.firstName, l.lastName]
+      .filter((part) => part && part.trim() !== "—")
+      .join(" ")
+      .trim();
+    return {
+      id: l.id,
+      label: learnerName || t("aLearner"),
+      meta: t("ageGrade", { age: l.age, grade: l.gradeBand }),
+      avatarUrl: l.avatarUrl,
+      initial: initialsFrom(learnerName),
+    };
+  });
 
   return (
     <ContextSwitcher
@@ -528,7 +541,7 @@ export function ParentLearnerSwitcher() {
       manageAction={
         <Link
           href="/parent/learners"
-          className="block rounded-[10px] px-2.5 py-2 text-[13px] font-extrabold text-primary hover:bg-surface"
+          className="block rounded-md px-2.5 py-2 text-sm font-extrabold text-ink hover:bg-surface"
         >
           {t("manageLearners")}
         </Link>
@@ -544,118 +557,22 @@ export function ParentLearnerSwitcher() {
 type ParentT = ReturnType<typeof useTranslations>;
 
 function buildPrimaryCard({
-  kind,
   t,
   learner,
-  brainTask,
-  firstRec,
-  meeting,
-  lessonActive,
-  locale,
-  taskStateUnknown,
 }: {
-  kind: ParentPrimaryKind;
   t: ParentT;
   learner: Learner;
-  brainTask?: BrainTask;
-  firstRec?: Recommendation;
-  meeting?: Session;
-  lessonActive: boolean;
-  locale: string;
-  taskStateUnknown?: boolean;
 }) {
   const name = learner.firstName;
-  const common = { role: "parent", actionType: kind } as const;
-
-  switch (kind) {
-    case "baseline":
-      // Doc-04 rung 1. Assessment-first routing: the onboarding assessment
-      // flow chains into the (topology-aware) baseline runner after submit.
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="🌱"
-          title={t("primary.baseline.title", { name })}
-          why={t("primary.baseline.why", { name })}
-          ctaLabel={t("primary.baseline.cta")}
-          href={`/onboarding/assessment?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
-        />
-      );
-    case "brainReview":
-    case "profileAck":
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="🧠"
-          title={brainTask?.title || t("primary.brainReview.title", { name })}
-          why={brainTask?.body || t("primary.brainReview.why")}
-          ctaLabel={
-            kind === "brainReview" ? t("primary.brainReview.cta") : t("primary.profileAck.cta")
-          }
-          href={brainTask?.deepLink?.path || `/profile-review/${learner.id}`}
-          reassurance={t("primary.brainReview.reassurance")}
-        />
-      );
-    case "recommendation":
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="💡"
-          title={t("primary.recommendation.title", { title: firstRec?.title ?? "" })}
-          why={firstRec?.summary}
-          ctaLabel={t("primary.recommendation.cta")}
-          href={`/parent/learners/${learner.id}/brain`}
-        />
-      );
-    case "iepSignature":
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="✍️"
-          title={t("primary.iepSignature.title", { name })}
-          why={t("primary.iepSignature.why")}
-          ctaLabel={t("primary.iepSignature.cta")}
-          href={`/parent/learners/${learner.id}/iep`}
-        />
-      );
-    case "meetingSoon":
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="🗓"
-          title={t("primary.meetingSoon.title", { title: meeting?.title ?? "" })}
-          why={meeting ? t("primary.meetingSoon.why", { time: timeLabel(meeting.startsAt, locale) }) : undefined}
-          ctaLabel={t("primary.meetingSoon.cta")}
-          href="/parent/sessions"
-        />
-      );
-    case "openLearning":
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="🛡"
-          title={t("openLearning", { learner: name })}
-          why={lessonActive ? t("primary.openLearning.whyActive", { name }) : t("primary.openLearning.whyReady", { name })}
-          ctaLabel={t("primary.openLearning.cta")}
-          // Always carry the learner: a bare pin-gate resolves roster[0],
-          // which is the WRONG child for any multi-learner family.
-          href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
-        />
-      );
-    default:
-      return (
-        <PrimaryActionCard
-          {...common}
-          icon="📈"
-          title={t("primary.seeProgress.title", { name })}
-          // "Nothing needs your attention" may only be claimed when every
-          // task source actually answered (doc 13 — no false all-clear).
-          why={taskStateUnknown ? undefined : t("primary.seeProgress.why")}
-          ctaLabel={t("primary.seeProgress.cta")}
-          href={`/parent/learners/${learner.id}/progress`}
-        />
-      );
-  }
+  return (
+    <PrimaryActionCard
+      role="parent"
+      actionType="seeProgress"
+      title={t("primary.today.title", { name })}
+      ctaLabel={t("primary.today.cta", { name })}
+      href={`/parent/learners/${encodeURIComponent(learner.id)}/progress`}
+    />
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -694,7 +611,7 @@ function buildInboxTasks({
     tasks.push({
       id: `finding:${assessmentFinding.id}`,
       category: "required",
-      icon: "🧭",
+      icon: <Compass size={18} strokeWidth={1.75} aria-hidden />,
       title: t("inbox.rebaseline"),
       context: assessmentFinding.explanation || undefined,
       actionLabel: t("inbox.start"),
@@ -708,7 +625,7 @@ function buildInboxTasks({
     tasks.push({
       id: "iep:signature",
       category: "required",
-      icon: "✍️",
+      icon: <PenLine size={18} strokeWidth={1.75} aria-hidden />,
       title: t("iepSignature.title"),
       context: t("iepSignature.waiting", { count: signaturesWaiting }),
       statusChip: t("iepSignature.chip"),
@@ -730,7 +647,9 @@ function buildInboxTasks({
     tasks.push({
       id: `brain:${task.id}`,
       category: task.kind === "recommendation_ready_for_review" ? "intervention" : "required",
-      icon: task.kind === "recommendation_ready_for_review" ? "💡" : "🧠",
+      icon: task.kind === "recommendation_ready_for_review"
+        ? <Lightbulb size={18} strokeWidth={1.75} aria-hidden />
+        : <Brain size={18} strokeWidth={1.75} aria-hidden />,
       title: task.title,
       context: task.body || undefined,
       // Due renders ONLY from the server-provided expiry.
@@ -745,7 +664,7 @@ function buildInboxTasks({
       tasks.push({
         id: `rec:${rec.id}`,
         category: "intervention",
-        icon: "💡",
+        icon: <Lightbulb size={18} strokeWidth={1.75} aria-hidden />,
         title: t("inbox.recommendation", { title: rec.title }),
         context: rec.summary,
         actionLabel: t("inbox.seeWhy"),
@@ -758,7 +677,7 @@ function buildInboxTasks({
     tasks.push({
       id: `session:${upcoming.id}`,
       category: "due",
-      icon: "🗓",
+      icon: <CalendarDays size={18} strokeWidth={1.75} aria-hidden />,
       title: t("inbox.sessionToday", { title: upcoming.title }),
       context: timeLabel(upcoming.startsAt, locale),
       actionLabel: t("inbox.see"),
@@ -770,7 +689,7 @@ function buildInboxTasks({
     tasks.push({
       id: `msg:${convo.id}`,
       category: "communication",
-      icon: "💬",
+      icon: <MessageCircle size={18} strokeWidth={1.75} aria-hidden />,
       title: t("inbox.message", { name: convo.name }),
       context: convo.preview,
       actionLabel: t("inbox.reply"),
@@ -839,7 +758,7 @@ function ProgressStoryCard({
         action={
           <Link
             href={`/parent/learners/${learner.id}/progress`}
-            className="text-[13px] font-extrabold text-primary hover:underline"
+            className="text-sm font-extrabold text-ink hover:underline"
           >
             {t("story.seeAll")} <ForwardArrow />
           </Link>
@@ -847,7 +766,7 @@ function ProgressStoryCard({
       />
       {hasActivity ? (
         <>
-          <p className="text-[13.5px] leading-relaxed text-muted">
+          <p className="text-sm leading-relaxed text-muted">
             {/* Wire-backed facts only: active days come from real engagement
                 data. The 30-day mastery-delta clause returns when a real
                 windowed delta ships (G4a) — deltaPct is a server placeholder
@@ -873,14 +792,14 @@ function ProgressStoryCard({
             </div>
           )}
           {latestInsight ? (
-            <div className="mt-3 rounded-[14px] border border-primary/20 bg-primary/5 px-4 py-3">
-              <p className="text-[13px] leading-relaxed text-ink">
-                <span aria-hidden>✦ </span>
+            <div className="mt-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
+              <p className="text-sm leading-relaxed text-ink">
+                <Sparkles size={16} strokeWidth={1.75} aria-hidden />
                 {t("story.noticed", { text: latestInsight.parentFacingSummary })}
               </p>
               <Link
                 href={`/parent/learners/${learner.id}/brain`}
-                className="mt-1.5 inline-block text-[12.5px] font-extrabold text-primary hover:underline"
+                className="mt-1.5 inline-block text-xs font-extrabold text-ink hover:underline"
                 onClick={() => trackHomeEvent({ event: "quickaction.used", id: "insight.evidence" })}
               >
                 {t("story.seeEvidence")} <ForwardArrow />
@@ -895,11 +814,11 @@ function ProgressStoryCard({
               onRetry={onRetryInsight}
             />
           ) : (
-            <CompactEmptyState className="mt-3" icon="✨" message={th("stillGatheringEvidence")} />
+            <CompactEmptyState className="mt-3" icon={<Sparkles size={18} strokeWidth={1.75} aria-hidden />} message={th("stillGatheringEvidence")} />
           )}
         </>
       ) : (
-        <CompactEmptyState icon="🌱" message={t("story.noActivity", { name: learner.firstName })} />
+        <CompactEmptyState icon={<Sprout size={18} strokeWidth={1.75} aria-hidden />} message={t("story.noActivity", { name: learner.firstName })} />
       )}
     </section>
   );
@@ -924,8 +843,8 @@ function MasteryShareBar({
     maximumFractionDigits: 0,
   }).format(pct / 100);
   return (
-    <div className="rounded-[13px] border border-subtle bg-surface px-3.5 py-3">
-      <div className="flex items-baseline justify-between gap-2 text-[12.5px] font-extrabold">
+    <div className="rounded-lg border border-subtle bg-surface px-3.5 py-3">
+      <div className="flex items-baseline justify-between gap-2 text-xs font-extrabold">
         <span className="text-ink">{label}</span>
         <span className={valueClassName}>{percent}</span>
       </div>
@@ -961,10 +880,10 @@ function LearnerContextCard({ learner }: { learner: Learner }) {
           </span>
         )}
         <div className="min-w-0">
-          <div className="truncate text-[15px] font-extrabold text-ink">
+          <div className="truncate text-base font-extrabold text-ink">
             {learner.firstName} {learner.lastName}
           </div>
-          <div className="text-[12.5px] text-muted">
+          <div className="text-xs text-muted">
             {t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
           </div>
         </div>
@@ -1013,21 +932,21 @@ function LivingIepModule({
       <HomeSectionHeader
         title={t("livingIep.title")}
         action={
-          <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700">
+          <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">
             {iep.confirmedAt ? t("livingIep.statusActive") : t("livingIep.statusDraft")}
           </span>
         }
       />
       {goals.length > 0 ? (
         <>
-          <p className="text-[13px] text-muted">
+          <p className="text-sm text-muted">
             {t("livingIep.goalsOnTrack", { onTrack, total: goals.length })}
             {nextReview ? ` · ${t("livingIep.nextReview", { date: dateLabel(nextReview, locale) })}` : null}
           </p>
           <div className="mt-3 flex flex-col gap-2.5">
             {goals.slice(0, 2).map((g) => (
               <div key={g.id}>
-                <div className="mb-1 flex justify-between gap-2 text-[12.5px]">
+                <div className="mb-1 flex justify-between gap-2 text-xs">
                   <span className="truncate font-bold text-ink" title={g.title}>
                     {g.title}
                   </span>
@@ -1058,15 +977,15 @@ function LivingIepModule({
           </div>
         </>
       ) : (
-        <p className="text-[13px] text-muted">{t("livingIep.noGoals")}</p>
+        <p className="text-sm text-muted">{t("livingIep.noGoals")}</p>
       )}
       {signaturesWaiting > 0 && (
         <Link
           href={`/parent/learners/${learner.id}/iep`}
-          className="mt-3 flex items-center justify-between gap-2 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] font-extrabold text-amber-800 hover:bg-amber-100"
+          className="mt-3 flex items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-extrabold text-amber-800 hover:bg-amber-100"
         >
           <span>
-            <span aria-hidden>✍️ </span>
+            <PenLine size={16} strokeWidth={1.75} aria-hidden />
             {t("iepSignature.waiting", { count: signaturesWaiting })}
           </span>
           <span>
@@ -1076,7 +995,7 @@ function LivingIepModule({
       )}
       <Link
         href={`/parent/learners/${learner.id}/iep`}
-        className="mt-3 inline-block text-[13px] font-extrabold text-primary hover:underline"
+        className="mt-3 inline-block text-sm font-extrabold text-ink hover:underline"
       >
         {t("viewFullIep")} <ForwardArrow />
       </Link>
@@ -1110,7 +1029,7 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
     return (
       <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
         <HomeSectionHeader title={t("plan.title")} />
-        <p className="text-[13px] text-muted">{t("plan.unavailable", { name: learnerName })}</p>
+        <p className="text-sm text-muted">{t("plan.unavailable", { name: learnerName })}</p>
       </section>
     );
   }
@@ -1139,14 +1058,14 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
         action={
           <Link
             href={`/parent/billing?learnerId=${encodeURIComponent(learnerId)}`}
-            className="text-[13px] font-extrabold text-primary hover:underline"
+            className="text-sm font-extrabold text-ink hover:underline"
             onClick={() => trackHomeEvent({ event: "quickaction.used", id: "plan.details" })}
           >
             {t("plan.details")}
           </Link>
         }
       />
-      <p className={cn("text-[13px]", atBoundary ? "font-bold text-amber-800" : "text-muted")}>
+      <p className={cn("text-sm", atBoundary ? "font-bold text-amber-800" : "text-muted")}>
         {atBoundary && remainingSecs != null && remainingSecs <= 0
           ? t("plan.limitReached", { day: resetDay ?? "" })
           : t("plan.used", { used: usedMins, limit: limitMins })}
@@ -1202,15 +1121,15 @@ function FirstRunChecklist({
       <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">{t("firstRun.eyebrow")}</p>
-            <h2 className="mt-1 font-heading text-[20px] font-bold text-ink">{t("firstRun.title", { name })}</h2>
+            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-ink">{t("firstRun.eyebrow")}</p>
+            <h2 className="mt-1 font-heading text-xl font-bold text-ink">{t("firstRun.title", { name })}</h2>
           </div>
           {/* The same station, full-page: the destination a phone deep link or a
               cross-device resume lands on. Same component, same checklist, so
               the two surfaces cannot disagree. */}
           <Link
             href={`/onboarding/setup?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
-            className="rounded-pill border border-default bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="rounded-pill border border-default bg-card px-3.5 py-2 text-xs font-extrabold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           >
             {tJourney("openFullList")}
           </Link>
@@ -1257,13 +1176,13 @@ function FirstRunChecklist({
 
   return (
     <section className="rounded-panel border border-ws-border bg-ws-panel p-6 sm:p-7">
-      <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">
+      <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-ink">
         {t("firstRun.eyebrow")}
       </p>
-      <h2 className="mt-1 font-heading text-[20px] font-bold text-ink">
+      <h2 className="mt-1 font-heading text-xl font-bold text-ink">
         {t("firstRun.title", { name })}
       </h2>
-      <p className="mt-1 text-[13.5px] text-muted">{t("firstRun.body", { name })}</p>
+      <p className="mt-1 text-sm text-muted">{t("firstRun.body", { name })}</p>
       <ol className="mt-4 flex flex-col gap-2.5">
         <ChecklistRow done label={t("firstRun.stepAccount")} />
         <ChecklistRow done label={t("firstRun.stepLearner", { name })} />
@@ -1271,55 +1190,62 @@ function FirstRunChecklist({
           <ChecklistRow done label={t("firstRun.stepBaseline", { name })} />
         ) : (
           <li className="flex flex-wrap items-center gap-3 rounded-ws-row border-[1.5px] border-primary bg-card px-4 py-3.5">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-white">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary  font-extrabold text-white">
               3
             </span>
             <div className="min-w-0 flex-1">
-              <div className="break-words text-[13.5px] font-extrabold text-ink">{stepThree.label}</div>
-              <div className="break-words text-[12.5px] text-muted">{stepThree.why}</div>
+              <div className="break-words  font-extrabold text-ink">{stepThree.label}</div>
+              <div className="break-words text-xs text-muted">{stepThree.why}</div>
             </div>
-            <Button shape="rounded" size="sm" href={stepThree.href}>
-              {stepThree.cta}
-            </Button>
+            <div className="basis-full min-[480px]:basis-auto">
+              <HomePrimaryAction href={stepThree.href ?? "/onboarding/setup"}>
+                {stepThree.cta}
+              </HomePrimaryAction>
+            </div>
           </li>
         )}
         {baselineDone ? (
           // The baseline is in: the first lesson unlocks (learning-svc's
           // baseline_required gate opens on the same state).
           <li className="flex flex-wrap items-center gap-3 rounded-ws-row border border-subtle bg-card px-4 py-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-[13px] font-extrabold text-emerald-600">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-extrabold text-emerald-600">
               4
             </span>
-            <span className="flex-1 text-[13px] font-bold text-ink">
+            <span className="min-w-0 flex-1 text-sm font-bold text-ink">
               {t("firstRun.stepFirstLessonReady")}
             </span>
-            <Button
-              shape="rounded"
-              size="sm"
-              variant="secondary"
-              href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
-            >
-              {t("firstRun.startFirstLesson")}
-            </Button>
+            <div className="basis-full min-[480px]:basis-auto">
+              <Button
+                shape="rounded"
+                size="sm"
+                variant="secondary"
+                href={`/onboarding/pin-gate?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
+                className="w-full min-[480px]:w-auto"
+              >
+                {t("firstRun.startFirstLesson")}
+              </Button>
+            </div>
           </li>
         ) : (
           <li className="flex items-center gap-3 rounded-ws-row border border-subtle bg-surface px-4 py-3 text-muted">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--border-default)] text-[13px] font-extrabold">
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--border-default)] text-sm font-extrabold">
               4
             </span>
-            <span className="flex-1 text-[13px] font-bold">{t("firstRun.stepFirstLesson")}</span>
-            <span aria-hidden>🔒</span>
+          <span className="min-w-0 flex-1 text-sm font-bold">{t("firstRun.stepFirstLesson")}</span>
+            <Lock size={16} strokeWidth={1.75} aria-hidden />
           </li>
         )}
         <li className="flex items-center gap-3 rounded-ws-row border border-subtle bg-card px-4 py-3">
           <span aria-hidden>＋</span>
-          <span className="flex-1 text-[13px] font-bold text-ink">{t("firstRun.stepInvite")}</span>
-          <Link
-            href={`/parent/learners/${learner.id}/team`}
-            className="text-[13px] font-extrabold text-primary hover:underline"
-          >
-            {t("firstRun.invite")}
-          </Link>
+          <span className="min-w-0 flex-1 text-sm font-bold text-ink">{t("firstRun.stepInvite")}</span>
+          <div className="basis-full min-[480px]:basis-auto">
+            <Link
+              href={`/parent/learners/${learner.id}/team`}
+              className="text-sm font-extrabold text-ink hover:underline"
+            >
+              {t("firstRun.invite")}
+            </Link>
+          </div>
         </li>
       </ol>
     </section>
@@ -1332,13 +1258,13 @@ function ChecklistRow({ done, label }: { done?: boolean; label: string }) {
       <span
         aria-hidden
         className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-extrabold",
+          "grid size-7 shrink-0 place-items-center rounded-full text-sm font-extrabold",
           done ? "bg-emerald-50 text-emerald-600" : "bg-surface text-muted",
         )}
       >
         ✓
       </span>
-      <span className={cn("flex-1 text-[13px] font-bold", done ? "text-muted line-through" : "text-ink")}>
+      <span className={cn("min-w-0 flex-1 text-sm font-bold", done ? "text-muted line-through" : "text-ink")}>
         {label}
       </span>
     </li>
@@ -1351,16 +1277,16 @@ function ChecklistRow({ done, label }: { done?: boolean; label: string }) {
  */
 function FirstRunRail({ learnerName }: { learnerName: string }) {
   const t = useTranslations("parent.home");
-  const ghosts: { icon: string; title: string; body: string }[] = [
-    { icon: "📖", title: t("firstRun.ghostStory"), body: t("firstRun.ghostStoryBody", { name: learnerName }) },
-    { icon: "🔔", title: t("firstRun.ghostInbox"), body: t("firstRun.ghostInboxBody") },
-    { icon: "✨", title: t("firstRun.ghostInsight"), body: t("firstRun.ghostInsightBody") },
+  const ghosts = [
+    { icon: BookOpen, title: t("firstRun.ghostStory"), body: t("firstRun.ghostStoryBody", { name: learnerName }) },
+    { icon: Bell, title: t("firstRun.ghostInbox"), body: t("firstRun.ghostInboxBody") },
+    { icon: Sparkles, title: t("firstRun.ghostInsight"), body: t("firstRun.ghostInsightBody") },
   ];
   return (
     <>
       <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
         <HomeSectionHeader title={t("firstRun.whatNext")} />
-        <p className="text-[13px] leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-muted">
           {t("firstRun.whatNextBody", { name: learnerName })}
         </p>
       </section>
@@ -1370,10 +1296,11 @@ function FirstRunRail({ learnerName }: { learnerName: string }) {
           aria-hidden
           className="rounded-ws-card border border-dashed border-[var(--border-default)] bg-transparent p-5"
         >
-          <div className="text-[13px] font-extrabold text-muted-faint">
-            {g.icon} {g.title}
+          <div className="flex items-center gap-2 text-sm font-extrabold text-muted-faint">
+            <g.icon size={20} strokeWidth={1.75} aria-hidden />
+            {g.title}
           </div>
-          <p className="mt-1 text-[12.5px] text-muted-faint">{g.body}</p>
+          <p className="mt-1 text-xs text-muted-faint">{g.body}</p>
         </section>
       ))}
     </>
@@ -1397,7 +1324,7 @@ function todayMetrics({
   if (degraded) {
     const reason = t("today.unavailable");
     return [
-      { key: "streak", icon: "🔥", value: "", label: t("today.streakLabel"), ariaLabel: reason, unavailable: true, reason },
+      { key: "streak", icon: <Flame size={16} strokeWidth={1.75} aria-hidden />, value: "", label: t("today.streakLabel"), ariaLabel: reason, unavailable: true, reason },
       { key: "lessons", value: "", label: t("today.lessonsLabel"), ariaLabel: reason, unavailable: true, reason },
       { key: "minutes", value: "", label: t("today.minutesLabel"), ariaLabel: reason, unavailable: true, reason },
     ];
@@ -1405,7 +1332,7 @@ function todayMetrics({
   return [
     {
       key: "streak",
-      icon: "🔥",
+      icon: <Flame size={16} strokeWidth={1.75} aria-hidden />,
       value: t("today.streakValue", { count: engagement.currentStreakDays }),
       label: t("today.streakLabel"),
       ariaLabel: t("today.streakAria", { count: engagement.currentStreakDays }),

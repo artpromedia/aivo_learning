@@ -57,7 +57,7 @@ export default function QuizBuilderPage() {
 
   return (
     <div>
-      <Link href="/teacher/quizzes" className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden /> {t("backToList")}</Link>
+      <Link href="/teacher/quizzes" className="mb-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline"><ArrowLeft className="size-4" aria-hidden /> {t("backToList")}</Link>
 
       {quiz.status === "loading" && <Loading label={tc("states.loading")} />}
       {quiz.status === "error" && (
@@ -70,8 +70,8 @@ export default function QuizBuilderPage() {
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="font-heading text-[28px] font-bold text-ink">{data.quiz.title}</h1>
-              <p className="mt-1 text-[14px] text-muted">
+              <h1 className="font-heading text-2xl font-bold text-ink">{data.quiz.title}</h1>
+              <p className="mt-1 text-sm text-muted">
                 {data.quiz.subject ? `${data.quiz.subject} · ` : ""}
                 {t("questionCount", { count: questions.length })}
                 {status === "archived" ? ` · ${t("statusArchived")}` : ""}
@@ -83,14 +83,14 @@ export default function QuizBuilderPage() {
               <button
                 type="button"
                 onClick={() => setEditingDetails((e) => !e)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Pencil className="size-4" aria-hidden /> {t("editDetails")}
               </button>
               <button
                 type="button"
                 onClick={() => void setStatus(status === "archived" ? "draft" : "archived")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {status === "archived" ? <ArchiveRestore className="size-4" aria-hidden /> : <Archive className="size-4" aria-hidden />}
                 {status === "archived" ? t("unarchive") : t("archive")}
@@ -98,14 +98,14 @@ export default function QuizBuilderPage() {
               <button
                 type="button"
                 onClick={() => setDeleteOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-extrabold text-error hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-extrabold text-error hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Trash2 className="size-4" aria-hidden /> {t("delete")}
               </button>
               <button
                 type="button"
                 onClick={() => void setStatus(status === "published" ? "draft" : "published")}
-                className={cn("rounded-xl px-4 py-2.5 text-[13.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", status === "published" ? "border border-subtle bg-card text-muted-strong hover:bg-surface" : "bg-gradient-primary text-white shadow-purple")}
+                className={cn("rounded-xl px-4 py-2.5 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", status === "published" ? "border border-subtle bg-card text-muted-strong hover:bg-surface" : "bg-gradient-primary text-white shadow-purple")}
               >
                 {status === "published" ? t("unpublish") : t("publish")}
               </button>
@@ -125,25 +125,25 @@ export default function QuizBuilderPage() {
           <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
             {/* questions */}
             <div className="flex flex-col gap-2.5">
-              {questions.length === 0 && <p className="rounded-[14px] border border-dashed border-default bg-surface/40 px-4 py-6 text-center text-[13.5px] text-muted">{t("noQuestions")}</p>}
+              {questions.length === 0 && <p className="rounded-lg border border-dashed border-default bg-surface/40 px-4 py-6 text-center text-sm text-muted">{t("noQuestions")}</p>}
               {questions.map((q, i) => (
-                <div key={q.id} className="rounded-[14px] border border-default bg-card p-4">
+                <div key={q.id} className="rounded-lg border border-default bg-card p-4">
                   <div className="flex items-start gap-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[12px] font-extrabold text-primary">{i + 1}</span>
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-extrabold text-primary">{i + 1}</span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[14px] font-extrabold text-ink">{q.prompt}</div>
+                      <div className="text-sm font-extrabold text-ink">{q.prompt}</div>
                       <div className="mt-0.5 text-xs text-muted">{typeLabelFor(q.type)} · {t("pointsCount", { count: q.points })}</div>
                       {q.type === "multiple_choice" && (q.options?.length ?? 0) > 0 && (
                         <div className="mt-2 flex flex-col gap-1">
                           {q.options!.map((opt) => (
-                            <div key={opt} className={cn("flex items-center gap-1.5 text-[13px]", opt === q.correctAnswer ? "font-extrabold text-emerald-600" : "text-muted-strong")}>
+                            <div key={opt} className={cn("flex items-center gap-1.5 text-sm", opt === q.correctAnswer ? "font-extrabold text-emerald-600" : "text-muted-strong")}>
                               {opt === q.correctAnswer && <Check className="size-3.5" aria-hidden />} {opt}
                             </div>
                           ))}
                         </div>
                       )}
                       {q.type !== "multiple_choice" && (
-                        <div className="mt-1.5 text-[12.5px] font-bold text-emerald-600">{t("answerLine", { answer: q.correctAnswer ?? "" })}</div>
+                        <div className="mt-1.5 text-xs font-bold text-emerald-600">{t("answerLine", { answer: q.correctAnswer ?? "" })}</div>
                       )}
                     </div>
                     <button type="button" onClick={() => removeQuestion(q.id)} aria-label={t("deleteQuestionA11y")} className="shrink-0 text-muted-faint hover:text-error"><Trash2 className="size-4" aria-hidden /></button>
@@ -153,14 +153,14 @@ export default function QuizBuilderPage() {
 
               {/* results */}
               {(results.data?.length ?? 0) > 0 && (
-                <div className="mt-4 rounded-[16px] border border-default bg-card p-[18px]">
+                <div className="mt-4 rounded-lg border border-default bg-card p-[18px]">
                   <div className="mb-3 font-heading text-base font-bold text-ink">{t("resultsTitle")}</div>
                   <div className="flex flex-col gap-2">
                     {results.data!.map((r) => (
-                      <div key={r.id} className="flex items-center gap-3 rounded-[11px] border border-subtle px-3.5 py-2.5">
-                        <span className="flex-1 truncate text-[13.5px] font-extrabold text-ink">{r.name}</span>
-                        <span className="text-[12.5px] text-muted">{r.score}/{r.maxScore}</span>
-                        <span className="w-12 text-right text-[13.5px] font-extrabold" style={{ color: masteryColor(r.pctCorrect) }}>{r.pctCorrect}%</span>
+                      <div key={r.id} className="flex items-center gap-3 rounded-md border border-subtle px-3.5 py-2.5">
+                        <span className="flex-1 truncate text-sm font-extrabold text-ink">{r.name}</span>
+                        <span className="text-xs text-muted">{r.score}/{r.maxScore}</span>
+                        <span className="w-12 text-right text-sm font-extrabold" style={{ color: masteryColor(r.pctCorrect) }}>{r.pctCorrect}%</span>
                       </div>
                     ))}
                   </div>
@@ -232,7 +232,7 @@ function DetailsEditor({ quiz, onClose, onSaved }: { quiz: TeacherQuiz; onClose:
   ];
 
   return (
-    <div className="mt-4 rounded-[14px] border border-primary/40 bg-primary/5 p-4">
+    <div className="mt-4 rounded-lg border border-primary/40 bg-primary/5 p-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
           <Label htmlFor="qd-title">{t("titleLabel")}</Label>
@@ -242,14 +242,14 @@ function DetailsEditor({ quiz, onClose, onSaved }: { quiz: TeacherQuiz; onClose:
           <Label htmlFor="qd-subject">{t("subjectLabel")}</Label>
           <Input id="qd-subject" value={subject} disabled={saving} onChange={(e) => setSubject(e.target.value)} />
         </div>
-        <button type="button" onClick={() => guard.request(onClose)} disabled={saving} className="mb-px rounded-xl border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onClick={() => guard.request(onClose)} disabled={saving} className="mb-px rounded-xl border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {tc("actions.cancel")}
         </button>
-        <button type="button" onClick={() => void save()} disabled={saving} className="mb-px rounded-xl bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onClick={() => void save()} disabled={saving} className="mb-px rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {saving ? t("saving") : t("save")}
         </button>
       </div>
-      {error && <p role="alert" aria-live="assertive" className="mt-2 text-[12.5px] font-bold text-red-600">{error}</p>}
+      {error && <p role="alert" aria-live="assertive" className="mt-2 text-xs font-bold text-red-600">{error}</p>}
       {conflict && (
         <ConflictResolver
           className="mt-3"
@@ -294,17 +294,17 @@ function ShareCard({ quizId }: { quizId: string }) {
     }
   };
   return (
-    <div className="mt-4 rounded-[14px] border border-emerald-200 bg-emerald-50/50 p-4">
-      <div className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-emerald-700">
+    <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
+      <div className="flex items-center gap-1.5 text-sm font-extrabold text-emerald-700">
         <Link2 className="size-4" aria-hidden /> {t("shareTitle")}
       </div>
-      <p className="mt-1 text-[13px] text-muted">{t("shareBody")}</p>
+      <p className="mt-1 text-sm text-muted">{t("shareBody")}</p>
       <div className="mt-2 flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-[10px] border border-subtle bg-card px-3 py-2 text-[12.5px] font-bold text-ink">{path}</code>
+        <code className="min-w-0 flex-1 truncate rounded-md border border-subtle bg-card px-3 py-2 text-xs font-bold text-ink">{path}</code>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-subtle bg-card px-3.5 py-2 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Copy className="size-3.5" aria-hidden /> {t("copyLink")}
         </button>
@@ -349,12 +349,12 @@ function AddQuestion({ quizId, onAdded }: { quizId: string; onAdded: () => void 
   };
 
   return (
-    <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+    <div className="rounded-lg border border-default bg-card p-[18px] shadow-card">
       <div className="mb-3 font-heading text-base font-bold text-ink">{t("addQuestionTitle")}</div>
       <div className="flex flex-col gap-3">
         <div>
           <Label htmlFor="qq-type">{t("typeLabel")}</Label>
-          <select id="qq-type" value={type} onChange={(e) => setType(e.target.value as QuizQuestionType)} className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15">
+          <select id="qq-type" value={type} onChange={(e) => setType(e.target.value as QuizQuestionType)} className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15">
             <option value="multiple_choice">{t("typeMultipleChoice")}</option>
             <option value="true_false">{t("typeTrueFalse")}</option>
             <option value="short_answer">{t("typeShortAnswer")}</option>
@@ -374,25 +374,25 @@ function AddQuestion({ quizId, onAdded }: { quizId: string; onAdded: () => void 
                 </div>
               ))}
             </div>
-            <button type="button" onClick={() => setOptions((o) => [...o, ""])} className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-primary"><Plus className="size-3.5" aria-hidden /> {t("addOption")}</button>
+            <button type="button" onClick={() => setOptions((o) => [...o, ""])} className="mt-2 inline-flex items-center gap-1.5 text-xs font-extrabold text-primary"><Plus className="size-3.5" aria-hidden /> {t("addOption")}</button>
           </div>
         )}
         {type === "true_false" && (
           <div>
             <Label htmlFor="qq-tf">{t("tfLabel")}</Label>
-            <select id="qq-tf" value={tfAnswer} onChange={(e) => setTfAnswer(e.target.value)} className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary">
+            <select id="qq-tf" value={tfAnswer} onChange={(e) => setTfAnswer(e.target.value)} className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary">
               <option value="true">{t("tfTrue")}</option>
               <option value="false">{t("tfFalse")}</option>
             </select>
           </div>
         )}
         {type === "short_answer" && (
-          <div><Label htmlFor="qq-sa">{t("saLabel")}</Label><Input id="qq-sa" value={saAnswer} onChange={(e) => setSaAnswer(e.target.value)} placeholder={t("saPlaceholder")} /><p className="mt-1 text-[11.5px] text-muted-faint">{t("saHint")}</p></div>
+          <div><Label htmlFor="qq-sa">{t("saLabel")}</Label><Input id="qq-sa" value={saAnswer} onChange={(e) => setSaAnswer(e.target.value)} placeholder={t("saPlaceholder")} /><p className="mt-1 text-xs text-muted-faint">{t("saHint")}</p></div>
         )}
 
         <div className="flex items-end gap-2">
           <div className="w-24"><Label htmlFor="qq-pts">{t("pointsLabel")}</Label><Input id="qq-pts" type="number" value={points} onChange={(e) => setPoints(e.target.value)} /></div>
-          <button type="button" onClick={add} disabled={saving} className="mb-px flex-1 rounded-xl bg-gradient-primary px-4 py-3 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? t("adding") : t("addQuestion")}</button>
+          <button type="button" onClick={add} disabled={saving} className="mb-px flex-1 rounded-xl bg-gradient-primary px-4 py-3 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? t("adding") : t("addQuestion")}</button>
         </div>
       </div>
     </div>

@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
  */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-card border border-ws-border bg-white p-6 shadow-[0_1px_2px_rgba(27,26,34,0.04)]", className)}>
+    <div className={cn("rounded-xl border border-ws-border bg-white p-6 ", className)}>
       {children}
     </div>
   );
@@ -43,9 +43,9 @@ export function InteractiveCard({
       href={href}
       aria-label={ariaLabel}
       className={cn(
-        "group block rounded-card border border-ws-border bg-white p-6 shadow-[0_1px_2px_rgba(27,26,34,0.04)] transition",
+        "group block rounded-xl border border-ws-border bg-white p-6  transition",
         "hover:border-plane-300 hover:shadow-md motion-reduce:transition-none",
-        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
         className,
       )}
     >
@@ -71,7 +71,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-chip px-2.5 py-0.5 text-xs font-semibold capitalize",
+        "inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-semibold",
         tones[tone],
       )}
     >
@@ -86,9 +86,9 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   // AIVO purple primary, with the violet-tinted shadow on hover that mirrors
   // the customer-facing CTAs in design_handoff_aivo_lms/colors_and_type.css.
   primary:
-    "bg-action text-action-fg shadow-sm hover:bg-action-hover hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+    "bg-action text-action-fg  hover:bg-action-hover hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
   secondary:
-    "bg-white text-aivo-primary ring-1 ring-inset ring-aivo-primary/30 hover:bg-aivo-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+    "bg-white text-aivo-primary ring-1 ring-inset ring-aivo-primary/30 hover:bg-aivo-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
   ghost: "bg-transparent text-plane-700 hover:bg-ws-pill-hover",
   danger:
     "bg-internal text-white hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-internal",
@@ -200,8 +200,8 @@ export function PageHeader({
     <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? <div className="mb-3">{eyebrow}</div> : null}
-        <h1 className="font-heading text-[30px] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[36px]">{title}</h1>
-        {subtitle ? <p className="mt-2 max-w-[70ch] text-[14.5px] text-slate-600">{subtitle}</p> : null}
+        <h1 className="font-heading text-xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-3xl">{title}</h1>
+        {subtitle ? <p className="mt-2 max-w-[70ch] text-sm text-slate-600">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>

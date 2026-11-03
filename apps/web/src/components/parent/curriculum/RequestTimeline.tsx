@@ -52,21 +52,21 @@ export function RequestTimeline({ request, className }: { request: CurriculumReq
           <li key={m} className="flex items-start gap-1.5">
             <span
               className={cn(
-                "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px]",
+                "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border",
                 done ? "border-teal-600 bg-teal-600 text-white" : "border-default bg-card text-muted-faint",
               )}
             >
               {done ? (
                 <Check className="size-3" strokeWidth={3} aria-hidden />
               ) : (
-                <span className="text-[9px] font-extrabold">{i + 1}</span>
+                <span className="text-xs font-extrabold">{i + 1}</span>
               )}
             </span>
             <span className="flex flex-col">
-              <span className={cn("text-[12.5px] font-extrabold", done ? "text-ink" : "text-muted-faint")}>
+              <span className={cn("text-xs font-extrabold", done ? "text-ink" : "text-muted-faint")}>
                 {t(m)}
               </span>
-              {done && at && <span className="text-[11px] text-muted-faint">{formatDate(at)}</span>}
+              {done && at && <span className="text-xs text-muted-faint">{formatDate(at)}</span>}
             </span>
           </li>
         );

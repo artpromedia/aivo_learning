@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
-import { Card, PageHeader } from "@/components/primitives";
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { CollaborationLimitsClient } from "./CollaborationLimitsClient";
 
@@ -22,7 +23,7 @@ export default async function CollaborationLimitsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <CollaborationLimitsClient canManage={canManage} operator={operatorOf(session)} />
-      <Card><h2 className="text-sm font-bold">{t("gapTitle")}</h2><p className="text-sm">{t("gapBody")}</p></Card>
+      <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
     </>
   );
 }

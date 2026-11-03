@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/assessment/FlowSurface.module.css";
+
 /**
  * Onboarding contributor step (board 1c) — "Who should contribute?"
  *
@@ -145,41 +147,41 @@ export default function ContributorsStepPage() {
   if (!learnerId) return null;
 
   return (
-    <div className="theme-cool font-rounded min-h-screen bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] px-4 py-10 text-ink sm:px-6">
+    <div data-workspace-theme="warm" className={`${styles.surface} font-sans min-h-screen bg-canvas px-4 py-10 text-ink sm:px-6`}>
       <div className="mx-auto w-full max-w-[680px]">
-        <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t("subtitle", { name })}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-1.5 text-base leading-relaxed text-muted">{t("subtitle", { name })}</p>
 
         {/* Teaching empty state — the DEFAULT: nothing extra required. */}
-        <div className="mt-5 flex items-start gap-3 rounded-[18px] border border-emerald-200 bg-emerald-50 p-5">
+        <div className="mt-5 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-5">
           <Check className="mt-0.5 size-5 shrink-0 text-emerald-700" aria-hidden />
           <div>
-            <div className="font-heading text-[15.5px] font-bold text-emerald-900">{t("justYouTitle")}</div>
-            <p className="mt-0.5 text-[13.5px] leading-relaxed text-emerald-800">{t("justYouBody", { name })}</p>
+            <div className="font-heading text-base font-bold text-emerald-900">{t("justYouTitle")}</div>
+            <p className="mt-0.5 text-sm leading-relaxed text-emerald-800">{t("justYouBody", { name })}</p>
           </div>
         </div>
 
         {/* Suggestion cards: existing accepted members — never pre-toggled. */}
         {suggestions.length > 0 && (
           <section className="mt-7" aria-label={t("suggestionsTitle", { name })}>
-            <h2 className="font-heading text-[17px] font-bold text-ink">{t("suggestionsTitle", { name })}</h2>
+            <h2 className="font-heading text-lg font-bold text-ink">{t("suggestionsTitle", { name })}</h2>
             <div className="mt-3 space-y-2.5">
               {suggestions.map((s) => {
                 const Icon = ROLE_ICONS[s.role] ?? UserPlus;
                 return (
-                  <div key={s.memberId} className="rounded-[16px] border border-default bg-card p-4">
+                  <div key={s.memberId} className="rounded-lg border border-default bg-card p-4">
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary/10 text-primary">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-action/10 text-action">
                         <Icon className="size-[18px]" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[14px] font-extrabold text-ink">{s.name}</span>
+                          <span className="text-sm font-extrabold text-ink">{s.name}</span>
                           {/* Canonical role identity — a guardian is ⬤ Guardian
                               here exactly as on the setup home and on native. */}
                           {journeyRoleFor(s.role) ? <RoleBadge role={journeyRoleFor(s.role)!} /> : null}
                         </div>
-                        {s.email ? <div className="text-[12px] text-muted-faint">{s.email}</div> : null}
+                        {s.email ? <div className="text-xs text-muted">{s.email}</div> : null}
                         {/* R3: access + submission + the policy being set —
                             separate pills, never one blended status. */}
                         <div className="mt-1.5">
@@ -201,9 +203,9 @@ export default function ContributorsStepPage() {
                           )
                         }
                         className={cn(
-                          "rounded-[10px] border px-3 py-2 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "rounded-md border px-3 py-2 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
                           s.selected
-                            ? "border-primary bg-primary/10 text-primary-dark"
+                            ? "border-action bg-action/10 text-action"
                             : "border-subtle bg-card text-muted-strong hover:bg-surface",
                         )}
                       >
@@ -237,10 +239,10 @@ export default function ContributorsStepPage() {
         )}
 
         {/* Invite someone new */}
-        <section className="mt-7 rounded-[20px] border border-default bg-card p-5" aria-label={t("inviteTitle")}>
-          <h2 className="font-heading text-[17px] font-bold text-ink">{t("inviteTitle")}</h2>
+        <section className="mt-7 rounded-lg border border-default bg-card p-5" aria-label={t("inviteTitle")}>
+          <h2 className="font-heading text-lg font-bold text-ink">{t("inviteTitle")}</h2>
 
-          <div className="mb-2 mt-3.5 text-[13px] font-extrabold text-ink-2">{t("roleLabel")}</div>
+          <div className="mb-2 mt-3.5 text-sm font-extrabold text-ink-2">{t("roleLabel")}</div>
           <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-2">
             {CONTRIBUTOR_ROLES.map((r) => {
               const Icon = ROLE_ICONS[r] ?? UserPlus;
@@ -264,12 +266,12 @@ export default function ContributorsStepPage() {
                     }))
                   }
                   className={cn(
-                    "flex items-center gap-2.5 rounded-[14px] border-[1.5px] p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    on ? "border-primary bg-primary/5" : "border-default bg-card hover:bg-surface",
+                    "flex items-center gap-2.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                    on ? "border-action bg-action/5" : "border-default bg-card hover:bg-surface",
                   )}
                 >
-                  <Icon className="size-[18px] shrink-0 text-primary" aria-hidden />
-                  <span className="text-[13.5px] font-extrabold text-ink">{r === "parent" ? t("roleParent") : tr(r)}</span>
+                  <Icon className="size-[18px] shrink-0 text-action" aria-hidden />
+                  <span className="text-sm font-extrabold text-ink">{r === "parent" ? t("roleParent") : tr(r)}</span>
                   {/* The role chip is the identity system, not decoration: it is
                       what keeps "other parent or guardian" visibly a guardian. */}
                   {journeyRoleFor(r) ? <RoleBadge role={journeyRoleFor(r)!} compact className="ms-auto" /> : null}
@@ -280,9 +282,9 @@ export default function ContributorsStepPage() {
 
           {form.role === "parent" && (
             <div className="mt-3">
-              <div className="text-[12.5px] font-extrabold text-primary-dark">{t("parentAccess")}</div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t("parentDistinct")}</p>
-              <div className="mb-1.5 mt-3 text-[13px] font-extrabold text-ink-2">{t("relationshipLabel")}</div>
+              <div className="text-xs font-extrabold text-action">{t("parentAccess")}</div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{t("parentDistinct")}</p>
+              <div className="mb-1.5 mt-3 text-sm font-extrabold text-ink-2">{t("relationshipLabel")}</div>
               <div className="flex flex-wrap gap-2">
                 {PARENT_RELATIONSHIPS.map((rel) => (
                   <button
@@ -292,8 +294,8 @@ export default function ContributorsStepPage() {
                     disabled={sending}
                     onClick={() => setForm((f) => ({ ...f, relationship: f.relationship === rel ? null : rel }))}
                     className={cn(
-                      "rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      form.relationship === rel ? "border-primary bg-primary/10 text-primary-dark" : "border-subtle bg-card text-muted-strong",
+                      "rounded-sm border px-3 py-1.5 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                      form.relationship === rel ? "border-action bg-action/10 text-action" : "border-subtle bg-card text-muted-strong",
                     )}
                   >
                     {t(RELATIONSHIP_KEY[rel])}
@@ -305,7 +307,7 @@ export default function ContributorsStepPage() {
 
           {form.role === "therapist" && (
             <div className="mt-3">
-              <div className="mb-1.5 text-[13px] font-extrabold text-ink-2">{t("disciplineLabel")}</div>
+              <div className="mb-1.5 text-sm font-extrabold text-ink-2">{t("disciplineLabel")}</div>
               <div className="flex flex-wrap gap-2">
                 {THERAPIST_DISCIPLINES.map((d) => (
                   <button
@@ -315,8 +317,8 @@ export default function ContributorsStepPage() {
                     disabled={sending}
                     onClick={() => setForm((f) => ({ ...f, discipline: f.discipline === d ? null : d }))}
                     className={cn(
-                      "rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      form.discipline === d ? "border-primary bg-primary/10 text-primary-dark" : "border-subtle bg-card text-muted-strong",
+                      "rounded-sm border px-3 py-1.5 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                      form.discipline === d ? "border-action bg-action/10 text-action" : "border-subtle bg-card text-muted-strong",
                     )}
                   >
                     {t(`discipline${d.charAt(0).toUpperCase()}${d.slice(1)}`)}
@@ -327,7 +329,7 @@ export default function ContributorsStepPage() {
           )}
 
           <label className="mt-3.5 block">
-            <span className="text-[13px] font-extrabold text-ink-2">{t("emailLabel")}</span>
+            <span className="text-sm font-extrabold text-ink-2">{t("emailLabel")}</span>
             <input
               type="email"
               value={form.email}
@@ -336,7 +338,7 @@ export default function ContributorsStepPage() {
                 setInvite({ kind: "idle" });
                 setForm((f) => ({ ...f, email: e.target.value }));
               }}
-              className="mt-1.5 h-12 w-full rounded-xl border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="mt-1.5 h-12 w-full rounded-md border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
           </label>
 
@@ -348,7 +350,7 @@ export default function ContributorsStepPage() {
               onChange={(v) => setForm((f) => ({ ...f, required: v }))}
             />
             {form.role === "parent" && form.required && (
-              <p className="mt-1.5 rounded-[10px] bg-primary/5 px-3 py-2 text-[12px] font-semibold text-primary-dark">
+              <p className="mt-1.5 rounded-md bg-action/5 px-3 py-2 text-xs font-semibold text-action">
                 {t("parentRequiredConsequence", { name })}
               </p>
             )}
@@ -360,7 +362,7 @@ export default function ContributorsStepPage() {
               type="button"
               disabled={sending || form.email.trim().length === 0}
               onClick={() => void sendInvite()}
-              className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-primary px-4 py-2.5 font-heading text-[13.5px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-lg bg-action hover:bg-action-hover px-4 py-2.5 font-heading text-sm font-semibold text-white  disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {invite.kind === "sending" ? (
                 <>
@@ -373,12 +375,12 @@ export default function ContributorsStepPage() {
               )}
             </button>
             {invite.kind === "sent" && (
-              <span role="status" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-emerald-700">
+              <span role="status" className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
                 <Check className="size-4" aria-hidden /> {invite.text}
               </span>
             )}
             {invite.kind === "error" && (
-              <span role="alert" className="text-[13px] font-bold text-red-700">
+              <span role="alert" className="text-sm font-bold text-red-700">
                 {invite.text}
               </span>
             )}
@@ -386,7 +388,7 @@ export default function ContributorsStepPage() {
         </section>
 
         {continueState.kind === "error" && (
-          <p role="alert" className="mt-4 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-bold text-red-700">
+          <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
             {continueState.text}
           </p>
         )}
@@ -396,7 +398,7 @@ export default function ContributorsStepPage() {
             type="button"
             disabled={sending}
             onClick={() => void goToNextStation()}
-            className="rounded-[14px] px-5 py-3 text-[14px] font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-lg px-5 py-3 text-sm font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {t("skip")}
           </button>
@@ -404,7 +406,7 @@ export default function ContributorsStepPage() {
             type="button"
             disabled={sending}
             onClick={() => void onContinue()}
-            className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-gradient-primary px-6 py-3.5 font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-action hover:bg-action-hover px-6 py-3.5 font-heading text-base font-semibold text-white  disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {continueState.kind === "sending" || navigating ? (
               <Loader2 className="size-[18px] animate-spin" aria-hidden />
@@ -435,7 +437,7 @@ function RequiredToggle({
   return (
     <div>
       <label className="flex cursor-pointer items-center gap-2.5">
-        <span className="text-[13px] font-bold text-ink">{t("requiredToggle")}</span>
+        <span className="text-sm font-bold text-ink">{t("requiredToggle")}</span>
         <button
           type="button"
           role="switch"
@@ -443,17 +445,17 @@ function RequiredToggle({
           disabled={disabled}
           onClick={() => onChange(!checked)}
           className={cn(
-            "relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-            checked ? "bg-primary" : "bg-slate-300",
+            "relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+            checked ? "bg-action" : "bg-slate-300",
           )}
         >
           <span
             aria-hidden
-            className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-all", checked ? "start-[22px]" : "start-0.5")}
+            className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-colors", checked ? "start-[22px]" : "start-0.5")}
           />
         </button>
       </label>
-      <p className="mt-1 text-[12px] text-muted">{t("requiredNote", { name })}</p>
+      <p className="mt-1 text-xs text-muted">{t("requiredNote", { name })}</p>
     </div>
   );
 }
@@ -470,13 +472,13 @@ function DueDateField({
   const t = useTranslations("parent.careTeam.step");
   return (
     <label className="mt-2.5 block">
-      <span className="text-[12.5px] font-extrabold text-ink-2">{t("dueLabel")}</span>
+      <span className="text-xs font-extrabold text-ink-2">{t("dueLabel")}</span>
       <input
         type="date"
         value={value ?? ""}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value || null)}
-        className="mt-1 block h-10 rounded-xl border border-subtle bg-card px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-1 block h-10 rounded-md border border-subtle bg-card px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
       />
     </label>
   );

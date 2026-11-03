@@ -71,7 +71,7 @@ export function AdminNotificationsBell() {
         {unread !== null && unread > 0 ? (
           <span
             aria-hidden="true"
-            className="absolute -end-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-extrabold leading-[18px] text-white"
+            className="absolute -end-0.5 -top-0.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-xs font-extrabold leading-[18px] text-white"
           >
             {unread > 99 ? "99+" : unread}
           </span>
@@ -112,7 +112,7 @@ export function AdminNotificationsBell() {
                         {task.title}
                       </span>
                       {task.priority === "high" ? (
-                        <span className="rounded-full bg-error/10 px-1.5 text-[10px] font-extrabold uppercase text-error">
+                        <span className="rounded-full bg-error/10 px-1.5 text-xs font-extrabold uppercase text-error">
                           {t("priorityHigh")}
                         </span>
                       ) : null}
