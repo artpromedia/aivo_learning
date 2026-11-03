@@ -57,6 +57,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   decideConsent,
@@ -90,6 +91,7 @@ import {
 
 export function FamilyConsent({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.decide.consent");
+  const tc = useTranslations("familyIep.decide.common");
   const errorText = useErrorText();
   // The consent list is TAGGED with the learner it was read for, inside the
   // fetcher (D01 fix round 4, verify-3 F1 — the same rule as the plan's
@@ -260,14 +262,16 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col gap-4 p-5">
-      <header>
-        <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          {learnerName ? t("subtitleNamed", { name: learnerName }) : t("subtitle")}
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader
+        backHref={`/family/${encodeURIComponent(learnerId)}/iep`}
+        backLabel={tc("backToPlan")}
+        title={t("title")}
+        description={learnerName ? t("subtitleNamed", { name: learnerName }) : t("subtitle")}
+      />
 
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-5 lg:col-span-8">
       <section aria-labelledby="consent-pending-heading" className="flex flex-col gap-2.5">
         <h2 id="consent-pending-heading" className="text-sm font-extrabold text-ink">
           {t("pendingHeading")}
@@ -308,7 +312,9 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
         ))}
       </section>
 
-      <section aria-labelledby="consent-about-heading" className="rounded-lg border border-default bg-card p-4">
+      </main>
+      <aside className="space-y-4 lg:col-span-4">
+      <section aria-labelledby="consent-about-heading" className="rounded-md border border-subtle bg-card p-5 sm:p-6">
         <h2 id="consent-about-heading" className="text-xs font-extrabold uppercase tracking-wide text-muted">
           {t("aboutHeading")}
         </h2>
@@ -327,9 +333,10 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
           </Link>
         </p>
       </section>
+      </aside>
 
       {decided.length > 0 && (
-        <section aria-labelledby="consent-decided-heading" className="flex flex-col gap-2.5">
+        <section aria-labelledby="consent-decided-heading" className="flex flex-col gap-2.5 lg:col-span-8">
           <h2 id="consent-decided-heading" className="text-sm font-extrabold text-ink">
             {t("decidedHeading")}
           </h2>
@@ -367,9 +374,10 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
         </section>
       )}
 
-      <p className="text-xs font-semibold leading-relaxed text-muted" role="note">
+      <p className="text-xs font-semibold leading-relaxed text-muted lg:col-start-9 lg:col-span-4" role="note">
         {t("footnote")}
       </p>
+      </div>
     </div>
   );
 }

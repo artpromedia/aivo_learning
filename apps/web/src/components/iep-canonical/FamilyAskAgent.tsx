@@ -74,8 +74,7 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
     return (
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-xs font-extrabold text-white"
-        style={{ backgroundColor: "var(--brand-600)" }}
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         onClick={() => setOpen(true)}
       >
         <MessageCircleQuestion className="size-4" aria-hidden /> Ask about this plan
@@ -84,15 +83,15 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
   }
 
   return (
-    <div className="rounded-input border border-default bg-card p-3.5">
-      <h2 className="text-sm font-extrabold text-ink">Ask about this plan</h2>
+    <div className="rounded-md border border-subtle bg-card p-5">
+      <h2 className="text-lg font-bold text-ink">Ask about this plan</h2>
       <p className="mt-1 text-xs text-muted">
         The agent explains what&apos;s in the plan in plain language. It never decides anything on its own
         — the IEP team decides, and it will never pressure you toward a consent decision.
       </p>
       <textarea
         aria-label="Your question"
-        className="mt-2 w-full rounded-input border border-default bg-surface p-2 text-sm"
+        className="mt-2 w-full rounded-md border border-default bg-surface p-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
         rows={2}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -107,8 +106,7 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
       )}
       <button
         type="button"
-        className="mt-1.5 rounded-input px-3 py-1.5 text-xs font-extrabold text-white disabled:opacity-60"
-        style={{ backgroundColor: "var(--brand-600)" }}
+        className="mt-2 inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         onClick={() => void send()}
         disabled={!text.trim() || !!pendingPhase}
       >

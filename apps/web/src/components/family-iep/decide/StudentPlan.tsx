@@ -31,6 +31,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import {
   getCanonicalFamilyOverview,
   getVersion,
@@ -135,16 +136,21 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
 
   if (r.status === "loading") {
     return (
-      <div className="p-7">
+      <div className="mx-auto w-full max-w-[1080px] space-y-4 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--brand-600)]">
+        <div aria-hidden className="space-y-3">
+          <div className="h-8 w-2/3 animate-pulse rounded-md bg-slate-100" />
+          <div className="h-28 animate-pulse rounded-md bg-slate-100" />
+          <div className="h-40 animate-pulse rounded-md bg-slate-100" />
+        </div>
         <Loading label={t("loading")} />
       </div>
     );
   }
   if (r.status === "error") {
-    if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(r.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--brand-600)]"><NotEnabledState /></div>;
     return (
-      <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadFailed")} onRetry={r.reload} />
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--brand-600)]">
+        <section className="rounded-md border border-subtle bg-card p-5"><ErrorState title={t("loadFailed")} onRetry={r.reload} /></section>
       </div>
     );
   }
@@ -152,19 +158,16 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
   if (!overview) return null;
 
   return (
-    <div className="mx-auto flex max-w-[720px] flex-col gap-4 p-5">
-      <header>
-        <h1 className="font-heading text-xl font-extrabold text-ink">
-          {overview.learnerName ? t("titleNamed", { name: overview.learnerName }) : t("title")}
-        </h1>
-        <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
-          {t("subtitle")}
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--brand-600)]">
+      <FamilyPageHeader
+        title={overview.learnerName ? t("titleNamed", { name: overview.learnerName }) : t("title")}
+        description={t("subtitle")}
+      />
 
+      <div className="grid gap-5 lg:grid-cols-12">
+      <main className="space-y-4 lg:col-span-8">
       <MyGoals t={t} overview={overview} />
-
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <DeepListSection
           t={t}
           deep={deep}
@@ -182,8 +185,12 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
       </div>
 
       <MyVoice t={t} deep={deep} />
-      <TransitionLink t={t} learnerId={learnerId} />
+      </main>
+      <aside className="space-y-4 lg:col-span-4">
       <MyMeetings t={t} overview={overview} />
+      <TransitionLink t={t} learnerId={learnerId} />
+      </aside>
+      </div>
 
       <p className="text-xs font-semibold leading-relaxed text-muted" role="note">
         {t("privacyNote")}
@@ -196,7 +203,7 @@ type T = ReturnType<typeof useTranslations>;
 
 function MyGoals({ t, overview }: { t: T; overview: CanonicalFamilyOverview }) {
   return (
-    <section aria-labelledby="student-goals-heading" className="rounded-lg border border-default bg-card p-4">
+    <section aria-labelledby="student-goals-heading" className="rounded-md border border-subtle bg-card p-5">
       <h2 id="student-goals-heading" className="text-sm font-extrabold text-ink">
         {t("goalsHeading")}
       </h2>
@@ -241,7 +248,7 @@ function DeepListSection({
   emptyLabel: string;
 }) {
   return (
-    <section className="rounded-lg border border-default bg-card p-4">
+    <section className="rounded-md border border-subtle bg-card p-5">
       <h2 className="text-sm font-extrabold text-ink">{heading}</h2>
       {deep.kind === "loading" && <p className="mt-1.5 text-xs text-muted">{t("deepLoading")}</p>}
       <DeepUnavailable t={t} deep={deep} />
@@ -290,15 +297,14 @@ function MyVoice({ t, deep }: { t: T; deep: DeepFetch }) {
 
 function TransitionLink({ t, learnerId }: { t: T; learnerId: string }) {
   return (
-    <section aria-labelledby="student-transition-heading" className="rounded-lg border border-default bg-card p-4">
+    <section aria-labelledby="student-transition-heading" className="rounded-md border border-subtle bg-card p-5">
       <h2 id="student-transition-heading" className="text-sm font-extrabold text-ink">
         {t("transitionHeading")}
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-muted">{t("transitionBody")}</p>
       <Link
         href={`/family/${encodeURIComponent(learnerId)}/transition`}
-        className="mt-2 inline-flex min-h-[44px] items-center rounded-pill border px-4 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5F3FC] focus-visible:ring-offset-2"
-        style={{ borderColor: "#A5F3FC", backgroundColor: "#ECFEFF", color: "var(--learner-warm-calm-fg)" }}
+        className="mt-2 inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         {t("transitionLink")}
       </Link>
@@ -308,7 +314,7 @@ function TransitionLink({ t, learnerId }: { t: T; learnerId: string }) {
 
 function MyMeetings({ t, overview }: { t: T; overview: CanonicalFamilyOverview }) {
   return (
-    <section aria-labelledby="student-meetings-heading" className="rounded-lg border border-default bg-card p-4">
+    <section aria-labelledby="student-meetings-heading" className="rounded-md border border-subtle bg-card p-5">
       <h2 id="student-meetings-heading" className="text-sm font-extrabold text-ink">
         {t("meetingsHeading")}
       </h2>

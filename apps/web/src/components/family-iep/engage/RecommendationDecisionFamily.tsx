@@ -9,6 +9,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 
 /**
  * W5 §6.6 "Recommendation decision" — the HONEST no-family-endpoint state.
@@ -39,15 +40,15 @@ export function RecommendationDecisionFamily({ learnerId }: { learnerId: string 
 
   if (overviewResult.status === "loading") {
     return (
-      <div className="p-7">
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]">
         <Loading label={tc("loading")} />
       </div>
     );
   }
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(overviewResult.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]"><NotEnabledState /></div>;
     return (
-      <div className="p-7">
+      <div className="mx-auto w-full max-w-[1080px] rounded-md border border-subtle bg-card p-5 [--focus-ring-color:var(--action-bg)]">
         <ErrorState title={tc("errorTitle")} body={tc("errorBody")} onRetry={overviewResult.reload} />
       </div>
     );
@@ -58,12 +59,11 @@ export function RecommendationDecisionFamily({ learnerId }: { learnerId: string 
   const pendingCount = overview.consentsPending.length;
 
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col gap-4 p-5">
-      <Link href={`/family/${learnerId}/iep`} className="self-start text-xs font-extrabold text-primary underline">
-        ← {tc("backToPlan")}
-      </Link>
-      <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader title={t("title")} backHref={`/family/${learnerId}/iep`} backLabel={tc("backToPlan")} />
 
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-4 lg:col-span-8">
       <div role="status" className="flex flex-col gap-2 rounded-card border border-default bg-card p-5">
         <h2 className="text-base font-extrabold text-ink">{t("absentTitle")}</h2>
         <p className="text-sm font-semibold leading-relaxed text-ink-2">{t("absentBody")}</p>
@@ -77,8 +77,7 @@ export function RecommendationDecisionFamily({ learnerId }: { learnerId: string 
         {pendingCount > 0 && (
           <Link
             href={`/family/${learnerId}/iep`}
-            className="inline-flex min-h-[48px] items-center self-start rounded-pill px-4 text-sm font-extrabold text-white"
-            style={{ backgroundColor: "var(--brand-600)" }}
+            className="inline-flex min-h-[44px] items-center self-start rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover"
           >
             {t("consentCta")}
           </Link>
@@ -86,11 +85,15 @@ export function RecommendationDecisionFamily({ learnerId }: { learnerId: string 
         <p className="text-xs font-semibold leading-relaxed text-ink-2">{t("declineNote")}</p>
       </div>
 
-      <section className="flex flex-col gap-2 rounded-card border border-default bg-card p-4">
+      </main>
+      <aside className="lg:col-span-4">
+      <section className="flex flex-col gap-2 rounded-md border border-subtle bg-card p-5">
         <h2 className="text-sm font-extrabold text-ink">{tc("askTitle")}</h2>
         <p className="text-xs font-semibold leading-relaxed text-ink-2">{tc("askBody")}</p>
         <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
       </section>
+      </aside>
+      </div>
     </div>
   );
 }
