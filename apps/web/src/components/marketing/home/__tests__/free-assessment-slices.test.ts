@@ -12,8 +12,8 @@
  *    not assessed) render as three distinct rows, never one flat list;
  *  - the hero names the assessment offer and its non-diagnostic scope (M01);
  *  - the diagnosis FAQ never asserts a diagnostic capability;
- *  - retired-band copy (first-week outcome, wedge, family contexts) is gone
- *    from every locale; merged audience-specific final-close keys stay unused.
+ *  - the retired bands' copy (first-week outcome, wedge, family contexts) is
+ *    gone from every locale, so it cannot be re-mounted by a stray import.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -178,28 +178,21 @@ describe("retired bands stay retired", () => {
     }
   });
 
-  it("retired copy stays deleted while audience-specific final-close copy stays unused", () => {
+  it("their copy is deleted in every locale, and the retired first-week framing is gone from the final close", () => {
     const RETIRED_EN = /first week|by friday|\bwedge\b|one sitting/i;
-    const finalCta = fs.readFileSync(path.join(HOME, "FinalCtaSection.tsx"), "utf8");
     for (const loc of locales) {
       for (const ns of [
         "marketing.home.firstOutcome",
         "marketing.home.wedge",
         "marketing.home.freeAssessment.contexts",
-      ]) {
-        expect(resolve(messages[loc], ns), `${loc} still carries ${ns}`).toBeUndefined();
-      }
-      for (const ns of [
+        // Audience-path re-weighting is retired: the final CTA has one close.
         "marketing.home.finalCta.family",
         "marketing.home.finalCta.institution",
         "marketing.home.finalCta.partner",
       ]) {
-        expect(resolve(messages[loc], ns), `${loc} should retain ${ns} in the catalog union`).toBeDefined();
+        expect(resolve(messages[loc], ns), `${loc} still carries ${ns}`).toBeUndefined();
       }
     }
-    expect(finalCta).toContain('t("unselected.title")');
-    expect(finalCta).toContain('t("unselected.body")');
-    expect(finalCta).not.toMatch(/\bt\("(?:family|institution|partner)(?:\.|")/);
     const en = messages.en;
     const close = resolve(en, "marketing.home.finalCta.unselected.body") as string;
     expect(close).not.toMatch(RETIRED_EN);
