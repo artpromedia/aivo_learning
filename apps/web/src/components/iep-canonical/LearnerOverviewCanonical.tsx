@@ -9,9 +9,8 @@ import {
   type CanonicalLearnerOverview,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { StaffPage, StaffPageHeader, StaffSection, StaffStateBlock, STAFF_PRIMARY_BUTTON, STAFF_SECONDARY_BUTTON } from "@/components/staff-iep/ui/StaffPage";
 import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { GoalProgressStatusCard } from "./GoalProgress";
@@ -28,24 +27,23 @@ function successorNumber(overview: CanonicalLearnerOverview): number | null {
 export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
   const r = useResult(() => getCanonicalLearnerOverview(learnerId), [learnerId]);
 
-  if (r.status === "loading") return <div className="p-7"><Loading label="Loading canonical IEP overview…" /></div>;
+  if (r.status === "loading") return <StaffPage><StaffPageHeader title="IEP overview — canonical" /><StaffStateBlock kind="loading" title="Loading canonical IEP overview…" /></StaffPage>;
 
   if (r.status === "error") {
-    if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(r.error)) return <StaffPage><NotEnabledState /></StaffPage>;
     if (r.error?.code === "IEP_CANONICAL_NO_PLAN") {
       return (
-        <div className="p-7">
-          <EmptyState
-            title="No canonical IEP plan yet"
-            body="This learner has no plan in the canonical IEP service yet."
-          />
-        </div>
+        <StaffPage>
+          <StaffPageHeader title="IEP overview — canonical" />
+          <StaffStateBlock kind="empty" title="No canonical IEP plan yet" body="This learner has no plan in the canonical IEP service yet." />
+        </StaffPage>
       );
     }
     return (
-      <div className="p-7">
-        <ErrorState title="Could not load the IEP overview" onRetry={r.reload} />
-      </div>
+      <StaffPage>
+        <StaffPageHeader title="IEP overview — canonical" />
+        <StaffStateBlock kind="unavailable" title="Could not load the IEP overview" retryLabel="Retry" onRetry={r.reload} />
+      </StaffPage>
     );
   }
 
@@ -62,25 +60,26 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
   const pendingConsents = overview.consents.filter((c) => c.state === "pending");
 
   return (
-    <div className="mx-auto flex max-w-[980px] flex-col gap-5 p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-heading text-xl font-bold text-ink">IEP overview — canonical</h1>
-        <div className="flex flex-wrap items-center gap-2">
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title="IEP overview — canonical"
+        actions={
+          <>
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
-            className="inline-flex items-center gap-1.5 rounded-input border border-default px-3.5 py-2 text-xs font-extrabold text-ink-2 hover:bg-surface"
+            className={STAFF_SECONDARY_BUTTON}
           >
             <Microscope className="size-4" aria-hidden /> Open Evidence Map
           </Link>
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-            className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-xs font-extrabold text-white"
-            style={{ backgroundColor: "var(--brand-600)" }}
+            className={STAFF_PRIMARY_BUTTON}
           >
             <Sparkles className="size-4" aria-hidden /> Open IEP Agent workspace
           </Link>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {overview.renderedVersion ? (
         <VersionBanner
@@ -94,8 +93,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         </div>
       )}
 
-      <section aria-labelledby="goals-heading" className="flex flex-col gap-2.5">
-        <h2 id="goals-heading" className="text-sm font-extrabold text-ink">Goals</h2>
+      <StaffSection headingId="goals-heading" title="Goals" bodyClassName="flex flex-col gap-2.5">
         {overview.renderedVersion && overview.renderedVersion.goals.length > 0 ? (
           overview.renderedVersion.goals.map((g) => (
             <GoalProgressStatusCard
@@ -110,14 +108,13 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         ) : (
           <EmptyState title="No goals recorded" body="Goals for this version will appear here once they're authored." />
         )}
-      </section>
+      </StaffSection>
 
-      <section aria-labelledby="services-heading" className="flex flex-col gap-2.5">
-        <h2 id="services-heading" className="text-sm font-extrabold text-ink">Services</h2>
+      <StaffSection headingId="services-heading" title="Services" bodyClassName="flex flex-col gap-2.5">
         {overview.renderedVersion && overview.renderedVersion.servicePrescriptions.length > 0 ? (
-          <div className="overflow-x-auto rounded-input border border-default">
+          <div tabIndex={0} role="region" aria-labelledby="services-heading" className="overflow-x-auto rounded-input border border-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
             <table className="w-full min-w-[560px] text-left text-xs">
-              <thead className="bg-surface text-xs font-extrabold uppercase tracking-wide text-muted">
+              <thead className="bg-surface text-xs font-bold uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-3 py-2">Service</th>
                   <th className="px-3 py-2">Prescribed frequency</th>
@@ -142,14 +139,13 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         ) : (
           <EmptyState title="No services prescribed" body="Prescribed services for this version will appear here." />
         )}
-      </section>
+      </StaffSection>
 
-      <section aria-labelledby="open-items-heading" className="flex flex-col gap-2.5">
-        <h2 id="open-items-heading" className="text-sm font-extrabold text-ink">Open items</h2>
+      <StaffSection headingId="open-items-heading" title="Open items" bodyClassName="flex flex-col gap-2.5">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-input border border-default bg-card p-3.5">
-            <div className="text-xs font-extrabold uppercase tracking-wide text-muted">Consents pending</div>
-            <div className="mt-1 text-2xl font-extrabold text-ink">{pendingConsents.length}</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-muted">Consents pending</div>
+            <div className="mt-1 text-2xl font-bold text-ink">{pendingConsents.length}</div>
             <ul className="mt-1.5 space-y-1">
               {pendingConsents.map((c) => (
                 <li key={c.id} className="flex items-center gap-1.5 text-xs font-semibold text-ink-2">
@@ -159,8 +155,8 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
             </ul>
           </div>
           <div className="rounded-input border border-default bg-card p-3.5">
-            <div className="text-xs font-extrabold uppercase tracking-wide text-muted">Unsigned</div>
-            <div className="mt-1 text-2xl font-extrabold text-ink">
+            <div className="text-xs font-bold uppercase tracking-wide text-muted">Unsigned</div>
+            <div className="mt-1 text-2xl font-bold text-ink">
               {overview.signatureStatus ? unsigned.length : "unavailable"}
             </div>
             {overview.signatureStatus && unsigned.length > 0 && (
@@ -172,12 +168,12 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
             )}
           </div>
           <div className="rounded-input border border-default bg-card p-3.5">
-            <div className="text-xs font-extrabold uppercase tracking-wide text-muted">Meetings</div>
-            <div className="mt-1 text-2xl font-extrabold text-ink">{overview.meetings.length}</div>
+            <div className="text-xs font-bold uppercase tracking-wide text-muted">Meetings</div>
+            <div className="mt-1 text-2xl font-bold text-ink">{overview.meetings.length}</div>
             <ul className="mt-1.5 space-y-1">
               {overview.meetings.slice(0, 4).map((m) => (
                 <li key={m.id} className="text-xs font-semibold text-ink-2">
-                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/meetings/${encodeURIComponent(m.id)}`} className="underline underline-offset-2 hover:text-ink">
+                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/meetings/${encodeURIComponent(m.id)}`} className="inline-flex min-h-[24px] items-center rounded-input underline underline-offset-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                     {m.meetingType.replace(/_/g, " ")} — {m.status}
                   </Link>
                 </li>
@@ -185,10 +181,9 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
             </ul>
           </div>
         </div>
-      </section>
+      </StaffSection>
 
-      <section aria-labelledby="recommendations-heading" className="flex flex-col gap-2.5">
-        <h2 id="recommendations-heading" className="text-sm font-extrabold text-ink">Recommendations awaiting decision</h2>
+      <StaffSection headingId="recommendations-heading" title="Recommendations awaiting decision" bodyClassName="flex flex-col gap-2.5">
         {overview.openRecommendations.length > 0 ? (
           <ul className="flex flex-col gap-1.5">
             {overview.openRecommendations.map((r) => (
@@ -196,7 +191,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                 <span className="text-xs font-bold text-ink-2">{r.title}</span>
                 <div className="flex items-center gap-2">
                   <Pill visual={{ glyph: r.materiality === "material" ? "⚡" : "◑", label: r.materiality, text: r.materiality === "material" ? "#B91C1C" : "#075985", bg: r.materiality === "material" ? "#FEECEB" : "#E0F2FE" }} />
-                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/recommendations/${encodeURIComponent(r.id)}`} className="text-xs font-extrabold text-primary underline underline-offset-2">
+                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/recommendations/${encodeURIComponent(r.id)}`} className="text-xs font-bold text-ink-2 underline underline-offset-2">
                     Review
                   </Link>
                 </div>
@@ -206,10 +201,9 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         ) : (
           <EmptyState title="No recommendations awaiting decision" body="Open or in-review recommendations for this plan will appear here." variant="compact" />
         )}
-      </section>
+      </StaffSection>
 
-      <section aria-labelledby="notices-heading" className="flex flex-col gap-2.5">
-        <h2 id="notices-heading" className="text-sm font-extrabold text-ink">Notices</h2>
+      <StaffSection headingId="notices-heading" title="Notices" bodyClassName="flex flex-col gap-2.5">
         {overview.recentNotices.length > 0 ? (
           <ul className="flex flex-col gap-1.5">
             {overview.recentNotices.map((n) => (
@@ -218,7 +212,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                 <div className="flex items-center gap-2">
                   <Pill visual={DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft} />
                   {n.noticeType === "prior_written_notice" ? (
-                    <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/notices/${encodeURIComponent(n.id)}`} className="text-xs font-extrabold text-primary underline underline-offset-2">
+                    <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/notices/${encodeURIComponent(n.id)}`} className="text-xs font-bold text-ink-2 underline underline-offset-2">
                       Open PWN builder
                     </Link>
                   ) : (
@@ -231,7 +225,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         ) : (
           <EmptyState title="No notices yet" body="Notices issued for this learner will appear here." variant="compact" />
         )}
-      </section>
-    </div>
+      </StaffSection>
+    </StaffPage>
   );
 }

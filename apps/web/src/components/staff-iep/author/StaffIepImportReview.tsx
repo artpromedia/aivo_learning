@@ -30,11 +30,16 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { ArrowRight, Check, ChevronLeft } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import * as api from "@/lib/api";
 import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
+import {
+  STAFF_LINK,
+  STAFF_PRIMARY_BUTTON,
+  StaffPage,
+  StaffPageHeader,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { ReviewPhase } from "@/components/iep/IepIngestionFlow";
 import { useToast } from "@/components/primitives/Toast";
@@ -47,6 +52,7 @@ type LoadState =
 
 export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
   const t = useTranslations("staffIep.author.importReview");
+  const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const { toast } = useToast();
   const [loadState, setLoadState] = React.useState<LoadState>({ status: "loading" });
@@ -90,19 +96,20 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
     else toast(errorText(result.error, t("finalizeFailed")), { tone: "error" });
   };
 
-  if (loadState.status === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
-  if (loadState.status === "denied") return <div className="p-6"><PermissionDenied title={t("denied")} /></div>;
+  if (loadState.status === "loading") return <StaffPage><StaffPageHeader title={t("loading")} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
+  if (loadState.status === "denied") return <StaffPage><StaffPageHeader title={t("denied")} /><PermissionDenied title={t("denied")} /></StaffPage>;
   if (loadState.status === "error" || !ing) {
     return (
-      <div className="p-6">
-        <ErrorState title={t("loadFailed")} body={loadState.status === "error" ? loadState.message : undefined} onRetry={() => setTick((n) => n + 1)} />
-      </div>
+      <StaffPage width="default">
+        <StaffPageHeader title={t("loadFailed")} />
+        <StaffStateBlock kind="unavailable" title={t("loadFailed")} body={loadState.status === "error" ? loadState.message : undefined} retryLabel="Retry" onRetry={() => setTick((n) => n + 1)} />
+      </StaffPage>
     );
   }
 
   if (done) {
     return (
-      <div className="mx-auto mt-12 max-w-[520px] rounded-lg border border-default bg-card px-8 py-10 text-center shadow-card" role="status">
+      <div className="mx-auto mt-4 max-w-[520px] rounded-card border border-default bg-card px-8 py-10 text-center shadow-card" role="status">
         <div className="mx-auto mb-3.5 grid size-[64px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-8 text-emerald-500" aria-hidden />
         </div>
@@ -112,7 +119,7 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
         </p>
         <Link
           href={`/learners/${encodeURIComponent(ing.learnerId)}/iep`}
-          className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className={`mt-5 ${STAFF_PRIMARY_BUTTON}`}
         >
           {t("doneOpen")} <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -121,20 +128,14 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1300px] px-6 pb-16 pt-5">
-      <header className="mb-4">
-        <Link
-          href="/staff/iep/new"
-          className="mb-2 inline-flex items-center gap-1.5 rounded text-sm font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <ChevronLeft className="size-4" aria-hidden /> {t("back")}
-        </Link>
-        <h1 className="font-heading text-xl font-extrabold text-ink">{t("title", { fileName: ing.fileName })}</h1>
-        <p className="mt-1 text-sm text-muted">{t("subtitle", { learner: ing.learnerName })}</p>
-        <p className="mt-1 text-xs font-semibold text-muted">{t("auditNote")}</p>
-      </header>
-
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title={t("title", { fileName: ing.fileName })}
+        purpose={t("subtitle", { learner: ing.learnerName })}
+        back={{ href: "/staff/iep/new", label: t("back") }}
+        meta={<span className="text-xs font-semibold text-muted-strong">{t("auditNote")}</span>}
+      />
       <ReviewPhase ing={ing} sourceText={ing.sourceText} busy={busy} onDecide={(id, d, edited) => void decide(id, d, edited)} onFinish={() => void finish()} />
-    </div>
+    </StaffPage>
   );
 }

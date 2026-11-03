@@ -23375,7 +23375,8 @@
         "services": "サービス",
         "staff": "担当スタッフ",
         "review": "見直し日",
-        "submit": "確認して送信"
+        "submit": "確認して送信",
+        "dates": "日程"
       },
       "learner": {
         "title": "この IEP はどの学習者向けですか？",
@@ -23603,7 +23604,10 @@
           "deadline": "期限",
           "consent": "同意",
           "signature": "署名",
-          "decision": "決定"
+          "decision": "決定",
+          "meeting": "会議",
+          "recommendation": "推薦",
+          "evidence": "証拠"
         },
         "dueDate": "— 期限 {date}",
         "evidenceUnavailable": "エビデンスの準備状況を確認できません — {reason}。",
@@ -24017,7 +24021,8 @@
           "amendment": "修正",
           "records_release": "記録の開示",
           "excusal": "チームメンバーの出席免除",
-          "medicaid_billing": "Medicaid請求"
+          "medicaid_billing": "Medicaid請求",
+          "services": "サービス"
         },
         "picker": {
           "title": "この変更が決定する推奨",

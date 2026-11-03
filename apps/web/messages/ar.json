@@ -23375,7 +23375,8 @@
         "services": "الخدمات",
         "staff": "الموظفون المسؤولون",
         "review": "تواريخ المراجعة",
-        "submit": "المراجعة والإرسال"
+        "submit": "المراجعة والإرسال",
+        "dates": "التواريخ"
       },
       "learner": {
         "title": "لأي متعلّم هذه الخطة التعليمية الفردية (IEP)؟",
@@ -23603,7 +23604,10 @@
           "deadline": "موعد نهائي",
           "consent": "موافقة",
           "signature": "توقيع",
-          "decision": "قرار"
+          "decision": "قرار",
+          "meeting": "اجتماع",
+          "recommendation": "توصية",
+          "evidence": "أدلة"
         },
         "dueDate": "— يستحق في {date}",
         "evidenceUnavailable": "لا يمكن الاطلاع على حالة جاهزية الأدلة — {reason}.",
@@ -24017,7 +24021,8 @@
           "amendment": "تعديل",
           "records_release": "الإفصاح عن السجلات",
           "excusal": "إعفاء عضو من الفريق",
-          "medicaid_billing": "الفوترة عبر Medicaid"
+          "medicaid_billing": "الفوترة عبر Medicaid",
+          "services": "الخدمات"
         },
         "picker": {
           "title": "التوصية التي يقررها هذا التعديل",

@@ -23375,7 +23375,8 @@
         "services": "Servicios",
         "staff": "Personal responsable",
         "review": "Fechas de revisión",
-        "submit": "Revisar y enviar"
+        "submit": "Revisar y enviar",
+        "dates": "Fechas"
       },
       "learner": {
         "title": "¿Para qué estudiante es este IEP?",
@@ -23603,7 +23604,10 @@
           "deadline": "Plazo",
           "consent": "Consentimiento",
           "signature": "Firma",
-          "decision": "Decisión"
+          "decision": "Decisión",
+          "meeting": "Reunión",
+          "recommendation": "Recomendación",
+          "evidence": "Evidencia"
         },
         "dueDate": "— vence el {date}",
         "evidenceUnavailable": "La disponibilidad de evidencia no se puede consultar — {reason}.",
@@ -24017,7 +24021,8 @@
           "amendment": "Enmienda",
           "records_release": "Divulgación de expedientes",
           "excusal": "Exención de un miembro del equipo",
-          "medicaid_billing": "Facturación a Medicaid"
+          "medicaid_billing": "Facturación a Medicaid",
+          "services": "Servicios"
         },
         "picker": {
           "title": "Recomendación que decide esta modificación",

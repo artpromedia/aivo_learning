@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Archive, CircleDot, PenLine } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { VERSION_BANNER_META } from "./tokens";
 
@@ -30,6 +31,7 @@ export function VersionBanner({
   const meta = VERSION_BANNER_META[state] ?? VERSION_BANNER_META.historical;
   const isDraft = state === "draft";
   const isHistorical = state === "historical" || state === "superseded" || state === "voided";
+  const BannerIcon = isDraft ? PenLine : isHistorical ? Archive : CircleDot;
 
   return (
     <div
@@ -51,11 +53,11 @@ export function VersionBanner({
         />
       )}
       <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span aria-hidden="true">{meta.glyph}</span>
+        <BannerIcon className="size-4" aria-hidden />
         <span className="text-sm font-extrabold tracking-wide">{meta.label}</span>
         <span className="text-sm font-bold">— Version {versionNumber}</span>
         {effectiveStart && (
-          <span className="text-xs font-semibold opacity-90">
+          <span className="text-xs font-semibold">
             effective {effectiveStart}
             {effectiveEnd ? ` – ${effectiveEnd}` : ""}
           </span>

@@ -23302,7 +23302,8 @@
         "services": "Services",
         "staff": "Responsible staff",
         "review": "Review dates",
-        "submit": "Review & submit"
+        "submit": "Review & submit",
+        "dates": "Dates"
       },
       "learner": {
         "title": "Which learner is this IEP for?",
@@ -23530,7 +23531,10 @@
           "deadline": "Deadline",
           "consent": "Consent",
           "signature": "Signature",
-          "decision": "Decision"
+          "decision": "Decision",
+          "meeting": "Meeting",
+          "recommendation": "Recommendation",
+          "evidence": "Evidence"
         },
         "dueDate": "— due {date}",
         "evidenceUnavailable": "Evidence readiness unavailable — {reason}.",
@@ -23947,7 +23951,8 @@
           "amendment": "Amendment",
           "records_release": "Records release",
           "excusal": "Team-member excusal",
-          "medicaid_billing": "Medicaid billing"
+          "medicaid_billing": "Medicaid billing",
+          "services": "Services"
         },
         "picker": {
           "title": "Recommendation this amendment decides",

@@ -23375,7 +23375,8 @@
         "services": "服务",
         "staff": "责任工作人员",
         "review": "复审日期",
-        "submit": "复核并提交"
+        "submit": "复核并提交",
+        "dates": "日期"
       },
       "learner": {
         "title": "这份 IEP 是为哪位学习者创建的？",
@@ -23603,7 +23604,10 @@
           "deadline": "截止日期",
           "consent": "同意",
           "signature": "签名",
-          "decision": "决定"
+          "decision": "决定",
+          "meeting": "会议",
+          "recommendation": "建议",
+          "evidence": "证据"
         },
         "dueDate": "— 截止于 {date}",
         "evidenceUnavailable": "无法查看证据准备情况 — {reason}。",
@@ -24017,7 +24021,8 @@
           "amendment": "修订",
           "records_release": "记录披露",
           "excusal": "团队成员出席豁免",
-          "medicaid_billing": "Medicaid 计费"
+          "medicaid_billing": "Medicaid 计费",
+          "services": "服务"
         },
         "picker": {
           "title": "本次变更所决定的建议",

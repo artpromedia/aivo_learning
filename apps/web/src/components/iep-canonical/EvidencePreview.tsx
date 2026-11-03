@@ -33,7 +33,7 @@ function StateChip({ state }: { state: keyof typeof STATE_CHIPS }) {
   const chip = STATE_CHIPS[state];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold ${chip.className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${chip.className}`}
     >
       {/* Symbol + word, never color alone. */}
       <span aria-hidden>{chip.glyph}</span> {chip.label}
@@ -110,7 +110,7 @@ export function EvidencePreview({
         ) : (
           <ChevronRight className="size-4 flex-none text-muted" aria-hidden />
         )}
-        <span className="text-xs font-extrabold text-ink">{kindLabel}</span>
+        <span className="text-xs font-bold text-ink">{kindLabel}</span>
         {anchor ? <span className="text-xs text-muted">· {anchor}</span> : null}
         {fetch.phase === "loaded" ? <StateChip state={fetch.preview.state} /> : null}
         {fetch.phase === "denied" ? <StateChip state="denied" /> : null}
@@ -133,7 +133,7 @@ export function EvidencePreview({
               <p className="text-xs text-ink-2">The evidence preview could not be loaded.</p>
               <button
                 type="button"
-                className="rounded-md border border-default px-2.5 py-1 text-xs font-extrabold text-primary"
+                className="rounded-md border border-default px-2.5 py-1 text-xs font-bold text-ink-2"
                 onClick={() => void load()}
               >
                 Try again
@@ -144,7 +144,7 @@ export function EvidencePreview({
             <dl className="space-y-1 text-xs text-ink-2">
               {fetch.preview.title && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Source: </dt>
+                  <dt className="inline font-bold text-ink">Source: </dt>
                   <dd className="inline">{fetch.preview.title}</dd>
                 </div>
               )}
@@ -158,13 +158,13 @@ export function EvidencePreview({
               )}
               {fetch.preview.location && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Location: </dt>
+                  <dt className="inline font-bold text-ink">Location: </dt>
                   <dd className="inline">{fetch.preview.location}</dd>
                 </div>
               )}
               {fetch.preview.observedAt && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Date: </dt>
+                  <dt className="inline font-bold text-ink">Date: </dt>
                   <dd className="inline">
                     {new Date(fetch.preview.observedAt).toLocaleDateString()}
                   </dd>
@@ -172,13 +172,13 @@ export function EvidencePreview({
               )}
               {fetch.preview.version && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Version: </dt>
+                  <dt className="inline font-bold text-ink">Version: </dt>
                   <dd className="inline">{fetch.preview.version}</dd>
                 </div>
               )}
               {fetch.preview.state !== "available" && fetch.preview.reason && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Why: </dt>
+                  <dt className="inline font-bold text-ink">Why: </dt>
                   <dd className="inline">{fetch.preview.reason}</dd>
                 </div>
               )}

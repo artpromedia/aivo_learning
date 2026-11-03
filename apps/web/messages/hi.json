@@ -23375,7 +23375,8 @@
         "services": "सेवाएं",
         "staff": "जिम्मेदार स्टाफ",
         "review": "समीक्षा तिथियां",
-        "submit": "समीक्षा और सबमिट करें"
+        "submit": "समीक्षा और सबमिट करें",
+        "dates": "तिथियाँ"
       },
       "learner": {
         "title": "यह IEP किस विद्यार्थी के लिए है?",
@@ -23603,7 +23604,10 @@
           "deadline": "समय-सीमा",
           "consent": "सहमति",
           "signature": "हस्ताक्षर",
-          "decision": "निर्णय"
+          "decision": "निर्णय",
+          "meeting": "बैठक",
+          "recommendation": "सिफारिश",
+          "evidence": "साक्ष्य"
         },
         "dueDate": "— नियत तिथि {date}",
         "evidenceUnavailable": "प्रमाण-तैयारी की स्थिति देखी नहीं जा सकती — {reason}।",
@@ -24017,7 +24021,8 @@
           "amendment": "संशोधन",
           "records_release": "रिकॉर्ड जारी करना",
           "excusal": "टीम-सदस्य की उपस्थिति से छूट",
-          "medicaid_billing": "Medicaid बिलिंग"
+          "medicaid_billing": "Medicaid बिलिंग",
+          "services": "सेवाएँ"
         },
         "picker": {
           "title": "यह संशोधन जिस अनुशंसा पर निर्णय लेता है",

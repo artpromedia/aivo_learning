@@ -21,6 +21,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import {
+  STAFF_INPUT,
+  StaffChip,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { getVersion, type CanonicalVersionDetailWire, type CanonicalVersionSummaryWire } from "@/lib/api/iepCanonical";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -179,14 +187,14 @@ export function StaffVersionCompare({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.compare");
   const { state } = usePlanVersions(learnerId);
 
-  if (state.status === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
-  if (state.status === "not_enabled") return <NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} />;
-  if (state.status === "denied") return <StaffIepPermissionDenied />;
-  if (state.status === "no_plan") return <div className="p-6"><EmptyState title={t("noPlan")} body={t("noPlanBody")} /></div>;
-  if (state.status === "error") return <div className="p-6"><ErrorState title={t("loadFailed")} body={state.message} /></div>;
+  if (state.status === "loading") return <StaffPage><StaffPageHeader title={t("title")} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
+  if (state.status === "not_enabled") return <StaffPage><StaffPageHeader title={t("title")} /><NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} /></StaffPage>;
+  if (state.status === "denied") return <StaffPage><StaffPageHeader title={t("title")} /><StaffIepPermissionDenied /></StaffPage>;
+  if (state.status === "no_plan") return <StaffPage><StaffPageHeader title={t("title")} /><StaffStateBlock kind="empty" title={t("noPlan")} body={t("noPlanBody")} /></StaffPage>;
+  if (state.status === "error") return <StaffPage><StaffPageHeader title={t("title")} /><StaffStateBlock kind="unavailable" title={t("loadFailed")} body={state.message} /></StaffPage>;
 
   if (state.versions.length < 2) {
-    return <div className="p-6"><EmptyState title={t("needTwo")} body={t("needTwoBody", { count: state.versions.length })} /></div>;
+    return <StaffPage><StaffPageHeader title={t("title")} /><StaffStateBlock kind="empty" title={t("needTwo")} body={t("needTwoBody", { count: state.versions.length })} /></StaffPage>;
   }
 
   return <CompareBody versions={state.versions} activeVersionId={state.plan.activeVersionId} />;
@@ -236,41 +244,36 @@ function CompareBody({
   const changedSections = diffs.filter((d) => d.rows.length > 0);
 
   return (
-    <div className="mx-auto flex max-w-[1020px] flex-col gap-4 p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-          {loadState === "ready" && pair && (
-            <p className="mt-1 text-sm text-muted">
-              {t("summary", {
-                fromVersion: pair.from.versionNumber,
-                fromState: pair.from.state,
-                toVersion: pair.to.versionNumber,
-                toState: pair.to.state,
-                changed: changedSections.length,
-              })}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="text-xs font-bold text-muted">
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title={t("title")}
+        purpose={loadState === "ready" && pair ? t("summary", {
+          fromVersion: pair.from.versionNumber,
+          fromState: pair.from.state,
+          toVersion: pair.to.versionNumber,
+          toState: pair.to.state,
+          changed: changedSections.length,
+        }) : undefined}
+        actions={
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <label className="text-xs font-bold text-muted-strong">
             {t("fromLabel")}{" "}
             <select
               value={fromId}
               onChange={(e) => setFromId(e.target.value)}
-              className="ml-1 rounded-md border border-subtle bg-surface px-2.5 py-2 text-xs text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={`${STAFF_INPUT} ml-1 w-auto min-w-[10rem]`}
             >
               {versions.map((v) => (
                 <option key={v.id} value={v.id}>{versionLabel(v)}</option>
               ))}
             </select>
           </label>
-          <label className="text-xs font-bold text-muted">
+          <label className="text-xs font-bold text-muted-strong">
             {t("toLabel")}{" "}
             <select
               value={toId}
               onChange={(e) => setToId(e.target.value)}
-              className="ml-1 rounded-md border border-subtle bg-surface px-2.5 py-2 text-xs text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={`${STAFF_INPUT} ml-1 w-auto min-w-[10rem]`}
             >
               {versions.map((v) => (
                 <option key={v.id} value={v.id}>{versionLabel(v)}</option>
@@ -278,64 +281,49 @@ function CompareBody({
             </select>
           </label>
         </div>
-      </header>
-
-      {loadState === "loading" && <Loading label={t("loadingVersions")} />}
-      {loadState === "error" && <ErrorState title={t("loadFailed")} body={loadMessage ?? undefined} />}
+        }
+      />
+      {loadState === "loading" && <StaffStateBlock kind="loading" title={t("loadingVersions")} compact />}
+      {loadState === "error" && <StaffStateBlock kind="unavailable" title={t("loadFailed")} body={loadMessage ?? undefined} />}
 
       {loadState === "ready" && pair && fromId === toId && (
-        <EmptyState title={t("samePick")} body={t("samePickBody")} variant="compact" />
+        <StaffStateBlock kind="empty" title={t("samePick")} body={t("samePickBody")} compact />
       )}
 
       {loadState === "ready" && pair && fromId !== toId && (
-        <>
+        <div className="flex min-w-0 flex-col gap-4">
           {changedSections.length === 0 && (
-            <EmptyState title={t("noChanges")} body={t("noChangesBody")} />
+            <StaffStateBlock kind="empty" title={t("noChanges")} body={t("noChangesBody")} />
           )}
           {changedSections.map((section) => {
             const labelKey = SECTION_LABEL_KEYS[section.section];
             const sectionLabel = labelKey ? t(`sections.${labelKey}`) : section.section;
             return (
-              <section key={section.section} className="overflow-hidden rounded-lg border border-default bg-card">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-surface px-4 py-2.5">
-                  <h2 className="text-xs font-extrabold text-ink">{sectionLabel}</h2>
-                  <span className="text-xs font-bold text-muted">
-                    {t("sectionCounts", { fromCount: section.fromCount, toCount: section.toCount })}
-                  </span>
-                </div>
-                <div className="flex flex-col divide-y divide-hairline">
+              <StaffSection key={section.section} title={sectionLabel} description={t("sectionCounts", { fromCount: section.fromCount, toCount: section.toCount })} bodyClassName="min-w-0 p-0">
+                <div className="flex min-w-0 flex-col divide-y divide-subtle">
                   {section.rows.map((row) => (
                     <div key={row.id} className="p-4">
-                      <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span
-                          className="rounded-pill px-2 py-0.5 text-xs font-extrabold"
-                          style={
-                            row.kind === "added"
-                              ? { color: "#047857", background: "#ECFDF5" }
-                              : row.kind === "removed"
-                                ? { color: "#B91C1C", background: "#FEF2F2" }
-                                : { color: "var(--brand-800)", background: "var(--brand-100)" }
-                          }
-                        >
+                      <div className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
+                        <StaffChip tone={row.kind === "added" ? "success" : row.kind === "removed" ? "danger" : "info"}>
                           {t(`rowKind.${row.kind}`)}
-                        </span>
-                        {row.label && <span className="text-xs font-bold text-ink-2">{row.label}</span>}
+                        </StaffChip>
+                        {row.label && <span className="min-w-0 break-words text-xs font-bold text-ink-2">{row.label}</span>}
                       </div>
-                      <div className="overflow-x-auto">
+                      <div role="region" aria-label={t("title")} tabIndex={0} className="min-w-0 overflow-x-auto rounded-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
                         <table className="w-full min-w-[520px] text-left text-xs">
                           <thead>
-                            <tr className="text-xs font-extrabold uppercase tracking-wide">
-                              <th className="w-[140px] py-1 pr-3 text-muted">{t("fieldHeader")}</th>
-                              <th className="py-1 pr-3 text-muted">{t("fromHeader", { version: pair.from.versionNumber })}</th>
-                              <th className="py-1 text-emerald-700">{t("toHeader", { version: pair.to.versionNumber })}</th>
+                            <tr className="text-xs font-bold">
+                              <th className="w-[140px] py-1 pr-3 text-muted-strong">{t("fieldHeader")}</th>
+                              <th className="py-1 pr-3 text-muted-strong">{t("fromHeader", { version: pair.from.versionNumber })}</th>
+                              <th className="py-1 text-action">{t("toHeader", { version: pair.to.versionNumber })}</th>
                             </tr>
                           </thead>
                           <tbody>
                             {(row.kind === "changed" ? row.changes : row.snapshot).map((change) => (
-                              <tr key={change.field} className="border-t border-hairline align-top">
-                                <td className="py-1.5 pr-3 font-mono text-xs text-muted">{change.field}</td>
+                              <tr key={change.field} className="border-t border-subtle align-top">
+                                <td className="py-1.5 pr-3 font-mono text-xs text-muted-strong">{change.field}</td>
                                 <td className="whitespace-pre-wrap py-1.5 pr-3 text-ink-2">{change.from}</td>
-                                <td className="whitespace-pre-wrap bg-[#F5FBF7] py-1.5 pl-2 text-ink">{change.to}</td>
+                                <td className="whitespace-pre-wrap bg-action/5 py-1.5 pl-2 text-ink">{change.to}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -344,11 +332,11 @@ function CompareBody({
                     </div>
                   ))}
                 </div>
-              </section>
+              </StaffSection>
             );
           })}
-        </>
+        </div>
       )}
-    </div>
+    </StaffPage>
   );
 }
