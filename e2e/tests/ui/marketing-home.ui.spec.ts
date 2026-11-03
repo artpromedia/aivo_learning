@@ -55,19 +55,30 @@ test.describe("homepage — GTM guardrails", () => {
     await expect(primaries).toHaveCount(1);
   });
 
-  test("selecting an audience path re-weights the header and final CTA", async ({ page }) => {
+  test("the audience links route to the family and institution pages and the header primary stays Start free", async ({ page }) => {
+    // Audience-path re-weighting is retired (owner decision): choosing a path
+    // no longer changes the header or the final CTA. The path section is plain
+    // links to /families and /institutions, and the header has a single
+    // primary action, "Start free", for every visitor. The app adds no locale
+    // prefix to these routes, so the paths are matched exactly.
     await page.goto("/");
     await dismissConsent(page);
 
-    const header = page.getByRole("banner");
-    await expect(header).toContainText(/start free/i);
+    const links = page.getByTestId("home-band-audience").getByRole("link");
+    await expect(links).toHaveCount(2);
 
-    await page.getByRole("button", { name: /schools & institutions|schools and institutions/i }).click();
-    await page.waitForURL(/institutions/);
-    await page.goBack();
+    const expected = ["/families", "/institutions"];
+    for (const [i, path] of expected.entries()) {
+      await links.nth(i).click();
+      await page.waitForURL((url) => url.pathname === path);
+      expect(new URL(page.url()).pathname).toBe(path);
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === "/");
 
-    // Institution path promotes the discovery call to primary.
-    await expect(header.locator('[class*="bg-gradient-primary"]')).toContainText(/discovery call/i);
+      const primaries = page.getByRole("banner").locator('[data-cta="primary"]');
+      await expect(primaries).toHaveCount(1);
+      await expect(primaries).toHaveText(/^\s*start free\s*$/i);
+    }
   });
 
   test("every synthetic example carries its label", async ({ page }) => {
