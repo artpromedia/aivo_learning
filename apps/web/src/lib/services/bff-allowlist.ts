@@ -303,6 +303,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/learners/:param/voice/shared" },
     { method: "POST", pattern: "/api/family/learners/:param/voice/shares/:param/acknowledge" },
     { method: "GET", pattern: "/api/family/learners/:param/voice/support-card/shared-view" },
+    // Whole-learner (health & SEL) parent consent per topic and the PPRA materials inspection view.
+    { method: "GET", pattern: "/api/family/learners/:param/whole-learner/consents" },
+    { method: "PUT", pattern: "/api/family/learners/:param/whole-learner/consents" },
+    { method: "GET", pattern: "/api/family/learners/:param/whole-learner/materials" },
     { method: "POST", pattern: "/api/family/notify" },
     { method: "GET", pattern: "/api/family/observations" },
     { method: "POST", pattern: "/api/family/observations" },
@@ -489,6 +493,16 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/district/staff/:param" },
     { method: "POST", pattern: "/api/district/staff/:param/deactivate" },
     { method: "GET", pattern: "/api/district/usage" },
+    // Whole-learner (health & SEL) district policy: jurisdiction + legal floors,
+    // versioned proposals (step-up; a different user approves or rejects), revoke,
+    // history. The admin client interpolates the decision segment
+    // (`/proposals/${id}/${decision}`), so the extractor sees `:param/:param`;
+    // identity-svc serves only approve|reject there and 404s anything else.
+    { method: "GET", pattern: "/api/district/whole-learner/policy" },
+    { method: "GET", pattern: "/api/district/whole-learner/policy/history" },
+    { method: "POST", pattern: "/api/district/whole-learner/policy/proposals" },
+    { method: "POST", pattern: "/api/district/whole-learner/policy/proposals/:param/:param" },
+    { method: "POST", pattern: "/api/district/whole-learner/policy/revoke" },
     { method: "GET", pattern: "/api/org/sso" },
     { method: "PUT", pattern: "/api/org/sso/config" },
     { method: "POST", pattern: "/api/org/sso/domains" },
