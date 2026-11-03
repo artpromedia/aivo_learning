@@ -1,6 +1,6 @@
 # Backend handoff: subject screens P4–P9
 
-Base: PR #365 head `f55f8e9ec` plus the ordered patch stack below. No commit, push, or deployment was made. The P8 health and SEL release gate remains **OFF**.
+Branch: `devin/1793724060-redesign-p4-p8-subject-screens`, stacked on PR #365 (head `f55f8e9ec`). Each patch below is one commit on that branch. Apply the `BH-*.diff` files on this branch's head; each passes `git apply --check` alone and together. The P8 health and SEL release gate remains **OFF**.
 
 ## Ordered stack
 
