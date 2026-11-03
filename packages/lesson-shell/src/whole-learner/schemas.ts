@@ -13,6 +13,25 @@ const assignments = z.object({ assignments: z.record(id) }).strict();
 export const allocatorPayloadSchema = z.object({ unit: z.enum(["money", "blocks"]), currency: z.string().length(3).optional(), limit: count, items: z.array(z.object({ id, label: id, cost: count, required: z.boolean().optional(), category: id.optional() }).strict()).min(1), requireCategories: z.array(id).optional(), minTotal: count.optional() }).strict();
 const selected = z.object({ selectedIds: z.array(id) }).strict();
 
+/**
+ * The district-policy topic a SENSITIVE health-literacy card (VIG-LIT@v1)
+ * belongs to — the six sensitive topics of the whole-learner district policy
+ * (docs/redesign/whole-learner-district-policy.md §3; the server vocabulary
+ * is @aivo/db's WHOLE_LEARNER_SENSITIVE_TOPICS). `payload.topic` stays the
+ * free display label; the server resolves district approval and parent
+ * consent from `policyTopic`, and withholds a sensitive card that names none
+ * (fail closed). General cards (`sensitivity: "general"`) need no topic.
+ */
+export const WHOLE_LEARNER_POLICY_TOPICS = [
+  "feelings_checkin",
+  "mental_health_literacy",
+  "human_growth_puberty",
+  "relationships_sexual_health",
+  "substance_use",
+  "personal_safety_abuse_prevention",
+] as const;
+export type WholeLearnerPolicyTopic = (typeof WHOLE_LEARNER_POLICY_TOPICS)[number];
+
 export const WHOLE_LEARNER_PAYLOAD_SCHEMAS = {
   "HAR-CHECK@v1": check,
   "HAR-CALM@v1": z.object({ tools: z.array(z.object({ id, label: id, steps: z.array(id).min(1) }).strict()).min(1) }).strict(),
@@ -29,7 +48,7 @@ export const WHOLE_LEARNER_PAYLOAD_SCHEMAS = {
   "VIG-SORT@v1": sort,
   "VIG-PLAN@v1": z.discriminatedUnion("mode", [allocatorPayloadSchema.extend({ mode: z.literal("plate") }), z.object({ mode: z.literal("training"), days: count.refine(n => n > 0), activityTypes: z.array(id).min(1), minRestDays: count, minActivityTypes: count }).strict()]),
   "VIG-FEEL@v1": check,
-  "VIG-LIT@v1": z.object({ topic: id, sensitivity: z.enum(["general", "sensitive"]), districtApproved: z.boolean().optional(), info: id, options: z.array(option).min(1), acceptedAnswers: z.array(id).min(1) }).strict(),
+  "VIG-LIT@v1": z.object({ topic: id, sensitivity: z.enum(["general", "sensitive"]), policyTopic: z.enum(WHOLE_LEARNER_POLICY_TOPICS).optional(), districtApproved: z.boolean().optional(), info: id, options: z.array(option).min(1), acceptedAnswers: z.array(id).min(1) }).strict(),
   "CAD-SORT@v1": sort,
   "CAD-STAFF@v1": z.object({ meter: z.tuple([count.refine(n => n > 0), z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8), z.literal(16)])]), measures: count.refine(n => n > 0), pitches: z.array(id).min(1), mode: z.enum(["notate", "compose"]), constraints: z.object({ tonic: id.optional(), startOnTonic: z.boolean().optional(), endOnTonic: z.boolean().optional(), range: z.tuple([count, count]).optional() }).strict().optional() }).strict(),
   "CAD-CHORD@v1": z.object({ bars: count.refine(n => n > 0), chords: z.array(id).min(1), endsOn: id.optional(), cadence: z.tuple([id, id]).optional() }).strict(),
