@@ -11,9 +11,11 @@ import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import {
   SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
   SparkPoeSurface, ChronoSequenceSurface, ChronoSourceSurface, AtlasMapSurface,
-  CadenceBeatSurface, CadenceNoteSurface, VigorHealthSurface, ForgeSurface,
+  CadenceNoteSurface, VigorHealthSurface, ForgeSurface,
   CompassSeqSurface, HarmonyFeelingsSurface, RatioTableSurface,
 } from "./lessonShellDomainSurfaces";
+import { wholeLearnerSurfaceFor } from "./lessonShellWholeLearner";
+import { WholeLearnerBeatSurface } from "./lessonShellWholeLearnerCadence";
 import { C as TC } from "@mobile/theme";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
@@ -47,9 +49,11 @@ export interface DomainTaskCtx {
   readAloud?: (text: string, opts?: { lang?: string }) => void;
   task?: TaskSupportCtx;
   submissionPending?: boolean;
+  reducedMotion?: boolean;
+  lowStimulation?: boolean;
 }
 
-export type DomainPresentation = Pick<DomainTaskCtx, "register" | "presentationMode">;
+export type DomainPresentation = Pick<DomainTaskCtx, "register" | "presentationMode" | "reducedMotion" | "lowStimulation">;
 
 export const DomainPresentationContext = React.createContext<DomainPresentation>({
   presentationMode: "safe_unknown",
@@ -60,7 +64,10 @@ function DomainVariantFrame({
 }: DomainTaskCtx & { t: (key: string) => string; children: React.ReactNode }) {
   const computedVariant = useDomainVariant(props);
   const variant = props.variant ?? computedVariant;
+  const schema = props.step.domainTask?.schema;
+  const surfaceHasAudioControl = ["SAGE-DEC@v1", "ECHO-COMM@v1", "LING-L@v1"].includes(schema ?? "");
   const payload = props.step.domainTask?.payload as Record<string, unknown> | undefined;
+  const sensitiveBlocked = schema === "VIG-LIT@v1" && payload?.sensitivity === "sensitive" && payload.districtApproved !== true;
   const problem = payload?.problem as { text?: unknown } | undefined;
   const listedTarget =
     props.step.domainTask?.schema === "SAGE-DEC@v1" &&
@@ -84,10 +91,18 @@ function DomainVariantFrame({
     <DomainFrame
       variant={variant}
       title={props.t("learningPatterns.domain.group")}
-      prompt={prompt}
-      shortPrompt={shortPrompt}
+      prompt={sensitiveBlocked ? undefined : prompt}
+      shortPrompt={sensitiveBlocked ? undefined : shortPrompt}
       testID="domain-variant-frame"
     >
+      {variant.audioFirst && !surfaceHasAudioControl && props.readAloud && prompt ? (
+        <HearButton
+          readAloud={props.readAloud}
+          text={prompt}
+          label={props.t("learningPatterns.domain.listen")}
+          testID="domain-audio-first"
+        />
+      ) : null}
       {props.children}
     </DomainFrame>
   );
@@ -198,7 +213,7 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
   "CHR-SEQ@v1": ChronoSequenceSurface,
   "CHR-SRC@v1": ChronoSourceSurface,
   "ATL-MAP@v1": AtlasMapSurface,
-  "CAD-BEAT@v1": CadenceBeatSurface,
+  "CAD-BEAT@v1": WholeLearnerBeatSurface,
   "CAD-NOTE@v1": CadenceNoteSurface,
   "VIG-HLTH@v1": VigorHealthSurface,
   "FRG-OUT@v1": ForgeSurface,
@@ -215,6 +230,8 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
   const effectiveProps: DomainTaskCtx & { t: (k: string) => string } = {
     ...props,
     register: props.register ?? presentation.register,
+    reducedMotion: props.reducedMotion ?? presentation.reducedMotion,
+    lowStimulation: props.lowStimulation ?? presentation.lowStimulation,
     presentationMode:
       props.presentationMode ?? presentation.presentationMode ?? "safe_unknown",
   };
@@ -225,7 +242,7 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
 }
 
 function CanonicalDomainTask(props: DomainTaskCtx & { t: (k: string) => string }) {
-  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask!.schema];
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask!.schema] ?? wholeLearnerSurfaceFor(props.step.domainTask!.schema);
   const taskIdentity = JSON.stringify([
     props.step.id,
     props.step.domainTask!.schema,

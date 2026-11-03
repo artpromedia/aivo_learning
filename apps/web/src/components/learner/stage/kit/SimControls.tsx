@@ -10,6 +10,8 @@ export interface SimControlsProps {
   register: AgeBand;
   totalSteps: number;
   reducedMotion: boolean;
+  currentStep?: number;
+  disabled?: boolean;
   onStep?: (step: number) => void;
   onPlay?: () => void;
   onPause?: () => void;
@@ -20,6 +22,8 @@ export function SimControls({
   register,
   totalSteps,
   reducedMotion,
+  currentStep,
+  disabled = false,
   onStep,
   onPlay,
   onPause,
@@ -40,23 +44,23 @@ export function SimControls({
   };
   return (
     <div role="group" aria-label={t("title")} style={{ display: "flex", flexWrap: "wrap", gap: `var(--register-${register}-gap)` }}>
-      <button type="button" style={buttonStyle} disabled={reducedMotion} onClick={() => { dispatch({ type: "play" }); onPlay?.(); }}>
+      <button type="button" style={buttonStyle} disabled={disabled || reducedMotion} onClick={() => { dispatch({ type: "play" }); onPlay?.(); }}>
         {t("play")}
       </button>
-      <button type="button" style={buttonStyle} onClick={() => { dispatch({ type: "pause" }); onPause?.(); }}>
+      <button type="button" style={buttonStyle} disabled={disabled || reducedMotion} onClick={() => { dispatch({ type: "pause" }); onPause?.(); }}>
         {t("pause")}
       </button>
-      <button type="button" style={buttonStyle} onClick={() => {
+      <button type="button" style={buttonStyle} disabled={disabled} onClick={() => {
         dispatch({ type: "step" });
-        onStep?.(Math.min(totalSteps, state.step + 1));
+        onStep?.(Math.min(totalSteps, (currentStep ?? state.step) + 1));
       }}>
         {t("step")}
       </button>
-      <button type="button" style={buttonStyle} onClick={() => { dispatch({ type: "reset" }); onReset?.(); }}>
+      <button type="button" style={buttonStyle} disabled={disabled} onClick={() => { dispatch({ type: "reset" }); onReset?.(); }}>
         {t("reset")}
       </button>
       <p aria-live="polite" role="status" style={{ flexBasis: "100%" }}>
-        {reducedMotion ? t("reducedMotion") : describeSimState(state, t("step"))}
+        {reducedMotion ? t("reducedMotion") : describeSimState(currentStep === undefined ? state : { ...state, step: currentStep }, t("step"))}
       </p>
     </div>
   );

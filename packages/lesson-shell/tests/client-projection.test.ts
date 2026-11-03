@@ -266,7 +266,7 @@ describe("projectLessonForClient strips every server-held key, including inside 
         expect(outcome.masteryDelta).toBe(0);
       }
     }
-    expect([...keyedKinds].sort()).toEqual(["choice", "count", "values"]);
+    expect([...keyedKinds].sort()).toEqual(["assign", "assignments", "choice", "count", "path", "program", "sequence", "values"]);
   });
 
   it("names the visible teaching targets explicitly — and nothing else survives on a keyed answer", () => {

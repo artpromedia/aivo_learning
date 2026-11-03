@@ -31,7 +31,7 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Speech from "expo-speech";
+import { speakStageText } from "./stageSpeech";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
@@ -373,12 +373,7 @@ export function StageSceneNative({ scene, learnerAgeBand, tutor, awaitingNext, o
   };
 
   const readAloud = () => {
-    try {
-      Speech.stop();
-      Speech.speak(prompt);
-    } catch {
-      // TTS is optional; the prompt text is always on screen.
-    }
+    speakStageText(prompt);
   };
 
   // Direct drag (core PanResponder). Tap-tap stays the primary path: a

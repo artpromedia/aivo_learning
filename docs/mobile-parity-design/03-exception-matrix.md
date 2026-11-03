@@ -6,6 +6,7 @@ PE-03 tablet/web-preferred — curriculum side-by-side source-highlight review. 
 PE-04 mobileOnly — offline outbox, push intents, PIN device handoff. Web equivalents are session-based; documented, not gaps.
 PE-05 webOnly — bulk CSV import (rosters, item banks). Single-record create has parity; mobile links out.
 PE-06 tablet-preferred — grade grid. Phone card entry is full-capability; grid is the adaptation, not the requirement.
+PE-07 playback implementation — web Listen uses sequential word chunks when the Stage speech callback cannot expose a completion/rate option; native uses the existing speech helper's playback-rate option. This is an implementation difference only: both provide learner-invoked slower playback, preserve the transcript alternative, and grade the same response.
 
 Enforcement: each row is a nav-registry entry with platform + exception fields; the runtime parity test fails on any web route lacking either a mobile intent or a declared exception.
 

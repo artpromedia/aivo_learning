@@ -18,6 +18,7 @@ export interface InteractiveCanvasProps {
   targetCell?: { row: number; column: number; glyph: string; label: string };
   onCellSelect?: (row: number, column: number) => void;
   describeState?: (row: number, column: number) => string;
+  renderCell?: (row: number, column: number) => React.ReactNode;
 }
 
 const KEY_ACTIONS: Record<string, CanvasCursorAction> = {
@@ -36,8 +37,10 @@ export function InteractiveCanvas({
   targetCell,
   onCellSelect,
   describeState,
+  renderCell,
 }: InteractiveCanvasProps) {
   const t = useTranslations("learner.lesson.stage.kit");
+  const canvasStateId = React.useId();
   const [cursor, setCursor] = React.useState(() => createCanvasCursor(rows, columns));
   React.useEffect(() => {
     setCursor(createCanvasCursor(rows, columns));
@@ -64,7 +67,7 @@ export function InteractiveCanvas({
       <div
         role="grid"
         aria-label={t("canvasPosition")}
-        aria-describedby="workbench-canvas-state"
+        aria-describedby={canvasStateId}
         onKeyDown={handleKeyDown}
         style={{
           display: "grid",
@@ -112,6 +115,7 @@ export function InteractiveCanvas({
                   }}
                 >
                   <span>{row + 1},{column + 1}</span>
+                  {renderCell?.(row, column)}
                   {isTarget && <span aria-hidden="true">{targetCell?.glyph}</span>}
                 </button>
               );
@@ -119,7 +123,7 @@ export function InteractiveCanvas({
           </div>
         ))}
       </div>
-      <p id="workbench-canvas-state" aria-live="polite" role="status">
+      <p id={canvasStateId} aria-live="polite" role="status">
         {description}
       </p>
     </div>

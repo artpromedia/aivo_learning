@@ -25,7 +25,7 @@ function LinearFunctionGrapherNative({ scene, tutor, awaitingNext, ladder, t, so
   const [b, setB] = React.useState(0);
   const [mText, setMText] = React.useState("1");
   const [bText, setBText] = React.useState("0");
-  const { status, check, checking } = useBandStatus(scene, ladder, t);
+  const { message, check, checking } = useBandStatus(scene, ladder, t);
   const locked = ladder.resolved || ladder.pending || awaitingNext || checking;
   const valid = safeNumber(mText) !== null && safeNumber(bText) !== null;
   const px = (x: number) => 20 + ((x + RANGE) / (RANGE * 2)) * 220;
@@ -36,7 +36,7 @@ function LinearFunctionGrapherNative({ scene, tutor, awaitingNext, ladder, t, so
 
   return (
     <View style={styles.card}>
-      <BandStatusNative>{status}</BandStatusNative>
+      <BandStatusNative>{message}</BandStatusNative>
       <Svg width="100%" height={260} viewBox="0 0 260 260" accessibilityLabel={equation}>
         {Array.from({ length: RANGE * 2 + 1 }, (_, index) => {
           const value = index - RANGE;

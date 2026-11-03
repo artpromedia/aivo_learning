@@ -993,6 +993,7 @@ export function TutorStage() {
         step={step}
         register={resolution.ageBand ?? registerFallbackForContentBand("k5")}
         presentationMode={shellPresentation.mode}
+        reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
         surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, actorRole: authRole ?? undefined, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>

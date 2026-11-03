@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { novaDiagram, novaBoard, novaReduce, novaResponse, createNovaDraft, type NovaLabel, type NovaDraft, type NovaMathActivity, type NovaAction } from "@aivo/content-pack";
+import { novaDiagram, novaBoard, novaReduce, novaResponse, createNovaDraft, labelStride, shouldShowLabel, type NovaLabel, type NovaDraft, type NovaMathActivity, type NovaAction } from "@aivo/content-pack";
 import { parseLocaleNumber } from "@aivo/lesson-shell";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { WorkbenchFrame } from "../kit/WorkbenchFrame";
@@ -28,7 +28,22 @@ export function NovaMathWorkbench({ activity, register, level = "STANDARD", lowS
   const [draft, setDraft] = React.useState(() => initialDraft ?? createNovaDraft(activity.model));
   const [edits,setEdits] = React.useState<Record<string,string>>({});
   const [scan, setScan] = React.useState(0);
+  const [diagramWidth, setDiagramWidth] = React.useState(320);
+  const diagramRef = React.useRef<SVGSVGElement>(null);
   const diagram = novaDiagram(activity.model);
+  const elapsedRuler = activity.model.tool === "measure" && activity.model.view === "elapsed";
+  const elapsedTicks = elapsedRuler ? diagram.filter(vector => vector.kind === "text" && vector.tickIndex !== undefined) : [];
+  const stride = labelStride(diagramWidth, elapsedTicks.length, 32);
+  React.useEffect(() => {
+    const element = diagramRef.current;
+    if (!elapsedRuler || !element || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(entries => {
+      const width = entries[0]?.contentRect.width;
+      if (width && Number.isFinite(width)) setDiagramWidth(width);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [elapsedRuler]);
   const board = novaBoard(activity.model, draft);
   const send = (action: NovaAction, typing = false) => {
     if (!typing && action.type === "value") setEdits(current => { const next={...current};delete next[action.key];return next;});
@@ -52,10 +67,17 @@ export function NovaMathWorkbench({ activity, register, level = "STANDARD", lowS
         <button type="button" disabled={disabled} style={buttonStyle} onClick={() => setScan(scan+1)}>{t("nextChoice")}</button>
         <button type="button" disabled={disabled} style={buttonStyle} onClick={() => send(selected.action)}>{t("selectChoice")}</button>
       </div>}
-      {diagram.length > 0 && <svg role="img" aria-label={t("diagram")} viewBox="0 0 320 210" style={{width:"100%",maxWidth:"28rem",color:"var(--ink)"}}>{diagram.map((vector,i)=>React.createElement(vector.kind,{key:i,...vector.props,stroke:"currentColor",strokeWidth:2,fill:vector.kind==="text"?"currentColor":vector.shade?"var(--bg)":"none",fontSize:"1em"},vector.text && (/^-?\\d+(\\.\\d+)?$/.test(vector.text)?number(Number(vector.text)):vector.text)))}</svg>}
+      {diagram.length > 0 && <>
+        <svg ref={diagramRef} role="img" aria-label={t("diagram")} viewBox="0 0 320 210" style={{width:"100%",maxWidth:"28rem",color:"var(--ink)"}}>{diagram.map((vector,i)=>{
+          if(elapsedRuler&&vector.kind==="text"&&vector.tickIndex!==undefined&&!shouldShowLabel(vector.tickIndex,elapsedTicks.length,stride))return null;
+          const testId=elapsedRuler&&vector.tickIndex!==undefined?`elapsed-tick-${vector.kind==="line"?"mark":"label"}-${vector.tickIndex}`:undefined;
+          return React.createElement(vector.kind,{key:i,...vector.props,...(testId?{"data-testid":testId}:{}),stroke:"currentColor",strokeWidth:2,fill:vector.kind==="text"?"currentColor":vector.shade?"var(--bg)":"none",fontSize:"1em"},vector.text&&(/^-?\\d+(\\.\\d+)?$/.test(vector.text)?number(Number(vector.text)):vector.text));
+        })}</svg>
+        {elapsedTicks.length>0&&<ol className="sr-only" aria-label={t("diagram")}>{elapsedTicks.map((vector,index)=><li key={index}>{vector.text}</li>)}</ol>}
+      </>}
       {board.panels.filter(panel=>panel.kind!=="clock" && !(activity.model.tool==="measure" && (activity.model.view==="protractor" || activity.model.view==="coins"))).map((panel,panelIndex) => <section key={`${panel.id}-${panelIndex}`} aria-label={t(panel.label.key, panel.label.values)} tabIndex={0} style={{display:"grid",gap:`var(--register-${register}-gap)`,minWidth:0,overflowX:"auto"}}>
         <h3 className="text-label">{t(panel.label.key, panel.label.values)}</h3>
-        <div style={{display:"grid",gridTemplateColumns: panel.id === "grid" || panel.id === "array" || panel.id === "frame" || panel.id === "solid" ? `repeat(${panel.columns},var(--register-${register}-target))` : panel.kind === "strip" && !panel.cells.some(cell=>cell.action) ? `repeat(${panel.columns},minmax(0,1fr))` : `repeat(auto-fit,minmax(min(100%,var(--register-${register}-target)),1fr))`,gap:`calc(var(--register-${register}-gap) / 2)`,maxWidth: panel.kind === "strip" ? undefined : `calc(${Math.min(panel.columns,5)} * (var(--register-${register}-target) + var(--register-${register}-gap)))`,width:"100%",direction: panel.id === "line" || panel.id === "grid" ? "ltr" : undefined}}>
+        <div style={{display:"grid",gridTemplateColumns:`repeat(auto-fit,minmax(min(100%,var(--register-${register}-target)),1fr))`,gap:`calc(var(--register-${register}-gap) / 2)`,maxWidth:"100%",width:"100%",direction: panel.id === "line" || panel.id === "grid" ? "ltr" : undefined}}>
           {panel.cells.map((cell,i) => {
             const content = /^-?\d+(\.\d+)?$/.test(cell.text) ? number(Number(cell.text)) : cell.text;
             const style: React.CSSProperties = {...buttonStyle, minWidth: cell.action ? target.minWidth : 0, minHeight: cell.action ? target.minHeight : undefined,padding:`calc(var(--register-${register}-gap) / 2)`, borderStyle: cell.active ? "solid" : "dashed", borderWidth:cell.active ? "3px" : "1px",background:cell.active && !lowStimulation ? "var(--bg)" : "var(--card)",borderRadius:cell.shape === "circle" ? "var(--radius-pill)" : "var(--radius-row)",textAlign:"center"};

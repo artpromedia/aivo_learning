@@ -1,12 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { NOVA_EXEMPLARS, novaExemplarScene } from "../nova-exemplars.js";
 import { createNovaDraft, novaReduce, novaResponse, novaFractionCorrect, novaMathActivitySchema } from "../nova-math.js";
+import { labelStride, shouldShowLabel } from "../nova-diagram.js";
 import { novaBoard } from "../nova-board.js";
 import { projectSceneForClient } from "../scene-client.js";
 import { evaluateSceneAnswer } from "../scene-answer.js";
 
 const copy={prompt:"Synthetic task",recovery:"Keep your work",complete:"Done"};
 describe("Nova mathematical contracts",()=>{
+  it("thins crowded ruler labels while retaining both endpoints",()=>{
+    const stride=labelStride(320,11,32);
+    expect(stride).toBeGreaterThanOrEqual(2);
+    expect(labelStride(480,11,32)).toBe(1);
+    expect(Array.from({length:11},(_,index)=>index).filter(index=>shouldShowLabel(index,11,stride))).toEqual([0,2,4,6,8,10]);
+  });
   it.each(NOVA_EXEMPLARS)("validates and projects $id without keys",fixture=>{
     const scene=novaExemplarScene(fixture,copy);
     const wire=projectSceneForClient(scene);

@@ -34,3 +34,11 @@ export function novaExemplarScene(exemplar:NovaExemplar,copy:{prompt:string;reco
     bandActivity:exemplar.activity,answer:{kind:"values",expected:exemplar.expected,...(exemplar.fraction?{equivalence:"fraction"}:{})},
   });
 }
+
+export const NOVA_EXEMPLAR_SCENES: readonly SceneSpec[] = NOVA_EXEMPLARS.map((entry) =>
+  novaExemplarScene(entry, {
+    prompt: `Synthetic ${entry.id} prompt`,
+    recovery: "Try another way.",
+    complete: "That is correct.",
+  }),
+);

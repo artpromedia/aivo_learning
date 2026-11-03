@@ -16,6 +16,7 @@
  *     answer.target           count   — the number the learner must count to
  *     answer.tolerance        range   — evaluation-only band around the target
  *     answer.expected         values  — the named values the interface is judged on
+ *     answer.solution         values  — the P4 learner config used for authorized reveal
  *     bandActivity.missing    coordplot — the corner the learner must find
  *     win / nudge / another   copy    — post-verdict and hint copy. Authored
  *                                       band copy states the value the fields
@@ -48,7 +49,8 @@
  * COMPILE error, not a runtime `undefined`. A stored `SceneSpec` is
  * assignable to `ClientSceneSpec` (it has more), never the other way round.
  */
-import type { SceneAnswer, SceneBandActivity, SceneSpec } from "./scene-spec.js";
+import type { SceneAnswer, SceneBandActivity, SceneScienceActivity, SceneSpec } from "./scene-spec.js";
+export * from "./p7-activities.js";
 
 /** Per-learner projection switches (from the session's render profile). */
 export interface SceneProjectionOptions {
@@ -62,6 +64,9 @@ export interface SceneProjectionOptions {
 
 /** The scene answer as a learner client sees it: shape + stimulus, no key. */
 export type ClientSceneAnswer =
+  | { kind: "assign" }
+  | { kind: "path" }
+  | { kind: "program" }
   | {
       kind: "choice";
       options: Array<number | string>;
@@ -74,6 +79,8 @@ export type ClientSceneAnswer =
   | { kind: "echo"; pattern: number[] }
   | { kind: "range"; target: number }
   | { kind: "values" }
+  | { kind: "sequence" }
+  | { kind: "assignments" }
   | { kind: "goal" }
   | { kind: "none" };
 
@@ -95,14 +102,18 @@ export type ClientBandActivity =
 export const SCENE_SERVER_HELD_COPY_FIELDS = ["win", "nudge", "another"] as const;
 export type SceneServerHeldCopyField = (typeof SCENE_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | SceneServerHeldCopyField> & {
+export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | "scienceActivity" | SceneServerHeldCopyField> & {
   answer: ClientSceneAnswer;
   bandActivity?: ClientBandActivity;
+  scienceActivity?: SceneScienceActivity;
 };
 
 /** The stripped scene answer (pure; the stored answer is never mutated). */
 export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProjectionOptions = {}): ClientSceneAnswer {
   switch (answer.kind) {
+    case "assign": return { kind: "assign" };
+    case "path": return { kind: "path" };
+    case "program": return { kind: "program" };
     case "choice": {
       const { correct: _correct, reduced, ...rest } = answer;
       return opts.reducedChoices && reduced ? { ...rest, reduced: [...reduced] } : rest;
@@ -117,6 +128,10 @@ export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProj
       return { kind: "range", target: answer.target };
     case "values":
       return { kind: "values" };
+    case "sequence":
+      return { kind: "sequence" };
+    case "assignments":
+      return { kind: "assignments" };
     case "goal":
       return { kind: "goal" };
     case "none":
@@ -143,9 +158,10 @@ function projectBandActivityForClient(activity: SceneBandActivity): ClientBandAc
  * projection does, for every scene-backed step); grade from the stored spec.
  */
 export function projectSceneForClient(scene: SceneSpec, opts: SceneProjectionOptions = {}): ClientSceneSpec {
-  const { answer, bandActivity, win: _win, nudge: _nudge, another: _another, ...rest } = scene;
+  const { answer, bandActivity, scienceActivity, win: _win, nudge: _nudge, another: _another, ...rest } = scene;
   const projected: ClientSceneSpec = { ...rest, answer: projectSceneAnswerForClient(answer, opts) };
   if (bandActivity) projected.bandActivity = projectBandActivityForClient(bandActivity);
+  if (scienceActivity) projected.scienceActivity = scienceActivity;
   return projected;
 }
 
@@ -156,24 +172,34 @@ export function projectSceneForClient(scene: SceneSpec, opts: SceneProjectionOpt
  * them, and MUST still carry the stimulus listed in `SCENE_VISIBLE_TARGETS`.
  */
 export const SCENE_SERVER_HELD_ANSWER_FIELDS: Readonly<Record<SceneAnswer["kind"], readonly string[]>> = {
+  assign: ["accepted"],
+  path: ["from", "to", "maxSteps", "mustVisit"],
+  program: ["hiddenTests", "solution"],
   choice: ["correct"],
   count: ["target"],
   placement: [],
   echo: [],
   range: ["tolerance"],
-  values: ["expected", "proofGraph"],
+  values: ["expected", "proofGraph", "solution"],
+  sequence: ["accept"],
+  assignments: ["accept", "allowExtra"],
   goal: [],
   none: [],
 };
 
 /** Answer fields that stay on the wire ON PURPOSE (visible teaching targets). */
 export const SCENE_VISIBLE_TARGETS: Readonly<Record<SceneAnswer["kind"], readonly string[]>> = {
+  assign: [],
+  path: [],
+  program: [],
   choice: ["options"],
   count: [],
   placement: [],
   echo: ["pattern"],
   range: ["target"],
   values: [],
+  sequence: [],
+  assignments: [],
   goal: [],
   none: [],
 };

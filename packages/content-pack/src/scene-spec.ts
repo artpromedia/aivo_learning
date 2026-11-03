@@ -26,7 +26,12 @@
  */
 import { z } from "zod";
 import { novaMathActivitySchema } from "./nova-math.js";
-import { mathWorkbenchSchema, proofGraphSchema, validProofGraph } from "./math-workbench.js";
+import {
+  mathWorkbenchSchema,
+  proofGraphSchema,
+  validProofGraph,
+} from "./math-workbench.js";
+import { p7ActivitySchemas, pixelProgramSchema, pixelProgramPasses, pixelTestCaseSchema, validateP7Activity } from "./p7-activities.js";
 
 /**
  * Canonical tutor slugs — mirrors `TutorKey` in
@@ -98,7 +103,10 @@ export const SCENE_PRIMITIVE_TO_STEP_KIND: Record<ScenePrimitive, string> = {
  */
 const bcp47Schema = z
   .string()
-  .regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, "must be a BCP-47 language tag (e.g. \"es\", \"es-ES\")");
+  .regex(
+    /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/,
+    'must be a BCP-47 language tag (e.g. "es", "es-ES")',
+  );
 
 /** Generator-style manipulative group (SPECS §2 hero dialect). */
 export const sceneManipulativeGroupSchema = z
@@ -110,7 +118,9 @@ export const sceneManipulativeGroupSchema = z
     count: z.number().int().min(1).max(12),
   })
   .strict();
-export type SceneManipulativeGroup = z.infer<typeof sceneManipulativeGroupSchema>;
+export type SceneManipulativeGroup = z.infer<
+  typeof sceneManipulativeGroupSchema
+>;
 
 /** Explicit source item (AllTutors dialect `src`). */
 export const sceneSourceSchema = z
@@ -174,18 +184,34 @@ export type SceneContainer = z.infer<typeof sceneContainerSchema>;
  * it (GROUNDRULES; Session 4 §3).
  */
 /** Accepted input notation is an authoring decision, independent of display locale. */
-export const numericGrammarSchema = z.object({
-  version: z.literal("numeric/v1"),
-  decimal: z.enum([".", ",", "٫"]),
-  grouping: z.enum([",", ".", "٬", "space"]).optional(),
-  fraction: z.boolean().optional(),
-  exponent: z.boolean().optional(),
-  percent: z.boolean().optional(),
-  canonicalUnit: z.string().min(1).max(32).optional(),
-  units: z.array(z.object({ label: z.string().min(1).max(32), multiplier: z.number().finite().positive() }).strict()).min(1).max(16).optional(),
-}).strict();
+export const numericGrammarSchema = z
+  .object({
+    version: z.literal("numeric/v1"),
+    decimal: z.enum([".", ",", "٫"]),
+    grouping: z.enum([",", ".", "٬", "space"]).optional(),
+    fraction: z.boolean().optional(),
+    exponent: z.boolean().optional(),
+    percent: z.boolean().optional(),
+    canonicalUnit: z.string().min(1).max(32).optional(),
+    units: z
+      .array(
+        z
+          .object({
+            label: z.string().min(1).max(32),
+            multiplier: z.number().finite().positive(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(16)
+      .optional(),
+  })
+  .strict();
 
 export const sceneAnswerSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("assign"), accepted: z.record(z.string().min(1).max(64), z.array(z.union([z.string().max(160), z.number().finite()])).min(1).max(100)).refine(v => Object.keys(v).length > 0 && Object.keys(v).length <= 40) }).strict(),
+  z.object({ kind: z.literal("path"), from: z.string().min(1).max(64), to: z.string().min(1).max(64), maxSteps: z.number().int().min(0).max(2000).optional(), mustVisit: z.array(z.string().min(1).max(64)).max(12).optional() }).strict(),
+  z.object({ kind: z.literal("program"), solution: pixelProgramSchema.optional(), hiddenTests: z.array(pixelTestCaseSchema).max(20).optional() }).strict(),
   /** Pick the correct option (number pad or choice chips). */
   z
     .object({
@@ -202,7 +228,13 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   /** Enter/say the target count (tap counter, numeric entry). */
-  z.object({ kind: z.literal("count"), target: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER), numericGrammar: numericGrammarSchema.optional() }).strict(),
+  z
+    .object({
+      kind: z.literal("count"),
+      target: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+      numericGrammar: numericGrammarSchema.optional(),
+    })
+    .strict(),
   /** Complete when every source rests in a zone that accepts it. */
   z.object({ kind: z.literal("placement") }).strict(),
   /** Echo the pad pattern back in order (rhythm scenes). */
@@ -229,6 +261,26 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
       expected: z.record(z.string(), z.number()),
       equivalence: z.literal("fraction").optional(),
       proofGraph: proofGraphSchema.optional(),
+      /** Stored learner configuration used only for server-authorized reveal. */
+      solution: z.unknown().optional(),
+    })
+    .strict(),
+  /** Place an exact accepted sequence of authored item ids. */
+  z
+    .object({
+      kind: z.literal("sequence"),
+      accept: z.array(z.array(z.string().min(1)).min(1)).min(1),
+    })
+    .strict(),
+  /** Assign each authored dimension to one of its accepted values. */
+  z
+    .object({
+      kind: z.literal("assignments"),
+      accept: z.record(z.string(), z.array(z.string().min(1)).min(1)).refine(
+        (accept) => Object.keys(accept).length > 0,
+        "assignments answer needs at least one key",
+      ),
+      allowExtra: z.boolean().optional(),
     })
     .strict(),
   /** Deterministic simulation of the learner's plan reaches the goal. */
@@ -297,6 +349,14 @@ export const sceneCardSchema = z
   .strict();
 export type SceneCard = z.infer<typeof sceneCardSchema>;
 
+const literacyActivityFields = {
+  lang: bcp47Schema.optional(),
+  describe: z.string().optional(),
+};
+
+const literacyTokenSchema = z.object({ id: z.string().min(1), text: z.string().min(1) }).strict();
+const literacyOptionSchema = z.object({ id: z.string().min(1), text: z.string().min(1) }).strict();
+
 /**
  * Flagship band-interface payloads (Session 3 §3; the Curriculum design
  * file's six specialized interfaces). Each is a deterministic config the
@@ -344,11 +404,642 @@ export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("funcgraph"),
       family: z.enum(["linear", "quadratic"]).optional(),
-      points: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(2).max(3),
+      points: z
+        .array(z.tuple([z.number().finite(), z.number().finite()]))
+        .min(2)
+        .max(3),
     })
     .strict(),
+  z.object({
+    kind: z.literal("fairtest"),
+    variables: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      options: z.array(z.string().min(1)).min(2).max(4),
+      control: z.number().int().min(0),
+    }).strict()).min(1).max(4),
+    testVariable: z.string().min(1),
+    outcomeLabel: z.string().min(1),
+    unit: z.string().min(1),
+    outcomes: z.array(z.object({
+      when: z.record(z.string(), z.number().int().min(0)),
+      value: z.number().finite(),
+    }).strict()),
+    claims: z.array(z.string().min(1)).min(2).max(4),
+    maxTrials: z.number().int().min(2).max(6).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("particles"),
+    mode: z.literal("states"),
+    meltAt: z.number().finite(),
+    boilAt: z.number().finite(),
+    min: z.number().finite(),
+    max: z.number().finite(),
+    step: z.number().positive(),
+    start: z.number().finite(),
+  }).strict(),
+  z.object({
+    kind: z.literal("atoms"),
+    reactants: z.array(z.object({
+      label: z.string().min(1),
+      atoms: z.record(z.string(), z.number().int().min(1)),
+    }).strict()).min(1),
+    products: z.array(z.object({
+      label: z.string().min(1),
+      atoms: z.record(z.string(), z.number().int().min(1)),
+    }).strict()).min(1),
+    maxCoef: z.number().int().min(1).max(20),
+  }).strict(),
+  z.object({
+    kind: z.literal("forces"),
+    mass: z.number().positive(),
+    maxForce: z.number().int().min(1),
+    step: z.number().int().min(1),
+    ask: z.enum(["dir", "balance", "net", "accel"]),
+  }).strict(),
+  z.object({
+    kind: z.literal("wave"),
+    maxAmplitude: z.number().int().min(1),
+    maxWavelength: z.number().int().min(1),
+  }).strict(),
+  z.object({
+    kind: z.literal("circuit"),
+    layout: z.enum(["series", "parallel"]),
+    slots: z.number().int().min(3).max(8),
+    palette: z.array(z.enum(["battery", "bulb", "switch", "wire", "gap", "buzzer"])).min(1),
+    fixed: z.record(z.string(), z.enum(["battery", "bulb", "switch", "wire", "gap", "buzzer"])).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("linkdiagram"),
+    mode: z.literal("link"),
+    nodes: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      glyph: z.string().optional(),
+    }).strict()).min(2),
+    directed: z.boolean(),
+    maxLinks: z.number().int().min(1).max(32),
+  }).strict(),
+  z.object({
+    kind: z.literal("labeldiagram"),
+    parts: z.array(z.object({
+      id: z.string().min(1),
+      hint: z.string().optional(),
+    }).strict()).min(1),
+    labels: z.array(z.string().min(1)).min(2).max(16),
+  }).strict(),
+  z.object({
+    kind: z.literal("design"),
+    metrics: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      unit: z.string().min(1),
+    }).strict()).min(1),
+    criteria: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      metric: z.string().min(1),
+      min: z.number().finite().optional(),
+      max: z.number().finite().optional(),
+    }).strict()),
+    constraints: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      metric: z.string().min(1),
+      max: z.number().finite(),
+    }).strict()),
+    choices: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      options: z.array(z.object({
+        label: z.string().min(1),
+        metrics: z.record(z.string(), z.number().finite()),
+      }).strict()).min(2).max(4),
+    }).strict()).min(1).max(4),
+    weights: z.record(z.string(), z.number().finite()).optional(),
+    maxTests: z.number().int().min(1).max(6),
+  }).strict(),
+  z.object({
+    kind: z.literal("lever"),
+    positions: z.number().int().min(5).max(9).refine((value) => value % 2 === 1),
+    loads: z.array(z.object({
+      pos: z.number().int().min(0),
+      weight: z.number().int().min(1),
+    }).strict()),
+    effortMax: z.number().int().min(1),
+  }).strict(),
+  z.object({
+    kind: z.literal("orbit"),
+    mode: z.enum(["phases", "seasons", "eclipse"]),
+  }).strict(),
+  z.object({
+    kind: z.literal("punnett"),
+    parentA: z.tuple([z.string().length(1), z.string().length(1)]),
+    parentB: z.tuple([z.string().length(1), z.string().length(1)]),
+    dominant: z.string().length(1),
+  }).strict(),
+  z.object({
+    kind: z.literal("observe"),
+    glyph: z.string().min(1),
+    zoomLevels: z.array(z.number().int().min(1).max(8)).min(1),
+    parts: z.array(z.object({
+      id: z.string().min(1),
+      hint: z.string().optional(),
+    }).strict()).min(1),
+    labels: z.array(z.string().min(1)).min(2).max(16),
+  }).strict(),
+  z
+    .object({
+      kind: z.literal("compose"),
+      ...literacyActivityFields,
+      mode: z.enum(["sentence", "expand", "revise", "dictate"]),
+      tokens: z.array(literacyTokenSchema).optional(),
+      base: z.string().optional(),
+      draft: z.array(literacyTokenSchema).optional(),
+      dimensions: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              feedback: z.string().min(1),
+              sentenceId: z.string().min(1),
+              options: z.array(literacyOptionSchema).min(1),
+            })
+            .strict(),
+        )
+        .optional(),
+      board: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              glyph: z.string().optional(),
+            })
+            .strict(),
+        )
+        .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("organizer"),
+      ...literacyActivityFields,
+      template: z.enum([
+        "story-map",
+        "main-idea",
+        "structure",
+        "venn",
+        "summary",
+        "synthesis",
+        "credibility",
+        "research",
+        "timeline",
+        "categories",
+        "paragraph",
+        "opinion",
+        "story-plan",
+        "essay",
+        "argument",
+        "citation",
+      ]),
+      layout: z.enum(["columns", "line", "venn", "grid", "outline"]),
+      passages: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              title: z.string().optional(),
+              source: z.string().optional(),
+              text: z.string().min(1),
+            })
+            .strict(),
+        )
+        .optional(),
+      slots: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              capacity: z.number().int().min(1).optional(),
+              kind: z.enum(["card", "text"]).optional(),
+            })
+            .strict(),
+        )
+        .min(1),
+      cards: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              text: z.string().min(1),
+              glyph: z.string().optional(),
+            })
+            .strict(),
+        ),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("trace"),
+      ...literacyActivityFields,
+      glyph: z.string().min(1),
+      script: z.enum(["latin", "cjk", "arabic"]),
+      direction: z.enum(["ltr", "rtl"]),
+      strokes: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              path: z
+                .array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]))
+                .min(2),
+            })
+            .strict(),
+        )
+        .min(1),
+      showOrder: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("soundbox"),
+      ...literacyActivityFields,
+      mode: z.enum(["segment", "blend", "syllables", "onset-rime", "chain"]),
+      word: z.string().optional(),
+      picture: z.string().optional(),
+      boxes: z.number().int().min(1).max(8),
+      tiles: z.array(z.object({ id: z.string().min(1), text: z.string().min(1), say: z.string().optional() }).strict()),
+      chain: z.array(z.string().min(1)).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("reader"),
+      ...literacyActivityFields,
+      mode: z.enum(["print", "decodable", "hfw", "fluency", "pacing", "culture"]),
+      title: z.string().optional(),
+      lines: z.array(z.array(literacyTokenSchema)),
+      notes: z.array(z.object({ id: z.string().min(1), title: z.string().min(1), body: z.string().min(1) }).strict()).optional(),
+      rereads: z.number().int().min(0).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("annotate"),
+      ...literacyActivityFields,
+      mode: z.enum(["main-idea", "context-clue", "text-features", "theme", "figurative", "claim", "rhetoric", "literary", "evidence"]),
+      passages: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              title: z.string().optional(),
+              source: z.string().optional(),
+              sentences: z
+                .array(
+                  z
+                    .object({
+                      id: z.string().min(1),
+                      text: z.string().min(1),
+                      feature: z.enum(["title", "heading", "caption", "label", "body"]).optional(),
+                    })
+                    .strict(),
+                )
+                .min(1),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(3),
+      tags: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()).min(1).max(6),
+      layers: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("listen"),
+      ...literacyActivityFields,
+      mode: z.enum(["pick", "minimal-pair", "directions", "match"]),
+      say: z.string().min(1),
+      options: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), glyph: z.string().optional() }).strict()).min(1),
+      speeds: z.boolean().optional(),
+      left: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), glyph: z.string().optional() }).strict()).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("rehearse"),
+      ...literacyActivityFields,
+      mode: z.enum(["mirror", "retell", "present", "interview"]),
+      model: z.object({ text: z.string().min(1), sound: z.string().optional(), cue: z.string().optional() }).strict().optional(),
+      pictures: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), glyph: z.string().optional() }).strict()).optional(),
+      cards: z.array(literacyTokenSchema).optional(),
+      checklist: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("converse"),
+      ...literacyActivityFields,
+      mode: z.enum(["conversation", "turns"]),
+      partner: z.object({ name: z.string().min(1) }).strict(),
+      goal: z.string().optional(),
+      turns: z.array(z.object({ id: z.string().min(1), line: z.string().min(1), options: z.array(literacyOptionSchema).min(1) }).strict()).min(1),
+    })
+    .strict(),
+  ...p7ActivitySchemas,
 ]);
 export type SceneBandActivity = z.infer<typeof sceneBandActivitySchema>;
+
+/**
+ * P5 science payloads are separate from the legacy bandActivity wire union.
+ * Genetics has multiple modes under one kind, so this is a strict Zod union.
+ */
+export const sceneScienceActivitySchema = z.union([
+  z
+    .object({
+      kind: z.literal("scilab"),
+      model: z.enum([
+        "ideal-gas",
+        "reaction-rate",
+        "equilibrium-shift",
+        "titration",
+        "solution-concentration",
+        "logistic-population",
+        "selection",
+        "diffusion",
+        "photosynthesis-respiration",
+        "homeostasis",
+        "energy-pyramid",
+        "motion",
+        "projectile",
+        "energy-conservation",
+        "collision-1d",
+        "circuit",
+        "wave",
+        "coulomb-field",
+        "nuclear-decay",
+        "climate-energy-balance",
+        "carbon-cycle",
+        "orbit",
+        "stellar-lifecycle",
+        "plate-spreading",
+      ]),
+      inputs: z
+        .array(
+          z
+            .object({
+              key: z.string().min(1).max(32),
+              min: z.number().finite(),
+              max: z.number().finite(),
+              step: z.number().finite().positive().max(1_000_000),
+              initial: z.number().finite(),
+              locked: z.boolean().optional(),
+            })
+            .strict()
+            .superRefine((input, ctx) => {
+              if (input.min > input.max)
+                ctx.addIssue({
+                  code: z.ZodIssueCode.custom,
+                  message: "input min must not exceed max",
+                });
+              if (input.initial < input.min || input.initial > input.max)
+                ctx.addIssue({
+                  code: z.ZodIssueCode.custom,
+                  message: "input initial must be in bounds",
+                });
+            }),
+        )
+        .max(16)
+        .optional(),
+      responseKeys: z.array(z.string().min(1).max(32)).max(16).optional(),
+      outputKey: z.string().min(1).max(32),
+      target: z
+        .object({
+          output: z.string().min(1).max(32),
+          unit: z.string().min(1).max(32),
+        })
+        .strict()
+        .optional(),
+      trialsMax: z.number().int().min(1).max(8),
+      question: z.enum(["set", "predict"]).optional(),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("atom"),
+      maxZ: z.number().int().min(1).max(36),
+      start: z
+        .object({
+          p: z.number().int().min(0).max(36),
+          n: z.number().int().min(0).max(60),
+          e: z.number().int().min(0).max(36),
+        })
+        .strict()
+        .optional(),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("periodic"),
+      trend: z.enum(["radius", "electronegativity", "ionization"]).optional(),
+      highlight: z
+        .object({
+          period: z.number().int().min(1).max(7).optional(),
+          group: z.number().int().min(1).max(18).optional(),
+        })
+        .strict()
+        .optional(),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("bonding"),
+      central: z
+        .string()
+        .regex(/^[A-Z][a-z]?$/)
+        .max(2),
+      ligands: z
+        .array(
+          z
+            .string()
+            .regex(/^[A-Z][a-z]?$/)
+            .max(2),
+        )
+        .min(1)
+        .max(6),
+      valenceShown: z.boolean().optional(),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("balance-eq"),
+      reactants: z.array(z.string().min(1).max(64)).min(1).max(8),
+      products: z.array(z.string().min(1).max(64)).min(1).max(8),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("stoich"),
+      start: z
+        .object({
+          value: z.number().finite().positive(),
+          unit: z.string().min(1).max(32),
+          formula: z.string().min(1).max(64).optional(),
+        })
+        .strict(),
+      targetFormula: z.string().min(1).max(64),
+      targetUnit: z.string().min(1).max(32),
+      factors: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1).max(32),
+              numerator: z
+                .object({
+                  value: z.number().finite().positive(),
+                  unit: z.string().min(1).max(32),
+                  formula: z.string().min(1).max(64).optional(),
+                })
+                .strict(),
+              denominator: z
+                .object({
+                  value: z.number().finite().positive(),
+                  unit: z.string().min(1).max(32),
+                  formula: z.string().min(1).max(64).optional(),
+                })
+                .strict(),
+              distractor: z.boolean().optional(),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(8),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("genetics"),
+      mode: z.literal("punnett"),
+      parents: z.tuple([z.string().min(1).max(12), z.string().min(1).max(12)]),
+      traits: z
+        .array(
+          z
+            .object({
+              gene: z.string().min(1).max(16),
+              dominantLabel: z.string().min(1).max(48),
+              recessiveLabel: z.string().min(1).max(48),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(2),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("genetics"),
+      mode: z.literal("pedigree"),
+      individuals: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1).max(16),
+              gen: z.number().int().min(1).max(8),
+              sex: z.enum(["female", "male", "unknown"]),
+              affected: z.boolean(),
+              parents: z.array(z.string().min(1).max(16)).max(2).optional(),
+            })
+            .strict(),
+        )
+        .min(2)
+        .max(40),
+      options: z.array(z.string().min(1).max(48)).min(2).max(8),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("genetics"),
+      mode: z.literal("codon"),
+      template: z
+        .string()
+        .regex(/^[ACGT]+$/)
+        .min(3)
+        .max(90)
+        .refine(
+          (sequence) => sequence.length % 3 === 0,
+          "template length must be a multiple of 3",
+        ),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("vectors"),
+      mass: z.number().finite().positive().max(100_000),
+      forces: z
+        .array(
+          z
+            .object({
+              label: z.string().min(1).max(32),
+              magnitude: z.number().finite().min(0).max(100_000),
+              angleDeg: z.number().finite().min(-360).max(360),
+            })
+            .strict(),
+        )
+        .max(16)
+        .optional(),
+      mode: z.enum(["free-body", "components"]),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("datasets"),
+      chart: z.enum(["line", "scatter", "bar"]),
+      columns: z
+        .array(
+          z
+            .object({
+              key: z.string().min(1).max(32),
+              labelKey: z.string().min(1).max(64).optional(),
+              label: z.string().min(1).max(80),
+              unit: z.string().max(32).optional(),
+            })
+            .strict(),
+        )
+        .min(2)
+        .max(6),
+      rows: z.array(z.array(z.number().finite()).min(2).max(6)).min(2).max(40),
+      claims: z.array(z.string().min(1).max(160)).min(2).max(8),
+      logScale: z.boolean().optional(),
+      modelNote: z.literal(true).optional(),
+    })
+    .strict()
+    .superRefine((dataset, ctx) => {
+      dataset.rows.forEach((row, rowIndex) => {
+        if (row.length !== dataset.columns.length)
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["rows", rowIndex],
+            message: "row width must match the number of columns",
+          });
+      });
+    }),
+]);
+export type SceneScienceActivity = z.infer<typeof sceneScienceActivitySchema>;
 
 /**
  * SceneSpec v1. Field names follow SPECS §2 — the 3+2 astronaut scene in
@@ -400,6 +1091,7 @@ export const sceneSpecSchema = z
     /** Card set for `checkin` scenes (all cards are right answers). */
     cards: z.array(sceneCardSchema).min(2).max(6).optional(),
     bandActivity: sceneBandActivitySchema.optional(),
+    scienceActivity: sceneScienceActivitySchema.optional(),
 
     answer: sceneAnswerSchema,
     /** Scaffold keys, in arrival order ("ten-frame", "count-on"). */
@@ -409,44 +1101,101 @@ export const sceneSpecSchema = z
   })
   .strict()
   .superRefine((scene, ctx) => {
+    const activity = scene.bandActivity;
+    if (activity && ["timeline", "casefile", "classify", "mapgrid", "datachart", "flow", "program", "algoviz"].includes(activity.kind)) {
+      validateP7Activity(activity as import("./p7-activities.js").P7Activity, message => ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: ["bandActivity"] }));
+    }
+    if (scene.answer.kind === "program" && (activity?.kind !== "program" || (!activity.world && !activity.tests?.length && !scene.answer.hiddenTests?.length))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "program answer needs a program activity with world or tests" });
+    if (scene.answer.kind === "program" && (!scene.answer.solution || activity?.kind !== "program" || !pixelProgramPasses(activity, scene.answer.solution, scene.answer.hiddenTests))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "program answer needs a solution that passes every test and world goal", path: ["answer", "solution"] });
+    if (scene.answer.kind === "path") {
+      const rule = scene.answer;
+      if (activity?.kind !== "flow" || ![rule.from, rule.to, ...(rule.mustVisit ?? [])].every(id => activity.nodes.some(n => n.id === id))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "path answer requires flow nodes" });
+    }
+    if (scene.answer.kind === "assign") {
+      const keys = activity?.kind === "timeline" ? [...activity.events.map(e => e.id), ...(activity.links ? activity.events.slice(1).map((_, i) => `link:${i}`) : [])] : activity?.kind === "classify" ? activity.items.map(i => i.id) : activity?.kind === "flow" && activity.task !== "path" ? ["pick"] : activity && "questions" in activity ? activity.questions?.map(q => q.id) ?? [] : [];
+      if (!Object.keys(scene.answer.accepted).every(k => keys.includes(k))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "assign keys must reference activity ids" });
+    }
     const issue = (message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message });
 
-    if (scene.answer.kind === "values" && scene.answer.proofGraph && !validProofGraph(scene.answer.proofGraph)) issue("proofGraph must be acyclic with unique nodes and reachable goals");
-    if (scene.bandActivity?.kind === "funcgraph" && scene.bandActivity.family === "quadratic" && scene.bandActivity.points.length !== 3) issue("quadratic grapher requires three target points");
+    if (scene.bandActivity && scene.scienceActivity) {
+      issue("scene cannot have both bandActivity and scienceActivity payloads");
+    }
+
+    if (
+      scene.answer.kind === "values" &&
+      scene.answer.proofGraph &&
+      !validProofGraph(scene.answer.proofGraph)
+    )
+      issue("proofGraph must be acyclic with unique nodes and reachable goals");
+    if (
+      scene.bandActivity?.kind === "funcgraph" &&
+      scene.bandActivity.family === "quadratic" &&
+      scene.bandActivity.points.length !== 3
+    )
+      issue("quadratic grapher requires three target points");
     if (scene.bandActivity?.kind === "mathlab") {
       const model = scene.bandActivity.model;
-      if (model.mode === "probability" && model.favourable > model.outcomes) issue("favourable outcomes cannot exceed sample space");
-      if (model.mode === "equation" && model.leftCoefficient === model.rightCoefficient) issue("equation workbench needs one finite solution");
+      if (model.mode === "probability" && model.favourable > model.outcomes)
+        issue("favourable outcomes cannot exceed sample space");
+      if (
+        model.mode === "equation" &&
+        model.leftCoefficient === model.rightCoefficient
+      )
+        issue("equation workbench needs one finite solution");
       if (model.mode === "proof") {
-        const graph = scene.answer.kind === "values" ? scene.answer.proofGraph : undefined;
-        const ids = new Set(model.cards.map(card => card.id));
-        if (!graph || ids.size !== model.cards.length || graph.nodes.some(node => !ids.has(node.id)) || graph.nodes.length !== ids.size) issue("proof cards must match the server proof graph");
+        const graph =
+          scene.answer.kind === "values" ? scene.answer.proofGraph : undefined;
+        const ids = new Set(model.cards.map((card) => card.id));
+        if (
+          !graph ||
+          ids.size !== model.cards.length ||
+          graph.nodes.some((node) => !ids.has(node.id)) ||
+          graph.nodes.length !== ids.size
+        )
+          issue("proof cards must match the server proof graph");
       }
     }
 
-    if ((scene.primitive === "manipulate" || scene.primitive === "order") && !scene.bandActivity) {
+    if (
+      (scene.primitive === "manipulate" || scene.primitive === "order") &&
+      !scene.bandActivity &&
+      !scene.scienceActivity
+    ) {
       const hero = (scene.manipulatives?.length ?? 0) > 0 && !!scene.container;
-      const explicit = (scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0;
+      const explicit =
+        (scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0;
       if (!hero && !explicit) {
         issue(
           `${scene.primitive} scenes need manipulatives + container (hero dialect), sources + zones (topic dialect), or a bandActivity payload`,
         );
       }
       if (hero && scene.container) {
-        const total = (scene.manipulatives ?? []).reduce((sum, g) => sum + g.count, 0);
+        const total = (scene.manipulatives ?? []).reduce(
+          (sum, g) => sum + g.count,
+          0,
+        );
         if (total > scene.container.slots) {
-          issue(`container has ${scene.container.slots} slots but ${total} manipulatives`);
+          issue(
+            `container has ${scene.container.slots} slots but ${total} manipulatives`,
+          );
         }
       }
       if (explicit && scene.zones) {
-        const capacity = scene.zones.reduce((sum, zn) => sum + (zn.capacity ?? 1), 0);
+        const capacity = scene.zones.reduce(
+          (sum, zn) => sum + (zn.capacity ?? 1),
+          0,
+        );
         const placeable = (scene.sources ?? []).filter((s) => {
           if (s.category === "x") return false; // distractors never need a home
-          return scene.zones!.some((zn) => zn.accepts === "*" || zn.accepts === s.category);
+          return scene.zones!.some(
+            (zn) => zn.accepts === "*" || zn.accepts === s.category,
+          );
         }).length;
         if (placeable > capacity) {
-          issue(`zones hold ${capacity} items but ${placeable} sources must be placed`);
+          issue(
+            `zones hold ${capacity} items but ${placeable} sources must be placed`,
+          );
         }
       }
     }
@@ -460,13 +1209,22 @@ export const sceneSpecSchema = z
       const hasTargets =
         ((scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0) ||
         ((scene.manipulatives?.length ?? 0) > 0 && !!scene.container);
-      if (!hasTargets) issue("placement answer needs sources + zones (or manipulatives + container)");
+      if (!hasTargets)
+        issue(
+          "placement answer needs sources + zones (or manipulatives + container)",
+        );
     }
     if (scene.primitive === "speak" && !scene.speech) {
       issue("speak scenes need a speech block");
     }
-    if (scene.primitive === "pads" && scene.answer.kind !== "echo" && scene.answer.kind !== "none") {
-      issue("pads scenes are answered by echoing the pattern (answer.kind 'echo') or unscored");
+    if (
+      scene.primitive === "pads" &&
+      scene.answer.kind !== "echo" &&
+      scene.answer.kind !== "none"
+    ) {
+      issue(
+        "pads scenes are answered by echoing the pattern (answer.kind 'echo') or unscored",
+      );
     }
     if (scene.answer.kind === "goal" && scene.primitive !== "code") {
       issue("goal answers belong to code scenes");
@@ -496,6 +1254,8 @@ export function validateSceneSpec(candidate: unknown): SceneSpecValidation {
   return {
     ok: false,
     scene: null,
-    issues: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
+    issues: parsed.error.issues.map(
+      (i) => `${i.path.join(".") || "(root)"}: ${i.message}`,
+    ),
   };
 }

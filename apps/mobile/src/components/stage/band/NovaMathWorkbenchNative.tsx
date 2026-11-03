@@ -5,7 +5,7 @@ import Svg, { Line, Rect, Circle, Path, Text as SvgText } from "react-native-svg
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { createNovaDraft, novaReduce, novaResponse, type NovaDraft, type NovaAction, type NovaMathActivity } from "@aivo/content-pack/nova-math";
 import { novaBoard, type NovaLabel } from "@aivo/content-pack/nova-board";
-import { novaDiagram } from "@aivo/content-pack/nova-diagram";
+import { labelStride, novaDiagram, shouldShowLabel } from "@aivo/content-pack/nova-diagram";
 import { parseLocaleNumber } from "@aivo/lesson-shell";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { useLocale, useTranslations } from "@mobile/i18n";
@@ -19,6 +19,10 @@ export function NovaMathWorkbenchNative({activity,register,disabled,onSubmit,pro
   const tokens=NATIVE_TOKENS.register[register];
   const [draft,setDraft]=React.useState(()=>initialDraft ?? createNovaDraft(activity.model));
   const vectors=novaDiagram(activity.model);
+  const [diagramWidth,setDiagramWidth]=React.useState(320);
+  const elapsedRuler=activity.model.tool==="measure"&&activity.model.view==="elapsed";
+  const elapsedTicks=elapsedRuler?vectors.filter(vector=>vector.kind==="text"&&vector.tickIndex!==undefined):[];
+  const stride=labelStride(diagramWidth,elapsedTicks.length,32);
   const vectorTags={line:Line,rect:Rect,circle:Circle,text:SvgText,path:Path};
   const board=novaBoard(activity.model,draft);
   const [edits,setEdits]=React.useState<Record<string,string>>({});
@@ -33,7 +37,16 @@ export function NovaMathWorkbenchNative({activity,register,disabled,onSubmit,pro
     <Text style={base}>{prompt ?? t("instruction")}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t("hear")} style={control} onPress={()=>{void Speech.stop();Speech.speak(prompt ?? t("instruction"),{language:locale});}}><Text style={base}>{t("hear")}</Text></Pressable>
     <Text accessibilityLiveRegion="polite" style={base}>{t(board.summary.key,board.summary.values)}</Text>
-    {vectors.length>0 && <Svg viewBox="0 0 320 210" width="100%" height={tokens.target*3} accessibilityRole="image" accessibilityLabel={t("diagram")}>{vectors.map((vector,i)=>React.createElement(vectorTags[vector.kind] as React.ElementType,{key:i,...vector.props,stroke:C.ink,strokeWidth:2,fill:vector.kind==="text"?C.ink:vector.shade&&!lowStimulation?C.bg:"none",fontSize:tokens.typeBody},vector.text))}</Svg>}
+    {vectors.length>0 && <>
+      <View testID={elapsedRuler?"nova-elapsed-ruler":undefined} onLayout={event=>{const width=event.nativeEvent.layout.width;if(width>0&&Number.isFinite(width))setDiagramWidth(width);}} style={{width:"100%"}}>
+        <Svg viewBox="0 0 320 210" width="100%" height={tokens.target*3} accessibilityRole="image" accessibilityLabel={t("diagram")}>{vectors.map((vector,i)=>{
+          if(elapsedRuler&&vector.kind==="text"&&vector.tickIndex!==undefined&&!shouldShowLabel(vector.tickIndex,elapsedTicks.length,stride))return null;
+          const testID=elapsedRuler&&vector.tickIndex!==undefined?`elapsed-tick-${vector.kind==="line"?"mark":"label"}-${vector.tickIndex}`:undefined;
+          return React.createElement(vectorTags[vector.kind] as React.ElementType,{key:i,...vector.props,...(testID?{testID}:{}),stroke:C.ink,strokeWidth:2,fill:vector.kind==="text"?C.ink:vector.shade&&!lowStimulation?C.bg:"none",fontSize:tokens.typeBody},vector.text);
+        })}</Svg>
+      </View>
+      {elapsedTicks.length>0&&<Text accessible accessibilityRole="text" accessibilityLabel={elapsedTicks.map(vector=>vector.text).join(", ")} style={{position:"absolute",left:-10000,width:1,height:1,overflow:"hidden"}}>{elapsedTicks.map(vector=>vector.text).join(", ")}</Text>}
+    </>}
     {board.panels.filter(panel=>panel.kind!=="clock" && !(activity.model.tool==="measure" && (activity.model.view==="protractor" || activity.model.view==="coins"))).map((panel,p)=><View key={`${panel.id}-${p}`} style={{gap:tokens.gap}}>
       <Text accessibilityRole="header" style={base}>{t(panel.label.key,panel.label.values)}</Text>
       <ScrollView horizontal><View style={{flexDirection:"row",flexWrap:"wrap",width:Math.min(panel.columns,20)*(tokens.target+tokens.gap/2),gap:tokens.gap/2}}>{panel.cells.map((cell,i)=>cell.action ? button(String(i),labelText(cell.label),/^-?\d+(\.\d+)?$/.test(cell.text)?number(Number(cell.text)):cell.text,cell.action,cell.active) : <Text key={i} accessibilityLabel={labelText(cell.label)} style={[base,control]}>{cell.text}</Text>)}</View></ScrollView>

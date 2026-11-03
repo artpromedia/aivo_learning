@@ -30,7 +30,7 @@ export function useBandStatus(scene: ClientSceneSpec, ladder: SupportLadder, t: 
   }, [hostLanding]);
 
   const check = React.useCallback(
-    async (response: SceneResponse, wrongMessage: string) => {
+    async (response: SceneResponse, wrongMessage: string, onWrong?: () => void) => {
       if (checkingRef.current) return;
       checkingRef.current = true;
       const before = status;
@@ -45,6 +45,7 @@ export function useBandStatus(scene: ClientSceneSpec, ladder: SupportLadder, t: 
         } else if (landing === "unverified") {
           setStatus(ladder.unverifiedMessage);
         } else {
+          onWrong?.();
           setStatus(wrongMessage);
         }
       } finally {
@@ -55,7 +56,7 @@ export function useBandStatus(scene: ClientSceneSpec, ladder: SupportLadder, t: 
     [ladder, scene.prompt, status, t],
   );
 
-  return { status, setStatus, checking, check };
+  return { status, message: status, setStatus, checking, check };
 }
 
 export function BandStatusNative({ children }: { children: React.ReactNode }) {
@@ -170,6 +171,7 @@ export function BandActionButton({
   onPress,
   disabled,
   secondary = false,
+  target,
 }: {
   testID: string;
   label: string;
@@ -177,9 +179,10 @@ export function BandActionButton({
   onPress: () => void;
   disabled: boolean;
   secondary?: boolean;
+  target?: number;
 }) {
   return (
-    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={RADIUS.pill}>
+    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={RADIUS.pill} style={target !== undefined ? { minHeight: target, minWidth: target } : undefined}>
       <Pressable
         testID={testID}
         onPress={onPress}
@@ -189,6 +192,7 @@ export function BandActionButton({
         accessibilityState={{ disabled }}
         style={[
           styles.actionButton,
+          target !== undefined ? { minHeight: target, minWidth: target } : null,
           secondary
             ? { backgroundColor: tutor.tint, borderColor: tutor.border }
             : { backgroundColor: tutor.color, borderColor: tutor.color },

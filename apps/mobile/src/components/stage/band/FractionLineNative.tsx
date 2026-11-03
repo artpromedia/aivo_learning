@@ -10,7 +10,7 @@ export function FractionLineNative({ scene, tutor, awaitingNext, ladder, t, soun
   const denominator = activity?.denominator ?? 4;
   const numerator = activity?.numerator ?? 1;
   const [selected, setSelected] = React.useState(0);
-  const { status, check, checking } = useBandStatus(scene, ladder, t);
+  const { message, check, checking } = useBandStatus(scene, ladder, t);
   const locked = ladder.resolved || ladder.pending || awaitingNext || checking;
   const width = Math.max(240, denominator * 46 + 32);
   const xAt = (index: number) => 16 + index * ((width - 32) / denominator);
@@ -18,7 +18,7 @@ export function FractionLineNative({ scene, tutor, awaitingNext, ladder, t, soun
 
   return (
     <View style={styles.card}>
-      <BandStatusNative>{status}</BandStatusNative>
+      <BandStatusNative>{message}</BandStatusNative>
       <Text style={styles.prompt}>{t("placeFraction")}</Text>
       <Text accessibilityRole="text" style={styles.fraction}>{`${numerator}/${denominator}`}</Text>
       <ScrollView horizontal contentContainerStyle={styles.lineScroll} accessibilityLabel={t("a11yLine", { total: denominator })}>

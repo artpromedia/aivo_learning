@@ -10,11 +10,15 @@ export function InteractiveCanvasNative({
   rows,
   columns,
   onCellSelect,
+  describeState,
+  renderCell,
 }: {
   register: AgeBand;
   rows: number;
   columns: number;
   onCellSelect?: (row: number, column: number) => void;
+  describeState?: (row: number, column: number) => string;
+  renderCell?: (row: number, column: number) => React.ReactNode;
 }) {
   const t = useKitTranslations();
   const [cursor, setCursor] = React.useState(() => createCanvasCursor(rows, columns));
@@ -41,9 +45,10 @@ export function InteractiveCanvasNative({
             <KitNativeButton
               key={`${row}-${column}`}
               register={register}
-              label={`${row + 1},${column + 1}`}
+              label={describeState?.(row, column) ?? `${row + 1},${column + 1}`}
               testID={`workbench-canvas-cell-${row}-${column}`}
               selected={selected}
+              content={renderCell?.(row, column)}
               onPress={() => {
                 setCursor((current) => ({ ...current, row, column }));
                 onCellSelect?.(row, column);
@@ -53,7 +58,8 @@ export function InteractiveCanvasNative({
         })}
       </View>
       <Text accessibilityLiveRegion="polite" style={{ color: theme.ink }}>
-        {describeCanvasState(cursor, t("canvasPosition"))}
+        {describeState?.(cursor.row, cursor.column) ??
+          describeCanvasState(cursor, t("canvasPosition"))}
       </Text>
     </View>
   );

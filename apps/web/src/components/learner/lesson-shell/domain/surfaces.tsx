@@ -270,6 +270,7 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
         <ChoiceTiles
           variant={variant}
           legend={t("echo.boardAria")}
+          visuallyHiddenLegend
           options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
           value={[]}
           multiple
@@ -281,7 +282,7 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
         </p>
         <HearButton
           readAloud={ctx.readAloud}
-          text={picked.join(" ")}
+          text={picked.join(" ") || p.prompt || ctx.step.prompt || ""}
           label={td("hearMessage")}
           register={variant.register}
           testId="echo-hear-message"
@@ -579,18 +580,35 @@ export function CadenceBeatSurface(ctx: DomainTaskCtx) {
   const variant = useDomainVariant(ctx);
   const { beats, bpm } = ctx.step.domainTask!.payload as { beats: number; bpm?: number };
   const [taps, setTaps] = React.useState<number[]>([]);
-  const tap = () => setTaps((current) => (current.length < beats ? [...current, Date.now()] : current));
+  const [haptics, setHaptics] = React.useState(false);
+  const tap = () => {
+    setTaps((current) => (current.length < beats ? [...current, Date.now()] : current));
+    if (
+      haptics &&
+      !ctx.reducedMotion &&
+      typeof navigator !== "undefined" &&
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.sensory !== "calm"
+    ) {
+      navigator.vibrate?.(30);
+    }
+  };
   return (
     <DomainFrame variant={variant} title={t("cadence.beatPrompt", { count: beats })} prompt={ctx.step.prompt} testId="cadence-beat">
       <div style={panelStyle} data-reduced-motion={ctx.reducedMotion ?? false}>
         <SurfacePrompt register={variant.register}>{t("cadence.beatPrompt", { count: beats })}</SurfacePrompt>
         {bpm ? <p>{t("cadence.bpm", { bpm })}</p> : null}
+        <label>
+          <input type="checkbox" checked={haptics} onChange={(event) => setHaptics(event.target.checked)} />
+          {t("cadence.hapticFeedback")}
+        </label>
         <div role="group" aria-label={t("cadence.beatPrompt", { count: beats })} style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
           {Array.from({ length: beats }, (_, index) => (
             <span
               key={index}
               aria-hidden="true"
               data-beat-filled={index < taps.length}
+              data-beat-pulse={index === taps.length - 1 ? "true" : undefined}
               style={{
                 width: "var(--register-" + variant.register + "-type-prompt)",
                 height: "var(--register-" + variant.register + "-type-prompt)",
@@ -598,7 +616,9 @@ export function CadenceBeatSurface(ctx: DomainTaskCtx) {
                 border: "2px solid var(--brand-600)",
                 background: index < taps.length ? "var(--brand-600)" : "var(--card)",
               }}
-            />
+            >
+              {index + 1}
+            </span>
           ))}
         </div>
         <p aria-live="polite" role="status" data-testid="cadence-count">{t("cadence.tapCount", { done: taps.length, total: beats })}</p>

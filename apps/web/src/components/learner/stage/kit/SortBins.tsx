@@ -24,6 +24,8 @@ export interface SortBinsProps {
   bins: readonly SortBin[];
   acceptedAssignments: readonly SortAssignments[];
   singleSwitch?: boolean;
+  showCheck?: boolean;
+  onAssignmentsChange?: (assignments: SortAssignments) => void;
   onCheck?: (correct: boolean, assignments: SortAssignments) => void;
 }
 
@@ -33,6 +35,8 @@ export function SortBins({
   bins,
   acceptedAssignments,
   singleSwitch = false,
+  showCheck = true,
+  onAssignmentsChange,
   onCheck,
 }: SortBinsProps) {
   const t = useTranslations("learner.lesson.stage.kit");
@@ -43,6 +47,9 @@ export function SortBins({
     setAssignments((current) => ({ ...current, [itemId]: binId }));
     setStatus("");
   }, []);
+  React.useEffect(() => {
+    onAssignmentsChange?.(assignments);
+  }, [assignments, onAssignmentsChange]);
   const interaction = useSelectThenPlace(place);
   const pick = (itemId: string) => interaction.select(itemId);
   const check = () => {
@@ -138,10 +145,14 @@ export function SortBins({
           </button>
         ))}
       </div>
-      <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} onClick={check}>
-        {t("check")}
-      </button>
-      <p aria-live="polite" role="status">{status}</p>
+      {showCheck && (
+        <>
+          <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} onClick={check}>
+            {t("check")}
+          </button>
+          <p aria-live="polite" role="status">{status}</p>
+        </>
+      )}
     </section>
   );
 }

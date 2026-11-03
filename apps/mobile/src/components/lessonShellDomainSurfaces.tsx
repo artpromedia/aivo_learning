@@ -175,6 +175,7 @@ export function EchoCommSurface({ step, onRespond, submissionPending, t, variant
       <ChoiceTiles
         variant={activeVariant}
         legend={t("domain.echo.boardAria")}
+        visuallyHiddenLegend
         options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
         value={picked}
         multiple
@@ -182,7 +183,7 @@ export function EchoCommSurface({ step, onRespond, submissionPending, t, variant
         onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
       />
       <Text accessibilityLiveRegion="polite" style={s.note}>{picked.join(" ")}</Text>
-      <HearButton readAloud={readAloud} text={picked.join(" ")} label={t("learningPatterns.domain.hearMessage")} testID="echo-hear-message" />
+      <HearButton readAloud={readAloud} text={picked.join(" ") || p.prompt || ""} label={t("learningPatterns.domain.hearMessage")} testID="echo-hear-message" />
       <Text style={s.label}>{t("redteamD02.echo.typeLabel")}</Text>
       <TextInput
         testID="echo-typed-message"

@@ -1,5 +1,7 @@
 export * from "./types.js";
 export * from "./domain-tasks.js";
+export * from "./whole-learner/schemas.js";
+export * from "./whole-learner/rules.js";
 export * from "./tutor-tiles.js";
 // Explainer contract (ADR 0017): the platform-neutral pre-lesson preview
 // types ride along so clients keep a single lesson-runtime import surface.
@@ -66,3 +68,4 @@ export * from "./support-wire.js";
 export * from "./oversight-wire.js";
 export * from "./templates/explanation-extensions.js";
 export * from "./workbench/index.js";
+export * from "./science/index.js";

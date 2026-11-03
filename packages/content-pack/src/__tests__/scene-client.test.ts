@@ -152,6 +152,8 @@ describe("a projected scene cannot be self-graded by a client", () => {
       { kind: "echo", pattern: [0, 1] },
       { kind: "range", target: 90, tolerance: 3 },
       { kind: "values", expected: { m: 1 } },
+      { kind: "sequence", accept: [["a", "b"]] },
+      { kind: "assignments", accept: { a: ["b"] }, allowExtra: true },
       { kind: "goal" },
       { kind: "none" },
     ];
@@ -162,6 +164,8 @@ describe("a projected scene cannot be self-graded by a client", () => {
       { kind: "echo", pattern: [0, 1] },
       { kind: "range", target: 90 },
       { kind: "values" },
+      { kind: "sequence" },
+      { kind: "assignments" },
       { kind: "goal" },
       { kind: "none" },
     ]);

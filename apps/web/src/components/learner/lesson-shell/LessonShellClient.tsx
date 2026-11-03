@@ -891,7 +891,7 @@ export function LessonShellClient({
   // (`hostVerdict`). Band / code / rhythm renderers keep their own resend.
   const sceneOwnsAnswerFailure: SceneFailureOwnership =
     isStageStep && !!step.scene
-      ? step.scene.bandActivity
+      ? step.scene.bandActivity || step.scene.scienceActivity
         ? true
         : "offline"
       : (step.kind === "order" || step.kind === "pads") &&

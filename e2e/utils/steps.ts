@@ -30,8 +30,10 @@
 
 /**
  * The scene answer AS IT TRAVELS: shape + visible stimulus only. The
- * optional `correct` / `target` (count) / `tolerance` / `expected` members
- * are SERVER-HELD keys that must never be present; they are typed here so
+ * optional `correct` / `target` (count) / `tolerance` / `expected` /
+ * `proofGraph` / `solution` / `accept` / `allowExtra` / `accepted` / `from` /
+ * `to` / `maxSteps` / `mustVisit` / `hiddenTests` members are SERVER-HELD
+ * keys that must never be present; they are typed here so
  * `wireStepKeyLeaks` can name them, never so an answer can be read off them.
  */
 type SceneAnswer =
@@ -63,6 +65,40 @@ type SceneAnswer =
       kind: "values";
       /** SERVER-HELD (C03): present on the wire == a leak. */
       expected?: Record<string, number | string>;
+      /** SERVER-HELD (P3): present on the wire == a leak. */
+      proofGraph?: unknown;
+      /** SERVER-HELD (P4 band config for the authorized reveal): present on the wire == a leak. */
+      solution?: unknown;
+    }
+  | {
+      kind: "sequence";
+      /** SERVER-HELD (P6): present on the wire == a leak. */
+      accept?: string[][];
+    }
+  | {
+      kind: "assignments";
+      /** SERVER-HELD (P6): present on the wire == a leak. */
+      accept?: Record<string, string[]>;
+      allowExtra?: boolean;
+    }
+  | {
+      kind: "assign";
+      /** SERVER-HELD (P7): present on the wire == a leak. */
+      accepted?: Record<string, (string | number)[]>;
+    }
+  | {
+      kind: "path";
+      /** SERVER-HELD (P7): present on the wire == a leak. */
+      from?: string;
+      to?: string;
+      maxSteps?: number;
+      mustVisit?: string[];
+    }
+  | {
+      kind: "program";
+      /** SERVER-HELD (P7): present on the wire == a leak. */
+      hiddenTests?: unknown[];
+      solution?: unknown;
     };
 
 export interface LessonScene {
@@ -93,9 +129,14 @@ const SCENE_SERVER_HELD_ANSWER_FIELDS: Record<SceneAnswer["kind"], readonly stri
   placement: [],
   echo: [],
   range: ["tolerance"],
-  values: ["expected", "proofGraph"],
+  values: ["expected", "proofGraph", "solution"],
   goal: [],
   none: [],
+  sequence: ["accept"],
+  assignments: ["accept", "allowExtra"],
+  assign: ["accepted"],
+  path: ["from", "to", "maxSteps", "mustVisit"],
+  program: ["hiddenTests", "solution"],
 };
 
 /**
@@ -154,7 +195,8 @@ function correctPlacements(scene: LessonScene): number[] {
 
 /**
  * The response for a scene derived from what is ON THE WIRE. Kinds whose
- * key is server-held (choice / count / values) degrade to an honest first
+ * key is server-held (choice / count / values / sequence / assignments /
+ * assign / path / program) degrade to an honest first
  * guess — never a read of a leaked key, which `wireStepKeyLeaks` reports
  * as a test failure instead — and score wrong through the real ladder.
  */
@@ -173,6 +215,16 @@ function sceneResponseFor(scene: LessonScene): Record<string, unknown> {
       return { value: answer.target };
     case "values":
       return { values: {} };
+    case "sequence":
+      return { sequence: [] };
+    case "assignments":
+      return { assignments: {} };
+    case "assign":
+      return { assigned: {} };
+    case "path":
+      return { path: [] };
+    case "program":
+      return { program: [{ op: "say", value: { bin: "/", l: 1, r: 0 } }] };
     case "placement":
       return { placements: correctPlacements(scene) };
     case "none":
