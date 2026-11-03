@@ -168,6 +168,7 @@ import {
   ADJUST_EVENT_TYPE,
   ATTEMPT_EVENT_TYPE,
   ShellEventCollision,
+  aggregateAttemptTelemetry,
   answerFaultPoint,
   answerInputDigest,
   findShellEvent,
@@ -5768,33 +5769,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ))
           ).length
         : 0;
-      // Captured client telemetry from the answer events: dominant input
-      // mode + mean response latency. Absent values stay null — an
-      // uncaptured metric is never rendered as a value.
-      const answerEvents = planRow
+      // Captured client telemetry, PER SKILL, from the real attempt rows
+      // (D-A: this read `answer_graded`, a type nothing writes, so every
+      // evidence row carried null). Graded attempts only; access-barrier
+      // attempts and runtime `<key>:…` rows are excluded — see
+      // aggregateAttemptTelemetry. Absent values stay null — an uncaptured
+      // metric is never rendered as a value.
+      const attemptRows = planRow
         ? await db
-            .select({ payload: lessonShellEvents.payload })
+            .select({
+              eventType: lessonShellEvents.eventType,
+              stepId: lessonShellEvents.stepId,
+              clientEventId: lessonShellEvents.clientEventId,
+              payload: lessonShellEvents.payload,
+            })
             .from(lessonShellEvents)
             .where(and(
               eq(lessonShellEvents.lessonSessionId, sessionId),
-              eq(lessonShellEvents.eventType, "answer_graded"),
+              eq(lessonShellEvents.eventType, ATTEMPT_EVENT_TYPE),
             ))
+            .orderBy(lessonShellEvents.createdAt, lessonShellEvents.id)
         : [];
-      const inputModes = new Map<string, number>();
-      const latencies: number[] = [];
-      for (const ev of answerEvents) {
-        const p = (ev.payload ?? {}) as { inputMode?: string; clientMs?: number | null };
-        if (typeof p.inputMode === "string") {
-          inputModes.set(p.inputMode, (inputModes.get(p.inputMode) ?? 0) + 1);
-        }
-        if (typeof p.clientMs === "number" && p.clientMs > 0) latencies.push(p.clientMs);
-      }
-      const dominantInputMode =
-        [...inputModes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-      const meanLatencyMs =
-        latencies.length > 0
-          ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
-          : null;
+      // A step's attempts key to the skill its graded outcome landed on (the
+      // same keyOf the per-skill evidence uses).
+      const skillByStep = new Map<string, string>();
+      for (const o of graded) skillByStep.set(o.stepId, evidenceKeying.keyOf(o));
+      const telemetryBySkill = aggregateAttemptTelemetry(attemptRows, (stepId) => skillByStep.get(stepId));
 
       // ---- Atomic completion (F05): the status claim and EVERY same-DB
       // learning effect share ONE transaction, using the in-file precedent
@@ -6079,6 +6079,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 hints: graded
                   .filter((o) => evidenceKeying.keyOf(o) === skillCode)
                   .reduce((acc, o) => acc + (o.hintsUsed ?? 0), 0),
+                // D-A: this skill's own captured attempt telemetry.
+                inputMode: telemetryBySkill.get(skillCode)?.inputMode ?? null,
+                responseLatencyMs: telemetryBySkill.get(skillCode)?.responseLatencyMs ?? null,
               },
             ]),
           );
@@ -6100,8 +6103,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // AIVO-P1-11: evidence cites the exact revision, plan-row-sourced.
             profileRevisionId: planRow.profileRevisionId ?? null,
             observedStateVersion: checkpointRow?.version ?? null,
-            inputMode: dominantInputMode,
-            responseLatencyMs: meanLatencyMs,
             // Producing surface from the client's build-time marker
             // (forwarded by the BFF) — mobile evidence stays attributable.
             sourceSurface:

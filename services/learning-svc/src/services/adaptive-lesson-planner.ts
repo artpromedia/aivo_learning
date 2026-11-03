@@ -1103,10 +1103,19 @@ export async function persistMasteryEvidence(
     bridgeSkillIds: ReadonlySet<string>;
     accessibilityFallbackEvents: number;
     /** Per-skill outcomes; `hints` is the REAL per-skill hint total (Phase 3
-     *  fix — this was hardcoded 0 before). */
+     *  fix — this was hardcoded 0 before). `inputMode` / `responseLatencyMs`
+     *  are the skill's OWN captured attempt telemetry (D-A); when present
+     *  they take precedence over the session-level values below. */
     perSkill: ReadonlyMap<
       string,
-      { correct: number; n: number; supports: number; hints?: number }
+      {
+        correct: number;
+        n: number;
+        supports: number;
+        hints?: number;
+        inputMode?: string | null;
+        responseLatencyMs?: number | null;
+      }
     >;
     /** Governed profile version that shaped this lesson (Phase 4). */
     profileVersion?: number | null;
@@ -1114,9 +1123,11 @@ export async function persistMasteryEvidence(
     profileRevisionId?: string | null;
     /** Observed-state checkpoint version in force at lesson time. */
     observedStateVersion?: number | null;
-    /** Dominant client input mode for the session (captured, not inferred). */
+    /** Session-level fallback: dominant client input mode (captured, not
+     *  inferred). Per-skill `perSkill[].inputMode` wins when given. */
     inputMode?: string | null;
-    /** Mean client response latency across graded steps, when captured. */
+    /** Session-level fallback: mean client response latency across graded
+     *  steps, when captured. Per-skill `perSkill[].responseLatencyMs` wins. */
     responseLatencyMs?: number | null;
     /** Producing surface: web_lesson_shell | mobile_lesson_shell. */
     sourceSurface?: string;
@@ -1134,11 +1145,12 @@ export async function persistMasteryEvidence(
     supportLevel: args.scaffoldRung,
     // Captured, never fabricated: modality stays null (nothing captures it
     // yet); inputMode is the client-witnessed value.
-    inputMode: args.inputMode ?? null,
+    inputMode: s.inputMode ?? args.inputMode ?? null,
     attempted: s.n,
     correct: s.correct,
     hintsUsed: s.hints ?? 0,
-    responseLatencyMs: args.responseLatencyMs ?? null,
+    // Latency is a supportive signal only: recorded, never used to classify.
+    responseLatencyMs: s.responseLatencyMs ?? args.responseLatencyMs ?? null,
     outcome: classifyMasteryOutcome({
       correct: s.correct,
       attempted: s.n,
