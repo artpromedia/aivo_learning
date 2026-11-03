@@ -584,7 +584,9 @@ async function start() {
       };
       const deliver = createIdentityOutboxDeliver({
         commsBaseUrl: process.env.COMMS_SVC_URL || "http://localhost:3003",
-        internalKey: process.env.INTERNAL_SERVICE_KEY || "",
+        // comms-svc x-internal-key: resolved per delivery by the deliverer
+        // via @aivo/security internalServiceToken (INTERNAL_SERVICE_TOKEN or
+        // INTERNAL_SERVICE_KEY); an unset secret is a logged, retryable skip.
         // Round 2 / R: learner-release coverage/seat delivery.
         billingBaseUrl: process.env.BILLING_SVC_URL || "http://localhost:3009",
         log: outboxLog,

@@ -29,7 +29,7 @@ import {
   type OutboxDeliveryRow,
 } from "@aivo/db";
 import type { InvitationDeliverySnapshot } from "@aivo/admin-contracts";
-import { internalServiceHeaders } from "@aivo/security";
+import { internalServiceHeaders, internalServiceToken } from "@aivo/security";
 
 /** Round 2 / R guardian notice event (declared here, not imported from
  *  ./learner-release.ts, to keep this module free of an import cycle). */
@@ -125,16 +125,35 @@ export async function inviteDeliverySnapshots(
  * internal teacher-invite endpoint — the same call the old fire-and-forget
  * made, now with an honest outcome: non-2xx and network errors surface as
  * retryable failures instead of a swallowed warn.
+ *
+ * comms-svc's x-internal-key is the shared internal secret resolved the way
+ * the rest of identity-svc resolves it (@aivo/security internalServiceToken:
+ * INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY — comms-svc accepts either).
+ * When no secret is configured the row is NOT sent with an empty header (a
+ * guaranteed 401 that used to dead-letter the email as a permanent 4xx): the
+ * delivery is skipped as a logged, retryable failure so the row waits for
+ * the configuration instead.
  */
 export function createIdentityOutboxDeliver(options: {
   commsBaseUrl: string;
-  internalKey: string;
+  /** Override for the comms-svc internal key; defaults to internalServiceToken() per delivery. */
+  internalKey?: string;
   /** billing-svc base URL (defaults to BILLING_SVC_URL). */
   billingBaseUrl?: string;
   fetchImpl?: typeof fetch;
   log: { warn: (o: object, m?: string) => void };
 }): (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult> {
   const doFetch = options.fetchImpl ?? fetch;
+  /** The comms-svc key, or a retryable refusal to send with an empty one. */
+  const commsKey = (row: OutboxDeliveryRow): { key: string } | OutboxDeliveryResult => {
+    const key = options.internalKey ?? internalServiceToken();
+    if (key) return { key };
+    options.log.warn(
+      { event: "identity_outbox.internal_key_unset", eventType: row.eventType, outboxId: row.id },
+      "[identity-svc outbox] INTERNAL_SERVICE_TOKEN / INTERNAL_SERVICE_KEY unset — comms delivery skipped (will retry)",
+    );
+    return { ok: false, error: "internal_service_key_unset", retryable: true };
+  };
   return async (row) => {
     // Curriculum publication events (syllabus-sync WS9): district publishes
     // enqueue rows for brain-svc's pacing worker on this same drain.
@@ -212,9 +231,11 @@ export function createIdentityOutboxDeliver(options: {
         // comms-svc writes the guardian's in-app notification (+ push)
         // idempotently on payload.eventKey, so at-least-once delivery never
         // stacks duplicates.
+        const auth = commsKey(row);
+        if (!("key" in auth)) return auth;
         const res = await doFetch(`${options.commsBaseUrl}/api/comms/internal/in-app-notify`, {
           method: "POST",
-          headers: { "content-type": "application/json", "x-internal-key": options.internalKey },
+          headers: { "content-type": "application/json", "x-internal-key": auth.key },
           body: JSON.stringify(row.payload),
         });
         if (!res.ok) {
@@ -233,9 +254,11 @@ export function createIdentityOutboxDeliver(options: {
           // resend must rotate the token; redelivering is impossible.
           return { ok: false, error: "invite url no longer available", retryable: false };
         }
+        const auth = commsKey(row);
+        if (!("key" in auth)) return auth;
         const res = await doFetch(`${options.commsBaseUrl}/api/comms/internal/teacher-invite`, {
           method: "POST",
-          headers: { "content-type": "application/json", "x-internal-key": options.internalKey },
+          headers: { "content-type": "application/json", "x-internal-key": auth.key },
           body: JSON.stringify({
             to: p.to,
             name: p.name,
