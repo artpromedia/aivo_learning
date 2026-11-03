@@ -12,9 +12,18 @@ const clientAnswer = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("values") }).strict(),
   z.object({ kind: z.literal("goal") }).strict(),
   z.object({ kind: z.literal("none") }).strict(),
+  // P6 / P7: the projection keeps only the kind; every key field is server-held.
+  z.object({ kind: z.literal("sequence") }).strict(),
+  z.object({ kind: z.literal("assignments") }).strict(),
+  z.object({ kind: z.literal("assign") }).strict(),
+  z.object({ kind: z.literal("path") }).strict(),
+  z.object({ kind: z.literal("program") }).strict(),
 ]);
 const coordplot = z.object({ kind: z.literal("coordplot"), given: z.array(z.tuple([z.number(), z.number()])).min(3) }).strict();
-const clientBandActivity = z.union([coordplot, sceneBandActivitySchema.options[0], sceneBandActivitySchema.options[1], sceneBandActivitySchema.options[2], sceneBandActivitySchema.options[4], sceneBandActivitySchema.options[5]]);
+// Every canonical band activity (P4 / P6 / P7 and later) except coordplot,
+// whose `missing` corner is server-held and replaced by the keyless shape above.
+const [firstBandActivity, ...restBandActivities] = sceneBandActivitySchema.options.filter((option) => option.shape.kind.value !== "coordplot");
+const clientBandActivity = z.union([coordplot, firstBandActivity, ...restBandActivities]);
 const clientScene = sceneSpecSchema.innerType().omit({ win: true, nudge: true, another: true }).extend({
   answer: clientAnswer,
   bandActivity: clientBandActivity.optional(),
