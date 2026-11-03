@@ -1043,10 +1043,63 @@ export const testSeedIepAuthoringFixtureSchema = {
   response: { 200: passthroughObject, 404: errorResponse },
 } as const;
 
+// ── Whole-learner (health & SEL) district policy — plan WP1 ────────────────
+// Typed `policy.*` errors use the NESTED envelope `{ error: { code, … } }`
+// the web transport recognises with `contractErrors: true`, so every 4xx is
+// a passthrough object (the flat `errorResponse` would serialise the nested
+// error to a string). STEP_UP_REQUIRED (403) stays flat.
+
+export const getDistrictWholeLearnerPolicySchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictWholeLearnerPolicy",
+  summary: "GET /api/district/whole-learner/policy",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getDistrictWholeLearnerPolicyHistorySchema = {
+  tags: ["Identity"],
+  operationId: "getDistrictWholeLearnerPolicyHistory",
+  summary: "GET /api/district/whole-learner/policy/history",
+  response: { 200: passthroughObject },
+} as const;
+
+export const postDistrictWholeLearnerPolicyProposalSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictWholeLearnerPolicyProposal",
+  summary: "POST /api/district/whole-learner/policy/proposals",
+  body: passthroughObject,
+  response: {
+    201: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    409: passthroughObject,
+    422: passthroughObject,
+  },
+} as const;
+
+export const postDistrictWholeLearnerPolicyDecisionSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictWholeLearnerPolicyDecision",
+  summary: "POST /api/district/whole-learner/policy/proposals/:id/{approve|reject}",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+  },
+} as const;
+
+export const postDistrictWholeLearnerPolicyRevokeSchema = {
+  tags: ["Identity"],
+  operationId: "postDistrictWholeLearnerPolicyRevoke",
+  summary: "POST /api/district/whole-learner/policy/revoke",
+  body: passthroughObject,
+  response: { 200: passthroughObject, 403: passthroughObject, 409: passthroughObject },
+} as const;
+
 // ── Whole-learner policy packs — platform lifecycle (plan WP5) ─────────────
-// Typed `pack.*` errors use the NESTED envelope `{ error: { code, … } }`, so
-// every 4xx is a passthrough object (the flat `errorResponse` would serialise
-// the nested error to a string). STEP_UP_REQUIRED (403) stays flat.
 
 export const getAdminWholeLearnerPacksSchema = {
   tags: ["Identity"],
