@@ -354,7 +354,7 @@ test("banked correct flows through the mastery observation path with item + scor
   const obs = (rows[0].payload as { observations?: Array<Record<string, unknown>> }).observations?.[0];
   assert.equal(obs?.item_id, item.id);
   assert.equal(obs?.item_version, 1);
-  assert.equal(obs?.scorer_version, "domain-scorer@v1");
+  assert.equal(obs?.scorer_version, SCORER_VERSION);
   assert.equal(obs?.source, "item_bank");
 });
 

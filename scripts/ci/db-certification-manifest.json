@@ -972,6 +972,10 @@
           "minCases": 3
         },
         {
+          "file": "tests/whole-learner-not-yet-route.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/completion-reconciler.test.ts",
           "minCases": 2
         },

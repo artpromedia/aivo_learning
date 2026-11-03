@@ -152,7 +152,7 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import {
   assistanceForAttempt,
   bindTaskSupportStep,
@@ -4335,6 +4335,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             idempotencyKey: attemptKey,
           });
         }
+        // BH-02 (P8 whole-learner): `not_yet` keeps the learner's work and
+        // the served task exactly as they are — no state change (no attempt
+        // counted, no "wrong" phase, no draft cleared), zero mastery/stars,
+        // the next rung of the step's OWN hint ladder, and attempt + verdict
+        // rows so a replay is verbatim. The response row already says
+        // `not_yet` (never incorrect) and no calibration stat moved.
+        if (bankedScore?.result === "not_yet") {
+          const notYetCount = await countNotYetResponses(tx, { tenantId: scope.tenantId, sessionId, stepId: step.id });
+          return recordNotYetAttempt(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            domainResponse: body.domainResponse ?? null,
+            priorNotYet: Math.max(0, notYetCount - 1),
+          });
+        }
         const outcome = taskAttempt
           ? taskAttempt.outcome
           : domainUnscored
@@ -6843,6 +6860,18 @@ async function replayCommittedAttempt(
             countsTowardMastery: snap.countsTowardMastery ?? false,
           }
         : {}),
+      // BH-02: a `not_yet` whole-learner attempt never advanced — its replay
+      // keeps the step current, the neutral hint and the unscored validity
+      // exactly as committed (never re-derived into an advance).
+      ...(snap?.reasonCode === "not_yet"
+        ? {
+            advance: false,
+            nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex),
+            validity: snap.validity ?? "unscored",
+            reasonCode: "not_yet",
+            countsTowardMastery: false,
+          }
+        : {}),
     },
   };
 }
@@ -7228,6 +7257,98 @@ async function recordAccessBarrierAttempt(
       countsTowardMastery: false,
       reasonCode: "required_support_unavailable",
       accessBarrier: { supportKeys: args.barrierKeys },
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
+
+/** BH-02: the neutral line a `not_yet` attempt is answered with (never a verdict). */
+const NOT_YET_FEEDBACK = "Your work is saved. Try another way, then send it again.";
+
+/**
+ * BH-02 (P8 whole-learner `not_yet`): record an attempt the scorer judged
+ * "not there yet" WITHOUT changing the shell state. The served task and the
+ * learner's draft stay exactly as they are (no attempt counted, no "wrong"
+ * phase, no hint rung charged), nothing advances, no mastery/stars/streak
+ * moves, and the response carries the next rung of the step's OWN hint
+ * ladder (in order, capped at the last hint). Attempt + verdict rows are
+ * written under the attempt key so a replay is verbatim and never
+ * re-scored; the response row (`domain_item_responses.result = 'not_yet'`)
+ * already exists in this transaction and is never an "incorrect" anywhere.
+ */
+async function recordNotYetAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    domainResponse: unknown;
+    /** How many `not_yet` rows this step already held BEFORE this attempt. */
+    priorNotYet: number;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  const ladder = step.hints ?? [];
+  const revealHint = ladder.length > 0 ? ladder[Math.min(args.priorNotYet, ladder.length - 1)] ?? null : null;
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      domainResponse: args.domainResponse,
+      wholeLearner: { notYet: true },
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: NOT_YET_FEEDBACK,
+    revealHint,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: "unscored",
+    reasonCode: "not_yet",
+    countsTowardMastery: false,
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot, wholeLearner: { notYet: true } },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  return {
+    // Learner time was spent (metering), but the shell state is untouched.
+    fresh: true,
+    state: null,
+    response: {
+      ...snapshot,
       reveal: null,
       replacementSteps: null,
       usage: null,

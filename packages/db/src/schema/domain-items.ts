@@ -75,7 +75,11 @@ export const domainItemResponses = pgTable(
     itemVersion: integer("item_version").notNull(),
     scorerVersion: text("scorer_version"),
     response: jsonb("response").notNull().default({}),
-    /** correct|incorrect|malformed|invalid|inconclusive|access_barrier|recorded|pending_review */
+    /**
+     * correct|incorrect|not_yet|malformed|invalid|inconclusive|access_barrier|
+     * recorded|pending_review. `not_yet` (P8 whole-learner, BH-02) is kept
+     * work: never incorrect, never mastery, never a calibration attempt.
+     */
     result: text("result").notNull(),
     scoredAt: timestamp("scored_at", { withTimezone: true }),
     idempotencyKey: text("idempotency_key").notNull(),
