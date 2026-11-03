@@ -92,6 +92,7 @@ export const SUPPORT_KEYS = [
   "keyboard_input",
   "speech_to_text",
   "scribe",
+  "alternative_response",
   "calculator",
   "manipulatives",
   "graphic_organizer",
@@ -130,7 +131,8 @@ export type SupportRenderFlag =
   | "extraWaitTime"
   | "reducedMotion"
   | "highContrast"
-  | "switchScan";
+  | "switchScan"
+  | "voiceSupport";
 
 /**
  * An approved equivalent route for a support whose primary route is
@@ -354,6 +356,33 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
     equivalents: [],
     changesConstructs: ["spelling_transcription", "handwriting"],
     label: "An adult records the answer",
+  },
+  // D-I: the access-barrier recommendation proposes `response_mode_flexibility`
+  // ("misses track with how answers had to be given"). Its effect reuses the
+  // existing mechanisms only: every response method stays accepted on every
+  // step and the response-method switcher is always offered (lesson-shell
+  // D1), and the renderer's voice-input route (`voiceSupport`) is instructed
+  // on — required ones are forced on even when a derived profile had it off.
+  // No single method is promoted (responseMethod null): the learner picks.
+  alternative_response: {
+    key: "alternative_response",
+    tokens: [
+      "alternative_response",
+      "alternate_response",
+      "alternative_response_method",
+      "response_mode_flexibility",
+      "flexible_response",
+      "flexible_response_options",
+    ],
+    channel: "input",
+    renderFlag: "voiceSupport",
+    responseMethod: null,
+    capability: null,
+    equivalents: [{ route: "adult_provided", description: "An adult records the answer the learner gives in their own way" }],
+    // Answering another way changes exactly what the other input supports
+    // change: the motor/written/spoken production a task might elicit.
+    changesConstructs: ["spelling_transcription", "handwriting", "speech_production"],
+    label: "Other ways to answer",
   },
   calculator: {
     key: "calculator",

@@ -8,6 +8,7 @@ import {
   requiredRenderFlags,
   resolveSupportRequirements,
   supportKeyForToken,
+  SUPPORT_CATALOG,
   type ServedTaskSupportFacts,
 } from "../adaptive/support-requirements.js";
 import {
@@ -98,6 +99,46 @@ describe("support requirements (support-requirements/1)", () => {
     expect(r.reasonCodes).toContain("required_support_unmapped");
     expect(r.recoveryActions).toContain("request_profile_review");
     expect(r.check.note).toContain("seat_near_the_window");
+  });
+
+  it("D-I: response_mode_flexibility (the access-barrier recommendation token) is a catalogued input support", () => {
+    expect(supportKeyForToken("response_mode_flexibility")).toBe("alternative_response");
+    expect(supportKeyForToken("Alternative response")).toBe("alternative_response");
+    const def = SUPPORT_CATALOG.alternative_response;
+    expect(def.channel).toBe("input");
+    expect(def.renderFlag).toBe("voiceSupport");
+    expect(def.label).toBe("Other ways to answer");
+
+    // As an approved brain accommodation: a recommended requirement, not silently dropped.
+    const recommended = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [],
+      activeAccommodations: ["response_mode_flexibility"],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(recommended.requirements.map((r) => [r.key, r.level, r.taskValidity])).toEqual([
+      ["alternative_response", "recommended", "valid"],
+    ]);
+    // Every offered method stays available; none is promoted or removed.
+    expect(recommended.compatibleResponseMethods).toEqual(OFFERED);
+
+    // As a required entry: its render flag must reach the renderer, and a
+    // payload that carries it is deliverable.
+    const required = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "response_mode_flexibility", authority: "parent" }],
+      measuredConstructs: ["handwriting"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(required.unmappedRequired).toEqual([]);
+    expect(required.requirements[0]).toMatchObject({ key: "alternative_response", level: "required", taskValidity: "declared_change" });
+    expect(requiredRenderFlags(required)).toEqual(["voiceSupport"]);
+    const ready = evaluateSupportReadiness({ supports: required, served: served({ renderFlags: { voiceSupport: true } }) });
+    expect(ready.status).toBe("ready");
+    const missing = evaluateSupportReadiness({ supports: required, served: served({ renderFlags: { voiceSupport: false } }) });
+    expect(missing.status).toBe("blocked_recoverable");
+    expect(missing.recoveryActions).toContain("switch_response_method");
   });
 
   it("required outranks recommended and learner-selected; a learner 'off' on a required support is a conflict, not a removal (P08)", () => {

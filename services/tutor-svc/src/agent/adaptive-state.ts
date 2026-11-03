@@ -145,6 +145,8 @@ const ACCOMMODATION_PATTERNS: ReadonlyArray<[RegExp, TutorAccommodationCode]> = 
   [/\b(reduced|fewer) (items|problems|questions)\b/i, "reduced_items"],
   [/\b(reduced|fewer) (choices|options|answer choices|distractors)\b/i, "reduced_choices"],
   [/\b(alternative|alternate) (response|answer)\b/i, "alternative_response"],
+  // The access-barrier recommendation's token (recommendation-svc).
+  [/\b(response[\s_-]*mode[\s_-]*flexib(le|ility)|flexible[\s_-]*(response|answer)s?)\b/i, "alternative_response"],
   [/\b(quiet|low[\s_-]*distraction|separate (room|setting))\b/i, "quiet_environment"],
   [/\b(repeat(ed)?|re-?read|clarif(y|ied)) (the )?directions\b/i, "repeat_directions"],
   [/\b(large|enlarged) (print|font|text)\b/i, "large_print"],

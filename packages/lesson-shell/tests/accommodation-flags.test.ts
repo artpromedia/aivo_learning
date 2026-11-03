@@ -6,8 +6,14 @@
  * required-support plan expects, and the two vocabularies cannot drift.
  */
 import { describe, expect, it } from "vitest";
-import { SUPPORT_CATALOG, SUPPORT_KEYS } from "@aivo/pedagogy";
-import { deriveAdaptationProfile, renderFlagForAccommodation } from "../src/adaptation.js";
+import { requiredRenderFlags, resolveSupportRequirements, SUPPORT_CATALOG, SUPPORT_KEYS } from "@aivo/pedagogy";
+import {
+  deriveAdaptationProfile,
+  renderFlagForAccommodation,
+  standardRenderProfile,
+  withRequiredRenderFlags,
+} from "../src/adaptation.js";
+import { RESPONSE_METHODS } from "../src/types.js";
 
 function flagsFor(accommodations: unknown[]) {
   return deriveAdaptationProfile({
@@ -41,6 +47,22 @@ describe("accommodation render flags (D-H shared normalization)", () => {
       if (!def.renderFlag) continue;
       for (const token of def.tokens) expect(renderFlagForAccommodation(token), token).toBe(def.renderFlag);
     }
+  });
+
+  it("D-I: response_mode_flexibility turns on the voice-input route, and a required one survives a profile that had it off", () => {
+    expect(renderFlagForAccommodation("response_mode_flexibility")).toBe("voiceSupport");
+    expect(flagsFor(["response_mode_flexibility"]).renderProfile.voiceSupport).toBe(true);
+    const off = { ...standardRenderProfile(), voiceSupport: false };
+    const supports = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "response_mode_flexibility", authority: "parent" }],
+      measuredConstructs: [],
+      offeredResponseMethods: RESPONSE_METHODS,
+    });
+    const rendered = withRequiredRenderFlags(off, requiredRenderFlags(supports));
+    expect(rendered.voiceSupport).toBe(true);
+    // Learner-safe: no new chip vocabulary, nothing else switched on.
+    expect(rendered).toEqual({ ...off, voiceSupport: true });
   });
 
   it("an unrecognised label sets no flag but stays visible on the profile's accommodations", () => {
