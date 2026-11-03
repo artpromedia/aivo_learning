@@ -1042,3 +1042,87 @@ export const testSeedIepAuthoringFixtureSchema = {
   body: passthroughObject,
   response: { 200: passthroughObject, 404: errorResponse },
 } as const;
+
+// ── Whole-learner policy packs — platform lifecycle (plan WP5) ─────────────
+// Typed `pack.*` errors use the NESTED envelope `{ error: { code, … } }`, so
+// every 4xx is a passthrough object (the flat `errorResponse` would serialise
+// the nested error to a string). STEP_UP_REQUIRED (403) stays flat.
+
+export const getAdminWholeLearnerPacksSchema = {
+  tags: ["Identity"],
+  operationId: "getAdminWholeLearnerPacks",
+  summary: "GET /api/admin/whole-learner/packs",
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      jurisdiction: { type: "string" },
+      layer: { type: "string" },
+      state: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: passthroughObject },
+} as const;
+
+export const getAdminWholeLearnerPackByIdSchema = {
+  tags: ["Identity"],
+  operationId: "getAdminWholeLearnerPackById",
+  summary: "GET /api/admin/whole-learner/packs/:id",
+  response: { 200: passthroughObject, 404: passthroughObject },
+} as const;
+
+export const postAdminWholeLearnerPackImportSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackImport",
+  summary: "POST /api/admin/whole-learner/packs/import",
+  body: passthroughObject,
+  response: {
+    201: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    409: passthroughObject,
+    422: passthroughObject,
+  },
+} as const;
+
+export const postAdminWholeLearnerPackLegalReviewSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackLegalReview",
+  summary: "POST /api/admin/whole-learner/packs/:id/legal-review",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+  },
+} as const;
+
+export const postAdminWholeLearnerPackActivateSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackActivate",
+  summary: "POST /api/admin/whole-learner/packs/:id/activate",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+    422: passthroughObject,
+  },
+} as const;
+
+export const postAdminWholeLearnerPackRollbackSchema = {
+  tags: ["Identity"],
+  operationId: "postAdminWholeLearnerPackRollback",
+  summary: "POST /api/admin/whole-learner/packs/:id/rollback",
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+  },
+} as const;
