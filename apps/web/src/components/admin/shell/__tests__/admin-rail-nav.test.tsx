@@ -41,10 +41,14 @@ function render(node: React.ReactNode) {
 }
 
 describe("customer-admin nav registry (R4)", () => {
-  it("drops the internal evidence dashboard and has no receipts index (F05, B2)", () => {
-    const hrefs = navItemsForRole("admin", "district_admin").map((i) => i.href);
-    expect(hrefs).not.toContain("/admin/evidence");
-    expect(hrefs.some((h) => h.startsWith("/admin/receipts"))).toBe(false);
+  it("keeps evidence in the district rail only and has no receipts index (B1, B2)", () => {
+    const districtHrefs = navItemsForRole("admin", "district_admin").map((i) => i.href);
+    expect(districtHrefs).toContain("/admin/evidence");
+    expect(districtHrefs.some((h) => h.startsWith("/admin/receipts"))).toBe(false);
+    for (const role of ["school_admin", "sped_lead"] as const) {
+      const roleHrefs = navItemsForRole("admin", role).map((i) => i.href);
+      expect(roleHrefs).not.toContain("/admin/evidence");
+    }
   });
 
   it("groups the district console like the approved rail", () => {
