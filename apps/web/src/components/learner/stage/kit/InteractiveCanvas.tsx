@@ -38,6 +38,7 @@ export function InteractiveCanvas({
   describeState,
 }: InteractiveCanvasProps) {
   const t = useTranslations("learner.lesson.stage.kit");
+  const canvasStateId = React.useId();
   const [cursor, setCursor] = React.useState(() => createCanvasCursor(rows, columns));
   React.useEffect(() => {
     setCursor(createCanvasCursor(rows, columns));
@@ -64,7 +65,7 @@ export function InteractiveCanvas({
       <div
         role="grid"
         aria-label={t("canvasPosition")}
-        aria-describedby="workbench-canvas-state"
+        aria-describedby={canvasStateId}
         onKeyDown={handleKeyDown}
         style={{
           display: "grid",
@@ -119,7 +120,7 @@ export function InteractiveCanvas({
           </div>
         ))}
       </div>
-      <p id="workbench-canvas-state" aria-live="polite" role="status">
+      <p id={canvasStateId} aria-live="polite" role="status">
         {description}
       </p>
     </div>

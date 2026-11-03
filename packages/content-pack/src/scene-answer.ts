@@ -10,6 +10,7 @@ import type { SceneSpec } from "./scene-spec.js";
 import { interpretNumeric } from "./numeric-interpretation.js";
 import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
 import { validProofOrder } from "./math-workbench.js";
+import { deriveBandValues, isP4ActivityKind } from "./science-engine.js";
 export { interpretNumeric } from "./numeric-interpretation.js";
 export type { NumericGrammar, NumericInterpretation } from "./numeric-interpretation.js";
 
@@ -45,6 +46,8 @@ export interface SceneResponse {
   /** values: the named values the learner settled on (m/b, x/y/area…). */
   values?: Record<string, number>;
   proofSteps?: string[];
+  /** P4 band activities are re-derived by the server from this raw config. */
+  bandConfig?: unknown;
 }
 
 /** Board geometry for a code scene: [col,row], origin top-left. */
@@ -159,6 +162,14 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
     }
     case "values": {
       if (answer.proofGraph && !validProofOrder(answer.proofGraph, response.proofSteps ?? [])) return "incorrect";
+      if (scene.bandActivity && isP4ActivityKind(scene.bandActivity.kind)) {
+        const got = deriveBandValues(scene.bandActivity, response.bandConfig);
+        if (!got) return "incorrect";
+        const keys = Object.keys(answer.expected);
+        return keys.length > 0 && keys.every((k) => got[k] === answer.expected[k])
+          ? "correct"
+          : "incorrect";
+      }
       const got = response.values;
       if (!got) return "incorrect";
       if (scene.bandActivity?.kind === "novaMath") {

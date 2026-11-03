@@ -9,6 +9,7 @@ import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import {
   GALLERY_CARD_SKILL_IDS,
   DOMAIN_TASK_GALLERY_FIXTURES,
+  P4_PATTERN_GALLERY_FIXTURES,
   PATTERN_COVERAGE,
   projectSceneForClient,
   type ClientSceneSpec,
@@ -43,9 +44,11 @@ const kitCards = [
 const bandCards = [
   "band-fracline", "band-angle", "band-balance", "band-coordplot", "band-evidence", "band-funcgraph",
 ] as const;
+const p4Cards = P4_PATTERN_GALLERY_FIXTURES.map(({ cardId }) => cardId);
+const p4DensityOrder = ["prek2", "g35", "g68", "g912"] as const;
 const stageCards = ["stage-register"] as const;
 const domainCards = DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId }) => cardId);
-const cardGroups = { kit: kitCards, band: bandCards, stage: stageCards, domain: domainCards } as const;
+const cardGroups = { kit: kitCards, band: bandCards, p4: p4Cards, stage: stageCards, domain: domainCards } as const;
 const cardPaths: Record<string, string[]> = {
   "kit-frame": ["WorkbenchFrame.tsx", "Stepper.tsx", "LocaleNumberInput.tsx"],
   "kit-canvas": ["InteractiveCanvas.tsx"],
@@ -62,6 +65,7 @@ const cardPaths: Record<string, string[]> = {
   "band-coordplot": ["CoordinatePlane.tsx"],
   "band-evidence": ["EvidenceHighlighter.tsx"],
   "band-funcgraph": ["FunctionGrapher.tsx"],
+  ...Object.fromEntries(P4_PATTERN_GALLERY_FIXTURES.map(({ cardId, kind }) => [cardId, [`${kind}.tsx`]])),
   "stage-register": ["StageScene.tsx"],
   ...Object.fromEntries(
     DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId, schema }) => [
@@ -110,7 +114,11 @@ function sceneFor(kind: string, activity: unknown, prompt: string): ClientSceneS
     tutor: "nova",
     band: "k5",
     theme: "nova-world",
-    skill: GALLERY_CARD_SKILL_IDS[`band-${kind}` as keyof typeof GALLERY_CARD_SKILL_IDS][0],
+    skill: (
+      GALLERY_CARD_SKILL_IDS[`p4-${kind}` as keyof typeof GALLERY_CARD_SKILL_IDS] ??
+      GALLERY_CARD_SKILL_IDS[`band-${kind}` as keyof typeof GALLERY_CARD_SKILL_IDS] ??
+      []
+    )[0] ?? "p4.synthetic",
     primitive: "manipulate",
     variant: "tile",
     prompt,
@@ -121,6 +129,24 @@ function sceneFor(kind: string, activity: unknown, prompt: string): ClientSceneS
     scaffolds: [],
     bandActivity: activity,
   } as unknown as SceneSpec);
+}
+
+function p4SceneForRegister(
+  fixture: (typeof P4_PATTERN_GALLERY_FIXTURES)[number],
+  register: GalleryState["register"],
+) {
+  const exact = fixture.scenes.find((candidate) => candidate.density === register);
+  const target = p4DensityOrder.indexOf(register);
+  const scene = exact ?? fixture.scenes.reduce((closest, candidate) => {
+    const distance = Math.abs(p4DensityOrder.indexOf(candidate.density) - target);
+    const closestDistance = Math.abs(p4DensityOrder.indexOf(closest.density) - target);
+    return distance < closestDistance ? candidate : closest;
+  });
+  return {
+    scene,
+    exact: Boolean(exact),
+    servedDensities: [...new Set(fixture.scenes.map(({ density }) => density))],
+  };
 }
 
 const galleryTutor: TutorShellIdentity = {
@@ -151,6 +177,8 @@ function LearningPatternsGalleryInner({
   const t = useTranslations("learningPatterns");
   const p3 = useTranslations("learningPatterns.p3");
   const kitText = useTranslations("learner.lesson.stage.kit");
+  const groupLabel = (group: string) =>
+    group === "domain" ? t("domain.group") : group === "p4" ? t("p4.group") : t(`groups.${group}`);
   const [state, setState] = React.useState(() => readInitialState(initialState));
   const [submissions, setSubmissions] = React.useState<Record<string, unknown>>({});
   const [step, setStep] = React.useState(0);
@@ -171,7 +199,7 @@ function LearningPatternsGalleryInner({
   const nonVerbal = state.level === "NON_VERBAL";
   const optionCount = state.level === "SUPPORTED" ? 3 : preSymbolic ? 1 : 6;
   const selectedCards = state.pattern === "all"
-    ? [...kitCards, ...bandCards, ...stageCards]
+    ? [...kitCards, ...bandCards, ...p4Cards, ...stageCards]
     : state.pattern in cardGroups
       ? [...cardGroups[state.pattern as keyof typeof cardGroups]]
       : [state.pattern];
@@ -223,8 +251,28 @@ function LearningPatternsGalleryInner({
     const baseClass = "grid min-w-0 max-w-full content-start gap-3 rounded-xl border border-border-default bg-card p-4";
     const handleSubmission = (response: unknown) => setSubmissions((current) => ({ ...current, [cardId]: response }));
     const domainFixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
-    const title = domainFixture ? t(`domain.schemaTitles.${cardId}`) : t(`cards.${cardId}`);
-    const skillIds = domainFixture
+    const p4Fixture = P4_PATTERN_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    const p4Selection = p4Fixture ? p4SceneForRegister(p4Fixture, state.register) : null;
+    const p4Scene = p4Selection?.scene ?? null;
+    let title: string;
+    if (domainFixture) {
+      title = t(`domain.schemaTitles.${cardId}`);
+    } else if (p4Fixture) {
+      title = t(`p4.kinds.${p4Fixture.kind}.title`);
+    } else {
+      title = t(`cards.${cardId}`);
+    }
+    let answerRule: string;
+    if (domainFixture) {
+      answerRule = t("domain.answerRule");
+    } else if (p4Fixture) {
+      answerRule = t("p4.answerRule");
+    } else {
+      answerRule = t(`rules.${cardId}`);
+    }
+    const skillIds = p4Scene
+      ? [p4Scene.code]
+      : domainFixture
       ? [domainFixture.schema]
       : cardId === "stage-register"
       ? ["ccss-math.K.CC.B.5"]
@@ -243,7 +291,7 @@ function LearningPatternsGalleryInner({
       cardId === "kit-sort" ? t("stateLabels.sortPlaced", { placed: Object.keys(sortSelection).length, total: optionCount }) :
       cardId === "band-evidence" ? t("stateLabels.evidenceSelection") :
       cardId.startsWith("band-") ? t(`bandStates.${cardId}`) :
-      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture ? "" : t("answerRule");
+      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture || p4Fixture ? "" : t("answerRule");
     const content = (() => {
       if (cardId === "kit-frame") {
         return (
@@ -322,6 +370,22 @@ function LearningPatternsGalleryInner({
           learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
           awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={handleSubmission} />;
       }
+      if (cardId.startsWith("p4-")) {
+        const servedBands = p4Selection!.servedDensities
+          .map((density) => t(`registers.${density}`));
+        const localizedBands = new Intl.ListFormat(state.locale, { style: "long", type: "conjunction" }).format(servedBands);
+        return <>
+          {!p4Selection!.exact && (
+            <>
+              <p>{t("p4.gallery.servedBands", { bands: localizedBands })}</p>
+              <p><strong>{t("p4.gallery.nearestExemplar", { register: t(`registers.${p4Scene!.density}`) })}</strong></p>
+            </>
+          )}
+          <BandActivity scene={projectSceneForClient(p4Scene!.scene)}
+            learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
+            awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={() => undefined} />
+        </>;
+      }
       if (cardId.startsWith("domain-")) {
         const fixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId)!;
         const domainStep = fixture.step as unknown as ClientStep;
@@ -368,15 +432,15 @@ function LearningPatternsGalleryInner({
     const badges = patternBadges(cardId);
     const scrollableSurface = cardId === "stage-register" || cardId === "kit-canvas";
     return (
-      <article key={cardId} className={`${baseClass} ${domainFixture ? "col-span-full w-full max-w-3xl justify-self-start" : cardId === "stage-register" ? "col-span-full" : ""}`} data-pattern={cardId}>
-        <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>
+      <article key={cardId} className={`${baseClass} ${domainFixture ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" ? "col-span-full min-w-0" : ""}`} data-pattern={cardId}>
+        {!p4Fixture && <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>}
         {badges.length > 0 && <div className="flex min-w-0 max-w-full flex-wrap gap-2" role="group" aria-label={t("servedPatterns")}>
           {badges.map((id) => <span key={id} className="max-w-full rounded-full border border-border-default px-2 py-1 [overflow-wrap:anywhere]">{id}</span>)}
         </div>}
         <div className="flex min-w-0 max-w-full flex-wrap gap-2" role="group" aria-label={t("skill")}>
           {skillIds.map((id) => <span key={id} className="max-w-full rounded-full border border-border-default px-2 py-1 [overflow-wrap:anywhere]">{id}</span>)}
         </div>
-        <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {domainFixture ? t("domain.answerRule") : t(`rules.${cardId}`)}</p>
+        {!p4Fixture && <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {domainFixture ? t("domain.answerRule") : answerRule}</p>}
         {state.level !== "STANDARD" && (
           <p className="flex items-center gap-2">
             {supported && <Lightbulb aria-hidden="true" size={16} />}
@@ -413,8 +477,8 @@ function LearningPatternsGalleryInner({
           <option value="all">{t("allPatterns")}</option>
           <option value="p3">Nova · 6–12</option>
           {["ratio","rational","equation","function","geometry","statistics","probability","trigonometry","proof"].map(mode=><option key={mode} value={`p3-${mode}`}>Nova · {p3(mode+"Title")}</option>)}
-          {Object.entries(cardGroups).map(([group, ids]) => <optgroup key={group} label={t(group === "domain" ? "domain.group" : `groups.${group}`)}>
-            <option value={group}>{t(group === "domain" ? "domain.group" : `groups.${group}`)}</option>
+          {Object.entries(cardGroups).map(([group, ids]) => <optgroup key={group} label={groupLabel(group)}>
+            <option value={group}>{groupLabel(group)}</option>
             {ids.map((id) => {
               const key = `cards.${id}`;
               return <option key={id} value={id}>{t.has(key) ? t(key) : id}</option>;
@@ -441,7 +505,7 @@ function LearningPatternsGalleryInner({
         const cards = ids.filter((id) => selectedCards.includes(id));
         if (!cards.length) return null;
         return <section key={group} className="grid gap-4" aria-labelledby={`group-${group}`}>
-          <h2 id={`group-${group}`} className="text-xl font-semibold">{t(group === "domain" ? "domain.group" : `groups.${group}`)}</h2>
+          <h2 id={`group-${group}`} className="text-xl font-semibold">{groupLabel(group)}</h2>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[834px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[1440px]:grid-cols-[repeat(3,minmax(0,1fr))]">{cards.map(renderCard)}</div>
         </section>;
       })}

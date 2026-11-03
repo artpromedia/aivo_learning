@@ -181,6 +181,30 @@ export {
   type SceneVerdict,
 } from "./scene-answer.js";
 
+export {
+  P4_ACTIVITY_KINDS,
+  p4ConfigSchemas,
+  atomBalance,
+  circuitState,
+  deriveBandValues,
+  designEvaluate,
+  fairTestCheck,
+  isP4ActivityKind,
+  initialBandConfig,
+  labelDiagramValues,
+  leverTorque,
+  linkDiagramValues,
+  moonPhase,
+  netForce,
+  observeValues,
+  particleState,
+  punnettCells,
+  waveValues,
+  type P4ActivityKind,
+} from "./science-engine.js";
+
+export { P4_SCIENCE_SCENES } from "./scenes/index.js";
+
 // C03: the explicit learner-client scene contract (stimulus + affordances,
 // no scoring key) and its projection. Server code grades from `SceneSpec`;
 // every renderer types its scene as `ClientSceneSpec`.
@@ -219,4 +243,5 @@ export * from "./nova-exemplars.js";
 export {
   DOMAIN_TASK_GALLERY_FIXTURES,
   GALLERY_CARD_SKILL_IDS,
+  P4_PATTERN_GALLERY_FIXTURES,
 } from "./pattern-gallery-fixtures.js";

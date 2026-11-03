@@ -22,52 +22,52 @@ Math,Nova,Precalculus and trigonometry,9 to 12,CCSS-M HSF.TF; HSG.SRT.C,0,none,n
 Math,Nova,Statistics and probability (HS),9 to 12,CCSS-M HSS.ID/IC/CP/MD,2,none,no,no,n/a,n/a,none,P-DATA; P-SIM
 Math,Nova,Calculus (DEFERRED - owner decision),9 to 12,to confirm (no CCSS-M calculus),n/a (deferred),deferred,no,no,n/a,n/a,none,deferred
 Math,Nova,AP Statistics (DEFERRED - owner decision),9 to 12,to confirm (College Board CED),n/a (deferred),deferred,no,no,n/a,n/a,none,deferred
-Science,Spark,Physical science,Pre-K to 2,NGSS PS1-PS4,12,scene,spark-sink-or-float; forge-magnet-test,yes (StageSceneNative),no (scene.band),no axe test found,spark-sink-or-float,P-SORT
-Science,Spark,Physical science,3 to 5,NGSS PS1-PS4,3,none,no,no,n/a,n/a,none,P-SIM
-Science,Spark,Physical science,6 to 8,NGSS PS1-PS4,3,none,no,no,n/a,n/a,none,P-SIM
-Science,Spark,Life science,Pre-K to 2,NGSS LS1-LS4,0,scene,spark-butterfly-life; spark-living-or-not,yes (StageSceneNative),no (scene.band),no axe test found,spark-butterfly-life,P-SEQ
-Science,Spark,Life science,3 to 5,NGSS LS1-LS4,1,none,no,no,n/a,n/a,none,P-DIAGRAM; P-SEQ
-Science,Spark,Life science,6 to 8,NGSS LS1-LS4,2,none,no,no,n/a,n/a,none,P-DIAGRAM; P-SEQ
-Science,Spark,Earth and space science,Pre-K to 2,NGSS ESS1-ESS3,0,none,no,no,n/a,n/a,none,P-SIM; P-DATA
-Science,Spark,Earth and space science,3 to 5,NGSS ESS1-ESS3,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
-Science,Spark,Earth and space science,6 to 8,NGSS ESS1-ESS3,1,none,no,no,n/a,n/a,none,P-SIM; P-DATA
-Science,Spark,Science practices,Pre-K to 2,NGSS SEP (Appendix F); Pre-K to confirm,1,none,domain-task SPARK-POE@v1,domain-task SPARK-POE@v1,no (band-blind),no axe test found,none,P-SIM
-Science,Spark,Science practices,3 to 5,NGSS SEP (Appendix F); Pre-K to confirm,0,none,domain-task SPARK-POE@v1,domain-task SPARK-POE@v1,no (band-blind),no axe test found,none,P-SIM
-Science,Spark,Science practices,6 to 8,NGSS SEP (Appendix F); Pre-K to confirm,0,mock (spark68),domain-task SPARK-POE@v1,domain-task SPARK-POE@v1,no (band-blind),no axe test found,none,P-SIM
+Science,Spark,Physical science,Pre-K to 2,NGSS K-PS2-1; 1-PS4-1,12,scene,yes (scene.band),yes (BandActivityNative),no (scene.band),no axe test found,p4-spark-physical-prek2-push-and-pull-on-a-ramp-k-ps2-1; p4-spark-physical-prek2-sound-vibration-loud-and-soft-1-ps4-1,P-SORT; P-FORCE
+Science,Spark,Physical science,3 to 5,NGSS 3-PS2-1; 4-PS3-2; 4-PS4-1,3,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-physical-g35-balanced-and-unbalanced-forces-3-ps2-1; p4-spark-physical-g35-closed-series-circuit-4-ps3-2; p4-spark-physical-g35-amplitude-and-wavelength-4-ps4-1,P-SIM; P-FORCE; P-WAVE; P-CIRCUIT
+Science,Spark,Physical science,6 to 8,NGSS MS-PS1-4; MS-PS1-5; MS-PS2-2; MS-PS3-4,3,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-physical-g68-states-of-matter-ms-ps1-4; p4-spark-physical-g68-conserving-atoms-in-water-formation-ms-ps1-5; p4-spark-physical-g68-force-mass-and-acceleration-ms-ps2-2; p4-spark-physical-g68-kinetic-potential-and-thermal-energy-ms-ps3-4,P-SIM; P-PARTICLE; P-ATOMS; P-FORCE; P-WAVE; P-CIRCUIT
+Science,Spark,Life science,Pre-K to 2,NGSS K-LS1-1; 1-LS1-1,0,scene,yes (scene.band),yes (BandActivityNative),no (scene.band),no axe test found,p4-spark-life-prek2-animal-needs-and-habitat-k-ls1-1; p4-spark-life-prek2-magnifier-observation-card-1-ls1-1,P-SEQ; P-OBSERVE; P-LABEL
+Science,Spark,Life science,3 to 5,NGSS 3-LS3-2; 5-LS2-1,1,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-life-g35-traits-and-variation-labels-3-ls3-2; p4-spark-life-g35-food-web-5-ls2-1,P-DIAGRAM; P-SEQ; P-LABEL
+Science,Spark,Life science,6 to 8,NGSS MS-LS1-1; MS-LS1-3; MS-LS2-4; MS-LS3-2; MS-LS4-4,2,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-life-g68-cell-explorer-organelle-labels-ms-ls1-1; p4-spark-life-g68-interacting-body-systems-ms-ls1-3; p4-spark-life-g68-ecosystem-disruption-fair-test-ms-ls2-4; p4-spark-life-g68-punnett-square-inheritance-ms-ls3-2; p4-spark-life-g68-background-and-moth-survival-ms-ls4-4,P-DIAGRAM; P-SEQ; P-PUNNETT; P-LABEL
+Science,Spark,Earth and space science,Pre-K to 2,NGSS 1-ESS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-earth-space-prek2-season-pattern-orbit-1-ess1-2,P-SIM; P-DATA; P-SKY
+Science,Spark,Earth and space science,3 to 5,NGSS 4-ESS2-1,2,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-earth-space-g35-slope-and-stream-table-erosion-4-ess2-1,P-SIM; P-DATA; P-SKY; P-DIAGRAM
+Science,Spark,Earth and space science,6 to 8,NGSS MS-ESS1-1; MS-ESS2-1,1,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-spark-earth-space-g68-moon-phases-and-eclipses-ms-ess1-1; p4-spark-earth-space-g68-moon-phase-cycle-ms-ess1-1; p4-spark-earth-space-g68-rock-cycle-connections-ms-ess2-1,P-SIM; P-DATA; P-SKY
+Science,Spark,Science practices,Pre-K to 2,NGSS K-PS3-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-spark-practices-prek2-sun-and-shade-thermometer-k-ps3-1,P-SIM; P-LAB
+Science,Spark,Science practices,3 to 5,NGSS 4-PS3-3,0,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-spark-practices-g35-collision-speed-and-distance-4-ps3-3,P-SIM; P-LAB
+Science,Spark,Science practices,6 to 8,NGSS MS-PS3-4,0,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-spark-practices-g68-three-variable-controlled-lab-ms-ps3-4,P-SIM; P-LAB
 Science,Spark,Biology,9 to 12,NGSS HS-LS1-LS4,5,mock (spark912),no,no,n/a,n/a,none,P-SIM
 Science,Spark,Chemistry,9 to 12,"NGSS HS-PS1 (+HS-PS3 bonding energy, to confirm)",2,none,no,no,n/a,n/a,none,P-NOTATE; P-DIAGRAM; P-SIM
 Science,Spark,Physics,9 to 12,NGSS HS-PS2/PS3/PS4,3,none,no,no,n/a,n/a,none,P-SIM; P-GRAPH; P-DIAGRAM
 Science,Spark,Earth and space science (HS),9 to 12,NGSS HS-ESS1/ESS2,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA; P-MAP
 Science,Spark,Environmental science,9 to 12,"NGSS HS-ESS3 (+HS-LS2, to confirm)",1,none,no,no,n/a,n/a,none,P-DATA; P-MAP
 Science,Spark,Engineering in science (HS-ETS1),9 to 12,NGSS HS-ETS1,3,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Defining problems,Pre-K to 2,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
-Engineering,Forge,Defining problems,3 to 5,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
-Engineering,Forge,Defining problems,6 to 8,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
-Engineering,Forge,Defining problems,9 to 12,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
-Engineering,Forge,Developing solutions,Pre-K to 2,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,2,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
-Engineering,Forge,Developing solutions,3 to 5,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,2,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
-Engineering,Forge,Developing solutions,6 to 8,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,1,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
-Engineering,Forge,Developing solutions,9 to 12,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,2,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
-Engineering,Forge,Testing and optimizing,Pre-K to 2,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,1,scene,forge-magnet-test,yes (StageSceneNative),no (scene.band),no axe test found,forge-magnet-test,P-SIM
-Engineering,Forge,Testing and optimizing,3 to 5,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
-Engineering,Forge,Testing and optimizing,6 to 8,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
-Engineering,Forge,Testing and optimizing,9 to 12,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
-Engineering,Forge,Structures,Pre-K to 2,topic (no single framework code; to confirm),0,scene,forge-strongest-shape,yes (StageSceneNative),no (scene.band),no axe test found,forge-strongest-shape,P-SIM
-Engineering,Forge,Structures,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Structures,6 to 8,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Structures,9 to 12,topic (no single framework code; to confirm),0,mock (forge912),no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Simple machines,Pre-K to 2,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Simple machines,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Simple machines,6 to 8,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Simple machines,9 to 12,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
-Engineering,Forge,Circuits,Pre-K to 2,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Circuits,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Circuits,6 to 8,topic (no single framework code; to confirm),0,mock (forge68),no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Circuits,9 to 12,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Systems,Pre-K to 2,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Systems,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Systems,6 to 8,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
-Engineering,Forge,Systems,9 to 12,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Defining problems,Pre-K to 2,NGSS K-2-ETS1-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-defining-problems-prek2-magnet-bridge-picture-choices-k-2-ets1-1,P-WRITE; P-DESIGN
+Engineering,Forge,Defining problems,3 to 5,NGSS 3-5-ETS1-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-defining-problems-g35-carrier-criteria-and-constraints-3-5-ets1-1,P-WRITE; P-DESIGN
+Engineering,Forge,Defining problems,6 to 8,NGSS MS-ETS1-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-defining-problems-g68-weighted-bridge-decision-matrix-ms-ets1-1,P-WRITE; P-DESIGN
+Engineering,Forge,Defining problems,9 to 12,NGSS HS-ETS1-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-defining-problems-g912-truss-tradeoffs-under-load-hs-ets1-1,P-WRITE; P-DESIGN
+Engineering,Forge,Developing solutions,Pre-K to 2,NGSS K-2-ETS1-2,2,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-developing-solutions-prek2-choose-a-shape-for-a-magnet-path-k-2-ets1-2,P-SEQ; P-DESIGN
+Engineering,Forge,Developing solutions,3 to 5,NGSS 3-5-ETS1-2,2,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-developing-solutions-g35-pulley-platform-solution-3-5-ets1-2,P-SEQ; P-DESIGN
+Engineering,Forge,Developing solutions,6 to 8,NGSS MS-ETS1-2,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-developing-solutions-g68-select-a-tested-filter-solution-ms-ets1-2,P-SEQ; P-DESIGN
+Engineering,Forge,Developing solutions,9 to 12,NGSS HS-ETS1-2,2,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-developing-solutions-g912-optimize-truss-material-choice-hs-ets1-2,P-SEQ; P-DESIGN
+Engineering,Forge,Testing and optimizing,Pre-K to 2,NGSS K-2-ETS1-3,1,scene,yes (scene.band),yes (BandActivityNative),no (scene.band),no axe test found,p4-forge-testing-optimizing-prek2-test-and-improve-a-magnet-holder-k-2-ets1-3,P-SIM; P-DESIGN
+Engineering,Forge,Testing and optimizing,3 to 5,NGSS 3-5-ETS1-3,2,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-testing-optimizing-g35-test-a-paper-bridge-3-5-ets1-3,P-SIM; P-DATA; P-DESIGN
+Engineering,Forge,Testing and optimizing,6 to 8,NGSS MS-ETS1-3,2,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-testing-optimizing-g68-compare-prototype-performance-ms-ets1-3,P-SIM; P-DATA; P-DESIGN
+Engineering,Forge,Testing and optimizing,9 to 12,NGSS HS-ETS1-3,2,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-testing-optimizing-g912-evaluate-a-structural-prototype-hs-ets1-3,P-SIM; P-DATA; P-DESIGN
+Engineering,Forge,Structures,Pre-K to 2,NGSS K-2-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),no (scene.band),no axe test found,p4-forge-structures-prek2-strongest-shape-for-a-shelter-k-2-ets1-2,P-SIM; P-DESIGN
+Engineering,Forge,Structures,3 to 5,NGSS 3-5-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-structures-g35-stable-classroom-tower-3-5-ets1-2,P-SIM; P-DESIGN
+Engineering,Forge,Structures,6 to 8,NGSS MS-ETS1-4,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-structures-g68-bridge-structure-with-weighted-criteria-ms-ets1-4,P-SIM; P-DESIGN
+Engineering,Forge,Structures,9 to 12,NGSS HS-ETS1-4,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-structures-g912-truss-design-tradeoff-model-hs-ets1-4,P-SIM; P-DESIGN
+Engineering,Forge,Simple machines,Pre-K to 2,NGSS K-2-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-simple-machines-prek2-lever-lifts-a-toy-k-2-ets1-2,P-SIM; P-LEVER
+Engineering,Forge,Simple machines,3 to 5,NGSS 3-5-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-simple-machines-g35-pulley-and-lever-balance-3-5-ets1-2,P-SIM; P-LEVER
+Engineering,Forge,Simple machines,6 to 8,NGSS MS-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-simple-machines-g68-lever-torque-and-mechanical-advantage-ms-ets1-2,P-SIM; P-LEVER
+Engineering,Forge,Simple machines,9 to 12,NGSS HS-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-simple-machines-g912-torque-tradeoff-for-a-long-lever-hs-ets1-2,P-SIM; P-LEVER
+Engineering,Forge,Circuits,Pre-K to 2,NGSS K-2-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-circuits-prek2-picture-choice-battery-and-bulb-loop-k-2-ets1-2,P-DIAGRAM; P-CIRCUIT
+Engineering,Forge,Circuits,3 to 5,NGSS 3-5-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-circuits-g35-circuit-with-a-working-switch-3-5-ets1-2,P-DIAGRAM; P-CIRCUIT
+Engineering,Forge,Circuits,6 to 8,NGSS MS-ETS1-4,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-circuits-g68-parallel-circuit-with-two-lit-bulbs-ms-ets1-4,P-DIAGRAM; P-CIRCUIT
+Engineering,Forge,Circuits,9 to 12,NGSS HS-ETS1-4,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-circuits-g912-parallel-branches-in-an-alarm-system-hs-ets1-4,P-DIAGRAM; P-CIRCUIT
+Engineering,Forge,Systems,Pre-K to 2,NGSS K-2-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-systems-prek2-toy-wheel-and-axle-system-k-2-ets1-2,P-DIAGRAM
+Engineering,Forge,Systems,3 to 5,NGSS 3-5-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-systems-g35-pulley-input-and-output-system-3-5-ets1-2,P-DIAGRAM
+Engineering,Forge,Systems,6 to 8,NGSS MS-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-systems-g68-water-filter-system-model-ms-ets1-2,P-DIAGRAM
+Engineering,Forge,Systems,9 to 12,NGSS HS-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-systems-g912-sensor-controlled-truss-system-hs-ets1-2,P-DIAGRAM
 Reading,Sage,Print concepts,Pre-K to 2,CCSS-ELA RF.K-1.1,2,none,no,no,n/a,n/a,none,P-CHOICE
 Reading,Sage,Phonological awareness,Pre-K to 2,CCSS-ELA RF.K-1.2,1,scene,sage-rhyme-time,yes (StageSceneNative),no (scene.band),no axe test found,sage-rhyme-time,P-CHOICE
 Reading,Sage,Phonics and word recognition,Pre-K to 2,CCSS-ELA RF.K-5.3,2,scene,sage-build-a-word; SAGE-DEC (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,sage-build-a-word,P-CHOICE

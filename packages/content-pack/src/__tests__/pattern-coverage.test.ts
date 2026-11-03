@@ -5,8 +5,8 @@ import { PATTERN_COVERAGE } from "../pattern-coverage.js";
 
 describe("subject screen pattern coverage", () => {
   it("defines unique P-* records with the required coverage contract", () => {
-    expect(PATTERN_COVERAGE.length).toBe(51);
-    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(51);
+    expect(PATTERN_COVERAGE.length).toBe(63);
+    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(63);
     for (const pattern of PATTERN_COVERAGE) {
       expect(pattern.id).toMatch(/^P-[A-Z]+$/);
       expect(pattern.name.length).toBeGreaterThan(0);

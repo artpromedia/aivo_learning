@@ -8,31 +8,34 @@ import { registerSurface, targetStyle } from "./kitStyles";
 export interface DataTableChartProps {
   register: AgeBand;
   rows: readonly DataRow[];
+  showTable?: boolean;
 }
 
-export function DataTableChart({ register, rows }: DataTableChartProps) {
+export function DataTableChart({ register, rows, showTable = true }: DataTableChartProps) {
   const t = useTranslations("learner.lesson.stage.kit");
   const series = dataTableToSeries(rows);
   const maximum = Math.max(1, ...series.values);
   const description = describeChart(rows, t("chartDescription"));
   return (
     <section style={registerSurface(register)}>
-      <table aria-label={t("table")} style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr>
-            <th scope="col">{t("table")}</th>
-            <th scope="col">{t("value")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <th scope="row" style={{ textAlign: "start" }}>{row.label}</th>
-              <td>{row.value}</td>
+      {showTable && (
+        <table aria-label={t("table")} style={{ borderCollapse: "collapse", width: "100%" }}>
+          <thead>
+            <tr>
+              <th scope="col">{t("table")}</th>
+              <th scope="col">{t("value")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <th scope="row" style={{ textAlign: "start" }}>{row.label}</th>
+                <td>{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <div role="img" aria-label={description}>
         <p>{t("chart")}</p>
         {rows.map((row) => (
@@ -43,7 +46,7 @@ export function DataTableChart({ register, rows }: DataTableChartProps) {
               style={{
                 ...targetStyle(register),
                 width: `${(row.value / maximum) * 100}%`,
-                minWidth: registerTargetFallback(register),
+                minWidth: row.value > 0 ? registerTargetFallback(register) : 0,
                 backgroundColor: "var(--brand-600)",
                 borderRadius: "var(--radius-row)",
               }}

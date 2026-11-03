@@ -15,6 +15,25 @@ import { FunctionGrapherNative } from "./FunctionGrapherNative";
 import { EvidenceHighlighterNative } from "./EvidenceHighlighterNative";
 import { NovaMathBandNative } from "./NovaMathBandNative";
 import { MathBandActivityNative } from "./MathWorkbenchNative";
+import { FairTestLabNative } from "./FairTestLabNative";
+import { ParticlesNative } from "./ParticlesNative";
+import { AtomsNative } from "./AtomsNative";
+import { ForcesNative } from "./ForcesNative";
+import { WaveNative } from "./WaveNative";
+import { CircuitNative } from "./CircuitNative";
+import { LinkDiagramNative } from "./LinkDiagramNative";
+import { LabelDiagramNative } from "./LabelDiagramNative";
+import { DesignLoopNative } from "./DesignLoopNative";
+import { LeverNative } from "./LeverNative";
+import { OrbitNative } from "./OrbitNative";
+import { PunnettNative } from "./PunnettNative";
+import { ObserveNative } from "./ObserveNative";
+import { P4NativeSupportRail } from "./P4NativeSupportRail";
+
+const P4_NATIVE_KINDS = new Set([
+  "fairtest", "particles", "atoms", "forces", "wave", "circuit", "linkdiagram",
+  "labeldiagram", "design", "lever", "orbit", "punnett", "observe",
+]);
 
 export interface BandActivityNativeProps {
   scene: ClientSceneSpec;
@@ -33,12 +52,13 @@ export interface BandActivityNativeProps {
   hostUnavailable?: boolean;
   hostPending?: boolean;
   onDiscardUnverified?: () => void;
+  prefersReducedMotion?: boolean;
 }
 
 const silentSound = { cue: () => undefined };
 
 export function BandActivityNative(props: BandActivityNativeProps) {
-  const { scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending } = props;
+  const { scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending, prefersReducedMotion } = props;
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
@@ -63,6 +83,7 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     t,
     sound: silentSound,
     register: reg.register ?? "g35",
+    prefersReducedMotion,
   };
 
   let activity: React.ReactNode = null;
@@ -91,6 +112,19 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     case "funcgraph":
       activity = <FunctionGrapherNative {...shared} />;
       break;
+    case "fairtest": activity = <FairTestLabNative {...shared} />; break;
+    case "particles": activity = <ParticlesNative {...shared} />; break;
+    case "atoms": activity = <AtomsNative {...shared} />; break;
+    case "forces": activity = <ForcesNative {...shared} />; break;
+    case "wave": activity = <WaveNative {...shared} />; break;
+    case "circuit": activity = <CircuitNative {...shared} />; break;
+    case "linkdiagram": activity = <LinkDiagramNative {...shared} />; break;
+    case "labeldiagram": activity = <LabelDiagramNative {...shared} />; break;
+    case "design": activity = <DesignLoopNative {...shared} />; break;
+    case "lever": activity = <LeverNative {...shared} />; break;
+    case "orbit": activity = <OrbitNative {...shared} />; break;
+    case "punnett": activity = <PunnettNative {...shared} />; break;
+    case "observe": activity = <ObserveNative {...shared} />; break;
     default:
       return null;
   }
@@ -98,7 +132,9 @@ export function BandActivityNative(props: BandActivityNativeProps) {
   return (
     <View style={{ width: "100%" }}>
       {activity}
-      <BandSupportRailNative ladder={ladder} tutor={tutor} online={online} />
+      {P4_NATIVE_KINDS.has(scene.bandActivity?.kind ?? "")
+        ? <P4NativeSupportRail ladder={ladder} tutor={tutor} online={online} register={shared.register} />
+        : <BandSupportRailNative ladder={ladder} tutor={tutor} online={online} />}
     </View>
   );
 }

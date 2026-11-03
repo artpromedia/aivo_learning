@@ -229,6 +229,8 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
       expected: z.record(z.string(), z.number()),
       equivalence: z.literal("fraction").optional(),
       proofGraph: proofGraphSchema.optional(),
+      /** Stored learner configuration used only for server-authorized reveal. */
+      solution: z.unknown().optional(),
     })
     .strict(),
   /** Deterministic simulation of the learner's plan reaches the goal. */
@@ -347,6 +349,144 @@ export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
       points: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(2).max(3),
     })
     .strict(),
+  z.object({
+    kind: z.literal("fairtest"),
+    variables: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      options: z.array(z.string().min(1)).min(2).max(4),
+      control: z.number().int().min(0),
+    }).strict()).min(1).max(4),
+    testVariable: z.string().min(1),
+    outcomeLabel: z.string().min(1),
+    unit: z.string().min(1),
+    outcomes: z.array(z.object({
+      when: z.record(z.string(), z.number().int().min(0)),
+      value: z.number().finite(),
+    }).strict()),
+    claims: z.array(z.string().min(1)).min(2).max(4),
+    maxTrials: z.number().int().min(2).max(6).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("particles"),
+    mode: z.literal("states"),
+    meltAt: z.number().finite(),
+    boilAt: z.number().finite(),
+    min: z.number().finite(),
+    max: z.number().finite(),
+    step: z.number().positive(),
+    start: z.number().finite(),
+  }).strict(),
+  z.object({
+    kind: z.literal("atoms"),
+    reactants: z.array(z.object({
+      label: z.string().min(1),
+      atoms: z.record(z.string(), z.number().int().min(1)),
+    }).strict()).min(1),
+    products: z.array(z.object({
+      label: z.string().min(1),
+      atoms: z.record(z.string(), z.number().int().min(1)),
+    }).strict()).min(1),
+    maxCoef: z.number().int().min(1).max(20),
+  }).strict(),
+  z.object({
+    kind: z.literal("forces"),
+    mass: z.number().positive(),
+    maxForce: z.number().int().min(1),
+    step: z.number().int().min(1),
+    ask: z.enum(["dir", "balance", "net", "accel"]),
+  }).strict(),
+  z.object({
+    kind: z.literal("wave"),
+    maxAmplitude: z.number().int().min(1),
+    maxWavelength: z.number().int().min(1),
+  }).strict(),
+  z.object({
+    kind: z.literal("circuit"),
+    layout: z.enum(["series", "parallel"]),
+    slots: z.number().int().min(3).max(8),
+    palette: z.array(z.enum(["battery", "bulb", "switch", "wire", "gap", "buzzer"])).min(1),
+    fixed: z.record(z.string(), z.enum(["battery", "bulb", "switch", "wire", "gap", "buzzer"])).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("linkdiagram"),
+    mode: z.literal("link"),
+    nodes: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      glyph: z.string().optional(),
+    }).strict()).min(2),
+    directed: z.boolean(),
+    maxLinks: z.number().int().min(1).max(32),
+  }).strict(),
+  z.object({
+    kind: z.literal("labeldiagram"),
+    parts: z.array(z.object({
+      id: z.string().min(1),
+      hint: z.string().optional(),
+    }).strict()).min(1),
+    labels: z.array(z.string().min(1)).min(2).max(16),
+  }).strict(),
+  z.object({
+    kind: z.literal("design"),
+    metrics: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      unit: z.string().min(1),
+    }).strict()).min(1),
+    criteria: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      metric: z.string().min(1),
+      min: z.number().finite().optional(),
+      max: z.number().finite().optional(),
+    }).strict()),
+    constraints: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      metric: z.string().min(1),
+      max: z.number().finite(),
+    }).strict()),
+    choices: z.array(z.object({
+      id: z.string().min(1),
+      label: z.string().min(1),
+      options: z.array(z.object({
+        label: z.string().min(1),
+        metrics: z.record(z.string(), z.number().finite()),
+      }).strict()).min(2).max(4),
+    }).strict()).min(1).max(4),
+    weights: z.record(z.string(), z.number().finite()).optional(),
+    maxTests: z.number().int().min(1).max(6),
+  }).strict(),
+  z.object({
+    kind: z.literal("lever"),
+    positions: z.number().int().min(5).max(9).refine((value) => value % 2 === 1),
+    loads: z.array(z.object({
+      pos: z.number().int().min(0),
+      weight: z.number().int().min(1),
+    }).strict()),
+    effortMax: z.number().int().min(1),
+  }).strict(),
+  z.object({
+    kind: z.literal("orbit"),
+    mode: z.enum(["phases", "seasons", "eclipse"]),
+  }).strict(),
+  z.object({
+    kind: z.literal("punnett"),
+    parentA: z.tuple([z.string().length(1), z.string().length(1)]),
+    parentB: z.tuple([z.string().length(1), z.string().length(1)]),
+    dominant: z.string().length(1),
+  }).strict(),
+  z.object({
+    kind: z.literal("observe"),
+    glyph: z.string().min(1),
+    zoomLevels: z.array(z.number().int().min(1).max(8)).min(1),
+    parts: z.array(z.object({
+      id: z.string().min(1),
+      hint: z.string().optional(),
+    }).strict()).min(1),
+    labels: z.array(z.string().min(1)).min(2).max(16),
+  }).strict(),
 ]);
 export type SceneBandActivity = z.infer<typeof sceneBandActivitySchema>;
 

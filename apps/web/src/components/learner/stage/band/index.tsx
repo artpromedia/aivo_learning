@@ -26,6 +26,19 @@ import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
 import { NovaMathBand } from "./NovaMathBand";
 import { MathBandActivity } from "./MathBandActivity";
+import { FairTestLab } from "./FairTestLab";
+import { Particles } from "./Particles";
+import { Atoms } from "./Atoms";
+import { Forces } from "./Forces";
+import { Wave } from "./Wave";
+import { Circuit } from "./Circuit";
+import { LinkDiagram } from "./LinkDiagram";
+import { LabelDiagram } from "./LabelDiagram";
+import { DesignLoop } from "./DesignLoop";
+import { Lever } from "./Lever";
+import { Orbit } from "./Orbit";
+import { Punnett } from "./Punnett";
+import { Observe } from "./Observe";
 import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
@@ -62,7 +75,7 @@ export interface BandActivityProps {
 export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
   const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
-  const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register };
+  const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register, prefersReducedMotion };
 
   const activity = (() => {
     switch (scene.bandActivity?.kind) {
@@ -82,6 +95,32 @@ export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tuto
         return <EvidenceHighlighter {...props} />;
       case "funcgraph":
         return <FunctionGrapher {...props} />;
+      case "fairtest":
+        return <FairTestLab {...props} />;
+      case "particles":
+        return <Particles {...props} />;
+      case "atoms":
+        return <Atoms {...props} />;
+      case "forces":
+        return <Forces {...props} />;
+      case "wave":
+        return <Wave {...props} />;
+      case "circuit":
+        return <Circuit {...props} />;
+      case "linkdiagram":
+        return <LinkDiagram {...props} />;
+      case "labeldiagram":
+        return <LabelDiagram {...props} />;
+      case "design":
+        return <DesignLoop {...props} />;
+      case "lever":
+        return <Lever {...props} />;
+      case "orbit":
+        return <Orbit {...props} />;
+      case "punnett":
+        return <Punnett {...props} />;
+      case "observe":
+        return <Observe {...props} />;
       default:
         return null;
     }

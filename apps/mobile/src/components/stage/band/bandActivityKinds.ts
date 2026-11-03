@@ -7,6 +7,19 @@ export const BAND_ACTIVITY_KINDS = [
   "coordplot",
   "evidence",
   "funcgraph",
+  "fairtest",
+  "particles",
+  "atoms",
+  "forces",
+  "wave",
+  "circuit",
+  "linkdiagram",
+  "labeldiagram",
+  "design",
+  "lever",
+  "orbit",
+  "punnett",
+  "observe",
 ] as const;
 
 export type BandActivityKind = (typeof BAND_ACTIVITY_KINDS)[number];

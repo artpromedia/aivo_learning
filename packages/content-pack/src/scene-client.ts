@@ -16,6 +16,7 @@
  *     answer.target           count   — the number the learner must count to
  *     answer.tolerance        range   — evaluation-only band around the target
  *     answer.expected         values  — the named values the interface is judged on
+ *     answer.solution         values  — the P4 learner config used for authorized reveal
  *     bandActivity.missing    coordplot — the corner the learner must find
  *     win / nudge / another   copy    — post-verdict and hint copy. Authored
  *                                       band copy states the value the fields
@@ -161,7 +162,7 @@ export const SCENE_SERVER_HELD_ANSWER_FIELDS: Readonly<Record<SceneAnswer["kind"
   placement: [],
   echo: [],
   range: ["tolerance"],
-  values: ["expected", "proofGraph"],
+  values: ["expected", "proofGraph", "solution"],
   goal: [],
   none: [],
 };

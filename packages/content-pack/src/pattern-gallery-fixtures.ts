@@ -1,3 +1,7 @@
+import { P4_ACTIVITY_KINDS } from "./science-engine.js";
+import { P4_SCENE_GALLERY_INPUTS } from "./scenes/p4-science.js";
+import { P4_SCIENCE_SCENES } from "./scenes/index.js";
+
 export const GALLERY_CARD_SKILL_IDS = {
   "kit-frame": ["ccss-math.3.OA.A.1"],
   "kit-canvas": ["ccss-math.5.G.A.1"],
@@ -14,6 +18,19 @@ export const GALLERY_CARD_SKILL_IDS = {
   "band-coordplot": ["ccss-math.5.G.A.1"],
   "band-evidence": ["ccss-ela.4.RI.2"],
   "band-funcgraph": ["ccss-math.8.F.A.1"],
+  "p4-fairtest": [],
+  "p4-particles": [],
+  "p4-atoms": [],
+  "p4-forces": ["ngss.K-PS2-1", "ngss.3-PS2-1", "ngss.MS-PS2-2.g7"],
+  "p4-wave": [],
+  "p4-circuit": [],
+  "p4-linkdiagram": ["ngss.MS-ESS1-1.g8", "ngss.MS-ETS1-2"],
+  "p4-labeldiagram": [],
+  "p4-design": ["ngss.MS-ETS1-2", "ngss.HS-ETS1-2.stem"],
+  "p4-lever": ["ngss.MS-ETS1-2", "ngss.HS-ETS1-2.stem"],
+  "p4-orbit": ["ngss.MS-ESS1-1.g8"],
+  "p4-punnett": [],
+  "p4-observe": [],
   "stage-register": ["ccss-math.K.CC.B.5"],
   "domain-nova-ratio": [],
   "domain-sage-dec": [],
@@ -130,3 +147,15 @@ export const DOMAIN_TASK_GALLERY_FIXTURES = [
     time: { cue: "Yesterday" },
   }),
 ] as const;
+
+const p4SceneById = new Map(P4_SCIENCE_SCENES.map((scene) => [scene.sceneId, scene]));
+
+export const P4_PATTERN_GALLERY_FIXTURES = P4_ACTIVITY_KINDS.flatMap((kind) => {
+  const scenes = P4_SCENE_GALLERY_INPUTS
+    .filter(({ scene }) => scene.bandActivity?.kind === kind)
+    .flatMap(({ density, code, scene }) => {
+      const seededScene = p4SceneById.get(scene.sceneId);
+      return seededScene ? [{ density, code, scene: seededScene }] : [];
+    });
+  return scenes.length ? [{ cardId: `p4-${kind}`, kind, scenes }] : [];
+});
