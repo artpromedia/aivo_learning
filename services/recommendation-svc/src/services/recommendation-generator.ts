@@ -131,9 +131,10 @@ const CANDIDATES: Candidate[] = [
     // Baseline high-|value| signals OR monitor/regression signals carrying a
     // structured subject + drop payload qualify. The Main Brain monitor's
     // sustained_regression finding arrives as source "regression_check" with
-    // metadata { subjectKey, drop, previousMastery, currentMastery } (the
-    // brain-svc on-demand emitter that used the same shape is retired, E3a)
-    // — the historic rule required source "baseline" and could never fire.
+    // metadata { subjectKey, drop, previousMastery, currentMastery } — the
+    // same shape as brain-svc's retained durable mapping (its on-demand
+    // /regression-check route is retired, E3a). The historic rule required
+    // source "baseline" and could never fire.
     matches: (signals) =>
       signals.filter(
         (s) =>

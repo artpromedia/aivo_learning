@@ -66,6 +66,99 @@ def _utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
+# ── Regression-signal mapping (retained; the on-demand route is retired) ──
+# `POST /{learner_id}/regression-check` is retired (410, E3a): it had no
+# caller, and the Main Brain monitor in recommendation-svc detects regression
+# from lesson evidence. The DURABLE, field-correct mapping below is kept (and
+# pinned by `pnpm main-brain:invariants` + test_regression_signal_mapping.py)
+# so any future brain-svc regression producer reuses it instead of
+# reintroducing the audited wrong-field / fire-and-forget defects. Nothing in
+# this service calls it today.
+def _profile_recommendations_v2_enabled() -> bool:
+    """V2 recommendation loop flag. Default ON when unset — the TS emitters
+    default ON, and the historic OFF default here silently severed the
+    regression path in any environment that didn't set the flag."""
+    raw = os.environ.get("AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2", "")
+    if not raw.strip():
+        return True
+    return raw.strip().lower() not in {"0", "false", "no", "off"}
+
+
+def build_regression_signals(regressions: list[dict]) -> list[dict]:
+    """Map regression-evaluator output to recommendation-svc signals.
+
+    The evaluator emits ``drop`` / ``previousMastery`` / ``currentMastery`` /
+    ``skillId`` / ``confidence`` (plus ``nObs``/``trend`` when the model path
+    ran). The historic emitter read ``delta``/``previous``/``current`` —
+    keys that never existed — so every signal was value 0.0 with a
+    "None -> None" summary. This mapping is pinned by
+    tests/test_regression_signal_mapping.py.
+    """
+    signals: list[dict] = []
+    for reg in regressions:
+        drop = float(reg.get("drop") or 0.0)
+        previous = reg.get("previousMastery")
+        current = reg.get("currentMastery")
+        domain = reg.get("domain", "domain")
+        signals.append(
+            {
+                "source": "regression_check",
+                "metric": "mastery_signal",
+                # Negative: a regression signal proposes a DOWNWARD review.
+                "value": -abs(drop),
+                "summary": (
+                    f"Sustained regression in {domain}: "
+                    f"{previous} -> {current} (drop {drop:.3f})"
+                ),
+                "metadata": {
+                    "subjectKey": domain,
+                    "skillId": reg.get("skillId"),
+                    "drop": drop,
+                    "previousMastery": previous,
+                    "currentMastery": current,
+                    "nObs": reg.get("nObs"),
+                    "trend": reg.get("trend", "declining"),
+                    "confidence": reg.get("confidence"),
+                    "analysisId": reg.get("analysisId"),
+                },
+            }
+        )
+    return signals
+
+
+def _maybe_emit_regression_candidates(
+    db, learner_id: str, tenant_id: str | None, regressions: list[dict]
+) -> None:
+    """Durable regression-signal emission (ADR 0011): enqueue ONE outbox row
+    in the caller's transaction; the drain loop delivers with service auth,
+    response inspection, and bounded retry. Never fire-and-forget HTTP."""
+    if not _profile_recommendations_v2_enabled():
+        return
+    if not regressions:
+        return
+    from brain_svc.services.outbox import enqueue_adaptive_event
+
+    analysis_ids = ",".join(
+        str(reg.get("analysisId") or reg.get("skillId") or i)
+        for i, reg in enumerate(regressions)
+    )
+    enqueue_adaptive_event(
+        db,
+        event_type="brain.regression_signals",
+        payload={
+            "learnerId": learner_id,
+            "tenantId": tenant_id,
+            "signals": build_regression_signals(regressions),
+            "currentProfile": {},
+        },
+        audience="recommendation-svc",
+        target_path="/api/recommendations/candidates",
+        idempotency_key=f"regression-signals:{learner_id}:{analysis_ids}",
+        tenant_id=tenant_id,
+        learner_id=learner_id,
+        aggregate_type="regression_check",
+    )
+
 # Roles that, when reading a child's profile, constitute a FERPA cross-role
 # disclosure (ADR 0042 §5). A parent reading their own child, or a trusted
 # service/admin principal, is not a cross-role read. TEACHER / CAREGIVER /

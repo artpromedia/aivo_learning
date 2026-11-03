@@ -113,32 +113,6 @@ describe("recommendation lifecycle (persisted store)", () => {
     }
   });
 
-  it("no longer accepts regression_check signals from brain-svc (its emitter is retired; the monitor owns regression)", async () => {
-    const app = await buildApp({ inMemory: true });
-    try {
-      const res = await app.inject({
-        method: "POST",
-        url: "/api/recommendations/candidates",
-        headers: serviceHeaders("brain-svc"),
-        payload: {
-          ...SURFACE_SIGNALS,
-          signals: [
-            {
-              source: "regression_check",
-              metric: "mastery_signal",
-              value: -0.3,
-              summary: "Sustained regression in math",
-              metadata: { subjectKey: "math", drop: 0.3 },
-            },
-          ],
-        },
-      });
-      expect(res.statusCode).toBe(403);
-    } finally {
-      await app.close();
-    }
-  });
-
   it("rejects a service reporting sources outside its authorization", async () => {
     const app = await buildApp({ inMemory: true });
     try {

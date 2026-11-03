@@ -89,9 +89,9 @@ subject/grade-band aware, config-controlled, and versioned
 (`MONITOR_POLICY_VERSION`). brain-svc's `/regression-check` on-demand
 evaluator is RETIRED (answers 410, writes nothing): it had no caller in the
 repo or infra, and the monitor covers regression from lesson evidence, so it
-would only ever have been a second, weaker detector. Its `regression_check`
-source grant for brain-svc on `/api/recommendations/candidates` is withdrawn
-with it.
+would only ever have been a second, weaker detector. brain-svc keeps its
+durable, field-correct regression-signal mapping (and its `regression_check`
+source grant) for any future producer; the invariants gate still pins it.
 
 Any agentic layer on top is bounded (scoped read tools + typed finding
 proposals only), stays behind a kill-switched flag, and may not activate in

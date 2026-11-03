@@ -69,9 +69,10 @@ export const AUTHORIZED_SIGNAL_SOURCES: Readonly<Record<string, readonly Evidenc
   "homework-svc": ["homework"],
   "tutor-svc": ["tutor_session"],
   "assessment-svc": ["baseline"],
-  // brain-svc's on-demand /regression-check emitter is retired (410; E3a):
-  // it had no caller, and regression is detected by the in-process Main
-  // Brain monitor below. Its "regression_check" grant is withdrawn with it.
+  // brain-svc's on-demand /regression-check route is retired (410; E3a) —
+  // the in-process Main Brain monitor below detects regression. The grant
+  // stays for brain-svc's retained, gate-pinned durable signal mapping.
+  "brain-svc": ["regression_check"],
   "family-svc": [
     "teacher_observation",
     "parent_observation",

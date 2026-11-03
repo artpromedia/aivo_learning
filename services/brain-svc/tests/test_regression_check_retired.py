@@ -11,11 +11,13 @@ snapshot-diff) thresholds is a competing authority, so it is retired:
   - learner scope is still enforced first (unrelated callers keep their
     403 — pinned in test_brain_access_control.py);
   - verified callers get 410 with a pointer to the monitor;
-  - the route writes NOTHING: no causal_analyses rows, no outbox signal,
-    no commit, and no mastery-svc read;
-  - the emitter (`build_regression_signals`,
-    `_maybe_emit_regression_candidates`) and the route-only detectors are
-    gone, so nothing can re-wire them by accident.
+  - the route writes NOTHING: no causal_analyses rows, no outbox signal
+    (the retained, gate-pinned emitter is never invoked), no commit, and no
+    mastery-svc read;
+  - the route-only detectors (snapshot diff, model-series scan) are gone,
+    so nothing can re-wire a second detector by accident. The durable
+    signal MAPPING stays (pinned by `pnpm main-brain:invariants` and
+    test_regression_signal_mapping.py) for any future producer.
 """
 from unittest.mock import MagicMock
 
@@ -55,6 +57,11 @@ async def test_verified_callers_get_410_and_nothing_is_written(monkeypatch, call
         raise AssertionError("retired route must not read mastery-svc")
 
     monkeypatch.setattr(brain_routes.httpx, "get", _no_network)
+
+    def _no_emit(*_a, **_k):  # pragma: no cover - must never run
+        raise AssertionError("retired route must not emit regression signals")
+
+    monkeypatch.setattr(brain_routes, "_maybe_emit_regression_candidates", _no_emit)
     db = _fake_db()
     with pytest.raises(HTTPException) as exc_info:
         await check_regression(learner_id=LEARNER_ID, db=db, auth=caller)
@@ -66,11 +73,9 @@ async def test_verified_callers_get_410_and_nothing_is_written(monkeypatch, call
     db.commit.assert_not_called()
 
 
-def test_emitter_and_route_only_detectors_are_removed():
-    for name in (
-        "build_regression_signals",
-        "_maybe_emit_regression_candidates",
-        "_detect_regressions_via_model",
-        "_legacy_snapshot_regressions",
-    ):
+def test_route_only_detectors_are_removed_and_the_mapping_is_retained():
+    for name in ("_detect_regressions_via_model", "_legacy_snapshot_regressions"):
         assert not hasattr(brain_routes, name), name
+    # The durable, field-correct mapping stays for any future producer.
+    assert callable(brain_routes.build_regression_signals)
+    assert callable(brain_routes._maybe_emit_regression_candidates)
