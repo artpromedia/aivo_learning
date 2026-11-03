@@ -9,7 +9,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 const base =
   "inline-flex items-center justify-center gap-2 select-none whitespace-nowrap " +
   "transition-all duration-fast ease-out disabled:opacity-60 disabled:pointer-events-none " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const variants: Record<ButtonVariant, string> = {
   primary:

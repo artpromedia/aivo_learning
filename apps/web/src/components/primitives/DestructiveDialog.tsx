@@ -282,12 +282,12 @@ export function DestructiveDialog({
                 className="flex items-start gap-2.5 rounded-md border border-subtle bg-surface/50 px-3.5 py-2.5 text-sm"
               >
                 {row.icon && (
-                  <span className="mt-0.5 shrink-0 text-muted" aria-hidden>
+                  <span className="mt-0.5 shrink-0 text-ink-2" aria-hidden>
                     {row.icon}
                   </span>
                 )}
-                <span className="text-muted-strong">
-                  <b className="font-extrabold text-ink">{row.lead}</b>{" "}
+                <span className="text-ink-2">
+                  <b className="font-bold text-ink">{row.lead}</b>{" "}
                   {row.consequence}
                 </span>
               </li>

@@ -19,7 +19,7 @@ export const LIFECYCLE_META: Record<string, { glyph: string; label: string; cls:
   approval_pending: { glyph: "◕", label: "Approvals", cls: "bg-[#E0E7FF] text-[#3730A3]" },
   signature_pending: { glyph: "✍", label: "Signatures", cls: "bg-[#E0F2FE] text-[#075985]" },
   approved: { glyph: "✓✓", label: "Approved", cls: "bg-[#ECFDF5] text-emerald-700" },
-  active: { glyph: "●", label: "Active", cls: "bg-brand-wash text-primary" },
+  active: { glyph: "●", label: "Active", cls: "bg-brand-wash text-ink-2" },
   amendment_proposed: { glyph: "✎", label: "Amendment proposed", cls: "bg-[#E0F2FE] text-[#075985]" },
   amendment_review: { glyph: "◕", label: "Amendment review", cls: "bg-[#E0E7FF] text-[#3730A3]" },
   superseded: { glyph: "▣", label: "Superseded", cls: "bg-slate-100 text-slate-500" },
@@ -34,7 +34,7 @@ export const PRE_DRAFT_STATES = new Set([
 export function LifecyclePill({ state, className }: { state: string; className?: string }) {
   const meta = LIFECYCLE_META[state];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-bold", meta?.cls ?? "bg-slate-100 text-slate-500", className)}>
       <span aria-hidden>{meta?.glyph ?? "○"}</span> {meta?.label ?? state}
     </span>
   );
@@ -54,7 +54,7 @@ export const REVIEW_STATUS_META: Record<string, { glyph: string; label: string; 
 export function ReviewStatusPill({ status }: { status: string }) {
   const meta = REVIEW_STATUS_META[status];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500")}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-bold", meta?.cls ?? "bg-slate-100 text-slate-500")}>
       <span aria-hidden>{meta?.glyph ?? "○"}</span> {meta?.label ?? status}
     </span>
   );
@@ -64,7 +64,7 @@ export function ReviewStatusPill({ status }: { status: string }) {
 export function CheckRow({ passed, label, detail }: { passed: boolean; label: string; detail?: string }) {
   return (
     <div className="flex items-start gap-2.5 py-1.5">
-      <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-xs font-extrabold", passed ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")} aria-hidden>
+      <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-xs font-bold", passed ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")} aria-hidden>
         {passed ? "✓" : "!"}
       </span>
       <div className="min-w-0">

@@ -26,7 +26,7 @@ export function EmptyState({
     return (
       <div
         className={cn(
-          "bg-card rounded-card border border-subtle shadow-card px-7 py-9 text-center",
+          "bg-card rounded-lg border border-default px-7 py-9 text-center",
           className,
         )}
       >
@@ -45,7 +45,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "bg-card rounded-card border border-subtle shadow-card px-8 py-11 text-center",
+        "bg-card rounded-lg border border-default px-8 py-11 text-center",
         className,
       )}
     >

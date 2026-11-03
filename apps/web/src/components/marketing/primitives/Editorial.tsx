@@ -137,11 +137,11 @@ export function ProductFrame({
   className?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-lg border border-violet-100 bg-card shadow-[var(--shadow-card-cool)] ${className}`}>
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-violet-100 bg-violet-50/60 px-4 py-2.5">
-        <span aria-hidden className="size-2 rounded-full bg-violet-200" />
-        <span aria-hidden className="size-2 rounded-full bg-violet-200" />
-        <span aria-hidden className="size-2 rounded-full bg-violet-200" />
+    <div className={`relative overflow-hidden rounded-panel border border-default bg-card shadow-none ${className}`}>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-default bg-surface px-4 py-2.5">
+        <span aria-hidden className="size-2 rounded-full bg-slate-300" />
+        <span aria-hidden className="size-2 rounded-full bg-slate-300" />
+        <span aria-hidden className="size-2 rounded-full bg-slate-300" />
         {label ? (
           <span className="ms-2 min-w-0 flex-[1_1_8rem] break-words font-body text-xs font-bold leading-snug text-muted-strong">{label}</span>
         ) : null}
@@ -162,12 +162,12 @@ export function JourneyRail({ steps, label }: { steps: string[]; label: string }
     <ol aria-label={label} className="flex flex-wrap items-center gap-x-2 gap-y-3">
       {steps.map((step, i) => (
         <li key={step} className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-pill border border-subtle bg-card px-3.5 py-1.5 font-body text-sm font-bold text-muted-strong shadow-card">
-            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
+          <span className="inline-flex items-center gap-2 rounded-chip border border-default bg-card px-3.5 py-1.5 font-body text-sm font-bold text-muted-strong">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-action" />
             {step}
           </span>
           {i < steps.length - 1 ? (
-            <span aria-hidden className="inline-block font-body text-sm font-bold text-violet-300 rtl:rotate-180">
+            <span aria-hidden className="inline-block font-body text-sm font-bold text-muted-strong rtl:rotate-180">
               →
             </span>
           ) : null}

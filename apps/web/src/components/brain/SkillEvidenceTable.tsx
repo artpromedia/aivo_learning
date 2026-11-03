@@ -42,7 +42,7 @@ export function SkillEvidenceTable({
   );
 
   if (evidence.status === "loading") {
-    return <div className="h-32 animate-pulse rounded-xl bg-slate-100" aria-hidden />;
+    return <div className="h-32 animate-pulse rounded-md bg-surface" aria-hidden />;
   }
   if (evidence.status === "error") {
     return <HonestState kind="unavailable" name={learnerName} onRetry={evidence.reload} />;
@@ -52,7 +52,7 @@ export function SkillEvidenceTable({
     <Card padding="md">
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Table2 className="h-4 w-4 text-primary" aria-hidden />
+          <Table2 className="h-4 w-4 text-action" aria-hidden />
           <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
             {t("title")}
           </h2>
@@ -82,7 +82,7 @@ export function SkillEvidenceTable({
                   <td className="py-2 pr-3">
                     <span className="font-semibold text-ink">{r.skillId}</span>
                     {r.isBridgeSkill ? (
-                      <span className="ml-1.5 rounded-full bg-violet-50 px-1.5 py-0.5 text-xs font-bold text-violet-700">
+                      <span className="ml-1.5 rounded-sm border border-default bg-surface px-1.5 py-0.5 text-xs font-bold text-ink-2">
                         {t("bridge")}
                       </span>
                     ) : r.standardCode ? (

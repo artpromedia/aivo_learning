@@ -138,12 +138,12 @@ const hasErrors = (e: Errors) => Object.values(e).some(Boolean);
 const sameDraft = (a: Draft, b: Draft) => (Object.keys(EMPTY) as Field[]).every((f) => a[f].trim() === b[f].trim());
 
 const INPUT =
-  "w-full rounded-input border-[1.5px] border-default bg-card px-3.5 font-body text-sm text-ink placeholder:text-muted focus-visible:border-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink/40 focus-visible:ring-offset-2 disabled:opacity-70 aria-[invalid=true]:border-red-500";
+  "w-full rounded-input border border-default bg-card px-3.5 font-body text-sm text-ink placeholder:text-muted focus-visible:border-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-70 aria-[invalid=true]:border-red-500";
 const LABEL = "font-body text-xs font-bold text-ink-2";
 const PRIMARY =
-  "hit-target inline-flex w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 py-[13px] font-body text-base font-bold text-ink-inverse shadow-card transition duration-fast ease-out hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-progress disabled:opacity-70 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "hit-target inline-flex w-full items-center justify-center gap-2 rounded-chip bg-action px-6 py-[13px] font-body text-base font-bold text-action-fg transition duration-fast ease-out hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-progress disabled:opacity-70 motion-reduce:transition-none";
 const SECONDARY =
-  "hit-target inline-flex items-center justify-center gap-1.5 rounded-pill border-[1.5px] border-default bg-card px-5 py-2.5 font-body  font-bold text-ink transition duration-fast ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none";
+  "hit-target inline-flex items-center justify-center gap-1.5 rounded-chip border border-default bg-card px-5 py-2.5 font-body font-bold text-ink transition duration-fast ease-out hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none";
 
 export function IntakeForm({
   kind,
@@ -369,8 +369,8 @@ export function IntakeForm({
         data-testid="intake-received"
         data-kind={kind}
         data-duplicate={duplicate ? "true" : "false"}
-        className={`rounded-card border p-6 shadow-card outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2 ${
-          duplicate ? "border-violet-200 bg-violet-50" : "border-emerald-200 bg-emerald-50"
+        className={`rounded-card border p-6 shadow-none outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
+          duplicate ? "border-default bg-surface" : "border-emerald-200 bg-emerald-50"
         }`}
       >
         <div className="flex items-start gap-3.5">
@@ -427,7 +427,7 @@ export function IntakeForm({
   };
 
   return (
-    <div data-testid="intake-form" data-kind={kind} data-phase={phase.kind} className="rounded-card border border-subtle bg-card p-6 shadow-card">
+    <div data-testid="intake-form" data-kind={kind} data-phase={phase.kind} className="rounded-card border border-default bg-card p-6">
       <form
         onSubmit={onSubmit}
         noValidate

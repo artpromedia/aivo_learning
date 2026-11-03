@@ -20,11 +20,11 @@ export function LearnerSwitcher({ onSelect }: { onSelect?: (learnerId: string) =
   const { learners, activeLearnerId, setActiveLearnerId, nameFor } = useCaregiverScope();
   if (learners.length <= 1) return null;
   return (
-    <label className="mb-4 flex items-center gap-3 rounded-lg border border-default bg-card px-4 py-3">
+    <label className="mb-4 flex items-center gap-3 rounded-md border border-default bg-card px-4 py-3">
       <Users className="size-[16px] text-muted" aria-hidden />
       <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{t("title")}</span>
       <select
-        className="ms-auto rounded-md border border-default bg-surface px-3 py-1.5 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="ms-auto rounded-sm border border-default bg-surface px-3 py-1.5 text-sm font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
         value={activeLearnerId ?? ""}
         onChange={(e) => (onSelect ? onSelect(e.target.value) : setActiveLearnerId(e.target.value))}
         aria-label={t("title")}

@@ -105,7 +105,7 @@ function SupportsBody({ summary }: { summary: Summary }) {
   return (
     <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
       {summary.areas.map((area) => (
-        <div key={area.key} data-summary-area={area.key} className="rounded-lg bg-surface px-3 py-2.5">
+        <div key={area.key} data-summary-area={area.key} className="rounded-md border border-default bg-card px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold text-ink">{ts(`subjects.${area.key}`)}</span>
             <CoverageChip state={area.evidence.state} />
@@ -155,7 +155,7 @@ export function RoleScopedPlacementSummaryCard({
     <Card padding="md" data-care-summary={summary.role}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-base font-bold text-ink">{t("title")}</h2>
-        <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
+        <span className="inline-flex items-center gap-1.5 rounded-sm border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
           <ShieldCheck className="size-[13px]" aria-hidden />
           {t("readOnly")}
         </span>
@@ -211,7 +211,7 @@ export function RoleScopedPlacementSummaryCard({
       {inputHref && (
         <a
           href={inputHref}
-          className="mt-2 inline-flex min-h-11 items-center text-xs font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-2 inline-flex min-h-11 items-center text-xs font-extrabold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           {addLabel}
         </a>

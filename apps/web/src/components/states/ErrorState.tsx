@@ -79,12 +79,12 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "bg-card rounded-card border border-subtle shadow-card px-8 py-10 text-center",
+        "bg-card rounded-lg border border-default px-4 py-6 text-center",
         className,
       )}
     >
-      <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
-        <AlertTriangle className="size-[30px] text-error" aria-hidden />
+      <div className="mx-auto mb-3.5 grid size-12 place-items-center rounded-full bg-red-50">
+        <AlertTriangle className="size-6 text-journey-status-failure-fg" aria-hidden />
       </div>
       <h3 ref={headingRef} tabIndex={-1} className="outline-none font-heading text-xl font-bold text-ink">{resolvedTitle}</h3>
       <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{resolvedBody}</p>

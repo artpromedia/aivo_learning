@@ -11,7 +11,7 @@ export async function TutorCard({ tutor }: { tutor: Tutor }) {
   return (
     <Link
       href={`/tutors/${tutor.slug}`}
-      className="group flex flex-col rounded-lg border border-[#EFEAF8] bg-white p-[22px] shadow-card transition hover:-translate-y-0.5 hover:shadow-card"
+      className="group flex flex-col rounded-card border border-default bg-card p-5 transition hover:bg-surface-hover motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       style={{ ["--tc" as string]: tutor.color }}
     >
       <div className="flex items-center gap-3">

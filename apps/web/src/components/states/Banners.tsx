@@ -38,9 +38,9 @@ export function PaymentFailed({
   className,
 }: PaymentFailedProps) {
   return (
-    <div className={cn("bg-card rounded-card border border-subtle shadow-card p-6", className)} role="alert">
+    <div className={cn("bg-card rounded-lg border border-default p-6", className)} role="alert">
       <div className="mb-3 flex items-center gap-3">
-        <span className="grid size-[42px] shrink-0 place-items-center rounded-xl bg-red-50">
+        <span className="grid size-[42px] shrink-0 place-items-center rounded-md bg-red-50">
           <CreditCard className="size-5 text-error" aria-hidden />
         </span>
         <div>
@@ -75,16 +75,16 @@ export function SessionExpired({
   className,
 }: SessionExpiredProps) {
   const btnClass =
-    "inline-flex min-h-[44px] items-center justify-center rounded-pill bg-white px-6 font-heading font-semibold text-primary " +
+    "inline-flex min-h-[44px] items-center justify-center rounded-sm bg-white px-6 font-heading font-semibold text-action " +
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900";
 
   return (
     <div
       role="alert"
-      className={cn("rounded-card bg-slate-900 px-7 py-8 text-center shadow-card", className)}
+      className={cn("rounded-lg border border-default bg-surface px-7 py-8 text-center", className)}
     >
-      <div className="mx-auto mb-3.5 grid size-14 place-items-center rounded-full bg-primary/20">
-        <Clock className="size-[26px] text-primary-light" aria-hidden />
+      <div className="mx-auto mb-3.5 grid size-14 place-items-center rounded-md bg-surface">
+        <Clock className="size-[26px] text-action" aria-hidden />
       </div>
       <h4 className="font-heading text-lg font-bold text-white">{title}</h4>
       <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-white/70">{body}</p>

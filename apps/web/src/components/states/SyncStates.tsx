@@ -17,7 +17,7 @@ import { cn } from "@/lib/cn";
  */
 
 const chip =
-  "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold";
+  "inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-extrabold";
 
 /**
  * `stale` — the data on screen is cached and the refresh failed. The user is
@@ -49,7 +49,7 @@ export function StaleChip({
         <button
           type="button"
           onClick={onRefresh}
-          className="ms-1 underline underline-offset-2 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="ms-1 underline underline-offset-2 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
         >
           {t("refresh")}
         </button>
@@ -92,7 +92,7 @@ export function RetryPending({
       <button
         type="button"
         onClick={onRetryNow}
-        className="ms-auto inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="ms-auto inline-flex items-center gap-1.5 rounded-sm border border-amber-300 bg-card px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
       >
         <RefreshCw className="size-3.5" aria-hidden />
         {t("retryNow")}
@@ -205,7 +205,7 @@ export function PartialSuccess({
         <button
           type="button"
           onClick={onRetryFailed}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-xs font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-sm border border-default bg-card px-3.5 py-2 text-xs font-extrabold text-ink hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
         >
           <RefreshCw className="size-3.5" aria-hidden />
           {t("retryFailed", { count: failed.length })}

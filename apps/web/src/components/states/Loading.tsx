@@ -31,6 +31,6 @@ export function Loading({ label = "Loading…", card = true, className }: Loadin
   );
   if (!card) return body;
   return (
-    <div className="bg-card rounded-card border border-subtle shadow-card p-8">{body}</div>
+    <div className="bg-card rounded-lg border border-default p-8">{body}</div>
   );
 }
