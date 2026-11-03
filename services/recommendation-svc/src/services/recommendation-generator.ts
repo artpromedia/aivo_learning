@@ -8,6 +8,10 @@ import {
   classifyEvidenceSufficiency,
 } from "./progression-candidates.js";
 import {
+  CARE_TEAM_REGULATION_SUPPORTS,
+  HOMEWORK_REGULATION_SUPPORTS,
+} from "./regulation-supports.js";
+import {
   dedupKeyFor,
   defaultRequiredRecipients,
   type ProfileRecommendation,
@@ -93,9 +97,12 @@ const CANDIDATES: Candidate[] = [
     type: "self_regulation_support_add",
     title: "Add self-regulation prompts during homework",
     parentSummary:
-      "Frustration signals during homework suggest self-regulation prompts could help. We recommend turning on short breathing breaks and smaller-step prompts.",
-    currentValue: "off",
-    proposedValue: "on",
+      "Frustration signals during homework suggest self-regulation supports could help. We recommend a short break before hard tasks and doing the first step together.",
+    // Concrete supports in the synthesizer's regulation vocabulary (D-F) —
+    // never a placeholder "on": the approved list lands verbatim on the
+    // governing revision's synthesisProfile.regulationSupports.
+    currentValue: null,
+    proposedValue: [...HOMEWORK_REGULATION_SUPPORTS],
     matches: (signals) =>
       signals.filter(
         (s) =>
@@ -238,9 +245,9 @@ const CANDIDATES: Candidate[] = [
     type: "self_regulation_support_add",
     title: "Add self-regulation support (care-team reported)",
     parentSummary:
-      "Care-team observations point to focus or self-regulation difficulty. We recommend turning on self-regulation prompts and short breaks.",
-    currentValue: "off",
-    proposedValue: "on",
+      "Care-team observations point to focus or self-regulation difficulty. We recommend movement breaks and a visual timer during sessions.",
+    currentValue: null,
+    proposedValue: [...CARE_TEAM_REGULATION_SUPPORTS],
     matches: (signals) =>
       signals.filter(
         (s) =>

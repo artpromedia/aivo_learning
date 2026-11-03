@@ -1,3 +1,4 @@
+import { resolveRegulationSupports } from "./regulation-supports.js";
 import type { BrainSnapshot, ProfileRecommendation } from "./types.js";
 
 export interface BrainProfile {
@@ -101,8 +102,10 @@ export function applyRecommendation(
         break;
       }
       case "self_regulation_support_add": {
+        const supports = resolveRegulationSupports(proposed);
+        if (!supports) throw new Error("self_regulation_support_add needs concrete supports");
         const list = new Set(profile.regulationSupports ?? []);
-        list.add(String(proposed));
+        for (const support of supports) list.add(support);
         profile.regulationSupports = Array.from(list);
         break;
       }

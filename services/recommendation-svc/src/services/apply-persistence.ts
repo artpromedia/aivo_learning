@@ -72,6 +72,7 @@ import {
   normalizeGradeBand,
   type GradeBand,
 } from "@aivo/scoring";
+import { resolveRegulationSupports, sameRegulationSupport } from "./regulation-supports.js";
 import type { AppliedReceipt, ProfileRecommendation } from "./types.js";
 
 const SOURCE_SERVICE = "recommendation-svc";
@@ -231,6 +232,8 @@ interface GovernedPatch {
   accommodationsAdd?: string[];
   accommodationsRemove?: string[];
   academicPlacementPatch?: { subjectKey: string | null; instructionalLevel: string };
+  /** Appended to synthesisProfile.regulationSupports (where pedagogy reads them). */
+  regulationSupportsAdd?: string[];
 }
 
 /**
@@ -589,16 +592,23 @@ export async function persistAppliedRecommendation(
           break;
         }
         case "self_regulation_support_add": {
-          const support = asStringToken(proposed) ?? "self_regulation_prompts";
-          const next = appendUnique((flp.regulationSupports as unknown) ?? [], support);
-          governed.accessProfile = { regulationSupports: next };
-          brainEffects.push({
-            kind: "list_add",
-            field: "functioningLevelProfile",
-            path: "regulationSupports",
-            token: support,
-          });
-          details.support = support;
+          // D-F: concrete supports in the synthesizer's regulation vocabulary
+          // (a legacy placeholder "on" resolves to the default), written to
+          // the governing revision's synthesisProfile.regulationSupports —
+          // the list @aivo/pedagogy's instructional context reads — and the
+          // same supports to the brain as one list_add each.
+          const supports = resolveRegulationSupports(proposed);
+          if (!supports) return { ok: false, reason: "regulation_support_missing" };
+          governed.regulationSupportsAdd = supports;
+          for (const support of supports) {
+            brainEffects.push({
+              kind: "list_add",
+              field: "functioningLevelProfile",
+              path: "regulationSupports",
+              token: support,
+            });
+          }
+          details.supports = supports;
           break;
         }
         case "sensory_setting_change": {
@@ -682,7 +692,8 @@ export async function persistAppliedRecommendation(
         governed.cognitiveProfile !== undefined ||
         governed.accommodationsAdd !== undefined ||
         governed.accommodationsRemove !== undefined ||
-        governed.academicPlacementPatch !== undefined;
+        governed.academicPlacementPatch !== undefined ||
+        governed.regulationSupportsAdd !== undefined;
       if (isGovernedChange) {
         // Content comes from the GOVERNING revision only (tenant-scoped,
         // above). The version is allocated above every revision of any
@@ -780,6 +791,21 @@ export async function persistAppliedRecommendation(
             };
           }
         }
+        const baseSynthesis: Record<string, unknown> =
+          base?.synthesisProfile && typeof base.synthesisProfile === "object"
+            ? (base.synthesisProfile as Record<string, unknown>)
+            : {};
+        let synthesisProfile = baseSynthesis;
+        if (governed.regulationSupportsAdd) {
+          const existing = Array.isArray(baseSynthesis.regulationSupports)
+            ? (baseSynthesis.regulationSupports as unknown[]).filter((s): s is string => typeof s === "string")
+            : [];
+          const merged = [...existing];
+          for (const support of governed.regulationSupportsAdd) {
+            if (!merged.some((s) => sameRegulationSupport(s, support))) merged.push(support);
+          }
+          synthesisProfile = { ...baseSynthesis, regulationSupports: merged };
+        }
         const [revision] = await tx
           .insert(learnerAdaptiveProfiles)
           .values({
@@ -806,7 +832,7 @@ export async function persistAppliedRecommendation(
                 decidedRole: actor.actorRole,
               },
             },
-            synthesisProfile: base?.synthesisProfile ?? {},
+            synthesisProfile,
             reviewStatus: "approved",
             reviewedBy: actor.actorId,
             reviewedAt: new Date(),

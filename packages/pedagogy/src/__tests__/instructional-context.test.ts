@@ -23,6 +23,7 @@ import {
   type GoverningProfileRevisionInput,
   type ResolveInstructionalContextInput,
 } from "../adaptive/instructional-context.js";
+import { supportKeyForToken } from "../adaptive/support-requirements.js";
 
 const AT = "2026-09-20T15:05:00Z";
 
@@ -377,5 +378,47 @@ describe("fractional stored level never becomes an operational band", () => {
     expect(ctx.operational.deliveryBand).toBe("5"); // aggregate, whole grade
     expect(ctx.operational.deliveryBandSource).toBe("aggregate_policy");
     expect(instructionalContextIssues(ctx)).toEqual([]);
+  });
+});
+
+describe("approved self-regulation supports reach SEL from synthesisProfile.regulationSupports (D-F)", () => {
+  // recommendation-svc writes an approved self_regulation_support_add onto the
+  // governing revision's synthesisProfile.regulationSupports, in the
+  // synthesizer's own REG-01/REG-02 vocabulary (its regulation-supports.ts).
+  const approved: GoverningProfileRevisionInput = {
+    ...G7_REVISION,
+    synthesisProfile: {
+      ...G7_REVISION.synthesisProfile,
+      strengths: [],
+      regulationSupports: ["Quiet space", "Breaks before hard tasks", "Doing it together first", "Movement breaks"],
+    },
+  };
+  it("surfaces every approved support on sel.supports", () => {
+    const ctx = resolveSubjectInstructionalContext({
+      requestedSubject: "math",
+      learnerGradeLevel: "7",
+      curriculumAlignment: G7_ALIGNMENT,
+      governingRevision: approved,
+    });
+    expect(ctx.sel.supports).toEqual(["Quiet space", "Breaks before hard tasks", "Doing it together first", "Movement breaks"]);
+    expect(ctx.sel.state).not.toBe("not_assessed");
+    expect(instructionalContextIssues(ctx)).toEqual([]);
+  });
+  it("the pre-fix write (accessProfile.regulationSupports = ['on']) never reached SEL", () => {
+    const preFix = {
+      ...G7_REVISION,
+      accessProfile: { ...G7_REVISION.accessProfile, regulationSupports: ["on"] },
+      synthesisProfile: { ...G7_REVISION.synthesisProfile, strengths: [], regulationSupports: [] },
+    } as GoverningProfileRevisionInput;
+    const ctx = resolveSubjectInstructionalContext({
+      requestedSubject: "math",
+      learnerGradeLevel: "7",
+      curriculumAlignment: G7_ALIGNMENT,
+      governingRevision: preFix,
+    });
+    expect(ctx.sel).toEqual({ state: "not_assessed", supports: [], strengths: [] });
+  });
+  it("the placeholder default 'Movement breaks' is also a support-catalog token (breaks)", () => {
+    expect(supportKeyForToken("Movement breaks")).toBe("breaks");
   });
 });
