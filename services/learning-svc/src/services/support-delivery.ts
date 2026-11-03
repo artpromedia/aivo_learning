@@ -172,6 +172,7 @@ export function servedSupportFacts(args: {
       reducedMotion: rp.reducedMotion,
       highContrast: rp.highContrast,
       switchScan: rp.switchScan,
+      voiceSupport: rp.voiceSupport,
     },
     // The lesson shell accepts every response method on every step (D1);
     // a method switch never changes scoring.

@@ -23,6 +23,7 @@
  * No DB, no IO, no clock (the caller supplies `now`).
  */
 import type { ContributorRole, EvidenceKind, ExtractedEvidence } from "./evidence-extractor.js";
+import { hasAdultLanguageCap } from "./access-language-cap.js";
 
 export const SYNTHESIS_VERSION = "profile-synthesizer/1.0.0";
 
@@ -345,9 +346,23 @@ export function synthesizeProfileRevision(input: SynthesisInput): SynthesisOutpu
 
   // ---- Access profile (rule B may adjust presentation, NEVER placement) ---
   const baseAccess = (base?.accessProfile ?? {}) as Record<string, unknown>;
+  // D7: `languageComplexityLevel` is an ADULT language cap — kept only with
+  // its adult source. A pre-D7 baseline stored its global θ band there with
+  // no source; that is the baseline's measure, carried as baselineLanguageLevel
+  // so it can never freeze a subject's language at the global band.
+  const adultLanguageCap = hasAdultLanguageCap(baseAccess);
   const accessProfile: Record<string, unknown> = {
     readingAccessLevel: baseAccess.readingAccessLevel ?? "not_assessed",
-    languageComplexityLevel: baseAccess.languageComplexityLevel ?? "not_assessed",
+    ...(adultLanguageCap
+      ? {
+          languageComplexityLevel: baseAccess.languageComplexityLevel,
+          languageComplexitySource: baseAccess.languageComplexitySource,
+        }
+      : {}),
+    baselineLanguageLevel:
+      baseAccess.baselineLanguageLevel ??
+      (adultLanguageCap ? undefined : baseAccess.languageComplexityLevel) ??
+      "not_assessed",
     visualSupportLevel: baseAccess.visualSupportLevel ?? "light",
     audioSupportRequired: baseAccess.audioSupportRequired ?? false,
     responseMode: baseAccess.responseMode ?? "touch",

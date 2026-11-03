@@ -329,3 +329,199 @@ describe("resolveAccessLevel — evidence-based presentation", () => {
     expect(withLabel.plan).toEqual(without.plan);
   });
 });
+
+/**
+ * D-G: every baseline profile revision carries `accessProfile.responseMode`
+ * (the assessment writer's neutral default is "touch"), so a profile-supplied
+ * mode can never be read as an adult decision that beats an AAC
+ * accommodation. Precedence (documented in access-plan.ts):
+ *   1. an AAC need (requiresAAC, or an `aac` accommodation — required or
+ *      active) → "aac", unless the profile names an AAC-compatible access
+ *      route (switch, eye_gaze, partner_assisted), which is HOW the learner
+ *      reaches their AAC and is kept;
+ *   2. otherwise the profile's mode;
+ *   3. otherwise "touch".
+ * An AAC response mode never lowers the language band.
+ */
+describe("resolveAccessLevel — free-text read-aloud labels (D-H)", () => {
+  const base = { subjectKey: "math", targetGrade: "4", deliveryLevel: "4", functioningLevel: "STANDARD" };
+
+  it("'Read aloud', 'Text-to-speech', 'read-aloud' all turn audio support on", () => {
+    for (const label of ["Read aloud", "Text-to-speech", "read-aloud", "TTS"]) {
+      const { plan, explanations } = resolveAccessLevel({ ...base, activeAccommodations: [label] });
+      expect(plan.audioSupport).toBe(true);
+      const ra = explanations.find((e) => e.decision === "read-aloud enabled");
+      expect(ra?.evidenceSources[0]?.source).toBe("iep");
+    }
+  });
+
+  it("an unrecognised label moves nothing (it is reported by the support plan, not guessed here)", () => {
+    const withUnknown = resolveAccessLevel({ ...base, activeAccommodations: ["Seat near the window"] });
+    const without = resolveAccessLevel({ ...base, activeAccommodations: [] });
+    expect(withUnknown.plan).toEqual(without.plan);
+  });
+});
+
+describe("resolveAccessLevel — AAC accommodation vs a defaulted response mode (D-G)", () => {
+  const base = { subjectKey: "reading", targetGrade: "4", deliveryLevel: "4", functioningLevel: "STANDARD" };
+
+  it("an active AAC accommodation wins over the writer's default 'touch' and never lowers the language band", () => {
+    const { plan, explanations } = resolveAccessLevel({
+      ...base,
+      accessProfile: { responseMode: "touch", languageComplexityLevel: "4", readingAccessLevel: "4" },
+      activeAccommodations: ["aac"],
+    });
+    expect(plan.responseMode).toBe("aac");
+    expect(plan.languageComplexity).toBe("4");
+    expect(plan.readingDemand).toBe("4");
+    const aac = explanations.find((e) => e.decision.includes("AAC"));
+    expect(aac?.teacherFacingSummary).toContain("Do not interpret mode as comprehension");
+  });
+
+  it("a required AAC accommodation (merged into the governed accommodation list) wins over a defaulted 'touch'", () => {
+    const { plan } = resolveAccessLevel({
+      ...base,
+      accessProfile: { responseMode: "touch" },
+      // The planner passes brain tokens ∪ required profile entries.
+      activeAccommodations: ["extended_time", "aac"],
+    });
+    expect(plan.responseMode).toBe("aac");
+  });
+
+  it("requiresAAC on the profile wins over a defaulted 'touch'", () => {
+    const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode: "touch", requiresAAC: true } });
+    expect(plan.responseMode).toBe("aac");
+    expect(plan.languageComplexity).toBe("4");
+  });
+
+  it("an explicit AAC-compatible access route (switch, eye_gaze, partner_assisted) is honoured alongside an AAC need", () => {
+    for (const responseMode of ["switch", "eye_gaze", "partner_assisted"] as const) {
+      const { plan, explanations } = resolveAccessLevel({
+        ...base,
+        accessProfile: { responseMode },
+        activeAccommodations: ["aac"],
+      });
+      expect(plan.responseMode).toBe(responseMode);
+      expect(plan.languageComplexity).toBe("4");
+      // The AAC need is still declared — mode is never read as comprehension.
+      expect(explanations.some((e) => e.decision.includes("AAC"))).toBe(true);
+    }
+  });
+
+  it("a profile mode that conflicts with an AAC need (speech, typing) yields to AAC", () => {
+    for (const responseMode of ["speech", "typing"] as const) {
+      const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode }, activeAccommodations: ["aac"] });
+      expect(plan.responseMode).toBe("aac");
+    }
+  });
+
+  it("D-H: free-text AAC labels from evidence are recognised (shared normalization)", () => {
+    for (const label of ["AAC device", "Augmentative communication", "aac-device"]) {
+      const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode: "touch" }, activeAccommodations: [label] });
+      expect(plan.responseMode).toBe("aac");
+      expect(plan.languageComplexity).toBe("4");
+    }
+  });
+
+  it("without an AAC need an explicit non-touch profile mode is honoured unchanged", () => {
+    for (const responseMode of ["switch", "eye_gaze", "partner_assisted", "typing", "speech"] as const) {
+      const { plan, explanations } = resolveAccessLevel({ ...base, accessProfile: { responseMode } });
+      expect(plan.responseMode).toBe(responseMode);
+      expect(explanations.some((e) => e.decision.includes("AAC"))).toBe(false);
+    }
+  });
+});
+
+describe("resolveAccessLevel — the subject's delivery band drives language and reading demand (D7)", () => {
+  // The baseline writer used to store its GLOBAL θ band as
+  // accessProfile.languageComplexityLevel on every revision, and the resolver
+  // preferred it over the subject's delivery band — freezing every subject's
+  // language at the baseline's global band. A profile language level now only
+  // CAPS the subject band, and only when an adult set it.
+  const base = { subjectKey: "math", targetGrade: "5", functioningLevel: "STANDARD" };
+
+  it("(a) a baseline-derived languageComplexityLevel never overrides the subject's delivery band", () => {
+    // Legacy rows carry no source; new baseline rows carry baselineLanguageLevel.
+    for (const accessProfile of [
+      { languageComplexityLevel: "2", responseMode: "touch" as const },
+      { languageComplexityLevel: "2", languageComplexitySource: "baseline" as const },
+      { baselineLanguageLevel: "2", responseMode: "touch" as const },
+    ]) {
+      const { plan } = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile });
+      expect(plan.languageComplexity).toBe("4");
+      expect(plan.readingDemand).toBe("4");
+    }
+  });
+
+  it("(b) a parent-approved delivery change on the subject moves its language and reading demand", () => {
+    const accessProfile = { languageComplexityLevel: "2", baselineLanguageLevel: "2", responseMode: "touch" as const };
+    const before = resolveAccessLevel({ ...base, deliveryLevel: "3", accessProfile }).plan;
+    const raised = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile }).plan;
+    const lowered = resolveAccessLevel({ ...base, deliveryLevel: "2", accessProfile }).plan;
+    expect([before.languageComplexity, raised.languageComplexity, lowered.languageComplexity]).toEqual(["3", "4", "2"]);
+    expect([before.readingDemand, raised.readingDemand, lowered.readingDemand]).toEqual(["3", "4", "2"]);
+  });
+
+  it("(b) a real reading-access measure still floors reading demand (access), never language", () => {
+    const { plan } = resolveAccessLevel({
+      ...base,
+      deliveryLevel: "4",
+      accessProfile: { languageComplexityLevel: "2", readingAccessLevel: "3" },
+    });
+    expect(plan.languageComplexity).toBe("4");
+    expect(plan.readingDemand).toBe("3");
+  });
+
+  it("(c) an adult-set simplified-language cap caps language and reading demand — and never raises them", () => {
+    for (const source of ["iep", "parent", "teacher", "therapist", "parent_approved_recommendation"] as const) {
+      const capped = resolveAccessLevel({
+        ...base,
+        deliveryLevel: "4",
+        accessProfile: { languageComplexityLevel: "2", languageComplexitySource: source },
+      });
+      expect(capped.plan.languageComplexity).toBe("2");
+      expect(capped.plan.readingDemand).toBe("2");
+      // A cap above the subject band is not a raise.
+      const above = resolveAccessLevel({
+        ...base,
+        deliveryLevel: "3",
+        accessProfile: { languageComplexityLevel: "5", languageComplexitySource: source },
+      });
+      expect(above.plan.languageComplexity).toBe("3");
+      expect(above.plan.readingDemand).toBe("3");
+    }
+  });
+
+  it("(d) AAC never lowers the band, with or without a baseline-derived language level", () => {
+    for (const accessProfile of [
+      { responseMode: "touch" as const, languageComplexityLevel: "2" },
+      { responseMode: "aac" as const, requiresAAC: true, baselineLanguageLevel: "2" },
+    ]) {
+      const { plan } = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile, activeAccommodations: ["aac"] });
+      expect(plan.responseMode).toBe("aac");
+      expect(plan.languageComplexity).toBe("4");
+      expect(plan.readingDemand).toBe("4");
+    }
+  });
+
+  it("(e) the target grade is never touched: explanations keep the grade-5 objective", () => {
+    for (const accessProfile of [
+      { languageComplexityLevel: "2" },
+      { languageComplexityLevel: "2", languageComplexitySource: "iep" as const },
+    ]) {
+      const { plan, explanations } = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile });
+      expect((plan as unknown as Record<string, unknown>).targetGrade).toBeUndefined();
+      const reading = explanations.find((e) => e.decision.startsWith("reading demand"));
+      expect(reading?.teacherFacingSummary).toContain("target standard remains grade 5");
+    }
+  });
+
+  it("is deterministic", () => {
+    const input = {
+      ...base,
+      deliveryLevel: "4",
+      accessProfile: { languageComplexityLevel: "2", languageComplexitySource: "iep" as const },
+    };
+    expect(resolveAccessLevel(input).plan).toEqual(resolveAccessLevel(input).plan);
+  });
+});

@@ -92,6 +92,88 @@ export const ATTEMPT_EVENT_TYPE = "response_submitted";
 /** The only event the runtime writes under `<attemptKey>:adjust` (a planned continuation). */
 export const ADJUST_EVENT_TYPE = "difficulty_adjusted";
 
+/** Scoring results that make an attempt a GRADED answer (mirrors isGradedOutcome). */
+const GRADED_ATTEMPT_RESULTS: ReadonlySet<string> = new Set(["correct", "incorrect", "support"]);
+
+export interface AttemptTelemetryRow {
+  eventType: string;
+  stepId: string | null;
+  clientEventId: string | null;
+  payload: unknown;
+}
+
+export interface AttemptTelemetry {
+  /** Most-used client input mode across the skill's graded attempts (captured, never inferred). */
+  inputMode: string | null;
+  /** Mean captured client latency across the skill's graded attempts; null when none was captured. */
+  responseLatencyMs: number | null;
+}
+
+/**
+ * D-A: the captured telemetry completion writes onto each
+ * `adaptive_mastery_evidence` row, aggregated PER SKILL from the real
+ * attempt rows (`response_submitted`, payload `{result, inputMode,
+ * clientMs, …}` — see the answer route). `skillOf` maps a step id to the
+ * evidence key its graded outcome landed on; a step it does not map is not
+ * graded evidence and is skipped. Pass rows in commit order (the dominant
+ * input-mode tie-break is first use).
+ *
+ * Counted: graded attempts only (result correct / incorrect / support), so
+ * ungraded acceptances — reading time on welcome / teach / reflect steps —
+ * never move the latency. NOT counted:
+ *   - runtime-owned `<attemptKey>:…` rows (an unscored step's verdict row
+ *     shares the `response_submitted` type);
+ *   - ACCESS-BARRIER attempts (payload.accessBarrier, result `recorded`):
+ *     made while a required support was unavailable, they are excluded from
+ *     every evidence owner (access_barrier_events.excludedEvidenceIds) and
+ *     an access barrier is never read as ability — so they move neither the
+ *     latency nor the input mode of the evidence row.
+ * Latency is a supportive signal only: it is recorded, never used to grade.
+ * An uncaptured clientMs (absent / null / 0) stays out of the mean, and a
+ * skill with no captured value keeps null — never a fabricated 0.
+ */
+export function aggregateAttemptTelemetry(
+  rows: readonly AttemptTelemetryRow[],
+  skillOf: (stepId: string) => string | undefined,
+): Map<string, AttemptTelemetry> {
+  const acc = new Map<string, { modes: Map<string, number>; latencySum: number; latencyN: number }>();
+  for (const row of rows) {
+    if (row.eventType !== ATTEMPT_EVENT_TYPE || !row.stepId) continue;
+    if (typeof row.clientEventId === "string" && row.clientEventId.includes(":")) continue;
+    const p = (row.payload ?? {}) as { result?: unknown; inputMode?: unknown; clientMs?: unknown; accessBarrier?: unknown };
+    if (p.accessBarrier != null) continue;
+    if (typeof p.result !== "string" || !GRADED_ATTEMPT_RESULTS.has(p.result)) continue;
+    const skill = skillOf(row.stepId);
+    if (skill === undefined) continue;
+    const cur = acc.get(skill) ?? { modes: new Map<string, number>(), latencySum: 0, latencyN: 0 };
+    if (typeof p.inputMode === "string" && p.inputMode.length > 0) {
+      cur.modes.set(p.inputMode, (cur.modes.get(p.inputMode) ?? 0) + 1);
+    }
+    if (typeof p.clientMs === "number" && Number.isFinite(p.clientMs) && p.clientMs > 0) {
+      cur.latencySum += p.clientMs;
+      cur.latencyN += 1;
+    }
+    acc.set(skill, cur);
+  }
+  const out = new Map<string, AttemptTelemetry>();
+  for (const [skill, cur] of acc) {
+    let inputMode: string | null = null;
+    let best = 0;
+    // Map iteration is insertion order: a strict `>` keeps the first-used mode on a tie.
+    for (const [mode, n] of cur.modes) {
+      if (n > best) {
+        best = n;
+        inputMode = mode;
+      }
+    }
+    out.set(skill, {
+      inputMode,
+      responseLatencyMs: cur.latencyN > 0 ? Math.round(cur.latencySum / cur.latencyN) : null,
+    });
+  }
+  return out;
+}
+
 export function isVerdictEventType(eventType: string): boolean {
   return VERDICT_EVENT_TYPES.has(eventType);
 }

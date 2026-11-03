@@ -78,24 +78,34 @@ describe("Echo certification — voice delegation is preserved", () => {
   it("the plan route still hands the live audio loop to Speech Buddy", async () => {
     const app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
+      (req as any).auth = { sub: "service", role: "service", tenantId: "t-cert", serviceName: "web-bff" };
     });
     registerTutorSessionRoutes(app, {} as any);
     await app.ready();
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/tutors/echo/plan",
-      payload: {
-        learnerId: "lrn-cert",
-        functioningLevel: "STANDARD",
-        // Echo's honest coverageMatrix (remediation Sprint 01) authors K, 3,
-        // and 7 only — this certification exercises the Speech-Buddy
-        // delegation handshake, so it must run on an authored band; grade 2
-        // is now correctly refused as grade_band_not_production.
-        gradeBand: "3",
-        consentRecordId: "consent-cert",
-      },
-    });
+    // Consent is verified server-side in the caller's tenant scope; this
+    // non-production test grants it through the dev allow-list.
+    const priorDevConsents = process.env.TUTOR_DEV_CONSENTS;
+    process.env.TUTOR_DEV_CONSENTS = "t-cert:lrn-cert:consent-cert";
+    let res;
+    try {
+      res = await app.inject({
+        method: "POST",
+        url: "/api/tutors/echo/plan",
+        payload: {
+          learnerId: "lrn-cert",
+          functioningLevel: "STANDARD",
+          // Echo's honest coverageMatrix (remediation Sprint 01) authors K, 3,
+          // and 7 only — this certification exercises the Speech-Buddy
+          // delegation handshake, so it must run on an authored band; grade 2
+          // is now correctly refused as grade_band_not_production.
+          gradeBand: "3",
+          consentRecordId: "consent-cert",
+        },
+      });
+    } finally {
+      if (priorDevConsents === undefined) delete process.env.TUTOR_DEV_CONSENTS;
+      else process.env.TUTOR_DEV_CONSENTS = priorDevConsents;
+    }
     assert.equal(res.statusCode, 200);
     const body = res.json() as {
       delegate?: { kind: string; endpoint: string };

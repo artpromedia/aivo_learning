@@ -396,6 +396,12 @@ export const BRAIN_STATE_COMMAND_TYPES = [
   "brain.mastery_projection.fold",
   /** Human-approved recommendation effect (accommodations / profile / mastery nudge). */
   "brain.recommendation_effect.apply",
+  /**
+   * The learner's ENROLLED grade changed (identity-svc): moves
+   * `curriculum_alignment.grade_band` only — never the delivery level,
+   * mastery or scaffold ladder (a grade change is not an ability signal).
+   */
+  "brain.enrolled_grade.set",
 ] as const;
 export type BrainStateCommandType = (typeof BRAIN_STATE_COMMAND_TYPES)[number];
 

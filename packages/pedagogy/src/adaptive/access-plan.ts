@@ -13,6 +13,8 @@
  * means a lower objective.
  */
 import {
+  AAC_COMPATIBLE_RESPONSE_MODES,
+  LANGUAGE_COMPLEXITY_CAP_SOURCES,
   type AccessPlan,
   type AccessProfile,
   type AdaptationExplanation,
@@ -21,6 +23,7 @@ import {
   type ResponseMode,
   type ScaffoldTier,
 } from "./types.js";
+import { hasSupportToken } from "./support-requirements.js";
 
 export interface ResolveAccessLevelInput {
   subjectKey: string;
@@ -63,11 +66,6 @@ const RUNG_TO_TIER: Record<number, ScaffoldTier> = {
   0: "independent",
 };
 
-function hasToken(accommodations: readonly string[] | undefined, ...needles: string[]): boolean {
-  if (!accommodations) return false;
-  const lowered = accommodations.map((a) => a.toLowerCase());
-  return needles.some((n) => lowered.some((a) => a.includes(n)));
-}
 
 function bandFloor(a: string, b: string): string {
   const order = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
@@ -76,6 +74,24 @@ function bandFloor(a: string, b: string): string {
   if (ia < 0) return b;
   if (ib < 0) return a;
   return order[Math.min(ia, ib)]!;
+}
+
+/**
+ * The adult-set language-complexity cap on a profile, or null. Provenance
+ * travels with the value: `languageComplexityLevel` is a cap only when
+ * `languageComplexitySource` names an adult source (simplified language as a
+ * deliberate accommodation). Revisions written before D7 carry the baseline's
+ * GLOBAL θ band in `languageComplexityLevel` with no source — no adult writer
+ * ever set that key — so an unattributed (or `baseline`) value is not a cap.
+ * Pure.
+ */
+export function adultLanguageComplexityCap(
+  access: Partial<AccessProfile> | null | undefined,
+): string | null {
+  const level = access?.languageComplexityLevel;
+  const source = access?.languageComplexitySource;
+  if (typeof level !== "string" || level.length === 0) return null;
+  return typeof source === "string" && LANGUAGE_COMPLEXITY_CAP_SOURCES.has(source) ? level : null;
 }
 
 export interface ResolvedAccessLevel {
@@ -99,11 +115,16 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
   const baseline = input.baseline ?? {};
 
   // --- Language + reading load ------------------------------------------
-  // Language complexity is the delivery band; reading DEMAND additionally
-  // floors to the reading access level when one is on file — a math lesson
-  // may run at instructional band 3 while its word problems stay at the
-  // learner's reading band 2.
-  const languageComplexity = access.languageComplexityLevel ?? input.deliveryLevel;
+  // Language complexity is THIS SUBJECT's delivery band (D7), so a subject's
+  // own placement — and a parent-approved delivery change on it — moves its
+  // language and reading demand. A profile language level only CAPS it, and
+  // only when an adult set it (adultLanguageComplexityCap); a baseline-
+  // derived global band never overrides the subject band. Reading DEMAND
+  // additionally floors to the reading access level when one is on file — a
+  // math lesson may run at instructional band 3 while its word problems stay
+  // at the learner's reading band 2. The target grade is never read here.
+  const languageCap = adultLanguageComplexityCap(access);
+  const languageComplexity = languageCap ? bandFloor(languageCap, input.deliveryLevel) : input.deliveryLevel;
   const readingDemand = access.readingAccessLevel
     ? bandFloor(access.readingAccessLevel, languageComplexity)
     : languageComplexity;
@@ -111,7 +132,13 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     explanations.push({
       decision: `reading demand capped at grade ${readingDemand}`,
       reason: `placement/access evidence puts comfortable reading at grade ${readingDemand}; the grade-${input.targetGrade} objective is unchanged`,
-      evidenceSources: [ev("baseline", `deliveryLevel=${input.deliveryLevel}, readingAccessLevel=${access.readingAccessLevel ?? "n/a"}`)],
+      evidenceSources: [
+        ev(
+          "baseline",
+          `deliveryLevel=${input.deliveryLevel}, readingAccessLevel=${access.readingAccessLevel ?? "n/a"}` +
+            (languageCap ? `, languageComplexityCap=${languageCap} (${access.languageComplexitySource})` : ""),
+        ),
+      ],
       confidence: 0.8,
       learnerFacingSummary: "We use words that feel comfortable so you can focus on the ideas.",
       parentFacingSummary: `Lessons keep grade-${input.targetGrade} goals but are written at a grade-${readingDemand} reading level.`,
@@ -125,11 +152,16 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     modalityOrder.includes("auditory") &&
     modalityOrder.includes("reading") &&
     modalityOrder.indexOf("auditory") < modalityOrder.indexOf("reading");
+  // Accommodations are matched through the support catalogue's shared
+  // normalization + synonym table (D-H), so "Read aloud", "Text-to-speech"
+  // and "read-aloud" all mean read_aloud; an unrecognised label moves
+  // nothing here and is reported by the support plan (unmappedRequired).
+  const readAloudAccommodation = hasSupportToken(input.activeAccommodations, "read_aloud");
   const audioSupport =
     access.requiresReadAloud === true ||
     access.audioSupportRequired === true ||
     baseline.readingDifficulty === true ||
-    hasToken(input.activeAccommodations, "read_aloud", "text_to_speech") ||
+    readAloudAccommodation ||
     audioBeatsReading;
   if (audioSupport) {
     explanations.push({
@@ -137,7 +169,7 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
       reason: baseline.readingDifficulty
         ? "the baseline flagged reading difficulty"
         : "accommodations or modality evidence favour audio",
-      evidenceSources: [ev(access.requiresReadAloud || hasToken(input.activeAccommodations, "read_aloud", "text_to_speech") ? "iep" : "baseline", "readAloud evidence")],
+      evidenceSources: [ev(access.requiresReadAloud || readAloudAccommodation ? "iep" : "baseline", "readAloud evidence")],
       confidence: 0.9,
       learnerFacingSummary: "You can listen to anything instead of reading it.",
       parentFacingSummary: "Read-aloud is on for every instruction and question.",
@@ -152,10 +184,28 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     (functioning !== "STANDARD" ? "high" : visualsStrong ? "moderate" : "light");
 
   // --- Response mode + choices ---------------------------------------------
-  const responseMode: ResponseMode =
-    (access.responseMode as ResponseMode | undefined) ??
-    (hasToken(input.activeAccommodations, "aac") ? "aac" : "touch");
-  const requiresAAC = access.requiresAAC === true || responseMode === "aac";
+  // Precedence (D-G). Every baseline revision carries a responseMode — the
+  // assessment writer's neutral default is "touch" — so the profile's mode
+  // alone can never prove an adult chose it over an AAC accommodation.
+  //   1. An AAC need (profile requiresAAC, or an `aac` accommodation, required
+  //      or active — the planner passes brain tokens ∪ required entries) sets
+  //      "aac", UNLESS the profile names an AAC-compatible access route
+  //      (switch / eye_gaze / partner_assisted): that is how the learner
+  //      operates their AAC, so an adult's explicit choice there is kept.
+  //      Any other mode (touch, typing, speech) conflicts with the AAC need
+  //      and yields. Nothing is taken away: every response method stays
+  //      offered to the learner (lesson-shell D1).
+  //   2. Otherwise the profile's mode is honoured as recorded.
+  //   3. Otherwise "touch".
+  // The response mode never feeds language complexity or reading demand.
+  const profileMode = access.responseMode as ResponseMode | undefined;
+  const aacNeed = access.requiresAAC === true || hasSupportToken(input.activeAccommodations, "aac");
+  const responseMode: ResponseMode = aacNeed
+    ? profileMode && AAC_COMPATIBLE_RESPONSE_MODES.has(profileMode)
+      ? profileMode
+      : "aac"
+    : profileMode ?? "touch";
+  const requiresAAC = aacNeed || responseMode === "aac";
   const choiceCount = Math.min(
     access.choiceCountMax ?? Number.POSITIVE_INFINITY,
     FUNCTIONING_CHOICE_MAX[functioning] ?? 4,
@@ -213,11 +263,11 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     explanations.push({
       decision: "AAC-compatible responses",
       reason: "the learner's response mode is AAC — comprehension is assessed through their mode, never assumed low because of it",
-      evidenceSources: [ev("iep", "responseMode=aac")],
+      evidenceSources: [ev("iep", `responseMode=${responseMode}`)],
       confidence: 0.95,
       learnerFacingSummary: "You answer in the way that works for you.",
       parentFacingSummary: "All questions accept AAC responses.",
-      teacherFacingSummary: "Response mode: AAC. Do not interpret mode as comprehension level.",
+      teacherFacingSummary: `Response mode: ${responseMode === "aac" ? "AAC" : `${responseMode} (AAC access route)`}. Do not interpret mode as comprehension level.`,
     });
   }
 

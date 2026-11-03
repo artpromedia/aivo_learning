@@ -29,6 +29,7 @@ import {
   alignmentAfterGradeChange,
   alignmentWithEnrolledGrade,
 } from "./enrollment-alignment.js";
+import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
 
 export const PROVISIONABLE_ROLES = new Set([
   "DISTRICT_ADMIN",
@@ -391,6 +392,16 @@ export async function applyLearnerUpsert(
         .set(learnerPatch as any)
         .where(eq(learners.id, learnerRow.id))
         .returning();
+      if (learnerPatch.gradeLevel) {
+        // Lessons read the brain's grade_band (brain-svc owned): hand the
+        // SIS grade change to brain-svc in this same transaction.
+        await enqueueEnrolledGradeCommand(tx, {
+          tenantId: learnerRow.tenantId,
+          learnerId: learnerRow.id,
+          gradeLevel: learnerPatch.gradeLevel as string,
+          previousGradeLevel: learnerRow.gradeLevel ?? null,
+        });
+      }
       return { ok: true as const, user, learner, created: false };
     });
   }

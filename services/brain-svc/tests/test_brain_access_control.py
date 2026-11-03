@@ -199,12 +199,14 @@ SCOPED_READS = [
     "get_brain_state",
     "get_brain_history",
     "get_brain_context",
-    "check_regression",
     "update_engagement",
     "list_snapshots",
     "snapshot_detail",
 ]
-ALL_ENDPOINTS = [*SCOPED_READS, "rollback"]
+# E3(a): regression-check is retired (410 for verified callers — pinned in
+# test_regression_check_retired.py) but still enforces learner scope FIRST,
+# so it stays in the unrelated-caller 403 matrix.
+ALL_ENDPOINTS = [*SCOPED_READS, "check_regression", "rollback"]
 
 UNRELATED_CALLERS = [
     ("unrelated_teacher", UNRELATED_TEACHER),

@@ -38,6 +38,7 @@ import { registerTaskRequestRoutes } from "./routes/task-requests.js";
 import { registerCareSupportEvidenceRoutes } from "./routes/care-support-evidence.js";
 import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
+import { registerTutorConsentRoutes } from "./routes/tutor-consent.js";
 import { registerWhatsWorkingRoutes } from "./routes/whats-working.js";
 import { registerInterestRoutes } from "./routes/interests.js";
 import { registerLearnerInterestRoutes } from "./routes/learner-interests.js";
@@ -134,6 +135,9 @@ export async function buildApp() {
   await registerCareSupportEvidenceRoutes(app);
   await registerSuggestionRoutes(app);
   await registerSpeechBuddyConsentRoutes(app);
+  // Internal (x-internal-key) per-tutor consent verify — tutor-svc's
+  // verifyTutorConsent gate, answered from the canonical consent ledger.
+  await registerTutorConsentRoutes(app);
   await registerWhatsWorkingRoutes(app);
   await registerInterestRoutes(app);
   // Learner self-service surfaces (design handoff D3/D4/D5/D6). Registered

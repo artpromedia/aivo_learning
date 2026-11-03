@@ -17,7 +17,7 @@ import {
   type LessonSignals,
 } from "../services/scoring.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
-import { internalServiceHeaders } from "@aivo/security";
+import { callInternalService, internalServiceHeaders } from "@aivo/security";
 import { resolveGradeTargets } from "../services/grade-target.js";
 import {
   emitMasterySignals,
@@ -186,9 +186,27 @@ async function fetchBrainContext(
 
 // ---- Sprint 02 adapter: problem-session ledger -------------------------
 // When `AIVO_FEATURE_PROBLEM_SESSION_LEDGER` is on, fire-and-forget create
-// a problem session for each generated lesson session. Errors are
-// swallowed: the ledger is evidence, not the source of truth.
+// a problem session for each generated lesson session, and relay surface
+// telemetry onto it. Failures are logged + counted but never fail the
+// lesson: the ledger is evidence, not the source of truth.
+//
+// Every call is SERVICE-authenticated with the canonical internal-service
+// contract (@aivo/security callInternalService: x-service-token,
+// x-internal-service: learning-svc, x-aivo-audience: problem-session-svc,
+// x-tenant-id = the learner's tenant), which problem-session-svc's
+// enterprise auth hook resolves to a service identity. The historic bare
+// content-type calls were 401'd, so no lesson problem session was ever
+// recorded and no telemetry ever reached the ledger.
 const PROBLEM_SESSION_SVC_URL = process.env.PROBLEM_SESSION_SVC_URL ?? "http://localhost:3061";
+const PROBLEM_SESSION_CALLER = "learning-svc";
+const PROBLEM_SESSION_AUDIENCE = "problem-session-svc";
+/** Lesson-create record: background (fire-and-forget), single attempt. */
+const PROBLEM_SESSION_CREATE_TIMEOUT_MS = 5_000;
+/**
+ * Telemetry relay: awaited on the learner's beat-capture request, so each
+ * hop is bounded tighter and never retried.
+ */
+const PROBLEM_SESSION_RELAY_TIMEOUT_MS = 2_000;
 
 // ---- Sprint 05 adapter: subject-brain context --------------------------
 const SUBJECT_BRAIN_SVC_URL = process.env.SUBJECT_BRAIN_SVC_URL ?? "http://localhost:3064";
@@ -329,26 +347,34 @@ async function recordProblemSessionForLesson(
   if (!problemSessionLedgerEnabled()) return;
   const endpoint = "POST /api/problem-sessions";
   try {
-    const res = await fetch(`${PROBLEM_SESSION_SVC_URL}/api/problem-sessions`, {
+    const result = await callInternalService({
+      serviceName: PROBLEM_SESSION_CALLER,
+      audience: PROBLEM_SESSION_AUDIENCE,
+      url: `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions`,
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+      tenantId: input.tenantId,
+      correlationId: ctx.correlationId,
+      idempotencyKey: `lesson-problem-session:${input.sourceSessionId}`,
+      timeoutMs: PROBLEM_SESSION_CREATE_TIMEOUT_MS,
+      retries: 0,
+      body: {
         tenantId: input.tenantId,
         learnerId: input.learnerId,
         subject: input.subject,
         source: "lesson",
         sourceSessionId: input.sourceSessionId,
         tutorSku: input.tutorSku,
-        metadata: { topic: input.topic, sourceService: "learning-svc" },
-      }),
+        metadata: { topic: input.topic, sourceService: PROBLEM_SESSION_CALLER },
+      },
     });
-    if (!res.ok) {
+    if (!result.ok) {
       reportDownstreamFailure({
         service: "problem-session-svc",
         endpoint,
-        statusCode: res.status,
+        statusCode: result.status ?? undefined,
         correlationId: ctx.correlationId,
         learnerId: ctx.learnerId ?? input.learnerId,
+        err: result.status === null ? result.error : undefined,
         tracker: ctx.tracker,
       });
     }
@@ -2692,33 +2718,66 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     if (!problemSessionLedgerEnabled()) {
       return finish();
     }
+    // Service-authenticated (see the adapter note at the top of this file),
+    // scoped to the learner's tenant as resolved by requireLearnerAccess.
+    const relayCall = {
+      serviceName: PROBLEM_SESSION_CALLER,
+      audience: PROBLEM_SESSION_AUDIENCE,
+      ...(access.tenantId ? { tenantId: access.tenantId } : {}),
+      correlationId: request.id,
+      timeoutMs: PROBLEM_SESSION_RELAY_TIMEOUT_MS,
+      retries: 0,
+    };
     try {
-      const recentRes = await fetch(
-        `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions/learner/${encodeURIComponent(
+      type RecentSession = { id: string; sourceSessionId?: string; status: string };
+      const recent = await callInternalService<{ sessions: RecentSession[] }>({
+        ...relayCall,
+        url: `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions/learner/${encodeURIComponent(
           body.learnerId,
         )}/recent?limit=5`,
-      );
-      if (!recentRes.ok) return finish();
-      const { sessions = [] } = (await recentRes.json()) as {
-        sessions: Array<{ id: string; sourceSessionId?: string; status: string }>;
-      };
+        method: "GET",
+        parse: (json) => {
+          const sessions = (json as { sessions?: unknown } | undefined)?.sessions;
+          return { sessions: Array.isArray(sessions) ? (sessions as RecentSession[]) : [] };
+        },
+      });
+      if (!recent.ok) {
+        reportDownstreamFailure({
+          service: "problem-session-svc",
+          endpoint: "GET /api/problem-sessions/learner/:learnerId/recent",
+          statusCode: recent.status ?? undefined,
+          correlationId: request.id,
+          learnerId: body.learnerId,
+          err: recent.status === null ? recent.error : undefined,
+        });
+        return finish();
+      }
+      const { sessions } = recent.data;
       // Prefer the session whose sourceSessionId matches the lesson session;
       // fall back to the most recent active session.
       const match =
         sessions.find((s) => body.sessionId && s.sourceSessionId === body.sessionId) ??
         sessions.find((s) => s.status === "active");
       if (!match) return finish();
-      await fetch(
-        `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions/${encodeURIComponent(match.id)}/events`,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            eventType: body.eventType,
-            payload: body.payload ?? {},
-          }),
+      const appended = await callInternalService({
+        ...relayCall,
+        url: `${PROBLEM_SESSION_SVC_URL}/api/problem-sessions/${encodeURIComponent(match.id)}/events`,
+        method: "POST",
+        body: {
+          eventType: body.eventType,
+          payload: body.payload ?? {},
         },
-      );
+      });
+      if (!appended.ok) {
+        reportDownstreamFailure({
+          service: "problem-session-svc",
+          endpoint: "POST /api/problem-sessions/:id/events",
+          statusCode: appended.status ?? undefined,
+          correlationId: request.id,
+          learnerId: body.learnerId,
+          err: appended.status === null ? appended.error : undefined,
+        });
+      }
       return finish();
     } catch {
       // Telemetry is best-effort.

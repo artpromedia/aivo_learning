@@ -64,6 +64,16 @@ describe("applyRecommendation", () => {
     );
   });
 
+  it("functioning_level_change sets functioningLevelProfile.level, the key every brain reader uses (D-E)", () => {
+    const profile: Record<string, unknown> = { functioningLevelProfile: { deliveryLevel: "3" } };
+    const result = applyRecommendation(
+      makeRecommendation({ type: "functioning_level_change", proposedValue: "SUPPORTED" }),
+      profile,
+    );
+    expect(result.status).toBe("APPLIED");
+    expect(profile.functioningLevelProfile).toEqual({ deliveryLevel: "3", level: "SUPPORTED" });
+  });
+
   it("snapshots before/after Brain state", () => {
     const profile = { activeAccommodations: ["existing"] };
     const result = applyRecommendation(

@@ -35,7 +35,11 @@
  *     or evidence behind);
  *   - a new baseline retires the prior subject-less instructional override,
  *     citing it in provenance, and a carried subject override is credited to
- *     the revision that recorded the adult decision.
+ *     the revision that recorded the adult decision;
+ *   - a re-baseline carries from the prior governing revision everything it
+ *     does not measure — every accommodation (the IEP-required one still
+ *     governs), the synthesis profile, adult / recommendation access and
+ *     cognitive fields with their field provenance — and cites it.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -1133,4 +1137,176 @@ test("legacy client-baseline finalize: no SEL θ, no stale kernel subject_estima
   } finally {
     setEnv("AIVO_FEATURE_LEGACY_CLIENT_BASELINE", undefined);
   }
+});
+
+test("re-baseline carries forward what the baseline does not measure: accommodations (IEP-required kept), synthesis, adult/recommendation access + cognitive fields", { skip: SKIP }, async () => {
+  const { lookupGoverningProfile } = await import("@aivo/db");
+  const { learnerId } = await seedLearner();
+  const recommendationId = randomUUID();
+  const reviewerId = randomUUID();
+  const accommodations = [
+    { source: "iep", accommodation: "Extended time (1.5x)", required: true, confidence: 0.95 },
+    { source: "teacher", accommodation: "Chunked directions", required: false, confidence: 0.6 },
+    { token: "fidget_tool", source: "parent_approved_recommendation", required: false, recommendationId },
+  ];
+  const synthesisProfile = {
+    communicationProfile: null,
+    strengths: ["Visual memory"],
+    interestsAndMotivators: ["dinosaurs"],
+    regulationSupports: ["Movement breaks"],
+    sensoryAccessNeeds: ["Noise-reducing headphones"],
+    contextualBarriers: ["Timed tasks"],
+    hypotheses: [],
+    learnerVoice: [],
+    contradictions: [],
+    missingEvidence: [],
+    evidenceSufficiency: [],
+    limitations: [],
+    reportedContext: [],
+  };
+  const adultProvenance = {
+    evidenceIds: [randomUUID()],
+    evidenceKinds: ["official_iep_504"],
+    sourceRoles: ["official"],
+    settings: ["school"],
+    confidence: 0.9,
+    contradiction: "none",
+    verification: "verified",
+  };
+  const parentProvenance = { ...adultProvenance, evidenceKinds: ["informant_report"], sourceRoles: ["parent"], verification: "reported" };
+  const fieldProvenance = {
+    academicPlacements: { ...adultProvenance, evidenceKinds: ["direct_task"], sourceRoles: ["learner"] },
+    accommodations: adultProvenance,
+    accessProfile: adultProvenance,
+    cognitiveProfile: parentProvenance,
+    "synthesisProfile.strengths": parentProvenance,
+    "recommendation:sensory_setting_change": { recommendationId, findingId: null, decidedBy: reviewerId, decidedRole: "PARENT" },
+  };
+  const priorAccess = {
+    // θ-derived / telemetry: the new baseline re-measures these.
+    readingAccessLevel: "prior-reading-level",
+    languageComplexityLevel: "prior-language-level",
+    processingTimeMultiplier: 2,
+    // Adult/synthesis-sourced presentation supports the baseline never measures.
+    visualSupportLevel: "high",
+    audioSupportRequired: true,
+    responseMode: "partner_assisted",
+    choiceCountMax: 3,
+    instructionChunkSize: "short",
+    requiresReadAloud: true,
+    requiresVisualSchedule: true,
+    requiresSensoryBreaks: true,
+    requiresAAC: true,
+    reducedMotion: true,
+    // Recommendation-applied fields (recommendation-svc apply).
+    preferredSurfaces: ["tablet"],
+    regulationSupports: ["Movement breaks"],
+    sensorySettings: { preset: "low_stimulation" },
+    languageSupports: { glossary: true },
+  };
+  const priorCognitive = {
+    attentionEnduranceMinutes: 8,
+    workingMemorySupport: "high",
+    taskInitiationSupport: "moderate",
+    cognitiveFlexibilitySupport: "light",
+    frustrationTriggers: ["Timed tasks"],
+    calmingStrategies: ["Movement breaks"],
+    motivationThemes: ["dinosaurs"],
+    specialInterests: ["dinosaurs"],
+    functioningLevel: "emerging",
+    tutorStrategy: { pacing: "slow" },
+  };
+  const [prior] = await rows(sql`
+    INSERT INTO learner_adaptive_profiles
+      (tenant_id, learner_id, profile_version, enrolled_grade, target_curriculum_grade,
+       academic_placements, access_profile, cognitive_profile, accommodations,
+       field_provenance, synthesis_profile, revision_reason, review_status,
+       reviewed_by, reviewed_at, assessed_at)
+    VALUES (${tenantId}, ${learnerId}, 1, '3', '3',
+       ${JSON.stringify({ math: { targetGrade: "3", currentIndependentLevel: "1", currentSupportedLevel: "1", currentInstructionalLevel: "1", source: "baseline" } })}::jsonb,
+       ${JSON.stringify(priorAccess)}::jsonb,
+       ${JSON.stringify(priorCognitive)}::jsonb,
+       ${JSON.stringify(accommodations)}::jsonb,
+       ${JSON.stringify(fieldProvenance)}::jsonb,
+       ${JSON.stringify(synthesisProfile)}::jsonb,
+       'recommendation_effect', 'approved', ${reviewerId}, now(), '2026-02-01T09:00:00.000Z')
+    RETURNING id, profile_version
+  `);
+
+  const { sessionId } = await drive(learnerId, alternate);
+  const res = await finalize(learnerId, sessionId);
+  assert.equal(res.statusCode, 200, res.body);
+  const rev = await revisionFor(sessionId);
+  assert.equal(rev.profile_version, prior.profile_version + 1, "append-only: the next version");
+  assert.equal(rev.revision_reason, "baseline");
+  assert.equal(rev.review_status, "approved", "baseline review semantics unchanged");
+  assert.equal(rev.reviewed_by, null, "no reviewer is invented for a baseline revision");
+
+  // The NEW revision governs — and still carries every required accommodation.
+  const governing = await lookupGoverningProfile(db, { tenantId, learnerId });
+  assert.equal(governing.status, "approved");
+  if (governing.status !== "approved") return;
+  assert.equal(governing.revision.id, rev.id, "the re-baseline revision governs");
+  assert.deepEqual(governing.requiredAccommodationSources, [{ accommodation: "Extended time (1.5x)", authority: "iep" }]);
+
+  // Accommodations: all of them, required and adult/recommendation-sourced, verbatim.
+  assert.deepEqual(rev.accommodations, accommodations);
+  // Synthesized EF / regulation data.
+  assert.deepEqual(rev.synthesis_profile, synthesisProfile);
+
+  // Access: the baseline re-measures its own fields…
+  const ap = rev.access_profile;
+  assert.notEqual(ap.readingAccessLevel, "prior-reading-level", "θ-derived reading access level is re-measured");
+  assert.notEqual(ap.languageComplexityLevel, "prior-language-level", "θ-derived language level is re-measured");
+  // D7: the prior's unattributed language level was a baseline's global band,
+  // not an adult cap — retired, and this run's global band is recorded apart.
+  assert.equal(ap.languageComplexityLevel, undefined, "a baseline language band is never carried as a language cap");
+  assert.equal(typeof ap.baselineLanguageLevel, "string", "the global θ band is recorded as baselineLanguageLevel");
+  assert.equal(ap.processingTimeMultiplier, 1, "latency telemetry is re-measured");
+  assert.equal(rev.academic_placements.math.source, "baseline", "placements are re-measured");
+  // …and carries forward everything it does not measure.
+  for (const key of [
+    "visualSupportLevel",
+    "audioSupportRequired",
+    "responseMode",
+    "choiceCountMax",
+    "instructionChunkSize",
+    "requiresReadAloud",
+    "requiresVisualSchedule",
+    "requiresSensoryBreaks",
+    "requiresAAC",
+    "reducedMotion",
+    "preferredSurfaces",
+    "regulationSupports",
+    "sensorySettings",
+    "languageSupports",
+  ] as const) {
+    assert.deepEqual(ap[key], priorAccess[key], `accessProfile.${key} carried forward`);
+  }
+  // Cognitive: the baseline measures none of it — every adult/recommendation value carried.
+  assert.deepEqual(rev.cognitive_profile, priorCognitive);
+
+  // Field provenance travels with the carried assertions; the placements'
+  // provenance does not (this run re-measured them).
+  const fp = rev.field_provenance;
+  assert.deepEqual(fp.accommodations, fieldProvenance.accommodations);
+  assert.deepEqual(fp.accessProfile, fieldProvenance.accessProfile);
+  assert.deepEqual(fp.cognitiveProfile, fieldProvenance.cognitiveProfile);
+  assert.deepEqual(fp["synthesisProfile.strengths"], fieldProvenance["synthesisProfile.strengths"]);
+  assert.deepEqual(fp["recommendation:sensory_setting_change"], fieldProvenance["recommendation:sensory_setting_change"]);
+  assert.equal(fp.academicPlacements, undefined, "re-measured placements do not inherit the prior provenance");
+  // The carry is never silent: provenance cites the revision it came from.
+  const carried = (rev.evidence_provenance as Array<{ source: string; detail: string }>).filter((e) =>
+    e.detail.startsWith("carried forward from governing revision"),
+  );
+  assert.equal(carried.length, 1, JSON.stringify(rev.evidence_provenance));
+  assert.ok(carried[0]!.detail.includes(prior.id), carried[0]!.detail);
+
+  // The prior revision is untouched (append-only lineage).
+  const [priorAfter] = await rows(
+    sql`SELECT accommodations, synthesis_profile, review_status FROM learner_adaptive_profiles WHERE id = ${prior.id}`,
+  );
+  assert.deepEqual(priorAfter.accommodations, accommodations);
+  assert.deepEqual(priorAfter.synthesis_profile, synthesisProfile);
+  assert.equal(priorAfter.review_status, "approved");
 });

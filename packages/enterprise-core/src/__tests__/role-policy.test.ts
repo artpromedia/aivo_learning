@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canAcceptDpa,
   canApproveProfileRecommendation,
+  explainProfileRecommendationApprovalRefusal,
   canExportDistrictCompliance,
   canManageDistrictHierarchy,
   canManageSchoolRoster,
@@ -265,5 +266,131 @@ describe("canApproveProfileRecommendation — delegation matrix (Wave C)", () =>
         }),
       ).toBe(false);
     }
+  });
+});
+
+// ── Typed approval refusals (E1): the UI must be able to tell "this role can
+// never decide this" from "your district has not delegated this yet" from
+// "this goes through the IEP process". ─────────────────────────────────────
+
+describe("explainProfileRecommendationApprovalRefusal — typed refusal codes", () => {
+  const delegated = { teacherApproval: true, caregiverApproval: true };
+  const parentOnly = { teacherApproval: false, caregiverApproval: false };
+
+  it("returns null whenever canApproveProfileRecommendation allows (parent, delegated teacher)", () => {
+    expect(explainProfileRecommendationApprovalRefusal("parent")).toBeNull();
+    expect(
+      explainProfileRecommendationApprovalRefusal("parent", {
+        recType: "delivery_level_change",
+        affectsIep: true,
+      }),
+    ).toBeNull();
+    expect(
+      explainProfileRecommendationApprovalRefusal("teacher", {
+        recType: "delivery_level_change",
+        policy: delegated,
+      }),
+    ).toBeNull();
+  });
+
+  it("approval_role_not_allowed: a role that can never decide (admin, learner, unknown)", () => {
+    for (const role of ["school_admin", "district_admin", "learner", "therapist"] as const) {
+      const refusal = explainProfileRecommendationApprovalRefusal(role, {
+        recType: "delivery_level_change",
+        policy: delegated,
+      });
+      expect(refusal?.code).toBe("approval_role_not_allowed");
+      expect(refusal?.reason.length).toBeGreaterThan(10);
+    }
+    expect(explainProfileRecommendationApprovalRefusal(undefined)?.code).toBe(
+      "approval_role_not_allowed",
+    );
+  });
+
+  it("approval_role_not_allowed: a delegable role on a type outside its delegable set, even when delegated", () => {
+    expect(
+      explainProfileRecommendationApprovalRefusal("teacher", {
+        recType: "sensory_setting_change",
+        policy: delegated,
+      })?.code,
+    ).toBe("approval_role_not_allowed");
+    expect(
+      explainProfileRecommendationApprovalRefusal("caregiver", {
+        recType: "delivery_level_change",
+        policy: delegated,
+      })?.code,
+    ).toBe("approval_role_not_allowed");
+  });
+
+  it("delegation_not_enabled: the role could decide this type if the district delegated it", () => {
+    expect(
+      explainProfileRecommendationApprovalRefusal("teacher", {
+        recType: "delivery_level_change",
+        policy: parentOnly,
+      })?.code,
+    ).toBe("delegation_not_enabled");
+    // No policy supplied (B2C default) is the same answer.
+    expect(
+      explainProfileRecommendationApprovalRefusal("teacher", { recType: "mastery_adjustment" })
+        ?.code,
+    ).toBe("delegation_not_enabled");
+    expect(
+      explainProfileRecommendationApprovalRefusal("caregiver", {
+        recType: "sensory_setting_change",
+        policy: { teacherApproval: true, caregiverApproval: false },
+      })?.code,
+    ).toBe("delegation_not_enabled");
+  });
+
+  it("iep_process_required: a delegable type on an IEP-affecting row, delegated or not", () => {
+    for (const policy of [delegated, parentOnly]) {
+      expect(
+        explainProfileRecommendationApprovalRefusal("teacher", {
+          recType: "delivery_level_change",
+          affectsIep: true,
+          policy,
+        })?.code,
+      ).toBe("iep_process_required");
+    }
+  });
+
+  it("agrees with canApproveProfileRecommendation on the full role x type x policy x IEP matrix", () => {
+    const roles = [
+      "parent",
+      "teacher",
+      "caregiver",
+      "school_admin",
+      "district_admin",
+      "learner",
+      "service",
+      undefined,
+    ] as const;
+    const types = [
+      "delivery_level_change",
+      "tutor_strategy_change",
+      "preferred_surface_change",
+      "mastery_adjustment",
+      "self_regulation_support_add",
+      "sensory_setting_change",
+      "accommodation_add",
+      "functioning_level_change",
+      undefined,
+    ];
+    const policies = [
+      delegated,
+      parentOnly,
+      { teacherApproval: true, caregiverApproval: false },
+      { teacherApproval: false, caregiverApproval: true },
+      undefined,
+    ];
+    for (const role of roles)
+      for (const recType of types)
+        for (const policy of policies)
+          for (const affectsIep of [false, true]) {
+            const ctx = { recType, policy, affectsIep };
+            const allowed = canApproveProfileRecommendation(role as never, ctx);
+            const refusal = explainProfileRecommendationApprovalRefusal(role as never, ctx);
+            expect(refusal === null, JSON.stringify({ role, ...ctx })).toBe(allowed);
+          }
   });
 });

@@ -122,7 +122,7 @@ persisted per session to `adaptive_lesson_plans.access_plan`
 
 | Field | Driving evidence signal | Resolver site |
 |---|---|---|
-| `languageComplexity` | per-subject delivery band (θ-derived) or explicit `languageComplexityLevel` on file | `access-plan.ts:106` |
+| `languageComplexity` | per-subject delivery band (θ-derived), capped only by an ADULT-set `languageComplexityLevel` (one with an adult `languageComplexitySource`); the baseline's global band (`baselineLanguageLevel`) never drives it (D7) | `access-plan.ts` (`adultLanguageComplexityCap`) |
 | `readingDemand` | floor of `readingAccessLevel` and language band — a math lesson can run at band 3 with word problems at reading band 2 | `access-plan.ts:107-109` |
 | `visualSupport` | access profile → functioning level → baseline modality order (`visual` first) | `access-plan.ts:149-152` |
 | `audioSupport` | `requiresReadAloud`/`audioSupportRequired`, baseline reading difficulty, `read_aloud`/`text_to_speech` accommodation tokens, auditory-beats-reading modality order | `access-plan.ts:123-133` |

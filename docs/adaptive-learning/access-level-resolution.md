@@ -13,7 +13,8 @@ prompt/gate layer. Persisted per lesson to `adaptive_lesson_plans.access_plan`.
 
 | Evidence | Effect |
 |---|---|
-| Per-subject delivery band (θ-derived, ≤ enrolled) | `languageComplexityLevel` |
+| Per-subject delivery band (θ-derived, ≤ enrolled; moves with a parent-approved delivery change on that subject) | `languageComplexity` |
+| Adult-set language cap (`accessProfile.languageComplexityLevel` WITH an adult `languageComplexitySource`: parent / teacher / therapist / iep / parent_approved_recommendation) | caps `languageComplexity` (never raises it). An unattributed value — what pre-D7 baselines stored from their GLOBAL θ band — is not a cap and is ignored; the baseline now records that band as `baselineLanguageLevel` (evidence only) |
 | Reading access level (reading-subject placement) | floors `readingDemand` — text difficulty follows what the learner can READ, while objectives stay at the target |
 | Baseline `modalityFit` | visual/audio support ordering |
 | Baseline `frustrationTolerance` | choice count, break policy, session length |
