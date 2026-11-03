@@ -4,6 +4,7 @@ import {
   accessBarrierFor,
   applyRequiredSupportFloor,
   evaluateSupportReadiness,
+  normalizeSupportToken,
   requiredRenderFlags,
   resolveSupportRequirements,
   supportKeyForToken,
@@ -64,6 +65,39 @@ describe("support requirements (support-requirements/1)", () => {
     expect(s.requirements.map((r) => [r.key, r.level])).toEqual([["read_aloud", "required"]]);
     expect(s.unmappedRequired).toEqual([{ token: "sign_language_interpreter", authority: "iep" }]);
     expect(s.requirements[0]!.fadeable).toBe(false);
+  });
+
+  it("D-H: free-text accommodation labels from evidence map through the one shared normalization", () => {
+    for (const label of ["Read aloud", "Text-to-speech", "read-aloud", "READ ALOUD", " text to speech "]) {
+      expect(supportKeyForToken(label)).toBe("read_aloud");
+    }
+    for (const label of ["AAC device", "Augmentative communication", "Augmentative and alternative communication", "AAC (device)"]) {
+      expect(supportKeyForToken(label)).toBe("aac");
+    }
+    expect(normalizeSupportToken("  Text-to-Speech ")).toBe("text_to_speech");
+    expect(supportKeyForToken("Seat near the window")).toBeNull();
+  });
+
+  it("D-H: free-text required entries become required supports; an unknown label is reported, never dropped", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [
+        { token: "Read aloud", authority: "iep" },
+        { token: "Augmentative communication", authority: "therapist" },
+        { token: "Seat near the window", authority: "iep" },
+      ],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(s.requirements.map((r) => [r.key, r.level])).toEqual([
+      ["read_aloud", "required"],
+      ["aac", "required"],
+    ]);
+    expect(s.unmappedRequired).toEqual([{ token: "seat_near_the_window", authority: "iep" }]);
+    const r = evaluateSupportReadiness({ supports: s, served: served({ renderFlags: { readAloudAuto: true } }) });
+    expect(r.reasonCodes).toContain("required_support_unmapped");
+    expect(r.recoveryActions).toContain("request_profile_review");
+    expect(r.check.note).toContain("seat_near_the_window");
   });
 
   it("required outranks recommended and learner-selected; a learner 'off' on a required support is a conflict, not a removal (P08)", () => {

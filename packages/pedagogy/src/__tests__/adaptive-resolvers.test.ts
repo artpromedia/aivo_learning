@@ -343,6 +343,25 @@ describe("resolveAccessLevel — evidence-based presentation", () => {
  *   3. otherwise "touch".
  * An AAC response mode never lowers the language band.
  */
+describe("resolveAccessLevel — free-text read-aloud labels (D-H)", () => {
+  const base = { subjectKey: "math", targetGrade: "4", deliveryLevel: "4", functioningLevel: "STANDARD" };
+
+  it("'Read aloud', 'Text-to-speech', 'read-aloud' all turn audio support on", () => {
+    for (const label of ["Read aloud", "Text-to-speech", "read-aloud", "TTS"]) {
+      const { plan, explanations } = resolveAccessLevel({ ...base, activeAccommodations: [label] });
+      expect(plan.audioSupport).toBe(true);
+      const ra = explanations.find((e) => e.decision === "read-aloud enabled");
+      expect(ra?.evidenceSources[0]?.source).toBe("iep");
+    }
+  });
+
+  it("an unrecognised label moves nothing (it is reported by the support plan, not guessed here)", () => {
+    const withUnknown = resolveAccessLevel({ ...base, activeAccommodations: ["Seat near the window"] });
+    const without = resolveAccessLevel({ ...base, activeAccommodations: [] });
+    expect(withUnknown.plan).toEqual(without.plan);
+  });
+});
+
 describe("resolveAccessLevel — AAC accommodation vs a defaulted response mode (D-G)", () => {
   const base = { subjectKey: "reading", targetGrade: "4", deliveryLevel: "4", functioningLevel: "STANDARD" };
 
@@ -393,6 +412,14 @@ describe("resolveAccessLevel — AAC accommodation vs a defaulted response mode 
     for (const responseMode of ["speech", "typing"] as const) {
       const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode }, activeAccommodations: ["aac"] });
       expect(plan.responseMode).toBe("aac");
+    }
+  });
+
+  it("D-H: free-text AAC labels from evidence are recognised (shared normalization)", () => {
+    for (const label of ["AAC device", "Augmentative communication", "aac-device"]) {
+      const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode: "touch" }, activeAccommodations: [label] });
+      expect(plan.responseMode).toBe("aac");
+      expect(plan.languageComplexity).toBe("4");
     }
   });
 

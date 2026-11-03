@@ -13,6 +13,7 @@
  * runs a leak audit over every derivable output.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import { normalizeSupportToken, SUPPORT_CATALOG, supportKeyForToken } from "@aivo/pedagogy";
 import { umbrellaSubjectKeys } from "@aivo/scoring";
 import { TUTOR_SHELLS } from "./registry.js";
 import type { DifficultyBand, RenderProfile, TutorAdaptationProfile } from "./types.js";
@@ -48,40 +49,36 @@ export interface DeriveAdaptationInput {
 const SUPPORTED_LEVELS = new Set(["SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]);
 const HEAVY_SUPPORT_LEVELS = new Set(["LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]);
 
-/** Accommodation tokens (as stored in brain_states.active_accommodations) → render flags. */
-const ACCOMMODATION_FLAGS: Record<string, keyof RenderProfile> = {
-  read_aloud: "readAloudAuto",
-  read_aloud_auto: "readAloudAuto",
-  text_to_speech: "readAloudAuto",
-  chunking: "chunking",
-  chunked_instruction: "chunking",
-  smaller_steps: "chunking",
-  reduced_choices: "reducedChoices",
-  fewer_choices: "reducedChoices",
-  large_text: "largeText",
-  large_print: "largeText",
-  visual_supports: "visualsFirst",
-  visuals_first: "visualsFirst",
-  picture_supports: "visualsFirst",
-  simplified_language: "simplifiedCopy",
-  simplified_copy: "simplifiedCopy",
-  break_reminders: "breakReminders",
-  frequent_breaks: "breakReminders",
-  movement_breaks: "breakReminders",
+type RenderFlag = keyof Omit<RenderProfile, "supports" | "brainLine">;
+
+/**
+ * Renderer-only flags with no support-catalogue render flag (a confidence
+ * goal is pacing copy, voice input is a response route). Every other
+ * accommodation reaches its flag through the support catalogue below, so
+ * the renderer and the required-support plan cannot disagree.
+ */
+const RENDERER_ONLY_FLAGS: Readonly<Record<string, RenderFlag>> = {
   confidence_goal: "confidenceGoal",
-  extra_time: "extraWaitTime",
-  extended_time: "extraWaitTime",
-  extra_wait_time: "extraWaitTime",
   voice_input: "voiceSupport",
   speech_support: "voiceSupport",
-  reduced_motion: "reducedMotion",
-  calm_motion: "reducedMotion",
-  limit_animations: "reducedMotion",
-  high_contrast: "highContrast",
-  switch_access: "switchScan",
-  switch_scanning: "switchScan",
-  switch_scan: "switchScan",
 };
+
+/**
+ * The RenderProfile flag an accommodation token or free-text label turns on,
+ * or null. Uses the ONE shared normalization + synonym table
+ * (@aivo/pedagogy normalizeSupportToken / supportKeyForToken), so "Read
+ * aloud", "Text-to-speech" and "read_aloud" all mean readAloudAuto. An
+ * unrecognised label sets nothing here and stays on the profile's
+ * `accommodations` list (and, when required, in the support plan's
+ * unmappedRequired) — it is never silently reinterpreted.
+ */
+export function renderFlagForAccommodation(token: string): RenderFlag | null {
+  const normalized = normalizeSupportToken(token);
+  const rendererOnly = RENDERER_ONLY_FLAGS[normalized];
+  if (rendererOnly) return rendererOnly;
+  const key = supportKeyForToken(normalized);
+  return key ? (SUPPORT_CATALOG[key].renderFlag ?? null) : null;
+}
 
 /** Learner-friendly support-chip names (specs/01 §Made-for-you). */
 const SUPPORT_CHIP: Partial<Record<keyof RenderProfile, string>> = {
@@ -112,7 +109,8 @@ export function normalizeAccommodations(raw: unknown): string[] {
       return null;
     })
     .filter((a): a is string => Boolean(a))
-    .map((a) => a.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+    .map((a) => normalizeSupportToken(a))
+    .filter((a) => a.length > 0);
 }
 
 function masteryForSubject(brain: BrainSnapshotLike | null, subject: string): number | null {
@@ -185,10 +183,8 @@ export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdap
     switchScan: false,
   };
   for (const acc of accommodations) {
-    const flag = ACCOMMODATION_FLAGS[acc];
-    if (flag && flag !== "supports" && flag !== "brainLine") {
-      (flags as Record<string, boolean>)[flag] = true;
-    }
+    const flag = renderFlagForAccommodation(acc);
+    if (flag) (flags as Record<string, boolean>)[flag] = true;
   }
   // Functioning-level floor: supported profiles always get the core supports
   // even when accommodations were never itemized.

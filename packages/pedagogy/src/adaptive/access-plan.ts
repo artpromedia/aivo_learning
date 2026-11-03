@@ -22,6 +22,7 @@ import {
   type ResponseMode,
   type ScaffoldTier,
 } from "./types.js";
+import { hasSupportToken } from "./support-requirements.js";
 
 export interface ResolveAccessLevelInput {
   subjectKey: string;
@@ -64,11 +65,6 @@ const RUNG_TO_TIER: Record<number, ScaffoldTier> = {
   0: "independent",
 };
 
-function hasToken(accommodations: readonly string[] | undefined, ...needles: string[]): boolean {
-  if (!accommodations) return false;
-  const lowered = accommodations.map((a) => a.toLowerCase());
-  return needles.some((n) => lowered.some((a) => a.includes(n)));
-}
 
 function bandFloor(a: string, b: string): string {
   const order = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
@@ -126,11 +122,16 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     modalityOrder.includes("auditory") &&
     modalityOrder.includes("reading") &&
     modalityOrder.indexOf("auditory") < modalityOrder.indexOf("reading");
+  // Accommodations are matched through the support catalogue's shared
+  // normalization + synonym table (D-H), so "Read aloud", "Text-to-speech"
+  // and "read-aloud" all mean read_aloud; an unrecognised label moves
+  // nothing here and is reported by the support plan (unmappedRequired).
+  const readAloudAccommodation = hasSupportToken(input.activeAccommodations, "read_aloud");
   const audioSupport =
     access.requiresReadAloud === true ||
     access.audioSupportRequired === true ||
     baseline.readingDifficulty === true ||
-    hasToken(input.activeAccommodations, "read_aloud", "text_to_speech") ||
+    readAloudAccommodation ||
     audioBeatsReading;
   if (audioSupport) {
     explanations.push({
@@ -138,7 +139,7 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
       reason: baseline.readingDifficulty
         ? "the baseline flagged reading difficulty"
         : "accommodations or modality evidence favour audio",
-      evidenceSources: [ev(access.requiresReadAloud || hasToken(input.activeAccommodations, "read_aloud", "text_to_speech") ? "iep" : "baseline", "readAloud evidence")],
+      evidenceSources: [ev(access.requiresReadAloud || readAloudAccommodation ? "iep" : "baseline", "readAloud evidence")],
       confidence: 0.9,
       learnerFacingSummary: "You can listen to anything instead of reading it.",
       parentFacingSummary: "Read-aloud is on for every instruction and question.",
@@ -168,7 +169,7 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
   //   3. Otherwise "touch".
   // The response mode never feeds language complexity or reading demand.
   const profileMode = access.responseMode as ResponseMode | undefined;
-  const aacNeed = access.requiresAAC === true || hasToken(input.activeAccommodations, "aac");
+  const aacNeed = access.requiresAAC === true || hasSupportToken(input.activeAccommodations, "aac");
   const responseMode: ResponseMode = aacNeed
     ? profileMode && AAC_COMPATIBLE_RESPONSE_MODES.has(profileMode)
       ? profileMode

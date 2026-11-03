@@ -398,18 +398,63 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
   },
 };
 
-/** Normalize a stored accommodation token ("Read-Aloud" → "read_aloud"). */
+/**
+ * THE accommodation-token normalization (D-H). Every consumer that matches
+ * an accommodation — this catalogue, the access-plan resolver and the
+ * lesson-shell renderer's flag mapping — goes through it, so a free-text
+ * label from evidence ("Read aloud", "Text-to-speech", "AAC (device)") and a
+ * stored snake_case token mean the same thing everywhere:
+ * lowercase, trim, whitespace / hyphens / slashes → "_", other punctuation
+ * dropped, repeated / edge underscores collapsed.
+ */
 export function normalizeSupportToken(token: string): string {
-  return String(token).trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return String(token)
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\-/]+/g, "_")
+    .replace(/[^a-z0-9_]/g, "")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "");
 }
 
-const TOKEN_INDEX: ReadonlyMap<string, SupportKey> = new Map(
-  SUPPORT_KEYS.flatMap((key) => SUPPORT_CATALOG[key].tokens.map((t) => [t, key] as const)),
-);
+/**
+ * A small, explicit synonym table for free-text labels evidence uses for
+ * the KNOWN supports that are not catalogue tokens. Exact (normalized)
+ * phrases only — nothing is pattern-guessed, so an unrecognised label stays
+ * unmapped and is reported (`unmappedRequired`) for adult review instead of
+ * being read as some other support.
+ */
+export const SUPPORT_TOKEN_SYNONYMS: Readonly<Record<string, SupportKey>> = {
+  audio_support: "read_aloud",
+  read_to_learner: "read_aloud",
+  read_to_student: "read_aloud",
+  aac_system: "aac",
+  augmentative_communication: "aac",
+  augmentative_and_alternative_communication: "aac",
+  augmentative_alternative_communication: "aac",
+  communication_device: "aac",
+  speech_generating_device: "aac",
+  additional_time: "extended_time",
+  time_and_a_half: "extended_time",
+};
 
-/** The canonical support a stored token means, or null when unmapped. */
+const TOKEN_INDEX: ReadonlyMap<string, SupportKey> = new Map([
+  ...SUPPORT_KEYS.flatMap((key) => SUPPORT_CATALOG[key].tokens.map((t) => [t, key] as const)),
+  ...Object.entries(SUPPORT_TOKEN_SYNONYMS),
+]);
+
+/** The canonical support a stored token or free-text label means, or null when unmapped. */
 export function supportKeyForToken(token: string): SupportKey | null {
   return TOKEN_INDEX.get(normalizeSupportToken(token)) ?? null;
+}
+
+/** True when any of the accommodations means one of the given supports. */
+export function hasSupportToken(accommodations: readonly string[] | null | undefined, ...keys: SupportKey[]): boolean {
+  if (!accommodations) return false;
+  return accommodations.some((a) => {
+    const key = supportKeyForToken(a);
+    return key !== null && keys.includes(key);
+  });
 }
 
 /* ---------------------------- Requirements ------------------------------ */
