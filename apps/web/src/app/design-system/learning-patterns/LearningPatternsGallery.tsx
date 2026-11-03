@@ -393,6 +393,7 @@ export default function LearningPatternsGallery({
       <header className="grid gap-2">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p>{t("description")}</p>
+        <Link className="text-link underline" href="/design-system/learning-patterns?nova=count-tag">{t("nova.gallery")}</Link>
         <Link className="text-link underline" href="/design-system">{t("backToDesignSystem")}</Link>
       </header>
       <section className="flex flex-wrap items-end gap-3" aria-label={t("controls")}>

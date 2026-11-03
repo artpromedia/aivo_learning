@@ -13,6 +13,7 @@ import { CoordinatePlaneNative } from "./CoordinatePlaneNative";
 import { FractionLineNative } from "./FractionLineNative";
 import { FunctionGrapherNative } from "./FunctionGrapherNative";
 import { EvidenceHighlighterNative } from "./EvidenceHighlighterNative";
+import { NovaMathBandNative } from "./NovaMathBandNative";
 
 export interface BandActivityNativeProps {
   scene: ClientSceneSpec;
@@ -65,6 +66,9 @@ export function BandActivityNative(props: BandActivityNativeProps) {
 
   let activity: React.ReactNode = null;
   switch (scene.bandActivity?.kind) {
+    case "novaMath":
+      activity = <NovaMathBandNative {...shared} />;
+      break;
     case "fracline":
       activity = <FractionLineNative {...shared} />;
       break;

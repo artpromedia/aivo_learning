@@ -8,6 +8,7 @@
  */
 import type { SceneSpec } from "./scene-spec.js";
 import { interpretNumeric } from "./numeric-interpretation.js";
+import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
 export { interpretNumeric } from "./numeric-interpretation.js";
 export type { NumericGrammar, NumericInterpretation } from "./numeric-interpretation.js";
 
@@ -157,6 +158,11 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
     case "values": {
       const got = response.values;
       if (!got) return "incorrect";
+      if (scene.bandActivity?.kind === "novaMath") {
+        const representation = novaRepresentationCorrect(scene.bandActivity.model, got);
+        if (representation !== null) return representation ? "correct" : "incorrect";
+      }
+      if (answer.equivalence === "fraction") return novaFractionCorrect(answer.expected, got) ? "correct" : "incorrect";
       const keys = Object.keys(answer.expected);
       return keys.length > 0 && keys.every((k) => got[k] === answer.expected[k])
         ? "correct"
@@ -219,4 +225,3 @@ export function expandedZones(
   }
   return [];
 }
-

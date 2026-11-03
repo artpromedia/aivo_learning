@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { locales, type Locale } from "@/i18n/config";
 import { designSystemVisible } from "../visibility";
 import LearningPatternsGallery from "./LearningPatternsGallery";
+import NovaGallery from "./NovaGallery";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -25,14 +26,14 @@ export default async function LearningPatternsPage({
       : path.join(process.cwd(), "apps/web/messages");
   const messages = JSON.parse(await readFile(path.join(messageDirectory, `${locale}.json`), "utf8"));
   const initialState = Object.fromEntries(
-    ["pattern", "register", "level", "rm", "ls", "locale"].flatMap((key) =>
+    ["pattern", "register", "level", "rm", "ls", "locale", "nova"].flatMap((key) =>
       typeof query[key] === "string" ? [[key, query[key] as string]] : [],
     ),
   );
   return (
     <div dir={locale === "ar" ? "rtl" : "ltr"}>
       <NextIntlClientProvider locale={locale} messages={messages}>
-        <LearningPatternsGallery initialState={initialState} />
+        {query.nova ? <NovaGallery initialState={initialState} /> : <LearningPatternsGallery initialState={initialState} />}
       </NextIntlClientProvider>
     </div>
   );

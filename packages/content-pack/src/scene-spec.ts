@@ -25,6 +25,7 @@
  * `answer` — never by a model, never ad hoc in a component (GROUNDRULES).
  */
 import { z } from "zod";
+import { novaMathActivitySchema } from "./nova-math.js";
 
 /**
  * Canonical tutor slugs — mirrors `TutorKey` in
@@ -225,6 +226,7 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("values"),
       expected: z.record(z.string(), z.number()),
+      equivalence: z.literal("fraction").optional(),
     })
     .strict(),
   /** Deterministic simulation of the learner's plan reaches the goal. */
@@ -299,6 +301,7 @@ export type SceneCard = z.infer<typeof sceneCardSchema>;
  * component renders and the scene `answer` evaluates against.
  */
 export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
+  novaMathActivitySchema,
   /** Fraction number line: 0..1 cut into `denominator`, find `numerator`/denominator. */
   z
     .object({
@@ -479,4 +482,3 @@ export function validateSceneSpec(candidate: unknown): SceneSpecValidation {
     issues: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
   };
 }
-

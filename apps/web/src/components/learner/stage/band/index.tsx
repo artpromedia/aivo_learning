@@ -24,6 +24,7 @@ import { CoordinatePlane } from "./CoordinatePlane";
 import { EvidenceHighlighter } from "./EvidenceHighlighter";
 import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
+import { NovaMathBand } from "./NovaMathBand";
 import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
@@ -64,6 +65,8 @@ export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tuto
 
   const activity = (() => {
     switch (scene.bandActivity?.kind) {
+      case "novaMath":
+        return <NovaMathBand {...props} />;
       case "fracline":
         return <FractionLine {...props} />;
       case "angle":

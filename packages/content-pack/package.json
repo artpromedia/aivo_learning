@@ -41,6 +41,21 @@
       "types": "./dist/lessons/index.d.ts",
       "import": "./dist/lessons/index.js",
       "default": "./dist/lessons/index.js"
+    },
+    "./nova-math": {
+      "types": "./dist/nova-math.d.ts",
+      "import": "./dist/nova-math.js",
+      "default": "./dist/nova-math.js"
+    },
+    "./nova-board": {
+      "types": "./dist/nova-board.d.ts",
+      "import": "./dist/nova-board.js",
+      "default": "./dist/nova-board.js"
+    },
+    "./nova-diagram": {
+      "types": "./dist/nova-diagram.d.ts",
+      "import": "./dist/nova-diagram.js",
+      "default": "./dist/nova-diagram.js"
     }
   },
   "files": [

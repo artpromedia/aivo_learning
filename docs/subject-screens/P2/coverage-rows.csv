@@ -1,0 +1,18 @@
+subject,tutor,sub-domain,band,framework codes,skill-graph skill count,designed,built on web,built on native,register-aware,accessibility tested,exemplar content,pattern ID
+Math,Nova,count,Pre-K to 2,ccss.math.k.cc.b.4,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,count-tag; count-peek; count-ten-frame; count-double-frame,P2-COUNT
+Math,Nova,line,Pre-K to 2,ccss.math.k.cc.a.2,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,number-track,P2-LINE
+Math,Nova,line,3 to 5,ccss.math.2.md.b.6; ccss.math.4.nf.c.6,0,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,open-line; decimal-line,P2-LINE
+Math,Nova,bond,Pre-K to 2,ccss.math.k.oa.a.1,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,number-bond,P2-BOND
+Math,Nova,place,Pre-K to 2,ccss.math.k.nbt.a.1,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,base-ten,P2-PLACE
+Math,Nova,place,3 to 5,ccss.math.4.nbt.b.4,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,place-regroup; place-chart,P2-PLACE
+Math,Nova,shape,Pre-K to 2,ccss.math.k.g.b.4; ccss.math.k.g.b.6,2,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,shape-sort; shape-compose,P2-SHAPE
+Math,Nova,shape,3 to 5,ccss.math.4.g.a.3; ccss.math.5.g.a.1,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,symmetry; coordinate,P2-SHAPE
+Math,Nova,measure,Pre-K to 2,ccss.math.k.md.a.1; ccss.math.1.md.b.3; ccss.math.2.md.c.8,2,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,measure-length; measure-balance; measure-clock; measure-coins,P2-MEASURE
+Math,Nova,measure,3 to 5,ccss.math.2.md.a.1; ccss.math.4.md.c.6; ccss.math.3.md.a.2; ccss.math.3.md.a.1,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,measure-ruler-cm; measure-ruler-inch; measure-protractor; measure-scale; measure-liquid; measure-elapsed; measure-units,P2-MEASURE
+Math,Nova,data,Pre-K to 2,ccss.math.k.md.b.3,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,data-picture; data-tally,P2-DATA
+Math,Nova,data,3 to 5,ccss.math.3.md.b.4,0,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,data-bar; data-line-plot,P2-DATA
+Math,Nova,array,3 to 5,ccss.math.3.oa.a.1,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,array-multiply; array-divide,P2-ARRAY
+Math,Nova,tape,3 to 5,ccss.math.4.oa.a.3,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,tape,P2-TAPE
+Math,Nova,fraction,3 to 5,ccss.math.3.nf.a.1; ccss.math.5.nf.a.1; ccss.math.5.nf.b.4,2,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,fraction-strip; fraction-wall; fraction-area; fraction-set; fraction-mixed; fraction-add; fraction-multiply; fraction-decimal-grid,P2-FRACTION
+Math,Nova,solid,3 to 5,ccss.math.3.md.c.7; ccss.math.5.md.c.5,1,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,solid-area; solid-perimeter; solid-volume,P2-SOLID
+Math,Nova,machine,3 to 5,ccss.math.4.oa.c.5,0,P2 gallery,NovaMathWorkbench,NovaMathWorkbenchNative,yes; independent age register,see P2 report,machine,P2-MACHINE

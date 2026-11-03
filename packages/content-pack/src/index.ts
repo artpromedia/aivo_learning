@@ -210,6 +210,10 @@ export {
 } from "./seeds/index.js";
 
 export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+export * from "./nova-math.js";
+export * from "./nova-board.js";
+export * from "./nova-diagram.js";
+export * from "./nova-exemplars.js";
 export {
   DOMAIN_TASK_GALLERY_FIXTURES,
   GALLERY_CARD_SKILL_IDS,

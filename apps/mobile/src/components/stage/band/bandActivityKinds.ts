@@ -1,4 +1,5 @@
 export const BAND_ACTIVITY_KINDS = [
+  "novaMath",
   "fracline",
   "angle",
   "balance",
