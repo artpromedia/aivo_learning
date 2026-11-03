@@ -7,8 +7,13 @@
  * portable, byte-stable stand-in for the on-disk Parquet layout that a real
  * parquet writer (e.g. parquetjs) drops in behind this same interface in
  * production. PDF renders the HTML template (see ./pdf.ts).
+ *
+ * Role-report exports (round 2 / D2) are promised as real PDFs, so they use
+ * the dependency-free text-PDF writer (./pdf-document.ts) through
+ * `encodeRoleReportPdf` below rather than the HTML/Playwright path.
  */
 import type { ReportColumn } from "../registry/types.js";
+import { renderTextPdf, type PdfDocumentInput } from "./pdf-document.js";
 
 export interface EncodedReport {
   buffer: Buffer;
@@ -68,3 +73,15 @@ export const FORMAT_META: Record<string, { contentType: string; extension: strin
   parquet: { contentType: "application/vnd.apache.parquet", extension: "parquet" },
   pdf: { contentType: "application/pdf", extension: "pdf" },
 };
+
+/** Role-report PDF (always application/pdf; see ./pdf-document.ts). */
+export function encodeRoleReportPdf(doc: PdfDocumentInput): EncodedReport & { pages: number; replacedChars: number } {
+  const rendered = renderTextPdf(doc);
+  return {
+    buffer: rendered.buffer,
+    contentType: FORMAT_META.pdf.contentType,
+    extension: FORMAT_META.pdf.extension,
+    pages: rendered.pages,
+    replacedChars: rendered.replacedChars,
+  };
+}

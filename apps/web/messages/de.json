@@ -1,7 +1,4 @@
 {
-  "brand": {
-    "logoAlt": "Aivo Learning"
-  },
   "tutorAvailability": {
     "available": "Bereit zum Lernen",
     "locked_by_plan": "Bitte einen Erwachsenen um Freischaltung",
@@ -5061,7 +5058,16 @@
       "aiProcessingStateOn": "Partner-KI ist aktiviert. Du kannst sie jederzeit deaktivieren; der Lernende wird weiterhin mit Aivos eigenen Modellen unterstützt.",
       "aiProcessingStateOff": "Partner-KI ist deaktiviert. Nichts aus den Lektionen dieses Lernenden wird an externe KI-Anbieter gesendet.",
       "aiProcessingSavedOn": "Partner-KI aktiviert.",
-      "aiProcessingSavedOff": "Partner-KI deaktiviert."
+      "aiProcessingSavedOff": "Partner-KI deaktiviert.",
+      "consentState": {
+        "active": "Einwilligung aktiv",
+        "notGiven": "Keine Einwilligung erteilt",
+        "aiOn": "Drittanbieter-KI aktiviert",
+        "aiOff": "Drittanbieter-KI deaktiviert",
+        "loading": "Einwilligungsstatus wird geprüft…",
+        "unavailable": "Einwilligungsstatus nicht verfügbar",
+        "actionCompleted": "Aktion abgeschlossen."
+      }
     },
     "recommendations": {
       "accept": "Annehmen",
@@ -12678,18 +12684,6 @@
         "unselected": {
           "title": "Wählen Sie den Weg, der zu Ihrer Art der Lernbegleitung passt.",
           "body": "Familien starten in wenigen Minuten kostenlos. Institutionen konzipieren einen kostenpflichtigen Piloten mit von Anfang an festgelegten Erfolgskriterien. Partner bringen Aivo zu den Lernenden, die sie betreuen."
-        },
-        "family": {
-          "title": "Starten Sie noch heute mit Ihrem Kind auf Aivo Free.",
-          "body": "Ein echter kostenloser Tarif: keine Karte, keine Test-Uhr. Wechseln Sie nur dann zu einem bezahlten Tarif, wenn Sie es möchten – jederzeit kündbar."
-        },
-        "institution": {
-          "title": "Bringen Sie einen kostenpflichtigen Piloten zu Ihrer Fördergruppe.",
-          "body": "Ein 4-wöchiger Readiness-Pilot oder ein Semester-Ergebnispilot – mit vor der Umsetzung definierten Erfolgskriterien und Evidenz, die gemeinsam mit Ihrem Führungssponsor geprüft wird."
-        },
-        "partner": {
-          "title": "Fördern Sie den Zugang, betreiben Sie einen Piloten oder kooperieren Sie in der Forschung.",
-          "body": "Stiftungen, Interessenverbände, Anbieter und Bildungsbehörden gehen mit Aivo eine Partnerschaft ein, um Lernende zu erreichen, die tägliche Unterstützung am dringendsten brauchen."
         }
       },
       "freeAssessment": {
@@ -21800,7 +21794,14 @@
         "learner": "Lernender: {learner}",
         "unavailable": "Diese Seite kann nicht aus der App geöffnet werden.",
         "open": "Im Browser öffnen",
-        "cancel": "Abbrechen"
+        "cancel": "Abbrechen",
+        "pending": "Warten auf Bestätigung",
+        "checkAgain": "Erneut prüfen",
+        "checking": "Bestätigung wird geprüft…",
+        "confirmed": "Im Web bestätigt um {time}.",
+        "expired": "Diese Bestätigung ist abgelaufen. Öffne die Seite erneut, um einen neuen Beleg zu erhalten.",
+        "confirmationUnavailable": "Bestätigung nicht verfügbar",
+        "confirmationRetry": "Bestätigung erneut versuchen"
       }
     },
     "roleName": {
@@ -30634,5 +30635,54 @@
     "teacherGradebook": {
       "noScoreYet": "Für diese lernende Person wurden noch keine benoteten Arbeiten zurückgegeben."
     }
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "Vorgangsbeleg",
+      "operationId": "Vorgangs-ID",
+      "actor": "Akteur",
+      "actorUnknown": "Name des Akteurs nicht erfasst",
+      "audit": "Auditstatus",
+      "delivery": "Zustellstatus",
+      "open": "Beleg ansehen",
+      "unavailable": "Beleg nicht verfügbar",
+      "auditStates": {
+        "pending": "Audit ausstehend",
+        "confirmed": "Audit bestätigt",
+        "delayed": "Audit verzögert",
+        "failed": "Audit fehlgeschlagen",
+        "unknown": "Auditstatus nicht verfügbar"
+      },
+      "deliveryStates": {
+        "none": "Keine Zustellung angefordert",
+        "queued": "Zustellung eingereiht",
+        "delivering": "Zustellung läuft",
+        "delivered": "Zugestellt",
+        "partial": "Teilweise zugestellt",
+        "failed": "Zustellung fehlgeschlagen",
+        "unknown": "Zustellstatus nicht verfügbar"
+      }
+    },
+    "cancel": "Abbrechen",
+    "deactivate": "Zugriff deaktivieren",
+    "revoke": "Einladung widerrufen",
+    "deactivateBody": "Beendet den Zugriff dieser Person und widerruft Aktualisierungssitzungen. Bestehende Zugriffstoken laufen innerhalb von 15 Minuten ab.",
+    "revokeBody": "Diese Einladung widerrufen? Sie kann dann nicht mehr angenommen werden.",
+    "reason": "Begründung (optional)",
+    "reasonInvalid": "Die Begründung darf höchstens 500 Zeichen umfassen.",
+    "counter": "{count}/{max} Zeichen",
+    "failed": "Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+    "working": "Wird bearbeitet…",
+    "errors": {
+      "staff_not_found": "Diese Person wurde in Ihrem Bezirk oder Ihrer Schule nicht gefunden.",
+      "self_action": "Sie können Ihren eigenen Zugriff hier nicht deaktivieren.",
+      "district_admin_protected": "Verwalten Sie Bezirksadministratoren in der entsprechenden Konsole.",
+      "already_deactivated": "Der Zugriff dieser Person ist bereits deaktiviert. Aktualisieren Sie die Ansicht.",
+      "invite_not_found": "Diese Einladung wurde nicht gefunden.",
+      "invite_already_accepted": "Diese Einladung wurde bereits angenommen und kann nicht widerrufen werden."
+    }
+  },
+  "brand": {
+    "logoAlt": "Aivo Learning"
   }
 }

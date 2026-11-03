@@ -1,0 +1,289 @@
+/**
+ * Parent channel delivery for care-team recommendation tasks, and the
+ * bounded retry of failed deliveries (D13b).
+ *
+ * The notifier records one durable `notification_tasks` row per recipient
+ * and, for parents, calls comms-svc's
+ * `POST /api/comms/internal/recommendation-pending` (in-app + email). A
+ * failed call marks the task `failed` with `deliverAfter` = now + backoff.
+ * `retryFailedNotificationDeliveriesOnce` (a fleet-safe cron in server.ts:
+ * advisory lock + run ledger, so one replica sweeps at a time) retries those
+ * tasks:
+ *
+ *   - only once `deliverAfter` has passed (exponential-ish backoff);
+ *   - at most NOTIFY_RETRY_MAX_ATTEMPTS attempts in total (the in-line
+ *     attempt counts as the first); an exhausted task stays `failed` — the
+ *     task center keeps showing the honest "delivery failed" state;
+ *   - only while the recommendation still awaits review (PENDING /
+ *     READY_FOR_REVIEW, not past its expiry) — a decided, expired, withdrawn
+ *     or superseded recommendation is never re-announced;
+ *   - only within NOTIFY_RETRY_WINDOW_MS of the task's creation.
+ *
+ * Double-send safety: comms-svc suppresses a second recommendation_pending
+ * notification for the same parent × learner within 24h (durable digest on
+ * parent_in_app_notifications). An earlier attempt that actually landed in
+ * comms (e.g. comms wrote the notification but the response was lost) did
+ * so at or after the task's creation, and every retry happens strictly
+ * less than 24h after creation (window < digest), so such a retry is
+ * answered `suppressed` — never a second in-app row or email. Every retry
+ * also carries the original attempt's idempotency key.
+ *
+ * Scope: only `recommendation_ready_for_review` parent tasks are retried —
+ * the pending-review announcement is what comms' recommendation-pending
+ * route exists for, and "no longer pending" ends its relevance.
+ */
+import { and, asc, eq, gt, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { learners, notificationTasks, profileRecommendationsV2, users } from "@aivo/db";
+import { callInternalService } from "@aivo/security";
+
+const COMMS_SVC_URL = process.env.COMMS_SVC_URL ?? "http://localhost:3007";
+const SOURCE_SERVICE = "recommendation-svc";
+
+/** Total attempts per task, the in-line delivery included. */
+export const NOTIFY_RETRY_MAX_ATTEMPTS = 5;
+/** Delay before the next attempt, indexed by attempts already made. */
+const BACKOFF_MS = [5 * 60_000, 15 * 60_000, 60 * 60_000, 4 * 60 * 60_000];
+/**
+ * Retries happen only this long after the task was created. MUST stay
+ * below comms-svc's 24h recommendation_pending digest (see header).
+ */
+export const NOTIFY_RETRY_WINDOW_MS = 20 * 60 * 60_000;
+/** Kinds whose failed parent delivery the sweep retries. */
+export const RETRYABLE_NOTIFY_KINDS = ["recommendation_ready_for_review"] as const;
+/** Recommendation states in which the pending notice is still relevant. */
+const AWAITING_REVIEW_STATUSES = ["PENDING", "READY_FOR_REVIEW"];
+
+/** Backoff after `attemptsMade` attempts (1 = after the in-line attempt). */
+export function notifyRetryBackoffMs(attemptsMade: number): number {
+  const i = Math.min(Math.max(attemptsMade, 1), BACKOFF_MS.length) - 1;
+  return BACKOFF_MS[i]!;
+}
+
+export interface ParentNoticeInput {
+  tenantId: string;
+  idempotencyKey: string;
+  parentId: string;
+  parentEmail: string | null;
+  learnerId: string;
+  learnerName: string | null;
+  title: string;
+}
+
+/** One comms-svc recommendation-pending call. Never throws. */
+export async function deliverParentRecommendationNotice(
+  input: ParentNoticeInput,
+): Promise<{ ok: true } | { ok: false; error: string; status: number | null }> {
+  const result = await callInternalService({
+    serviceName: SOURCE_SERVICE,
+    audience: "comms-svc",
+    url: `${COMMS_SVC_URL}/api/comms/internal/recommendation-pending`,
+    tenantId: input.tenantId,
+    idempotencyKey: input.idempotencyKey,
+    body: {
+      parentId: input.parentId,
+      parentEmail: input.parentEmail,
+      learnerId: input.learnerId,
+      learnerName: input.learnerName,
+      count: 1,
+      topTitle: input.title,
+    },
+  });
+  return result.ok ? { ok: true } : { ok: false, error: result.error, status: result.status };
+}
+
+/** The task-row patch recording delivery attempt number `attempt`. */
+export function deliveryAttemptPatch(
+  attempt: number,
+  outcome: { ok: true } | { ok: false; error: string },
+  now: Date,
+): Record<string, unknown> {
+  if (outcome.ok) {
+    return {
+      status: "delivered",
+      deliveredAt: now,
+      attempts: attempt,
+      lastError: null,
+      deliverAfter: null,
+      updatedAt: now,
+    };
+  }
+  return {
+    status: "failed",
+    attempts: attempt,
+    lastError: outcome.error,
+    // Exhausted → no next attempt is scheduled.
+    deliverAfter:
+      attempt >= NOTIFY_RETRY_MAX_ATTEMPTS
+        ? null
+        : new Date(now.getTime() + notifyRetryBackoffMs(attempt)),
+    updatedAt: now,
+  };
+}
+
+interface LogLike {
+  info: (obj: object, msg?: string) => void;
+  warn: (obj: object, msg?: string) => void;
+}
+
+export interface RetrySweepResult {
+  attempted: number;
+  delivered: number;
+  failed: number;
+  exhausted: number;
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  const e = err as { code?: string; cause?: { code?: string } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+/**
+ * One retry pass over failed parent deliveries that are due. Safe to run
+ * concurrently with the in-line notifier (it only touches `failed` rows)
+ * and guarded per row (attempts compare-and-set) against a second sweeper.
+ */
+export async function retryFailedNotificationDeliveriesOnce(
+  dbLike: unknown,
+  log: LogLike,
+  options: {
+    now?: Date;
+    batchSize?: number;
+    /** Narrow the pass to one tenant (operator re-drive / tests). */
+    tenantId?: string;
+  } = {},
+): Promise<RetrySweepResult> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const now = options.now ?? new Date();
+  const batchSize = options.batchSize ?? 100;
+  const result: RetrySweepResult = { attempted: 0, delivered: 0, failed: 0, exhausted: 0 };
+
+  const due = await db
+    .select({
+      id: notificationTasks.id,
+      tenantId: notificationTasks.tenantId,
+      learnerId: notificationTasks.learnerId,
+      audienceUserId: notificationTasks.audienceUserId,
+      kind: notificationTasks.kind,
+      title: notificationTasks.title,
+      recommendationId: notificationTasks.recommendationId,
+      dedupeKey: notificationTasks.dedupeKey,
+      attempts: notificationTasks.attempts,
+    })
+    .from(notificationTasks)
+    .innerJoin(
+      profileRecommendationsV2,
+      eq(profileRecommendationsV2.id, notificationTasks.recommendationId),
+    )
+    .where(
+      and(
+        eq(notificationTasks.status, "failed"),
+        eq(notificationTasks.audienceRole, "parent"),
+        inArray(notificationTasks.kind, [...RETRYABLE_NOTIFY_KINDS]),
+        lt(notificationTasks.attempts, NOTIFY_RETRY_MAX_ATTEMPTS),
+        or(isNull(notificationTasks.deliverAfter), lte(notificationTasks.deliverAfter, now)),
+        gt(notificationTasks.createdAt, new Date(now.getTime() - NOTIFY_RETRY_WINDOW_MS)),
+        inArray(profileRecommendationsV2.status, AWAITING_REVIEW_STATUSES),
+        or(isNull(profileRecommendationsV2.expiresAt), gt(profileRecommendationsV2.expiresAt, now)),
+        // A live sibling task for the same recipient × recommendation × kind
+        // already covers this notice.
+        sql`NOT EXISTS (
+          SELECT 1 FROM notification_tasks s
+          WHERE s.dedupe_key = ${notificationTasks.dedupeKey}
+            AND s.status IN ('pending', 'delivered')
+            AND s.id <> ${notificationTasks.id}
+        )`,
+        ...(options.tenantId ? [eq(notificationTasks.tenantId, options.tenantId)] : []),
+      ),
+    )
+    .orderBy(asc(notificationTasks.createdAt))
+    .limit(batchSize);
+
+  for (const task of due as Array<{
+    id: string;
+    tenantId: string;
+    learnerId: string | null;
+    audienceUserId: string | null;
+    kind: string;
+    title: string;
+    recommendationId: string;
+    dedupeKey: string | null;
+    attempts: number;
+  }>) {
+    if (!task.audienceUserId || !task.learnerId) continue;
+    try {
+      const [parent] = await db
+        .select({ email: users.email })
+        .from(users)
+        .where(eq(users.id, task.audienceUserId));
+      const [learner] = await db
+        .select({ name: learners.name })
+        .from(learners)
+        .where(eq(learners.id, task.learnerId));
+      result.attempted += 1;
+      const outcome = await deliverParentRecommendationNotice({
+        tenantId: task.tenantId,
+        idempotencyKey:
+          task.dedupeKey ?? `${task.kind}:${task.recommendationId}:${task.audienceUserId}`,
+        parentId: task.audienceUserId,
+        parentEmail: parent?.email ?? null,
+        learnerId: task.learnerId,
+        learnerName: learner?.name ?? null,
+        title: task.title,
+      });
+      const attempt = task.attempts + 1;
+      const casGuard = and(
+        eq(notificationTasks.id, task.id),
+        eq(notificationTasks.status, "failed"),
+        eq(notificationTasks.attempts, task.attempts),
+      );
+      try {
+        await db
+          .update(notificationTasks)
+          .set(deliveryAttemptPatch(attempt, outcome, new Date()))
+          .where(casGuard);
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err;
+        // A sibling row with the same dedupe key became live meanwhile.
+        await db
+          .update(notificationTasks)
+          .set({ status: "suppressed", attempts: attempt, updatedAt: new Date() })
+          .where(casGuard);
+      }
+      if (outcome.ok) {
+        result.delivered += 1;
+      } else {
+        result.failed += 1;
+        if (attempt >= NOTIFY_RETRY_MAX_ATTEMPTS) {
+          result.exhausted += 1;
+          log.warn(
+            {
+              event: "recommendation.notify_retry_exhausted",
+              taskId: task.id,
+              recommendationId: task.recommendationId,
+              attempts: attempt,
+              error: outcome.error,
+            },
+            "[recommendation-notifier] parent delivery failed after the final retry",
+          );
+        }
+      }
+    } catch (err) {
+      log.warn(
+        {
+          event: "recommendation.notify_retry_error",
+          taskId: task.id,
+          err: err instanceof Error ? err.message : String(err),
+        },
+        "[recommendation-notifier] retry pass failed for task",
+      );
+    }
+  }
+  if (result.attempted > 0) {
+    log.info(
+      { event: "recommendation.notify_retry", ...result },
+      "[recommendation-notifier] failed-delivery retry pass complete",
+    );
+  }
+  return result;
+}

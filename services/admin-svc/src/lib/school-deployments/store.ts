@@ -21,6 +21,7 @@
  * Nothing in this module reads or returns a learner id.
  */
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { projectLaunchScope } from "./launch-scope.js";
 import {
   SCHOOL_DEPLOYMENT_MILESTONE_KEYS,
   SCHOOL_DEPLOYMENT_REVIEW_OUTCOMES,
@@ -218,6 +219,40 @@ export async function listDeployments(db: any, filter: { tenantId?: string; stat
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(desc(schoolDeployments.createdAt))
     .limit(200);
+}
+
+/**
+ * Addendum C6 — searchable keyset page of deployments, newest first.
+ * `q` matches the school contact's name/email, the tenant name or the
+ * school name; the keyset is (created_at at ms precision, id).
+ */
+export async function listDeploymentsPage(
+  db: any,
+  filter: { tenantId?: string; status?: string; q?: string | null; after?: { t: string; id: string } | null; limit: number },
+): Promise<{ rows: DeploymentRow[]; hasMore: boolean }> {
+  const createdMs = sql`date_trunc('milliseconds', ${schoolDeployments.createdAt})`;
+  const conds: any[] = [];
+  if (filter.tenantId) conds.push(eq(schoolDeployments.tenantId, filter.tenantId));
+  if (filter.status) conds.push(eq(schoolDeployments.status, filter.status));
+  if (filter.q) {
+    const pat = `%${filter.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    conds.push(sql`(
+      ${schoolDeployments.schoolContact}->>'name' ILIKE ${pat}
+      OR ${schoolDeployments.schoolContact}->>'email' ILIKE ${pat}
+      OR EXISTS (SELECT 1 FROM tenants t WHERE t.id = ${schoolDeployments.tenantId} AND t.name ILIKE ${pat})
+      OR EXISTS (SELECT 1 FROM schools sc WHERE sc.id = ${schoolDeployments.schoolId} AND sc.name ILIKE ${pat})
+    )`);
+  }
+  if (filter.after) {
+    conds.push(sql`(${createdMs}, ${schoolDeployments.id}) < (${filter.after.t}::timestamp, ${filter.after.id}::uuid)`);
+  }
+  const rows: DeploymentRow[] = await db
+    .select()
+    .from(schoolDeployments)
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(sql`${createdMs} DESC`, sql`${schoolDeployments.id} DESC`)
+    .limit(filter.limit + 1);
+  return { rows: rows.slice(0, filter.limit), hasMore: rows.length > filter.limit };
 }
 
 export async function loadMilestones(db: any, deploymentId: string): Promise<MilestoneRow[]> {
@@ -555,6 +590,8 @@ export function deploymentView(row: DeploymentRow) {
     aivoOwnerUserId: row.aivoOwnerUserId,
     aivoOwnerRole: row.aivoOwnerRole,
     launchScope: row.launchScope,
+    /** Addendum C6: typed launch-scope.v1 projection (additive). */
+    launchScopeConfig: projectLaunchScope(row.launchScope),
     objectives: row.objectives,
     milestonePlan: row.milestonePlan,
     reviewSchedule: row.reviewSchedule,

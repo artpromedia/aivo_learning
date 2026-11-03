@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
 import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
+import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
+import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";
 import {
   LIFECYCLE_META,
   getProvider,
@@ -24,8 +28,12 @@ import {
  * row version — a stale edit is a 409 the operator sees, not a silent
  * overwrite.
  */
-export function ProviderEditor({ providerId }: { providerId: string }) {
+export function ProviderEditor({ providerId, operator }: { providerId: string; operator: Operator }) {
   const t = useTranslations("platformB.providerDetail");
+  const copy = useTranslations("platformMutations");
+  const stepUp = useStepUp(operator);
+  const [mutationReceipt, setMutationReceipt] = useState<{ value: MutationReceipt | null } | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [provider, setProvider] = useState<ProviderRow | null>(null);
   const [receipts, setReceipts] = useState<TestReceipt[]>([]);
   const [familyCapabilities, setFamilyCapabilities] = useState<string[]>([]);
@@ -135,16 +143,28 @@ export function ProviderEditor({ providerId }: { providerId: string }) {
   }
 
   async function publish() {
-    if (!provider) return;
+    if (!provider || busy) return;
+    const idempotencyKey = crypto.randomUUID();
     setBusy(true);
     setError(null);
-    const result = await publishProvider(provider.id);
+    setNotice(null);
+    setMutationReceipt(null);
+    setPublishError(null);
+    setPublishImpact(null);
+    let failure: string | undefined;
+    const outcome = await stepUp.run("integration.provider.publish", t("publish"), async (token) => {
+      const result = await publishProvider(provider.id, token, idempotencyKey);
+      if (result.status === "success") {
+        setMutationReceipt({ value: result.data.receipt });
+        setPublishImpact({ affectedConnections: result.data.affectedConnections, scopeDelta: result.data.scopeDelta });
+      } else if (result.status === "error" && result.code === "not_validated") failure = copy("errors.not_validated");
+      return result;
+    });
     setBusy(false);
-    if (result.status === "success") {
-      setPublishImpact({ affectedConnections: result.data.affectedConnections, scopeDelta: result.data.scopeDelta });
+    if (outcome.status === "succeeded") {
       await load();
-    } else {
-      setError(t("publishRefused"));
+    } else if (outcome.status === "failed") {
+      setPublishError(failure ?? outcome.message);
     }
   }
 
@@ -159,6 +179,10 @@ export function ProviderEditor({ providerId }: { providerId: string }) {
 
   return (
     <div className="space-y-4">
+      {stepUp.node}
+      {mutationReceipt ? <MutationReceiptPanel receipt={mutationReceipt.value} /> : null}
+      {publishError ? <p role="alert" className="text-sm text-internal">{publishError}</p> : null}
+      <CrossServiceRead kind="provider" id={providerId} />
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

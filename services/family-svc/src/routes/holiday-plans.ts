@@ -1076,7 +1076,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const { learnerId, planId } = request.params as { learnerId: string; planId: string };
       if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
       const plan = await loadPlan(learnerId, planId);
-      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
       const plan_ = await assemblePlan(db, plan, await prefsFor(learnerId));
       return { ...plan_, readOnly: !ctx.owns };
     },
@@ -1328,7 +1328,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         expectedVersion?: unknown;
       };
       const plan = await loadPlan(learnerId, planId);
-      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
       if (plan.status !== "DRAFT") {
         return reply.code(409).send({ error: `A ${plan.status} plan cannot be edited — replan instead`, code: "not_draft" });
       }
@@ -1417,7 +1417,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "toDate must be a YYYY-MM-DD date" });
       }
       const plan = await loadPlan(learnerId, planId);
-      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
       if (plan.status !== "DRAFT") {
         return reply.code(409).send({ error: `A ${plan.status} plan cannot be edited — replan instead`, code: "not_draft" });
       }
@@ -1524,7 +1524,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     const { learnerId, planId } = request.params as { learnerId: string; planId: string };
     if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
     const plan = await loadPlan(learnerId, planId);
-    if (!plan) return reply.code(404).send({ error: "Plan not found" });
+    if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
     const body = (request.body ?? {}) as { expectedVersion?: unknown };
     const expectedVersion = Number.parseInt(String(body.expectedVersion ?? ""), 10);
     const outcome = await transitionHolidayPlan(db, {
@@ -1641,7 +1641,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
       const body = (request.body ?? {}) as { reason?: unknown; days?: unknown };
       const plan = await loadPlan(learnerId, planId);
-      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
       if (!["ACTIVE", "PAUSED"].includes(plan.status)) {
         return reply.code(409).send({
           error: `Only an active or paused plan can be replanned (this one is ${plan.status})`,
@@ -1796,7 +1796,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     const { learnerId, planId } = request.params as { learnerId: string; planId: string };
     if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
     const plan = await loadPlan(learnerId, planId);
-    if (!plan) return reply.code(404).send({ error: "Plan not found" });
+    if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
     if (plan.status === "ENDED") {
       return { planId, status: "ENDED", idempotent: true };
     }

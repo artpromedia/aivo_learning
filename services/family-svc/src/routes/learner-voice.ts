@@ -296,6 +296,44 @@ function shareView(row: any, opts: { forLearner: boolean }) {
   };
 }
 
+/**
+ * C1 (mobile ParentSupportRequests): the adult inbox reads `preview[field]`
+ * for a support card's four lists, so an absent or non-array field used to
+ * read as "the learner shared nothing". The adult read now guarantees
+ * `preview` is an object, every list field of its kind is an array, and
+ * `previewErrors` (always present, `[]` when whole) names any field the
+ * stored projection did not carry (`missing`) or carried in the wrong shape
+ * (`malformed`) — a broken field is never shown as an empty one.
+ */
+export const PREVIEW_LIST_FIELDS: Record<string, readonly string[]> = {
+  support_card: ["strengths", "preferences", "usefulSupports", "requests"],
+  goal: ["objectiveRefs"],
+  reflection: [],
+};
+
+export type PreviewFieldError = { field: string; code: "missing" | "malformed" | "preview_unreadable" };
+
+export function normalizeSharePreview(
+  subjectKind: string,
+  raw: unknown,
+): { preview: Record<string, unknown>; previewErrors: PreviewFieldError[] } {
+  const listFields = PREVIEW_LIST_FIELDS[subjectKind] ?? [];
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    const preview: Record<string, unknown> = {};
+    for (const field of listFields) preview[field] = [];
+    return { preview, previewErrors: [{ field: "*", code: "preview_unreadable" }] };
+  }
+  const preview: Record<string, unknown> = { ...(raw as Record<string, unknown>) };
+  const previewErrors: PreviewFieldError[] = [];
+  for (const field of listFields) {
+    const value = preview[field];
+    if (Array.isArray(value)) continue;
+    previewErrors.push({ field, code: value === undefined || value === null ? "missing" : "malformed" });
+    preview[field] = [];
+  }
+  return { preview, previewErrors };
+}
+
 function reviewItemView(row: any, opts: { forLearner: boolean }) {
   const base = {
     id: row.id,
@@ -869,9 +907,25 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   app.get<{ Params: { learnerId: string } }>("/api/family/learners/:learnerId/voice/shared", { schema: S.adultSharedVoiceSchema }, async (request, reply) => {
     const adult = await requireAdultVoiceAccess(db, request, reply, request.params.learnerId, ADULT_VOICE_RELATIONSHIPS);
     if (!adult) return;
-    const shares = await visibleShares(adult.subject, adult.claims.sub, adult.relationships);
-    await audit(db, request, adult.claims, adult.subject, "LEARNER_VOICE_SHARED_READ", null, { relationship: adult.relationship, count: shares.length });
-    return { contract: CONTRACT, shares: shares.map((s: any) => shareView(s, { forLearner: false })) };
+    let shares: any[];
+    try {
+      shares = await visibleShares(adult.subject, adult.claims.sub, adult.relationships);
+      await audit(db, request, adult.claims, adult.subject, "LEARNER_VOICE_SHARED_READ", null, { relationship: adult.relationship, count: shares.length });
+    } catch (err) {
+      // C1: a failed read is a typed 503, never an empty inbox.
+      request.log?.error({ err: (err as Error)?.message }, "learner-voice shared read unavailable");
+      return voiceError(reply, 503, "temporarily_unavailable", "shared requests could not be read right now", { retryable: true });
+    }
+    return {
+      contract: CONTRACT,
+      // Additive (C1): explicit list state and read time.
+      state: shares.length === 0 ? "empty" : "ok",
+      readAt: new Date().toISOString(),
+      shares: shares.map((s: any) => ({
+        ...shareView(s, { forLearner: false }),
+        ...normalizeSharePreview(String(s.subjectKind), s.preview),
+      })),
+    };
   });
 
   app.post<{ Params: { learnerId: string; id: string }; Body: { status?: string } }>(

@@ -683,6 +683,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
       type TxOutcome =
         | { kind: "not_found" }
         | { kind: "forbidden" }
+        | { kind: "released"; releasedAt: Date | string }
         | { kind: "invalid_school" }
         | { kind: "unbound" }
         | { kind: "invalid_postal_code" }
@@ -711,11 +712,21 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
             return { kind: "forbidden" };
           }
+          // Round 2 / R: a learner released from the district is no longer
+          // the district's. Its school/district admins cannot edit the
+          // affiliation, and nobody can attach the learner to one of that
+          // district's campuses again through this route.
+          if (learner.districtReleasedAt && isAdmin && user.role !== "PLATFORM_ADMIN") {
+            return { kind: "released", releasedAt: learner.districtReleasedAt };
+          }
 
           // A tenant school id must exist in the learner's tenant — school
           // affiliation can never point at another tenant's school.
           const resolved = await resolveTenantSchoolId(tx, learner.tenantId, body.schoolId);
           if (resolved === "invalid_school") return { kind: "invalid_school" };
+          if (learner.districtReleasedAt && resolved) {
+            return { kind: "released", releasedAt: learner.districtReleasedAt };
+          }
           const schoolId = resolved;
 
           const externalSchool =
@@ -1145,6 +1156,12 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           return reply.status(404).send({ error: "Learner not found" });
         case "forbidden":
           return reply.status(403).send({ error: "Not authorized" });
+        case "released":
+          return reply.status(403).send({
+            error: "This learner was released from the district; school and district access has ended",
+            code: "learner_released",
+            releasedAt: new Date(outcome.releasedAt).toISOString(),
+          });
         case "invalid_school":
           return reply.status(400).send({ error: "invalid_school" });
         case "unbound":
@@ -1204,6 +1221,15 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
       }
       if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
         return reply.status(403).send({ error: "Not authorized" });
+      }
+      // Round 2 / R: the district's admins lose access to a released
+      // learner; the parent keeps reading the history.
+      if (learner.districtReleasedAt && isAdmin && user.role !== "PLATFORM_ADMIN") {
+        return reply.status(403).send({
+          error: "This learner was released from the district; school and district access has ended",
+          code: "learner_released",
+          releasedAt: new Date(learner.districtReleasedAt).toISOString(),
+        });
       }
 
       const history = await db

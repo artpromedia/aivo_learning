@@ -17,16 +17,16 @@
       "teacher": 30,
       "therapist": 13
     },
-    "controls": 720,
-    "serviceWired": 514,
+    "controls": 725,
+    "serviceWired": 519,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 368,
-        "apis": 280,
-        "controls": 720
+        "apis": 283,
+        "controls": 725
       },
       "platform-admin": {
         "routes": 81,
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 105,
         "registered": 105,
-        "controls": 296
+        "controls": 292
       }
     },
     "repo": {
       "routes": 464,
-      "apis": 305,
+      "apis": 308,
       "screens": 105,
-      "controls": 1742
+      "controls": 1743
     }
   },
   "routes": [
@@ -937,10 +937,31 @@
       "persona": "district_admin",
       "controls": [
         {
+          "name": "deactivateDistrictStaff",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/staff/${encodeURIComponent(id)}/deactivate",
+          "auditWired": null
+        },
+        {
+          "name": "deactivateSchoolTeacher",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers/${encodeURIComponent(id)}/deactivate${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
           "name": "getDistrictStaffMember",
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/district/staff/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "revokeSchoolTeacherInvite",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers/invites/${encodeURIComponent(inviteId)}${schoolStaffQs(schoolId)}",
           "auditWired": null
         }
       ]
@@ -1261,6 +1282,20 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/school/teachers/invites/${encodeURIComponent(inviteId)}/link${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "deactivateDistrictStaff",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/staff/${encodeURIComponent(id)}/deactivate",
+          "auditWired": null
+        },
+        {
+          "name": "deactivateSchoolTeacher",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers/${encodeURIComponent(id)}/deactivate${schoolStaffQs(schoolId)}",
           "auditWired": null
         },
         {
@@ -15615,44 +15650,7 @@
         "screen": "Privacy",
         "file": "apps/mobile/src/screens/Privacy.tsx",
         "registered": true,
-        "controls": [
-          {
-            "name": "exportLearnerData",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/learners/${encodeURIComponent(learnerId)}/data-rights"
-          },
-          {
-            "name": "grantConsent",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/compliance/consent"
-          },
-          {
-            "name": "listAccountSessions",
-            "wire": "service",
-            "store": "services/identity-svc",
-            "path": "/api/auth/sessions"
-          },
-          {
-            "name": "listLearnersForParent",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
-          },
-          {
-            "name": "revokeConsent",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/compliance/consent"
-          },
-          {
-            "name": "setAiProcessingConsent",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/compliance/consent"
-          }
-        ]
+        "controls": []
       },
       {
         "screen": "ProvisionLearner",
@@ -16496,7 +16494,20 @@
         "screen": "WebHandoff",
         "file": "apps/mobile/src/screens/WebHandoff.tsx",
         "registered": true,
-        "controls": []
+        "controls": [
+          {
+            "name": "createWebHandoff",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/handoffs"
+          },
+          {
+            "name": "getWebHandoff",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/handoffs/${encodeURIComponent(id)}"
+          }
+        ]
       },
       {
         "screen": "WelcomeAccept",

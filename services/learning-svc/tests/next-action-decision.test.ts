@@ -147,3 +147,74 @@ test("planAdaptiveLesson carries the decision and persist writes it with pins", 
   // Pins that had no producer stay NULL — never invented.
   assert.equal(v.observedStateVersion, null);
 });
+
+test("D10: the plan pins brain state_seq (moves on every inbox apply) and never fabricates a profile version", async () => {
+  const { brainStateSeqOf } = await import("../src/services/adaptive-lesson-planner.js");
+  const plan = planAdaptiveLesson({
+    learnerId: "l1",
+    tenantId: "t1",
+    tutorSlug: "nova",
+    subject: "Mathematics",
+    alignment: { grade_band: "4", delivery_level: "2" },
+    learnerGradeLevel: "4",
+    functioningLevel: "STANDARD",
+    activeAccommodations: [],
+    scaffoldLevels: null,
+    masteredSkillIds: new Set<string>(),
+    recentSkillIds: new Set<string>(),
+  });
+  assert.ok(plan);
+  const inserts: Array<{ values: any }> = [];
+  const db = {
+    insert(_table: unknown) {
+      const record: { values: any } = { values: null };
+      inserts.push(record);
+      return {
+        values(v: any) {
+          record.values = v;
+          return {
+            returning: async () => [{ id: "dec_00000000-0000-0000-0000-000000000002" }],
+            then: (resolve: any) => resolve(undefined),
+          };
+        },
+      };
+    },
+  };
+  // Same reviewed brain revision (version 1), two different applied-command
+  // horizons: the pins must differ, or apply lag is invisible.
+  const pinsFor = async (brainRow: { id: string; version: number; stateSeq: number }) => {
+    inserts.length = 0;
+    await persistAdaptiveLessonPlan(db as any, {
+      plan: plan!,
+      lessonSessionId: "s1",
+      learnerId: "l1",
+      tenantId: "t1",
+      tutorSlug: "nova",
+      subject: "math",
+      // No approved governing profile on file.
+      profileRevisionId: null,
+      profileVersion: null,
+      adaptationsApplied: [],
+      brainStateId: brainRow.id,
+      brainVersion: brainRow.version,
+      brainStateSeq: brainStateSeqOf(brainRow),
+      brainApprovalStatus: "approved",
+    });
+    const planRow = inserts.find((r) => r.values && "plannerVersion" in r.values && "targetStandard" in r.values)!.values;
+    const decisionRow = inserts.find((r) => r.values && "selectionMethod" in r.values)!.values;
+    return { planRow, decisionRow };
+  };
+  const before = await pinsFor({ id: "bs_1", version: 1, stateSeq: 4 });
+  const after = await pinsFor({ id: "bs_1", version: 1, stateSeq: 5 });
+  assert.equal(before.decisionRow.brainVersion, after.decisionRow.brainVersion, "the reviewed version did not move");
+  assert.equal(before.decisionRow.brainStateSeq, 4);
+  assert.equal(after.decisionRow.brainStateSeq, 5, "an applied inbox command moves the plan's pin");
+  // No approved revision → NULL on both rows, never the fabricated 1.
+  assert.equal(before.planRow.profileVersion, null);
+  assert.equal(before.planRow.profileRevisionId, null);
+  assert.equal(before.decisionRow.profileVersion, null);
+  // The pin helper reads both drizzle and raw-SQL row shapes, and never invents.
+  assert.equal(brainStateSeqOf({ state_seq: "7" }), 7);
+  assert.equal(brainStateSeqOf({}), null);
+  assert.equal(brainStateSeqOf(null), null);
+});

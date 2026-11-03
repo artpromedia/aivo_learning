@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -630,10 +631,7 @@ export function TutorDetailClient({
       ) : null}
 
       {tab === "outcomes" ? (
-        <section className="rounded-lg border border-dashed border-plane-200 bg-plane-50/50 px-5 py-8 text-center">
-          <p className="text-sm font-semibold text-slate-500">{d("outcomeAggregatesNotYetExposedByTutorSvc")}</p>
-          <p className="mt-1 text-xs font-semibold text-slate-500">{d("theOpsAPIServes7DayDecisionTraceAggregates")}</p>
-        </section>
+        <CrossServiceRead kind="outcomes" id={row.tutorKey} />
       ) : null}
 
       {tab === "controls" ? (
@@ -729,7 +727,7 @@ export function TutorDetailClient({
 
           <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
             <h3 className="text-xs font-extrabold text-slate-500">{d("auditTrail")}</h3>
-            <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-500">{d("everyMutationHereLandsAHashChainedAuditEvent")}</p>
+            <CrossServiceRead kind="audit" id={row.tutorKey} />
             <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-500">{d("theRowsThemselvesControlLifecycleToolsIncidentsAreThe")}</p>
           </div>
         </section>

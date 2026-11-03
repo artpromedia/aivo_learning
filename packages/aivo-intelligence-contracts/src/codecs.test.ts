@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkpointFromLearnerSkillState,
+  checkpointHasIndependentEstimate,
   learnerSkillStateFromCheckpoint,
   learnerSkillStateFromMasteryWire,
 } from "./codecs.js";
@@ -73,5 +74,47 @@ describe("checkpoint compact codec (GL-A6-1)", () => {
     expect(back.independentObs).toBe(learnerSkillStateFixture.independentObs);
     expect(back.accessBarrierCount).toBe(learnerSkillStateFixture.accessBarrierCount);
     expect(back.observedStateVersion).toBe(42);
+  });
+});
+
+describe("checkpoint compact codec — no independent estimate (E4)", () => {
+  // The Main Brain monitor writes `p: null` for a lesson-evidence skill with
+  // no independent session (supported / barrier-only evidence is not an
+  // ability of zero). The decoder must accept it, must not crash, and must
+  // not coerce it into a zero (or near-zero logit) posterior.
+  const base = {
+    n: 4,
+    independent: 0,
+    supported: 3,
+    trend: "stable",
+    barrier: 1,
+    uncertainty: null,
+  };
+  const decode = (p: number | null) =>
+    learnerSkillStateFromCheckpoint({
+      learnerId: "lrn_1",
+      subjectId: "math",
+      skillId: "ccss.math.4.nf.a.1",
+      compact: { ...base, p },
+      observedStateVersion: 7,
+      computedAt: "2026-11-03T09:00:00Z",
+    });
+
+  it("decodes p: null as NO canonical posterior (null), never as ability 0", () => {
+    expect(() => decode(null)).not.toThrow();
+    expect(decode(null)).toBeNull();
+  });
+
+  it("keeps a REAL zero estimate as a zero estimate", () => {
+    const zero = decode(0);
+    expect(zero).not.toBeNull();
+    expect(zero!.pMastery).toBe(0);
+    expect(learnerSkillStateSchema.safeParse(zero).success).toBe(true);
+  });
+
+  it("reports whether a compact entry carries an independent estimate", () => {
+    expect(checkpointHasIndependentEstimate({ ...base, p: null })).toBe(false);
+    expect(checkpointHasIndependentEstimate({ ...base, p: 0 })).toBe(true);
+    expect(checkpointHasIndependentEstimate({ ...base, p: 0.62 })).toBe(true);
   });
 });

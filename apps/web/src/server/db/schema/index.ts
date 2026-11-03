@@ -33,6 +33,7 @@ export * from "./homework_journey";
 export * from "./quiz_sessions";
 export * from "./accessibility_prefs";
 export * from "./resources";
+export * from "./web_handoffs";
 export * from "./product_analytics";
 export * from "./adaptive_plan";
 export * from "./learner_analytics";

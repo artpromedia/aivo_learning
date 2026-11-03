@@ -91,6 +91,23 @@ async function bootstrap() {
   await registerDistrictCurriculumLibraryRoutes(app);
   await app.ready();
 
+  // The fixture uses a real, fixed LEAID, and the route refuses a second
+  // tenant sharing that LEAID publicly (409 jurisdiction_public_owned_elsewhere).
+  // Retire live DISTRICT assignments a previous run left on this LEAID so the
+  // suite can run more than once against the same database.
+  const { curriculumAssignments } = db_;
+  const { and: andOp, eq: eqOp, inArray: inArrayOp } = await import("drizzle-orm");
+  await db
+    .update(curriculumAssignments)
+    .set({ status: "superseded" } as never)
+    .where(
+      andOp(
+        eqOp(curriculumAssignments.scopeType, "DISTRICT"),
+        eqOp(curriculumAssignments.scopeId, LEAID),
+        inArrayOp(curriculumAssignments.status, ["active", "scheduled"]),
+      ),
+    );
+
   const stamp = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
   const [tenantA] = await db
     .insert(tenants)

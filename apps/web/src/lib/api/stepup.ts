@@ -16,6 +16,15 @@ const IDENTITY = "/api/bff/identity";
 
 export type StepUpFactor = "webauthn" | "totp" | "email";
 
+export interface AccessMutationOptions {
+  reason?: string;
+  stepUpToken?: string;
+  idempotencyKey: string;
+}
+export function accessMutationHeaders(options: AccessMutationOptions): Record<string, string> {
+  return { "idempotency-key": options.idempotencyKey, ...(options.stepUpToken ? { "x-step-up-token": options.stepUpToken } : {}) };
+}
+
 export interface FlowError {
   ok: false;
   error: string;

@@ -14,6 +14,8 @@ export type FamilyAuditEventType =
   | "CAREGIVER_OBSERVATION_EDITED"
   | "CAREGIVER_SUGGESTION_SUBMITTED"
   | "THERAPY_SESSION_RECORDED"
+  | "THERAPY_GOAL_CREATED"
+  | "THERAPY_GOAL_UPDATED"
   // GL-F06: the canonical session-note lifecycle. DRAFTED is a working copy
   // and does NOT clear the notes-due obligation; FILED is the note of record
   // and mirrors onto therapy_sessions.notes; AMENDED supersedes an earlier
@@ -230,7 +232,11 @@ export type FamilyAuditEventType =
   | "LEARNER_VOICE_SHARE_REVOKED"
   | "LEARNER_VOICE_SHARE_ACKNOWLEDGED"
   | "LEARNER_VOICE_SHARED_READ"
-  | "LEARNER_VOICE_REVIEW_RESOLVED";
+  | "LEARNER_VOICE_REVIEW_RESOLVED"
+  // Round 2 / D2: mobile → web hand-off lifecycle (routes/web-handoffs.ts).
+  | "WEB_HANDOFF_CREATED"
+  | "WEB_HANDOFF_COMPLETED"
+  | "WEB_HANDOFF_CANCELLED";
 
 export interface EmitFamilyAuditInput {
   db: any;

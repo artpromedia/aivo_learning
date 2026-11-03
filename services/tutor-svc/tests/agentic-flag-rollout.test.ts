@@ -120,29 +120,40 @@ function makePack(skillId: string): ContentPack {
   };
 }
 
+// The plan route verifies family consent server-side in the caller's tenant
+// scope; this non-production suite grants it through the dev allow-list.
+const PLAN_TENANT = "t-agentic-plan";
+
 function makePlanApp(): FastifyInstance {
   const app = Fastify({ logger: false });
   // Service-token caller: scope + entitlement gates are enforced upstream,
   // keeping the flag/gate capability decision the assertion under test.
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: PLAN_TENANT, serviceName: "web-bff" };
   });
   registerTutorSessionRoutes(app, {} as any);
   return app;
 }
 
 async function injectPlan(app: FastifyInstance) {
-  const res = await app.inject({
-    method: "POST",
-    url: "/api/tutors/nova/plan",
-    payload: {
-      learnerId: "l1",
-      consentRecordId: "c1",
-      contentPack: makePack("ccss.math.k.cc.a.1"),
-    },
-  });
-  assert.equal(res.statusCode, 200, "deterministic plan must always serve");
-  return res.json() as Record<string, unknown>;
+  const priorDevConsents = process.env.TUTOR_DEV_CONSENTS;
+  process.env.TUTOR_DEV_CONSENTS = `${PLAN_TENANT}:l1:c1`;
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutors/nova/plan",
+      payload: {
+        learnerId: "l1",
+        consentRecordId: "c1",
+        contentPack: makePack("ccss.math.k.cc.a.1"),
+      },
+    });
+    assert.equal(res.statusCode, 200, "deterministic plan must always serve");
+    return res.json() as Record<string, unknown>;
+  } finally {
+    if (priorDevConsents === undefined) delete process.env.TUTOR_DEV_CONSENTS;
+    else process.env.TUTOR_DEV_CONSENTS = priorDevConsents;
+  }
 }
 
 // ── agent session open app ──────────────────────────────────────────────────

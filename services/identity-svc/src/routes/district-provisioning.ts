@@ -32,7 +32,7 @@ import {
   districtActivityLog,
 } from "@aivo/db";
 import { Permission } from "@aivo/security";
-import { eq, and, count, desc, inArray } from "drizzle-orm";
+import { eq, and, count, desc, inArray, isNull } from "drizzle-orm";
 import {
   getDistrictProvisioningSummarySchema,
   getDistrictProvisioningBatchesSchema,
@@ -183,7 +183,7 @@ export async function registerDistrictProvisioningRoutes(app: FastifyInstance) {
         await Promise.all([
           db.select().from(seatPools).where(eq(seatPools.tenantId, tid)).limit(1),
           db.select().from(tenants).where(eq(tenants.id, tid)).limit(1),
-          db.select({ c: count() }).from(learners).where(eq(learners.tenantId, tid)),
+          db.select({ c: count() }).from(learners).where(and(eq(learners.tenantId, tid), isNull(learners.districtReleasedAt))),
           db
             .select({ c: count() })
             .from(seatRequests)

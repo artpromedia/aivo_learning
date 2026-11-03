@@ -641,7 +641,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
       const { ok } = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!ok) return reply.code(403).send({ error: "You do not have access to this learner" });
+      if (!ok) return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
 
       const q = (request.query || {}) as any;
       const conds = [eq(curriculumUploads.learnerId, learnerId)];
@@ -718,7 +718,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
       const { ok } = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!ok) return reply.code(403).send({ error: "You do not have access to this learner" });
+      if (!ok) return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
 
       const subject = (request.query as any)?.subject as string | undefined;
       const focus = await getActiveCurriculumFocus(db, learnerId, subject);

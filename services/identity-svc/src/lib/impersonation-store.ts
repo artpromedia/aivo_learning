@@ -28,8 +28,56 @@ export interface ImpersonationSession {
   ttlSeconds?: number;
 }
 
+/**
+ * Keyset position inside a history snapshot: rows are ordered
+ * (startedAt DESC, id DESC) and a page continues strictly below the last
+ * row it returned. `snapshotAt` pins the page set (and the total) to the
+ * instant the first page was read, so sessions started while an operator
+ * pages never shift rows between pages or move the total.
+ */
+export interface HistoryPageQuery {
+  /** Restrict to one acting operator; omitted = every operator. */
+  actorId?: string;
+  limit: number;
+  snapshotAt: string;
+  after?: { startedAt: string; id: string };
+}
+
+export interface HistoryPage {
+  sessions: ImpersonationSession[];
+  /** Rows matching the filter with startedAt <= snapshotAt. */
+  total: number;
+  hasMore: boolean;
+}
+
+/** Shared in-process implementation over an already-materialized list. */
+export function pageSessionsInMemory(
+  sessions: ImpersonationSession[],
+  query: HistoryPageQuery,
+): HistoryPage {
+  const snap = new Date(query.snapshotAt).getTime();
+  const ordered = sessions
+    .filter((s) => (query.actorId === undefined || s.actorId === query.actorId) && new Date(s.startedAt).getTime() <= snap)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+  const after = query.after;
+  const rest = after
+    ? ordered.filter((s) => {
+        const t = new Date(s.startedAt).getTime();
+        const at = new Date(after.startedAt).getTime();
+        return t < at || (t === at && s.id < after.id);
+      })
+    : ordered;
+  return {
+    sessions: rest.slice(0, query.limit),
+    total: ordered.length,
+    hasMore: rest.length > query.limit,
+  };
+}
+
 export interface ImpersonationStore {
   durable?: boolean;
+  /** Snapshot-pinned keyset page of session history (newest first). */
+  historyPage?(query: HistoryPageQuery): Promise<HistoryPage> | HistoryPage;
   create(session: Omit<ImpersonationSession, "id">): Promise<ImpersonationSession> | ImpersonationSession;
   get(id: string): Promise<ImpersonationSession | undefined> | ImpersonationSession | undefined;
   end(id: string, endedAt: string): Promise<ImpersonationSession | undefined> | ImpersonationSession | undefined;
@@ -70,6 +118,9 @@ export function createInMemoryImpersonationStore(): ImpersonationStore {
     },
     all() {
       return [...byId.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    },
+    historyPage(query) {
+      return pageSessionsInMemory([...byId.values()], query);
     },
   };
 }

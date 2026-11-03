@@ -3,6 +3,7 @@ import { validNotificationPreferences } from "../lib/notification-preferences.js
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
+import { resolveCommsInternalCaller } from "../lib/internal-caller.js";
 import { sendEmail, sendTemplateEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
 // Route-level availability is provider-agnostic: any configured provider
 // (Postmark and/or SendGrid) keeps the email endpoints in service.
@@ -1014,12 +1015,45 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { parentId, learnerId, category, template, title, body, link } =
+      const { parentId, learnerId, category, template, title, body, link, eventKey } =
         (request.body as any) || {};
       if (!parentId || !category || !template || !title) {
         return reply
           .code(400)
           .send({ error: "parentId, category, template and title are required" });
+      }
+      // Outbox senders deliver at least once. With a stable `eventKey` the
+      // write is idempotent (one row, one push, however often it is
+      // redelivered) — the same guard billing lifecycle notices use. Senders
+      // without one keep the original insert-per-call behaviour.
+      if (typeof eventKey === "string" && eventKey.trim().length > 0) {
+        try {
+          const r = await insertParentInAppNotificationOnce(db, {
+            parentId,
+            learnerId: learnerId || null,
+            category,
+            template,
+            title: String(title),
+            body: body ? String(body) : "",
+            link: link ? String(link) : null,
+            eventKey: eventKey.trim().slice(0, 200),
+          });
+          if (r.inserted) {
+            await emitCommsAudit({
+              db,
+              request,
+              eventType: "IN_APP_NOTIFICATION_CREATED",
+              tenantId: null,
+              userId: parentId ?? null,
+              learnerId: learnerId ?? null,
+              details: { category, template, idempotent: true },
+            });
+          }
+          return { status: r.inserted ? "created" : "duplicate" };
+        } catch (err: any) {
+          logger.error({ err, parentId, template }, "Failed to create in-app notification");
+          return reply.code(500).send({ error: "Failed to create in-app notification" });
+        }
       }
       try {
         const { parentInAppNotifications } = await import("@aivo/db");
@@ -1112,8 +1146,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
   // approval panel. Digest suppression lives HERE, against the durable
   // in-app table: at most one notification per learner per 24h — additional
   // pending recommendations fold into the one the parent already has.
+  //
+  // Auth: the shared x-internal-key, OR the canonical internal service
+  // envelope (x-service-token + service name, audience exactly comms-svc)
+  // that recommendation-svc's callInternalService sends — without the
+  // latter every recommendation-svc delivery (and every retry) was a 401.
+  // See resolveCommsInternalCaller for the exact rules.
+  //
+  // Retry safety: recommendation-svc retries failed deliveries only within
+  // a window strictly shorter than the 24h digest below, so a retry whose
+  // earlier attempt actually landed here is answered "suppressed", never a
+  // second in-app row or email.
   app.post("/api/comms/internal/recommendation-pending", async (request, reply) => {
-    if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+    if (!resolveCommsInternalCaller(request.headers)) {
       return reply.status(401).send({ error: "Unauthorized" });
     }
     const { parentId, parentEmail, learnerId, learnerName, count, topTitle } =

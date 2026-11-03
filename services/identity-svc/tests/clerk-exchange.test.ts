@@ -1080,6 +1080,53 @@ test(
   },
 );
 
+test(
+  "round 2 / R: a suspended district still lets a fully released family sign in; enrolled and mixed families stay refused",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { learners, users } = await import("@aivo/db");
+    const district = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "clerk", status: "suspended" });
+    const released = await seedUser(db, district.id);
+    const enrolled = await seedUser(db, district.id);
+    const mixed = await seedUser(db, district.id);
+    const teacher = await seedUser(db, district.id, { role: "TEACHER" });
+    const learner = async (parentId: string, releasedAt: Date | null) => {
+      const [lu] = await db
+        .insert(users)
+        .values({ tenantId: district.id, name: "Kid", role: "LEARNER", email: `kid-${stamp()}@example.test` } as any)
+        .returning();
+      await db
+        .insert(learners)
+        .values({ tenantId: district.id, userId: lu.id, parentId, name: "Kid", districtReleasedAt: releasedAt } as any);
+      return lu;
+    };
+    const releasedKid = await learner(released.id, new Date());
+    await learner(enrolled.id, null);
+    await learner(mixed.id, new Date());
+    await learner(mixed.id, null);
+    try {
+      const cases: Array<{ user: any; ok: boolean }> = [
+        { user: released, ok: true },
+        { user: releasedKid, ok: true },
+        { user: enrolled, ok: false },
+        { user: mixed, ok: false },
+        { user: teacher, ok: false },
+      ];
+      for (const c of cases) {
+        const subject = newSubject();
+        await seedLink(db, { userId: c.user.id, tenantId: district.id, subject });
+        registerProfile(subject, { verifiedEmails: [c.user.email] });
+        const res = await exchange(app, await signSessionToken(subject));
+        if (c.ok) assert.equal(res.statusCode, 200, `released family signs in: ${res.body}`);
+        else assertRefusal(res, 403, "tenant_suspended");
+      }
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
 // ---------------------------------------------------------------------------
 // Platform-plane containment (red-team WS-R1): the public exchange never
 // returns a customer session for a control-plane role
@@ -1342,6 +1389,55 @@ test(
       assert.equal(rows.length, 0, "no user materialized by any refusal");
     } finally {
       await cleanup(db, { userIds: [inviter.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "round 2 suspension: accept-invite into a suspended workspace is 403 tenant_suspended (+ref) and claims nothing; reactivated it accepts",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { districtAdminInvites, users, tenants } = await import("@aivo/db");
+    const { eq, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const inviteEmail = `clerk-suspended-${stamp()}@example.test`;
+    const { invite, rawToken } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: inviteEmail,
+      role: "TEACHER",
+    });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [inviteEmail] });
+    let acceptedUserId: string | null = null;
+    try {
+      await db.update(tenants).set({ status: "suspended" }).where(eq(tenants.id, tenant.id));
+      const refused = await acceptInvite(app, await signSessionToken(subject), { token: rawToken });
+      assertRefusal(refused, 403, "tenant_suspended");
+      const [row] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.id, invite.id))
+        .limit(1);
+      assert.equal(row.acceptedAt, null, "the invitation is not claimed");
+      const created = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(sql`lower(${users.email}) = ${inviteEmail}`);
+      assert.equal(created.length, 0, "no account is created");
+
+      await db.update(tenants).set({ status: "active" }).where(eq(tenants.id, tenant.id));
+      const ok = await acceptInvite(app, await signSessionToken(subject), { token: rawToken });
+      assert.equal(ok.statusCode, 200, ok.body);
+      acceptedUserId = (ok.json() as any).user.id;
+    } finally {
+      await cleanup(db, {
+        userIds: [inviter.id, ...(acceptedUserId ? [acceptedUserId] : [])],
+        tenantIds: [tenant.id],
+      });
       await teardown(app, db);
     }
   },

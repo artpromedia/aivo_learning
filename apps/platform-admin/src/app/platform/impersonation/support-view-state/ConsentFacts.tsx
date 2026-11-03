@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   classifySupportConsent,
   type SupportConsent,
@@ -15,6 +15,11 @@ export function ConsentFacts({
 }) {
   const t = useTranslations("d05Operations");
   const platformT = useTranslations("platformB.common");
+  const copy = useTranslations("crossServiceReads");
+  const format = useFormatter();
+  const missing = copy("fields.notRecorded");
+  const date = (value: string | null) => value && Number.isFinite(Date.parse(value))
+    ? format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" }) : missing;
   const result = classifySupportConsent(session, read);
   const noCurrentConsent =
     read.state === "ok" && read.data.consent === null && !session.consentId && !result.mismatch;
@@ -31,23 +36,29 @@ export function ConsentFacts({
       {result.mismatch ? <p role="alert">{t("consentMismatch")}</p> : null}
       {read.state === "ok" ? (
         <>
-          <pre className="whitespace-pre-wrap break-words">
-            {JSON.stringify(read.data.consent, null, 2)}
-          </pre>
+          {read.data.consent ? <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            {(["id", "subjectUserId", "tenantId", "policyVersion", "scope", "grantedAt", "expiresAt", "revokedAt"] as const).map((key) => (
+              <div key={key}>
+                <dt className="font-bold">{copy(`fields.${key === "id" ? "consentId" : key}`)}</dt>
+                <dd>{["grantedAt", "expiresAt", "revokedAt"].includes(key)
+                  ? date(read.data.consent![key]) : read.data.consent![key] ?? missing}</dd>
+              </div>
+            ))}
+          </dl> : null}
           <h5>{t("revocations")}</h5>
           {read.data.revocations.length ? (
             <ul>
               {read.data.revocations.map((event, index) => (
                 <li key={index} className="my-2">
-                  {event.event} · {event.actorId} · {event.actorRole} ·{" "}
-                  {event.reason ?? "—"} · {event.at}
+                  {copy("fields.actorUnknown")} · {event.actorRole ?? missing} ·{" "}
+                  {event.reason ?? missing} · {date(event.at)}
                 </li>
               ))}
             </ul>
           ) : (
             <p>{t("noEvidence")}</p>
           )}
-          <p>{read.data.asOf}</p>
+          <p className="text-xs">{copy("fields.sourceAsOf")}: {date(read.data.asOf)}</p>
         </>
       ) : null}
     </section>

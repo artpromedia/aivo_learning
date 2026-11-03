@@ -174,7 +174,7 @@ export interface LearnerAccess {
 
 export type LearnerAccessCheck =
   | { ok: true; access: LearnerAccess }
-  | { ok: false; status: 401 | 404 };
+  | { ok: false; status: 401 | 404; unavailable?: true };
 
 /**
  * Relationships that may change a learner's state. Platform support access
@@ -304,7 +304,9 @@ export async function checkLearnerAccess(
     });
   } catch (err) {
     request.log?.warn?.({ err: (err as Error).message, learnerId }, "learner access resolution failed");
-    return { ok: false, status: 404 };
+    // `unavailable` lets typed callers (requireLearnerAccessTyped) answer
+    // 503 instead; the legacy guard below still answers 404.
+    return { ok: false, status: 404, unavailable: true };
   }
   if (!decision.allow && decision.reason === "no_active_relationship" && decision.learner && role !== "LEARNER") {
     // A teacher who leads or co-teaches a class the learner is actively
@@ -351,6 +353,32 @@ export async function checkLearnerAccess(
  * `{ error: "not_found" }`, so the response is never an existence oracle.
  * Returns null after replying; callers `return` immediately.
  */
+/**
+ * Redesign addendum C1/C8: the same decision as `requireLearnerAccess`, but
+ * every outcome is typed — 401 `unauthenticated`, 404 `learner_not_found`
+ * (still never an existence oracle: unknown, foreign and unrelated answer
+ * alike) and 503 `temporarily_unavailable` when the decision could not be
+ * made (never a 404 that reads as "no such learner").
+ */
+export async function requireLearnerAccessTyped(
+  request: FastifyRequest,
+  reply: any,
+  db: any,
+  learnerId: string,
+  action: LearnerAccessAction = "read",
+): Promise<LearnerAccess | null> {
+  const result = await checkLearnerAccess(request, db, learnerId, action);
+  if (result.ok) return result.access;
+  if (result.status === 401) {
+    reply.code(401).send({ error: "Authentication required", code: "unauthenticated" });
+  } else if (result.unavailable) {
+    reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+  } else {
+    reply.code(404).send({ error: "not_found", code: "learner_not_found" });
+  }
+  return null;
+}
+
 export async function requireLearnerAccess(
   request: FastifyRequest,
   reply: any,

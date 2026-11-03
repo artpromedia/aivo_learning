@@ -11,7 +11,10 @@
  *                   SCHOOL_ADMIN gets read + mapping on its own school
  *   teacher routes  TEACHER — only courses mapped to classrooms they teach
  *   learner routes  LEARNER (own data), guardians, staff — all tenant-scoped
- *   parent routes   PARENT | CAREGIVER via learners.parent_id ownership
+ *   parent routes   PARENT | CAREGIVER — the canonical learner read policy
+ *                   (@aivo/db authorizeLearnerRead, CAREGIVER_ASSIGNMENTS_READ):
+ *                   the owner / co-parent, or a caregiver whose grant covers
+ *                   assignments (decision 3, workstream G)
  *
  * Everything is gated on the classroomSync enterprise flag (uniform 409
  * feature_disabled while off), except imported-data deletion, which stays
@@ -44,6 +47,8 @@ import {
   learners,
   schools,
   users,
+  authorizeLearnerRead as authorizeCanonicalLearnerRead,
+  CAREGIVER_ASSIGNMENTS_READ,
 } from "@aivo/db";
 import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 import { isFeatureEnabled } from "../lib/feature-gate.js";
@@ -210,6 +215,35 @@ function serializeItem(item: any, course: any, alignment: any | null) {
         }
       : null,
   };
+}
+
+export type ProviderConnectionState = "connected" | "disconnected" | "unknown";
+export type ProviderConnectionReason = "no_provider_linked" | "pending_authorization" | "status_unreadable";
+
+/**
+ * C8 (mobile Classwork): collapse the connection rows that feed a learner's
+ * classwork into one state. Pure. Live statuses win (any connected provider
+ * keeps classwork flowing); a set that is entirely disconnected/error is
+ * `disconnected`; nothing, or only pending rows, is `unknown` with a reason.
+ */
+export function deriveProviderConnection(
+  rows: ReadonlyArray<{ connectorId: string; status: string; lastSyncAt: Date | string | null }>,
+): {
+  providerConnection: ProviderConnectionState;
+  providerConnectionReason: ProviderConnectionReason | null;
+  providers: Array<{ provider: string; status: string; lastSyncAt: string | null }>;
+} {
+  const providers = rows.map((r) => ({
+    provider: r.connectorId,
+    status: r.status,
+    lastSyncAt: r.lastSyncAt ? new Date(r.lastSyncAt).toISOString() : null,
+  }));
+  if (rows.length === 0) return { providerConnection: "unknown", providerConnectionReason: "no_provider_linked", providers };
+  const LIVE = new Set(["active", "syncing", "authorized"]);
+  const DOWN = new Set(["disconnected", "error"]);
+  if (rows.some((r) => LIVE.has(r.status))) return { providerConnection: "connected", providerConnectionReason: null, providers };
+  if (rows.every((r) => DOWN.has(r.status))) return { providerConnection: "disconnected", providerConnectionReason: null, providers };
+  return { providerConnection: "unknown", providerConnectionReason: "pending_authorization", providers };
 }
 
 export function registerClassroomSyncRoutes(
@@ -1644,7 +1678,14 @@ export function registerClassroomSyncRoutes(
           eq(learnerInstructionalQueue.learnerId, externalLearnerAssignments.learnerId),
         ),
       )
-      .where(and(eq(externalLearnerAssignments.classworkItemId, item.id), isNull(externalLearnerAssignments.deletedAt)));
+      // Round 2 / R: a learner released from the district is not on the teacher's roster.
+      .where(
+        and(
+          eq(externalLearnerAssignments.classworkItemId, item.id),
+          isNull(externalLearnerAssignments.deletedAt),
+          isNull(learners.districtReleasedAt),
+        ),
+      );
     return {
       learners: assignments.map(({ assignment, learner, submission, queueEntry }: any) => ({
         learnerId: learner.id,
@@ -1661,27 +1702,50 @@ export function registerClassroomSyncRoutes(
 
   // ── Learner feed ─────────────────────────────────────────────────────────
 
-  async function authorizeLearnerRead(req: AnyReq, reply: AnyReply, learnerId: string): Promise<{ user: any; learner: any } | null> {
+  /**
+   * Learner-scoped access for the classwork feed. `mode: "read"` serves the
+   * GETs; `mode: "write"` serves the practice-state POST and keeps the rule
+   * it always had (writes are not widened).
+   *
+   * READ (decision 3, workstream G — "anything granted is available to the
+   * granted caregiver"): a PARENT / CAREGIVER / TEACHER caller who is not the
+   * owning parent (and, for a teacher, not enrolled-teacher of the learner)
+   * is decided on the canonical learner read policy — @aivo/db
+   * `authorizeLearnerRead` with CAREGIVER_ASSIGNMENTS_READ, the policy
+   * family-svc already uses for assignments shared with a learner. It admits
+   * a co-parent, a live (tombstone-aware) teacher link and a caregiver grant
+   * carrying `caregiver.assignments.view` / `caregiver.dashboard.view` /
+   * `caregiver.progress.view`; a revoked, suspended or expired grant, or one
+   * without those keys, keeps the typed 403 `learner_access_denied` with the
+   * policy reason beside it. The learner-self, tenant fence and admin-role
+   * paths are unchanged (this service has no support-drilldown audit of its
+   * own; admins stay tenant-scoped exactly as before).
+   */
+  async function authorizeLearnerAccess(
+    req: AnyReq,
+    reply: AnyReply,
+    learnerId: string,
+    mode: "read" | "write",
+  ): Promise<{ user: any; learner: any } | null> {
     const user = await requireRole(req, reply, ["LEARNER", "PARENT", "CAREGIVER", "TEACHER", ...SCHOOL_ROLES]);
     if (!user) return null;
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
     if (!learner) {
-      reply.code(404).send({ error: "Learner not found" });
+      reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
       return null;
     }
     if (!isPlatform(user) && String(learner.tenantId) !== tenantOf(user)) {
-      reply.code(404).send({ error: "Learner not found" });
+      reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
       return null;
     }
     const uid = String(user.sub ?? user.userId ?? "");
     if (user.role === "LEARNER" && String(learner.userId) !== uid) {
-      reply.code(403).send({ error: "You can only view your own classwork" });
+      reply.code(403).send({ error: "You can only view your own classwork", code: "learner_access_denied" });
       return null;
     }
-    if ((user.role === "PARENT" || user.role === "CAREGIVER") && String(learner.parentId) !== uid) {
-      reply.code(403).send({ error: "You can only view your own learners" });
-      return null;
-    }
+    const isGuardianRole = user.role === "PARENT" || user.role === "CAREGIVER";
+    if (isGuardianRole && String(learner.parentId) === uid) return { user, learner };
+    let enrolledTeacher = false;
     if (user.role === "TEACHER") {
       const enrolled = await db
         .select({ id: classroomEnrollments.id })
@@ -1695,13 +1759,41 @@ export function registerClassroomSyncRoutes(
           ),
         )
         .limit(1);
-      if (enrolled.length === 0) {
-        reply.code(403).send({ error: "This learner is not in your classes" });
-        return null;
-      }
+      enrolledTeacher = enrolled.length > 0;
+      if (enrolledTeacher) return { user, learner };
     }
-    return { user, learner };
+    if (!isGuardianRole && user.role !== "TEACHER") return { user, learner };
+
+    // Not the owner / enrolled teacher. Writes keep the old refusal.
+    const denial =
+      user.role === "TEACHER"
+        ? "This learner is not in your classes"
+        : "You can only view your own learners";
+    if (mode === "write") {
+      reply.code(403).send({ error: denial, code: "learner_access_denied" });
+      return null;
+    }
+    let reason: string;
+    try {
+      const decision = await authorizeCanonicalLearnerRead(
+        db,
+        { sub: uid, tenantId: tenantOf(user), role: String(user.role), learnerId: undefined },
+        learnerId,
+        CAREGIVER_ASSIGNMENTS_READ,
+      );
+      if (decision.allow) return { user, learner };
+      reason = decision.reason;
+    } catch {
+      reason = "authorization_unavailable";
+    }
+    reply.code(403).send({ error: denial, code: "learner_access_denied", reason });
+    return null;
   }
+
+  const authorizeLearnerRead = (req: AnyReq, reply: AnyReply, learnerId: string) =>
+    authorizeLearnerAccess(req, reply, learnerId, "read");
+  const authorizeLearnerWrite = (req: AnyReq, reply: AnyReply, learnerId: string) =>
+    authorizeLearnerAccess(req, reply, learnerId, "write");
 
   async function learnerFeed(learnerId: string, tab?: string) {
     const rows = await db
@@ -1777,12 +1869,79 @@ export function registerClassroomSyncRoutes(
     return entries;
   }
 
+  /**
+   * C8 (mobile Classwork): is the provider that feeds this learner's
+   * classwork connected? Derived from stored connection rows only:
+   *   - the connections behind the learner's own synced assignments, or —
+   *     when nothing has synced for them yet — the tenant's classroom
+   *     connections (google_classroom | canvas_lms | schoology);
+   *   - `connected` when any is active/syncing/authorized; `disconnected`
+   *     when every one is disconnected or in error; otherwise `unknown`
+   *     (pending, none at all, or the status could not be read) with a
+   *     `reason`. An empty feed with `connected` is a true "nothing due";
+   *     with `disconnected` it is "reconnect to see classwork".
+   */
+  async function providerConnectionFor(learnerId: string, tenantId: string | null) {
+    try {
+      const viaAssignments = await db
+        .selectDistinct({
+          id: integrationConnections.id,
+          connectorId: integrationConnections.connectorId,
+          status: integrationConnections.status,
+          lastSyncAt: integrationConnections.lastSyncAt,
+        })
+        .from(externalLearnerAssignments)
+        .innerJoin(externalClassworkItems, eq(externalLearnerAssignments.classworkItemId, externalClassworkItems.id))
+        .innerJoin(externalCourses, eq(externalClassworkItems.externalCourseId, externalCourses.id))
+        .innerJoin(integrationConnections, eq(externalCourses.connectionId, integrationConnections.id))
+        .where(eq(externalLearnerAssignments.learnerId, learnerId));
+      const rows =
+        viaAssignments.length > 0 || !tenantId
+          ? viaAssignments
+          : await db
+              .select({
+                id: integrationConnections.id,
+                connectorId: integrationConnections.connectorId,
+                status: integrationConnections.status,
+                lastSyncAt: integrationConnections.lastSyncAt,
+              })
+              .from(integrationConnections)
+              .where(
+                and(
+                  eq(integrationConnections.tenantId, tenantId),
+                  inArray(integrationConnections.connectorId, ["google_classroom", "canvas_lms", "schoology"]),
+                ),
+              );
+      return deriveProviderConnection(rows);
+    } catch (err) {
+      return {
+        providerConnection: "unknown" as const,
+        providerConnectionReason: "status_unreadable" as const,
+        providers: [],
+      };
+    }
+  }
+
   app.get("/api/classroom-sync/learner/:learnerId/classwork", { schema: learnerFeedSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
     if (!authorized) return;
     const { tab } = req.query as { tab?: string };
-    const entries = await learnerFeed(req.params.learnerId, tab);
-    return { learnerId: req.params.learnerId, entries };
+    let entries: unknown[];
+    try {
+      entries = await learnerFeed(req.params.learnerId, tab);
+    } catch (err) {
+      // Fail closed: an unreadable feed is not an empty one.
+      req.log?.warn({ err: (err as Error)?.message }, "learner classwork feed unavailable");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+    const connection = await providerConnectionFor(req.params.learnerId, authorized.learner?.tenantId ?? null);
+    return {
+      learnerId: req.params.learnerId,
+      entries,
+      // Additive (C8).
+      ...connection,
+      readAt: new Date().toISOString(),
+    };
   });
 
   app.get("/api/classroom-sync/learner/:learnerId/classwork/:itemId", { schema: learnerItemDetailSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
@@ -1872,7 +2031,8 @@ export function registerClassroomSyncRoutes(
     "/api/classroom-sync/learner/:learnerId/classwork/:itemId/state",
     { schema: learnerItemStateSchema, preHandler: gate },
     async (req: AnyReq, reply: AnyReply) => {
-      const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
+      // A WRITE (the learner's practice state): not widened by decision 3.
+      const authorized = await authorizeLearnerWrite(req, reply, req.params.learnerId);
       if (!authorized) return;
       const body = (req.body ?? {}) as { action?: string };
       if (!body.action || !["opened", "started", "completed"].includes(body.action)) {

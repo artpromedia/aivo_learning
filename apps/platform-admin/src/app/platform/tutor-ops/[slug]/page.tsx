@@ -13,8 +13,9 @@ import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 
 /**
  * Per-tutor operations detail: profile & policy, sanitised decision traces,
- * controls & audit — plus HONEST empty sections for tabs the backend cannot
- * feed yet (outcome aggregates), which are named, never silently omitted.
+ * controls & audit. Outcome aggregates and the lifecycle audit history come
+ * from tutor-svc reads (CrossServiceRead); a failed read renders its own
+ * typed state, never an empty section.
  * Design: Tutor Agent Operations console (design program Phase 5, honest MVP).
  * Backend: tutor-svc agentOps.ts readiness row + per-tutor traces list.
  */

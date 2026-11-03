@@ -13,6 +13,10 @@
  *     out_of_blueprint;
  *   - carry-forward copies an unmeasured subject verbatim, marked
  *     carried_forward with its original assessedAt;
+ *   - a re-baseline carries from the prior governing revision everything the
+ *     baseline does not measure (accommodations, synthesis, adult /
+ *     recommendation access + cognitive fields), adds supports but never
+ *     removes one, and lets the learner's own response mode win;
  *   - unresolvable enrolled grade ⇒ null (the target is never guessed);
  *   - access facts are baseline-honest: reading difficulty ⇒ read-aloud,
  *     but AAC / sensory needs are NEVER inferred from a placement score.
@@ -21,8 +25,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   carryForwardPlacements,
+  carryForwardUnmeasured,
   composeAdaptiveProfileRow,
   composeDomainPlacement,
+  readingAccessFromPlacements,
   supportedLevelFor,
   type ComposeProfileInput,
 } from "../src/services/adaptive-profile-writer.js";
@@ -522,7 +528,7 @@ test("placements are keyed by the canonical subject; provenance records the dyna
   assert.match(row.evidenceProvenance[1]!.detail, /supported-retest/);
 });
 
-test("reading placement drives readingAccessLevel; global θ drives language band", () => {
+test("reading placement drives readingAccessLevel; the global θ band is recorded as baselineLanguageLevel, never as a language cap (D7)", () => {
   const row = composeAdaptiveProfileRow(
     inputWith({
       result: resultWith({}, -0.1), // global: -0.1 ∈ [-0.3, 0.4) ⇒ offset 1 ⇒ grade 3
@@ -531,7 +537,72 @@ test("reading placement drives readingAccessLevel; global θ drives language ban
   )!;
   const access = row.accessProfile as Record<string, unknown>;
   assert.equal(access.readingAccessLevel, row.academicPlacements["reading"]!.currentIndependentLevel);
-  assert.equal(access.languageComplexityLevel, "3");
+  assert.equal(access.baselineLanguageLevel, "3");
+  // The access resolver reads languageComplexityLevel as an ADULT cap; a
+  // global θ band stored there froze every subject's language at it.
+  assert.equal(access.languageComplexityLevel, undefined);
+  assert.equal(access.languageComplexitySource, undefined);
+  assert.ok(row.measuredAccessFields.includes("baselineLanguageLevel"));
+  assert.ok(!row.measuredAccessFields.includes("languageComplexityLevel"), "an adult cap is not something a baseline measures");
+});
+
+test("no reading placement ⇒ no readingAccessLevel: the global θ band is not a reading-access measure (D7)", () => {
+  const row = composeAdaptiveProfileRow(
+    inputWith({ result: resultWith({}, -1.4), subjectMeasurements: measured({ math: -0.1 }) }),
+  )!;
+  const access = row.accessProfile as Record<string, unknown>;
+  assert.equal(row.academicPlacements["reading"], undefined);
+  assert.equal(access.readingAccessLevel, undefined, "a global band would floor every subject's reading demand");
+  assert.equal(access.baselineLanguageLevel, "1");
+});
+
+test("readingAccessFromPlacements: a carried reading placement keeps its reading access; none ⇒ none (D7)", () => {
+  const carriedReading = { reading: { currentIndependentLevel: "2", source: "carried_forward" }, math: { currentIndependentLevel: "4" } };
+  assert.deepEqual(readingAccessFromPlacements({ responseMode: "touch" }, carriedReading), {
+    responseMode: "touch",
+    readingAccessLevel: "2",
+  });
+  // This run's own reading measure is never replaced.
+  assert.deepEqual(readingAccessFromPlacements({ readingAccessLevel: "3" }, carriedReading), { readingAccessLevel: "3" });
+  // No reading placement at all ⇒ nothing is invented.
+  assert.deepEqual(readingAccessFromPlacements({}, { math: { currentIndependentLevel: "4" } }), {});
+});
+
+test("carry-forward: a pre-D7 baseline language level is retired; an ADULT language cap survives a re-baseline (D7)", () => {
+  const row = composeAdaptiveProfileRow(inputWith({ result: resultWith({}, -0.1) }))!;
+  // PRIOR_GOVERNING's languageComplexityLevel "1" carries no source — a
+  // pre-D7 baseline wrote it from its global θ band. It is not an adult cap.
+  const legacy = carryForwardUnmeasured(row, PRIOR_GOVERNING, NOW);
+  assert.equal(legacy.accessProfile.languageComplexityLevel, undefined);
+  assert.equal(legacy.accessProfile.languageComplexitySource, undefined);
+  assert.equal(legacy.accessProfile.baselineLanguageLevel, "3", "this run's global measure");
+
+  const adultPrior = {
+    ...PRIOR_GOVERNING,
+    accessProfile: {
+      ...PRIOR_GOVERNING.accessProfile,
+      languageComplexityLevel: "2",
+      languageComplexitySource: "iep",
+      baselineLanguageLevel: "1",
+    },
+    fieldProvenance: {
+      ...PRIOR_GOVERNING.fieldProvenance,
+      "accessProfile.languageComplexityLevel": { evidenceIds: ["ev-iep-simplified"] },
+    },
+  };
+  const adult = carryForwardUnmeasured(row, adultPrior, NOW);
+  assert.equal(adult.accessProfile.languageComplexityLevel, "2", "the adult cap is not re-measured by a baseline");
+  assert.equal(adult.accessProfile.languageComplexitySource, "iep");
+  assert.equal(adult.accessProfile.baselineLanguageLevel, "3", "the baseline's own measure is re-measured");
+  assert.deepEqual(adult.fieldProvenance["accessProfile.languageComplexityLevel"], { evidenceIds: ["ev-iep-simplified"] });
+
+  // A legacy entry's provenance does not travel without its value.
+  const legacyWithProvenance = carryForwardUnmeasured(
+    row,
+    { ...PRIOR_GOVERNING, fieldProvenance: { "accessProfile.languageComplexityLevel": { evidenceIds: ["ev-x"] } } },
+    NOW,
+  );
+  assert.equal(legacyWithProvenance.fieldProvenance["accessProfile.languageComplexityLevel"], undefined);
 });
 
 test("the profile row is a baseline revision anchored to the enrolled band", () => {
@@ -541,4 +612,112 @@ test("the profile row is a baseline revision anchored to the enrolled band", () 
   assert.equal(row.revisionReason, "baseline");
   assert.deepEqual(row.accommodations, []);
   assert.deepEqual(row.prerequisiteGaps, []);
+});
+
+// ---- Carry-forward of what the baseline does not measure (D-J) -------------
+
+const PRIOR_GOVERNING = {
+  id: "rev-gov",
+  profileVersion: 4,
+  revisionReason: "recommendation_effect",
+  assessedAt: null,
+  academicPlacements: {},
+  accessProfile: {
+    readingAccessLevel: "1",
+    languageComplexityLevel: "1",
+    processingTimeMultiplier: 2,
+    visualSupportLevel: "high",
+    responseMode: "partner_assisted",
+    choiceCountMax: 3,
+    requiresAAC: true,
+    requiresSensoryBreaks: true,
+    requiresReadAloud: false,
+    preferredSurfaces: ["tablet"],
+    instructionalOverride: { instructionalLevel: "2", source: "parent_approved_recommendation", recommendationId: "rec-1" },
+  },
+  cognitiveProfile: { attentionEnduranceMinutes: 8, workingMemorySupport: "high", functioningLevel: "emerging" },
+  accommodations: [
+    { source: "iep", accommodation: "Extended time", required: true, confidence: 0.9 },
+    { token: "fidget_tool", source: "parent_approved_recommendation", required: false, recommendationId: "rec-2" },
+  ],
+  synthesisProfile: { strengths: ["Visual memory"], regulationSupports: ["Movement breaks"] },
+  fieldProvenance: {
+    academicPlacements: { evidenceIds: ["ev-p"] },
+    "accessProfile.readingAccessLevel": { evidenceIds: ["ev-r"] },
+    accessProfile: { evidenceIds: ["ev-a"] },
+    accommodations: { evidenceIds: ["ev-acc"] },
+    "recommendation:preferred_surface_change": { recommendationId: "rec-3" },
+  },
+};
+
+test("carry-forward of the unmeasured: no prior ⇒ the composed row stands, nothing cited", () => {
+  const row = composeAdaptiveProfileRow(inputWith())!;
+  const out = carryForwardUnmeasured(row, null, NOW);
+  assert.deepEqual(out.accessProfile, row.accessProfile);
+  assert.deepEqual(out.cognitiveProfile, row.cognitiveProfile);
+  assert.deepEqual(out.accommodations, []);
+  assert.deepEqual(out.synthesisProfile, {});
+  assert.deepEqual(out.fieldProvenance, {});
+  assert.equal(out.provenance, null);
+});
+
+test("carry-forward of the unmeasured: every accommodation (required ones above all), synthesis and adult fields survive a re-baseline", () => {
+  const row = composeAdaptiveProfileRow(inputWith({ result: resultWith({ processingSpeedMs: 25_000 }) }))!;
+  const out = carryForwardUnmeasured(row, PRIOR_GOVERNING, NOW);
+  assert.deepEqual(out.accommodations, PRIOR_GOVERNING.accommodations);
+  assert.deepEqual(out.synthesisProfile, PRIOR_GOVERNING.synthesisProfile);
+  // Cognitive: the baseline measures none of it.
+  assert.deepEqual(out.cognitiveProfile, { ...row.cognitiveProfile, ...PRIOR_GOVERNING.cognitiveProfile });
+  const access = out.accessProfile;
+  // Measured by this run: θ-derived levels and latency telemetry.
+  assert.equal(access.readingAccessLevel, (row.accessProfile as Record<string, unknown>).readingAccessLevel);
+  assert.equal(access.languageComplexityLevel, (row.accessProfile as Record<string, unknown>).languageComplexityLevel);
+  assert.equal(access.processingTimeMultiplier, 1.5);
+  // Not measured: the governing record's values.
+  assert.equal(access.visualSupportLevel, "high");
+  assert.equal(access.choiceCountMax, 3);
+  assert.deepEqual(access.preferredSurfaces, ["tablet"]);
+  assert.equal(access.responseMode, "partner_assisted", "no self-report ⇒ the governing record's response mode");
+  assert.equal(access.requiresAAC, true);
+  assert.equal(access.requiresSensoryBreaks, true);
+  // The subject-less override is retired by a new baseline, never carried.
+  assert.equal(access.instructionalOverride, undefined);
+  // Provenance travels with the carried assertions, never with what was re-measured.
+  assert.deepEqual(Object.keys(out.fieldProvenance).sort(), [
+    "accessProfile",
+    "accommodations",
+    "recommendation:preferred_surface_change",
+  ]);
+  assert.ok(out.provenance, "the carry is cited");
+  assert.match(out.provenance!.detail, /rev-gov \(v4, recommendation_effect\)/);
+  assert.match(out.provenance!.detail, /2 accommodation\(s\) \(1 required\)/);
+});
+
+test("carry-forward of the unmeasured: a baseline may ADD a support, never remove one; the learner's own response mode wins", () => {
+  const row = composeAdaptiveProfileRow(
+    inputWith({ readingDifficulty: true, accessPreferences: { responseMode: "speech" } }),
+  )!;
+  const out = carryForwardUnmeasured(row, PRIOR_GOVERNING, NOW);
+  assert.equal(out.accessProfile.requiresReadAloud, true, "the run's read-aloud need is added over the prior false");
+  assert.equal(out.accessProfile.requiresAAC, true, "the prior AAC support is kept although this run did not record it");
+  assert.equal(out.accessProfile.responseMode, "speech", "self-advocacy wins over the file");
+});
+
+test("carry-forward of the unmeasured: a baseline's own accommodation is appended once, a prior one is never replaced", () => {
+  const row = {
+    ...composeAdaptiveProfileRow(inputWith())!,
+    accommodations: [
+      { source: "baseline", accommodation: "extended time", required: false, confidence: 0.5 },
+      { source: "baseline", accommodation: "Breaks on request", required: false, confidence: 0.5 },
+    ],
+  };
+  const out = carryForwardUnmeasured(row, PRIOR_GOVERNING, NOW);
+  assert.deepEqual(out.accommodations, [
+    ...PRIOR_GOVERNING.accommodations,
+    { source: "baseline", accommodation: "Breaks on request", required: false, confidence: 0.5 },
+  ]);
+  assert.ok(
+    out.accommodations.some((a: any) => a.accommodation === "Extended time" && a.required === true && a.source === "iep"),
+    "the required IEP entry is kept as recorded",
+  );
 });

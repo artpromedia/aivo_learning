@@ -77,6 +77,50 @@ export const periodicJobRuns = pgTable(
   ],
 );
 
+/**
+ * Addendum C6 — the lifecycle of an operator-requested out-of-band run
+ * ("Run now"), persisted by admin-svc (migration 0372). States:
+ *   requested → running → succeeded | failed | cancelled | unknown
+ *   - requested: the row exists before anything is dispatched;
+ *   - running:   admin-svc has handed the request to the owning service,
+ *                which runs one tick synchronously under the job's lock;
+ *   - succeeded: the tick ran and the job reported status "ok";
+ *   - failed:    the tick ran and reported "failed"/"partial", or the
+ *                dispatch itself failed (transport, config, service error);
+ *   - cancelled: the scheduler declined to run (not-leader, lock-lost,
+ *                stopped) — `reason` carries why;
+ *   - unknown:   the service answered "ran" without reporting an outcome.
+ * A row left in `running` means admin-svc stopped before it saw the answer.
+ */
+export const JOB_RUN_REQUEST_STATES = ["requested", "running", "succeeded", "failed", "cancelled", "unknown"] as const;
+export type JobRunRequestState = (typeof JOB_RUN_REQUEST_STATES)[number];
+
+export const jobRunRequests = pgTable(
+  "job_run_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    jobName: varchar("job_name", { length: 100 }).notNull(),
+    service: varchar("service", { length: 64 }).notNull(),
+    state: varchar("state", { length: 16 }).notNull().default("requested"),
+    /** The owning job's own outcome status when it ran: ok | partial | failed. */
+    jobOutcome: varchar("job_outcome", { length: 16 }),
+    /** Scheduler reason for a declined run (not-leader, lock-lost, …). */
+    reason: text("reason"),
+    error: text("error"),
+    requestedBy: varchar("requested_by", { length: 128 }).notNull(),
+    requestedByRole: varchar("requested_by_role", { length: 50 }).notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).defaultNow().notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("idx_job_run_requests_job_requested").on(t.jobName, t.requestedAt),
+    index("idx_job_run_requests_requested").on(t.requestedAt),
+  ],
+);
+
+export type JobRunRequest = typeof jobRunRequests.$inferSelect;
+
 export type DailyJobRun = typeof dailyJobRuns.$inferSelect;
 export type BillingDailyJobRun = typeof billingDailyJobRuns.$inferSelect;
 export type PeriodicJobRun = typeof periodicJobRuns.$inferSelect;

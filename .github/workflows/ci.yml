@@ -196,6 +196,15 @@ jobs:
       - name: guardrail-flag render gate self-test
         run: node --test scripts/ci/__tests__/check-guardrail-flags-render.test.mjs
 
+      # D11: learning-svc production pods do not mount aivo-enterprise-flags,
+      # so AIVO_LESSON_SCRIPT_MODE must be pinned explicitly in
+      # values-production-learning-svc.yaml — and must be authored_only —
+      # rather than silently resolving to the code default.
+      - name: learning-svc production lesson-mode pin gate
+        run: |
+          node scripts/ci/check-learning-svc-lesson-mode.mjs
+          node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
+
       # Item-bank contract: structure, answer keys, K-12 coverage floors
       # (mirroring the runtime adequacy gate), answer-letter balance, the
       # difficulty ladder, and REVIEW HONESTY — a bank containing any

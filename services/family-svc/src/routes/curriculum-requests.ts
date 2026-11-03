@@ -148,7 +148,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learner id" });
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Only the learner's parent can request curriculum" });
+      return reply.code(403).send({ error: "Only the learner's parent can request curriculum", code: "parent_owner_required" });
     }
 
     const body = (request.body ?? {}) as Record<string, any>;
@@ -364,7 +364,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learner id" });
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Not authorized" });
+      return reply.code(403).send({ error: "Not authorized", code: "parent_owner_required" });
     }
     const rows = await db
       .select()

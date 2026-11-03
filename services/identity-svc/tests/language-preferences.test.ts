@@ -529,7 +529,7 @@ test("an admin may not write another tenant's language policy", async (t) => {
   assert.equal(res.statusCode, 403);
 });
 
-test("every write is audited and evented with codes only — never learner text", async (t) => {
+test("every write is audited with codes only — never learner text — and enqueues no undeliverable outbox row", async (t) => {
   if (SKIP) return t.skip("DATABASE_URL not set");
   const { app, db } = await setup();
   const { token, userId } = await seedUser(db);
@@ -558,19 +558,53 @@ test("every write is audited and evented with codes only — never learner text"
   assert.ok(audit, "a language write must leave an audit row");
   assert.deepEqual(audit.details.changes, [{ scope: "interface", from: null, to: "es" }]);
   assert.equal(audit.details.explicit, true);
+  // The audit row is the durable record: ids, scope names and base codes only.
+  const serialized = JSON.stringify(audit.details);
+  assert.ok(!serialized.includes("Language Tester"), "audit details must not carry a name");
+  assert.ok(!serialized.includes("@example.test"), "audit details must not carry an email");
 
-  const [event] = await db
+  // No comms-svc notification is wanted for a language change, and no
+  // service consumes the old `user.language_preferences.updated` row — the
+  // identity outbox drain has no handler for it and dead-lettered every one
+  // on its first tick. Nothing undeliverable is enqueued any more.
+  const events = await db
     .select()
     .from(adaptiveEventOutbox)
-    .where(eq(adaptiveEventOutbox.aggregateId, userId))
-    .orderBy(desc(adaptiveEventOutbox.createdAt))
-    .limit(1);
-  assert.ok(event, "a language change must enqueue a durable event");
-  assert.equal(event.eventType, "user.language_preferences.updated");
-  // The payload is ids, scope names and base codes. Nothing free-text can ride along.
-  const serialized = JSON.stringify(event.payload);
-  assert.ok(!serialized.includes("Language Tester"), "event payload must not carry a name");
-  assert.ok(!serialized.includes("@example.test"), "event payload must not carry an email");
+    .where(eq(adaptiveEventOutbox.aggregateId, userId));
+  assert.deepEqual(events, [], "a language change must not enqueue an undeliverable outbox row");
+});
+
+test("an organization language-policy write is audited and enqueues no undeliverable outbox row", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const admin = await seedUser(db, { role: "DISTRICT_ADMIN", tenantType: "B2B_DISTRICT" });
+
+  const put = await app.inject({
+    method: "PUT",
+    url: `/api/organizations/${admin.tenantId}/language-policy`,
+    headers: auth(admin.token),
+    payload: { defaultLocale: "es", allowedLocales: ["es", "en"], fallbackLocale: "en" },
+  });
+  assert.equal(put.statusCode, 200, put.body);
+
+  const { auditEvents, adaptiveEventOutbox } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const audits = await db
+    .select()
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.tenantId, admin.tenantId),
+        eq(auditEvents.eventType, "ORGANIZATION_LANGUAGE_POLICY_UPDATED"),
+      ),
+    );
+  assert.equal(audits.length, 1, "the policy write must leave an audit row");
+
+  const events = await db
+    .select()
+    .from(adaptiveEventOutbox)
+    .where(eq(adaptiveEventOutbox.aggregateId, admin.tenantId));
+  assert.deepEqual(events, [], "a policy write must not enqueue an undeliverable outbox row");
 });
 
 test("a write that changes nothing does not manufacture an event", async (t) => {

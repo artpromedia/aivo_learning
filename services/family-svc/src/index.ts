@@ -38,6 +38,7 @@ import { registerTaskRequestRoutes } from "./routes/task-requests.js";
 import { registerCareSupportEvidenceRoutes } from "./routes/care-support-evidence.js";
 import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
+import { registerTutorConsentRoutes } from "./routes/tutor-consent.js";
 import { registerWhatsWorkingRoutes } from "./routes/whats-working.js";
 import { registerInterestRoutes } from "./routes/interests.js";
 import { registerLearnerInterestRoutes } from "./routes/learner-interests.js";
@@ -56,6 +57,8 @@ import { registerBrainApprovalRoutes } from "./routes/brain-approval.js";
 import { registerBrainCorrectionRoutes } from "./routes/brain-corrections.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
 import { registerInternalGuardianRoutes } from "./routes/internal-guardians.js";
+import { registerWeeklyHighlightsRoutes } from "./routes/weekly-highlights.js";
+import { registerWebHandoffRoutes } from "./routes/web-handoffs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
 
@@ -132,6 +135,9 @@ export async function buildApp() {
   await registerCareSupportEvidenceRoutes(app);
   await registerSuggestionRoutes(app);
   await registerSpeechBuddyConsentRoutes(app);
+  // Internal (x-internal-key) per-tutor consent verify — tutor-svc's
+  // verifyTutorConsent gate, answered from the canonical consent ledger.
+  await registerTutorConsentRoutes(app);
   await registerWhatsWorkingRoutes(app);
   await registerInterestRoutes(app);
   // Learner self-service surfaces (design handoff D3/D4/D5/D6). Registered
@@ -160,6 +166,8 @@ export async function buildApp() {
   // Internal (x-internal-key) guardian roster for the web app's child-safety
   // authority checks (C09) — ids only, never a name.
   await registerInternalGuardianRoutes(app);
+  await registerWeeklyHighlightsRoutes(app);
+  await registerWebHandoffRoutes(app);
   // Test-only seed helpers (no-op unless FAMILY_TEST_MODE=1 outside production).
   registerTestHelperRoutes(app);
 

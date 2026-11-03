@@ -33,10 +33,13 @@ function failingDb(): any {
 type App = Awaited<ReturnType<typeof buildApp>>;
 let app: App;
 
+// Booting the full app cold-imports every route module; under the
+// monorepo's parallel test run that can exceed vitest's 10 s default, so
+// this hook gets the same bound as the other full-app hooks in iep-svc.
 beforeAll(async () => {
   app = await buildApp(failingDb());
   await app.ready();
-});
+}, 120_000);
 
 afterAll(async () => {
   await app?.close();

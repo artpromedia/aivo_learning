@@ -1,7 +1,4 @@
 {
-  "brand": {
-    "logoAlt": "Aivo Learning"
-  },
   "tutorAvailability": {
     "available": "学ぶ準備ができています",
     "locked_by_plan": "大人の人に利用できるようお願いしよう",
@@ -5061,7 +5058,16 @@
       "aiProcessingStateOn": "パートナーAIはオンです。いつでもオフにできます。学習者はAivo独自のモデルで引き続き学習できます。",
       "aiProcessingStateOff": "パートナーAIはオフです。この学習者のレッスン内容は外部のAIプロバイダーに送信されません。",
       "aiProcessingSavedOn": "パートナーAIをオンにしました。",
-      "aiProcessingSavedOff": "パートナーAIをオフにしました。"
+      "aiProcessingSavedOff": "パートナーAIをオフにしました。",
+      "consentState": {
+        "active": "同意は有効です",
+        "notGiven": "同意はまだ得られていません",
+        "aiOn": "外部AIはオンです",
+        "aiOff": "外部AIはオフです",
+        "loading": "同意の状態を確認中…",
+        "unavailable": "同意の状態を確認できません",
+        "actionCompleted": "操作が完了しました。"
+      }
     },
     "recommendations": {
       "accept": "承認",
@@ -12678,18 +12684,6 @@
         "unselected": {
           "title": "学習者の支え方に合った道を選びましょう。",
           "body": "ご家庭は数分で無料で始められます。教育機関は、成果指標を最初に設定した有料パイロットを検討できます。パートナーは、支援する学習者にAivoを届けます。"
-        },
-        "family": {
-          "title": "今日からお子さまをAivo Freeで始めましょう。",
-          "body": "プランの詳細は選択前に表示されます。"
-        },
-        "institution": {
-          "title": "介入対象の集団に有料パイロットを導入しましょう。",
-          "body": "4週間の準備段階パイロット、または1学期の成果パイロット。導入前に成功基準を定め、エグゼクティブスポンサーと共に科学的根拠を検証します。"
-        },
-        "partner": {
-          "title": "アクセスを支援し、パイロットを主催し、研究で協力しましょう。",
-          "body": "財団、支援団体、サービス提供者、教育当局が、日々の支援を最も必要とする学習者に届けるためにAivoと連携しています。"
         }
       },
       "freeAssessment": {
@@ -21800,7 +21794,14 @@
         "learner": "学習者: {learner}",
         "unavailable": "このページはアプリからは開けません。",
         "open": "ブラウザで開く",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "pending": "確認を待っています",
+        "checkAgain": "もう一度確認",
+        "checking": "確認状況を確認中…",
+        "confirmed": "{time}にウェブで確認されました。",
+        "expired": "この確認は期限切れです。新しい記録を取得するにはページをもう一度開いてください。",
+        "confirmationUnavailable": "確認情報を取得できません",
+        "confirmationRetry": "確認を再試行"
       }
     },
     "roleName": {
@@ -30634,5 +30635,54 @@
     "teacherGradebook": {
       "noScoreYet": "この学習者には、まだ採点済みの課題結果がありません。"
     }
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "操作記録",
+      "operationId": "操作ID",
+      "actor": "実行者",
+      "actorUnknown": "実行者名は未記録",
+      "audit": "監査の状態",
+      "delivery": "配信の状態",
+      "open": "受領記録を表示",
+      "unavailable": "受領記録を取得できません",
+      "auditStates": {
+        "pending": "監査保留中",
+        "confirmed": "監査確認済み",
+        "delayed": "監査遅延",
+        "failed": "監査失敗",
+        "unknown": "監査の状態を取得できません"
+      },
+      "deliveryStates": {
+        "none": "配信要求なし",
+        "queued": "配信待ち",
+        "delivering": "配信中",
+        "delivered": "配信済み",
+        "partial": "一部配信済み",
+        "failed": "配信失敗",
+        "unknown": "配信の状態を取得できません"
+      }
+    },
+    "cancel": "キャンセル",
+    "deactivate": "アクセスを無効化",
+    "revoke": "招待を取り消す",
+    "deactivateBody": "この人のアクセスを終了し、更新セッションを取り消します。既存のアクセストークンは15分以内に失効します。",
+    "revokeBody": "この招待を取り消しますか？以後は承認できなくなります。",
+    "reason": "理由（任意）",
+    "reasonInvalid": "理由は500文字以内にしてください。",
+    "counter": "{count}/{max}文字",
+    "failed": "操作を完了できませんでした。再試行してください。",
+    "working": "処理中…",
+    "errors": {
+      "staff_not_found": "この職員はあなたの地区または学校で見つかりませんでした。",
+      "self_action": "ここで自分のアクセスを無効化することはできません。",
+      "district_admin_protected": "地区管理者は地区管理者コンソールで管理してください。",
+      "already_deactivated": "この人のアクセスはすでに無効です。更新して最新の状態を確認してください。",
+      "invite_not_found": "この招待が見つかりませんでした。",
+      "invite_already_accepted": "この招待はすでに承認されているため、取り消せません。"
+    }
+  },
+  "brand": {
+    "logoAlt": "Aivo Learning"
   }
 }

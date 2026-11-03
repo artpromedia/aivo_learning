@@ -108,6 +108,88 @@ describe("verifyTutorConsent (Phase 5)", () => {
     );
   });
 
+  it("sends family-svc's tutor verify route exactly the request it authenticates and reads", async () => {
+    // Resolved per call, so a deployment's env (and this test) decides the
+    // target and the key — not whatever was set when the module loaded.
+    process.env.FAMILY_SVC_URL = "http://family.test:3007/";
+    const prevKey = process.env.INTERNAL_SERVICE_KEY;
+    process.env.INTERNAL_SERVICE_KEY = "shared-internal-key";
+    let seen: { url: string; method?: string; headers: Record<string, string>; body: any } | null = null;
+    globalThis.fetch = async (url, init) => {
+      seen = {
+        url: String(url),
+        method: (init as RequestInit).method,
+        headers: (init as RequestInit).headers as Record<string, string>,
+        body: JSON.parse(String((init as RequestInit).body)),
+      };
+      return new Response(JSON.stringify({ granted: true, consentRecordId: "rec-9" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    };
+    try {
+      const id = await verifyTutorConsent({
+        tenantId: "11111111-1111-4111-8111-111111111111",
+        learnerId: "22222222-2222-4222-8222-222222222222",
+        tutorKey: "harmony",
+        ageBand: "6-9",
+      });
+      assert.equal(id, "rec-9");
+      assert.ok(seen, "fetch must be called");
+      const s = seen as unknown as NonNullable<typeof seen>;
+      assert.equal(s.url, "http://family.test:3007/api/family/internal/tutor/consent/verify");
+      assert.equal(s.method, "POST");
+      assert.equal(s.headers["x-internal-key"], "shared-internal-key");
+      assert.equal(s.headers["content-type"], "application/json");
+      assert.deepEqual(s.body, {
+        tenantId: "11111111-1111-4111-8111-111111111111",
+        learnerId: "22222222-2222-4222-8222-222222222222",
+        tutorKey: "harmony",
+        ageBand: "6-9",
+      });
+    } finally {
+      if (prevKey === undefined) delete process.env.INTERNAL_SERVICE_KEY;
+      else process.env.INTERNAL_SERVICE_KEY = prevKey;
+    }
+  });
+
+  it("maps family-svc's typed refusals to a 403 ConsentError carrying the reason", async () => {
+    for (const [status, reason] of [
+      [403, "withdrawn"],
+      [403, "revoked"],
+      [403, "expired"],
+      [404, "no_record"],
+      [404, "learner_not_found"],
+    ] as const) {
+      globalThis.fetch = async () =>
+        new Response(
+          JSON.stringify({ error: "refused", granted: false, code: "tutor_consent_required", reason }),
+          { status, headers: { "content-type": "application/json" } },
+        );
+      await assert.rejects(
+        verifyTutorConsent({ tenantId: "t", learnerId: "l", tutorKey: "harmony" }),
+        (err: unknown) =>
+          err instanceof ConsentError && err.status === 403 && err.reason === reason,
+        `${status} ${reason}`,
+      );
+    }
+  });
+
+  it("an internal-auth or server failure is a 502, never read as a consent answer", async () => {
+    for (const status of [401, 400, 500, 503]) {
+      globalThis.fetch = async () =>
+        new Response(JSON.stringify({ error: "x" }), {
+          status,
+          headers: { "content-type": "application/json" },
+        });
+      await assert.rejects(
+        verifyTutorConsent({ tenantId: "t", learnerId: "l", tutorKey: "harmony" }),
+        (err: unknown) => err instanceof ConsentError && err.status === 502,
+        String(status),
+      );
+    }
+  });
+
   it("throws 502 ConsentError on network failure", async () => {
     globalThis.fetch = async () => {
       throw new TypeError("network down");

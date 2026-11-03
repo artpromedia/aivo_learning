@@ -79,7 +79,9 @@ export async function recordLmsActivityEvent(db: any, event: LmsActivityEvent): 
   const [learner] = await db
     .select({ id: learners.id })
     .from(learners)
-    .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
+    // Round 2 / R: the district's LMS no longer writes into the record of a
+    // learner released from the district (left / graduated).
+    .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)))
     .limit(1);
   if (!learner) return { matched: 0, recorded: 0 };
 

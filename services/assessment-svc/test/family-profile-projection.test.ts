@@ -369,6 +369,23 @@ test("governed Speech / SEL sections: dimensions and strengths only per tier, su
   assert.ok(narrowed.omitted.includes("clinical_supports"));
 });
 
+test("recommendation-approved accommodations reach the supports: canonical entries and legacy { token } rows (D-D)", () => {
+  // A parent-approved recommendation is non-clinical: every tier sees it.
+  // Pre-D-D revisions stored it as `{ token }` — history is append-only, so
+  // the reader takes the name from `token` when `accommodation` is absent.
+  const rev = revision({
+    accommodations: [
+      { source: "parent_approved_recommendation", accommodation: "graphic_organizer", required: false, confidence: 0.7, recommendationId: "r-1" },
+      { token: "large_print", source: "parent_approved_recommendation", required: false, recommendationId: "r-0" },
+      { source: "iep", accommodation: "IEP extended time", required: true, confidence: 1 },
+    ],
+  });
+  const caregiver = project(rev, "caregiver", tiers(["communication_dimensions", "sel_skills"]));
+  assert.ok(caregiver.areas[0].supports.includes("graphic_organizer"));
+  assert.ok(caregiver.areas[0].supports.includes("large_print"));
+  assert.equal(caregiver.areas[0].supports.includes("IEP extended time"), false);
+});
+
 test("a non-care-team audience cannot be projected", () => {
   assert.throws(
     () => projectCareTeamView(revision(), { name: "Ada" }, { audience: "guardian", fingerprint: "x", tiers: TEACHER_TIERS }, NOW),

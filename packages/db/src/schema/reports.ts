@@ -20,6 +20,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uuid,
   varchar,
 } from "drizzle-orm/pg-core";
 
@@ -47,10 +48,27 @@ export const reportRuns = pgTable(
     artifactContentType: varchar("artifact_content_type", { length: 128 }),
     artifactExtension: varchar("artifact_extension", { length: 16 }),
     version: integer("version").notNull().default(1),
+    // ── Role-report export jobs (round 2 / D2, migration 0376) ──────────
+    /** The requesting principal's role (teacher/therapist/parent/caregiver); null on admin runs. */
+    requestedByRole: varchar("requested_by_role", { length: 32 }),
+    /** The learner a learner-scoped role report covers (canonical policy admitted). */
+    learnerId: uuid("learner_id"),
+    /** The receipted create (operation_receipts.operation_id). */
+    operationId: uuid("operation_id"),
+    /** Typed failure class of a failed render. */
+    errorClass: varchar("error_class", { length: 40 }),
+    /** When the rendered artifact stops being downloadable. */
+    artifactExpiresAt: timestamp("artifact_expires_at", { withTimezone: true }),
+    /** sha256 of the current signed download token (never the token). */
+    downloadTokenHash: varchar("download_token_hash", { length: 64 }),
+    downloadExpiresAt: timestamp("download_expires_at", { withTimezone: true }),
+    downloadCount: integer("download_count").notNull().default(0),
+    lastDownloadedAt: timestamp("last_downloaded_at", { withTimezone: true }),
   },
   (table) => [
     index("idx_report_runs_tenant_created").on(table.tenantId, table.createdAt),
     index("idx_report_runs_cache_key").on(table.cacheKey),
+    index("idx_report_runs_requested_by_created").on(table.requestedBy, table.createdAt),
   ],
 );
 

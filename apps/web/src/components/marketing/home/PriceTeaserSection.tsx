@@ -42,7 +42,10 @@ export async function PriceTeaserSection() {
           ) : (
             <p className="font-body text-sm text-muted">{t("unavailable")}</p>
           )}
-          <Link href="/pricing" className="font-body text-sm font-extrabold text-ink underline-offset-4 hover:underline">
+          {/* min-h-11: 44px adult target (design/proposal.md §2). items-end keeps
+              the label on the row's bottom edge, where it sat before; only the
+              hit area grows upward. */}
+          <Link href="/pricing" className="inline-flex min-h-11 items-end font-body text-sm font-extrabold text-ink underline-offset-4 hover:underline">
             {t("seePricing")}
           </Link>
         </div>

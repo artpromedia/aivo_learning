@@ -8,6 +8,10 @@ import {
   classifyEvidenceSufficiency,
 } from "./progression-candidates.js";
 import {
+  CARE_TEAM_REGULATION_SUPPORTS,
+  HOMEWORK_REGULATION_SUPPORTS,
+} from "./regulation-supports.js";
+import {
   dedupKeyFor,
   defaultRequiredRecipients,
   type ProfileRecommendation,
@@ -93,9 +97,12 @@ const CANDIDATES: Candidate[] = [
     type: "self_regulation_support_add",
     title: "Add self-regulation prompts during homework",
     parentSummary:
-      "Frustration signals during homework suggest self-regulation prompts could help. We recommend turning on short breathing breaks and smaller-step prompts.",
-    currentValue: "off",
-    proposedValue: "on",
+      "Frustration signals during homework suggest self-regulation supports could help. We recommend a short break before hard tasks and doing the first step together.",
+    // Concrete supports in the synthesizer's regulation vocabulary (D-F) —
+    // never a placeholder "on": the approved list lands verbatim on the
+    // governing revision's synthesisProfile.regulationSupports.
+    currentValue: null,
+    proposedValue: [...HOMEWORK_REGULATION_SUPPORTS],
     matches: (signals) =>
       signals.filter(
         (s) =>
@@ -106,21 +113,13 @@ const CANDIDATES: Candidate[] = [
       ),
     reversible: true,
   },
-  {
-    type: "delivery_level_change",
-    title: "Lower delivery level",
-    parentSummary:
-      "Long text prompts correlate with abandonment. We recommend lowering the delivery level so prompts are shorter.",
-    currentValue: "current",
-    proposedValue: "lower",
-    matches: (signals) =>
-      signals.filter(
-        (s) =>
-          s.metric === "long_text_abandon_rate" && typeof s.value === "number" && s.value >= 0.4,
-      ),
-    affectsInstructionalAccess: true,
-    reversible: true,
-  },
+  // E2: the historic "Lower delivery level" rule keyed on
+  // `long_text_abandon_rate` ≥ 0.4 — a metric NO producer emits, so it could
+  // never fire. Removed with its threshold (nothing else read either). The
+  // downward proposal now lives in progression-candidates
+  // (buildDownwardDeliveryCandidates, DOWNWARD_DELIVERY_POLICY) on recorded
+  // lesson evidence; apply-persistence still resolves a legacy `"lower"`
+  // proposedValue so any row persisted by the old rule stays appliable.
   {
     type: "mastery_adjustment",
     title: "Adjust mastery level",
@@ -130,10 +129,12 @@ const CANDIDATES: Candidate[] = [
     currentValue: "current",
     proposedValue: null,
     // Baseline high-|value| signals OR monitor/regression signals carrying a
-    // structured subject + drop payload qualify. brain-svc's regression
-    // emitter sends source "regression_check" with metadata
-    // { subjectKey, drop, previousMastery, currentMastery } — the historic
-    // rule required source "baseline" and could never fire.
+    // structured subject + drop payload qualify. The Main Brain monitor's
+    // sustained_regression finding arrives as source "regression_check" with
+    // metadata { subjectKey, drop, previousMastery, currentMastery } — the
+    // same shape as brain-svc's retained durable mapping (its on-demand
+    // /regression-check route is retired, E3a). The historic rule required
+    // source "baseline" and could never fire.
     matches: (signals) =>
       signals.filter(
         (s) =>
@@ -238,9 +239,9 @@ const CANDIDATES: Candidate[] = [
     type: "self_regulation_support_add",
     title: "Add self-regulation support (care-team reported)",
     parentSummary:
-      "Care-team observations point to focus or self-regulation difficulty. We recommend turning on self-regulation prompts and short breaks.",
-    currentValue: "off",
-    proposedValue: "on",
+      "Care-team observations point to focus or self-regulation difficulty. We recommend movement breaks and a visual timer during sessions.",
+    currentValue: null,
+    proposedValue: [...CARE_TEAM_REGULATION_SUPPORTS],
     matches: (signals) =>
       signals.filter(
         (s) =>

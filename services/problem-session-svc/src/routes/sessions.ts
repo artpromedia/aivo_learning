@@ -195,6 +195,11 @@ export function registerSessionRoutes(
       const existing = await store.getSession(request.params.id);
       const ownership = await requireSessionAccess(db, request, reply, existing);
       if (!ownership) return;
+      // Idempotent (E3b): the session owner (tutor-svc homework end) may
+      // replay its completion. An already-completed session answers as-is —
+      // completedAt is not re-stamped and the signal emitter does not run
+      // again (its outbox key is per session anyway).
+      if (existing!.status === "completed") return existing;
       const session = await store.completeSession(request.params.id);
       if (!session) return reply.code(404).send({ error: "Not found" });
       // ADR 0011: durable (outbox-backed) recommendation-signal emission —

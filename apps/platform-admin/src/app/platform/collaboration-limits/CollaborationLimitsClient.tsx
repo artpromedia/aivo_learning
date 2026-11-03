@@ -1,8 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useSectionSource } from "@/components/ui/SectionState";
+import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
+import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";
 import { useState } from "react";
 import { Card, Button } from "@/components/primitives";
 import { getContractCollaborationLimits, setContractCollaborationLimits } from "@/lib/platform-api";
@@ -30,9 +33,14 @@ function rowFrom(c: ContractCollaborationLimits, field: CollabRoleField, allowKe
   return { value: v === null || v === undefined ? "" : String(v), unlimited: v === null, allow: c.allow[allowKey] };
 }
 
-export function CollaborationLimitsClient({ canManage }: { canManage: boolean }) {
+export function CollaborationLimitsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
   const t = useTranslations("paA.collaborationLimits");
-  const tc = useTranslations("confirmDialog");
+  const copy = useTranslations("platformMutations");
+  const stepUp = useStepUp(operator);
+  const [reason, setReason] = useState("");
+  const [reference, setReference] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ reason?: string; reference?: string }>({});
+  const [receipt, setReceipt] = useState<{ value: MutationReceipt | null } | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [contractId, setContractId] = useState("");
   const [loaded, setLoaded] = useState<ContractCollaborationLimits | null>(null);
@@ -60,6 +68,7 @@ export function CollaborationLimitsClient({ canManage }: { canManage: boolean })
 
   const clearLoaded = () => {
     setLoaded(null); setVersion(""); setReadStatus("idle");
+    setReceipt(null); setFieldErrors({});
     setRows({ parentsPerLearner: blank(), caregiversPerLearner: blank(), parentInvitedTherapistsPerLearner: blank(), parentInvitedTeachersPerLearner: blank() });
   };
 
@@ -89,7 +98,14 @@ export function CollaborationLimitsClient({ canManage }: { canManage: boolean })
       if (r.value === "" || (!/^\d+$/.test(r.value) || !Number.isSafeInteger(Number(r.value)))) { setMsg({ kind: "err", text: t("invalid", { role: t(label) }) }); return; }
       limits[field] = Number(r.value);
     }
-    const body = { limits, allow, contractVersion: version.trim() || undefined };
+    const errors = {
+      ...(reason.trim().length < 5 || reason.trim().length > 1000 ? { reason: copy("reasonInvalid") } : {}),
+      ...(reference.trim().length > 128 ? { reference: copy("referenceInvalid") } : {}),
+    };
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
+    const body = { limits, allow, contractVersion: version.trim() || undefined, reason: reason.trim(), reference: reference.trim() || undefined };
+    const idempotencyKey = crypto.randomUUID();
     setConfirm({
       operationKey: `collaboration.limits:${id}`,
       title: t("confirmTitle"),
@@ -99,12 +115,25 @@ export function CollaborationLimitsClient({ canManage }: { canManage: boolean })
       confirmLabel: t("save"),
       tone: "neutral",
       onConfirm: async () => {
-        setBusy(true); setMsg(null);
-        const res = await setContractCollaborationLimits(id, body);
+        setBusy(true); setMsg(null); setReceipt(null);
+        let failure: string | undefined;
+        const outcome = await stepUp.run("contract.collaboration_limits.write", t("save"), async (token) => {
+          const res = await setContractCollaborationLimits(id, body, token, idempotencyKey);
+          if (res.status === "success") {
+            apply(res.data);
+            setReceipt({ value: res.data.receipt ?? null });
+          } else if (res.status === "error" && res.error !== "step_up_required") {
+            const code = res.code ?? res.error;
+            failure = copy.has(`errors.${code}`) ? copy(`errors.${code}`) : t("failedSave");
+            if (code === "reason_required") setFieldErrors({ reason: failure });
+            if (code === "invalid_reference") setFieldErrors({ reference: failure });
+          }
+          return res;
+        });
         setBusy(false);
-        if (res.status === "success") { apply(res.data); setMsg({ kind: "ok", text: t("saved") }); }
-        else setMsg({ kind: "err", text: t("failedSave") });
-        return outcomeFromResult(res, tc("failedFallback"), (requestId) => tc("supportReference", { requestId }));
+        if (outcome.status === "succeeded") setMsg({ kind: "ok", text: t("saved") });
+        else if (outcome.status === "failed") setMsg({ kind: "err", text: failure ?? outcome.message });
+        return outcome.status === "failed" && failure ? { ...outcome, message: failure } : outcome;
       },
     });
   };
@@ -112,6 +141,8 @@ export function CollaborationLimitsClient({ canManage }: { canManage: boolean })
   return (
     <div>
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+      {stepUp.node}
+      {receipt ? <MutationReceiptPanel receipt={receipt.value} /> : null}
       <Card className="mb-4">
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex-1">
@@ -148,6 +179,22 @@ export function CollaborationLimitsClient({ canManage }: { canManage: boolean })
           })}
         </div>
 
+        <div className="mt-4 space-y-3">
+          <label className="block text-sm font-semibold" htmlFor="collaboration-reason">{copy("reason")}</label>
+          <textarea id="collaboration-reason" required minLength={5} maxLength={1000} value={reason}
+            disabled={busy || !canManage} onChange={(event) => { setReason(event.target.value); setFieldErrors((old) => ({ ...old, reason: undefined })); }}
+            aria-invalid={!!fieldErrors.reason} aria-describedby="collaboration-reason-help collaboration-reason-count collaboration-reason-error"
+            className="min-h-24 w-full rounded-lg border border-plane-200 p-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-action" />
+          <p id="collaboration-reason-help" className="text-xs">{copy("reasonHelp")}</p>
+          <p id="collaboration-reason-count" className="text-xs">{copy("counter", { count: reason.length, max: 1000 })}</p>
+          <p id="collaboration-reason-error" role={fieldErrors.reason ? "alert" : undefined} className="text-xs text-internal">{fieldErrors.reason}</p>
+          <label className="block text-sm font-semibold" htmlFor="collaboration-reference">{copy("reference")}</label>
+          <input id="collaboration-reference" value={reference} maxLength={128} disabled={busy || !canManage}
+            onChange={(event) => { setReference(event.target.value); setFieldErrors((old) => ({ ...old, reference: undefined })); }}
+            aria-invalid={!!fieldErrors.reference} aria-describedby="collaboration-reference-error"
+            className="min-h-10 w-full rounded-lg border border-plane-200 px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-action" />
+          <p id="collaboration-reference-error" role={fieldErrors.reference ? "alert" : undefined} className="text-xs text-internal">{fieldErrors.reference}</p>
+        </div>
         <div className="mt-3 flex items-center gap-2">
           <input aria-label={t("version")} value={version} onChange={(e) => setVersion(e.target.value)} placeholder={t("versionPlaceholder")} disabled={busy || !loaded || !canManage}
             className="h-9 flex-1 rounded-md border border-plane-200 px-2 text-sm text-ink" />

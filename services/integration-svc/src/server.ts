@@ -14,6 +14,7 @@ import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerTeacherClassSyncRoutes } from "./routes/teacher-class-sync.js";
 import { registerProviderRegistryRoutes } from "./routes/provider-registry.js";
+import { registerPlatformIntegrationRoutes } from "./routes/platform-integrations.js";
 import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
 import { registerLmsEventRoutes } from "./routes/lms-events.js";
 import { registerLmsAssignmentRoutes } from "./routes/lms-assignments.js";
@@ -145,6 +146,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerTeacherClassSyncRoutes(app, db ?? null);
   // CC-01: platform provider registry — the single provider authority.
   registerProviderRegistryRoutes(app, db ?? null);
+  // C6 (WS3): operator per-tenant integration drill-down (tenants.read,
+  // audited, freshness always present). Self-authenticating.
+  registerPlatformIntegrationRoutes(app, db ?? null);
   registerInternalInstructionalFocusRoutes(app, db ?? null);
   // IX04 grade passback: the outbox intake (service-token, self-authenticating)
   // and teacher LMS assignments (identity JWT, self-authenticating).

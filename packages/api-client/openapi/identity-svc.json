@@ -16,6 +16,78 @@
     "schemas": {}
   },
   "paths": {
+    "/api/impersonation/consents": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/impersonation/sessions/{sessionId}/consent": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "sessionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/impersonation/consent-revocations": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/impersonation/consents/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/internal/impersonation/verify": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "responses": {
@@ -1679,6 +1751,23 @@
         }
       }
     },
+    "/api/users/me/profile": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/users/me/timezone": {
       "patch": {
         "tags": [
@@ -1773,6 +1862,38 @@
                     "type": "array",
                     "items": {
                       "type": "string"
+                    }
+                  },
+                  "reportedIepStatus": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no",
+                      "unknown",
+                      "prefer_not_to_say"
+                    ]
+                  },
+                  "supportPreferences": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "readAloud": {
+                        "type": "boolean"
+                      },
+                      "reducedMotion": {
+                        "type": "boolean"
+                      },
+                      "largeText": {
+                        "type": "boolean"
+                      },
+                      "sensoryMode": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "calm",
+                          "high-contrast"
+                        ]
+                      }
                     }
                   },
                   "zipCode": {
@@ -2899,6 +3020,15 @@
             "required": true
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/admin/internal/sales/tenants": {
+      "post": {
         "responses": {
           "200": {
             "description": "Default Response"
@@ -4321,6 +4451,15 @@
         }
       }
     },
+    "/api/district/learners/grade-options": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/district/learners/{id}": {
       "get": {
         "operationId": "getDistrictLearnersById",
@@ -4368,6 +4507,25 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/district/learners/{id}/release": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -4666,6 +4824,25 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/district/staff/{id}/deactivate": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -5019,6 +5196,15 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/district/activity/facets": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -7351,6 +7537,44 @@
         }
       }
     },
+    "/api/school/teachers/{id}/deactivate": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/school/learners/{learnerId}/release": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/school/learners": {
       "get": {
         "responses": {
@@ -7598,6 +7822,15 @@
         }
       }
     },
+    "/api/admin/staff/assignable-roles": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/admin/staff": {
       "get": {
         "responses": {
@@ -7664,6 +7897,53 @@
             "required": true
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/admin/staff/operations/{idempotencyKey}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "idempotencyKey",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/admin/staff/{id}/lifecycle": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/admin/staff/invitations": {
+      "post": {
         "responses": {
           "200": {
             "description": "Default Response"

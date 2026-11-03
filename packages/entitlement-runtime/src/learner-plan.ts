@@ -138,13 +138,15 @@ export async function loadLearnerPlan(
   // Mirrors billing-svc's loadLearnerEffectivePlan — keep the two in sync.
   if (tenantId) {
     const tenantLearners = await db
-      .select({ id: learners.id })
+      .select({ id: learners.id, releasedAt: learners.districtReleasedAt })
       .from(learners)
       .where(eq(learners.tenantId, tenantId))
       .limit(2);
+    // Round 2 / R: a learner released from the district is no longer
+    // covered by the district's tenant subscription (mirrors billing-svc).
     const fallbackAllowed =
       tenantLearners.length === 0 ||
-      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId);
+      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId && !tenantLearners[0].releasedAt);
     const [sub] = fallbackAllowed
       ? await db
           .select()

@@ -552,11 +552,13 @@ test.describe("the learning loop — real services, one family", () => {
     // band (the instruction contract's operational delivery band).
     expect(String(plan.target.targetGrade ?? plan.target.grade ?? "")).toBe("7");
     expect(String(plan.deliveryLevel ?? ""), JSON.stringify({ contractDelivery: plan.deliveryLevel, readingDemand: plan.reading_demand })).toBe(readingBand);
-    // REALITY (recorded): the access plan's reading demand comes from the
-    // approved profile revision's accessProfile (languageComplexityLevel /
-    // readingAccessLevel), which the finalizer derives under the LEGACY v1
-    // band projection (here grade 5: v1 caps a grade-7 learner 2 bands below),
-    // not the served delivery-policy/2 band 3 the contract binds. The lane
+    // REALITY (recorded): the access plan's reading demand is the subject's
+    // delivery band floored by the approved revision's readingAccessLevel
+    // (the reading placement's independent level), which the finalizer
+    // derives under the LEGACY v1 band projection (here grade 5: v1 caps a
+    // grade-7 learner 2 bands below), not the served delivery-policy/2 band 3
+    // the contract binds. Since D7 the baseline's global language band
+    // (baselineLanguageLevel) no longer overrides the subject band. The lane
     // pins the operational band exactly and holds the reading demand to
     // "below the enrolled grade" — the cross-policy accessProfile seam is a
     // finding, not something to paper over with a looser serve.

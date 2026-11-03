@@ -63,7 +63,9 @@ test("lib/learner-read-access.ts re-exports the @aivo/db read engine and every p
   }
 
   const policyNames = Object.keys(shim).filter((k) => /_(READ|CONTRIBUTE|SUBMIT|RECEIVE)$/.test(k));
-  assert.equal(policyNames.length, 34, `every policy constant is re-exported (got ${policyNames.join(", ")})`);
+  // 35 since workstream G added INTAKE_ASSESSMENT_READ (decision 3).
+  assert.equal(policyNames.length, 35, `every policy constant is re-exported (got ${policyNames.join(", ")})`);
+  assert.ok(policyNames.includes("INTAKE_ASSESSMENT_READ"));
   for (const name of policyNames) {
     const shimPolicy = (shim as Record<string, unknown>)[name];
     assert.equal(shimPolicy, (db as Record<string, unknown>)[name], `${name} is the one shared object`);

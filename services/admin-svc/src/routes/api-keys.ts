@@ -28,6 +28,7 @@ import {
   adminSvcApiKeysByIdRevokeSchema,
 } from "./schemas.js";
 import { capabilityPreHandler } from "../lib/auth.js";
+import { sendTemporarilyUnavailable } from "../lib/operations.js";
 
 const DEFAULT_EXPIRY_DAYS = 90;
 const ROTATION_GRACE_HOURS = 24;
@@ -70,25 +71,33 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/api-keys",
     { schema: getAdminSvcApiKeysSchema, preHandler: capabilityPreHandler("security.read") },
-    async () => {
-      const rows = await db
-        .select({
-          id: apiKeys.id,
-          name: apiKeys.name,
-          keyPrefix: apiKeys.keyPrefix,
-          scopes: apiKeys.scopes,
-          tenantId: apiKeys.tenantId,
-          createdBy: apiKeys.createdBy,
-          expiresAt: apiKeys.expiresAt,
-          lastUsedAt: apiKeys.lastUsedAt,
-          revokedAt: apiKeys.revokedAt,
-          rotatedFromId: apiKeys.rotatedFromId,
-          gracePeriodEndsAt: apiKeys.gracePeriodEndsAt,
-          createdAt: apiKeys.createdAt,
-        })
-        .from(apiKeys)
-        .orderBy(desc(apiKeys.createdAt));
-      return { keys: rows };
+    async (req, reply) => {
+      let rows: any[];
+      try {
+        rows = await db
+          .select({
+            id: apiKeys.id,
+            name: apiKeys.name,
+            keyPrefix: apiKeys.keyPrefix,
+            scopes: apiKeys.scopes,
+            tenantId: apiKeys.tenantId,
+            createdBy: apiKeys.createdBy,
+            expiresAt: apiKeys.expiresAt,
+            lastUsedAt: apiKeys.lastUsedAt,
+            revokedAt: apiKeys.revokedAt,
+            rotatedFromId: apiKeys.rotatedFromId,
+            gracePeriodEndsAt: apiKeys.gracePeriodEndsAt,
+            createdAt: apiKeys.createdAt,
+          })
+          .from(apiKeys)
+          .orderBy(desc(apiKeys.createdAt));
+      } catch (err) {
+        // Redesign addendum C4: a failed read is a typed 503, never
+        // `keys: []` (which reads as "no keys issued").
+        req.log?.error?.({ err: String(err) }, "api-keys read failed");
+        return sendTemporarilyUnavailable(reply, { source: "api_keys" });
+      }
+      return { keys: rows, readAt: new Date().toISOString() };
     },
   );
 

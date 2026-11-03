@@ -54,7 +54,8 @@ export async function requirePlatformActor(req: FastifyRequest, reply: FastifyRe
   const payload = await verified(req, reply);
   if (!payload) return;
   if (!isPlatformRole(payload.role)) {
-    reply.code(403).send({ error: "platform_namespace_forbidden", role: payload.role });
+    // `code` is the typed denial the redesign contracts name (additive).
+    reply.code(403).send({ error: "platform_namespace_forbidden", code: "platform.forbidden", role: payload.role });
   }
 }
 
@@ -67,6 +68,6 @@ export async function requireEnterpriseActor(req: FastifyRequest, reply: Fastify
   const payload = await verified(req, reply);
   if (!payload) return;
   if (!isEnterpriseAdminRole(payload.role)) {
-    reply.code(403).send({ error: "enterprise_namespace_forbidden", role: payload.role });
+    reply.code(403).send({ error: "enterprise_namespace_forbidden", code: "enterprise.forbidden", role: payload.role });
   }
 }

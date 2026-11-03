@@ -27,9 +27,37 @@ import {
   appendAudit,
   adminAuditLog,
   verifyAuditChainRange,
+  adaptiveEventOutbox,
+  runAdminOperation,
+  OperationConflictError,
+  resolvePrincipalDisplayNames,
+  toOperationReceiptWire,
 } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
-import { eq, and, sql, ilike, or, count, desc, asc, isNull, gte, gt, lte, between } from "drizzle-orm";
+import { eq, and, sql, ilike, or, count, desc, asc, isNull, isNotNull, gte, gt, lte, between, inArray, ne } from "drizzle-orm";
+import {
+  failClosedRead,
+  listReadMeta,
+  personLabel,
+  isDormant,
+  STAFF_DORMANT_THRESHOLD_DAYS,
+  encodeKeysetCursor,
+  decodeKeysetCursor,
+  encodeNameCursor,
+  decodeNameCursor,
+} from "../lib/read-state.js";
+import {
+  IDENTITY_SOURCE,
+  INVITE_EMAIL_EVENT,
+} from "../lib/staff-invite-operations.js";
+import { districtOperationActors, idempotencyKeyFrom, replayWithFlag } from "../lib/district-operations.js";
+import {
+  loadReleaseTarget,
+  parseReleaseBody,
+  releasedLearnerDenial,
+  runLearnerRelease,
+} from "../lib/learner-release.js";
+import { notFullyReleasedParent } from "../lib/released-family.js";
 import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
@@ -156,9 +184,28 @@ async function hasDistrictPermission(req: any, permission: Permission): Promise<
   });
 }
 
+/**
+ * Round 2 / R: a learner of this tenant who has NOT been released from the
+ * district. Every district read of learners filters on this — a released
+ * learner disappears from lists, counts and aggregates.
+ */
+function districtLearner(tid: string) {
+  return and(eq(learners.tenantId, tid), isNull(learners.districtReleasedAt));
+}
+
+/** A by-id district learner miss: the typed `learner_released` denial when
+ *  the learner was released from this district, else 404. */
+async function sendDistrictLearnerMiss(db: any, req: any, reply: any, learnerId: unknown) {
+  const target =
+    typeof learnerId === "string" ? await loadReleaseTarget(db, { tenantId: req.tenantId }, learnerId) : null;
+  const denial = releasedLearnerDenial(target);
+  if (denial) return reply.status(403).send(denial);
+  return reply.status(404).send({ error: "Learner not found in your district", code: "learner_not_found" });
+}
+
 async function ensureDistrictPermission(req: any, reply: any, permission: Permission): Promise<boolean> {
   if (await hasDistrictPermission(req, permission)) return true;
-  reply.status(403).send({ error: "Forbidden" });
+  reply.status(403).send({ error: "Forbidden", code: "permission_denied" });
   return false;
 }
 
@@ -245,7 +292,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
 
       const staffRoles = ["TEACHER", "THERAPIST", "CAREGIVER"];
       const [staffCount] = await db
@@ -261,7 +308,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [parentCount] = await db
         .select({ count: count() })
         .from(users)
-        .where(and(eq(users.tenantId, tid), eq(users.role, "PARENT")));
+        .where(and(eq(users.tenantId, tid), eq(users.role, "PARENT"), notFullyReleasedParent(tid)));
 
       const [schoolCount] = await db
         .select({ count: count() })
@@ -283,16 +330,33 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           count: count(),
         })
         .from(learners)
-        .where(eq(learners.tenantId, tid))
+        .where(districtLearner(tid))
         .groupBy(learners.functioningLevel);
 
       const [iepCount] = await db
         .select({ count: count() })
         .from(iepRecords)
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
-        .where(and(eq(learners.tenantId, tid), eq(iepRecords.status, "active")));
+        .where(and(districtLearner(tid), eq(iepRecords.status, "active")));
+
+      // C7 (G4): totalStaff counts deactivated accounts too (kept for
+      // existing readers); activeStaff is the KPI that excludes them.
+      const [activeStaffCount] = await db
+        .select({ count: count() })
+        .from(users)
+        .where(
+          and(
+            eq(users.tenantId, tid),
+            isNull(users.deactivatedAt),
+            sql`${users.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER']::user_role[])`,
+          ),
+        );
+      const readAt = new Date().toISOString();
 
       return {
+        readAt,
+        sourceAsOf: readAt,
+        activeStaff: Number(activeStaffCount.count),
         totalUsers: userCount.count,
         totalLearners: learnerCount.count,
         totalStaff: staffCount.count,
@@ -343,7 +407,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
                 sql`${users.role} = ANY(ARRAY['DISTRICT_ADMIN','SCHOOL_ADMIN','TEACHER','THERAPIST','CAREGIVER']::user_role[])`,
               ),
             ),
-          db.select({ count: count() }).from(learners).where(eq(learners.tenantId, tid)),
+          db.select({ count: count() }).from(learners).where(districtLearner(tid)),
           db
             .select({ count: count() })
             .from(districtAdminInvites)
@@ -447,10 +511,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
   app.get(
     "/api/district/schools",
     { schema: getDistrictSchoolsSchema, preHandler: requireDistrictAdmin },
-    async (req: any, reply: any) => {
+    failClosedRead("district.schools", async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.SchoolRead))) return;
       const tid = req.tenantId;
       const { search } = req.query as any;
+      const readAt = new Date();
 
       let query = db.select().from(schools).where(eq(schools.tenantId, tid));
       if (search) {
@@ -466,7 +531,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           const [lCount] = await db
             .select({ count: count() })
             .from(learners)
-            .where(and(eq(learners.schoolId, s.id), eq(learners.tenantId, tid)));
+            .where(and(eq(learners.schoolId, s.id), districtLearner(tid)));
           const [sCount] = await db
             .select({ count: count() })
             .from(staffAssignments)
@@ -491,8 +556,17 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         schools: enriched.length,
       });
 
-      return { schools: enriched };
-    },
+      // C1: a district with no schools at all has not done its setup step
+      // (the setup checklist's `schools` item) — that is not_configured,
+      // not an empty result. A search that matches nothing is `empty`.
+      const meta = listReadMeta(enriched.length, {
+        filtered: Boolean(search),
+        notConfiguredReason: !search && enriched.length === 0 ? "no_schools" : null,
+        readAt,
+      });
+      // learnerCount/staffCount are live SQL counts: sourceAsOf = readAt.
+      return { schools: enriched, ...meta, sourceAsOf: meta.readAt };
+    }),
   );
 
   app.post(
@@ -568,7 +642,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           createdAt: learners.createdAt,
         })
         .from(learners)
-        .where(and(eq(learners.schoolId, id), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.schoolId, id), districtLearner(req.tenantId)))
         .orderBy(asc(learners.name));
 
       const staffList = await db
@@ -599,7 +673,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [lCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(and(eq(learners.schoolId, id), eq(learners.tenantId, req.tenantId)));
+        .where(and(eq(learners.schoolId, id), districtLearner(req.tenantId)));
 
       return {
         school,
@@ -661,9 +735,10 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
   app.get(
     "/api/district/learners",
     { schema: getDistrictLearnersSchema, preHandler: requireDistrictAdmin },
-    async (req: any, reply: any) => {
+    failClosedRead("district.learners", async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
       const tid = req.tenantId;
+      const readAt = new Date();
       const {
         page: pageStr,
         pageSize: pageSizeStr,
@@ -671,20 +746,31 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         school: schoolId,
         grade,
         fl,
+        cursor,
       } = req.query as any;
       const page = safePage(pageStr);
       const pageSize = safePageSize(pageSizeStr);
+      // C1/C7: keyset cursor over (name, id). When present it replaces the
+      // page offset; `page` keeps working for existing callers.
+      let after: { name: string; id: string } | null = null;
+      if (cursor !== undefined && cursor !== "") {
+        after = decodeNameCursor(String(cursor));
+        if (!after) return reply.status(422).send({ error: "validation", code: "invalid_cursor" });
+      }
 
-      const conditions: any[] = [eq(learners.tenantId, tid)];
+      const conditions: any[] = [districtLearner(tid)];
       if (search) conditions.push(ilike(learners.name, `%${search}%`));
       if (schoolId) conditions.push(eq(learners.schoolId, schoolId));
       if (grade) conditions.push(eq(learners.gradeLevel, grade));
       if (fl) conditions.push(eq(learners.functioningLevel, fl));
 
       const where = conditions.length === 1 ? conditions[0] : and(...conditions);
+      const pageWhere = after
+        ? and(where, sql`(${learners.name}, ${learners.id}) > (${after.name}, ${after.id}::uuid)`)
+        : where;
 
       const [totalRow] = await db.select({ count: count() }).from(learners).where(where);
-      const rows = await db
+      const probe = await db
         .select({
           id: learners.id,
           name: learners.name,
@@ -697,10 +783,12 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           userId: learners.userId,
         })
         .from(learners)
-        .where(where)
-        .orderBy(asc(learners.name))
-        .limit(pageSize)
-        .offset((page - 1) * pageSize);
+        .where(pageWhere)
+        .orderBy(asc(learners.name), asc(learners.id))
+        .limit(pageSize + 1)
+        .offset(after ? 0 : (page - 1) * pageSize);
+      const hasMore = probe.length > pageSize;
+      const rows = hasMore ? probe.slice(0, pageSize) : probe;
 
       const enriched = await Promise.all(
         rows.map(async (l: any) => {
@@ -736,8 +824,64 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         filterGrade: (req.query as any)?.grade ?? null,
       });
 
-      return { learners: enriched, total: totalRow.count, page, pageSize };
-    },
+      const total = Number(totalRow.count);
+      const last = rows[rows.length - 1];
+      return {
+        learners: enriched,
+        total,
+        page,
+        pageSize,
+        nextCursor: hasMore && last ? encodeNameCursor({ name: last.name, id: last.id }) : null,
+        ...listReadMeta(total, {
+          filtered: Boolean(search || schoolId || grade || fl),
+          readAt,
+        }),
+      };
+    }),
+  );
+
+  // C7: district grade-options. The learner grade filter was derived from
+  // whatever page the console happened to load; this answers the tenant's
+  // full set of distinct grade levels (with learner counts) so the filter
+  // offers every grade that exists. Optional `school` narrows to one campus
+  // of this tenant. Learners with no recorded grade are counted separately
+  // (`ungradedCount`), never invented as an option.
+  app.get(
+    "/api/district/learners/grade-options",
+    { preHandler: requireDistrictAdmin },
+    failClosedRead("district.learners.grade_options", async (req: any, reply: any) => {
+      if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
+      const tid = req.tenantId;
+      const readAt = new Date();
+      const { school: schoolId } = (req.query || {}) as { school?: string };
+      if (schoolId) {
+        const [school] = await db
+          .select({ id: schools.id })
+          .from(schools)
+          .where(and(eq(schools.id, schoolId), eq(schools.tenantId, tid)))
+          .limit(1);
+        if (!school) {
+          return reply.status(404).send({ error: "School not found", code: "school_not_found" });
+        }
+      }
+      const conds: any[] = [districtLearner(tid)];
+      if (schoolId) conds.push(eq(learners.schoolId, schoolId));
+      const rows: Array<{ grade: string | null; count: number }> = await db
+        .select({ grade: learners.gradeLevel, count: count() })
+        .from(learners)
+        .where(and(...conds))
+        .groupBy(learners.gradeLevel);
+      let ungradedCount = 0;
+      const options: Array<{ value: string; learnerCount: number }> = [];
+      for (const r of rows) {
+        const v = typeof r.grade === "string" ? r.grade.trim() : "";
+        if (!v) ungradedCount += Number(r.count);
+        else options.push({ value: v, learnerCount: Number(r.count) });
+      }
+      options.sort((a, b) => a.value.localeCompare(b.value, "en", { numeric: true }));
+      const meta = listReadMeta(options.length, { filtered: Boolean(schoolId), readAt });
+      return { options, ungradedCount, ...meta, sourceAsOf: meta.readAt };
+    }),
   );
 
   app.get(
@@ -760,9 +904,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learner] = await db
         .select()
         .from(learners)
-        .where(and(eq(learners.id, id), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.id, id), districtLearner(req.tenantId)))
         .limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!learner) return sendDistrictLearnerMiss(db, req, reply, id);
 
       const [parent] = await db
         .select({ id: users.id, name: users.name, email: users.email })
@@ -805,21 +949,87 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     },
   );
 
+  // Round 2 / R: release a learner who left the district or graduated. Any
+  // learner of this district (a learner of another tenant is a typed 404).
+  // Step-up `access:revoke` (operation key learner.district.release); one
+  // transaction ends every school/district relationship and writes the
+  // ledger, audit and receipt, and enqueues the billing (seat + coverage)
+  // and guardian-notice deliveries. See ../lib/learner-release.ts.
+  app.post(
+    "/api/district/learners/:id/release",
+    { preHandler: [requireDistrictAdmin, requireStepUp("access:revoke")] },
+    async (req: any, reply: any) => {
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
+      const parsed = parseReleaseBody(req.body);
+      if (!parsed.ok) return reply.status(422).send(parsed.body);
+      const { id } = req.params as { id: string };
+      const target = await loadReleaseTarget(db, { tenantId: req.tenantId }, id);
+      if (!target) {
+        return reply.status(404).send({ error: "Learner not found in your district", code: "learner_not_found" });
+      }
+      const out = await runLearnerRelease(
+        {
+          db,
+          tenantId: req.tenantId,
+          schoolId: null,
+          user: req.user,
+          actors: districtOperationActors(req.user),
+          idempotencyKey: idempotencyKeyFrom(req),
+          capability: "district.learner.release",
+          route: "identity.district.learner.release",
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        },
+        target,
+        parsed.value,
+      );
+      if (out.status === 200 && !(out.body as any)?.operation?.replayed) {
+        // District activity feed (the release itself, its audit row and its
+        // receipt already committed): a feed-append failure must not turn a
+        // committed release into an error response.
+        await logActivity(
+          db,
+          req.tenantId,
+          "learner.released",
+          req.user.sub,
+          req.user.name || req.user.email,
+          "learner",
+          target.id,
+          { reason: parsed.value.reason },
+        ).catch((err: unknown) => req.log?.warn?.({ err: String(err) }, "district activity append failed"));
+      }
+      return reply.status(out.status).send(out.body);
+    },
+  );
+
   app.get(
     "/api/district/staff",
     { schema: getDistrictStaffSchema, preHandler: requireDistrictAdmin },
-    async (req: any, reply: any) => {
+    failClosedRead("district.staff", async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.StaffRead))) return;
       const tid = req.tenantId;
+      const readAt = new Date();
       const {
         page: pageStr,
         pageSize: pageSizeStr,
         search,
         role,
         school: schoolId,
+        status,
+        cursor,
       } = req.query as any;
       const page = safePage(pageStr);
       const pageSize = safePageSize(pageSizeStr);
+      // C7: `status` = active (default, the legacy behaviour) | deactivated | all.
+      const statusFilter = status === undefined || status === "" ? "active" : String(status);
+      if (!["active", "deactivated", "all"].includes(statusFilter)) {
+        return reply.status(422).send({ error: "validation", code: "invalid_status" });
+      }
+      let after: { name: string; id: string } | null = null;
+      if (cursor !== undefined && cursor !== "") {
+        after = decodeNameCursor(String(cursor));
+        if (!after) return reply.status(422).send({ error: "validation", code: "invalid_cursor" });
+      }
 
       // Staff = every non-platform-admin user in the district tenant. We
       // include SCHOOL_ADMIN and SPED_LEAD as of Inc 30 so the
@@ -827,69 +1037,105 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       // principals for multi-school assignment — they ARE district staff
       // and were the only gap. PARENT/CAREGIVER aren't staff per se but
       // CAREGIVER was already in the list and we don't churn it now.
-      const staffRoles = [
-        "TEACHER",
-        "THERAPIST",
-        "CAREGIVER",
-        "DISTRICT_ADMIN",
-        "SCHOOL_ADMIN",
-        "SPED_LEAD",
-      ];
-      const conditions: any[] = [
+      const base: any[] = [
         eq(users.tenantId, tid),
         sql`${users.role} = ANY(ARRAY['TEACHER','THERAPIST','CAREGIVER','DISTRICT_ADMIN','SCHOOL_ADMIN','SPED_LEAD']::user_role[])`,
-        isNull(users.deactivatedAt),
       ];
       if (search)
-        conditions.push(or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`)));
-      if (role) conditions.push(eq(users.role, role));
-
-      const where = and(...conditions);
-
-      const [totalRow] = await db.select({ count: count() }).from(users).where(where);
-      const rows = await db
-        .select({
-          id: users.id,
-          name: users.name,
-          email: users.email,
-          role: users.role,
-          schoolId: users.schoolId,
-          createdAt: users.createdAt,
-          lastLoginAt: users.lastLoginAt,
-        })
-        .from(users)
-        .where(where)
-        .orderBy(asc(users.name))
-        .limit(pageSize)
-        .offset((page - 1) * pageSize);
-
-      const enriched = await Promise.all(
-        rows.map(async (u: any) => {
-          const assignments = await db
-            .select({
-              schoolId: staffAssignments.schoolId,
-              roleAtSchool: staffAssignments.roleAtSchool,
-              schoolName: schools.name,
-            })
-            .from(staffAssignments)
-            .innerJoin(schools, eq(staffAssignments.schoolId, schools.id))
-            .where(
-              and(
-                eq(staffAssignments.userId, u.id),
-                isNull(staffAssignments.removedAt),
-                eq(schools.tenantId, tid),
-              ),
-            );
-          return { ...u, schoolAssignments: assignments };
-        }),
-      );
-
-      let result = enriched;
+        base.push(or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`)));
+      if (role) base.push(eq(users.role, role));
+      // The school filter now runs in SQL (it used to filter the returned
+      // page in memory, so `total` and later pages ignored it).
       if (schoolId) {
-        result = enriched.filter((u: any) =>
-          u.schoolAssignments.some((a: any) => a.schoolId === schoolId),
+        base.push(
+          sql`EXISTS (SELECT 1 FROM ${staffAssignments} sa JOIN ${schools} s ON s.id = sa.school_id
+                WHERE sa.user_id = ${users.id} AND sa.removed_at IS NULL
+                  AND sa.school_id = ${schoolId} AND s.tenant_id = ${tid})`,
         );
       }
+      const statusCond =
+        statusFilter === "active"
+          ? isNull(users.deactivatedAt)
+          : statusFilter === "deactivated"
+            ? isNotNull(users.deactivatedAt)
+            : null;
+      const where = and(...base, ...(statusCond ? [statusCond] : []));
+      const pageWhere = after
+        ? and(where, sql`(${users.name}, ${users.id}) > (${after.name}, ${after.id}::uuid)`)
+        : where;
+
+      const [[totalRow], [activeRow], probe] = await Promise.all([
+        db.select({ count: count() }).from(users).where(where),
+        db
+          .select({ count: count() })
+          .from(users)
+          .where(and(...base, isNull(users.deactivatedAt))),
+        db
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            role: users.role,
+            schoolId: users.schoolId,
+            createdAt: users.createdAt,
+            lastLoginAt: users.lastLoginAt,
+            deactivatedAt: users.deactivatedAt,
+            mfaEnabled: users.mfaEnabled,
+          })
+          .from(users)
+          .where(pageWhere)
+          .orderBy(asc(users.name), asc(users.id))
+          .limit(pageSize + 1)
+          .offset(after ? 0 : (page - 1) * pageSize),
+      ]);
+      const hasMore = probe.length > pageSize;
+      const rows = hasMore ? probe.slice(0, pageSize) : probe;
+
+      // Assignments for the whole page in one query (was one per row).
+      const ids = rows.map((u: any) => u.id);
+      const assignmentRows: Array<{ userId: string; schoolId: string; roleAtSchool: string; schoolName: string }> =
+        ids.length === 0
+          ? []
+          : await db
+              .select({
+                userId: staffAssignments.userId,
+                schoolId: staffAssignments.schoolId,
+                roleAtSchool: staffAssignments.roleAtSchool,
+                schoolName: schools.name,
+              })
+              .from(staffAssignments)
+              .innerJoin(schools, eq(staffAssignments.schoolId, schools.id))
+              .where(
+                and(
+                  inArray(staffAssignments.userId, ids),
+                  isNull(staffAssignments.removedAt),
+                  eq(schools.tenantId, tid),
+                ),
+              );
+      const byUser = new Map<string, Array<{ schoolId: string; roleAtSchool: string; schoolName: string }>>();
+      for (const a of assignmentRows) {
+        const list = byUser.get(a.userId) ?? [];
+        list.push({ schoolId: a.schoolId, roleAtSchool: a.roleAtSchool, schoolName: a.schoolName });
+        byUser.set(a.userId, list);
+      }
+
+      const now = new Date();
+      const result = rows.map((u: any) => {
+        const { mfaEnabled, deactivatedAt, ...rest } = u;
+        // C7: lastActiveAt is the last sign-in (users.last_login_at) — the
+        // only per-user activity timestamp identity-svc records for
+        // customer staff (token refreshes reuse the session row and leave
+        // no time). `dormant` applies the threshold echoed in `dormancy`.
+        const lastActiveAt = u.lastLoginAt ?? null;
+        return {
+          ...rest,
+          ...(statusFilter === "active" ? {} : { deactivatedAt: deactivatedAt ?? null }),
+          schoolAssignments: byUser.get(u.id) ?? [],
+          mfaEnrolled: mfaEnabled === true,
+          lastActiveAt,
+          dormant: deactivatedAt ? false : isDormant(lastActiveAt, u.createdAt, now),
+        };
+      });
 
       // Sensitive-read audit (Inc 40a). Staff list exposes name +
       // email + role + school assignments. Audit row records the page
@@ -905,10 +1151,27 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         filterSearch: typeof (req.query as any)?.search === "string" && (req.query as any).search ? true : false,
         filterRole: (req.query as any)?.role ?? null,
         filterSchool: (req.query as any)?.school ?? null,
+        filterStatus: statusFilter,
       });
 
-      return { staff: result, total: totalRow.count, page, pageSize };
-    },
+      const total = Number(totalRow.count);
+      const last = rows[rows.length - 1];
+      return {
+        staff: result,
+        total,
+        page,
+        pageSize,
+        // C7 (G4): active staff matching the same filters, whatever `status` is.
+        activeTotal: Number(activeRow.count),
+        status: statusFilter,
+        dormancy: { thresholdDays: STAFF_DORMANT_THRESHOLD_DAYS, basis: "last_sign_in_or_created" },
+        nextCursor: hasMore && last ? encodeNameCursor({ name: last.name, id: last.id }) : null,
+        ...listReadMeta(total, {
+          filtered: Boolean(search || role || schoolId || statusFilter !== "active"),
+          readAt,
+        }),
+      };
+    }),
   );
 
   // Inc 41 (DIST-INVITE-001). District staff onboarding moved from a
@@ -1005,19 +1268,48 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const tokenHash = hashStaffInviteToken(rawToken);
       const expiresAt = new Date(Date.now() + STAFF_INVITE_TTL_HOURS * 3600 * 1000);
 
-      const [invite] = await db
-        .insert(districtAdminInvites)
-        .values({
-          tenantId: tid,
-          email: lowerEmail,
-          name: displayName,
-          role,
-          schoolId: resolvedSchoolId,
-          invitedBy: req.user.sub,
-          tokenHash,
-          expiresAt,
-        })
-        .returning();
+      // C2: the invite row, its hash-chained `staff.invited` audit row and
+      // the operation receipt commit together (an audit failure rolls the
+      // invite back — the audit used to be best-effort). The email below is
+      // still sent in-request and reported in `emailDelivery`; it is not an
+      // outbox delivery, so the receipt's deliveryStatus is "none".
+      const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+      const op = await runAdminOperation<any>(db, {
+        ...districtOperationActors(req.user),
+        tenantId: tid,
+        schoolId: resolvedSchoolId,
+        capability: "district.staff.invite",
+        resourceType: "district_admin_invite",
+        resourceIdOf: (row: any) => row.id,
+        resourceNameOf: () => displayName,
+        sourceService: IDENTITY_SOURCE,
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+        mutate: async (tx: any) => {
+          const [row] = await tx
+            .insert(districtAdminInvites)
+            .values({
+              tenantId: tid,
+              email: lowerEmail,
+              name: displayName,
+              role,
+              schoolId: resolvedSchoolId,
+              invitedBy: req.user.sub,
+              tokenHash,
+              expiresAt,
+            })
+            .returning();
+          return row;
+        },
+        audit: {
+          action: "staff.invited",
+          details: { email: lowerEmail, name: displayName, role, schoolId: resolvedSchoolId },
+        },
+        receipt: () => ({ actionLabel: "Invite staff member" }),
+      });
+      if (op.replayed) return reply.status(op.status).send(op.body);
+      const invite = op.result;
+      const receipt = toOperationReceiptWire(op.receipt, names);
 
       // Email the invite link (NEVER the raw token in any persisted log).
       // Failure to send is non-fatal: the invite row is durable and an
@@ -1078,33 +1370,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         }
       }
 
-      // Hash-chained audit row for the invitation lifecycle event. This
-      // is what compliance reviewers walk to prove staff onboarding was
-      // gated on a real admin action — separate from the cosmetic
-      // `district_activity_log` row we also write for the UI feed.
-      try {
-        await appendAudit(db, "admin_audit_log", adminAuditLog, {
-          tenantId: tid,
-          action: "staff.invited",
-          actorId: req.user.sub,
-          actorEmail: req.user.email,
-          actorRole: req.user.role,
-          onBehalfOfId: null,
-          resourceType: "district_admin_invite",
-          resourceId: invite.id,
-          details: {
-            email: lowerEmail,
-            name: displayName,
-            role,
-            schoolId: resolvedSchoolId,
-          },
-          ipAddress: req.ip ?? null,
-          userAgent: (req.headers["user-agent"] as string) ?? null,
-        });
-      } catch (err) {
-        req.log?.warn?.({ err: String(err) }, "staff invite audit append failed");
-      }
-
+      // The hash-chained `staff.invited` admin_audit_log row was written
+      // inside the operation above (transactional, no longer best-effort).
+      // The cosmetic district_activity_log row below feeds the UI.
       await logActivity(
         db,
         tid,
@@ -1128,6 +1396,8 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           expiresAt,
         },
         emailDelivery,
+        operation: op.operation,
+        receipt,
       };
     },
   );
@@ -1139,9 +1409,10 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
   app.get(
     "/api/district/staff/invites",
     { preHandler: requireDistrictAdmin },
-    async (req: any, reply: any) => {
+    failClosedRead("district.staff.invites", async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.StaffRead))) return;
       const tid = req.tenantId;
+      const readAt = new Date();
       const pendingInvites = await db
         .select({
           id: districtAdminInvites.id,
@@ -1173,14 +1444,22 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         { invitesReturned: pendingInvites.length, mode: "pending_staff_invites" },
       );
 
-      return { pendingInvites };
-    },
+      // C1: an explicit count, never a client-defaulted 0.
+      return {
+        pendingInvites,
+        count: pendingInvites.length,
+        ...listReadMeta(pendingInvites.length, { readAt }),
+      };
+    }),
   );
 
   // Revoke a pending district-staff invite. Honours invite-state semantics:
-  //   - not found in this tenant → 404
-  //   - already accepted        → 400 (we don't unwind an accepted account)
-  //   - already revoked         → idempotent 200 with success=false hint
+  //   - not found in this tenant → 404 (code invite_not_found)
+  //   - already accepted        → 400 (code invite_already_accepted)
+  //   - already revoked         → idempotent 200 with alreadyRevoked (no new receipt)
+  // C2: the revoke, its hash-chained audit row and the operation receipt
+  // commit together; not-yet-delivered invite emails are canceled in the
+  // same transaction (same rule as the school-side revoke).
   app.delete(
     "/api/district/staff/invites/:id",
     { preHandler: requireDistrictAdmin },
@@ -1200,33 +1479,55 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           ),
         )
         .limit(1);
-      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (!invite) return reply.status(404).send({ error: "Invite not found", code: "invite_not_found" });
       if (invite.acceptedAt)
-        return reply.status(400).send({ error: "Cannot revoke an accepted invite" });
+        return reply
+          .status(400)
+          .send({ error: "Cannot revoke an accepted invite", code: "invite_already_accepted" });
       if (invite.revokedAt) return { success: true, alreadyRevoked: true };
 
-      await db
-        .update(districtAdminInvites)
-        .set({ revokedAt: new Date() })
-        .where(eq(districtAdminInvites.id, id));
-
-      try {
-        await appendAudit(db, "admin_audit_log", adminAuditLog, {
-          tenantId: tid,
+      const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+      const op = await runAdminOperation<{ canceledEmails: number }>(db, {
+        ...districtOperationActors(req.user),
+        tenantId: tid,
+        schoolId: invite.schoolId ?? null,
+        capability: "district.staff.invite.revoke",
+        resourceType: "district_admin_invite",
+        resourceId: id,
+        resourceNameOf: () => invite.email,
+        sourceService: IDENTITY_SOURCE,
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+        mutate: async (tx: any) => {
+          await tx
+            .update(districtAdminInvites)
+            .set({ revokedAt: new Date() })
+            .where(eq(districtAdminInvites.id, id));
+          const canceled = await tx
+            .update(adaptiveEventOutbox)
+            .set({ status: "dead_letter", lastError: "invite revoked before delivery" })
+            .where(
+              and(
+                eq(adaptiveEventOutbox.eventType, INVITE_EMAIL_EVENT),
+                sql`${adaptiveEventOutbox.payload} ->> 'inviteId' = ${id}`,
+                inArray(adaptiveEventOutbox.status, ["pending", "failed"]),
+              ),
+            )
+            .returning({ id: adaptiveEventOutbox.id });
+          return { canceledEmails: canceled.length };
+        },
+        audit: (r) => ({
           action: "staff.invite_revoked",
-          actorId: req.user.sub,
-          actorEmail: req.user.email,
-          actorRole: req.user.role,
-          onBehalfOfId: null,
-          resourceType: "district_admin_invite",
-          resourceId: id,
-          details: { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
-          ipAddress: req.ip ?? null,
-          userAgent: (req.headers["user-agent"] as string) ?? null,
-        });
-      } catch (err) {
-        req.log?.warn?.({ err: String(err) }, "staff invite revoke audit append failed");
-      }
+          details: {
+            email: invite.email,
+            role: invite.role,
+            schoolId: invite.schoolId ?? null,
+            canceledEmails: r.canceledEmails,
+          },
+        }),
+        receipt: () => ({ actionLabel: "Revoke staff invite" }),
+      });
+      if (op.replayed) return reply.status(op.status).send(op.body);
 
       await logActivity(
         db,
@@ -1239,16 +1540,17 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
       );
 
-      return { success: true };
+      return { success: true, operation: op.operation, receipt: toOperationReceiptWire(op.receipt, names) };
     },
   );
 
   app.get(
     "/api/district/staff/:id",
     { schema: getDistrictStaffByIdSchema, preHandler: requireDistrictAdmin },
-    async (req: any, reply: any) => {
+    failClosedRead("district.staff.detail", async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.StaffRead))) return;
       const { id } = req.params as { id: string };
+      const readAt = new Date();
       const [user] = await db
         .select({
           id: users.id,
@@ -1259,11 +1561,12 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           createdAt: users.createdAt,
           lastLoginAt: users.lastLoginAt,
           deactivatedAt: users.deactivatedAt,
+          mfaEnabled: users.mfaEnabled,
         })
         .from(users)
         .where(and(eq(users.id, id), eq(users.tenantId, req.tenantId)))
         .limit(1);
-      if (!user) return reply.status(404).send({ error: "Staff member not found" });
+      if (!user) return reply.status(404).send({ error: "Staff member not found", code: "staff_not_found" });
 
       const assignments = await db
         .select({
@@ -1282,8 +1585,20 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           ),
         );
 
-      return { user, schoolAssignments: assignments };
-    },
+      const { mfaEnabled, ...rest } = user;
+      const lastActiveAt = user.lastLoginAt ?? null;
+      return {
+        user: {
+          ...rest,
+          mfaEnrolled: mfaEnabled === true,
+          lastActiveAt,
+          dormant: user.deactivatedAt ? false : isDormant(lastActiveAt, user.createdAt, readAt),
+        },
+        schoolAssignments: assignments,
+        dormancy: { thresholdDays: STAFF_DORMANT_THRESHOLD_DAYS, basis: "last_sign_in_or_created" },
+        readAt: readAt.toISOString(),
+      };
+    }),
   );
 
   app.put(
@@ -1297,15 +1612,59 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .from(users)
         .where(and(eq(users.id, id), eq(users.tenantId, req.tenantId)))
         .limit(1);
-      if (!existing) return reply.status(404).send({ error: "Staff member not found" });
+      if (!existing) return reply.status(404).send({ error: "Staff member not found", code: "staff_not_found" });
 
       const body = req.body as any;
       const updates: any = {};
       if (body.name) updates.name = body.name;
-      if (body.schoolId !== undefined) updates.schoolId = body.schoolId;
+      if (body.schoolId !== undefined) {
+        // A primary school must be a campus of THIS district (it used to be
+        // written unchecked).
+        if (body.schoolId !== null) {
+          const [school] = await db
+            .select({ id: schools.id })
+            .from(schools)
+            .where(and(eq(schools.id, String(body.schoolId)), eq(schools.tenantId, req.tenantId)))
+            .limit(1);
+          if (!school) {
+            return reply
+              .status(422)
+              .send({ error: "School is not in your district", code: "school_not_in_tenant" });
+          }
+        }
+        updates.schoolId = body.schoolId;
+      }
       updates.updatedAt = new Date();
 
-      const [updated] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+      // C2: the update, its audit row and the operation receipt commit together.
+      const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+      const op = await runAdminOperation<any>(db, {
+        ...districtOperationActors(req.user),
+        tenantId: req.tenantId,
+        schoolId: updates.schoolId ?? existing.schoolId ?? null,
+        capability: "district.staff.update",
+        resourceType: "user",
+        resourceId: id,
+        resourceNameOf: (u: any) => u.name,
+        sourceService: IDENTITY_SOURCE,
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+        mutate: async (tx: any) => {
+          const [row] = await tx.update(users).set(updates).where(eq(users.id, id)).returning();
+          return row;
+        },
+        audit: {
+          action: "staff.updated",
+          details: {
+            changed: Object.keys(updates).filter((k) => k !== "updatedAt"),
+            from: { name: existing.name, schoolId: existing.schoolId ?? null },
+            to: { name: updates.name ?? existing.name, schoolId: updates.schoolId ?? existing.schoolId ?? null },
+          },
+        },
+        receipt: () => ({ actionLabel: "Update staff member" }),
+      });
+      if (op.replayed) return reply.status(op.status).send(op.body);
+      const updated = op.result;
       await logActivity(
         db,
         req.tenantId,
@@ -1318,45 +1677,143 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       );
       return {
         user: { id: updated.id, name: updated.name, email: updated.email, role: updated.role },
+        operation: op.operation,
+        receipt: toOperationReceiptWire(op.receipt, names),
       };
     },
   );
 
+  // C7/C3: staff deactivation (ends a staff member's access). Server-side
+  // step-up in the dedicated `access:revoke` scope, enforced by the same
+  // requireStepUp machinery (and the same ADMIN_ENTERPRISE_STEP_UP_AUTH
+  // rollout flag) as every other identity-svc step-up route. The
+  // deactivation, the revocation of the person's refresh sessions, the
+  // audit row and the operation receipt commit in one transaction.
+  const DEACTIVATABLE_STAFF_ROLES = ["TEACHER", "THERAPIST", "CAREGIVER", "SCHOOL_ADMIN", "SPED_LEAD"];
+  async function deactivateDistrictStaff(req: any, reply: any) {
+    if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
+    const { id } = req.params as { id: string };
+    const reason =
+      typeof (req.body as any)?.reason === "string" ? String((req.body as any).reason).slice(0, 500) : null;
+    const [existing] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.id, id), eq(users.tenantId, req.tenantId)))
+      .limit(1);
+    if (!existing) return reply.status(404).send({ error: "Staff member not found", code: "staff_not_found" });
+    if (existing.id === req.user.sub) {
+      return reply.status(403).send({ error: "You cannot deactivate yourself", code: "self_action" });
+    }
+    if (existing.role === "DISTRICT_ADMIN") {
+      return reply.status(403).send({
+        error: "Cannot deactivate a district admin here; use the district admins console",
+        code: "district_admin_protected",
+      });
+    }
+    if (!DEACTIVATABLE_STAFF_ROLES.includes(existing.role)) {
+      return reply.status(404).send({ error: "Staff member not found", code: "staff_not_found" });
+    }
+    if (existing.deactivatedAt) {
+      return reply.status(409).send({
+        error: "Staff member is already deactivated",
+        code: "already_deactivated",
+        deactivatedAt: existing.deactivatedAt,
+      });
+    }
+
+    const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+    const deactivatedAt = new Date();
+    const op = await runAdminOperation<{ sessionsRevoked: number }>(db, {
+      ...districtOperationActors(req.user),
+      tenantId: req.tenantId,
+      schoolId: existing.schoolId ?? null,
+      capability: "district.staff.deactivate",
+      resourceType: "user",
+      resourceId: id,
+      resourceNameOf: () => existing.name,
+      sourceService: IDENTITY_SOURCE,
+      reason,
+      requestedAt: deactivatedAt,
+      ipAddress: req.ip ?? null,
+      userAgent: (req.headers["user-agent"] as string) ?? null,
+      mutate: async (tx: any) => {
+        const [row] = await tx
+          .update(users)
+          .set({ deactivatedAt, updatedAt: deactivatedAt })
+          .where(and(eq(users.id, id), isNull(users.deactivatedAt)))
+          .returning({ id: users.id });
+        if (!row) throw new OperationConflictError("Staff member is already deactivated", { code: "already_deactivated" });
+        const revoked = await tx.delete(sessions).where(eq(sessions.userId, id)).returning({ id: sessions.id });
+        return { sessionsRevoked: revoked.length };
+      },
+      audit: (r) => ({
+        action: "staff.deactivated",
+        details: { name: existing.name, role: existing.role, reason, sessionsRevoked: r.sessionsRevoked },
+      }),
+      receipt: () => ({ actionLabel: "Deactivate staff member" }),
+      idempotency: {
+        route: "identity.district.staff.deactivate",
+        key: idempotencyKeyFrom(req),
+        response: (r, operation, receipt) => ({
+          status: 200,
+          body: {
+            success: true,
+            user: { id, deactivatedAt: deactivatedAt.toISOString() },
+            sessionsRevoked: r.sessionsRevoked,
+            operation,
+            receipt: toOperationReceiptWire(receipt, names),
+          },
+        }),
+      },
+    }).catch((err: unknown) => {
+      if (err instanceof OperationConflictError) return { conflict: err } as const;
+      throw err;
+    });
+    if ("conflict" in op) {
+      return reply.status(409).send({ error: op.conflict.message, code: "already_deactivated" });
+    }
+    if (op.replayed) return reply.status(op.status).send(replayWithFlag(op.body));
+
+    await logActivity(
+      db,
+      req.tenantId,
+      "staff.deactivated",
+      req.user.sub,
+      req.user.name || req.user.email,
+      "user",
+      id,
+      { name: existing.name },
+    );
+    return {
+      success: true,
+      user: { id, deactivatedAt: deactivatedAt.toISOString() },
+      sessionsRevoked: op.result.sessionsRevoked,
+      operation: op.operation,
+      receipt: toOperationReceiptWire(op.receipt, names),
+    };
+  }
+
+  app.post(
+    "/api/district/staff/:id/deactivate",
+    { preHandler: [requireDistrictAdmin, requireStepUp("access:revoke")] },
+    deactivateDistrictStaff,
+  );
+
+  // Legacy DELETE: same implementation, and now the SAME step-up — leaving
+  // it unguarded would let a client bypass the step-up on the POST. No
+  // deployed client calls it; its `{ success: true }` field is kept.
   app.delete(
     "/api/district/staff/:id",
-    { schema: deleteDistrictStaffByIdSchema, preHandler: requireDistrictAdmin },
-    async (req: any, reply: any) => {
-      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
-      const { id } = req.params as { id: string };
-      const [existing] = await db
-        .select()
-        .from(users)
-        .where(and(eq(users.id, id), eq(users.tenantId, req.tenantId)))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "Staff member not found" });
-      if (existing.role === "DISTRICT_ADMIN")
-        return reply.status(403).send({ error: "Cannot deactivate a district admin" });
-
-      await db.update(users).set({ deactivatedAt: new Date() }).where(eq(users.id, id));
-      await logActivity(
-        db,
-        req.tenantId,
-        "staff.deactivated",
-        req.user.sub,
-        req.user.name || req.user.email,
-        "user",
-        id,
-        { name: existing.name },
-      );
-      return { success: true };
-    },
+    { schema: deleteDistrictStaffByIdSchema, preHandler: [requireDistrictAdmin, requireStepUp("access:revoke")] },
+    deactivateDistrictStaff,
   );
 
   app.get(
     "/api/district/families",
     { schema: getDistrictFamiliesSchema, preHandler: requireDistrictAdmin },
-    async (req: any) => {
+    failClosedRead("district.families", async (req: any) => {
       const tid = req.tenantId;
+      const readAt = new Date();
       const { search } = req.query as any;
 
       const conditions: any[] = [
@@ -1366,6 +1823,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       ];
       if (search)
         conditions.push(or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`)));
+      // Round 2 / R: a parent whose children in this district are ALL
+      // released is no longer one of the district's families. A parent with
+      // at least one enrolled child stays (released children are not
+      // listed); a parent with no linked child yet stays.
+      conditions.push(notFullyReleasedParent(tid));
 
       const parents = await db
         .select({
@@ -1379,15 +1841,25 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .where(and(...conditions))
         .orderBy(asc(users.name));
 
-      const enriched = await Promise.all(
-        parents.map(async (p: any) => {
-          const kids = await db
-            .select({ id: learners.id, name: learners.name })
-            .from(learners)
-            .where(and(eq(learners.parentId, p.id), eq(learners.tenantId, tid)));
-          return { ...p, learners: kids, learnerCount: kids.length };
-        }),
-      );
+      // Children for every family in one query (was one query per family).
+      const parentIds = parents.map((p: any) => p.id);
+      const kidRows: Array<{ id: string; name: string; parentId: string }> =
+        parentIds.length === 0
+          ? []
+          : await db
+              .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
+              .from(learners)
+              .where(and(inArray(learners.parentId, parentIds), districtLearner(tid)));
+      const kidsByParent = new Map<string, Array<{ id: string; name: string }>>();
+      for (const k of kidRows) {
+        const list = kidsByParent.get(k.parentId) ?? [];
+        list.push({ id: k.id, name: k.name });
+        kidsByParent.set(k.parentId, list);
+      }
+      const enriched = parents.map((p: any) => {
+        const kids = kidsByParent.get(p.id) ?? [];
+        return { ...p, learners: kids, learnerCount: kids.length };
+      });
 
       // Sensitive-read audit (Inc 39a). Family rows include parent
       // names + emails + their children's names — count-only audit
@@ -1404,25 +1876,41 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         ),
       });
 
-      return { families: enriched };
-    },
+      // C7: explicit `total` (the list is unpaged, so total = rows returned
+      // for the same filter).
+      return {
+        families: enriched,
+        total: enriched.length,
+        ...listReadMeta(enriched.length, { filtered: Boolean(search), readAt }),
+      };
+    }),
   );
 
   app.get(
     "/api/district/classrooms",
     { schema: getDistrictClassroomsSchema, preHandler: requireDistrictAdmin },
-    async (req: any) => {
+    failClosedRead("district.classrooms", async (req: any, reply: any) => {
       const tid = req.tenantId;
+      const readAt = new Date();
       const { schoolId } = req.query as any;
 
-      let rows;
+      const [{ value: schoolCount }] = await db
+        .select({ value: count() })
+        .from(schools)
+        .where(eq(schools.tenantId, tid));
+
+      let rows: any[];
       if (schoolId) {
         const [school] = await db
           .select()
           .from(schools)
           .where(and(eq(schools.id, schoolId), eq(schools.tenantId, tid)))
           .limit(1);
-        if (!school) return { classrooms: [] };
+        // A school outside this district used to answer `{ classrooms: [] }`,
+        // which read as "this school has no classrooms". It is a typed 404.
+        if (!school) {
+          return reply.status(404).send({ error: "School not found", code: "school_not_found" });
+        }
         rows = await db
           .select()
           .from(classrooms)
@@ -1447,17 +1935,46 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .orderBy(asc(classrooms.name));
       }
 
+      // C7 (G1): the teacher as `{ id, displayName }` — displayName is the
+      // person's name or email (tenant-scoped lookup), or null; never the id.
+      const teacherIds = [...new Set(rows.map((r) => r.teacherId).filter(Boolean))] as string[];
+      const teacherNames = new Map<string, string | null>();
+      if (teacherIds.length > 0) {
+        const tRows = await db
+          .select({ id: users.id, name: users.name, email: users.email })
+          .from(users)
+          .where(and(inArray(users.id, teacherIds), eq(users.tenantId, tid)));
+        for (const t of tRows) teacherNames.set(t.id, personLabel(t.name, t.id) ?? personLabel(t.email, t.id));
+      }
+      const withTeacher = rows.map((r) => ({
+        ...r,
+        teacher: r.teacherId ? { id: r.teacherId, displayName: teacherNames.get(r.teacherId) ?? null } : null,
+      }));
+
       // Sensitive-read audit (Inc 39a).
       await auditDistrictRead(db, "district_classrooms_view", req, {
         type: "district",
         id: req.tenantId,
       }, {
         schoolFilter: schoolId ?? null,
-        classrooms: (rows as unknown[]).length,
+        classrooms: withTeacher.length,
       });
 
-      return { classrooms: rows };
-    },
+      // C1: classrooms belong to schools — with no school in the district
+      // the list is not_configured, not empty.
+      return {
+        classrooms: withTeacher,
+        total: withTeacher.length,
+        // `capacity` is classrooms.capacity (an admin-entered seat limit);
+        // null on a row means no limit was entered for that classroom.
+        capacitySource: "classrooms.capacity",
+        ...listReadMeta(withTeacher.length, {
+          filtered: Boolean(schoolId),
+          notConfiguredReason: Number(schoolCount) === 0 ? "no_schools" : null,
+          readAt,
+        }),
+      };
+    }),
   );
 
   app.post(
@@ -1496,8 +2013,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
   app.get(
     "/api/district/usage",
     { schema: getDistrictUsageSchema, preHandler: requireDistrictAdmin },
-    async (req: any) => {
+    failClosedRead("district.usage", async (req: any) => {
       const tid = req.tenantId;
+      const readAt = new Date();
       const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tid)).limit(1);
       const limits = (tenant?.settings as any)?.subscription?.limits || {};
 
@@ -1508,7 +2026,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const [teacherCount] = await db
         .select({ count: count() })
         .from(users)
@@ -1550,7 +2068,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         })
         .from(iepDocuments)
         .innerJoin(learners, eq(iepDocuments.learnerId, learners.id))
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const storageBytes = Number(curriculumStorage?.bytes ?? 0) + Number(iepStorage?.bytes ?? 0);
       // Round to one decimal MB so small tenants see a real (non-zero) figure.
       const storageUsedMb = Math.round((storageBytes / (1024 * 1024)) * 10) / 10;
@@ -1583,8 +2101,22 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         // tenant-scoped, in MB — computed from actual rows, not fabricated.
         storage: { usedMb: storageUsedMb, limitMb: limits.storageMb || 10240 },
         plan: (tenant?.settings as any)?.subscription?.plan || "Enterprise",
+        // C5 (additive): every count above is a live SQL aggregate, so the
+        // source is as fresh as the read. `limitsSource` names which limits
+        // were configured on the tenant and which are the built-in defaults
+        // (a defaulted limit is not a contracted one).
+        readAt: readAt.toISOString(),
+        sourceAsOf: readAt.toISOString(),
+        monthWindowStart: monthStart.toISOString(),
+        limitsSource: Object.fromEntries(
+          ["users", "learners", "teachers", "schools", "aiCalls", "tutorSessions", "storageMb"].map((k) => [
+            k,
+            limits[k] ? "configured" : "default",
+          ]),
+        ),
+        planSource: (tenant?.settings as any)?.subscription?.plan ? "configured" : "default",
       };
-    },
+    }),
   );
 
   app.get(
@@ -2054,22 +2586,40 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
   app.get(
     "/api/district/activity",
     { schema: getDistrictActivitySchema, preHandler: requireDistrictAdmin },
-    async (req: any) => {
+    failClosedRead("district.activity", async (req: any, reply: any) => {
+      const readAt = new Date();
       const {
         page: pageStr,
         pageSize: pageSizeStr,
+        limit: limitStr,
         action,
         resourceType,
+        actorId,
         q,
         from,
         to,
+        cursor,
       } = req.query as any;
       const page = safePage(pageStr);
-      const pageSize = safePageSize(pageSizeStr, 30);
+      // `limit` is the cursor-style alias of `pageSize` (1–100).
+      const pageSize = safePageSize(limitStr ?? pageSizeStr, 30);
+
+      // Typed validation for the C7 filters (the legacy ones keep their
+      // lenient behaviour: an unparsable from/to is ignored, as before).
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (actorId !== undefined && actorId !== "" && !UUID_RE.test(String(actorId))) {
+        return reply.status(422).send({ error: "validation", code: "invalid_actor_id" });
+      }
+      let after: { createdAt: Date; id: string } | null = null;
+      if (cursor !== undefined && cursor !== "") {
+        after = decodeKeysetCursor(String(cursor));
+        if (!after) return reply.status(422).send({ error: "validation", code: "invalid_cursor" });
+      }
 
       const conditions: any[] = [eq(districtActivityLog.tenantId, req.tenantId)];
       if (action) conditions.push(eq(districtActivityLog.action, action));
       if (resourceType) conditions.push(eq(districtActivityLog.resourceType, resourceType));
+      if (actorId) conditions.push(eq(districtActivityLog.actorId, actorId));
       // Sprint B4 — free-text + date-range filters for the district audit
       // table (same query the export honors, so preview === download).
       if (q) {
@@ -2093,15 +2643,44 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       }
 
       const where = conditions.length === 1 ? conditions[0] : and(...conditions);
+      // Keyset (created_at, id), newest first, compared at millisecond
+      // precision so a JS-Date cursor can neither skip nor repeat rows
+      // whose stored value carries microseconds (same rule as B2).
+      const createdMs = sql`date_trunc('milliseconds', ${districtActivityLog.createdAt})`;
+      const pageWhere = after
+        ? and(
+            where,
+            sql`(${createdMs} < (${after.createdAt.toISOString()}::timestamptz AT TIME ZONE 'UTC')
+              OR (${createdMs} = (${after.createdAt.toISOString()}::timestamptz AT TIME ZONE 'UTC')
+                  AND ${districtActivityLog.id} < ${after.id}::uuid))`,
+          )
+        : where;
 
       const [totalRow] = await db.select({ count: count() }).from(districtActivityLog).where(where);
-      const rows = await db
+      const probe = await db
         .select()
         .from(districtActivityLog)
-        .where(where)
-        .orderBy(desc(districtActivityLog.createdAt))
-        .limit(pageSize)
-        .offset((page - 1) * pageSize);
+        .where(pageWhere)
+        .orderBy(sql`${createdMs} DESC`, desc(districtActivityLog.id))
+        .limit(pageSize + 1)
+        .offset(after ? 0 : (page - 1) * pageSize);
+      const hasMore = probe.length > pageSize;
+      const rows = hasMore ? probe.slice(0, pageSize) : probe;
+
+      // C7: the actor as `{ id, displayName }`. The stored actorName is used
+      // only when it is a real label; otherwise users.name/email; otherwise
+      // null — never the id.
+      const actorIds = [...new Set(rows.map((r: any) => r.actorId).filter(Boolean))] as string[];
+      const actorNames = await resolvePrincipalDisplayNames(db, actorIds);
+      const activities = rows.map((r: any) => ({
+        ...r,
+        actor: r.actorId
+          ? {
+              id: r.actorId,
+              displayName: personLabel(r.actorName, r.actorId) ?? actorNames.get(r.actorId) ?? null,
+            }
+          : null,
+      }));
 
       // Sensitive-read audit (Inc 40a). Activity log exposes actor
       // names and resource ids. Counts + filter values only.
@@ -2116,8 +2695,63 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         filterQ: typeof (req.query as any)?.q === "string" && (req.query as any).q ? true : false,
       });
 
-      return { activities: rows, total: totalRow.count, page, pageSize };
-    },
+      const total = Number(totalRow.count);
+      const last = rows[rows.length - 1] as any;
+      return {
+        activities,
+        total,
+        page,
+        pageSize,
+        nextCursor: hasMore && last ? encodeKeysetCursor({ createdAt: last.createdAt, id: last.id }) : null,
+        filters: {
+          q: q || null,
+          action: action || null,
+          resourceType: resourceType || null,
+          actorId: actorId || null,
+          from: from || null,
+          to: to || null,
+        },
+        ...listReadMeta(total, {
+          filtered: Boolean(q || action || resourceType || actorId || from || to),
+          readAt,
+        }),
+      };
+    }),
+  );
+
+  // C7: activity filter options — the distinct actions and resource types
+  // this district's activity log actually contains, so the console's
+  // filters never offer a value with no rows or miss one that exists.
+  app.get(
+    "/api/district/activity/facets",
+    { preHandler: requireDistrictAdmin },
+    failClosedRead("district.activity.facets", async (req: any) => {
+      const readAt = new Date();
+      const tid = req.tenantId;
+      const [actions, resourceTypes] = await Promise.all([
+        db
+          .select({ value: districtActivityLog.action, count: count() })
+          .from(districtActivityLog)
+          .where(eq(districtActivityLog.tenantId, tid))
+          .groupBy(districtActivityLog.action)
+          .orderBy(asc(districtActivityLog.action)),
+        db
+          .select({ value: districtActivityLog.resourceType, count: count() })
+          .from(districtActivityLog)
+          .where(and(eq(districtActivityLog.tenantId, tid), isNotNull(districtActivityLog.resourceType)))
+          .groupBy(districtActivityLog.resourceType)
+          .orderBy(asc(districtActivityLog.resourceType)),
+      ]);
+      const toOpts = (rs: Array<{ value: string | null; count: number }>) =>
+        rs.filter((r) => r.value).map((r) => ({ value: r.value as string, count: Number(r.count) }));
+      const a = toOpts(actions);
+      return {
+        actions: a,
+        resourceTypes: toOpts(resourceTypes),
+        ...listReadMeta(a.length, { readAt }),
+        sourceAsOf: readAt.toISOString(),
+      };
+    }),
   );
 
   app.get(
@@ -2131,13 +2765,13 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           count: count(),
         })
         .from(learners)
-        .where(eq(learners.tenantId, tid))
+        .where(districtLearner(tid))
         .groupBy(learners.functioningLevel);
 
       const [totalRow] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const total = Number(totalRow.count) || 1;
 
       return {
@@ -2161,7 +2795,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const sessionRows = await db
         .select({
           learnerId: lessonSessions.learnerId,
@@ -2247,7 +2881,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .select({ count: count() })
         .from(iepRecords)
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
-        .where(and(eq(learners.tenantId, tid), eq(iepRecords.status, "active")));
+        .where(and(districtLearner(tid), eq(iepRecords.status, "active")));
 
       const today = new Date().toISOString().split("T")[0];
       const thirtyDays = new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0];
@@ -2258,7 +2892,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepRecords.status, "active"),
             sql`${iepRecords.reviewDate} <= ${thirtyDays}`,
             sql`${iepRecords.reviewDate} >= ${today}`,
@@ -2271,7 +2905,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepRecords.status, "active"),
             sql`${iepRecords.reviewDate} < ${today}`,
           ),
@@ -2283,7 +2917,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepEvaluations.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             or(eq(iepEvaluations.status, "draft"), eq(iepEvaluations.status, "submitted")),
           ),
         );
@@ -2296,7 +2930,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepProfiles.source, "authored"),
             or(
               eq(iepProfiles.lifecycleState, "draft"),
@@ -2314,7 +2948,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepProfiles.source, "authored"),
             eq(iepProfiles.lifecycleState, "in_review"),
           ),
@@ -2332,7 +2966,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepProfiles.source, "authored"),
             eq(iepProfiles.lifecycleState, "finalised"),
             sql`${iepProfiles.updatedAt} >= ${monthStart.toISOString()}`,
@@ -2396,7 +3030,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepEvaluations.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             or(eq(iepEvaluations.status, "draft"), eq(iepEvaluations.status, "submitted")),
           ),
         )
@@ -2427,7 +3061,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         })
         .from(iepRecords)
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
-        .where(eq(learners.tenantId, tid))
+        .where(districtLearner(tid))
         .orderBy(asc(iepRecords.reviewDate));
 
       return { iepLearners: rows };
@@ -2441,7 +3075,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const tid = req.tenantId;
       const { status: filterStatus } = req.query as any;
 
-      const conditions: any[] = [eq(learners.tenantId, tid)];
+      const conditions: any[] = [districtLearner(tid)];
       if (filterStatus) conditions.push(eq(interventions.status, filterStatus));
 
       const rows = await db
@@ -2496,9 +3130,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learner] = await db
         .select()
         .from(learners)
-        .where(and(eq(learners.id, body.learnerId), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.id, body.learnerId), districtLearner(req.tenantId)))
         .limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found in your district" });
+      if (!learner) return sendDistrictLearnerMiss(db, req, reply, body.learnerId);
 
       const [iep] = await db
         .insert(iepRecords)
@@ -2541,9 +3175,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learner] = await db
         .select()
         .from(learners)
-        .where(and(eq(learners.id, body.learnerId), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.id, body.learnerId), districtLearner(req.tenantId)))
         .limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found in your district" });
+      if (!learner) return sendDistrictLearnerMiss(db, req, reply, body.learnerId);
 
       const [intervention] = await db
         .insert(interventions)
@@ -2722,7 +3356,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const [teacherCount] = await db
         .select({ count: count() })
         .from(users)

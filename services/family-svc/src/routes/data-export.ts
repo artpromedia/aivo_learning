@@ -45,10 +45,10 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
         { tenantId: String(auth.tenantId ?? ""), sub: auth.sub, role: auth.role },
         (tx) => tx.select().from(learners).where(eq(learners.id, learnerId)).limit(1),
       );
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!learner) return reply.status(404).send({ error: "Learner not found", code: "learner_not_found" });
 
       if (learner.parentId !== auth.sub && !["PLATFORM_ADMIN"].includes(auth.role)) {
-        return reply.status(403).send({ error: "Only the parent can export learner data" });
+        return reply.status(403).send({ error: "Only the parent can export learner data", code: "parent_owner_required" });
       }
 
       const [sensory] = await db

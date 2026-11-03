@@ -147,9 +147,20 @@ export const emailOutbox = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     failedAt: timestamp("failed_at", { withTimezone: true }),
+    // Manual-retry lineage (migration 0370): a retry supersedes the failed
+    // row and writes a NEW attempt row; the drain worker ignores these.
+    retryOf: uuid("retry_of"),
+    supersededBy: uuid("superseded_by"),
+    retryReason: text("retry_reason"),
+    retryReference: varchar("retry_reference", { length: 128 }),
+    retryOperationId: varchar("retry_operation_id", { length: 128 }),
+    retryRequestedBy: varchar("retry_requested_by", { length: 128 }),
   },
   (t) => ({
     dedupeUidx: uniqueIndex("email_outbox_dedupe_key_uidx").on(t.dedupeKey),
+    retryOfIdx: index("email_outbox_retry_of_idx")
+      .on(t.retryOf)
+      .where(sql`${t.retryOf} IS NOT NULL`),
     pendingIdx: index("email_outbox_pending_idx").on(t.nextRetryAt),
     providerMessageIdIdx: index("email_outbox_provider_message_id_idx").on(t.providerMessageId),
     statusIdx: index("email_outbox_status_idx").on(t.status),

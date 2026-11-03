@@ -507,6 +507,14 @@ export const renderProfileSchema = z.object({
   highContrast: z.boolean().default(false),
   /** Switch scanning: timed highlight over visible enabled controls. */
   switchScan: z.boolean().default(false),
+  /**
+   * Low-stimulation presentation, as an EXPLICIT learner or guardian
+   * preference only. Absent means not requested (no default is injected);
+   * `false` means explicitly declined. Never inferred from content density,
+   * a diagnosis or a contrast setting: it is a sensory preference, not a
+   * diagnosis, and nothing derives it from other profile fields.
+   */
+  lowStimulation: z.boolean().optional(),
   /** Learner-friendly support chips ("Read aloud", "Smaller steps") for the Made-for-you card. */
   supports: z.array(z.string()),
   /** Learner-safe brain line for the Made-for-you card. */

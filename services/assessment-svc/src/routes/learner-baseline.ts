@@ -16,7 +16,8 @@ import {
   therapyGoals,
   caregiverObservations,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { callInternalService, verifyJWT } from "@aivo/security";
+import { createLogger } from "@aivo/observability";
 import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { eq, desc, and, sql } from "drizzle-orm";
 import {
@@ -57,9 +58,25 @@ import {
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, fire-and-forget. Records a baseline-source problem session per
-// completed discovery attempt. Errors are swallowed so the ledger cannot
-// disrupt the baseline flow.
-const PROBLEM_SESSION_SVC_URL = process.env.PROBLEM_SESSION_SVC_URL ?? "http://localhost:3061";
+// completed discovery attempt. Failures are logged, never thrown, so the
+// ledger cannot disrupt the baseline flow.
+//
+// SERVICE-authenticated with the canonical internal-service contract
+// (@aivo/security callInternalService: x-service-token, x-internal-service:
+// assessment-svc, x-aivo-audience: problem-session-svc, x-tenant-id = the
+// learner's tenant), which problem-session-svc's enterprise auth hook
+// resolves to a service identity. The historic bare content-type call was
+// 401'd, so no baseline problem session was ever recorded.
+const PROBLEM_SESSION_CALLER = "assessment-svc";
+const PROBLEM_SESSION_AUDIENCE = "problem-session-svc";
+/** Background (fire-and-forget) record: bounded, single attempt. */
+const PROBLEM_SESSION_TIMEOUT_MS = 5_000;
+const problemSessionLogger = createLogger("assessment-svc:problem-session-ledger");
+
+/** Read per call so tests and runtime config changes are honoured. */
+function problemSessionSvcUrl(): string {
+  return process.env.PROBLEM_SESSION_SVC_URL ?? "http://localhost:3061";
+}
 
 function problemSessionLedgerEnabled(): boolean {
   const raw = process.env.AIVO_FEATURE_PROBLEM_SESSION_LEDGER;
@@ -76,18 +93,31 @@ async function recordBaselineProblemSession(input: {
 }): Promise<void> {
   if (!problemSessionLedgerEnabled()) return;
   try {
-    await fetch(`${PROBLEM_SESSION_SVC_URL}/api/problem-sessions`, {
+    const result = await callInternalService({
+      serviceName: PROBLEM_SESSION_CALLER,
+      audience: PROBLEM_SESSION_AUDIENCE,
+      url: `${problemSessionSvcUrl()}/api/problem-sessions`,
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+      tenantId: input.tenantId,
+      idempotencyKey: `baseline-problem-session:${input.attemptId}`,
+      timeoutMs: PROBLEM_SESSION_TIMEOUT_MS,
+      retries: 0,
+      body: {
         tenantId: input.tenantId,
         learnerId: input.learnerId,
         subject: input.domain ?? "baseline",
         source: "baseline",
         sourceSessionId: input.attemptId,
-        metadata: { sourceService: "assessment-svc" },
-      }),
+        metadata: { sourceService: PROBLEM_SESSION_CALLER },
+      },
     });
+    if (!result.ok) {
+      problemSessionLogger.warn("baseline problem-session create failed (non-blocking)", {
+        attemptId: input.attemptId,
+        status: result.status,
+        error: result.error,
+      });
+    }
   } catch {
     // Swallow — ledger failures must never break the baseline flow.
   }

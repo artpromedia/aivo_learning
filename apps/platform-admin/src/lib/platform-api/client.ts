@@ -94,6 +94,8 @@ export async function bffMutate<T>(
               fields?: Array<{ field?: string }>;
             };
         message?: string;
+        operation?: string;
+        scope?: string;
         code?: string;
         field?: string;
       };
@@ -113,11 +115,13 @@ export async function bffMutate<T>(
       // status is what makes every variant open the dialog instead of dying
       // as an opaque HTTP_4xx.
       const marker = (code ?? rawError ?? "").toLowerCase();
-      if (marker === "step_up_required") {
+      if ([code, rawError].some((value) => typeof value === "string" && value.toLowerCase() === "step_up_required")) {
         return {
           status: "error",
           error: "step_up_required",
           httpStatus: res.status,
+          ...(typeof j.operation === "string" ? { operation: j.operation } : {}),
+          ...(typeof j.scope === "string" ? { scope: j.scope } : {}),
         };
       }
       // The BFF refuses to proxy once the identity access token has expired

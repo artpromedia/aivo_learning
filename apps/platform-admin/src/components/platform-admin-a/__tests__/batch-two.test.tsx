@@ -50,9 +50,9 @@ async function click(text: string, within: ParentNode = document) {
   expect(button, text).toBeDefined();
   await act(async () => button!.click());
 }
-async function input(element: HTMLInputElement, value: string) {
+async function input(element: HTMLInputElement | HTMLTextAreaElement, value: string) {
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(element, value);
+    Object.getOwnPropertyDescriptor(element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value")!.set!.call(element, value);
     element.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
@@ -76,9 +76,11 @@ describe("Batch 2 unavailable panels", () => {
 describe("collaboration limits confirmation", () => {
   async function load(provisioned = true, canManage = true) {
     vi.mocked(getContractCollaborationLimits).mockResolvedValue({ status: "success", data: { ...contract, collaborationLimitsProvisioned: provisioned } });
-    const el = await mount(<CollaborationLimitsClient canManage={canManage} />);
+    const el = await mount(<CollaborationLimitsClient canManage={canManage} operator={operator} />);
     await input(el.querySelector('input[aria-label="Enterprise contract ID"]')!, contract.contractId);
     await click("Load");
+    const reason = el.querySelector("textarea");
+    if (reason) await input(reason, "Synthetic justification");
     return el;
   }
   it("does not mutate before confirmation; cancellation preserves the draft", async () => {
@@ -94,7 +96,7 @@ describe("collaboration limits confirmation", () => {
     await click("Save limits");
     vi.mocked(setContractCollaborationLimits).mockResolvedValue({ status: "success", data: { ...contract, limits: { ...contract.limits, parentsPerLearner: 4 } } });
     await click("Save limits", document.querySelector('[role="dialog"]')!);
-    expect(setContractCollaborationLimits).toHaveBeenCalledWith(contract.contractId, { limits: { ...contract.limits, parentsPerLearner: 4 }, allow: contract.allow, contractVersion: "v1" });
+    expect(setContractCollaborationLimits).toHaveBeenCalledWith(contract.contractId, { limits: { ...contract.limits, parentsPerLearner: 4 }, allow: contract.allow, contractVersion: "v1", reason: "Synthetic justification", reference: undefined }, undefined, expect.any(String));
     expect(el.textContent).toContain("Collaboration limits provisioned.");
   });
   it("leaves a failed confirmation open without success and allows retry", async () => {
@@ -124,7 +126,7 @@ describe("collaboration limits confirmation", () => {
   });
   it("shows a failed source instead of editable empty limits", async () => {
     vi.mocked(getContractCollaborationLimits).mockResolvedValue({ status: "error", error: "HTTP_403" });
-    const el = await mount(<CollaborationLimitsClient canManage />);
+    const el = await mount(<CollaborationLimitsClient canManage operator={operator} />);
     await input(el.querySelector('input[aria-label="Enterprise contract ID"]')!, contract.contractId);
     await click("Load");
     expect(el.textContent).toContain("No limits are available.");

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
 import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
+import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
+import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";
 import {
   LIFECYCLE_META,
   createProvider,
@@ -20,8 +23,11 @@ import {
  * engineering; a name or URL never installs a vendor. A failed read
  * renders the failure — never an invented catalog.
  */
-export function ProviderCatalog() {
+export function ProviderCatalog({ operator }: { operator: Operator }) {
   const t = useTranslations("platformB.providerCatalog");
+  const copy = useTranslations("platformMutations");
+  const stepUp = useStepUp(operator);
+  const [receipt, setReceipt] = useState<{ value: MutationReceipt | null } | null>(null);
   const [state, setState] = useState<
     { kind: "loading" } | { kind: "error" } | { kind: "ready"; rows: ProviderRow[] }
   >({ kind: "loading" });
@@ -50,19 +56,29 @@ export function ProviderCatalog() {
   );
 
   async function submit() {
+    if (creating) return;
+    const idempotencyKey = crypto.randomUUID();
     setCreating(true);
     setCreateError(null);
-    const result = await createProvider({
+    setReceipt(null);
+    const input = {
       canonicalId: form.canonicalId.trim(),
       displayName: form.displayName.trim(),
       adapterFamily: form.adapterFamily,
+    };
+    let failure: string | undefined;
+    const outcome = await stepUp.run("integration.provider.create", t("createDraft"), async (token) => {
+      const result = await createProvider(input, token, idempotencyKey);
+      if (result.status === "success") setReceipt({ value: result.data.receipt });
+      else if (result.status === "error" && result.code === "canonical_id_taken") failure = copy("errors.canonical_id_taken");
+      return result;
     });
     setCreating(false);
-    if (result.status === "success") {
+    if (outcome.status === "succeeded") {
       setForm({ canonicalId: "", displayName: "", adapterFamily: "" });
       await load();
-    } else {
-      setCreateError(t("createFailed"));
+    } else if (outcome.status === "failed") {
+      setCreateError(failure ?? outcome.message);
     }
   }
 
@@ -75,6 +91,8 @@ export function ProviderCatalog() {
 
   return (
     <div className="space-y-4">
+      {stepUp.node}
+      {receipt ? <MutationReceiptPanel receipt={receipt.value} /> : null}
       <Card className="!p-0">
         <table className="w-full text-left text-sm">
           <thead>
@@ -129,6 +147,8 @@ export function ProviderCatalog() {
             aria-label={t("canonicalId")}
             placeholder="canvas-east"
             value={form.canonicalId}
+            aria-invalid={!!createError}
+            aria-describedby="provider-create-error"
             onChange={(e) => setForm((f) => ({ ...f, canonicalId: e.target.value }))}
             className="min-h-[40px] rounded-lg border border-plane-200 px-3 text-sm"
           />
@@ -162,7 +182,7 @@ export function ProviderCatalog() {
           {creating ? t("creating") : t("createDraft")}
         </button>
         {createError && (
-          <p role="alert" className="mt-2 text-xs font-bold text-red-700">
+          <p id="provider-create-error" role="alert" className="mt-2 text-xs font-bold text-red-700">
             {createError}
           </p>
         )}

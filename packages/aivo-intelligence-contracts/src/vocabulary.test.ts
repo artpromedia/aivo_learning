@@ -137,6 +137,7 @@ describe("policy-version registry (GL-A7-4)", () => {
       "skill-sequencer/2",
       "adaptive-planner/1",
       "candidate-policy-v2",
+      "downward-delivery-policy/1",
       "monitor-policy-v1",
       "tutor-propose-v1",
       "profile-synthesizer/1.0.0",

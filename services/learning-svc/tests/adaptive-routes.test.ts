@@ -10,6 +10,9 @@
  *   3. access-plan resolves the CURRENT plan live through planAdaptiveLesson
  *      (targets + accessPlan + scaffoldRung + prerequisiteBridge +
  *      curriculumTarget) and answers 422 when the grade is unresolvable;
+ *      D-C: it resolves with the governing profile exactly as prepare does
+ *      (its access plan equals the persisted plan prepare served) and fails
+ *      closed (503 unreadable profile, 409 withdrawn authority);
  *   4. all three routes are learner-scoped: a stranger tenant's token and an
  *      unknown learner both get 404 not_found (B03 — no existence oracle).
  *
@@ -278,6 +281,114 @@ test("access-plan: resolved live via the planner; 422 when the grade is unresolv
   const unresolvable = await get(ungraded, `/api/learning/learners/${ungraded.learnerId}/access-plan?tutor=nova`);
   assert.equal(unresolvable.status, 422);
   assert.equal(unresolvable.body.error, "grade_unresolvable");
+});
+
+/** An approved governing profile revision whose access/cognitive profile changes the plan. */
+async function approveProfileRevision(fam: Family) {
+  const { learnerAdaptiveProfiles } = await import("@aivo/db");
+  await db.insert(learnerAdaptiveProfiles).values({
+    tenantId: fam.tenantId,
+    learnerId: fam.learnerId,
+    profileVersion: 1,
+    enrolledGrade: "3",
+    targetCurriculumGrade: "3",
+    accessProfile: { choiceCountMax: 2, requiresReadAloud: true, instructionChunkSize: "short" },
+    cognitiveProfile: { attentionEnduranceMinutes: 6, workingMemorySupport: "high" },
+    reviewStatus: "approved",
+    accommodations: [{ accommodation: "read_aloud", required: true, source: "iep" }],
+  } as any);
+}
+
+test("access-plan (D-C): the preview resolves with the governing profile — equal to the plan prepare serves", { skip: SKIP }, async () => {
+  const { learnerProfiles, adaptiveLessonPlans } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const fam = await seedFamily();
+  // prepare (lesson mode) requires a completed baseline.
+  await db.update(learnerProfiles).set({ baselineCompletedAt: new Date() }).where(eq(learnerProfiles.learnerId, fam.learnerId));
+  await approveProfileRevision(fam);
+
+  const preview = await get(fam, `/api/learning/learners/${fam.learnerId}/access-plan?tutor=nova`);
+  assert.equal(preview.status, 200, JSON.stringify(preview.body));
+
+  const prep = await app.inject({
+    method: "POST",
+    url: "/api/learning/lesson-shell/prepare",
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: { learnerId: fam.learnerId, tutorSlug: "nova", startFresh: true },
+  });
+  assert.equal(prep.statusCode, 200, prep.body);
+  const sessionId = prep.json().sessionId as string;
+  const [planRow] = await db.select().from(adaptiveLessonPlans).where(eq(adaptiveLessonPlans.lessonSessionId, sessionId));
+  assert.ok(planRow, "prepare persisted its plan");
+
+  // The approved revision really shaped the plan prepare served…
+  assert.equal(planRow.accessPlan.choiceCount, 2, "choiceCountMax from the approved access profile");
+  assert.equal(planRow.accessPlan.audioSupport, true, "requiresReadAloud / required read_aloud");
+  // …and the preview is that same plan, not a brain-only resolution.
+  assert.deepEqual(preview.body.accessPlan, planRow.accessPlan, "preview access plan === the plan prepare used");
+});
+
+test("access-plan (D-C): fails closed — 503 when the governing profile is unreadable, 409 when its authority is withdrawn", { skip: SKIP }, async () => {
+  const { consents } = await import("@aivo/db");
+  const fam = await seedFamily();
+  await approveProfileRevision(fam);
+  await db.insert(consents).values({ tenantId: fam.tenantId, subjectId: fam.learnerId, consentType: "child_data_collection", granted: false } as any);
+  const withdrawn = await get(fam, `/api/learning/learners/${fam.learnerId}/access-plan?tutor=nova`);
+  assert.equal(withdrawn.status, 409, JSON.stringify(withdrawn.body));
+  assert.equal(withdrawn.body.code, "profile_authority_withdrawn");
+  assert.equal(withdrawn.body.reason, "consent_withdrawn");
+  assert.equal(withdrawn.body.accessPlan, undefined, "no plan is resolved without governing authority");
+
+  // An unreadable governing profile (the read fails, and fails its retry)
+  // is a typed retryable 503 — never a plan missing its required
+  // accommodations. The outage is simulated on a db handle whose reads of
+  // learner_adaptive_profiles throw (the ws5-mobile-read-states pattern).
+  const dbmod = await import("@aivo/db");
+  const failingDb = new Proxy(db, {
+    get(target, prop, receiver) {
+      const value = Reflect.get(target, prop, receiver);
+      if (prop === "select") {
+        return (...args: unknown[]) => {
+          const builder = value.apply(target, args);
+          return new Proxy(builder, {
+            get(b, p, r) {
+              const v = Reflect.get(b, p, r);
+              if (p === "from") {
+                return (table: unknown, ...rest: unknown[]) => {
+                  if (table === dbmod.learnerAdaptiveProfiles) throw new Error("simulated read outage");
+                  return v.call(b, table, ...rest);
+                };
+              }
+              return typeof v === "function" ? v.bind(b) : v;
+            },
+          });
+        };
+      }
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const Fastify = (await import("fastify")).default;
+  const { registerAuthHook } = await import("../src/lib/tenant.js");
+  const { registerAdaptiveRoutes } = await import("../src/routes/adaptive.js");
+  const brokenApp = Fastify({ logger: false });
+  registerAuthHook(brokenApp);
+  registerAdaptiveRoutes(brokenApp, failingDb);
+  await brokenApp.ready();
+  try {
+    const other = await seedFamily();
+    const res = await brokenApp.inject({
+      method: "GET",
+      url: `/api/learning/learners/${other.learnerId}/access-plan?tutor=nova`,
+      headers: { authorization: `Bearer ${other.parentToken}` },
+    });
+    const body = res.json();
+    assert.equal(res.statusCode, 503, JSON.stringify(body));
+    assert.equal(body.code, "profile_temporarily_unavailable");
+    assert.equal(body.retryable, true);
+    assert.equal(body.accessPlan, undefined, "no plan is resolved without its required accommodations");
+  } finally {
+    await brokenApp.close();
+  }
 });
 
 test("scoping: a stranger tenant's token and an unknown learner get 404; no token 401", { skip: SKIP }, async () => {

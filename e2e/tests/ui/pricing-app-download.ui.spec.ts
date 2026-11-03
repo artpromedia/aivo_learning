@@ -6,9 +6,8 @@ import AxeBuilder from "@axe-core/playwright";
  *
  * Each test asserts a rule from docs/design/landing-pricing-and-app-download.md
  * that a well-meaning future edit could break silently:
- *   • the homepage families column leads with "one plan per learner" and
- *     never with a presumptive badge; its CTAs go to family pricing and the
- *     app-host signup;
+ *   • the homepage price teaser shows the paid figure per learner, never a
+ *     presumptive badge, and links to /pricing;
  *   • /pricing and /families/pricing render the SAME family experience with
  *     plan-intent CTAs, no annual control unless served, and no sibling card;
  *   • numeric savings appear only when the served policy grants them, and
@@ -50,33 +49,30 @@ async function planCtaHrefs(page: Page): Promise<Record<string, string>> {
   return out;
 }
 
-test.describe("homepage families column", () => {
-  test("leads with one plan per learner, no presumptive badge, correct CTAs, ladder only when served", async ({ page }) => {
+// The three-column families summary (`home-family-summary`) was replaced by a
+// single price-teaser band (design/proposal.md §4 "Price teaser";
+// audit/findings.md F20). Its CTAs, the "one plan per learner" lead and the
+// compact savings ladder are gone with it; the guardrails that still apply are
+// asserted against the teaser.
+test.describe("homepage price teaser", () => {
+  test("shows the paid figure per learner, no presumptive badge, links to pricing, no estimator", async ({ page }) => {
     await page.goto("/");
     await dismissConsent(page);
-    const col = page.getByTestId("home-family-summary");
-    await expect(col).toBeVisible();
-    await expect(col).toContainText(/one plan per learner/i);
-    await expect(col).not.toContainText(/most families choose|family plan\b|sibling/i);
-
-    const compare = col.getByRole("link", { name: /compare family plans/i });
-    await expect(compare).toHaveAttribute("href", "/families/pricing");
-    const start = col.getByRole("link", { name: /^start free$/i });
-    await expect(start).toHaveAttribute("href", /\/signup$/);
-
-    const ladder = col.getByTestId("household-savings-compact");
-    if (await ladder.count()) {
-      // Served ladder: chips derived from the policy tiers; percentages only as ICU text.
-      await expect(ladder).toHaveAttribute("data-policy-version", /.+/);
-      expect(await ladder.locator("li").count()).toBeGreaterThanOrEqual(2);
-      await expect(ladder).toContainText(/save \d+%/);
-      await expect(col).toContainText(/paid learners automatically receive/i);
+    const teaser = page.getByTestId("home-band-price-teaser");
+    await expect(teaser).toBeVisible();
+    if (await teaser.getByText(/\$\d/).count()) {
+      // Served catalog: the paid figure is per learner, never per household.
+      await expect(teaser).toContainText(/\$\d[\d.,]*\/learner\/mo/i);
     } else {
-      // Discount not live in this environment: no figures, generic support line.
-      await expect(col).not.toContainText(/save \d+%/);
-      await expect(col).toContainText(/every learner keeps their own subscription/i);
+      // Degraded catalog: no figures at all, only the route to pricing.
+      await expect(teaser).not.toContainText(/\$\d/);
     }
-    // The full interactive estimator never lives in the three-column section.
+    await expect(teaser).not.toContainText(/most families choose|family plan\b|sibling/i);
+
+    const seePricing = teaser.getByRole("link", { name: /^see pricing$/i });
+    await expect(seePricing).toHaveAttribute("href", "/pricing");
+
+    // The full interactive estimator never lives on the homepage.
     await expect(page.getByTestId("household-estimator")).toHaveCount(0);
   });
 });

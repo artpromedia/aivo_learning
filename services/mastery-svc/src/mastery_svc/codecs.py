@@ -16,6 +16,9 @@ Honesty rules (identical to the TS codec):
   * Unknown trends normalize to ``"unknown"`` — never passed through.
   * The checkpoint compact form round-trips tallies and barrier counts
     exactly; theta is re-derived via a clamped logit.
+  * A checkpoint ``p`` of ``None`` means NO independent estimate (the
+    monitor saw only supported / barrier evidence): it decodes to ``None``,
+    never to a zero posterior.
 """
 from __future__ import annotations
 
@@ -177,6 +180,12 @@ def _logit(p: float) -> float:
     return math.log(clamped / (1 - clamped))
 
 
+def checkpoint_has_independent_estimate(compact: dict[str, Any]) -> bool:
+    """True when a compact checkpoint entry carries an independent estimate
+    (``p`` present and not ``None``; ``0.0`` is a real estimate)."""
+    return compact.get("p") is not None
+
+
 def learner_skill_state_from_checkpoint(
     *,
     learner_id: str,
@@ -187,8 +196,19 @@ def learner_skill_state_from_checkpoint(
     computed_at: str,
     tenant_id: str | None = None,
     model_version: str | None = None,
-) -> dict[str, Any]:
-    """Decode one checkpoint ``skill_states`` entry (compact form)."""
+) -> dict[str, Any] | None:
+    """Decode one checkpoint ``skill_states`` entry (compact form).
+
+    ``p`` is ``None`` when the Main Brain monitor had NO independent session
+    for the skill (lesson-evidence window with only supported / barrier
+    evidence). That is "no independent estimate", not an ability of zero, and
+    a canonical ``LearnerSkillState`` requires a posterior — so the decoder
+    returns ``None`` rather than fabricating ``pMastery`` / ``theta``. The
+    entry's tallies (supported, barrier, n) stay on the compact entry the
+    caller holds. A real ``0.0`` estimate still decodes as ``0.0``.
+    """
+    if not checkpoint_has_independent_estimate(compact):
+        return None
     state: dict[str, Any] = {}
     if tenant_id is not None:
         state["tenantId"] = tenant_id

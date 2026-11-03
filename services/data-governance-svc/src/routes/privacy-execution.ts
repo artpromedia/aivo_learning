@@ -14,6 +14,24 @@ import {
 const rows = (r: any): any[] => (Array.isArray(r) ? r : r.rows);
 const uuid = (v: unknown): v is string =>
   typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
+/** Thrown inside the list transaction when row security would scope a
+ *  global read to one tenant (an empty page would then be a lie). */
+class GlobalReadScoped extends Error {}
+const ISO = (v: unknown): v is string =>
+  typeof v === "string" && v.length <= 40 && !Number.isNaN(new Date(v).getTime());
+function encodeJobCursor(c: { t: string; i: string; s: string }): string {
+  return Buffer.from(JSON.stringify(c), "utf8").toString("base64url");
+}
+function decodeJobCursor(raw: string): { t: string; i: string; s: string } | null {
+  if (raw.length === 0 || raw.length > 400) return null;
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    if (!v || !ISO(v.t) || !ISO(v.s) || !uuid(v.i)) return null;
+    return { t: new Date(v.t).toISOString(), i: v.i, s: new Date(v.s).toISOString() };
+  } catch {
+    return null;
+  }
+}
 export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
   async function operator(request: any, reply: any, write = false) {
     const actor = requirePlatformAdmin(request, reply);
@@ -32,7 +50,7 @@ export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
       ),
     );
     if (!current.length) {
-      reply.code(403).send({ error: "privacy_operator_required" });
+      reply.code(403).send({ error: "privacy_operator_required", code: "privacy_operator_required" });
       return null;
     }
     return actor;
@@ -102,61 +120,128 @@ export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
       }
     },
   );
-  // P6 (D05): tenant-scoped job list — privacy-jobs/v1. Every returned row
-  // belongs to the REQUESTED tenant (RLS set + explicit predicate); empty is
-  // empty, never an outage substitute.
-  app.get<{ Querystring: { tenantId?: string; status?: string; cursor?: string } }>(
-    "/api/governance/execution/jobs",
-    async (request, reply) => {
-      if (!(await operator(request, reply))) return;
-      const { tenantId, status, cursor } = request.query ?? {};
-      if (!uuid(tenantId))
-        return reply.code(400).send({ error: "tenant_context_required" });
-      const STATUSES = ["planned", "running", "partial", "blocked", "complete", "cancelled"];
-      if (status && !STATUSES.includes(status))
-        return reply.code(400).send({ error: "invalid_privacy_request" });
-      let offset = 0;
-      if (cursor) {
-        const decoded = Number.parseInt(
-          Buffer.from(String(cursor), "base64url").toString("utf8").replace(/^o:/, ""),
-          10,
-        );
-        if (!Number.isInteger(decoded) || decoded < 0)
-          return reply.code(400).send({ error: "invalid_privacy_request" });
-        offset = decoded;
-      }
-      const PAGE = 50;
-      try {
-        return await db.transaction(async (tx: any) => {
+  // P6 (D05) + C6 (WS3): privacy-jobs/v1 list. With `tenantId` the read is
+  // tenant-scoped exactly as before (RLS set + explicit predicate). Without
+  // it, the read is the permission-scoped GLOBAL list: only an active
+  // PLATFORM_ADMIN (operator() above) reaches it, every read is audited
+  // before the body leaves, and a connection on which row security would
+  // hide other tenants' rows is refused (503) instead of answering a
+  // silently empty list. Keyset cursor on (created_at ms, id) newest first;
+  // a cursor pins the snapshot instant so new jobs never shift pages.
+  app.get<{
+    Querystring: { tenantId?: string; status?: string; cursor?: string; limit?: string };
+  }>("/api/governance/execution/jobs", async (request, reply) => {
+    const actor = await operator(request, reply);
+    if (!actor) return;
+    const { tenantId, status, cursor, limit: rawLimit } = request.query ?? {};
+    const bad = (code: string) => reply.code(400).send({ error: "invalid_privacy_request", code });
+    if (tenantId !== undefined && !uuid(tenantId)) return bad("invalid_tenant_id");
+    const STATUSES = ["planned", "running", "partial", "blocked", "complete", "cancelled"];
+    if (status && !STATUSES.includes(status)) return bad("invalid_status");
+    let limit = 50;
+    if (rawLimit !== undefined) {
+      const n = Number(rawLimit);
+      if (!Number.isInteger(n) || n < 1 || n > 100) return bad("invalid_limit");
+      limit = n;
+    }
+    let after: { t: string; i: string } | null = null;
+    let snapshotAt = new Date().toISOString();
+    if (cursor !== undefined) {
+      const decoded = decodeJobCursor(String(cursor));
+      if (!decoded) return bad("invalid_cursor");
+      after = { t: decoded.t, i: decoded.i };
+      snapshotAt = decoded.s;
+    }
+    const ts = sql`date_trunc('milliseconds', created_at)`;
+    const where = sql`${ts} <= ${snapshotAt}::timestamptz${
+      tenantId ? sql` AND tenant_id=${tenantId}::uuid` : sql``
+    }${status ? sql` AND status=${status}` : sql``}${
+      after
+        ? sql` AND (${ts} < ${after.t}::timestamptz OR (${ts} = ${after.t}::timestamptz AND id < ${after.i}::uuid))`
+        : sql``
+    }`;
+    let body: Record<string, unknown>;
+    try {
+      body = await db.transaction(async (tx: any) => {
+        if (tenantId) {
           await tx.execute(sql`SELECT set_config('app.tenant_id',${tenantId},true)`);
-          const jobRows = rows(
-            await tx.execute(
-              status
-                ? sql`SELECT id,tenant_id,subject_id,operation,status FROM privacy_execution_jobs WHERE tenant_id=${tenantId}::uuid AND status=${status} ORDER BY created_at DESC,id DESC LIMIT ${PAGE + 1} OFFSET ${offset}`
-                : sql`SELECT id,tenant_id,subject_id,operation,status FROM privacy_execution_jobs WHERE tenant_id=${tenantId}::uuid ORDER BY created_at DESC,id DESC LIMIT ${PAGE + 1} OFFSET ${offset}`,
-            ),
+        } else {
+          const [guard] = rows(
+            await tx.execute(sql`SELECT row_security_active('privacy_execution_jobs') AS active`),
           );
-          const hasMore = jobRows.length > PAGE;
-          return {
-            contract: "privacy-jobs/v1",
-            jobs: jobRows.slice(0, PAGE).map((j: any) => ({
-              id: j.id,
-              tenantId: j.tenant_id,
-              subjectId: j.subject_id,
-              operation: j.operation,
-              status: j.status,
-            })),
-            nextCursor: hasMore
-              ? Buffer.from(`o:${offset + PAGE}`, "utf8").toString("base64url")
+          if (guard?.active === true) throw new GlobalReadScoped();
+        }
+        const jobRows = rows(
+          await tx.execute(
+            sql`SELECT id,tenant_id,subject_id,operation,status,created_at,updated_at FROM privacy_execution_jobs WHERE ${where} ORDER BY ${ts} DESC,id DESC LIMIT ${limit + 1}`,
+          ),
+        );
+        const page = jobRows.slice(0, limit);
+        const last = page[page.length - 1];
+        const readAt = new Date().toISOString();
+        return {
+          contract: "privacy-jobs/v1",
+          scope: tenantId ? { kind: "tenant", tenantId } : { kind: "global" },
+          jobs: page.map((j: any) => ({
+            id: j.id,
+            tenantId: j.tenant_id,
+            subjectId: j.subject_id,
+            operation: j.operation,
+            status: j.status,
+            createdAt: new Date(j.created_at).toISOString(),
+            updatedAt: new Date(j.updated_at).toISOString(),
+          })),
+          nextCursor:
+            jobRows.length > limit && last
+              ? encodeJobCursor({ t: new Date(last.created_at).toISOString(), i: last.id, s: snapshotAt })
               : null,
-            asOf: new Date().toISOString(),
-          };
+          asOf: readAt,
+          readAt,
+        };
+      });
+    } catch (error) {
+      if (error instanceof GlobalReadScoped) {
+        request.log?.error?.(
+          { event: "privacy_jobs_global_read_rls_scoped" },
+          "global privacy-job list refused: row security would hide other tenants",
+        );
+        return reply.code(503).send({
+          error: "privacy_execution_unavailable",
+          code: "temporarily_unavailable",
+          reason: "global_read_not_permitted_on_connection",
+          retryable: false,
         });
-      } catch (error) {
-        return failure(reply, error);
       }
-    },
-  );
+      return reply.code(503).send({
+        error: "privacy_execution_unavailable",
+        code: "temporarily_unavailable",
+        retryable: true,
+      });
+    }
+    try {
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: tenantId ?? null,
+        userId: actor.actorId,
+        eventType: "privacy.execution.jobs.read",
+        resourceType: "privacy_execution_job",
+        resourceId: tenantId ?? "all_tenants",
+        details: {
+          tenantFilter: tenantId ?? null,
+          statusFilter: status ?? null,
+          returned: (body.jobs as unknown[]).length,
+          page: cursor ? "continuation" : "first",
+        },
+      });
+    } catch {
+      return reply.code(503).send({
+        error: "privacy_execution_unavailable",
+        code: "temporarily_unavailable",
+        reason: "audit_unavailable",
+        retryable: true,
+      });
+    }
+    return body;
+  });
   app.post<{ Body: any }>(
     "/api/governance/execution/policies",
     async (request, reply) => {

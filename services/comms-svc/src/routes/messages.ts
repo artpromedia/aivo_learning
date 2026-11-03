@@ -37,7 +37,8 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, gt, inArray, lte, ne, sql } from "drizzle-orm";
-import { learners, messageThreads, messageThreadParticipants, messages, users } from "@aivo/db";
+import { idempotencyKeys, learners, messageThreads, messageThreadParticipants, messages, users } from "@aivo/db";
+import { createHash } from "node:crypto";
 import {
   verifyJWT,
   checkActiveRole,
@@ -664,6 +665,66 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
     },
   );
 
+  /**
+   * The 201 body of a send. `delivery` (additive, C8) states what the server
+   * knows: `status: "sent"` means the message is committed to the thread and
+   * every member whose access is current receives it on their next read or
+   * stream event; `sentAt` is its commit stamp. Per-recipient read state is
+   * not tracked per message, so none is claimed.
+   */
+  function sentBody(message: { id: string; senderUserId: string; body: string; createdAt: Date | string }) {
+    return {
+      message: {
+        id: message.id,
+        senderUserId: message.senderUserId,
+        body: message.body,
+        createdAt: message.createdAt,
+        mine: true,
+      },
+      delivery: {
+        status: "sent" as const,
+        sentAt: new Date(message.createdAt).toISOString(),
+      },
+    };
+  }
+
+  // --- send idempotency (C8 Messages offline outbox) ----------------------
+  /**
+   * An offline outbox re-sends a queued message when it cannot tell whether
+   * the first attempt landed. With an `Idempotency-Key` header the send is
+   * exactly-once per (tenant, sender, key) for 24 h:
+   *   - same key + same thread/body/forLearnerId → the ORIGINAL 201 body is
+   *     replayed (`idempotent-replay: true`), no second message;
+   *   - same key + anything different → 409 `idempotency_key_reused`, nothing
+   *     written;
+   *   - a body `operationId`/`requestId` that differs from the header → 400
+   *     `idempotency_key_mismatch`.
+   * The snapshot row commits in the SAME transaction as the message, so only
+   * a committed send replays. Without the header the route behaves as before.
+   */
+  const SEND_ROUTE = "POST /api/comms/threads/:threadId/messages";
+  const IDEMPOTENCY_TTL_MS = 24 * 3_600_000;
+  const sendDigest = (facts: { threadId: string; body: string; forLearnerId: string | null }) =>
+    createHash("sha256").update(JSON.stringify([facts.threadId, facts.body, facts.forLearnerId])).digest("hex");
+  function isIdempotencyRace(err: unknown): boolean {
+    let cursor: unknown = err;
+    for (let depth = 0; cursor && depth < 5; depth += 1) {
+      const e = cursor as { code?: string; constraint_name?: string; constraint?: string; cause?: unknown };
+      if (e.code === "23505" && (e.constraint_name ?? e.constraint) === "idempotency_keys_tenant_route_key_uq") return true;
+      cursor = e.cause;
+    }
+    return false;
+  }
+  async function storedSend(tenantKey: string, route: string, key: string) {
+    const [row] = await db
+      .select({ body: idempotencyKeys.responseBody, status: idempotencyKeys.responseStatus, expiresAt: idempotencyKeys.expiresAt })
+      .from(idempotencyKeys)
+      .where(and(eq(idempotencyKeys.tenantId, tenantKey), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, key)))
+      .limit(1);
+    if (!row || new Date(row.expiresAt).getTime() <= Date.now()) return null;
+    return row as { body: { requestDigest?: string; response?: unknown }; status: number };
+  }
+
   // --- send a message ----------------------------------------------------
   app.post(
     "/api/comms/threads/:threadId/messages",
@@ -673,6 +734,21 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       const { threadId } = req.params as { threadId: string };
       const text = typeof (req.body as any)?.body === "string" ? (req.body as any).body.trim() : "";
       if (!text) return reply.code(400).send({ error: "body is required" });
+
+      const rawKey = req.headers["idempotency-key"];
+      const idemKey = typeof rawKey === "string" && rawKey.trim() ? rawKey.trim() : null;
+      if (idemKey && idemKey.length > 255) {
+        return reply.code(400).send({ error: "invalid_idempotency_key", code: "invalid_idempotency_key" });
+      }
+      if (idemKey) {
+        for (const field of ["operationId", "requestId"] as const) {
+          const v = (req.body as any)?.[field];
+          if (v !== undefined && v !== null && v !== idemKey) {
+            return reply.code(400).send({ error: "idempotency_key_mismatch", code: "idempotency_key_mismatch", field });
+          }
+        }
+      }
+
       const seat = await mySeat(threadId, user.sub);
       if (!seat) return reply.code(403).send({ error: "not_participant" });
       const thread = await threadRow(threadId);
@@ -682,6 +758,28 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         typeof (req.body as any)?.forLearnerId === "string"
           ? (req.body as any).forLearnerId
           : null;
+
+      const idemTenant = String(user.tenantId ?? "none");
+      const idemRoute = `${SEND_ROUTE}|actor:${user.sub}`;
+      const digest = sendDigest({ threadId, body: text, forLearnerId });
+      const replayOrConflict = async (): Promise<boolean> => {
+        if (!idemKey) return false;
+        const stored = await storedSend(idemTenant, idemRoute, idemKey);
+        if (!stored) return false;
+        if (stored.body?.requestDigest !== digest) {
+          reply.code(409).send({
+            error: "idempotency_key_reused",
+            code: "idempotency_key_reused",
+            retryable: false,
+            detail: "this Idempotency-Key was already used for a different message; nothing was sent",
+          });
+          return true;
+        }
+        reply.header("idempotent-replay", "true");
+        reply.code(stored.status as 201).send(stored.body.response);
+        return true;
+      };
+      if (await replayOrConflict()) return reply;
 
       /**
        * A03/D03 §1/C02 — a member posts about a learner only while their
@@ -714,7 +812,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
        * send's own cap (`now() - 1 ms`, lib/recipients.ts) stays strictly
        * below it, since `now()` ≤ `clock_timestamp()`.
        */
-      const outcome = await inPolicyContext(db, thread, user.sub, async (tx) => {
+      const runSend = () => inPolicyContext(db, thread, user.sub, async (tx) => {
         const access = await resolveThreadAccess(db, thread, seat, { tx, lock: true });
         if (access.state !== "current") {
           return { status: 403 as const, body: { error: sendRefusalReason(access), access: accessWire(access) }, access };
@@ -768,8 +866,39 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
               eq(messageThreadParticipants.userId, user.sub),
             ),
           );
-        return { status: 201 as const, message, access };
+        const responseBody = sentBody(message);
+        if (idemKey) {
+          const now = new Date();
+          await tx
+            .delete(idempotencyKeys)
+            .where(
+              and(
+                eq(idempotencyKeys.tenantId, idemTenant),
+                eq(idempotencyKeys.route, idemRoute),
+                eq(idempotencyKeys.idempotencyKey, idemKey),
+                lte(idempotencyKeys.expiresAt, now),
+              ),
+            );
+          await tx.insert(idempotencyKeys).values({
+            tenantId: idemTenant,
+            route: idemRoute,
+            idempotencyKey: idemKey,
+            responseBody: { requestDigest: digest, response: JSON.parse(JSON.stringify(responseBody)) },
+            responseStatus: 201,
+            expiresAt: new Date(now.getTime() + IDEMPOTENCY_TTL_MS),
+          });
+        }
+        return { status: 201 as const, message, access, responseBody };
       });
+      let outcome: Awaited<ReturnType<typeof runSend>>;
+      try {
+        outcome = await runSend();
+      } catch (err) {
+        // A concurrent twin with the same key committed first: its snapshot
+        // is the answer (this transaction, message included, rolled back).
+        if (idemKey && isIdempotencyRace(err) && (await replayOrConflict())) return reply;
+        throw err;
+      }
       await auditAccessEnd(req, thread, seat, outcome.access);
       if (outcome.status !== 201) return reply.code(outcome.status).send(outcome.body);
       const { message } = outcome;
@@ -806,15 +935,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         resourceId: message.id,
         details: { threadId, verifiedLearner: Boolean(forLearnerId) },
       });
-      return reply.code(201).send({
-        message: {
-          id: message.id,
-          senderUserId: message.senderUserId,
-          body: message.body,
-          createdAt: message.createdAt,
-          mine: true,
-        },
-      });
+      return reply.code(201).send(outcome.responseBody);
     },
   );
 

@@ -43,6 +43,7 @@ import { isPlatformRole } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { ssoLoginUrlFor } from "../services/oidc-rp.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
+import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
   getSsoSamlBySlugMetadataSchema,
   getSsoSamlBySlugLoginSchema,
@@ -276,6 +277,18 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         return reply.status(409).send({
           error: "This email is already registered with a different organization. Contact support.",
         });
+      }
+    }
+    // Round 2 suspension enforcement (shared decision), before any JIT
+    // provisioning or session. The deactivated and platform-role refusals
+    // below keep their precedence for an existing account.
+    if (!user || (!user.deactivatedAt && !isPlatformRole(user.role))) {
+      const tenantAccess = await decideTenantSessionAccess(
+        db,
+        user ?? { id: null, role, tenantId: tenant.id },
+      );
+      if (!tenantAccess.allowed) {
+        return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
       }
     }
     let provisioned = false;

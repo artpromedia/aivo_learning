@@ -233,7 +233,14 @@ export async function resolveIepLearnerAccess(
   const teamMemberships: TeamMembershipGrant[] = [];
   const activePrescriptionIds: string[] = [];
 
-  if (claims.tenantId) {
+  // Round 2 / R: a learner released from the district (left / graduated) is
+  // no longer the school's. The release revokes school IEP team memberships;
+  // this also stops a CURRENT service prescription (a legal record that the
+  // release does not rewrite) from granting a provider staff authority. The
+  // family's own relationships come from the base resolver and are kept.
+  const releasedFromDistrict = Boolean(base.learner?.districtReleasedAt);
+
+  if (claims.tenantId && !releasedFromDistrict) {
     const teamRows = await db
       .select({
         role: spedTeamMemberships.role,

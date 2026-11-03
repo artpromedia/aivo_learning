@@ -38,12 +38,16 @@ import type {
   ReceiptResult,
 } from "@aivo/admin-contracts";
 import { deliveryStatusFromCounts } from "@aivo/admin-contracts";
+// Re-exported so services that run operations through @aivo/db (e.g.
+// integration-svc) can build the wire receipt without a direct dependency.
+export { toOperationReceiptWire, type OperationReceiptWire } from "@aivo/admin-contracts";
 import { appendAudit } from "./audit-append.js";
 import { enqueueAdaptiveEvent } from "./adaptive-outbox.js";
 import { adminAuditLog } from "./schema/admin.js";
 import { adaptiveEventOutbox } from "./schema/main-brain.js";
 import { idempotencyKeys } from "./schema/idempotency.js";
 import { operationReceipts } from "./schema/operation-receipts.js";
+import { users } from "./schema/users.js";
 
 /** Structural slice so both Database and a transaction handle qualify. */
 export interface AdminOpsDbLike {
@@ -142,8 +146,18 @@ export interface RunAdminOperationInput<T> {
   correlationId?: string;
   actor: AdminOperationActor;
   impersonator?: AdminOperationActor | null;
-  tenantId: string;
+  /**
+   * Tenant the operation acted on. `null` marks a PLATFORM-scoped operation
+   * (platform config, provider registry, platform exports): the receipt row
+   * is written with tenant_id NULL — so it never appears in a customer's
+   * receipt index — and `receiptPath` must name a platform read. A
+   * platform-scoped operation cannot enqueue deliveries.
+   */
+  tenantId: string | null;
   schoolId?: string | null;
+  /** Durable receipt address returned in the summary. Defaults to the
+   *  customer read `/admin/receipts/{operationId}`. */
+  receiptPath?: (operationId: string) => string;
   /** Machine action key the policy layer authorized ("school.classroom.create"). */
   capability: string;
   resourceType: string;
@@ -191,8 +205,20 @@ export interface RunAdminOperationInput<T> {
     route: string;
     key: string | null | undefined;
     ttlMs?: number;
-    /** The response to store and replay; must be JSON-serializable. */
-    response: (result: T, operation: AdminOperationSummary) => {
+    /**
+     * Key scope (idempotency_keys.tenant_id). Defaults to the tenant; a
+     * platform-scoped operation defaults to `platform:{actorId}` so one
+     * operator's key can never replay another operator's response.
+     */
+    scope?: string;
+    /** The response to store and replay; must be JSON-serializable.
+     *  `receipt` lets a route embed the wire receipt in the snapshot so a
+     *  replay returns the same receipt as the original. */
+    response: (
+      result: T,
+      operation: AdminOperationSummary,
+      receipt: OperationReceipt,
+    ) => {
       status: number;
       body: unknown;
     };
@@ -293,12 +319,16 @@ export async function runAdminOperation<T>(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const idemKey = input.idempotency?.key || null;
+  const idemScope =
+    input.idempotency?.scope ??
+    input.tenantId ??
+    `platform:${input.impersonator?.id ?? input.actor.id}`;
 
   // Fast path: a completed twin of this request replays without executing.
   if (input.idempotency && idemKey) {
     const stored = await readIdempotentResponse(
       dbLike,
-      input.tenantId,
+      idemScope,
       input.idempotency.route,
       idemKey,
     );
@@ -354,6 +384,9 @@ export async function runAdminOperation<T>(
       // 3+4 — deliveries enqueued transactionally; the receipt row caches
       // the resulting aggregate status.
       const deliveries = input.deliveries?.(result) ?? [];
+      if (deliveries.length > 0 && input.tenantId === null) {
+        throw new Error("runAdminOperation: a platform-scoped operation cannot enqueue deliveries");
+      }
       for (const [i, d] of deliveries.entries()) {
         await enqueueAdaptiveEvent(tx, {
           tenantId: input.tenantId,
@@ -386,7 +419,7 @@ export async function runAdminOperation<T>(
             resourceId,
         },
         scope: {
-          org: input.tenantId,
+          ...(input.tenantId ? { org: input.tenantId } : {}),
           ...(input.schoolId ? { school: input.schoolId } : {}),
         },
         actor: receiptActor(input.actor),
@@ -444,14 +477,16 @@ export async function runAdminOperation<T>(
         auditStatus: "confirmed",
         deliveryStatus,
         result: receipt.result,
-        receiptPath: `/admin/receipts/${operationId}`,
+        receiptPath: input.receiptPath
+          ? input.receiptPath(operationId)
+          : `/admin/receipts/${operationId}`,
       };
 
       // 5 — idempotency snapshot (commits with everything above).
       let status: number | undefined;
       let body: unknown;
       if (input.idempotency && idemKey) {
-        const response = input.idempotency.response(result, operation);
+        const response = input.idempotency.response(result, operation, receipt);
         status = response.status;
         body = response.body;
         // An EXPIRED snapshot with this key may still exist (the fast path
@@ -462,14 +497,14 @@ export async function runAdminOperation<T>(
           .delete(idempotencyKeys)
           .where(
             and(
-              eq(idempotencyKeys.tenantId, input.tenantId),
+              eq(idempotencyKeys.tenantId, idemScope),
               eq(idempotencyKeys.route, input.idempotency.route),
               eq(idempotencyKeys.idempotencyKey, idemKey),
               lte(idempotencyKeys.expiresAt, requestedAt),
             ),
           );
         await tx.insert(idempotencyKeys).values({
-          tenantId: input.tenantId,
+          tenantId: idemScope,
           route: input.idempotency.route,
           idempotencyKey: idemKey,
           responseBody: response.body,
@@ -489,7 +524,7 @@ export async function runAdminOperation<T>(
     if (input.idempotency && idemKey && isUniqueViolation(err, IDEMPOTENCY_CONSTRAINT)) {
       const stored = await readIdempotentResponse(
         dbLike,
-        input.tenantId,
+        idemScope,
         input.idempotency.route,
         idemKey,
       );
@@ -697,3 +732,322 @@ export async function retryOperationDelivery(
     .where(eq(operationReceipts.operationId, params.operationId));
   return { found: true, retried: requeued.length, status: live.status };
 }
+
+// ---------------------------------------------------------------------------
+// Receipt index (redesign B2 — GET /admin/receipts)
+// ---------------------------------------------------------------------------
+
+/** ReceiptResult values a list may filter on. */
+export const RECEIPT_LIST_STATUSES = ["ok", "partial", "blocked", "error"] as const;
+export type ReceiptListStatus = (typeof RECEIPT_LIST_STATUSES)[number];
+
+export interface ListAdminOperationReceiptsParams {
+  tenantId: string;
+  /** Campus keys (canonical id + legacy alias) to restrict to; null = whole tenant. */
+  campusKeys: readonly string[] | null;
+  limit: number;
+  /** Keyset position: the last row of the previous page. */
+  after?: { createdAt: Date; operationId: string } | null;
+  status?: ReceiptListStatus | null;
+  kind?: string | null;
+  actorId?: string | null;
+  from?: Date | null;
+  to?: Date | null;
+}
+
+export interface AdminOperationReceiptListItem {
+  operationId: string;
+  kind: string;
+  status: string;
+  actor: { id: string; displayName: string | null };
+  impersonator: { id: string; displayName: string | null } | null;
+  scope: { schoolId?: string };
+  createdAt: string;
+  completedAt: string | null;
+  retryable: boolean;
+  deliveryStatus: OperationDeliveryStatus;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A label that is a person's name or email, never an opaque id. The stored
+ * receipt actor name falls back to the id at write time (receiptActor), so
+ * it is only usable when it differs from the id and is not id-shaped.
+ */
+function nonIdLabel(candidate: unknown, id: string): string | null {
+  if (typeof candidate !== "string") return null;
+  const v = candidate.trim();
+  if (!v || v === id || UUID_RE.test(v)) return null;
+  return v;
+}
+
+/**
+ * Display names for principals: `users.name`, else `users.email`, for
+ * uuid-shaped ids that resolve to a users row. Ids that are not uuid-shaped
+ * (service principals, test actors) or do not resolve are ABSENT from the
+ * map — callers render null, never the id.
+ */
+export async function resolveActorDisplayNames(
+  dbLike: AdminOpsDbLike,
+  ids: readonly (string | null | undefined)[],
+): Promise<Map<string, string>> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const personIds = new Set<string>();
+  for (const id of ids) if (id && UUID_RE.test(id)) personIds.add(id);
+  const names = new Map<string, string>();
+  if (personIds.size === 0) return names;
+  const userRows = (await db
+    .select({ id: users.id, name: users.name, email: users.email })
+    .from(users)
+    .where(inArray(users.id, [...personIds]))) as Array<{ id: string; name: string | null; email: string | null }>;
+  for (const u of userRows) {
+    const label = nonIdLabel(u.name, u.id) ?? nonIdLabel(u.email, u.id);
+    if (label) names.set(u.id, label);
+  }
+  return names;
+}
+
+/**
+ * Display names for one operation's actor and impersonator, for a mutation
+ * response. Resolution order: users row (name → email), then the verified
+ * claim's name → email; null when nothing real resolves. A failed users
+ * read degrades to the claims — the receipt must never block or fail a
+ * mutation, and never shows an id.
+ */
+export async function operationDisplayNames(
+  dbLike: AdminOpsDbLike,
+  actor: AdminOperationActor,
+  impersonator?: AdminOperationActor | null,
+): Promise<{ actor: string | null; impersonator: string | null }> {
+  let names = new Map<string, string>();
+  try {
+    names = await resolveActorDisplayNames(dbLike, [actor.id, impersonator?.id]);
+  } catch {
+    /* fall back to the claims below */
+  }
+  const fromClaims = (a: AdminOperationActor) =>
+    nonIdLabel(a.name, a.id) ?? nonIdLabel(a.email, a.id);
+  return {
+    actor: names.get(actor.id) ?? fromClaims(actor),
+    impersonator: impersonator ? (names.get(impersonator.id) ?? fromClaims(impersonator)) : null,
+  };
+}
+
+/**
+ * Receipt read for PLATFORM staff: by operation id, NOT tenant-pinned, so a
+ * platform-scoped receipt (tenant_id NULL) is readable. Route layers gate it
+ * behind a platform permission. Returns the stored receipt; platform-scoped
+ * operations enqueue no deliveries, and for tenant-scoped ones the cached
+ * delivery status is returned as stored (the tenant read recomputes it).
+ */
+export async function getOperationReceiptUnpinned(
+  dbLike: AdminOpsDbLike,
+  operationId: string,
+): Promise<{
+  operationId: string;
+  tenantId: string | null;
+  receipt: OperationReceipt;
+  persistenceStatus: string;
+  deliveryStatus: string;
+  createdAt: Date;
+} | null> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const rows = await db
+    .select()
+    .from(operationReceipts)
+    .where(eq(operationReceipts.operationId, operationId))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    operationId: row.operationId,
+    tenantId: row.tenantId ?? null,
+    receipt: row.receipt as OperationReceipt,
+    persistenceStatus: row.persistenceStatus,
+    deliveryStatus: row.deliveryStatus,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Tenant-pinned (optionally campus-narrowed) keyset page of operation
+ * receipts, newest first, with delivery truth recomputed LIVE from the
+ * outbox for the page (same rule as the single read) and actor display
+ * names resolved from `users` — never an id.
+ *
+ * Returns `limit + 1` probing internally; `hasMore` says whether a next page
+ * exists. `completedAt` is set only when the operation is finished:
+ * no deliveries → its commit time; all delivered → the last delivery time;
+ * queued/delivering/partial/failed → null.
+ */
+export async function listAdminOperationReceipts(
+  dbLike: AdminOpsDbLike,
+  params: ListAdminOperationReceiptsParams,
+): Promise<{ items: AdminOperationReceiptListItem[]; hasMore: boolean; last: { createdAt: Date; operationId: string } | null }> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const where = [eq(operationReceipts.tenantId, params.tenantId)];
+  if (params.campusKeys) {
+    if (params.campusKeys.length === 0) return { items: [], hasMore: false, last: null };
+    where.push(inArray(operationReceipts.schoolId, [...params.campusKeys]));
+  }
+  if (params.status) where.push(sql`${operationReceipts.receipt}->>'result' = ${params.status}`);
+  if (params.kind) where.push(eq(operationReceipts.actionKey, params.kind));
+  if (params.actorId) where.push(eq(operationReceipts.actorId, params.actorId));
+  // created_at is `timestamp` (no zone) holding UTC wall time; compare in
+  // UTC, and at MILLISECOND precision so a JS-Date cursor (ms) can neither
+  // skip nor repeat rows whose stored value carries microseconds.
+  const utc = (d: Date) => sql`(${d.toISOString()}::timestamptz AT TIME ZONE 'UTC')`;
+  const createdMs = sql`date_trunc('milliseconds', ${operationReceipts.createdAt})`;
+  if (params.from) where.push(sql`${operationReceipts.createdAt} >= ${utc(params.from)}`);
+  if (params.to) where.push(sql`${operationReceipts.createdAt} < ${utc(params.to)}`);
+  if (params.after) {
+    const at = utc(params.after.createdAt);
+    where.push(
+      sql`(${createdMs} < ${at} OR (${createdMs} = ${at} AND ${operationReceipts.operationId} < ${params.after.operationId}))`,
+    );
+  }
+
+  const rows = (await db
+    .select({
+      operationId: operationReceipts.operationId,
+      actionKey: operationReceipts.actionKey,
+      actorId: operationReceipts.actorId,
+      impersonatorId: operationReceipts.impersonatorId,
+      schoolId: operationReceipts.schoolId,
+      receipt: operationReceipts.receipt,
+      deliveryStatus: operationReceipts.deliveryStatus,
+      retryable: operationReceipts.retryable,
+      createdAt: operationReceipts.createdAt,
+    })
+    .from(operationReceipts)
+    .where(and(...where))
+    .orderBy(sql`${createdMs} DESC`, sql`${operationReceipts.operationId} DESC`)
+    .limit(params.limit + 1)) as Array<{
+    operationId: string;
+    actionKey: string;
+    actorId: string;
+    impersonatorId: string | null;
+    schoolId: string | null;
+    receipt: OperationReceipt | null;
+    deliveryStatus: string;
+    retryable: boolean;
+    createdAt: Date;
+  }>;
+
+  const hasMore = rows.length > params.limit;
+  const page = hasMore ? rows.slice(0, params.limit) : rows;
+  if (page.length === 0) return { items: [], hasMore: false, last: null };
+
+  const ids = page.map((r) => r.operationId);
+  const live = await deliveryStateForOperations(dbLike, ids);
+
+  // Last delivery time per fully-delivered operation (completedAt).
+  const deliveredIds = ids.filter((id) => live.get(id)?.status === "delivered");
+  const lastDelivered = new Map<string, Date>();
+  if (deliveredIds.length > 0) {
+    const times = (await db
+      .select({
+        aggregateId: adaptiveEventOutbox.aggregateId,
+        at: sql<Date | string | null>`max(${adaptiveEventOutbox.deliveredAt})`,
+      })
+      .from(adaptiveEventOutbox)
+      .where(
+        and(
+          eq(adaptiveEventOutbox.aggregateType, ADMIN_OPERATION_AGGREGATE),
+          inArray(adaptiveEventOutbox.aggregateId, deliveredIds),
+        ),
+      )
+      .groupBy(adaptiveEventOutbox.aggregateId)) as Array<{ aggregateId: string | null; at: Date | string | null }>;
+    for (const t of times) {
+      if (t.aggregateId && t.at) lastDelivered.set(t.aggregateId, new Date(t.at));
+    }
+  }
+
+  // Display names: users.name for uuid-shaped principals, then the stored
+  // receipt label when it is a real label; otherwise null (never the id).
+  const names = await resolveActorDisplayNames(
+    dbLike,
+    page.flatMap((r) => (r.impersonatorId ? [r.actorId, r.impersonatorId] : [r.actorId])),
+  );
+
+  const items = page.map((r): AdminOperationReceiptListItem => {
+    const stored = (r.receipt ?? {}) as Partial<OperationReceipt>;
+    const liveState = live.get(r.operationId)!;
+    const hasDeliveries = liveState.status !== "none";
+    const deliveryStatus = hasDeliveries ? liveState.status : (r.deliveryStatus as OperationDeliveryStatus);
+    const retryable = hasDeliveries ? liveState.counts.dead > 0 : r.retryable;
+    let completedAt: string | null = null;
+    if (deliveryStatus === "none") completedAt = new Date(r.createdAt).toISOString();
+    else if (deliveryStatus === "delivered") {
+      const at = lastDelivered.get(r.operationId);
+      completedAt = at ? at.toISOString() : null;
+    }
+    const actorName =
+      names.get(r.actorId) ?? nonIdLabel(stored.actor?.name, r.actorId);
+    const impersonator = r.impersonatorId
+      ? {
+          id: r.impersonatorId,
+          displayName:
+            names.get(r.impersonatorId) ?? nonIdLabel(stored.impersonator?.name, r.impersonatorId),
+        }
+      : null;
+    return {
+      operationId: r.operationId,
+      kind: r.actionKey,
+      // `result` is a required receipt field; "unknown" only marks a
+      // malformed legacy row rather than inventing a success.
+      status: typeof stored.result === "string" ? stored.result : "unknown",
+      actor: { id: r.actorId, displayName: actorName },
+      impersonator,
+      scope: r.schoolId ? { schoolId: r.schoolId } : {},
+      createdAt: new Date(r.createdAt).toISOString(),
+      completedAt,
+      retryable,
+      deliveryStatus,
+    };
+  });
+
+  const tail = page[page.length - 1];
+  return { items, hasMore, last: { createdAt: new Date(tail.createdAt), operationId: tail.operationId } };
+}
+
+// ---------------------------------------------------------------------------
+// Mutation-response receipt (redesign addendum C2 / WS4)
+// ---------------------------------------------------------------------------
+
+/**
+ * Display names (users.name, then users.email) for principal ids. Ids that
+ * are not uuid-shaped or that resolve to nothing are absent from the map.
+ * A failed lookup yields an empty map: the caller then falls back to the
+ * stored receipt label or null, which the contract allows — a name lookup
+ * never fails a mutation.
+ */
+export async function resolvePrincipalDisplayNames(
+  dbLike: AdminOpsDbLike,
+  ids: ReadonlyArray<string | null | undefined>,
+): Promise<Map<string, string>> {
+  const wanted = [
+    ...new Set(ids.filter((v): v is string => typeof v === "string" && UUID_RE.test(v))),
+  ];
+  const names = new Map<string, string>();
+  if (wanted.length === 0) return names;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rows = (await (dbLike as any)
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(users)
+      .where(inArray(users.id, wanted))) as Array<{ id: string; name: string | null; email: string | null }>;
+    for (const u of rows) {
+      const label = nonIdLabel(u.name, u.id) ?? nonIdLabel(u.email, u.id);
+      if (label) names.set(u.id, label);
+    }
+  } catch {
+    /* fall back to stored labels / null */
+  }
+  return names;
+}
+

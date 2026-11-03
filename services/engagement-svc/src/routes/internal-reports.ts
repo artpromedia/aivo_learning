@@ -41,7 +41,7 @@
  * Auth: INTERNAL_SERVICE_TOKEN bearer only; 503 fail-closed when unset.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, sql } from "drizzle-orm";
 import { xpEvents, lessonRuns, learners } from "@aivo/db";
 
 async function requireServiceToken(req: any, reply: any) {
@@ -72,6 +72,22 @@ const MAX_COUNTED_MS_PER_RUN = 60 * 60_000;
 const LEARNING_MINUTES_BASIS =
   "completed-run elapsed time, capped at 60 minutes per run; bounded elapsed, not verified active time";
 
+/**
+ * Round 2 / R: activity of a learner released from the district (left /
+ * graduated) is the family's, not the district's — it keeps happening in the
+ * district tenant (the learner row is not moved) but never counts in the
+ * tenant's engagement. Rows with no learner are kept.
+ */
+function notReleasedLearner(learnerColumn: any, tenantId: string, opts: { textColumn?: boolean } = {}) {
+  // lesson_runs.learner_id is text; compare on text there (uuid elsewhere,
+  // so the learners primary key stays usable).
+  const match = opts.textColumn ? sql`rl.id::text = ${learnerColumn}` : sql`rl.id = ${learnerColumn}`;
+  return sql`(${learnerColumn} IS NULL OR NOT EXISTS (
+    SELECT 1 FROM learners rl
+     WHERE ${match} AND rl.tenant_id = ${tenantId} AND rl.district_released_at IS NOT NULL
+  ))`;
+}
+
 export function registerInternalReportsRoutes(app: FastifyInstance, db: any): void {
   app.get<{ Querystring: { tenantId?: string } }>(
     "/api/internal/reports/engagement",
@@ -93,7 +109,9 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
       const events: { learnerId: string; createdAt: Date }[] = await db
         .select({ learnerId: xpEvents.learnerId, createdAt: xpEvents.createdAt })
         .from(xpEvents)
-        .where(and(eq(xpEvents.tenantId, tenantId), gte(xpEvents.createdAt, since30)));
+        .where(
+          and(eq(xpEvents.tenantId, tenantId), gte(xpEvents.createdAt, since30), notReleasedLearner(xpEvents.learnerId, tenantId)),
+        );
 
       // Meaningful learning activity that may earn no XP: lesson runs with
       // any progress in the window (started, or created when start never
@@ -111,7 +129,13 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
           createdAt: lessonRuns.createdAt,
         })
         .from(lessonRuns)
-        .where(and(eq(lessonRuns.tenantId, tenantId), gte(lessonRuns.createdAt, since30.toISOString())));
+        .where(
+          and(
+            eq(lessonRuns.tenantId, tenantId),
+            gte(lessonRuns.createdAt, since30.toISOString()),
+            notReleasedLearner(lessonRuns.learnerId, tenantId, { textColumn: true }),
+          ),
+        );
 
       const day = new Set<string>();
       const week = new Set<string>();
@@ -174,7 +198,7 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
         const rows: Array<{ c: unknown }> = await db
           .select({ c: sql<number>`COUNT(*)::int` })
           .from(learners)
-          .where(eq(learners.tenantId, tenantId));
+          .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
         const c = Number(rows?.[0]?.c);
         enrolledLearners = Number.isFinite(c) ? c : null;
       } catch {

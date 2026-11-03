@@ -1,15 +1,28 @@
+/**
+ * Learner language profile, per-learner language axes, and the family language
+ * cascade (preview / apply / undo).
+ *
+ * The durable record of every axis write is its LANGUAGE_PROFILE_UPDATED audit row
+ * (ids, scope names and base codes only: one per learner actually changed). No outbox
+ * row is enqueued. Nothing consumes a `learner.language_context.updated` delivery:
+ * tutor-svc has no route or handler for it, no other service or drain reads it,
+ * and the family outbox drain (lib/relationship-outbox.ts) routes only the
+ * assessment-svc and brain-svc audiences. It dead-lettered every such row
+ * (audience "tutor-svc") on its first tick with `unroutable_audience:tutor-svc`.
+ * A consumer that needs the change must wire a real target (audience + targetPath +
+ * drain route) before anything is enqueued here again.
+ */
 import { FastifyInstance } from "fastify";
-import { authenticateRequest, verifyParentOwnership, isUuid } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership, isUuid } from "../auth.js";
+import { CLINICAL_PROFILE_READ, LEARNER_DETAIL_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   languageProfiles,
   aacSyncState,
   familySettings,
   learners,
-  enqueueAdaptiveEvent,
 } from "@aivo/db";
 import { and, eq } from "drizzle-orm";
-import { EVENTS } from "@aivo/events";
 import {
   ASSESSMENT_READY_READINESS,
   LEARNER_LANGUAGE_SCOPES,
@@ -60,7 +73,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as any;
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const body = req.body as any;
@@ -186,9 +199,17 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!isUuid(learnerId)) {
         return reply.status(404).send({ code: "LEARNER_NOT_IN_FAMILY" });
       }
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ code: "LANGUAGE_PREFERENCE_FORBIDDEN" });
+      // READ (decision 3, workstream G): which language the learner is
+      // taught, spoken to, assessed and sourced curriculum in is part of the
+      // learner profile — LEARNER_DETAIL_READ. The client keys on the stable
+      // LANGUAGE_PREFERENCE_FORBIDDEN code, so it is kept; the policy reason
+      // rides beside it. The legacy "admin" allowance is unchanged; changing
+      // the preferences (PATCH) stays parent-only.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, LEARNER_DETAIL_READ);
+        if (!readDecision.allow) {
+          return reply.status(403).send({ code: "LANGUAGE_PREFERENCE_FORBIDDEN", reason: readDecision.reason });
+        }
       }
 
       const repo = new FamilyLearnerLanguageRepository({ db, tenantId: claims.tenantId });
@@ -375,27 +396,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           learnerId,
           details: { mode: "per_learner", changes },
         });
-        await enqueueAdaptiveEvent(db, {
-          tenantId: claims.tenantId ?? null,
-          learnerId,
-          eventType: EVENTS.LEARNER_LANGUAGE_CONTEXT_UPDATED,
-          aggregateType: "learner",
-          aggregateId: learnerId,
-          payload: {
-            learnerId,
-            tenantId: claims.tenantId ?? null,
-            changes,
-            source: "self",
-            batchId: null,
-            overrodeExistingChoice: changes.some((c) => c.from !== null),
-            actorId: actor.actorId,
-            actorRole: actor.actorRole,
-            occurredAt: new Date().toISOString(),
-          },
-          sourceService: "family-svc",
-          audience: "tutor-svc",
-          idempotencyKey: `learner-language:${learnerId}:${Date.now()}`,
-        });
+        // No outbox row: nothing consumes one (see the module header).
       }
 
       return {
@@ -595,9 +596,9 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
         idempotencyKey: body.idempotencyKey,
       });
 
-      // One audit row and one event per learner ACTUALLY changed. A cascade that
-      // preserved two of three children must not look like three changes in the
-      // audit trail, or a consumer counting events counts decisions nobody made.
+      // One audit row per learner ACTUALLY changed. A cascade that preserved two
+      // of three children must not look like three changes in the audit trail.
+      // No outbox row: nothing consumes one (see the module header).
       for (const learner of result.learners) {
         if (learner.status !== "updated") continue;
         const changes = learner.appliedScopes.map((scope) => ({
@@ -612,28 +613,6 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           tenantId: claims.tenantId || null,
           learnerId: learner.learnerId,
           details: { mode: "cascade", batchId: result.batchId, changes },
-        });
-        await enqueueAdaptiveEvent(db, {
-          tenantId: claims.tenantId ?? null,
-          learnerId: learner.learnerId,
-          eventType: EVENTS.LEARNER_LANGUAGE_CONTEXT_UPDATED,
-          aggregateType: "learner",
-          aggregateId: learner.learnerId,
-          payload: {
-            learnerId: learner.learnerId,
-            tenantId: claims.tenantId ?? null,
-            changes,
-            source: "cascade",
-            batchId: result.batchId,
-            overrodeExistingChoice: (body.overrideLearnerIds ?? []).includes(learner.learnerId),
-            actorId: actor.actorId,
-            actorRole: actor.actorRole,
-            occurredAt: new Date().toISOString(),
-          },
-          sourceService: "family-svc",
-          // tutor-svc re-binds all 14 tutors at the next session boundary.
-          audience: "tutor-svc",
-          idempotencyKey: `learner-language:${result.batchId}:${learner.learnerId}`,
         });
       }
 
@@ -723,9 +702,13 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = req.params as any;
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+      // READ (decision 3, workstream G): the speech-language profile is a
+      // clinician-owned clinical record (dominance by domain, processing
+      // speed) — CLINICAL_PROFILE_READ: a caregiver grant must carry a
+      // clinical-category key. The legacy "admin" allowance is unchanged.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ);
+        if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
       }
 
       const [profile] = await db
@@ -733,7 +716,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
         .from(languageProfiles)
         .where(eq(languageProfiles.learnerId, learnerId))
         .limit(1);
-      if (!profile) return reply.status(404).send({ error: "Language profile not found" });
+      if (!profile) return reply.status(404).send({ error: "Language profile not found", code: "language_profile_not_found" });
       return profile;
     },
   );
@@ -752,7 +735,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as { learnerId: string };
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const [settings] = await db
@@ -848,9 +831,13 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = req.params as { learnerId: string };
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+      // READ (decision 3, workstream G): the AAC board sync state belongs to
+      // the speech-language profile surface (the board is built from it), so
+      // it is decided on the same CLINICAL_PROFILE_READ policy. Triggering a
+      // sync (POST) stays parent-only.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ);
+        if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
       }
 
       const [row] = await db

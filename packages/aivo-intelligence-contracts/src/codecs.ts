@@ -83,7 +83,13 @@ export function learnerSkillStateFromMasteryWire(args: {
 
 /** One skill's entry in a checkpoint's skill_states jsonb (compact form). */
 export interface CheckpointSkillState {
-  p: number;
+  /**
+   * Independent estimate, or null when the Main Brain monitor had NO
+   * independent session for the skill (lesson-evidence window with only
+   * supported / barrier evidence). Null is "no independent estimate", never
+   * an ability of zero; 0 is a real estimate.
+   */
+  p: number | null;
   n: number;
   independent: number;
   supported: number;
@@ -98,17 +104,42 @@ function logit(p: number): number {
   return Math.log(clamped / (1 - clamped));
 }
 
-export function learnerSkillStateFromCheckpoint(args: {
+/** True when a compact entry carries an independent estimate (0 counts). */
+export function checkpointHasIndependentEstimate(
+  compact: Pick<CheckpointSkillState, "p">,
+): compact is { p: number } {
+  return compact.p !== null && compact.p !== undefined;
+}
+
+interface CheckpointDecodeArgs<C extends CheckpointSkillState> {
   learnerId: string;
   subjectId: SubjectId;
   skillId: string;
-  compact: CheckpointSkillState;
+  compact: C;
   observedStateVersion: number;
   tenantId?: string;
   modelVersion?: string;
   computedAt: string;
-}): LearnerSkillState {
+}
+
+/**
+ * Decode one checkpoint entry into the canonical state. A canonical
+ * LearnerSkillState requires a posterior, so an entry with `p: null` (no
+ * independent estimate) decodes to null — never to a fabricated zero /
+ * floor-logit posterior. Its tallies stay on the compact entry the caller
+ * holds. A numeric `p` (including 0) always decodes.
+ */
+export function learnerSkillStateFromCheckpoint(
+  args: CheckpointDecodeArgs<CheckpointSkillState & { p: number }>,
+): LearnerSkillState;
+export function learnerSkillStateFromCheckpoint(
+  args: CheckpointDecodeArgs<CheckpointSkillState>,
+): LearnerSkillState | null;
+export function learnerSkillStateFromCheckpoint(
+  args: CheckpointDecodeArgs<CheckpointSkillState>,
+): LearnerSkillState | null {
   const c = args.compact;
+  if (!checkpointHasIndependentEstimate(c)) return null;
   return {
     ...(args.tenantId !== undefined ? { tenantId: args.tenantId } : {}),
     learnerId: args.learnerId,
@@ -130,7 +161,9 @@ export function learnerSkillStateFromCheckpoint(args: {
   };
 }
 
-export function checkpointFromLearnerSkillState(state: LearnerSkillState): CheckpointSkillState {
+export function checkpointFromLearnerSkillState(
+  state: LearnerSkillState,
+): CheckpointSkillState & { p: number } {
   return {
     p: state.pMastery,
     n: state.nObs,

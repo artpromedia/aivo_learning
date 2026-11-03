@@ -29,7 +29,6 @@ import {
   enqueueAdaptiveEvent,
   homeworkIntakes,
   districtSettings,
-  learnerAccessibilityPrefs,
   learnerAdaptiveProfiles,
   learners,
   learnerProfiles,
@@ -68,6 +67,7 @@ import {
   classifyPracticeEvidence,
   composeLesson,
   deriveAdaptationProfile,
+  subjectAggregateMastery,
   detectHomeworkTutor,
   effectiveScaffolds,
   endBreak,
@@ -168,6 +168,7 @@ import {
   ADJUST_EVENT_TYPE,
   ATTEMPT_EVENT_TYPE,
   ShellEventCollision,
+  aggregateAttemptTelemetry,
   answerFaultPoint,
   answerInputDigest,
   findShellEvent,
@@ -238,6 +239,7 @@ import {
   type ServingQualification,
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
+import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
 import type { GoverningProfileLookup } from "@aivo/db";
 import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
 import {
@@ -274,6 +276,7 @@ import {
 import type { ConceptContentBundle } from "../services/concepts/types.js";
 import {
   deriveSkillEvidenceState,
+  generationCurrentMastery,
   masteredSkillIdsFrom,
   snapshotScoresFrom,
 } from "../services/skill-evidence-state.js";
@@ -306,6 +309,7 @@ import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesso
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
+  brainStateSeqOf,
   completeAdaptiveLessonPlan,
   persistAdaptiveLessonPlan,
   persistMasteryEvidence,
@@ -1674,8 +1678,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       );
       return state("missing_brain", { stateContext: { reason: profileLookup.reason } });
     }
-    const approvedRevision = profileLookup.status === "approved" ? profileLookup.revision : null;
-    const requiredAccommodations = profileLookup.status === "approved" ? profileLookup.requiredAccommodations : [];
     const governedLookup = profileLookup as Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
 
     // ---- Supports (Profile Visibility & Recap pack, B3/P06/P07) -----------
@@ -1689,30 +1691,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const clientCapabilities = capabilityParse?.success ? capabilitiesOrNull(capabilityParse.data) : null;
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
-    // supports + the described-narration variant). Best-effort: unreadable
-    // means no learner selections, never a lost REQUIRED support.
-    let accessibilityPrefs: unknown = null;
-    try {
-      const [prefsRow] = await db
-        .select({ prefs: learnerAccessibilityPrefs.prefs })
-        .from(learnerAccessibilityPrefs)
-        .where(eq(learnerAccessibilityPrefs.learnerId, learnerId));
-      accessibilityPrefs = prefsRow?.prefs ?? null;
-    } catch (err) {
-      request.log.warn({ event: "lesson_shell.accessibility_prefs_unreadable", err: String(err) }, "accessibility prefs unreadable; no learner-selected supports this serve");
-    }
+    // supports + the described-narration variant; best-effort).
+    const accessibilityPrefs = await readLearnerAccessibilityPrefs(db, learnerId, request.log);
     const brainAccommodations = ((normalizeRow(brainRow) as any).active_accommodations as string[] | undefined) ?? [];
-    // Required tokens shape the access plan alongside the brain's own: an
-    // approved requirement is never lost because the brain copy lacks it.
-    const governedAccommodations = [...new Set([...brainAccommodations, ...requiredAccommodations])];
-    const earlySupports = resolveSessionSupports({
-      lookup: governedLookup,
-      tutorSlug,
-      skillCode: null,
-      activeAccommodations: brainAccommodations,
-      accessPlan: null,
-      prefs: accessibilityPrefs,
-    }).supports;
+    // D-C: the governing profile's planning inputs (accessProfile,
+    // cognitiveProfile, brain + required accommodations, and the early
+    // supports whose required entries floor the access plan) come from ONE
+    // derivation shared with the access-plan preview route.
+    const governed = governedPlanningInputs({ lookup: governedLookup, tutorSlug, brainAccommodations, prefs: accessibilityPrefs });
+    const { approvedRevision, requiredAccommodations, earlySupports } = governed;
 
     // ---- Concept request (B3): server re-validation of a resolved concept --
     // The client may only NAME a concept the intake route resolved; the
@@ -2371,13 +2358,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-          activeAccommodations: governedAccommodations,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
-          accessProfile: (approvedRevision?.accessProfile ?? null) as never,
-          cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
-          profileRevision: approvedRevision
-            ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
-            : null,
+          // activeAccommodations (brain + required), accessProfile,
+          // cognitiveProfile, profileRevision — shared with the preview (D-C).
+          ...governed.plannerInputs,
           baseline: profileRow
             ? {
                 modalityOrder: Array.isArray(profileRow.modalityFit)
@@ -2434,15 +2418,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-          activeAccommodations: governedAccommodations,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           scaffoldSkillCode: HOMEWORK_TEMPLATE.skillCode,
           difficultyBand: adaptation.difficultyBand,
-          accessProfile: (approvedRevision?.accessProfile ?? null) as never,
-          cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
-          profileRevision: approvedRevision
-            ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
-            : null,
+          // Same governed inputs as the lesson planner and the preview (D-C).
+          ...governed.plannerInputs,
           baseline: profileRow
             ? {
                 modalityOrder: Array.isArray(profileRow.modalityFit)
@@ -2898,9 +2878,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 tenant_id: tenantId,
                 access_plan: adaptivePlan.accessPlan,
               },
-              currentMastery: adaptation.masteryBySkill[nextSkill.skillId] != null
-                ? adaptation.masteryBySkill[nextSkill.skillId]! / 100
-                : undefined,
+              // D-B: masteryBySkill is family-keyed (never a skill id); read
+              // it, and the skill's own evidence, through the one helper.
+              currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: nextSkill.skillId }),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, request.log);
             const generatedEmpty = certifiedEmpty
@@ -3076,9 +3056,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               tenant_id: tenantId,
               access_plan: adaptivePlan.accessPlan,
             },
-            currentMastery: adaptation.masteryBySkill[skillCode] != null
-              ? adaptation.masteryBySkill[skillCode]! / 100
-              : undefined,
+            // D-B: masteryBySkill is family-keyed (never a skill id); read
+            // it, and the skill's own evidence, through the one helper.
+            currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
@@ -3646,8 +3626,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : null;
     const servedSkillPrior =
       servedPriorKey !== null ? servedSkillEvidence?.get(servedPriorKey)?.latestScore ?? null : null;
-    const subjectAggregate =
-      adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? null;
+    const subjectAggregate = subjectAggregateMastery(adaptation);
     const masteryStart = servedSkillPrior ?? subjectAggregate ?? 50;
     // IX04: which of the three the start is, persisted beside the state so
     // the LMS passback posts a fold only from the skill's own evidence —
@@ -3878,10 +3857,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subject: identity.subject,
           // AIVO-P1-11: the UUID revision id is the authoritative provenance
           // key — NULL when no approved revision exists (visibly unknown),
-          // never fabricated. The integer version keeps its legacy default
-          // for old readers but is no longer the source of truth.
+          // never fabricated. The integer version follows it: NULL with no
+          // approved revision (D10 / migration 0380), never a fake 1.
           profileRevisionId: adaptivePlan.profileRevision?.id ?? null,
-          profileVersion: adaptivePlan.profileRevision?.profileVersion ?? 1,
+          profileVersion: adaptivePlan.profileRevision?.profileVersion ?? null,
           // Content provenance (0232): the served source, its version/locale
           // and the MEASURED readability of the composed script.
           contentSource: provenance.contentSource,
@@ -3900,6 +3879,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // session row records, plus the access-plan version in force.
           brainStateId: (brainRow as any)?.id ?? null,
           brainVersion: (brainRow as any)?.version ?? null,
+          // D10: `version` is the reviewed revision and does not move when
+          // brain-svc's inbox applies a command; state_seq does (0252), so
+          // the plan shows which applied commands it was planned against.
+          brainStateSeq: brainStateSeqOf(brainRow),
           brainApprovalStatus: (brainRow as any)?.approvalStatus ?? null,
           accessPlanVersion: accessPlanVersionOf(adaptivePlan.accessPlan),
           adaptationsApplied: [
@@ -4334,7 +4317,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // nothing here writes mastery directly). Anything else keeps the
         // D02/D03 recorded/unscored outcome.
         let bankedScore: DomainScoreOutcome | null = null;
-        if (domainUnscored && step.domainTask?.itemRef) {
+        if (domainUnscored && step.domainTask?.itemRef && body.domainResponse) {
+          // The scorer reads the bare value; the envelope's declared schema
+          // (and the step's) must match the item's before anything is
+          // scored. The full envelope is what the response row keeps.
           bankedScore = await scoreBankedDomainResponse(tx, {
             tenantId: scope.tenantId,
             learnerId: scope.learnerId,
@@ -4342,7 +4328,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepId: step.id,
             itemKey: step.domainTask.itemRef.itemKey,
             itemVersion: step.domainTask.itemRef.version,
-            response: body.domainResponse,
+            response: body.domainResponse.value,
+            responseSchema: body.domainResponse.schema,
+            stepSchema: step.domainTask.schema,
+            persistedResponse: body.domainResponse,
             idempotencyKey: attemptKey,
           });
         }
@@ -5768,33 +5757,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ))
           ).length
         : 0;
-      // Captured client telemetry from the answer events: dominant input
-      // mode + mean response latency. Absent values stay null — an
-      // uncaptured metric is never rendered as a value.
-      const answerEvents = planRow
+      // Captured client telemetry, PER SKILL, from the real attempt rows
+      // (D-A: this read `answer_graded`, a type nothing writes, so every
+      // evidence row carried null). Graded attempts only; access-barrier
+      // attempts and runtime `<key>:…` rows are excluded — see
+      // aggregateAttemptTelemetry. Absent values stay null — an uncaptured
+      // metric is never rendered as a value.
+      const attemptRows = planRow
         ? await db
-            .select({ payload: lessonShellEvents.payload })
+            .select({
+              eventType: lessonShellEvents.eventType,
+              stepId: lessonShellEvents.stepId,
+              clientEventId: lessonShellEvents.clientEventId,
+              payload: lessonShellEvents.payload,
+            })
             .from(lessonShellEvents)
             .where(and(
               eq(lessonShellEvents.lessonSessionId, sessionId),
-              eq(lessonShellEvents.eventType, "answer_graded"),
+              eq(lessonShellEvents.eventType, ATTEMPT_EVENT_TYPE),
             ))
+            .orderBy(lessonShellEvents.createdAt, lessonShellEvents.id)
         : [];
-      const inputModes = new Map<string, number>();
-      const latencies: number[] = [];
-      for (const ev of answerEvents) {
-        const p = (ev.payload ?? {}) as { inputMode?: string; clientMs?: number | null };
-        if (typeof p.inputMode === "string") {
-          inputModes.set(p.inputMode, (inputModes.get(p.inputMode) ?? 0) + 1);
-        }
-        if (typeof p.clientMs === "number" && p.clientMs > 0) latencies.push(p.clientMs);
-      }
-      const dominantInputMode =
-        [...inputModes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-      const meanLatencyMs =
-        latencies.length > 0
-          ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
-          : null;
+      // A step's attempts key to the skill its graded outcome landed on (the
+      // same keyOf the per-skill evidence uses).
+      const skillByStep = new Map<string, string>();
+      for (const o of graded) skillByStep.set(o.stepId, evidenceKeying.keyOf(o));
+      const telemetryBySkill = aggregateAttemptTelemetry(attemptRows, (stepId) => skillByStep.get(stepId));
 
       // ---- Atomic completion (F05): the status claim and EVERY same-DB
       // learning effect share ONE transaction, using the in-file precedent
@@ -6079,6 +6067,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 hints: graded
                   .filter((o) => evidenceKeying.keyOf(o) === skillCode)
                   .reduce((acc, o) => acc + (o.hintsUsed ?? 0), 0),
+                // D-A: this skill's own captured attempt telemetry.
+                inputMode: telemetryBySkill.get(skillCode)?.inputMode ?? null,
+                responseLatencyMs: telemetryBySkill.get(skillCode)?.responseLatencyMs ?? null,
               },
             ]),
           );
@@ -6100,8 +6091,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // AIVO-P1-11: evidence cites the exact revision, plan-row-sourced.
             profileRevisionId: planRow.profileRevisionId ?? null,
             observedStateVersion: checkpointRow?.version ?? null,
-            inputMode: dominantInputMode,
-            responseLatencyMs: meanLatencyMs,
             // Producing surface from the client's build-time marker
             // (forwarded by the BFF) — mobile evidence stays attributable.
             sourceSurface:

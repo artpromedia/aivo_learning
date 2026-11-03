@@ -34,6 +34,7 @@ import type {
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
 export { correctHomeworkAssignment } from "./homework-correction";
+export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
   HomeworkCorrection,
   HomeworkCorrectionErrorCode,
@@ -73,6 +74,10 @@ import type {
   SupportCaseWriteBody,
 } from "../contracts/support-cases";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
+import { accessMutationHeaders, type AccessMutationOptions } from "./stepup";
+import { parseAccessMutation, parseInviteRevocation, strictAccessResult } from "./mutation-receipt";
+import { parseConsentStatus } from "./consent-status";
+import { parseWebHandoffResult, type WebHandoffReceipt } from "./web-handoffs";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./wire/timeout";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import { typedSessionNoteRefusal } from "./wire/session-notes";
@@ -296,7 +301,7 @@ function identityBackendUnavailable<T>(): Promise<Result<T>> {
  * { status, data } | { status, error } envelope this layer already exposes. Other Phase-1
  * surfaces remain mock-backed above. Relative URLs — these are invoked from client components.
  */
-async function call<T>(path: string, init?: RequestInit, opts?: { timeoutMs?: number }): Promise<Result<T>> {
+async function call<T>(path: string, init?: RequestInit, opts?: { timeoutMs?: number; requireHttpSuccess?: boolean }): Promise<Result<T>> {
   try {
     const auth = authHeaders();
     const request: RequestInit = init?.body
@@ -313,6 +318,9 @@ async function call<T>(path: string, init?: RequestInit, opts?: { timeoutMs?: nu
     }
     const res = outcome.res;
     const json = (await res.json()) as Result<T>;
+    if (opts?.requireHttpSuccess && !res.ok && json?.status !== "error") {
+      return { status: "error", error: { code: `HTTP_${res.status}`, message: "Unexpected response", ref: "AIVO-ENV" } };
+    }
     if (json && (json.status === "success" || json.status === "error")) return json;
     return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
   } catch {
@@ -5426,14 +5434,30 @@ export const inviteDistrictStaff = (input: {
     (w) => w,
     identityBackendUnavailable,
   );
-export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | null) =>
-  viaServiceWrite<{ success: boolean }, { success: boolean }>(
+export const deactivateDistrictStaff = (id: string, options: AccessMutationOptions) =>
+  strictAccessResult(viaServiceWrite<unknown, ReturnType<typeof parseAccessMutation>>(
+    "identity",
+    `/api/district/staff/${encodeURIComponent(id)}/deactivate`,
+    { method: "POST", body: { reason: options.reason }, headers: accessMutationHeaders(options), accessMutation: true },
+    parseAccessMutation,
+    identityBackendUnavailable,
+  ));
+export const deactivateSchoolTeacher = (id: string, schoolId?: string | null, options: AccessMutationOptions = { idempotencyKey: crypto.randomUUID() }) =>
+  strictAccessResult(viaServiceWrite<unknown, ReturnType<typeof parseAccessMutation>>(
+    "identity",
+    `/api/school/teachers/${encodeURIComponent(id)}/deactivate${schoolStaffQs(schoolId)}`,
+    { method: "POST", body: { reason: options.reason }, headers: accessMutationHeaders(options), accessMutation: true },
+    parseAccessMutation,
+    identityBackendUnavailable,
+  ));
+export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | null, options: AccessMutationOptions = { idempotencyKey: crypto.randomUUID() }) =>
+  strictAccessResult(viaServiceWrite<unknown, ReturnType<typeof parseInviteRevocation>>(
     "identity",
     `/api/school/teachers/invites/${encodeURIComponent(inviteId)}${schoolStaffQs(schoolId)}`,
-    { method: "DELETE" },
-    (w) => ({ success: Boolean(w.success) }),
+    { method: "DELETE", headers: accessMutationHeaders(options), accessMutation: true },
+    parseInviteRevocation,
     identityBackendUnavailable,
-  );
+  ));
 
 // ---------- Round 2: school directory + action endpoints (real backings) ----------
 
@@ -6456,6 +6480,20 @@ export interface TransitionComplianceRollup {
 }
 export const getTransitionCompliance = () => call<TransitionComplianceRollup>(`/api/transition/compliance`);
 
+// ---------- Web handoff receipts ----------
+export const createWebHandoff = async (destination: string): Promise<Result<WebHandoffReceipt>> =>
+  parseWebHandoffResult(await call<unknown>("/api/handoffs", {
+    method: "POST", cache: "no-store", body: JSON.stringify({ destination }),
+  }, { requireHttpSuccess: true }), undefined, destination);
+export const getWebHandoff = async (id: string): Promise<Result<WebHandoffReceipt>> =>
+  parseWebHandoffResult(await call<unknown>(`/api/handoffs/${encodeURIComponent(id)}`, {
+    cache: "no-store",
+  }, { requireHttpSuccess: true }), id);
+export const completeWebHandoff = async (id: string): Promise<Result<WebHandoffReceipt>> =>
+  parseWebHandoffResult(await call<unknown>(`/api/handoffs/${encodeURIComponent(id)}/complete`, {
+    method: "POST", cache: "no-store",
+  }, { requireHttpSuccess: true }), id);
+
 // ---------- Compliance — COPPA consent + FERPA data rights (REAL backend) ----------
 /**
  * Grant/revoke a learner's verifiable parental consent (gates child-facing AI).
@@ -6496,8 +6534,12 @@ export interface ConsentStatus {
   active: boolean;
   thirdPartyAi: boolean;
 }
-export const getConsentStatus = (learnerId: ID) =>
-  call<ConsentStatus>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`);
+export const getConsentStatus = async (learnerId: ID): Promise<Result<ConsentStatus>> => {
+  const result = await call<unknown>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`);
+  if (result.status !== "success") return { status: result.status, error: result.error };
+  const data = parseConsentStatus(result.data, learnerId);
+  return data ? { status: "success", data } : { status: "error", error: { code: "INVALID_CONSENT_STATUS", message: "Consent status unavailable" } };
+};
 export const revokeConsent = (learnerId: ID) =>
   call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */

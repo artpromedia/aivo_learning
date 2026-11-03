@@ -7,17 +7,20 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --import tsx tests/*.test.ts"
+    "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --test-force-exit --import tsx tests/*.test.ts"
   },
   "dependencies": {
+    "@aivo/accessibility-evidence": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
+    "@aivo/billing-entitlements": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
     "@aivo/item-bank": "workspace:*",
     "@aivo/learner-import": "workspace:*",
+    "@aivo/learning-analytics": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/scheduling": "workspace:*",

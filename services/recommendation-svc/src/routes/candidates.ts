@@ -30,11 +30,15 @@ import {
   validationFailedEnvelope,
   assertRegisteredPolicyVersion,
 } from "../services/runtime-validation.js";
-import { CANDIDATE_POLICY_VERSION } from "../services/progression-candidates.js";
+import {
+  CANDIDATE_POLICY_VERSION,
+  DOWNWARD_DELIVERY_POLICY_VERSION,
+} from "../services/progression-candidates.js";
 
-// Boot-time contract gate (GL-A7-4 consumed at runtime): the policy id this
+// Boot-time contract gate (GL-A7-4 consumed at runtime): the policy ids this
 // service stamps on candidate rows must be registered in the frozen contract.
 assertRegisteredPolicyVersion(CANDIDATE_POLICY_VERSION);
+assertRegisteredPolicyVersion(DOWNWARD_DELIVERY_POLICY_VERSION);
 import { defaultStore } from "./recommendations.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import type { EvidenceSource } from "../services/types.js";
@@ -65,6 +69,9 @@ export const AUTHORIZED_SIGNAL_SOURCES: Readonly<Record<string, readonly Evidenc
   "homework-svc": ["homework"],
   "tutor-svc": ["tutor_session"],
   "assessment-svc": ["baseline"],
+  // brain-svc's on-demand /regression-check route is retired (410; E3a) —
+  // the in-process Main Brain monitor below detects regression. The grant
+  // stays for brain-svc's retained, gate-pinned durable signal mapping.
   "brain-svc": ["regression_check"],
   "family-svc": [
     "teacher_observation",

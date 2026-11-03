@@ -12,7 +12,7 @@
  * `planSession` picks among candidates with Math.random; the tests pin it
  * so the appended draft candidate is chosen deterministically.
  */
-import { describe, it } from "node:test";
+import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { learners, tutorServedSurfaces } from "@aivo/db";
@@ -130,6 +130,18 @@ describe("surface-beats route — draft supplements", () => {
 describe("generic plan route — draft supplements", () => {
   const supplement = findDraftSupplement("math-k-fall-2026", "2.0.0")!;
   const body = { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", consentRecordId: "consent-draft-test" };
+
+  // The plan route verifies family consent server-side in the caller's
+  // tenant scope; this non-production suite grants it via the dev allow-list.
+  let priorDevConsents: string | undefined;
+  before(() => {
+    priorDevConsents = process.env.TUTOR_DEV_CONSENTS;
+    process.env.TUTOR_DEV_CONSENTS = `${TENANT}:${LEARNER}:consent-draft-test`;
+  });
+  after(() => {
+    if (priorDevConsents === undefined) delete process.env.TUTOR_DEV_CONSENTS;
+    else process.env.TUTOR_DEV_CONSENTS = priorDevConsents;
+  });
 
   it("discloses the supplement when the plan serves a draft activity", async () => {
     const app = sessionApp();
