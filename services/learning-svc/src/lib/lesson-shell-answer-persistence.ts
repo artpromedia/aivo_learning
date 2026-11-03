@@ -27,6 +27,8 @@ export type AnswerFaultPoint =
   | "after_state_write"
   | "after_attempt_event"
   | "after_verdict_event"
+  /** BH-03: right after the whole-learner safety escalation was enqueued (tests: the escalation path failing inside the commit). */
+  | "after_safety_escalation"
   | "before_commit";
 
 export class AnswerPersistenceFault extends Error {
@@ -190,7 +192,11 @@ export function resultForVerdictRow(row: { eventType: string; payload: unknown }
       ? "incorrect"
       : row.eventType === "scaffold_applied"
         ? "support"
-        : "accepted";
+        // D02/D03: a `response_recorded` verdict replays as the recorded
+        // (never graded) outcome it was, not as an accepted graded step.
+        : row.eventType === "response_recorded"
+          ? "recorded"
+          : "accepted";
 }
 
 export interface ShellEventInsert {

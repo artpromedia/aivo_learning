@@ -113,7 +113,11 @@ export type LessonRunAuditEventType =
   // P3 (D03): one engagement lifecycle batch recorded (attribution + counts only).
   | "LESSON_ENGAGEMENT_EVENTS_RECORDED"
   | "LESSON_REPRESENTATION_REQUESTED"
-  | "LESSON_REPRESENTATION_APPLIED";
+  | "LESSON_REPRESENTATION_APPLIED"
+  // BH-03: a P8 whole-learner free-text attempt matched the learner safety
+  // route — persisted withheld and escalated once (details: paths + policy
+  // version only, never the learner's words).
+  | "WHOLE_LEARNER_SAFETY_ROUTE";
 
 export interface EmitLessonAuditInput {
   db: any;

@@ -177,6 +177,14 @@ import {
   resultForVerdictRow,
   verdictEventTypeFor,
 } from "../lib/lesson-shell-answer-persistence.js";
+import { emitLessonAudit } from "../lib/audit.js";
+import {
+  WHOLE_LEARNER_SAFETY_AUDIENCE,
+  WHOLE_LEARNER_SAFETY_EVENT_TYPE,
+  screenWholeLearnerAttempt,
+  wholeLearnerSafetyEventPayload,
+  wholeLearnerSafetyIdempotencyKey,
+} from "../services/whole-learner-safety.js";
 import {
   resolveInstructionalLanguageState,
   type InstructionalLanguageState,
@@ -4316,8 +4324,73 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // feed mastery (via the same evidence path graded steps use —
         // nothing here writes mastery directly). Anything else keeps the
         // D02/D03 recorded/unscored outcome.
+        // BH-03 (P8 SEL / whole-learner free text): the learner's own words
+        // inside a whole-learner domainResponse are screened with the
+        // platform's ONE learner safety route BEFORE anything is persisted.
+        // A match withholds the flagged fields on every row this attempt
+        // writes — the scorer, the attempt row and the response row only
+        // ever see the redacted envelope, so there is no unredacted copy for
+        // any learner/adult read to return — and escalates exactly once per
+        // attempt key through the durable outbox, in this transaction (a
+        // replay, a partner-entered retry or a duplicate receipt never
+        // enqueues a second row). Mandatory safeguarding never depends on the
+        // learner's optional shareWithAdult; only paths and the policy
+        // version are logged, never the text.
+        const wholeLearnerScreen = screenWholeLearnerAttempt(step, body.domainResponse ?? null);
+        const submittedDomainResponse = wholeLearnerScreen?.domainResponse ?? body.domainResponse ?? null;
+        const safetyRouted = wholeLearnerScreen?.screen.route === "safety_route" ? wholeLearnerScreen : null;
+        if (safetyRouted) {
+          await enqueueAdaptiveEvent(tx, {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            eventType: WHOLE_LEARNER_SAFETY_EVENT_TYPE,
+            aggregateType: "lesson_session",
+            aggregateId: sessionId,
+            payload: wholeLearnerSafetyEventPayload({
+              tenantId: scope.tenantId,
+              learnerId: scope.learnerId,
+              sessionId,
+              stepId: step.id,
+              attemptKey,
+              inputMode: body.inputMode,
+              screened: safetyRouted,
+            }),
+            sourceService: "learning-svc",
+            audience: WHOLE_LEARNER_SAFETY_AUDIENCE,
+            idempotencyKey: wholeLearnerSafetyIdempotencyKey(sessionId, step.id, attemptKey),
+          });
+          await answerFaultPoint("after_safety_escalation");
+          request.log.warn(
+            {
+              event: "whole_learner.safety_route",
+              sessionId,
+              stepId: step.id,
+              schema: safetyRouted.schema,
+              flaggedPaths: safetyRouted.screen.flaggedPaths,
+              policy: safetyRouted.screen.version,
+              inputMode: body.inputMode,
+            },
+            "whole-learner free text routed to safety: fields withheld, escalation enqueued (paths only, never the text)",
+          );
+          await emitLessonAudit({
+            db: tx,
+            request,
+            eventType: "WHOLE_LEARNER_SAFETY_ROUTE",
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            details: {
+              stepId: step.id,
+              attemptKey,
+              schema: safetyRouted.schema,
+              flaggedPaths: safetyRouted.screen.flaggedPaths,
+              policyVersion: safetyRouted.screen.version,
+              inputMode: body.inputMode,
+            },
+          });
+        }
         let bankedScore: DomainScoreOutcome | null = null;
-        if (domainUnscored && step.domainTask?.itemRef && body.domainResponse) {
+        if (domainUnscored && step.domainTask?.itemRef && submittedDomainResponse) {
           // The scorer reads the bare value; the envelope's declared schema
           // (and the step's) must match the item's before anything is
           // scored. The full envelope is what the response row keeps.
@@ -4328,10 +4401,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepId: step.id,
             itemKey: step.domainTask.itemRef.itemKey,
             itemVersion: step.domainTask.itemRef.version,
-            response: body.domainResponse.value,
-            responseSchema: body.domainResponse.schema,
+            response: submittedDomainResponse.value,
+            responseSchema: submittedDomainResponse.schema,
             stepSchema: step.domainTask.schema,
-            persistedResponse: body.domainResponse,
+            persistedResponse: submittedDomainResponse,
             idempotencyKey: attemptKey,
           });
         }
@@ -4348,7 +4421,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             hintsUsed: body.hintsUsed,
             clientMs: body.clientMs ?? null,
             pins: body.pins ?? null,
-            domainResponse: body.domainResponse ?? null,
+            domainResponse: submittedDomainResponse,
+            safetyRoute: safetyRouted ? { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } : null,
             priorNotYet: Math.max(0, notYetCount - 1),
           });
         }
@@ -4453,7 +4527,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // D02/D03: a domain surface's structured response is persisted on
           // the attempt verbatim (never graded here).
           payload: {
-            result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: body.domainResponse ?? null,
+            result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: submittedDomainResponse,
+            // BH-03: the attempt row names the withheld paths and the policy
+            // version — the text at those paths is already gone above.
+            ...(safetyRouted ? { safetyRoute: { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } } : {}),
             // P12/P13: the revisions this attempt was rendered under — an old
             // offline attempt stays attributable to them and never rewrites
             // the newer plan.
@@ -7293,6 +7370,8 @@ async function recordNotYetAttempt(
     clientMs: number | null;
     pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
     domainResponse: unknown;
+    /** BH-03: the withheld paths + policy version when the text was safety-routed (never the text). */
+    safetyRoute: { flaggedPaths: string[]; policyVersion: string } | null;
     /** How many `not_yet` rows this step already held BEFORE this attempt. */
     priorNotYet: number;
   },
@@ -7313,6 +7392,7 @@ async function recordNotYetAttempt(
       inputDigest,
       domainResponse: args.domainResponse,
       wholeLearner: { notYet: true },
+      ...(args.safetyRoute ? { safetyRoute: args.safetyRoute } : {}),
       ...attemptPinsPayload(current, args.pins),
     },
   });
