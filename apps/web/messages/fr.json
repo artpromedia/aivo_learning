@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · Accès aidant pour {learner}",
     "goals": {
-      "empty": "Aucun objectif à afficher",
-      "subtitle": "Les objectifs d’apprentissage de {learner}. Lecture seule — seuls le parent et l’équipe de soin peuvent les modifier.",
-      "title": "Objectifs"
+        "empty": "Aucun objectif à afficher",
+        "sectionTitle": "Objectifs actuels",
+        "subtitle": "Les objectifs d’apprentissage de {learner}. Lecture seule — seuls le parent et l’équipe de soin peuvent les modifier.",
+        "statusUnknown": "Progression non encore renseignée",
+        "title": "Objectifs"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "Maîtrise par matière",
       "subtitle": "Comment {learner} progresse dans les différentes matières. Partagé par {inviter}.",
       "title": "Progression",
-      "winBody": "La lecture de {learner} a progressé de 18 points — leur meilleur gain à ce jour. Dites-leur que vous êtes fier !",
-      "winTitle": "La réussite de la semaine 🎉"
+      "winBody": "Pour {learner}, ces éléments reflètent les activités d’apprentissage consignées, et non des progrès mesurés.",
+      "winTitle": "Activités à remarquer"
     },
     "reports": {
       "empty": "Aucun rapport pour le moment",
@@ -27636,6 +27638,9 @@
       "title": "Apprentissage adaptatif",
       "subtitle": "Comment se passe l’apprentissage adaptatif pour {learner} — uniquement des faits globaux, partagés pour votre rôle d’accompagnement.",
       "therapistSubtitle": "Une vue limitée à votre patientèle de l’apprentissage adaptatif de ce client — uniquement des faits globaux.",
+      "placementSectionTitle": "Soutiens à l’apprentissage",
+      "overviewSectionTitle": "Aperçu de l’apprentissage adaptatif",
+      "evidenceSectionTitle": "Partager une observation",
       "noLearnerTitle": "Aucun apprenant sélectionné",
       "noLearnerBody": "Dès qu’un apprenant que vous accompagnez est sélectionné, son aperçu adaptatif apparaît ici."
     },

@@ -18,7 +18,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations, useFormatter } from "next-intl";
-import { ChevronLeft } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
@@ -77,7 +78,7 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
           body={withdrawn ? t("withdrawnBody") : t("notAvailableBody")}
         />
         <div className="mt-4 text-center">
-          <Link href="/caregiver" className="text-sm font-extrabold text-primary">
+          <Link href="/caregiver" className="text-sm font-extrabold text-action">
             {t("backHome")}
           </Link>
         </div>
@@ -89,7 +90,7 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
     return (
       <div className="mx-auto max-w-xl py-8">
         <div role="status" className="rounded-card border border-emerald-200 bg-emerald-50 p-5">
-          <p className="text-base font-bold text-emerald-800">✓ {t("doneTitle")}</p>
+          <p className="text-base font-bold text-emerald-800"><CheckCircle2 className="inline size-5 align-[-3px]" aria-hidden /> {t("doneTitle")}</p>
           <p className="mt-1 text-sm leading-5 text-emerald-800">{t("doneBody")}</p>
           <Link
             href="/caregiver"
@@ -150,18 +151,15 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
   const retrying = phase.kind === "saved_not_completed";
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 py-6">
-      <Link
-        href="/caregiver"
-        className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted-strong hover:text-ink"
-      >
-        <ChevronLeft className="size-4" aria-hidden /> {t("backHome")}
-      </Link>
+      <CarePage width="narrow">
+      <CarePageHeader
+        title={t("title")}
+        titleId="request-title"
+        description={t("draftNote")}
+        back={{ href: "/caregiver", label: t("backHome") }}
+      />
 
-      <section aria-labelledby="request-title" className="rounded-card border border-default bg-card p-5">
-        <h1 id="request-title" className="text-lg font-bold text-ink">
-          {t("title")}
-        </h1>
+      <section aria-labelledby="request-title" className="rounded-lg border border-default bg-card p-5">
         {request.dueAt && (
           <p className="mt-0.5 text-xs font-bold text-muted-strong">
             {t("dueBy", {
@@ -203,11 +201,11 @@ export function RequestRespondClient({ requestId }: { requestId: string }) {
           type="button"
           disabled={busy || (!retrying && !notes.trim())}
           onClick={() => void submit()}
-          className="mt-3 min-h-[44px] rounded-input bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-50"
+          className="mt-3 min-h-[44px] rounded-input bg-action px-5 text-sm font-extrabold text-white hover:bg-action-hover disabled:opacity-50"
         >
           {busy ? t("sending") : retrying ? t("retryCompletion") : t("submitAndComplete")}
         </button>
       </section>
-    </div>
+      </CarePage>
   );
 }

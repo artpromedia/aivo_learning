@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · Acceso de cuidador para {learner}",
     "goals": {
-      "empty": "No hay objetivos que mostrar",
-      "subtitle": "Los objetivos de aprendizaje de {learner}. Solo lectura: únicamente el padre/madre y el equipo de cuidado pueden editarlos.",
-      "title": "Objetivos"
+        "empty": "No hay objetivos que mostrar",
+        "sectionTitle": "Objetivos actuales",
+        "subtitle": "Los objetivos de aprendizaje de {learner}. Solo lectura: únicamente el padre/madre y el equipo de cuidado pueden editarlos.",
+        "statusUnknown": "Aún no se ha informado del progreso",
+        "title": "Objetivos"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "Dominio por asignatura",
       "subtitle": "Cómo está creciendo {learner} en las distintas asignaturas. Compartido por {inviter}.",
       "title": "Progreso",
-      "winBody": "La lectura de {learner} subió 18 puntos: su mejor avance hasta ahora. ¡Dile que estás orgulloso!",
-      "winTitle": "El logro de esta semana 🎉"
+      "winBody": "En el caso de {learner}, estos aspectos reflejan la actividad de aprendizaje registrada, no avances medidos.",
+      "winTitle": "Aspectos que vale la pena destacar"
     },
     "reports": {
       "empty": "Aún no hay informes",
@@ -27636,6 +27638,9 @@
       "title": "Aprendizaje adaptativo",
       "subtitle": "Cómo va el aprendizaje adaptativo de {learner} — solo datos agregados, compartidos por tu rol de cuidado.",
       "therapistSubtitle": "Una vista limitada a tu caseload del aprendizaje adaptativo de este cliente — solo datos agregados.",
+      "placementSectionTitle": "Apoyos para el aprendizaje",
+      "overviewSectionTitle": "Resumen del aprendizaje adaptativo",
+      "evidenceSectionTitle": "Compartir una observación",
       "noLearnerTitle": "Ningún estudiante seleccionado",
       "noLearnerBody": "Cuando selecciones a un estudiante que apoyas, su resumen adaptativo aparecerá aquí."
     },

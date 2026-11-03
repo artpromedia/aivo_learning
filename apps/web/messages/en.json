@@ -9416,9 +9416,11 @@
       "errorTitle": "We couldn’t load assignments"
     },
     "goals": {
-      "title": "Goals",
-      "subtitle": "{learner}’s learning goals. Read only — only the parent and care team can edit.",
-      "empty": "No goals to show"
+        "title": "Goals",
+        "subtitle": "{learner}’s learning goals. Read only — only the parent and care team can edit.",
+        "empty": "No goals to show",
+        "sectionTitle": "Current goals",
+        "statusUnknown": "Progress not reported yet"
     },
     "sessions": {
       "title": "Sessions",
@@ -9576,8 +9578,8 @@
       "title": "Progress",
       "subtitle": "How {learner} is growing across subjects. Shared by {inviter}.",
       "masteryTitle": "Mastery by subject",
-      "winTitle": "This week’s win 🎉",
-      "winBody": "{learner}’s reading rose 18 points — their best gain yet. Tell them you’re proud!",
+      "winTitle": "Progress to notice",
+      "winBody": "{learner}’s highlights reflect recorded learning activity, not measured gains.",
       "empty": "No progress to show yet",
       "errorTitle": "We couldn’t load progress"
     },
@@ -27634,6 +27636,9 @@
       "title": "Adaptive learning",
       "subtitle": "How adaptive learning is going for {learner} — aggregate facts only, shared for your care role.",
       "therapistSubtitle": "A caseload-scoped view of this client’s adaptive learning — aggregate facts only.",
+      "placementSectionTitle": "Learning supports",
+      "overviewSectionTitle": "Adaptive overview",
+      "evidenceSectionTitle": "Share an observation",
       "noLearnerTitle": "No learner selected",
       "noLearnerBody": "Once a learner you support is selected, their adaptive overview appears here."
     },

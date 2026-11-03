@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
 export default function IepInputRequestClient({ requestId }: { requestId: string }) {
   const search = useSearchParams();
@@ -49,29 +50,38 @@ export default function IepInputRequestClient({ requestId }: { requestId: string
   React.useEffect(() => { void load(); }, [load]);
 
   const request = requests?.find((item) => String(item.id) === requestId && (!learnerId || item.learnerId === learnerId));
-  if (readStatus === "loading") return <p>{c("states.loading")}</p>;
+  const pageHeader = <CarePageHeader title={t("title")} description={request?.note ?? t("prompt")} />;
+  if (readStatus === "loading") {
+    return <CarePage width="narrow">{pageHeader}<p>{c("states.loading")}</p></CarePage>;
+  }
   if (readStatus === "error") {
     return (
-      <ErrorState
-        code={readErrorCode ?? undefined}
-        onRetry={() => void load()}
-      />
+      <CarePage width="narrow">
+        {pageHeader}
+        <ErrorState
+          code={readErrorCode ?? undefined}
+          onRetry={() => void load()}
+        />
+      </CarePage>
     );
   }
   if (readStatus === "denied") {
     return (
-      <section role="alert" className="space-y-3">
-        <h1 className="font-heading text-xl font-bold text-ink">{t("accessDenied")}</h1>
-        <Link href="/therapist" className="font-bold text-primary">{t("backToTherapist")}</Link>
-      </section>
+      <CarePage width="narrow">
+        {pageHeader}
+        <section role="alert" className="space-y-3">
+          <h2 className="font-heading text-xl font-bold text-ink">{t("accessDenied")}</h2>
+          <Link href="/therapist" className="font-bold text-action">{t("backToTherapist")}</Link>
+        </section>
+      </CarePage>
     );
   }
   if (readStatus === "not_found" || !request) {
-    return <EmptyState title={c("states.notFoundTitle")} body={c("states.notFoundBody")} />;
+    return <CarePage width="narrow">{pageHeader}<EmptyState title={c("states.notFoundTitle")} body={c("states.notFoundBody")} /></CarePage>;
   }
-  if (request.status === "WITHDRAWN") return <p>{t("withdrawn")}</p>;
-  if (request.status === "EXPIRED") return <p>{t("expired")}</p>;
-  if (request.status === "COMPLETED") return <p role="status">{c("actions.done")}</p>;
+  if (request.status === "WITHDRAWN") return <CarePage width="narrow">{pageHeader}<p>{t("withdrawn")}</p></CarePage>;
+  if (request.status === "EXPIRED") return <CarePage width="narrow">{pageHeader}<p>{t("expired")}</p></CarePage>;
+  if (request.status === "COMPLETED") return <CarePage width="narrow">{pageHeader}<p role="status">{c("actions.done")}</p></CarePage>;
 
   const checkStatus = async () => { await load(); };
   const submit = async () => {
@@ -96,20 +106,21 @@ export default function IepInputRequestClient({ requestId }: { requestId: string
   };
 
   return (
-    <section className="mx-auto max-w-xl space-y-4">
-      <h1 className="font-heading text-2xl font-bold">{t("title")}</h1>
-      <p className="text-sm text-muted">{request.note ?? t("prompt")}</p>
+    <CarePage width="narrow">
+      {pageHeader}
+      <CareSection title={t("prompt")}>
       {message && <p role="status" className="rounded border border-amber-200 bg-amber-50 p-3 text-sm">{message}</p>}
       {!contributionPending ? (
-        <button type="button" disabled={busy} onClick={() => void submit()} className="rounded bg-primary px-4 py-2 font-bold text-white disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => void submit()} className="rounded-sm border border-action bg-action px-4 py-2 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-50">
           {busy ? c("states.loading") : c("actions.save")}
         </button>
       ) : null}
       {contributionPending ? (
-        <button type="button" onClick={() => void checkStatus()} className="rounded border px-4 py-2 font-bold">
+        <button type="button" onClick={() => void checkStatus()} className="rounded-sm border border-default bg-card px-4 py-2 text-sm font-bold text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           {t("checkStatus")}
         </button>
       ) : null}
-    </section>
+      </CareSection>
+    </CarePage>
   );
 }

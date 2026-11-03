@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/wire/access";
 import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
 import { Loading } from "@/components/states/Loading";
+import { CarePage, CarePageHeader, CareSection, CareState, careButtonClass } from "@/components/care-workspace/CarePage";
 
 export default function CaregiverAccessPage() {
   const t = useTranslations("caregiver.access");
@@ -32,28 +33,29 @@ export default function CaregiverAccessPage() {
       .finally(() => setLoadingInvites(false));
   }, []);
 
-  if (status === "loading") return <Loading label="…" card />;
+  if (status === "loading") {
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={t("subtitle")} />
+        <Loading label={tc("states.loading")} card />
+      </CarePage>
+    );
+  }
 
   const grants = (effective?.grants ?? []).filter((g) => g.relationship === "caregiver");
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle")} />
 
-      <section className="mt-6">
-        <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
-          <ShieldCheck className="size-4" aria-hidden /> {t("sectionGrants")}
-        </div>
+      <CareSection title={t("sectionGrants")} icon={<ShieldCheck className="size-4" />}>
         {grants.length === 0 ? (
-          <div className="rounded-lg border border-default bg-card p-4 text-sm text-muted">
-            {t("noActive")}
-          </div>
+          <CareState kind="empty" title={t("noActive")} />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {grants.map((g) => (
-              <li key={g.id} className="rounded-lg border border-default bg-card p-4">
-                <div className="flex items-center justify-between">
+              <li key={g.id} className="rounded-md border border-default bg-card p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     {/* The child's name — an id fragment tells a grandparent
                         nothing about which grandchild this grant covers. */}
@@ -62,26 +64,26 @@ export default function CaregiverAccessPage() {
                   </div>
                   <span
                     className={
-                      "rounded-full px-2 py-0.5 text-xs font-extrabold uppercase " +
+                      "inline-flex normal-case rounded-sm border px-2 py-1 text-xs font-bold " +
                       (g.status === "ACCEPTED"
-                        ? "bg-emerald-50 text-emerald-700"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                         : g.status === "SUSPENDED"
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-rose-50 text-rose-700")
+                          ? "border-amber-200 bg-amber-50 text-amber-800"
+                          : "border-default bg-surface text-ink-2")
                     }
                   >
                     {g.status}
                   </span>
                 </div>
-                <div className="mt-3  font-extrabold uppercase tracking-[0.08em] text-muted">
+                <div className="mt-3 text-sm font-bold text-ink">
                   {t("permissionsTitle")}
                 </div>
                 {g.permissions.length === 0 ? (
                   <div className="text-sm text-muted">{t("noPermissions")}</div>
                 ) : (
-                  <ul className="mt-1 grid grid-cols-2 gap-2  text-muted">
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
                     {g.permissions.map((p) => (
-                      <li key={p}>· {p}</li>
+                      <li key={p} className="inline-flex items-center gap-1.5 rounded-sm border border-default bg-card px-2 py-1 font-mono text-xs text-ink-2">{p}</li>
                     ))}
                   </ul>
                 )}
@@ -89,26 +91,21 @@ export default function CaregiverAccessPage() {
             ))}
           </ul>
         )}
-      </section>
+      </CareSection>
 
-      <section className="mt-8">
-        <div className="mb-3 flex items-center gap-2  font-extrabold uppercase tracking-[0.08em] text-muted">
-          <Mail className="size-4" aria-hidden /> {t("sectionInvitations")}
-        </div>
+      <CareSection title={t("sectionInvitations")} icon={<Mail className="size-4" />}>
         {loadingInvites ? (
-          <Loading label="…" card={false} />
+          <Loading label={tc("states.loading")} card={false} />
         ) : invitesFailed ? (
-          <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700">
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800">
             {t("invitationsLoadError")}
           </div>
         ) : invitations.length === 0 ? (
-          <div className="rounded-lg border border-default bg-card p-4  text-muted">
-            {t("noPendingInvitations")}
-          </div>
+          <CareState kind="empty" title={t("noPendingInvitations")} />
         ) : (
-          <ul className="space-y-3">
+          <ul className="space-y-2">
             {invitations.map((inv) => (
-              <li key={inv.id} className="rounded-lg border border-default bg-card p-4">
+              <li key={inv.id} className="rounded-md border border-default bg-card p-4">
                 <div className="text-sm font-bold text-ink">
                   {inv.relationship.replace(/_/g, " ")}
                 </div>
@@ -118,7 +115,7 @@ export default function CaregiverAccessPage() {
                 <div className="mt-3 flex gap-2">
                   <button
                     disabled={busy === inv.id}
-                    className="rounded-md bg-primary px-3 py-1.5  font-extrabold text-white"
+                    className={careButtonClass("primary", "sm")}
                     onClick={async () => {
                       // Token-less accept: family-svc verifies server-side that
                       // this signed-in session's (verified) email is the invited
@@ -140,7 +137,7 @@ export default function CaregiverAccessPage() {
                   </button>
                   <button
                     disabled={busy === inv.id}
-                    className="rounded-md border border-default bg-surface px-3 py-1.5 text-xs font-extrabold text-ink"
+                    className={careButtonClass("secondary", "sm")}
                     onClick={async () => {
                       setBusy(inv.id);
                       setAcceptError(null);
@@ -166,22 +163,22 @@ export default function CaregiverAccessPage() {
         {acceptError && (
           <div
             role="alert"
-            className="mt-3 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700"
+            className="mt-3 rounded-sm border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-800"
           >
             {acceptError}
           </div>
         )}
-      </section>
+      </CareSection>
 
       {suspended && (
-        <section className="mt-8 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4">
+        <section className="flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 p-4">
           <AlertCircle className="mt-0.5 size-[18px] text-amber-700" aria-hidden />
           <div>
             <div className="text-sm font-extrabold text-amber-800">{t("leaveTitle")}</div>
-            <div className="text-xs text-amber-900/80">{t("leaveBody")}</div>
+            <div className="text-sm text-amber-900">{t("leaveBody")}</div>
           </div>
         </section>
       )}
-    </div>
+    </CarePage>
   );
 }

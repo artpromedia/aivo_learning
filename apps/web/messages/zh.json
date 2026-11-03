@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · 面向 {learner} 的照护者访问权限",
     "goals": {
-      "empty": "暂无可显示的目标",
-      "subtitle": "{learner} 的学习目标。仅供查看 — 只有家长和照护团队可以编辑。",
-      "title": "目标"
+        "empty": "暂无可显示的目标",
+        "sectionTitle": "当前目标",
+        "subtitle": "{learner} 的学习目标。仅供查看 — 只有家长和照护团队可以编辑。",
+        "statusUnknown": "尚未报告进度",
+        "title": "目标"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "按学科划分的掌握度",
       "subtitle": "{learner} 在各学科的成长情况。由 {inviter} 分享。",
       "title": "进度",
-      "winBody": "{learner} 的阅读提升了 18 分 — 这是迄今为止最好的进步。告诉他们你为他们骄傲吧！",
-      "winTitle": "本周亮点 🎉"
+      "winBody": "关于{learner}，这些亮点反映已记录的学习活动，并不代表经过测量的进步。",
+      "winTitle": "值得关注的学习活动"
     },
     "reports": {
       "empty": "暂无报告",
@@ -27636,6 +27638,9 @@
       "title": "自适应学习",
       "subtitle": "{learner} 的自适应学习进展——仅分享汇总事实，供你的照护角色参考。",
       "therapistSubtitle": "此来访者自适应学习情况的个案范围视图——仅包含汇总事实。",
+      "placementSectionTitle": "学习支持",
+      "overviewSectionTitle": "自适应学习概览",
+      "evidenceSectionTitle": "分享观察",
       "noLearnerTitle": "尚未选择学习者",
       "noLearnerBody": "一旦选择了你所支持的学习者，其自适应学习概览就会显示在这里。"
     },

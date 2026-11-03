@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · Betreuungszugang für {learner}",
     "goals": {
-      "empty": "Keine Ziele anzuzeigen",
-      "subtitle": "Lernziele von {learner}. Schreibgeschützt – nur das Elternteil und das Betreuungsteam können sie bearbeiten.",
-      "title": "Ziele"
+        "empty": "Keine Ziele anzuzeigen",
+        "sectionTitle": "Aktuelle Ziele",
+        "subtitle": "Lernziele von {learner}. Schreibgeschützt – nur das Elternteil und das Betreuungsteam können sie bearbeiten.",
+        "statusUnknown": "Fortschritt noch nicht gemeldet",
+        "title": "Ziele"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "Beherrschung nach Fach",
       "subtitle": "Wie sich {learner} über die Fächer hinweg entwickelt. Geteilt von {inviter}.",
       "title": "Fortschritt",
-      "winBody": "Das Lesen von {learner} stieg um 18 Punkte – der bisher beste Zuwachs. Sagen Sie ihnen, dass Sie stolz sind!",
-      "winTitle": "Erfolg dieser Woche 🎉"
+      "winBody": "Bei {learner} spiegeln diese Hinweise erfasste Lernaktivitäten wider, keine gemessenen Lernzuwächse.",
+      "winTitle": "Bemerkenswerte Lernaktivitäten"
     },
     "reports": {
       "empty": "Noch keine Berichte",
@@ -27636,6 +27638,9 @@
       "title": "Adaptives Lernen",
       "subtitle": "Wie adaptives Lernen für {learner} läuft — nur zusammengefasste Fakten, geteilt für Ihre Betreuungsrolle.",
       "therapistSubtitle": "Eine auf Ihre Fallliste beschränkte Ansicht des adaptiven Lernens dieses Klienten — nur zusammengefasste Fakten.",
+      "placementSectionTitle": "Lernunterstützung",
+      "overviewSectionTitle": "Überblick zum adaptiven Lernen",
+      "evidenceSectionTitle": "Beobachtung teilen",
       "noLearnerTitle": "Kein Lernender ausgewählt",
       "noLearnerBody": "Sobald ein Lernender, den Sie betreuen, ausgewählt ist, erscheint hier dessen adaptive Übersicht."
     },

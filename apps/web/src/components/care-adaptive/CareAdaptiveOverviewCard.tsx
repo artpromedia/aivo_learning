@@ -13,7 +13,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CalendarClock, ClipboardList, Sparkles } from "lucide-react";
+import { CalendarClock, ClipboardList, CloudOff, Sparkles } from "lucide-react";
 import { skillStateTone, type SourceEnvelope } from "@aivo/adaptive-states";
 import { StateChip } from "@/components/adaptive/StateChip";
 import { fetchCareOverview } from "./api";
@@ -47,7 +47,7 @@ function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-default bg-card p-4 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-4 ">
       <div className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-ink">
         {icon}
         {title}
@@ -70,9 +70,12 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
   }
   if (envelope.data == null) {
     return (
-      <div className="rounded-lg border border-dashed border-default bg-card p-5 text-center">
-        <p className="font-heading text-base font-bold text-ink">{t("unavailableTitle")}</p>
-        <p className="mt-1 text-sm text-muted">{t("unavailableBody")}</p>
+      <div className="flex items-start gap-3 rounded-md border border-default bg-surface p-4">
+        <CloudOff className="mt-0.5 size-4 shrink-0 text-ink-2" aria-hidden />
+        <div>
+          <p className="font-heading text-base font-bold text-ink">{t("unavailableTitle")}</p>
+          <p className="mt-1 text-sm text-ink-2">{t("unavailableBody")}</p>
+        </div>
       </div>
     );
   }
@@ -84,7 +87,7 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Tile
-        icon={<CalendarClock className="size-[16px] text-teal-600" aria-hidden />}
+        icon={<CalendarClock className="size-[16px] text-ink" aria-hidden />}
         title={t("reviewTitle")}
       >
         <div className="flex flex-wrap items-center gap-2">
@@ -136,7 +139,7 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
       </Tile>
 
       <Tile
-        icon={<ClipboardList className="size-[16px] text-violet-600" aria-hidden />}
+        icon={<ClipboardList className="size-[16px] text-action" aria-hidden />}
         title={t("planTitle")}
       >
         {o.plan.present ? (
@@ -149,7 +152,7 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
       </Tile>
 
       <Tile
-        icon={<Sparkles className="size-[16px] text-violet-600" aria-hidden />}
+        icon={<Sparkles className="size-[16px] text-action" aria-hidden />}
         title={t("practiceTitle", { days: o.practice.windowDays })}
       >
         {o.practice.completedLessons > 0 ? (

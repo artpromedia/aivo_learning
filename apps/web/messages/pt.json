@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · Acesso de cuidador para {learner}",
     "goals": {
-      "empty": "Nenhuma meta para exibir",
-      "subtitle": "Metas de aprendizagem de {learner}. Somente leitura — apenas o responsável e a equipe de cuidado podem editar.",
-      "title": "Metas"
+        "empty": "Nenhuma meta para exibir",
+        "sectionTitle": "Metas atuais",
+        "subtitle": "Metas de aprendizagem de {learner}. Somente leitura — apenas o responsável e a equipe de cuidado podem editar.",
+        "statusUnknown": "Progresso ainda não informado",
+        "title": "Metas"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "Domínio por disciplina",
       "subtitle": "Como {learner} está evoluindo nas disciplinas. Compartilhado por {inviter}.",
       "title": "Progresso",
-      "winBody": "A leitura de {learner} subiu 18 pontos — o melhor avanço até agora. Diga que você está orgulhoso!",
-      "winTitle": "Conquista da semana 🎉"
+      "winBody": "Para {learner}, estes destaques refletem atividades de aprendizagem registradas, não ganhos medidos.",
+      "winTitle": "Atividades para observar"
     },
     "reports": {
       "empty": "Nenhum relatório ainda",
@@ -27636,6 +27638,9 @@
       "title": "Aprendizagem adaptativa",
       "subtitle": "Como está a aprendizagem adaptativa de {learner} — apenas fatos agregados, compartilhados para a sua função de cuidado.",
       "therapistSubtitle": "Uma visão limitada à sua carga de casos sobre a aprendizagem adaptativa deste cliente — apenas fatos agregados.",
+      "placementSectionTitle": "Apoios à aprendizagem",
+      "overviewSectionTitle": "Visão geral da aprendizagem adaptativa",
+      "evidenceSectionTitle": "Compartilhar uma observação",
       "noLearnerTitle": "Nenhum aluno selecionado",
       "noLearnerBody": "Assim que um aluno que você apoia for selecionado, a visão geral adaptativa dele aparece aqui."
     },

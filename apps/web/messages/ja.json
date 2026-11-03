@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · {learner}の養育者アクセス",
     "goals": {
-      "empty": "表示する目標はありません",
-      "subtitle": "{learner}の学習目標。読み取り専用 — 編集できるのは保護者とケアチームのみです。",
-      "title": "目標"
+        "empty": "表示する目標はありません",
+        "sectionTitle": "現在の目標",
+        "subtitle": "{learner}の学習目標。読み取り専用 — 編集できるのは保護者とケアチームのみです。",
+        "statusUnknown": "進捗はまだ報告されていません",
+        "title": "目標"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "教科別の習熟度",
       "subtitle": "{learner}が各教科でどのように成長しているか。{inviter}が共有しています。",
       "title": "進捗",
-      "winBody": "{learner}の読解が18ポイント上昇しました — これまでで最高の伸びです。誇りに思っていることを伝えてあげてください！",
-      "winTitle": "今週の成果 🎉"
+      "winBody": "{learner}さんのハイライトは記録された学習活動を示すもので、測定された伸びを示すものではありません。",
+      "winTitle": "注目したい学習活動"
     },
     "reports": {
       "empty": "レポートはまだありません",
@@ -27636,6 +27638,9 @@
       "title": "アダプティブ学習",
       "subtitle": "{learner}さんのアダプティブ学習の状況です — 集計された事実のみを、あなたのケアの役割のために共有しています。",
       "therapistSubtitle": "このクライアントのアダプティブ学習について、ケースロードの範囲でご覧いただける情報です — 集計された事実のみです。",
+      "placementSectionTitle": "学習のサポート",
+      "overviewSectionTitle": "アダプティブ学習の概要",
+      "evidenceSectionTitle": "気づきを共有",
       "noLearnerTitle": "学習者が選択されていません",
       "noLearnerBody": "サポートしている学習者を選択すると、その学習者のアダプティブ概要がここに表示されます。"
     },

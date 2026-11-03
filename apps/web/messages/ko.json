@@ -22756,9 +22756,11 @@
     },
     "footer": "© Aivo Learning · {learner}님을 위한 보호자 액세스",
     "goals": {
-      "empty": "표시할 목표가 없습니다",
-      "subtitle": "{learner}님의 학습 목표입니다. 읽기 전용 — 부모와 케어 팀만 편집할 수 있습니다.",
-      "title": "목표"
+        "empty": "표시할 목표가 없습니다",
+        "sectionTitle": "현재 목표",
+        "subtitle": "{learner}님의 학습 목표입니다. 읽기 전용 — 부모와 케어 팀만 편집할 수 있습니다.",
+        "statusUnknown": "진행 상황이 아직 보고되지 않았습니다",
+        "title": "목표"
     },
     "home": {
       "cheers": [
@@ -22912,8 +22914,8 @@
       "masteryTitle": "과목별 숙달도",
       "subtitle": "{learner}님이 과목 전반에서 어떻게 성장하고 있는지 보여줍니다. {inviter}님이 공유했습니다.",
       "title": "진행 상황",
-      "winBody": "{learner}님의 읽기 점수가 18점 올랐습니다 — 지금까지 최고의 성장입니다. 자랑스럽다고 말해 주세요!",
-      "winTitle": "이번 주의 성과 🎉"
+      "winBody": "{learner}님의 하이라이트는 기록된 학습 활동을 나타내며, 측정된 향상을 의미하지 않습니다.",
+      "winTitle": "주목할 학습 활동"
     },
     "reports": {
       "empty": "아직 보고서가 없습니다",
@@ -27636,6 +27638,9 @@
       "title": "적응형 학습",
       "subtitle": "{learner}님의 적응형 학습 진행 상황이에요 — 돌봄 역할을 위해 종합된 사실만 공유돼요.",
       "therapistSubtitle": "담당 사례 범위 내에서 이 대상자의 적응형 학습을 보여주는 화면이에요 — 종합된 사실만 포함돼요.",
+      "placementSectionTitle": "학습 지원",
+      "overviewSectionTitle": "적응형 학습 개요",
+      "evidenceSectionTitle": "관찰 공유",
       "noLearnerTitle": "선택된 학습자가 없어요",
       "noLearnerBody": "지원하는 학습자를 선택하면 이곳에 적응형 개요가 표시돼요."
     },
