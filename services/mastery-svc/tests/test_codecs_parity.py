@@ -17,6 +17,7 @@ import json
 import math
 from pathlib import Path
 from types import SimpleNamespace
+from typing import ClassVar
 
 from mastery_svc.codecs import (
     KNOWN_TRENDS,
@@ -223,7 +224,7 @@ class TestCheckpointNoIndependentEstimate:
     not an ability of zero). Twin of the TS codec test: the decoder accepts
     it, never crashes, and never coerces it into a zero posterior."""
 
-    BASE = {
+    BASE: ClassVar[dict[str, object]] = {
         "n": 4,
         "independent": 0,
         "supported": 3,
