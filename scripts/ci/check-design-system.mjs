@@ -264,10 +264,6 @@ apps/web/src/components/learner/lesson-shell/WelcomeCard.tsx
 apps/web/src/components/learner/lesson-shell/WhyLessonChip.tsx
 apps/web/src/components/learner/lesson-shell/WhyLessonPanel.tsx
 apps/web/src/components/learner/lesson-shell/WhyThisChip.tsx
-apps/web/src/components/learner/lesson-shell/domain/comprehension.tsx
-apps/web/src/components/learner/lesson-shell/domain/honesty.tsx
-apps/web/src/components/learner/lesson-shell/domain/index.tsx
-apps/web/src/components/learner/lesson-shell/domain/surfaces.tsx
 apps/web/src/components/learner/lesson-shell/explainer/ExpandedExplanation.tsx
 apps/web/src/components/learner/lesson-shell/explainer/ExplainerCard.tsx
 apps/web/src/components/learner/lesson-shell/explainer/ExplainerPlayer.tsx
@@ -284,9 +280,6 @@ apps/mobile/src/components/stage/band/CoordinatePlaneNative.tsx
 apps/mobile/src/components/stage/band/FractionLineNative.tsx
 apps/mobile/src/components/stage/band/bandNativeUi.tsx
 apps/mobile/src/components/lessonShell.tsx
-apps/mobile/src/components/lessonShellComprehension.tsx
-apps/mobile/src/components/lessonShellDomain.tsx
-apps/mobile/src/components/lessonShellDomainSurfaces.tsx
 apps/mobile/src/components/lessonShellW2.tsx
 `.trim().split(/\s+/);
 const LEARNER_WAIVERS = new Map(

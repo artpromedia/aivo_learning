@@ -7,12 +7,14 @@ import { AudioLines, Lightbulb, ScanLine, UsersRound } from "lucide-react";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import {
   GALLERY_CARD_SKILL_IDS,
+  DOMAIN_TASK_GALLERY_FIXTURES,
   PATTERN_COVERAGE,
   projectSceneForClient,
   type ClientSceneSpec,
   type SceneSpec,
 } from "@aivo/content-pack";
-import { numericAnswerCorrect, type Step, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { numericAnswerCorrect, type ClientStep, type Step, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { DomainTaskPanel } from "@/components/learner/lesson-shell/domain";
 import {
   WorkbenchFrame,
   InteractiveCanvas,
@@ -39,7 +41,8 @@ const bandCards = [
   "band-fracline", "band-angle", "band-balance", "band-coordplot", "band-evidence", "band-funcgraph",
 ] as const;
 const stageCards = ["stage-register"] as const;
-const cardGroups = { kit: kitCards, band: bandCards, stage: stageCards } as const;
+const domainCards = DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId }) => cardId);
+const cardGroups = { kit: kitCards, band: bandCards, stage: stageCards, domain: domainCards } as const;
 const cardPaths: Record<string, string[]> = {
   "kit-frame": ["WorkbenchFrame.tsx", "Stepper.tsx", "LocaleNumberInput.tsx"],
   "kit-canvas": ["InteractiveCanvas.tsx"],
@@ -57,6 +60,14 @@ const cardPaths: Record<string, string[]> = {
   "band-evidence": ["EvidenceHighlighter.tsx"],
   "band-funcgraph": ["FunctionGrapher.tsx"],
   "stage-register": ["StageScene.tsx"],
+  ...Object.fromEntries(
+    DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId, schema }) => [
+      cardId,
+      [schema.startsWith("LANG-") || schema === "NOVA-WP@v1"
+        ? "domain/comprehension.tsx"
+        : "domain/surfaces.tsx"],
+    ]),
+  ),
 };
 
 type GalleryState = {
@@ -184,6 +195,13 @@ export default function LearningPatternsGallery({
   } as const;
 
   const patternBadges = (cardId: string) => {
+    const domainFixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    if (domainFixture) {
+      const coverage = PATTERN_COVERAGE.find((entry) =>
+        (entry.subDomains as readonly string[]).includes(domainFixture.schema),
+      );
+      return coverage ? [coverage.id] : [];
+    }
     const paths = cardPaths[cardId] ?? [];
     return PATTERN_COVERAGE.filter(({ web }) => web?.some((path) => paths.some((name) => path.endsWith(name))) ?? false)
       .map(({ id }) => id);
@@ -192,8 +210,11 @@ export default function LearningPatternsGallery({
   const renderCard = (cardId: string) => {
     const baseClass = "grid min-w-0 max-w-full content-start gap-3 rounded-xl border border-border-default bg-card p-4";
     const handleSubmission = (response: unknown) => setSubmissions((current) => ({ ...current, [cardId]: response }));
-    const title = t(`cards.${cardId}`);
-    const skillIds = cardId === "stage-register"
+    const domainFixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    const title = domainFixture ? t(`domain.schemaTitles.${cardId}`) : t(`cards.${cardId}`);
+    const skillIds = domainFixture
+      ? [domainFixture.schema]
+      : cardId === "stage-register"
       ? ["ccss-math.K.CC.B.5"]
       : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
     const localizedNumber = state.locale === "ar" ? "٠٫٥" : ["de", "fr", "es", "pt"].includes(state.locale) ? "0,5" : "0.5";
@@ -210,7 +231,7 @@ export default function LearningPatternsGallery({
       cardId === "kit-sort" ? t("stateLabels.sortPlaced", { placed: Object.keys(sortSelection).length, total: optionCount }) :
       cardId === "band-evidence" ? t("stateLabels.evidenceSelection") :
       cardId.startsWith("band-") ? t(`bandStates.${cardId}`) :
-      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : t("answerRule");
+      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture ? "" : t("answerRule");
     const content = (() => {
       if (cardId === "kit-frame") {
         return (
@@ -289,6 +310,32 @@ export default function LearningPatternsGallery({
           learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
           awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={handleSubmission} />;
       }
+      if (cardId.startsWith("domain-")) {
+        const fixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId)!;
+        const domainStep = fixture.step as unknown as ClientStep;
+        const presentationMode = {
+          STANDARD: "standard",
+          SUPPORTED: "supported",
+          LOW_VERBAL: "low_verbal",
+          NON_VERBAL: "non_verbal",
+          PRE_SYMBOLIC: "pre_symbolic",
+        }[state.level] as "standard" | "supported" | "low_verbal" | "non_verbal" | "pre_symbolic";
+        return (
+          <DomainTaskPanel
+            step={domainStep}
+          register={register}
+          presentationMode={presentationMode}
+          onRespond={() => undefined}
+          readAloud={() => undefined}
+          task={{
+            planVersion: 1,
+            resume: null,
+            requestSupport: async () => ({ kind: "unavailable" }),
+            saveDraft: async () => ({ kind: "unavailable" }),
+          } as never}
+        />
+        );
+      }
       const stagePrompt = t("prompts.stageQuestion");
       const stageScene = projectSceneForClient({
         sceneId: "gallery-k5-register", tutor: "nova", band: "k5", theme: "nova-world",
@@ -309,7 +356,7 @@ export default function LearningPatternsGallery({
     const badges = patternBadges(cardId);
     const scrollableSurface = cardId === "stage-register" || cardId === "kit-canvas";
     return (
-      <article key={cardId} className={`${baseClass} ${cardId === "stage-register" ? "col-span-full" : ""}`} data-pattern={cardId}>
+      <article key={cardId} className={`${baseClass} ${domainFixture ? "col-span-full w-full max-w-3xl justify-self-start" : cardId === "stage-register" ? "col-span-full" : ""}`} data-pattern={cardId}>
         <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>
         {badges.length > 0 && <div className="flex min-w-0 max-w-full flex-wrap gap-2" role="group" aria-label={t("servedPatterns")}>
           {badges.map((id) => <span key={id} className="max-w-full rounded-full border border-border-default px-2 py-1 [overflow-wrap:anywhere]">{id}</span>)}
@@ -317,7 +364,7 @@ export default function LearningPatternsGallery({
         <div className="flex min-w-0 max-w-full flex-wrap gap-2" role="group" aria-label={t("skill")}>
           {skillIds.map((id) => <span key={id} className="max-w-full rounded-full border border-border-default px-2 py-1 [overflow-wrap:anywhere]">{id}</span>)}
         </div>
-        <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {t(`rules.${cardId}`)}</p>
+        <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {domainFixture ? t("domain.answerRule") : t(`rules.${cardId}`)}</p>
         {state.level !== "STANDARD" && (
           <p className="flex items-center gap-2">
             {supported && <Lightbulb aria-hidden="true" size={16} />}
@@ -326,8 +373,8 @@ export default function LearningPatternsGallery({
             {t(`levelGuidance.${state.level}`)}
           </p>
         )}
-        {nonVerbal && <p>{t("partnerNote")}: {t("levelGuidance.partnerNote")}</p>}
-        <output className="min-w-0 max-w-full" aria-live="polite">{stateText}</output>
+        {nonVerbal && !domainFixture && <p>{t("partnerNote")}: {t("levelGuidance.partnerNote")}</p>}
+        {stateText ? <output className="min-w-0 max-w-full" aria-live="polite">{stateText}</output> : null}
         <div
           className={`min-w-0 max-w-full ${scrollableSurface ? "overflow-x-auto" : ""} ${cardId.startsWith("band-") ? "[contain:paint]" : ""}`}
           role={scrollableSurface ? "region" : undefined}
@@ -351,9 +398,12 @@ export default function LearningPatternsGallery({
       <section className="flex flex-wrap items-end gap-3" aria-label={t("controls")}>
         <label className="grid gap-1">{t("pattern")}<select className="min-h-11" value={state.pattern} onChange={(event) => setState({ ...state, pattern: event.target.value })}>
           <option value="all">{t("allPatterns")}</option>
-          {Object.entries(cardGroups).map(([group, ids]) => <optgroup key={group} label={t(`groups.${group}`)}>
-            <option value={group}>{t(`groups.${group}`)}</option>
-            {ids.map((id) => <option key={id} value={id}>{t(`cards.${id}`)}</option>)}
+          {Object.entries(cardGroups).map(([group, ids]) => <optgroup key={group} label={t(group === "domain" ? "domain.group" : `groups.${group}`)}>
+            <option value={group}>{t(group === "domain" ? "domain.group" : `groups.${group}`)}</option>
+            {ids.map((id) => {
+              const key = `cards.${id}`;
+              return <option key={id} value={id}>{t.has(key) ? t(key) : id}</option>;
+            })}
           </optgroup>)}
         </select></label>
         <label className="grid gap-1">{t("register")}<select className="min-h-11" value={state.register === "prek2" || state.register === "g35" ? "k5" : state.register} onChange={(event) => setState({ ...state, register: event.target.value === "k5" ? "g35" : event.target.value as GalleryState["register"] })}>
@@ -375,7 +425,7 @@ export default function LearningPatternsGallery({
         const cards = ids.filter((id) => selectedCards.includes(id));
         if (!cards.length) return null;
         return <section key={group} className="grid gap-4" aria-labelledby={`group-${group}`}>
-          <h2 id={`group-${group}`} className="text-xl font-semibold">{t(`groups.${group}`)}</h2>
+          <h2 id={`group-${group}`} className="text-xl font-semibold">{t(group === "domain" ? "domain.group" : `groups.${group}`)}</h2>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[834px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[1440px]:grid-cols-[repeat(3,minmax(0,1fr))]">{cards.map(renderCard)}</div>
         </section>;
       })}

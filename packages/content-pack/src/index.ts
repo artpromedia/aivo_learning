@@ -210,4 +210,7 @@ export {
 } from "./seeds/index.js";
 
 export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
-export { GALLERY_CARD_SKILL_IDS } from "./pattern-gallery-fixtures.js";
+export {
+  DOMAIN_TASK_GALLERY_FIXTURES,
+  GALLERY_CARD_SKILL_IDS,
+} from "./pattern-gallery-fixtures.js";

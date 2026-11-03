@@ -39,3 +39,12 @@
    expressed as render flags later — flags only, never learner-facing
    labels, levels, or diagnoses (matching the `RenderProfile` posture in
    `@aivo/lesson-shell`).
+
+## P1b domain-surface update
+
+Domain-task panels now expose STANDARD, SUPPORTED, LOW_VERBAL, NON_VERBAL and
+PRE_SYMBOLIC presentation variants; `safe_unknown` falls back to SUPPORTED.
+This closes the domain-panel presentation gap only, not the broader Stage
+variant gap or the separate Pre-Symbolic production route. Mobile
+`TutorStage` context wiring remains proposed in
+`docs/subject-screens/P1b/proposed-diffs.md`.

@@ -19,6 +19,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { ChoiceTiles, DomainFrame, DomainTextArea, DomainTextField, useDomainVariant } from "./domainKit";
 import type {
   SentencePayload,
   SentenceToken,
@@ -55,17 +56,15 @@ import { BAR_FIELDS, BAR_KINDS, emptyBar, getBarField, num, setBarField, typedMe
 import { browserDraftStore, clearDraft, loadDraft, saveLocalDraft, type DraftStore, type LoadedDraft } from "@/lib/comprehension-language/drafts";
 
 const btn =
-  "rounded-full bg-slate-700 px-4 py-2 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
+  "rounded-full  px-4 py-2 text-sm font-extrabold  focus-visible:outline-none focus-visible:ring-2  disabled:opacity-50";
 const ghost =
-  "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
-const card = "rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3";
+  "rounded-full border   px-3 py-1.5 text-xs font-extrabold  focus-visible:outline-none focus-visible:ring-2  disabled:opacity-50";
+const card = "domain-card rounded-xl px-4 py-3";
 const input =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500";
+  "w-full rounded-lg border   px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 ";
 const chip = (on: boolean) =>
-  `rounded-lg border px-3 py-1.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-40 ${
-    on ? "border-slate-700 bg-slate-700 text-white" : "border-slate-300 bg-white text-slate-800"
-  }`;
-const legendCls = "text-sm font-extrabold text-slate-800";
+  `domain-chip ${on ? "domain-chip-selected" : ""} rounded-lg border px-3 py-1.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 disabled:opacity-40`;
+const legendCls = "text-sm font-extrabold ";
 
 /* ------------------------------------------------------------------ */
 /* shared plumbing                                                      */
@@ -125,7 +124,7 @@ function DraftNote({ state }: { state: DraftState }) {
   const shown: ShownDraft | null = state === "idle" ? null : state;
   if (!shown) return null;
   return (
-    <p role="status" className="mt-1 text-xs text-slate-500">
+    <p role="status" className="mt-1 text-xs ">
       {tt(`draft.${shown}`)}
     </p>
   );
@@ -176,10 +175,10 @@ function ReceiptView({ receipt, feedback }: { receipt: TaskEvidenceReceipt; feed
   const rows = learnerDimensions(receipt);
   return (
     <div role="status" aria-live="polite" className={card}>
-      <p className="text-sm font-extrabold text-slate-800">{headline}</p>
-      {feedback ? <p className="mt-1 text-sm text-slate-700">{feedback}</p> : null}
+      <p className="text-sm font-extrabold ">{headline}</p>
+      {feedback ? <p className="mt-1 text-sm ">{feedback}</p> : null}
       {rows.length ? (
-        <ul className="mt-2 space-y-1 text-sm text-slate-700">
+        <ul className="mt-2 space-y-1 text-sm ">
           {rows.map((d) => (
             <li key={d.dimension}>
               <span aria-hidden="true">{STATUS_GLYPH[d.status] ?? "·"} </span>
@@ -200,7 +199,7 @@ export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; out
   const tt = useTranslations("domain.cl.ts");
   if (busy) {
     return (
-      <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-600">
+      <p role="status" aria-live="polite" className="mt-2 text-sm ">
         {t("state.submitting")}
       </p>
     );
@@ -218,7 +217,7 @@ export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; out
             ? tt("recordedNoReceipt")
             : t("state.retriable");
   return (
-    <div role="status" aria-live="polite" className={`${card} mt-2 text-sm text-slate-700`}>
+    <div role="status" aria-live="polite" className={`${card} mt-2 text-sm `}>
       {body}
       {outcome.kind === "error" ? (
         <button type="button" className={`${ghost} ms-2`} onClick={onRetry}>
@@ -233,10 +232,10 @@ export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; out
 function PromptText({ text, understanding }: { text: string; understanding: TaskUnderstanding | null }) {
   const pieces = promptPieces(text, understanding);
   return (
-    <p className="text-base leading-relaxed text-slate-900">
+    <p className="text-base leading-relaxed ">
       {pieces.map((p, i) =>
         p.demand ? (
-          <mark key={i} className="rounded bg-amber-100 px-0.5 text-slate-900 underline decoration-dotted underline-offset-4">
+          <mark key={i} className="rounded  px-0.5  underline decoration-dotted underline-offset-4">
             {p.text}
           </mark>
         ) : p.question ? (
@@ -309,27 +308,29 @@ export function TaskSupports({
         ))}
       </div>
       {served.map((s) => (
-        <p key={s.id} className="mt-2 text-sm text-slate-800">
+        <p key={s.id} className="mt-2 text-sm ">
           {s.text}
         </p>
       ))}
       {note ? (
-        <p role="status" className="mt-1 text-xs text-slate-600">
+        <p role="status" className="mt-1 text-xs ">
           {note}
         </p>
       ) : null}
-      <p className="mt-1 text-xs text-slate-500">{t("supports.noted")}</p>
+      <p className="mt-1 text-xs ">{t("supports.noted")}</p>
     </div>
   );
 }
 
 function Choices({
+  variant,
   legend,
   name,
   options,
   value,
   onChange,
 }: {
+  variant: ReturnType<typeof useDomainVariant>;
   legend: string;
   name: string;
   options: ReadonlyArray<{ id: string; text: string }>;
@@ -337,17 +338,16 @@ function Choices({
   onChange: (id: string) => void;
 }) {
   return (
-    <fieldset className="mt-2">
-      <legend className={legendCls}>{legend}</legend>
-      <div className="mt-1 flex flex-col gap-1">
-        {options.map((o) => (
-          <label key={o.id} className="flex items-center gap-2 text-sm text-slate-800">
-            <input type="radio" name={name} checked={value === o.id} onChange={() => onChange(o.id)} />
-            {o.text}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <ChoiceTiles
+      variant={variant}
+      legend={legend}
+      options={options.map((option) => ({ value: option.id, label: option.text }))}
+      value={value ?? ""}
+      testIdPrefix={name}
+      onChange={(selected) => {
+        if (typeof selected === "string") onChange(selected);
+      }}
+    />
   );
 }
 
@@ -366,6 +366,7 @@ export function WordProblemSurface(ctx: DomainTaskCtx) {
 function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<WordProblemPayload> }) {
   const t = useTranslations("domain.cl");
   const tt = useTranslations("domain.cl.ts");
+  const variant = useDomainVariant(ctx);
   const p = task.payload;
   const stages = p.stages;
   const draft = useTaskDraft<{ response: WpWork }>(ctx, task.ref);
@@ -418,6 +419,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
       <>
         {p.questionChoices?.length ? (
           <Choices
+            variant={variant}
             legend={t("wp.prompt.understand")}
             name={`${task.ref.stepId}-q`}
             options={p.questionChoices}
@@ -425,26 +427,17 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
             onChange={(id) => update({ understand: { ...work.understand, choiceId: id } })}
           />
         ) : null}
-        <fieldset className="mt-3">
-          <legend className={legendCls}>{t("wp.questionPart")}</legend>
-          <div className="mt-1 flex flex-col gap-1">
-            {p.problem.segments.map((s) => (
-              <label key={s.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={segs.has(s.id)}
-                  onChange={() => {
-                    const n = new Set(segs);
-                    if (n.has(s.id)) n.delete(s.id);
-                    else n.add(s.id);
-                    update({ understand: { ...work.understand, segmentIds: [...n] } });
-                  }}
-                />
-                {s.text}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ChoiceTiles
+          variant={variant}
+          legend={t("wp.questionPart")}
+          multiple
+          options={p.problem.segments.map((segment) => ({ value: segment.id, label: segment.text }))}
+          value={[...segs]}
+          testIdPrefix={`${task.ref.stepId}-segment`}
+          onChange={(selected) => {
+            if (Array.isArray(selected)) update({ understand: { ...work.understand, segmentIds: selected } });
+          }}
+        />
       </>
     );
   } else if (current === "facts") {
@@ -459,13 +452,10 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
               setFacts({ quantities: value == null ? rest : [...rest, { segmentId: s.id, value, ...(unit ? { unit } : {}) }] });
             };
             return (
-              <div key={s.id} className="rounded-lg border border-slate-200 bg-white p-2">
-                <p className="text-sm text-slate-800">{s.text}</p>
+              <div key={s.id} className="rounded-lg border   p-2">
+                <p className="text-sm ">{s.text}</p>
                 <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                  <label className="block">
-                    <span className="text-xs font-bold text-slate-600">{tt("wp.number")}</span>
-                    <input className={input} inputMode="decimal" value={q?.value ?? ""} onChange={(e) => setQ(num(e.target.value), q?.unit)} />
-                  </label>
+                  <DomainTextField register={variant.register} label={tt("wp.number")} type="number" value={q?.value == null ? "" : String(q.value)} onChange={(value) => setQ(num(value), q?.unit)} />
                   {unitSelect(q?.unit, (u) => setQ(q?.value ?? null, u), t("wp.unit"))}
                   <label className="flex items-center gap-2 text-sm">
                     <input
@@ -498,6 +488,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
     body = (
       <>
         <Choices
+          variant={variant}
           legend={tt("wp.representPrompt")}
           name={`${task.ref.stepId}-rep`}
           options={p.representations.map((r) => ({ id: r, text: tt(`wp.rep.${r}`) }))}
@@ -505,18 +496,19 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
           onChange={(k) => update({ represent: { kind: k as NonNullable<WpWork["represent"]>["kind"] } })}
         />
         {rep?.kind === "equation" ? (
-          <label className="mt-2 block">
-            <span className={legendCls}>{tt("wp.equations")}</span>
-            <textarea
-              className={input}
-              rows={2}
+          <div className="mt-2">
+            <DomainTextArea
+              register={variant.register}
+              label={tt("wp.equations")}
+              minRows={2}
               value={(rep.equations ?? []).join("\n")}
-              onChange={(e) => update({ represent: { ...rep, equations: e.target.value.split("\n").filter((l) => l.trim()).slice(0, 4) } })}
+              onChange={(value) => update({ represent: { ...rep, equations: value.split("\n").filter((l) => l.trim()).slice(0, 4) } })}
             />
-          </label>
+          </div>
         ) : rep?.kind === "bar_model" ? (
           <div className="mt-2">
             <Choices
+              variant={variant}
               legend={tt("wp.barKind")}
               name={`${task.ref.stepId}-bar`}
               options={BAR_KINDS.map((k) => ({ id: k, text: tt(`wp.bar.${k}`) }))}
@@ -526,27 +518,27 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
             {rep.bar ? (
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {BAR_FIELDS[rep.bar.kind].map(({ field: f, key: fk }) => (
-                  <label key={f} className="block">
-                    <span className="text-xs font-bold text-slate-600">{tt(`wp.barField.${fk}`)}</span>
-                    <input
-                      className={input}
-                      inputMode="decimal"
-                      value={getBarField(rep.bar!, f) ?? ""}
-                      onChange={(e) => update({ represent: { ...rep, bar: setBarField(rep.bar!, f, num(e.target.value)) } })}
-                    />
-                  </label>
+                  <DomainTextField
+                    key={f}
+                    register={variant.register}
+                    label={tt(`wp.barField.${fk}`)}
+                    type="number"
+                    value={getBarField(rep.bar!, f) == null ? "" : String(getBarField(rep.bar!, f))}
+                    onChange={(value) => update({ represent: { ...rep, bar: setBarField(rep.bar!, f, num(value)) } })}
+                  />
                 ))}
               </div>
             ) : null}
           </div>
         ) : rep ? (
-          <p className="mt-2 text-sm text-slate-600">{tt("wp.repOwn")}</p>
+          <p className="mt-2 text-sm ">{tt("wp.repOwn")}</p>
         ) : null}
       </>
     );
   } else if (current === "strategy") {
     body = p.strategyChoices?.length ? (
       <Choices
+        variant={variant}
         legend={t("wp.strategy")}
         name={`${task.ref.stepId}-st`}
         options={p.strategyChoices}
@@ -560,10 +552,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
       <fieldset className="mt-2">
         <legend className={legendCls}>{t("wp.prompt.solve")}</legend>
         <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <label className="block">
-            <span className="text-xs font-bold text-slate-600">{t("wp.answer")}</span>
-            <input className={input} inputMode="decimal" value={s.value ?? ""} disabled={!!s.notEnoughInfo} onChange={(e) => update({ solve: { ...s, value: num(e.target.value) } })} />
-          </label>
+          <DomainTextField register={variant.register} label={t("wp.answer")} type="number" disabled={!!s.notEnoughInfo} value={s.value == null ? "" : String(s.value)} onChange={(value) => update({ solve: { ...s, value: num(value) } })} />
           {unitSelect(s.unit, (u) => update({ solve: { ...s, unit: u } }), t("wp.unit"))}
         </div>
         {p.allowNotEnoughInfo ? (
@@ -579,29 +568,27 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
     body = (
       <>
         {p.checkChoices?.length ? (
-          <Choices legend={t("wp.prompt.check")} name={`${task.ref.stepId}-c`} options={p.checkChoices} value={c.choiceId} onChange={(id) => update({ check: { ...c, choiceId: id } })} />
+          <Choices variant={variant} legend={t("wp.prompt.check")} name={`${task.ref.stepId}-c`} options={p.checkChoices} value={c.choiceId} onChange={(id) => update({ check: { ...c, choiceId: id } })} />
         ) : null}
-        <label className="mt-2 block">
-          <span className={legendCls}>{t("wp.explain")}</span>
-          <textarea
-            className={input}
-            rows={2}
-            value={c.explanation?.text ?? ""}
-            onChange={(e) => {
-              const text = e.target.value;
-              const { explanation: _drop, ...rest } = c;
-              update({ check: text.trim() ? { ...rest, explanation: { text } } : rest });
-            }}
-          />
-        </label>
+        <DomainTextArea
+          register={variant.register}
+          label={t("wp.explain")}
+          minRows={2}
+          value={c.explanation?.text ?? ""}
+          onChange={(text) => {
+            const { explanation: _drop, ...rest } = c;
+            update({ check: text.trim() ? { ...rest, explanation: { text } } : rest });
+          }}
+        />
       </>
     );
   }
 
   return (
+    <DomainFrame variant={variant} title={t("wp.original")} prompt={p.problem.text} testId="nova-wp">
     <section className="mt-3 space-y-3" aria-label={t("wp.original")}>
       <div className={card}>
-        <p className="text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("wp.original")}</p>
+        <p className="text-xs font-extrabold uppercase tracking-wide ">{t("wp.original")}</p>
         <PromptText text={p.problem.text} understanding={understanding} />
       </div>
       <TaskSupports ctx={ctx} taskRef={task.ref} supports={p.supports} readText={p.problem.text} lang={p.language.instruction} />
@@ -617,7 +604,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
         </ol>
       </nav>
       <div className={card}>
-        <h3 ref={headingRef} tabIndex={-1} className="rounded text-base font-extrabold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+        <h3 ref={headingRef} tabIndex={-1} className="rounded text-base font-extrabold  focus:outline-none focus-visible:ring-2 ">
           {tt(`wp.stage.${current}`)}
         </h3>
         {body}
@@ -641,6 +628,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
       </div>
       <TaskOutcomeView busy={busy} outcome={outcome} onRetry={retry} />
     </section>
+    </DomainFrame>
   );
 }
 
@@ -649,12 +637,14 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
 /* ------------------------------------------------------------------ */
 
 export function ComposerEditor({
+  variant,
   state,
   dispatch,
   bank,
   canTokens,
   canText,
 }: {
+  variant: ReturnType<typeof useDomainVariant>;
   state: ComposerState;
   dispatch: React.Dispatch<ComposerAction>;
   bank: readonly SentenceToken[];
@@ -670,26 +660,30 @@ export function ComposerEditor({
   return (
     <div className="mt-3">
       {canTokens && canText ? (
-        <div role="radiogroup" aria-label={t("methodAria")} className="flex flex-wrap gap-2">
-          <button type="button" role="radio" aria-checked={!typed} className={chip(!typed)} onClick={() => dispatch({ type: "setMethod", method: "tokens" })}>
-            {t("method.chips")}
-          </button>
-          <button type="button" role="radio" aria-checked={typed} className={chip(typed)} onClick={() => dispatch({ type: "setMethod", method: "text" })}>
-            {t("method.typed")}
-          </button>
-        </div>
+        <ChoiceTiles
+          variant={variant}
+          legend={t("methodAria")}
+          options={[
+            { value: "tokens", label: t("method.chips") },
+            { value: "text", label: t("method.typed") },
+          ]}
+          value={typed ? "text" : "tokens"}
+          testIdPrefix="lang-method"
+          onChange={(method) => {
+            if (typeof method === "string") dispatch({ type: "setMethod", method: method as "tokens" | "text" });
+          }}
+        />
       ) : null}
       {typed ? (
-        <label className="mt-2 block">
-          <span className={legendCls}>{t("yourSentence")}</span>
-          <textarea className={input} rows={2} value={state.text} onChange={(e) => dispatch({ type: "setText", text: e.target.value })} />
-        </label>
+        <div className="mt-2">
+          <DomainTextArea register={variant.register} label={t("yourSentence")} value={state.text} minRows={2} onChange={(text) => dispatch({ type: "setText", text })} />
+        </div>
       ) : (
         <>
           <p className={`${legendCls} mt-2`}>{t("yourSentence")}</p>
-          <ol aria-label={t("yourSentence")} className="mt-1 flex min-h-[44px] flex-wrap gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-2">
+          <ol aria-label={t("yourSentence")} style={{ minHeight: `var(--register-${variant.register}-target)` }} className="mt-1 flex flex-wrap gap-2 rounded-lg border border-dashed p-2">
             {total === 0 ? (
-              <li className="text-sm text-slate-500">{t("empty")}</li>
+              <li className="text-sm ">{t("empty")}</li>
             ) : (
               state.tokens.map((tok, i) => (
                 <li key={tok.instanceId} className="flex items-center gap-1" aria-label={t("tokenAria", { word: tok.text, n: i + 1, total })}>
@@ -775,6 +769,7 @@ export function TenseTimeSurface(ctx: DomainTaskCtx) {
 function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<SentencePayload | TensePayload> }) {
   const t = useTranslations("domain.cl");
   const tt = useTranslations("domain.cl.ts");
+  const variant = useDomainVariant(ctx);
   const p = task.payload;
   const tense = p.family === "tense" ? p : null;
   const bank = p.tokens ?? [];
@@ -815,13 +810,14 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
   const readText = [p.prompt, p.stimulus.text].filter(Boolean).join(" ");
 
   return (
+    <DomainFrame variant={variant} title={t("check")} prompt={p.prompt} testId="language-task">
     <section className="mt-3 space-y-3">
       <div className={card}>
         <PromptText text={p.prompt} understanding={understanding} />
-        {p.stimulus.imageRef && p.stimulus.alt ? <p className="mt-2 text-sm text-slate-700">{t("imageDescribed", { alt: p.stimulus.alt })}</p> : null}
-        {p.stimulus.text ? <p className="mt-2 text-sm text-slate-700">{p.stimulus.text}</p> : null}
+        {p.stimulus.imageRef && p.stimulus.alt ? <p className="mt-2 text-sm ">{t("imageDescribed", { alt: p.stimulus.alt })}</p> : null}
+        {p.stimulus.text ? <p className="mt-2 text-sm ">{p.stimulus.text}</p> : null}
         {p.model ? (
-          <p className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
+          <p className="mt-2 rounded-lg border   px-3 py-2 text-sm">
             <span className="font-extrabold">{tt("model")} </span>
             {p.model.text}
           </p>
@@ -857,32 +853,30 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
           </ul>
         ) : null}
         {p.connectives?.length ? (
-          <Choices legend={tt("connective")} name={`${task.ref.stepId}-conn`} options={p.connectives} value={connectiveId} onChange={setConnectiveId} />
+          <Choices variant={variant} legend={tt("connective")} name={`${task.ref.stepId}-conn`} options={p.connectives} value={connectiveId} onChange={setConnectiveId} />
         ) : null}
         {isChoice ? (
-          <Choices legend={t("tense.choose")} name={`${task.ref.stepId}-ch`} options={p.choices!} value={choiceId} onChange={setChoiceId} />
+          <Choices variant={variant} legend={t("tense.choose")} name={`${task.ref.stepId}-ch`} options={p.choices!} value={choiceId} onChange={setChoiceId} />
         ) : isFrame ? (
           <div role="group" aria-label={t("frameAria")} className="mt-2 flex flex-wrap items-center gap-2 text-base">
             {p.frame!.parts.map((part, i) =>
               part.kind === "text" ? (
                 <span key={i}>{part.text}</span>
               ) : (
-                <label key={part.id} className="inline-block">
-                  <span className="sr-only">{tt(`guide.${part.guide ?? "blank"}`)}</span>
-                  <input
-                    className={`${input} w-32`}
-                    placeholder={tt(`guide.${part.guide ?? "blank"}`)}
-                    value={slots[part.id] ?? ""}
-                    onChange={(e) => setSlots((s) => ({ ...s, [part.id]: e.target.value }))}
-                  />
-                </label>
+                <DomainTextField
+                  key={part.id}
+                  register={variant.register}
+                  label={tt(`guide.${part.guide ?? "blank"}`)}
+                  value={slots[part.id] ?? ""}
+                  onChange={(value) => setSlots((s) => ({ ...s, [part.id]: value }))}
+                />
               ),
             )}
           </div>
         ) : canTokens || canText ? (
-          <ComposerEditor state={composer} dispatch={dispatch} bank={bank} canTokens={canTokens} canText={canText} />
+          <ComposerEditor variant={variant} state={composer} dispatch={dispatch} bank={bank} canTokens={canTokens} canText={canText} />
         ) : (
-          <p className="text-sm text-slate-600">{tt("noMethod")}</p>
+          <p className="text-sm ">{tt("noMethod")}</p>
         )}
         <div className="mt-3">
           <button type="button" className={btn} disabled={busy || !canSend} onClick={send}>
@@ -893,5 +887,6 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
       </div>
       <TaskOutcomeView busy={busy} outcome={outcome} onRetry={retry} />
     </section>
+    </DomainFrame>
   );
 }

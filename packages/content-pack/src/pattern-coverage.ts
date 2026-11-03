@@ -1,4 +1,4 @@
-export const PATTERN_COVERAGE = [
+const BASE_PATTERN_COVERAGE = [
   { id: "P-NUMLINE", name: "Number line", subjects: ["Math", "Science"], subDomains: ["fractions", "scales"], bands: ["prek2", "g35", "g68", "g912"], status: "band-activity", web: ["apps/web/src/components/learner/stage/band/FractionLine.tsx"], native: ["apps/mobile/src/components/stage/band/FractionLineNative.tsx"], answerRule: "Exact rational position on the authored number line.", tests: ["apps/web/src/components/learner/stage/StageScene.choice.test.tsx"], exemplars: ["ccss-math.3.NF.A.1"], owningSession: "P1a" },
   { id: "P-TRAY", name: "Manipulative tray", subjects: ["Math", "Science"], subDomains: ["counting", "place value", "sorting"], bands: ["prek2", "g35", "g68"], status: "kit", web: ["apps/web/src/components/learner/stage/StageScene.tsx"], native: ["apps/mobile/src/components/stage/StageSceneNative.tsx"], answerRule: "Server grades the submitted choice against the scene answer.", tests: ["apps/web/src/components/learner/stage/StageScene.choice.test.tsx"], exemplars: ["ccss-math.K.CC.A.1","ccss-math.K.CC.B.5"], owningSession: "P1a" },
   { id: "P-SORT", name: "Sort bins", subjects: ["Math", "Science", "Reading"], subDomains: ["classification", "vocabulary"], bands: ["prek2", "g35", "g68", "g912"], status: "kit", web: ["apps/web/src/components/learner/stage/kit/SortBins.tsx"], native: ["apps/mobile/src/components/stage/kit/SortBinsNative.tsx"], answerRule: "Assignment matches any accepted item-to-bin map.", tests: ["apps/web/src/components/learner/stage/kit/workbenchKit.test.tsx", "apps/mobile/src/__tests__/components/workbenchKitNative.test.tsx"], exemplars: ["ccss-math.K.MD.B.3","ngss.2-PS1-1"], owningSession: "P1a" },
@@ -25,5 +25,54 @@ export const PATTERN_COVERAGE = [
   { id: "P-MOVE", name: "Movement counter", subjects: ["PE"], subDomains: ["motor skills"], bands: ["prek2", "g35"], status: "domain-task", web: ["apps/web/src/components/learner/lesson-shell/StepActivity.tsx"], native: ["apps/mobile/src/components/lessonShell.tsx"], answerRule: "Learner-paced participation; no timer.", tests: [], exemplars: ["shape.k2.s1.balance","shape.pe.s1.5"], owningSession: "P1b" },
   { id: "P-CHOICE", name: "Audio-first picture choice", subjects: ["Reading", "Speech", "World languages"], subDomains: ["phonics", "AAC", "vocabulary"], bands: ["prek2", "g35", "g68", "g912"], status: "domain-task", web: ["apps/web/src/components/learner/stage/StageScene.tsx"], native: ["apps/mobile/src/components/stage/StageSceneNative.tsx"], answerRule: "Server grades the chosen authored option.", tests: ["apps/web/src/components/learner/stage/StageScene.choice.test.tsx"], exemplars: ["ccss-ela.2.RI.2","asha.speech.K.vocabulary","actfl.nl.com.greet"], owningSession: "P1a" },
 ] as const;
+
+const DOMAIN_TASK_COVERAGE = [
+  ["NOVA-RATIO@v1", "NOVA ratio table"],
+  ["SAGE-DEC@v1", "SAGE decoding"],
+  ["SAGE-FLU@v1", "SAGE fluency"],
+  ["SAGE-COMP@v1", "SAGE comprehension"],
+  ["SAGE-WRI@v1", "SAGE writing"],
+  ["ECHO-COMM@v1", "ECHO communication"],
+  ["PIXEL-CODE@v1", "PIXEL coding"],
+  ["MUSE-PROC@v1", "MUSE process"],
+  ["SPARK-POE@v1", "SPARK prediction"],
+  ["CHR-SEQ@v1", "CHRONO sequence"],
+  ["CHR-SRC@v1", "CHRONO sources"],
+  ["ATL-MAP@v1", "ATLAS map"],
+  ["CAD-BEAT@v1", "CADENCE beat"],
+  ["CAD-NOTE@v1", "CADENCE notation"],
+  ["VIG-HLTH@v1", "VIGOR wellbeing"],
+  ["LING-L@v1", "LINGUA listening"],
+  ["LING-R@v1", "LINGUA reading"],
+  ["LING-S@v1", "LINGUA speaking"],
+  ["LING-W@v1", "LINGUA writing"],
+  ["FRG-OUT@v1", "FORGE output"],
+  ["FRG-PROC@v1", "FORGE process"],
+  ["COMP-SEQ@v1", "COMPASS sequence"],
+  ["HAR-ID@v1", "HARMONY identification"],
+  ["NOVA-WP@v1", "NOVA word problem"],
+  ["LANG-SENT@v1", "Language sentence"],
+  ["LANG-TENSE@v1", "Language tense"],
+] as const;
+
+const domainTaskCoverage = DOMAIN_TASK_COVERAGE.map(([schema, name]) => ({
+  id: `P-DOMAIN${schema.replace(/@v\d+$/, "").replace(/[^A-Z]/g, "")}`,
+  name,
+  subjects: ["Learning"],
+  subDomains: [schema],
+  bands: ["prek2", "g35", "g68", "g912"],
+  status: "domain-task",
+  web: ["apps/web/src/components/learner/lesson-shell/domain/surfaces.tsx"],
+  native: ["apps/mobile/src/components/lessonShellDomainSurfaces.tsx"],
+  answerRule: `Submits { schema: "${schema}", value }; server remains the scoring authority.`,
+  tests: [
+    "apps/web/src/components/learner/lesson-shell/domain/DomainTaskMatrix.test.tsx",
+    "apps/mobile/src/__tests__/components/lessonShellDomainMatrix.test.tsx",
+  ],
+  exemplars: [],
+  owningSession: "P1b",
+}));
+
+export const PATTERN_COVERAGE = [...BASE_PATTERN_COVERAGE, ...domainTaskCoverage] as const;
 
 export type PatternCoverageEntry = (typeof PATTERN_COVERAGE)[number];

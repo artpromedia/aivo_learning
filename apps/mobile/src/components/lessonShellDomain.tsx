@@ -4,7 +4,7 @@
  * unknown schema → honest "general practice" note (domain.genericFallback).
  */
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
 import type { AnswerResponse, ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
@@ -18,6 +18,14 @@ import { C as TC } from "@mobile/theme";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
 import { type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
+import type { DomainSurfaceVariant } from "@aivo/lesson-shell";
+import {
+  type AgeBand,
+  type LearnerPresentationMode,
+} from "@aivo/learner-ui/presentation";
+import { DomainFrame, DomainPressable as Pressable, DomainText as Text, DomainTextInput as TextInput, HearButton, useDomainVariant } from "./lessonShellDomainKit";
+
+export { useDomainVariant } from "./lessonShellDomainKit";
 
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
 export interface TaskSupportCtx {
@@ -29,6 +37,9 @@ export interface TaskSupportCtx {
 
 export interface DomainTaskCtx {
   step: Step;
+  register?: AgeBand;
+  presentationMode?: LearnerPresentationMode;
+  variant?: DomainSurfaceVariant;
   surfaceScope?: SurfaceScope;
   /** Resolves with the shared hook's outcome for receipt-rendering surfaces. */
   onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
@@ -36,6 +47,50 @@ export interface DomainTaskCtx {
   readAloud?: (text: string, opts?: { lang?: string }) => void;
   task?: TaskSupportCtx;
   submissionPending?: boolean;
+}
+
+export type DomainPresentation = Pick<DomainTaskCtx, "register" | "presentationMode">;
+
+export const DomainPresentationContext = React.createContext<DomainPresentation>({
+  presentationMode: "safe_unknown",
+});
+
+function DomainVariantFrame({
+  ...props
+}: DomainTaskCtx & { t: (key: string) => string; children: React.ReactNode }) {
+  const computedVariant = useDomainVariant(props);
+  const variant = props.variant ?? computedVariant;
+  const payload = props.step.domainTask?.payload as Record<string, unknown> | undefined;
+  const problem = payload?.problem as { text?: unknown } | undefined;
+  const listedTarget =
+    props.step.domainTask?.schema === "SAGE-DEC@v1" &&
+    variant.audioFirst &&
+    typeof payload?.target === "string" &&
+    Array.isArray(payload.words) &&
+    (payload.words as unknown[]).includes(payload.target);
+  const prompt = listedTarget
+    ? props.t("learningPatterns.domain.listenThenTapWord")
+    : props.step.prompt ??
+      (typeof payload?.prompt === "string" ? payload.prompt : undefined) ??
+      (typeof payload?.audioScript === "string" ? payload.audioScript : undefined) ??
+      (typeof payload?.passage === "string" ? payload.passage : undefined) ??
+      (typeof problem?.text === "string" ? problem.text : "");
+  const shortPrompt = listedTarget
+    ? prompt
+    : typeof payload?.shortPrompt === "string"
+      ? payload.shortPrompt
+      : undefined;
+  return (
+    <DomainFrame
+      variant={variant}
+      title={props.t("learningPatterns.domain.group")}
+      prompt={prompt}
+      shortPrompt={shortPrompt}
+      testID="domain-variant-frame"
+    >
+      {props.children}
+    </DomainFrame>
+  );
 }
 
 const C = { ink: TC.warmInk, soft: TC.warmInkSoft, emerald: TC.successInk, emeraldBg: TC.successWash, indigo: TC.indigoMid, slate: TC.slateInkMid };
@@ -87,7 +142,8 @@ export function GenericDomainTask({ onRespond, submissionPending, t }: DomainTas
   );
 }
 
-function LinguaSurface({ step, onRespond, submissionPending, t }: DomainTaskCtx & { t: (k: string) => string }) {
+function LinguaSurface(ctx: DomainTaskCtx & { t: (k: string) => string }) {
+  const { step, onRespond, submissionPending, t } = ctx;
   const p = step.domainTask!.payload as { prompt?: string; rubricNote?: string };
   const track =
     step.domainTask!.schema === "LING-L@v1" ? "listen" : step.domainTask!.schema === "LING-R@v1" ? "read"
@@ -96,6 +152,14 @@ function LinguaSurface({ step, onRespond, submissionPending, t }: DomainTaskCtx 
   return (
     <View testID="lingua-surface" style={[s.generic, { borderColor: TC.successAccentMint, backgroundColor: C.emeraldBg }]}>
       <Text style={s.prompt}>{p.prompt ?? t(`lingua.prompt.${track}`)}</Text>
+      {track === "listen" ? (
+        <HearButton
+          readAloud={ctx.readAloud}
+          text={(p as { targetUtterance?: string }).targetUtterance ?? p.prompt ?? ""}
+          label={t("learningPatterns.domain.hearWord")}
+          testID="lingua-hear"
+        />
+      ) : null}
       {track === "read" ? <Text style={s.note}>{t("lingua.readNoAloud")}</Text> : null}
       {track === "speak" ? <Text style={s.note}>{p.rubricNote ?? t("lingua.speakRubric")}</Text> : null}
       <TextInput
@@ -147,9 +211,17 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 };
 
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
-  if (!props.step.domainTask) return null;
+  const presentation = React.useContext(DomainPresentationContext);
+  const effectiveProps: DomainTaskCtx & { t: (k: string) => string } = {
+    ...props,
+    register: props.register ?? presentation.register,
+    presentationMode:
+      props.presentationMode ?? presentation.presentationMode ?? "safe_unknown",
+  };
+  const variant = useDomainVariant(effectiveProps);
+  if (!effectiveProps.step.domainTask) return null;
   // Served pin unused until P8b canonical apply: canonical answer is the only write.
-  return <CanonicalDomainTask {...props} />;
+  return <CanonicalDomainTask {...effectiveProps} variant={variant} />;
 }
 
 function CanonicalDomainTask(props: DomainTaskCtx & { t: (k: string) => string }) {
@@ -166,9 +238,15 @@ function CanonicalDomainTask(props: DomainTaskCtx & { t: (k: string) => string }
     props.step.domainTask!.schema === TS_SCHEMAS.tense
   ) {
     const Renderer = Surface ?? GenericDomainTask;
-    return <Renderer {...props} />;
+    return (
+      <DomainVariantFrame {...props}>
+        <Renderer {...props} />
+      </DomainVariantFrame>
+    );
   }
-  return <DomainSubmitPanel key={taskIdentity} Renderer={Surface ?? GenericDomainTask} {...props} />;
+  return (
+    <DomainSubmitPanel key={taskIdentity} Renderer={Surface ?? GenericDomainTask} {...props} />
+  );
 }
 
 type MobileEvidenceTier =
@@ -258,6 +336,7 @@ function DomainSubmitPanel({
   const capability = CAPABILITIES[schema];
   const tier = outcome.kind === "verdict" ? evidenceTierForAnswer(outcome.response) : null;
   return (
+    <DomainVariantFrame {...props}>
     <View testID="domain-submit-surface">
       <Renderer {...props} onRespond={submit} submissionPending={outcome.kind === "pending"} />
       {capability ? (
@@ -281,21 +360,22 @@ function DomainSubmitPanel({
         </Text>
       ) : null}
     </View>
+    </DomainVariantFrame>
   );
 }
 const s = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
-  chipTxt: { fontSize: 12, fontWeight: "800", color: TC.infoInkSky },
+  chipTxt: { fontWeight: "800", color: TC.infoInkSky },
   trackRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
-  trackTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
+  trackTxt: { fontWeight: "700", color: C.slate },
   swap: { borderRadius: 12, backgroundColor: TC.warnWashAmber, paddingHorizontal: 12, paddingVertical: 8 },
-  swapTxt: { fontSize: 12.5, fontWeight: "700", color: TC.warnInk },
+  swapTxt: { fontWeight: "700", color: TC.warnInk },
   generic: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateSurface, padding: 14 },
-  genericTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
-  prompt: { fontSize: 14, fontWeight: "800", color: C.ink },
-  note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 4 },
-  input: { marginTop: 8, borderWidth: 1, borderColor: TC.successAccentMint, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: TC.card },
+  genericTxt: { fontWeight: "700", color: C.slate },
+  prompt: { fontWeight: "800", color: C.ink },
+  note: { fontWeight: "700", color: C.soft, marginTop: 4 },
+  input: { marginTop: 8, borderWidth: 1, borderColor: TC.successAccentMint, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: TC.card },
   btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
-  btnTxt: { color: TC.white, fontWeight: "800", fontSize: 13 },
+  btnTxt: { color: TC.white, fontWeight: "800", },
 });

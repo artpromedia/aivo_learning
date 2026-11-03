@@ -43,6 +43,7 @@ export function KitNativeFrame({
 export function KitNativeButton({
   register,
   label,
+  accessibilityLabel,
   onPress,
   disabled = false,
   selected = false,
@@ -50,6 +51,7 @@ export function KitNativeButton({
 }: {
   register: AgeBand;
   label: string;
+  accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
   selected?: boolean;
@@ -58,11 +60,11 @@ export function KitNativeButton({
   const size = NATIVE_TOKENS.register[register];
   const theme = NATIVE_TOKENS.workspace;
   return (
-    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={NATIVE_TOKENS.radius.md}>
+    <ScanTarget asChild onActivate={onPress} label={accessibilityLabel ?? label} enabled={!disabled} radius={NATIVE_TOKENS.radius.md}>
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel ?? label}
         accessibilityState={{ disabled, selected }}
         disabled={disabled}
         onPress={onPress}

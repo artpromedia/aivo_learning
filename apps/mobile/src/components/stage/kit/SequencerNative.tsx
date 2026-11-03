@@ -4,6 +4,7 @@ import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { sequenceAnswerCorrect, sequencerReducer } from "@aivo/lesson-shell";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { KitNativeButton, useKitTranslations } from "./kitNativeUi";
+import { ScanControls } from "../../lessonShellDomainKit";
 
 export function SequencerNative({
   register,
@@ -12,6 +13,9 @@ export function SequencerNative({
   acceptedOrders,
   onOrderChange,
   onCheck,
+  singleSwitch = false,
+  showCheck = true,
+  initiallySelected = false,
 }: {
   register: AgeBand;
   items: readonly { id: string; label: string }[];
@@ -19,9 +23,12 @@ export function SequencerNative({
   acceptedOrders: readonly (readonly string[])[];
   onOrderChange: (next: string[]) => void;
   onCheck?: (correct: boolean) => void;
+  singleSwitch?: boolean;
+  showCheck?: boolean;
+  initiallySelected?: boolean;
 }) {
   const t = useKitTranslations();
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const [selectedId, setSelectedId] = React.useState<string | null>(() => (initiallySelected ? order[0] ?? null : null));
   const [status, setStatus] = React.useState("");
   const size = NATIVE_TOKENS.register[register];
   const itemById = React.useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
@@ -57,13 +64,24 @@ export function SequencerNative({
         const item = itemById.get(id);
         if (!item) return null;
         return (
-          <KitNativeButton key={id} register={register} label={`${index + 1}. ${item.label}`} testID={`workbench-sequence-item-${id}`} selected={selectedId === id} onPress={() => select(id)} />
+          <KitNativeButton key={id} register={register} label={item.label} accessibilityLabel={`${index + 1}. ${item.label}`} testID={`workbench-sequence-item-${id}`} selected={selectedId === id} onPress={() => select(id)} />
         );
       })}
+      {singleSwitch ? (
+        <ScanControls
+          labels={order.map((id) => itemById.get(id)?.label ?? id)}
+          onSelect={(index) => {
+            const id = order[index];
+            if (id) select(id);
+          }}
+          register={register}
+          testID="workbench-sequence-scan"
+        />
+      ) : null}
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: size.gap }}>
-        <KitNativeButton register={register} label={t("moveUp")} testID="workbench-sequence-up" disabled={!selectedId} onPress={() => move("move-up")} />
-        <KitNativeButton register={register} label={t("moveDown")} testID="workbench-sequence-down" disabled={!selectedId} onPress={() => move("move-down")} />
-        <KitNativeButton register={register} label={t("check")} testID="workbench-sequence-check" onPress={check} />
+        <KitNativeButton register={register} label="↑" accessibilityLabel={t("moveUp")} testID="workbench-sequence-up" disabled={!selectedId} onPress={() => move("move-up")} />
+        <KitNativeButton register={register} label="↓" accessibilityLabel={t("moveDown")} testID="workbench-sequence-down" disabled={!selectedId} onPress={() => move("move-down")} />
+        {showCheck ? <KitNativeButton register={register} label={t("check")} testID="workbench-sequence-check" onPress={check} /> : null}
       </View>
       <Text accessibilityLiveRegion="polite">{status}</Text>
     </View>

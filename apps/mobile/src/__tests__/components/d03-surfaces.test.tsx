@@ -58,7 +58,8 @@ describe("D03 mobile domain surfaces", () => {
   });
 
   it("ChronoSequence reorder via buttons", () => {
-    const { getAllByText, getByText, onRespond } = panel("CHR-SEQ@v1", { events: ["B", "A"] });
+    const { getAllByText, getByTestId, getByText, onRespond } = panel("CHR-SEQ@v1", { events: ["B", "A"] });
+    fireEvent.press(getByTestId("workbench-sequence-item-0:B"));
     fireEvent.press(getAllByText("↓")[0]);
     fireEvent.press(getByText("domain.check"));
     expect(onRespond).toHaveBeenCalledWith({ order: ["A", "B"] });

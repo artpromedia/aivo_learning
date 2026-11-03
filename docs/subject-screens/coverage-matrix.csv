@@ -417,3 +417,29 @@ Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",Pre-K to 2,"NCAS VA:Cr, VA:Pr, VA
 Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",3 to 5,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",3,none,no,no,n/a,n/a,none,P-CANVAS
 Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",6 to 8,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",3,none,no,no,n/a,n/a,none,P-CANVAS
 Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",9 to 12,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",4,none,no,no,n/a,n/a,none,P-CANVAS
+Math,Nova,Ratio tables and proportional reasoning,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINNOVARATIO
+Literacy,Sage,Decoding,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINSAGEDEC
+Literacy,Sage,Fluency,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINSAGEFLU
+Literacy,Sage,Comprehension,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINSAGECOMP
+Literacy,Sage,Written expression,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINSAGEWRI
+Communication,Echo,Functional communication,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINECHOCOMM
+Computing,Pixel,Programming and sequencing,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINPIXELCODE
+Art,Muse,Creative process,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINMUSEPROC
+Science,Spark,Predict observe explain,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINSPARKPOE
+History,Chrono,Historical sequencing,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINCHRSEQ
+History,Chrono,Source analysis,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINCHRSRC
+Geography,Atlas,Map and route reasoning,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINATLMAP
+Music,Cadence,Rhythm and beat,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINCADBEAT
+Music,Cadence,Notation,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINCADNOTE
+Health,Vigor,Wellbeing,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINVIGHLTH
+Languages,Lingua,Listening,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINLINGL
+Languages,Lingua,Reading,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINLINGR
+Languages,Lingua,Speaking,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINLINGS
+Languages,Lingua,Writing,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINLINGW
+Design,Forge,Output,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINFRGOUT
+Design,Forge,Process,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINFRGPROC
+Life skills,Compass,Everyday sequencing,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINCOMPSEQ
+Wellbeing,Harmony,Feelings and self-identification,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINHARID
+Math,Nova,Word problems,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINNOVAWP
+Languages,Language,Sentence formulation,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINLANGSENT
+Languages,Language,Tense and time reference,All registers,existing schema,synthetic fixture,domain-task,yes,yes,yes,no axe test found,synthetic,P-DOMAINLANGTENSE

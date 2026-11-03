@@ -19,6 +19,7 @@ export interface SequencerProps {
   acceptedOrders: readonly (readonly string[])[];
   onOrderChange: (order: string[]) => void;
   onCheck?: (correct: boolean) => void;
+  showCheck?: boolean;
 }
 
 export function Sequencer({
@@ -28,6 +29,7 @@ export function Sequencer({
   acceptedOrders,
   onOrderChange,
   onCheck,
+  showCheck = true,
 }: SequencerProps) {
   const t = useTranslations("learner.lesson.stage.kit");
   const [status, setStatus] = React.useState("");
@@ -101,9 +103,9 @@ export function Sequencer({
         <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} disabled={!interaction.selectedId} onClick={() => move("move-down")}>
           {t("moveDown")}
         </button>
-        <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} onClick={check}>
+        {showCheck ? <button type="button" style={{ ...controlStyle, minHeight: registerTarget(register) }} onClick={check}>
           {t("check")}
-        </button>
+        </button> : null}
       </div>
       <p aria-live="polite" role="status">{status}</p>
     </section>

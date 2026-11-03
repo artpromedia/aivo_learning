@@ -17,6 +17,7 @@ import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
 import type { ResponseMethod } from "@aivo/lesson-shell";
 import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
+import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
@@ -1076,6 +1077,8 @@ export function LessonShellClient({
         {step.domainTask ? (
           <DomainTaskPanel
             step={step}
+            register={presentationHandle.ageBand ?? registerFallbackForContentBand("k5")}
+            presentationMode={shellPresentation.mode}
             surfaceScope={view.sessionId ? { ...scoringActor, learnerId, sessionId: view.sessionId, stepId: step.id, planVersion: view.planVersion ?? undefined, contentVersion: view.contentVersion ?? undefined } : undefined}
             onRespond={(value, o) =>
               view.answer({}, "tap", {

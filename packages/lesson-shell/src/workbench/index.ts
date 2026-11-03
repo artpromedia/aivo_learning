@@ -6,3 +6,4 @@ export * from "./sequencer.js";
 export * from "./canvas-cursor.js";
 export * from "./data-table-chart.js";
 export * from "./answer-rules.js";
+export * from "./domain-variant.js";

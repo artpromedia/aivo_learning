@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { SEED_GRAPHS } from "@aivo/skill-graphs";
-import { GALLERY_CARD_SKILL_IDS } from "../pattern-gallery-fixtures.js";
+import { DOMAIN_TASK_GALLERY_FIXTURES, GALLERY_CARD_SKILL_IDS } from "../pattern-gallery-fixtures.js";
 import { PATTERN_COVERAGE } from "../pattern-coverage.js";
 
 describe("subject screen pattern coverage", () => {
   it("defines unique P-* records with the required coverage contract", () => {
-    expect(PATTERN_COVERAGE.length).toBe(25);
-    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(25);
+    expect(PATTERN_COVERAGE.length).toBe(51);
+    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(51);
     for (const pattern of PATTERN_COVERAGE) {
       expect(pattern.id).toMatch(/^P-[A-Z]+$/);
       expect(pattern.name.length).toBeGreaterThan(0);
@@ -31,5 +31,11 @@ describe("subject screen pattern coverage", () => {
     const unknownIds = [...new Set([...exemplarIds, ...galleryIds].filter((id) => !catalogueIds.has(id)))];
 
     expect(unknownIds).toEqual([]);
+  });
+
+  it("provides one synthetic domain-task fixture for every schema", () => {
+    expect(DOMAIN_TASK_GALLERY_FIXTURES).toHaveLength(26);
+    expect(new Set(DOMAIN_TASK_GALLERY_FIXTURES.map(({ schema }) => schema)).size).toBe(26);
+    expect(DOMAIN_TASK_GALLERY_FIXTURES.every(({ step }) => step.domainTask.schema.length > 0)).toBe(true);
   });
 });

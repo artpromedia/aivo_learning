@@ -15,7 +15,8 @@ node docs/subject-screens/harness/capture-web.mjs \
 ```
 
 `--patterns` accepts `all`, a comma-separated list of card IDs
-(`kit-frame,band-fracline,stage-register`), or a group (`kit`, `band`, `stage`).
+(`kit-frame,band-fracline,stage-register`), or a group (`kit`, `band`, `stage`,
+`domain`). The `domain` group expands to every schema-backed domain card.
 Use `--registers`, `--widths`, `--levels`, and `--locales` to select capture
 states. `--ls`, `--rm`, and `--axe` are optional switches. Widths accept either
 a viewport width (for example `375`) or `widthxheight` (for example

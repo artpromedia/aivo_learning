@@ -178,6 +178,12 @@ describe("stage workbench kit", () => {
     expect(onCheck).toHaveBeenCalledWith(true, { dog: "land" });
   });
 
+  it("allows an owning domain surface to provide the sole Check without changing default scoring", () => {
+    render(<Sequencer register="g35" items={[{ id: "a", label: "First" }]} order={["a"]} acceptedOrders={[["a"]]} onOrderChange={vi.fn()} showCheck={false} />);
+    expect(screen.queryByRole("button", { name: "check" })).toBeNull();
+    expect(screen.getByRole("button", { name: "First, 1" })).toBeTruthy();
+  });
+
   it("supports tap-tap sequencing and keyboard movement", async () => {
     const user = userEvent.setup();
     const onCheck = vi.fn();

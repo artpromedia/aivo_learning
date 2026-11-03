@@ -31,7 +31,12 @@ function parseArgs(argv) {
 const split = (value) => String(value).split(",").map((item) => item.trim()).filter(Boolean);
 const args = parseArgs(process.argv.slice(2));
 const cardIds = Object.keys(GALLERY_CARD_SKILL_IDS);
-const groups = { kit: cardIds.filter((id) => id.startsWith("kit-")), band: cardIds.filter((id) => id.startsWith("band-")), stage: ["stage-register"] };
+const groups = {
+  kit: cardIds.filter((id) => id.startsWith("kit-")),
+  band: cardIds.filter((id) => id.startsWith("band-")),
+  stage: ["stage-register"],
+  domain: cardIds.filter((id) => id.startsWith("domain-")),
+};
 const patterns = args.patterns === "all" ? cardIds : split(args.patterns).flatMap((id) => groups[id] ?? [id]);
 const registers = split(args.registers);
 const locales = split(args.locales);
@@ -96,7 +101,15 @@ try {
               await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             }
             await page.evaluate(async () => { await document.fonts.ready; });
-            await page.screenshot({ path: path.join(stateDir, `${stateId}.png`), fullPage: true });
+            const screenshotPath = path.join(stateDir, `${stateId}.png`);
+            if (pattern.startsWith("domain-")) {
+              const card = page.locator(`[data-pattern="${pattern}"]`);
+              await card.waitFor({ state: "visible" });
+              await card.scrollIntoViewIfNeeded();
+              await card.screenshot({ path: screenshotPath });
+            } else {
+              await page.screenshot({ path: screenshotPath, fullPage: true });
+            }
             let axe = null;
             if (args.axe && (viewport.width === 375 || viewport.width === 1440)) {
               await page.addScriptTag({ path: axePath });

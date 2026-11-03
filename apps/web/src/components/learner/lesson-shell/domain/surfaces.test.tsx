@@ -79,7 +79,8 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
 
   it("ChronoSequence: up/down buttons reorder", async () => {
     const { container, onRespond } = await panel("CHR-SEQ@v1", { events: ["B", "A"] });
-    const down = [...q(container, "chrono-seq").querySelectorAll("button")].find((b) => b.getAttribute("aria-label")?.includes("B") && b.textContent === "↓")!;
+    await click(q(container, "chrono-seq").querySelector("ol button")!);
+    const down = [...q(container, "chrono-seq").querySelectorAll("button")].find((b) => b.textContent === "Move down")!;
 await click(    down);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
     expect(onRespond).toHaveBeenCalledWith({ order: ["A", "B"] });
