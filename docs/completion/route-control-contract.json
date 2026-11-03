@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 369,
+        "routes": 370,
         "apis": 283,
         "controls": 725
       },
@@ -19,16 +19,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 105,
-        "registered": 105,
-        "controls": 292
+        "screens": 107,
+        "registered": 107,
+        "controls": 290
       }
     },
     "repo": {
-      "routes": 465,
+      "routes": 466,
       "apis": 308,
-      "screens": 105,
-      "controls": 1743
+      "screens": 107,
+      "controls": 1741
     }
   },
   "apps": {
@@ -2239,6 +2239,12 @@
         {
           "route": "/design-system",
           "file": "apps/web/src/app/design-system/page.tsx",
+          "persona": "internal",
+          "controls": []
+        },
+        {
+          "route": "/design-system/adaptive-approvals",
+          "file": "apps/web/src/app/design-system/adaptive-approvals/page.tsx",
           "persona": "internal",
           "controls": []
         },
@@ -17160,12 +17166,6 @@
               "path": "/api/parent/tasks?learnerId=${encodeURIComponent(learnerId)}"
             },
             {
-              "name": "listRecommendations",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/recommendations/${encodeURIComponent(id)}"
-            },
-            {
               "name": "listReports",
               "wire": "service",
               "store": "services/family-svc",
@@ -17182,12 +17182,6 @@
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/in-app-notifications/mark-read"
-            },
-            {
-              "name": "respondToRecommendation",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond"
             }
           ]
         },
@@ -17282,6 +17276,18 @@
               "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
             }
           ]
+        },
+        {
+          "screen": "ParentSuggestionDetail",
+          "file": "apps/mobile/src/screens/ParentSuggestionDetail.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "ParentSuggestions",
+          "file": "apps/mobile/src/screens/ParentSuggestions.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "ParentSupportRequests",

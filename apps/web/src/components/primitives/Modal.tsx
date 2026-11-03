@@ -91,7 +91,7 @@ export function Modal({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative w-full bg-card rounded-card shadow-modal outline-none animate-pop-in",
+          "relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card rounded-lg border border-default outline-none animate-pop-in motion-reduce:animate-none",
           "p-7",
           sizes[size],
           className,
@@ -102,7 +102,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-muted hover:bg-surface"
+            className="absolute right-4 top-4 grid size-11 place-items-center rounded-sm text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <X className="size-5" aria-hidden />
           </button>
@@ -114,7 +114,7 @@ export function Modal({
           </h2>
         )}
         {description && (
-          <p id={descId} className="mt-2 text-base leading-relaxed text-muted">
+          <p id={descId} className="mt-2 text-base leading-relaxed text-ink-2">
             {description}
           </p>
         )}

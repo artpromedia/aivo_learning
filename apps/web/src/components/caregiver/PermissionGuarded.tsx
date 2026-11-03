@@ -42,7 +42,7 @@ export function PermissionGuarded({
   }
   if (requestedLearnerId && !exactGrant) {
     return (
-      <div role="alert" className="rounded-lg border border-default bg-card p-6 shadow-card">
+      <div role="alert" className="rounded-md border border-default bg-card p-6">
         <div className="mb-2 text-sm font-extrabold text-ink">{tc("states.notFoundTitle")}</div>
         <p className="text-sm text-muted">{tc("states.notFoundBody")}</p>
       </div>
@@ -57,7 +57,7 @@ export function PermissionGuarded({
     return (
       <div
         role="status"
-        className="rounded-lg border border-default bg-card p-6 shadow-card"
+        className="rounded-md border border-default bg-card p-6"
       >
         <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> {t("title")}

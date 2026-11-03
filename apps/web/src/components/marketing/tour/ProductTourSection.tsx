@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
 import { appHostUrl } from "@/lib/marketing-links";
+import { PRODUCT_TOUR_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { SyntheticBadge } from "../primitives/StatusChip";
 import { ProductTour, type TourFreePlanFacts } from "./ProductTour";
 
@@ -24,11 +25,13 @@ export function tourFreePlanFacts(vm: FamilyPricingViewModel): TourFreePlanFacts
 
 export async function ProductTourSection({ vm }: { vm: FamilyPricingViewModel }) {
   return (
-    <ProductTour
-      freePlan={tourFreePlanFacts(vm)}
-      signupHref={appHostUrl("/signup?plan=free")}
-      pricingHref="/families/pricing"
-      synthetic={<SyntheticBadge />}
-    />
+    <div className={PRODUCT_TOUR_OVERRIDES}>
+      <ProductTour
+        freePlan={tourFreePlanFacts(vm)}
+        signupHref={appHostUrl("/signup?plan=free")}
+        pricingHref="/families/pricing"
+        synthetic={<SyntheticBadge />}
+      />
+    </div>
   );
 }

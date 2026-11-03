@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
+import { STATUS_CHIP_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { EvidenceChip, type EvidenceLevel } from "@/components/marketing/primitives/StatusChip";
+
+const STATUS_OVERRIDES =
+  STATUS_CHIP_OVERRIDES;
 
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("trustEvidence", "/trust/evidence");
@@ -19,7 +24,7 @@ async function EvidenceRows() {
 
   return (
     <>
-      <section className="@container bg-surface">
+      <section className={`@container bg-surface ${STATUS_OVERRIDES}`}>
         <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
           <h2 className="font-heading text-section-h2-sub font-bold text-ink">{t("modelTitle")}</h2>
           <p className="mt-3 max-w-[640px] font-body text-base leading-relaxed text-muted-strong">
@@ -27,10 +32,10 @@ async function EvidenceRows() {
           </p>
           <ol className="mt-6 space-y-2.5">
             {levels.map((level, i) => (
-              <li key={level.title} className="flex gap-3.5 rounded-2xl border border-subtle bg-card p-4">
+              <li key={level.title} className="flex gap-3.5 rounded-card border border-default bg-card p-4">
                 <span
                   aria-hidden
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-body text-sm font-extrabold text-primary"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface font-body text-sm font-bold text-action"
                 >
                   {i + 1}
                 </span>
@@ -43,14 +48,14 @@ async function EvidenceRows() {
           </ol>
         </div>
       </section>
-      <section className="@container bg-canvas">
+      <section className={`@container bg-canvas ${STATUS_OVERRIDES}`}>
         <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
           <h2 className="font-heading text-section-h2-sub font-bold text-ink">{t("areasTitle")}</h2>
           <div className="mt-6 space-y-3">
             {areas.map((area) => (
               <div
                 key={area.title}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-subtle bg-card p-5 shadow-card"
+                className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-default bg-card p-5"
               >
                 <div className="min-w-0 max-w-[520px]">
                   <h3 className="font-body text-base font-extrabold text-ink">{area.title}</h3>
@@ -69,8 +74,8 @@ async function EvidenceRows() {
 
 export default function TrustEvidencePage() {
   return (
-    <GtmSubPage ns="trustEvidence" path="/trust/evidence" audience="trust" surface="dark">
+    <InnerPage ns="trustEvidence" path="/trust/evidence" audience="trust" surface="dark">
       <EvidenceRows />
-    </GtmSubPage>
+    </InnerPage>
   );
 }

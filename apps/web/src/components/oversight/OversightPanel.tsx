@@ -67,7 +67,7 @@ export function StateChip({ state, reason }: { state: OversightDataState; reason
     <span
       data-testid="oversight-state-chip"
       data-state={reason ?? "ok"}
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${TONE[state]}`}
+      className={`inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-bold ${TONE[state]}`}
     >
       {t(reason ?? "ok")}
     </span>

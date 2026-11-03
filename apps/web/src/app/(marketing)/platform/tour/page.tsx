@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { ProductTourSection } from "@/components/marketing/tour/ProductTourSection";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 
@@ -17,8 +18,8 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("tour", PAT
 export default async function TourPage() {
   const vm = await getFamilyPricingViewModel();
   return (
-    <GtmSubPage ns="tour" path={PATH} audience="platform">
+    <InnerPage ns="tour" path={PATH} audience="platform">
       <ProductTourSection vm={vm} />
-    </GtmSubPage>
+    </InnerPage>
   );
 }

@@ -1,8 +1,8 @@
-import { LegalPage } from "@/components/marketing/LegalPage";
+import { LegalDocumentPage } from "@/components/marketing/inner/LegalDocumentPage";
 import { legalPageMetadata } from "@/components/marketing/legal-metadata";
 
 export const generateMetadata = () => legalPageMetadata("terms");
 
 export default function TermsPage() {
-  return <LegalPage pageKey="terms" />;
+  return <LegalDocumentPage pageKey="terms" />;
 }

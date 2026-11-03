@@ -44,7 +44,7 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
   const [busy, setBusy] = React.useState<string | null>(null);
 
   if (center.status === "loading") {
-    return <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-hidden />;
+    return <div className="h-24 animate-pulse rounded-md bg-surface" aria-hidden />;
   }
   if (center.status === "error" || !center.data) {
     // The task center is additive; when comms is unreachable the shell's
@@ -82,7 +82,7 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
   return (
     <Card padding="md">
       <div className="mb-2.5 flex items-center gap-2">
-        <Inbox className="h-4 w-4 text-primary" aria-hidden />
+        <Inbox className="h-4 w-4 text-action" aria-hidden />
         <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
           {t("title")}
         </h2>
@@ -100,8 +100,8 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
           {sorted.slice(0, limit).map((task) => (
             <li
               key={task.id}
-              className={`rounded-xl border p-3 ${
-                task.escalatedAt ? "border-amber-200 bg-amber-50/50" : "border-slate-200 bg-white"
+              className={`rounded-md border p-3 ${
+                task.escalatedAt ? "border-amber-200 bg-amber-50/50" : "border-default bg-card"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -129,7 +129,7 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
                     type="button"
                     disabled={busy === task.id}
                     onClick={() => open(task)}
-                    className="rounded-lg bg-primary px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50"
+                    className="rounded-sm bg-action px-2.5 py-1 text-xs font-bold text-action-fg disabled:opacity-50"
                   >
                     {t("open")}
                   </button>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
 import { DistrictRolesAside } from "@/components/marketing/gtm/DistrictRolesAside";
 import { DistrictEngagementPath } from "@/components/marketing/gtm/DistrictEngagementPath";
 
@@ -8,7 +9,7 @@ export const generateMetadata = (): Promise<Metadata> =>
 
 export default function SchoolsDistrictsPage() {
   return (
-    <GtmSubPage
+    <InnerPage
       ns="schoolsDistricts"
       path="/institutions/schools-districts"
       audience="institution"

@@ -43,7 +43,7 @@ export function UnsavedGuardDialog({ guard, body }: { guard: UnsavedGuard; body?
             type="button"
             data-testid="teacher-form-discard-keep"
             onClick={guard.keepEditing}
-            className="inline-flex w-full min-h-[44px] items-center justify-center rounded-input bg-slate-900 px-[22px] py-3 font-heading text-base font-semibold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex w-full min-h-[44px] items-center justify-center rounded-sm bg-slate-900 px-[22px] py-3 font-heading text-base font-semibold text-white hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {t("unsaved.keepEditing")}
           </button>

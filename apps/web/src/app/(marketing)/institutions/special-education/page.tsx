@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
 
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("specialEducation", "/institutions/special-education");
 
 export default function SpecialEducationMtssPage() {
   return (
-    <GtmSubPage
+    <InnerPage
       ns="specialEducation"
       path="/institutions/special-education"
       audience="institution"

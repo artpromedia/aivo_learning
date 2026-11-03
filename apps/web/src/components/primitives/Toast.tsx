@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-bold shadow-xl animate-pop-in",
+              "pointer-events-auto flex items-center gap-2.5 rounded-md border border-default px-5 py-3 text-sm font-bold animate-pop-in motion-reduce:animate-none",
               toneStyles[t.tone],
             )}
           >

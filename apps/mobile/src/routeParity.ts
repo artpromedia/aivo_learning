@@ -24,6 +24,7 @@ export interface MobileRouteParity {
   subview?: string;
   mode?: string;
   queryKeys?: readonly string[];
+  queryDestinations?: Readonly<Record<string, { mobileScreen: string; component: string }>>;
   fragments?: readonly string[];
 }
 
@@ -154,7 +155,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     learners: { mobileScreen: "learners", component: "ParentHome" },
     // #recommendations (carried by old push payloads) aliases to the Learning
     // Brain tab, whose findings feed IS the recommendations surface.
-    "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail", fragments: ["recommendations", "overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"] },
+    "learners/[learnerId]": { mobileScreen: "learner-detail", component: "LearnerDetail", queryDestinations: { recommendation: { mobileScreen: "parent-suggestion-detail", component: "ParentSuggestionDetail" } }, fragments: ["recommendations", "overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"] },
     // Main Brain parent surface (design handoff MB-11): the durable task
     // center + server-projected findings/evidence — same reads as the web
     // /parent/learners/[id]/brain page via the shared api layer.
@@ -567,6 +568,7 @@ function buildIntent(args: {
 }): RouteIntent {
   const { canonicalPath, role, row, params, input, parentDestination } = args;
   const query = input.query ?? {};
+  const queryDestination = Object.entries(row.queryDestinations ?? {}).find(([key]) => /^[A-Za-z0-9_-]{1,128}$/.test(query[key] ?? ""))?.[1];
   const fragment = input.fragment ?? null;
   // A fragment naming a declared subview alias is a deterministic-entry
   // request too (e.g. "#recommendations" → the brain tab).
@@ -576,7 +578,7 @@ function buildIntent(args: {
     v: 1,
     canonicalPath,
     role,
-    screen: row.mobileScreen,
+    screen: queryDestination?.mobileScreen ?? row.mobileScreen,
     params,
     query,
     fragment,

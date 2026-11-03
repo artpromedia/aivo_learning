@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 export const generateMetadata = (): Promise<Metadata> => gtmMetadata("partners", "/partners");
 
@@ -22,12 +26,12 @@ async function RoleGrid() {
             <Link
               key={role.title}
               href={role.href}
-              className="group rounded-card border border-subtle bg-card p-6 shadow-card transition duration-fast ease-out hover:-translate-y-0.5 hover:shadow-lg"
+              className={`group rounded-card border border-default bg-card p-5 transition-colors hover:bg-surface motion-reduce:transition-none ${FOCUS}`}
             >
               <h3 className="flex items-center gap-1.5 font-body text-base font-extrabold text-ink">
                 {role.title}
                 <ArrowRight
-                  className="size-4 shrink-0 text-ink transition group-hover:translate-x-0.5 rtl:rotate-180"
+                  className="size-4 shrink-0 text-ink transition group-hover:translate-x-0.5 rtl:rotate-180 motion-reduce:transition-none"
                   aria-hidden
                 />
               </h3>
@@ -42,8 +46,8 @@ async function RoleGrid() {
 
 export default function PartnersHubPage() {
   return (
-    <GtmSubPage ns="partners" path="/partners" audience="partner" surface="dark">
+    <InnerPage ns="partners" path="/partners" audience="partner" surface="dark">
       <RoleGrid />
-    </GtmSubPage>
+    </InnerPage>
   );
 }

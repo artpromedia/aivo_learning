@@ -12,6 +12,6 @@ import { LIFECYCLE_STATE_META } from "./tokens";
  */
 export function LifecycleStateChip({ state, className }: { state: string; className?: string }) {
   const known = LIFECYCLE_STATE_META[state];
-  const meta = known ?? { glyph: "○", label: state, text: "#64748B", bg: "#F1F5F9" };
+  const meta = known ?? { glyph: "○", label: state, text: "#475569", bg: "#F1F5F9" };
   return <Pill visual={meta} className={className} />;
 }

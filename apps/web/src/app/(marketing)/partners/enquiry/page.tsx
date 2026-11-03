@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
+import { INTAKE_FORM_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { IntakeForm } from "@/components/marketing/intake/IntakeForm";
 
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("enquiry", "/partners/enquiry");
 
 const PARTNER_EMAIL = "hello@aivolearning.com";
+const INTAKE_OVERRIDES =
+  INTAKE_FORM_OVERRIDES;
 
 /**
  * Partner enquiry — the §10 field list renders as "come prepared" substance
@@ -24,12 +28,12 @@ async function EnquiryBand() {
       <div className="mx-auto max-w-marketing-page px-6 py-section-y-sub">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
           <div>
-            <p className="font-body text-sm font-extrabold uppercase tracking-[0.12em] text-muted-strong">
+            <p className="font-body text-sm font-semibold tracking-wide text-muted-strong">
               {ti("eyebrow")}
             </p>
             <h2 className="mt-3 font-heading text-section-h2-sub font-bold text-ink">{ti("title")}</h2>
             <p className="mt-3 max-w-[520px] font-body text-base leading-relaxed text-muted-strong">{ti("body")}</p>
-            <div className="mt-6 rounded-card border border-subtle bg-card p-6 shadow-card">
+            <div className="mt-6 rounded-card border border-default bg-card p-5 sm:p-6">
               <h3 className="font-body text-base font-extrabold text-ink">{t("fieldsTitle")}</h3>
               <ul className="mt-3 space-y-1.5">
                 {fields.map((field) => (
@@ -42,7 +46,9 @@ async function EnquiryBand() {
             </div>
             <p className="mt-4 max-w-[520px] font-body text-sm text-muted">{t("confirmationNote")}</p>
           </div>
-          <IntakeForm kind="partner" fallbackEmail={PARTNER_EMAIL} subjectLine={t("emailSubject")} />
+          <div className={INTAKE_OVERRIDES}>
+            <IntakeForm kind="partner" fallbackEmail={PARTNER_EMAIL} subjectLine={t("emailSubject")} />
+          </div>
         </div>
       </div>
     </section>
@@ -51,8 +57,8 @@ async function EnquiryBand() {
 
 export default function PartnerEnquiryPage() {
   return (
-    <GtmSubPage ns="enquiry" path="/partners/enquiry" audience="partner" surface="dark">
+    <InnerPage ns="enquiry" path="/partners/enquiry" audience="partner" surface="dark">
       <EnquiryBand />
-    </GtmSubPage>
+    </InnerPage>
   );
 }

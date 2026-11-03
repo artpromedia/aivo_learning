@@ -17,8 +17,8 @@ import type { AssuranceStatus } from "@/lib/marketing/flags";
 
 const ASSURANCE_CLASSES: Record<AssuranceStatus, string> = {
   independently_verified: "text-emerald-700 bg-emerald-50 border-emerald-200",
-  internally_tested: "text-cyan-700 bg-cyan-50 border-cyan-200",
-  contractual: "text-violet-800 bg-violet-50 border-violet-200",
+  internally_tested: "text-ink-2 bg-surface border-default",
+  contractual: "text-ink-2 bg-surface border-default",
   self_assessed: "text-slate-600 bg-card border-default",
   in_progress: "text-amber-700 bg-amber-50 border-amber-200",
   // slate-600: slate-500 on slate-100 is 4.34 — under the 4.5 AA floor.
@@ -27,7 +27,7 @@ const ASSURANCE_CLASSES: Record<AssuranceStatus, string> = {
 };
 
 const CHIP =
-  "inline-flex max-w-full items-center rounded-pill border px-[11px] py-1 text-xs font-body font-extrabold sm:shrink-0 sm:whitespace-nowrap";
+  "inline-flex max-w-full items-center rounded-chip border px-[11px] py-1 text-xs font-body font-extrabold sm:shrink-0 sm:whitespace-nowrap";
 
 export async function AssuranceChip({
   status,
@@ -65,9 +65,9 @@ export type EvidenceLevel =
 
 const EVIDENCE_CLASSES: Record<EvidenceLevel, string> = {
   capability: "text-emerald-700 bg-emerald-50 border-emerald-200",
-  customer_observation: "text-cyan-700 bg-cyan-50 border-cyan-200",
+  customer_observation: "text-ink-2 bg-surface border-default",
   pilot_finding: "text-amber-700 bg-amber-50 border-amber-200",
-  independent_evaluation: "text-violet-800 bg-violet-50 border-violet-200",
+  independent_evaluation: "text-ink-2 bg-surface border-default",
   causal_result: "text-slate-600 bg-slate-100 border-default",
   not_measured: "text-slate-600 bg-slate-100 border-dashed border-slate-300",
 };

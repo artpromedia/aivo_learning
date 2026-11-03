@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
 
 export const generateMetadata = (): Promise<Metadata> => gtmMetadata("whyAivo", "/why-aivo");
 
 export default function WhyAivoPage() {
-  return <GtmSubPage ns="whyAivo" path="/why-aivo" audience="platform" />;
+  return <InnerPage ns="whyAivo" path="/why-aivo" audience="platform" />;
 }

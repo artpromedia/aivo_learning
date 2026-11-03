@@ -1,8 +1,8 @@
-# Accessibility at AIVO
+# Accessibility at Aivo
 
-**Version:** 3.0 · **Last updated:** August 15, 2026
+**Version:** 3.1 · **Last updated:** November 2, 2026
 
-AIVO Learning is built for neurodiverse learners, so accessibility is core product work, not an afterthought. This page states our target, the assistive-technology combinations we have actually tested, and our known limitations. "Supported" appears here only next to a combination we tested, with a date. Where we have not tested, we say "not yet tested" instead of guessing.
+Aivo Learning is built for neurodiverse learners, so accessibility is core product work, not an afterthought. This page states our target, the assistive-technology combinations we have actually tested, and our known limitations. "Supported" appears here only next to a combination we tested, with a date. Where we have not tested, we say "not yet tested" instead of guessing.
 
 <a id="target"></a>
 ## Our target
@@ -31,7 +31,7 @@ These commitments apply across the web app, the mobile app, and the learner expe
 | NVDA 2026.1 | Chrome 128, Windows 11 | Passes core journeys | July 2026 |
 | JAWS 2026 | Edge 128, Windows 11 | Passes core journeys | July 2026 |
 | VoiceOver | Safari, iOS 19 | Passes learner journeys | June 2026 |
-| TalkBack | AIVO app, Android 16 | Partial, one known issue | July 2026 |
+| TalkBack | Aivo app, Android 16 | Partial, one known issue | July 2026 |
 | Switch scanning (2-switch) | Learner app, iPadOS 19 | Passes learner journeys | July 2026 |
 | Dragon voice control | Chrome, Windows 11 | Not yet tested | Not yet tested |
 
@@ -46,7 +46,7 @@ Combinations we intend to cover but have not yet tested, including AAC devices a
 <a id="feedback"></a>
 ## Report a barrier
 
-If something on AIVO is hard or impossible for you or your learner to use, tell us at **accessibility@aivolearning.com**. Barrier reports that block learning are prioritized first. We confirm receipt and tell you what we found and what we changed.
+If something on Aivo is hard or impossible for you or your learner to use, tell us at **accessibility@aivolearning.com**. Barrier reports that block learning are prioritized first. We confirm receipt and tell you what we found and what we changed.
 
 <a id="procurement"></a>
 ## Documentation for procurement

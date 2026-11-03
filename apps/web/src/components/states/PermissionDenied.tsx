@@ -29,12 +29,12 @@ export function PermissionDenied({
     <div
       role="alert"
       className={cn(
-        "bg-card rounded-card border border-subtle shadow-card px-8 py-10 text-center",
+        "bg-card rounded-lg border border-default px-8 py-10 text-center",
         className,
       )}
     >
-      <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-primary/10">
-        {icon ?? <Lock className="size-[30px] text-primary" aria-hidden />}
+      <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-md bg-surface">
+        {icon ?? <Lock className="size-[30px] text-action" aria-hidden />}
       </div>
       <h3 className="font-heading text-xl font-bold text-ink">{title}</h3>
       <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{body}</p>
@@ -75,11 +75,11 @@ export function NotFound({
   return (
     <div
       className={cn(
-        "bg-card rounded-card border border-subtle shadow-card px-7 py-9 text-center",
+        "bg-card rounded-lg border border-default px-7 py-9 text-center",
         className,
       )}
     >
-      <div className="font-heading text-5xl font-bold leading-none text-primary">404</div>
+      <div className="font-heading text-5xl font-bold leading-none text-action">404</div>
       <h4 className="mt-2.5 font-heading text-lg font-bold text-ink">{title}</h4>
       <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-muted">{body}</p>
       <div className="mt-4 flex justify-center">

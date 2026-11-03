@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Plus, MessageSquare, Sparkles, Mail, Bell } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
+import AdaptiveApprovalsSection from "./adaptive-approvals/AdaptiveApprovalsSection";
 import {
   Button,
   Card,
@@ -98,6 +99,7 @@ export default function DesignSystemView() {
       </div>
 
       {/* ============================ TOKENS ============================ */}
+      <AdaptiveApprovalsSection />
       <section className="mb-14">
         <SectionHeading>{t("tokensTitle")}</SectionHeading>
         <p className="mb-5 max-w-2xl text-muted">{t("tokensBody")}</p>

@@ -35,13 +35,13 @@ export function ConfirmDialog({
       className={
         tone === "danger"
           ? "grid size-[52px] place-items-center rounded-lg bg-red-50"
-          : "grid size-[52px] place-items-center rounded-lg bg-primary/10"
+          : "grid size-[52px] place-items-center rounded-md bg-surface"
       }
     >
       {tone === "danger" ? (
         <Trash2 className="size-[26px] text-error" aria-hidden />
       ) : (
-        <AlertTriangle className="size-[26px] text-primary" aria-hidden />
+        <AlertTriangle className="size-[26px] text-action" aria-hidden />
       )}
     </div>
   );

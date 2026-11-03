@@ -131,16 +131,16 @@ export const skillStateTone = (s: LearnerSkillState): ChipTone => SKILL_TONE[s];
 export const dataStateLabelKey = (s: DataState): string => "states.data." + s;
 export const skillStateLabelKey = (s: LearnerSkillState): string => "states.skill." + s;
 
-/** Tailwind class pairs per tone (brand palette: violet = AIVO purple #7C3AED). */
+/** Tailwind class pairs per tone (brand follows the theme action colour: forest in workspaces, purple in .theme-cool). */
 export const chipToneClasses: Record<ChipTone, string> = {
-  positive: "bg-emerald-50 text-emerald-600 border-emerald-100",
-  supported: "bg-teal-50 text-teal-600 border-teal-100",
-  brand: "bg-violet-50 text-violet-600 border-violet-100",
+  positive: "bg-emerald-50 text-emerald-800 border-emerald-100",
+  supported: "bg-teal-50 text-teal-800 border-teal-100",
+  brand: "bg-surface text-action border-default",
   early: "bg-amber-50 text-amber-700 border-amber-100",
-  checking: "bg-orange-50 text-orange-600 border-orange-100",
+  checking: "bg-orange-50 text-orange-800 border-orange-100",
   blocked: "bg-red-50 text-red-700 border-red-100",
-  unknown: "bg-slate-100 text-slate-500 border-slate-200",
-  governed: "bg-indigo-50 text-indigo-600 border-indigo-100",
+  unknown: "bg-slate-100 text-slate-700 border-slate-200",
+  governed: "bg-indigo-50 text-indigo-800 border-indigo-100",
 };
 
 export * from "./view-models";

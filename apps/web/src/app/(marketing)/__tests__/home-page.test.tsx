@@ -231,7 +231,7 @@ describe("homepage composition (rendered tree)", () => {
   it("hero: primary assessment action and secondary schools/districts action", async () => {
     const doc = dom(await html(<HomePage />));
     const hero = doc.querySelector('[data-testid="home-band-hero"]')!;
-    const primaries = [...hero.querySelectorAll('a[class*="bg-ink"]')];
+    const primaries = [...hero.querySelectorAll('a[class*="bg-action"]')];
     expect(primaries.length).toBe(1);
     expect(primaries[0].getAttribute("href")).toBe(appHostUrl("/signup"));
     expect(primaries[0].textContent).toBe(en("marketing.cta.startMyChildFreeAssessment"));

@@ -147,6 +147,8 @@ import { CorrectionNotice } from "@mobile/screens/CorrectionNotice";
 import { SessionReview } from "@mobile/screens/SessionReview";
 import { LearnerSessionReview } from "@mobile/screens/LearnerSessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
+import { ParentSuggestions } from "@mobile/screens/ParentSuggestions";
+import { ParentSuggestionDetail } from "@mobile/screens/ParentSuggestionDetail";
 import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
 import { Privacy } from "@mobile/screens/Privacy";
@@ -486,6 +488,8 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // renders · a caregiver link to it resolves wrong-role, not this screen.
     role === "parent" && screen === "session-review" ? <SessionReview tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
+    role === "parent" && screen === "parent-suggestions" ? <ParentSuggestions /> :
+    role === "parent" && screen === "parent-suggestion-detail" ? <ParentSuggestionDetail /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :
     screen === "learner-work" ? <LearnerWork /> :

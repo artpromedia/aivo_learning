@@ -27,9 +27,9 @@ export function RoleLensHeader({ learnerId }: { learnerId: string }) {
   const visible = lens.scope.fields.filter((f) => f.capability !== "hidden");
   const editable = visible.filter((f) => f.capability === "edit" || f.capability === "request");
   return (
-    <section data-testid="role-lens-header" className="rounded-xl border p-3 text-sm">
+    <section data-testid="role-lens-header" className="rounded-md border border-default bg-card p-3 text-sm">
       <div className="flex items-center gap-2">
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold">{t(`role.${lens.role}`)}</span>
+        <span className="rounded-sm border border-default bg-surface px-2 py-0.5 text-xs font-bold text-ink-2">{t(`role.${lens.role}`)}</span>
         <span className="text-xs text-muted-foreground">{t(`policy.${lens.provenance.policy}`)}</span>
       </div>
       <p className="mt-1 text-muted-foreground">
@@ -46,7 +46,7 @@ export function FieldCapabilityTable({ learnerId }: { learnerId: string }) {
   if (r.status !== "success" || !r.data) return null;
   const fields = r.data.scope.fields;
   return (
-    <section data-testid="field-capability-table" className="rounded-xl border p-3 text-sm">
+    <section data-testid="field-capability-table" className="rounded-md border border-default bg-card p-3 text-sm">
       <h3 className="font-bold">{t("fieldsTitle")}</h3>
       <ul className="mt-2 space-y-1">
         {fields.map((f) => (
@@ -70,7 +70,7 @@ export function NotSharedDialog({ fieldLabel, ownerLabel, visibleLabels, onClose
   const t = useTranslations("lens");
   return (
     <div role="dialog" aria-modal="true" data-testid="not-shared-dialog" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-5">
+      <div className="w-full max-w-md rounded-lg border border-default bg-card p-5">
         <h2 className="font-bold">{t("notShared.title", { owner: ownerLabel, field: fieldLabel })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{t("notShared.body", { owner: ownerLabel })}</p>
         {visibleLabels.length > 0 ? (
@@ -78,7 +78,7 @@ export function NotSharedDialog({ fieldLabel, ownerLabel, visibleLabels, onClose
             {visibleLabels.map((v) => <li key={v}>{v}</li>)}
           </ul>
         ) : null}
-        <button type="button" onClick={onClose} className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white">
+        <button type="button" onClick={onClose} className="mt-4 rounded-sm bg-action px-4 py-2 text-sm font-bold text-action-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           {t("notShared.ok")}
         </button>
       </div>

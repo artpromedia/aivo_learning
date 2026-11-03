@@ -1,5 +1,6 @@
 import * as React from "react";
 import { getTranslations } from "next-intl/server";
+import { JOURNEY_RAIL_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { Eyebrow, JourneyRail } from "@/components/marketing/primitives/Editorial";
 
 /**
@@ -11,8 +12,7 @@ export async function DistrictEngagementPath() {
   const t = await getTranslations("marketing.gtm.schoolsDistricts.editorial.path");
   const steps = t.raw("steps") as { title: string; body: string }[];
   return (
-    <section className="@container relative overflow-hidden bg-card">
-      <div aria-hidden className="pointer-events-none absolute -top-40 -start-40 size-[520px] rounded-full bg-cyan-50 blur-[90px]" />
+    <section className={`@container relative overflow-hidden bg-card ${JOURNEY_RAIL_OVERRIDES}`}>
       <div className="relative mx-auto max-w-marketing-page px-6 py-section-y-sub">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
         <h2 className="mt-4 max-w-[640px] font-heading text-section-h2-sub font-bold text-ink">{t("title")}</h2>
@@ -21,8 +21,8 @@ export async function DistrictEngagementPath() {
         </div>
         <ol className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">
           {steps.map((step, i) => (
-            <li key={step.title} className="rounded-lg border border-violet-100 bg-card p-5 shadow-[var(--shadow-card-cool)]">
-              <p className="font-body text-xs font-extrabold text-primary-dark">
+            <li key={step.title} className="rounded-card border border-default bg-card p-5">
+              <p className="font-body text-xs font-semibold text-action">
                 {String(i + 1).padStart(2, "0")}
               </p>
               <h3 className="mt-1.5 font-body text-base font-extrabold text-ink">{step.title}</h3>

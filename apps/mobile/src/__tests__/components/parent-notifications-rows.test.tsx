@@ -1,5 +1,7 @@
 import * as React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { C, FONT } from "@mobile/theme";
 import type { Notification } from "@mobile/shared";
 
 const mockNavigate = jest.fn();
@@ -45,6 +47,12 @@ jest.mock("@mobile/components/home/HomeKit", () => ({
   PriorityInbox: () => null,
 }));
 
+jest.mock("@/lib/api/recommendation-approvals", () => ({ listPendingProfileRecommendations: jest.fn(() => Promise.resolve({ status: "success", data: [] })) }));
+jest.mock("@mobile/i18n", () => {
+  const actual = jest.requireActual("@mobile/i18n");
+  return { ...actual, useTranslations: (namespace: string) => namespace === "mobile.pages.parentSuggestions" ? (key: string) => key : actual.useTranslations(namespace) };
+});
+
 jest.mock("@mobile/shared", () => {
   const actual = jest.requireActual("@mobile/shared");
   return {
@@ -66,6 +74,17 @@ jest.mock("@mobile/shared", () => {
 });
 
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
+
+test("suggestion entry uses the warm adult heading and accessible forest control", async () => {
+  render(<ParentNotifications />);
+  await screen.findByTestId("suggestions-empty");
+  const button = screen.getByTestId("notif-suggestions-open");
+  expect(StyleSheet.flatten(button.props.style)).toMatchObject({ minHeight: 44, borderRadius: 6 });
+  expect(StyleSheet.flatten(within(button).getByText("title").props.style)).toMatchObject({ color: C.ink, fontFamily: FONT.body });
+  expect(StyleSheet.flatten(screen.getAllByText("title")[0].props.style)).toMatchObject({ fontFamily: FONT.heading });
+  await act(async () => { fireEvent.press(button); });
+  expect(mockNavigate).toHaveBeenCalledWith("parent-suggestions");
+});
 
 beforeEach(() => {
   mockNavigate.mockClear();
@@ -124,4 +143,18 @@ test("navigable rows retain their open control, mark unread, and navigate", asyn
       }),
     }),
   );
+});
+
+test("a real suggestion destination is labelled and routed through the notification resolver", async () => {
+  mockRows.push(notification("suggestion", {
+    v: 1,
+    kind: "learner",
+    path: "/parent/learners/learner-42?recommendation=rec-1",
+    learnerId: "learner-42",
+    resourceId: "learner-42",
+  }));
+  render(<ParentNotifications />);
+  expect(await screen.findByTestId("notif-row-suggestion-suggestion")).toBeTruthy();
+  await act(async () => { fireEvent.press(screen.getByTestId("notif-row-suggestion-open")); });
+  expect(mockNavigate).toHaveBeenCalledWith("parent-suggestion-detail", expect.objectContaining({ intent: expect.objectContaining({ query: { recommendation: "rec-1" }, learnerContext: "learner-42" }) }));
 });

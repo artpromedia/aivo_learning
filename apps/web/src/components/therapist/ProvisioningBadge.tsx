@@ -32,11 +32,11 @@ export function ProvisioningBadge({ value }: { value?: ProvisioningValue }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold",
-        kind === "district" && "bg-teal-50 text-teal-700",
+        "shrink-0 rounded-sm border px-2.5 py-1 text-xs font-extrabold",
+        kind === "district" && "border-default bg-surface text-ink-2",
         kind === "parent" && "bg-amber-50 text-amber-700",
         // Both tracks at once: neither colour alone would be true.
-        kind === "both" && "bg-violet-50 text-violet-700",
+        kind === "both" && "border-default bg-surface text-ink-2",
       )}
     >
       {t(kind)}
