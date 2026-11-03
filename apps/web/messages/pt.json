@@ -23161,7 +23161,177 @@
     "subtitle": "Cada superfície de dados vem com cinco estados — carregando, vazio, erro, permissão e validação — além de casos de cobrança e sessão. Reutilizáveis em todas as funções.",
     "title": "Kit de Estados Corporativos",
     "tokensBody": "Marca, paleta de tutores, tipografia, raios e sombras — tudo resolvido a partir do conjunto de 85 variáveis de token.",
-    "tokensTitle": "Tokens de design"
+    "tokensTitle": "Tokens de design",
+    "adaptiveApprovals": {
+      "title": "Aprovações adaptativas",
+      "purpose": "Reveja as mudanças propostas nos apoios à aprendizagem.",
+      "prototype": "Protótipo · dados fictícios · nenhuma mudança é salva",
+      "list": "Sugestões",
+      "detail": "Detalhes da sugestão",
+      "history": "Histórico de decisões",
+      "notifications": "Notificações",
+      "locale": "Idioma",
+      "state": "Estado",
+      "type": "Tipo de sugestão",
+      "role": "Papel",
+      "delegation": "Delegação ao professor",
+      "delegationOn": "Delegação ativada",
+      "delegationOff": "Delegação desativada",
+      "low": "Baixa estimulação",
+      "default": "Padrão",
+      "review": "Rever sugestão",
+      "approve": "Aprovar",
+      "amend": "Alterar",
+      "decline": "Recusar",
+      "notNow": "Agora não",
+      "back": "Voltar às sugestões",
+      "retry": "Tentar novamente",
+      "undo": "Desfazer aprovação",
+      "confirm": "Confirmar decisão",
+      "cancel": "Cancelar",
+      "amendLabel": "Sua mudança proposta",
+      "amendHelp": "Descreva a mudança para quem fará a revisão. Isso não atualiza o perfil.",
+      "why": "Por que sugerimos",
+      "change": "O que mudaria",
+      "noChange": "Se recusar, o perfil aprovado atual permanece.",
+      "approvalRule": "Nada muda até a aprovação de um adulto autorizado. A aprovação parental é sempre necessária.",
+      "parties": "Quem precisa decidir",
+      "parentPending": "Responsável · aguardando",
+      "parentApproved": "Responsável · aprovou",
+      "teacherPending": "Professor · aguardando",
+      "teacherApproved": "Professor · aprovou",
+      "recommendOnly": "Você pode recomendar ao responsável, mas não decidir esta mudança.",
+      "parent": "Responsável",
+      "teacher": "Professor",
+      "therapist": "Terapeuta",
+      "caregiver": "Cuidador",
+      "caseManager": "Responsável pelo caso",
+      "district": "Administrador do distrito",
+      "policyOnly": "A política do distrito é revista separadamente com verificação adicional e comprovante de auditoria.",
+      "receipt": "Comprovante confirmado",
+      "nextLesson": "As mudanças começam na próxima aula.",
+      "undoWindow": "É possível desfazer até o prazo informado pelo servidor. Sem contagem regressiva.",
+      "historyEntry": "Responsável aprovou uma mudança de apoio · comprovante fictício",
+      "newSuggestion": "Nova sugestão para rever",
+      "reminder": "Lembrete para rever uma sugestão",
+      "someoneElse": "Outro adulto tomou uma decisão",
+      "linkEntry": "Prévia de entrada por notificação",
+      "consentAction": "Rever consentimento",
+      "iepAction": "Continuar com a equipe do plano educacional individualizado",
+      "syntheticLearner": "Sam · estudante fictício",
+      "states": {
+        "pending": "Pronto para revisão",
+        "loading": "Carregando. Sem resultado ainda.",
+        "empty": "Sem sugestões aguardando. Leitura confirmada.",
+        "unavailable": "Serviço indisponível. Não foi possível ler as sugestões.",
+        "denied": "Sem permissão para este estudante.",
+        "offline": "Sem conexão. Não é possível enviar decisões.",
+        "stale": "Desatualizado. Atualize antes de decidir.",
+        "submitting": "Enviando decisão. Aguardando confirmação.",
+        "failed": "Decisão não salva. Tente novamente.",
+        "uncertain": "Sem confirmação. Atualize antes de tentar para evitar duplicidade.",
+        "approved": "Aprovado. Aplicação pendente.",
+        "applied": "Aplicado. Perfil confirmado pelo servidor.",
+        "declined": "Recusado. Perfil atual inalterado.",
+        "deferred": "Adiamento registrado. Perfil inalterado.",
+        "amended": "Alteração registrada. Revisão necessária.",
+        "expired": "Expirado. Aprovação indisponível.",
+        "undone": "Desfazer confirmado. Perfil anterior restaurado.",
+        "elsewhere": "Outro adulto já decidiu. Leia o último comprovante.",
+        "multiparty": "Responsável aprovou. Falta decisão do professor. Nada aplicado.",
+        "iep": "Afeta plano educacional individualizado. Só a equipe pode autorizar.",
+        "consent": "Falta consentimento. Reveja primeiro.",
+        "amendment": "Altere a proposta. Nada muda durante a revisão.",
+        "reminderDue": "Escolha um lembrete. O perfil não muda.",
+        "reminderSaved": "Lembrete confirmado pelo comprovante fictício.",
+        "reminderFailed": "Lembrete não salvo. Tente novamente.",
+        "contributionSaved": "Nota registrada com comprovante fictício durável. O perfil não mudou.",
+        "contributionFailed": "Nota não salva. Tente novamente."
+      },
+      "types": {
+        "accommodation_add": {
+          "title": "Adicionar apoio de acesso",
+          "change": "Leitura opcional → leitura disponível em toda a atividade",
+          "why": "Nas aulas fictícias, Sam concluiu mais etapas com leitura em voz alta."
+        },
+        "accommodation_remove": {
+          "title": "Rever um apoio de acesso",
+          "change": "Lembrete constante → lembrete a pedido",
+          "why": "Sam usou menos o lembrete. Apoios obrigatórios só são retirados pelo processo do plano individualizado."
+        },
+        "functioning_level_change": {
+          "title": "Rever o perfil de apoio",
+          "change": "Apoio atual → passos guiados menores",
+          "why": "As observações fictícias mostram que passos curtos ajudaram Sam a participar."
+        },
+        "delivery_level_change": {
+          "title": "Rever o ponto de ensino",
+          "change": "Ponto inicial atual → próximo ponto de ensino",
+          "why": "Sam demonstrou as habilidades atuais de forma independente nos exemplos."
+        },
+        "mastery_adjustment": {
+          "title": "Rever evidências de habilidades",
+          "change": "Estimativa anterior → estimativa revista com trabalho recente",
+          "why": "O trabalho independente recente difere da estimativa anterior neste exemplo."
+        },
+        "preferred_surface_change": {
+          "title": "Mudar a apresentação",
+          "change": "Texto primeiro → imagens primeiro, com texto disponível",
+          "why": "Sam escolheu explicações visuais com mais frequência nos exemplos."
+        },
+        "tutor_strategy_change": {
+          "title": "Mudar a abordagem de ensino",
+          "change": "Explicação primeiro → exemplo resolvido primeiro",
+          "why": "No exemplo, Sam continuou de forma independente após um exemplo resolvido."
+        },
+        "self_regulation_support_add": {
+          "title": "Adicionar apoio à autorregulação",
+          "change": "Pausa a pedido → convite opcional para pausa",
+          "why": "Uma pausa breve ajudou Sam a voltar à atividade fictícia."
+        },
+        "sensory_setting_change": {
+          "title": "Ajustar configurações sensoriais",
+          "change": "Transições animadas → transições estáticas",
+          "why": "A observação fictícia indica preferência por uma tela mais tranquila."
+        },
+        "language_support_change": {
+          "title": "Ajustar apoio de idioma",
+          "change": "Instruções em um idioma → instruções bilíngues disponíveis",
+          "why": "A observação adulta pede acesso linguístico, não mudança de capacidade."
+        },
+        "rebaseline_request": {
+          "title": "Rever uma nova verificação inicial",
+          "change": "Evidência atual → nova verificação para revisão adulta",
+          "why": "A evidência fictícia é mista. Uma nova verificação pode esclarecer o próximo passo."
+        },
+        "teacher_review_request": {
+          "title": "Solicitar revisão pedagógica",
+          "change": "Plano atual → revisão do professor solicitada",
+          "why": "As evidências e observações adultas fictícias precisam da revisão de um professor."
+        }
+      },
+      "policy": "Política do distrito",
+      "entry": "Entrada de notificação",
+      "setReminder": "Definir lembrete",
+      "chooseReminder": "Escolher lembrete",
+      "tomorrow": "Amanhã",
+      "nextWeek": "Próxima semana",
+      "policyNeed": "Mudanças exigem confirmação reforçada e comprovante do servidor. Esta prévia não muda a política.",
+      "reminderChoose": "Escolha um lembrete. O perfil não muda.",
+      "reminderConfirmed": "Lembrete confirmado pelo comprovante fictício.",
+      "reminderError": "Lembrete não salvo. Tente novamente.",
+      "automatic": "Apoios durante a sessão no perfil aprovado são automáticos, registrados e visíveis aos adultos. Mudanças de perfil exigem aprovação.",
+      "syntheticSubmit": "Enviando decisão fictícia; nenhuma solicitação sai da galeria.",
+      "careTeam": "Nota da equipe de apoio",
+      "recommend": "Recomendar ao responsável",
+      "observation": "Registrar observação",
+      "comment": "Seu comentário",
+      "send": "Enviar para revisão",
+      "contributionSaved": "Nota registrada com comprovante fictício durável. O perfil não mudou.",
+      "contributionFailed": "Nota não salva. Tente novamente.",
+      "handoff": "Abrir encaminhamento ao plano individualizado",
+      "handoffNeed": "Somente prévia. B4 deve fornecer o destino autorizado; nenhuma reunião, encaminhamento ou aprovação é criada aqui."
+    }
   },
   "iep": {
     "accom": {

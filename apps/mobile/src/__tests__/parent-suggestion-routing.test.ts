@@ -34,9 +34,12 @@ test("invalid suggestion notification preserves learner destination", () => {
   if (r.status === "match") assert.equal(r.intent.screen, "learner-detail");
 });
 
-test("all new screen translation keys exist and all ten fragments have the same key set", () => {
+test("all new screen translation keys exist and all ten catalogs have the same key set for them", () => {
   const leaves = (value: unknown, prefix = ""): string[] => typeof value === "string" ? [prefix] : Object.entries(value as object).flatMap(([key, child]) => leaves(child, prefix ? `${prefix}.${key}` : key));
-  const load = (locale: string) => JSON.parse(readFileSync(new URL(`../../../../messages-fragments/${locale}.json`, import.meta.url), "utf8"));
+  const load = (locale: string) => {
+    const catalog = JSON.parse(readFileSync(new URL(`../../../web/messages/${locale}.json`, import.meta.url), "utf8"));
+    return { mobile: { pages: { parentSuggestions: catalog.mobile.pages.parentSuggestions } }, demo: { adaptiveApprovals: catalog.demo.adaptiveApprovals } };
+  };
   const english = load("en");
   const keys = new Set(Object.keys(english.mobile.pages.parentSuggestions));
   for (const file of ["ParentSuggestions.tsx", "ParentSuggestionDetail.tsx"]) {

@@ -1,14 +1,14 @@
 import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
-import en from "../../../../../../messages-fragments/en.json";
-import es from "../../../../../../messages-fragments/es.json";
-import fr from "../../../../../../messages-fragments/fr.json";
-import de from "../../../../../../messages-fragments/de.json";
-import pt from "../../../../../../messages-fragments/pt.json";
-import zh from "../../../../../../messages-fragments/zh.json";
-import ja from "../../../../../../messages-fragments/ja.json";
-import ko from "../../../../../../messages-fragments/ko.json";
-import ar from "../../../../../../messages-fragments/ar.json";
-import hi from "../../../../../../messages-fragments/hi.json";
+import en from "../../../../messages/en.json";
+import es from "../../../../messages/es.json";
+import fr from "../../../../messages/fr.json";
+import de from "../../../../messages/de.json";
+import pt from "../../../../messages/pt.json";
+import zh from "../../../../messages/zh.json";
+import ja from "../../../../messages/ja.json";
+import ko from "../../../../messages/ko.json";
+import ar from "../../../../messages/ar.json";
+import hi from "../../../../messages/hi.json";
 
 export const catalogs = { en, es, fr, de, pt, zh, ja, ko, ar, hi };
 export type GalleryLocale = keyof typeof catalogs;

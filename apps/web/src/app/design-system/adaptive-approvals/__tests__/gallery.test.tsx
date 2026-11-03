@@ -33,16 +33,19 @@ describe("provisional adaptive approval gallery", () => {
     expect(panel.getAllByRole("heading", { name: t(group) })).toHaveLength(2);
     expect(panel.queryByRole("heading", { name: t("detail") })).toBeNull();
   });
-  it("has matching translated string leaves in all ten fragment catalogs", () => {
+  it("has matching translated string leaves in all ten catalogs for the gallery and parent-suggestion keys", () => {
     function leaves(value: unknown, prefix = ""): Record<string, string> {
       if (typeof value === "string") return { [prefix]: value };
       return Object.assign({}, ...Object.entries(value as object).map(([k, v]) => leaves(v, prefix ? prefix + "." + k : k)));
     }
-    const en = leaves(catalogs.en);
+    type Catalog = { demo: { adaptiveApprovals: object }; mobile: { pages: { parentSuggestions: object } } };
+    const scoped = (m: Catalog) => ({ demo: { adaptiveApprovals: m.demo.adaptiveApprovals }, mobile: { pages: { parentSuggestions: m.mobile.pages.parentSuggestions } } });
+    const en = leaves(scoped(catalogs.en));
     for (const [locale, messages] of Object.entries(catalogs)) {
-      const flat = leaves(messages);
+      const own = scoped(messages);
+      const flat = leaves(own);
       expect(Object.keys(flat)).toEqual(Object.keys(en));
-      const t = createTranslator({ locale, messages });
+      const t = createTranslator({ locale, messages: own });
       const echo = (value: string) => Object.fromEntries([...value.matchAll(/\{(\w+)\}/g)].map(([, name]) => [name, `{${name}}`]));
       for (const key of Object.keys(flat)) expect(t(key as Parameters<typeof t>[0], echo(flat[key]) as Parameters<typeof t>[1])).toBe(flat[key]);
       for (const state of states) expect(flat["demo.adaptiveApprovals.states." + state]).toBeTruthy();
