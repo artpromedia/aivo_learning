@@ -87,9 +87,14 @@ export function HeaderCtas() {
       ">
         {t("logIn")}
       </a>
+      {/* The header's single primary CTA. `data-cta="primary"` is the stable
+          hook for the "never three equally dominant CTAs" guardrail, so it does
+          not depend on the color utility. min-h-11: 44px adult target
+          (design/proposal.md §2). */}
       <Link
         href={appHostUrl("/signup")}
-        className="inline-flex min-h-10 items-center justify-center rounded-sm bg-action px-4 font-body text-sm font-bold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        data-cta="primary"
+        className="inline-flex min-h-11 items-center justify-center rounded-sm bg-action px-4 font-body text-sm font-bold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
       >
         {t("startFree")}
       </Link>
