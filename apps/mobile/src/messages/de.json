@@ -1361,6 +1361,337 @@
       "invalidActivity": "Diese Aktivität kann noch nicht geöffnet werden. Es wurde nichts bewertet. Bitte um eine andere Aktivität.",
       "beatHelp": "Jedes Tippen markiert einen nummerierten sichtbaren Schlag. Der umrandete Schlag zeigt dein letztes Tippen. Es gibt keinen Countdown; folge deinem angenehmen Tempo.",
       "enableHaptics": "Freiwillige sanfte Vibrationsrückmeldung, falls unterstützt (im Ruhemodus oder bei reduzierter Bewegung ausgeschaltet)"
+    },
+    "cl": {
+      "ts": {
+        "back": "Zurück",
+        "next": "Weiter",
+        "connective": "Bindewort",
+        "model": "Mustersatz:",
+        "noMethod": "Diese Aktivität kann auf diesem Gerät noch keine Antwort annehmen. Nichts wurde bewertet.",
+        "recordedNoReceipt": "Gespeichert. Das ist noch nicht als richtig oder falsch bewertet.",
+        "stale": "Diese Aktivität wurde aktualisiert, während du gearbeitet hast. Deine Arbeit bleibt erhalten – prüfe sie und sende sie erneut.",
+        "withHelp": "mit Hilfe",
+        "clarification": {
+          "recognition_unconfirmed": "Prüfe, ob wir deine Wörter richtig verstanden haben, und sende dann erneut.",
+          "scorer_unavailable": "Gespeichert. Die Prüfung ist gerade nicht verfügbar, daher wurde nichts als richtig oder falsch bewertet.",
+          "presentation_not_approved": "Gespeichert. Diese Version der Frage kann noch nicht bewertet werden, daher wurde nichts bewertet."
+        },
+        "result": {
+          "correct": "Das ist richtig.",
+          "incorrect": "Noch nicht ganz – versuch es noch einmal.",
+          "needs_clarification": "Wir müssen eine Sache prüfen, bevor wir das bewerten.",
+          "needs_review": "Gespeichert. Eine Lehrkraft schaut sich das an.",
+          "not_scored": "Als Übung gespeichert. Das wird nicht bewertet."
+        },
+        "status": {
+          "demonstrated": "Das hast du gezeigt",
+          "not_demonstrated": "Noch nicht",
+          "uncertain": "Noch nicht sicher"
+        },
+        "draft": {
+          "saved": "Deine Arbeit ist gespeichert.",
+          "local": "Deine Arbeit ist auf diesem Gerät gespeichert.",
+          "conflict": "Für diese Aktivität gibt es neuere gespeicherte Arbeit. Deine Arbeit hier bleibt auf diesem Gerät erhalten."
+        },
+        "dimension": {
+          "question": "Die Frage verstehen",
+          "quantities": "Die Zahlen finden",
+          "relationship": "Wie die Zahlen zusammenhängen",
+          "strategy": "Einen Lösungsweg wählen",
+          "calculation": "Ausrechnen",
+          "interpretation": "Was die Antwort bedeutet",
+          "meaning": "Was der Satz sagt",
+          "completeness": "Ein ganzer Satz",
+          "agreement": "Wörter, die zusammenpassen",
+          "morphology": "Wortendungen",
+          "connective": "Bindewörter",
+          "punctuation": "Satzzeichen",
+          "spelling": "Rechtschreibung",
+          "time_meaning": "Wann es passiert",
+          "verb_form": "Verbform",
+          "consistency": "Dieselbe Zeit beibehalten"
+        },
+        "guide": {
+          "who": "Wer",
+          "action": "Macht was",
+          "detail": "Mehr Details",
+          "when": "Wann",
+          "where": "Wo",
+          "connector": "Bindewort",
+          "verb": "Tätigkeitswort",
+          "blank": "Ausfüllen"
+        },
+        "wp": {
+          "factsPrompt": "Welche Zahlen brauchst du, und was zählen sie?",
+          "number": "Zahl",
+          "notNeeded": "Nicht nötig",
+          "representPrompt": "Wie zeigst du die Aufgabe?",
+          "equations": "Deine Rechnung (eine pro Zeile)",
+          "barKind": "Welche Art Balkenmodell?",
+          "repOwn": "Zeig es mit Gegenständen oder einer Zeichnung und mach dann weiter.",
+          "rep": {
+            "equation": "Rechnung",
+            "bar_model": "Balkenmodell",
+            "number_line": "Zahlenstrahl",
+            "table": "Tabelle",
+            "objects": "Gegenstände"
+          },
+          "bar": {
+            "part_whole": "Teile ergeben ein Ganzes",
+            "compare": "Zwei Mengen vergleichen",
+            "equal_groups": "Gleiche Gruppen"
+          },
+          "barField": {
+            "whole": "Ganzes",
+            "parts_0": "Teil 1",
+            "parts_1": "Teil 2",
+            "larger": "Größere Menge",
+            "smaller": "Kleinere Menge",
+            "difference": "Unterschied",
+            "groups": "Gruppen",
+            "perGroup": "In jeder Gruppe",
+            "total": "Gesamt"
+          },
+          "stage": {
+            "understand": "Verstehen",
+            "facts": "Fakten",
+            "represent": "Zeigen",
+            "strategy": "Vorgehen",
+            "solve": "Lösen",
+            "check": "Prüfen"
+          }
+        }
+      },
+      "contentUnavailable": "Diese Aktivität kann gerade nicht angezeigt werden. Nichts wurde bewertet – versuche es später noch einmal oder frag deine Lehrkraft.",
+      "retry": "Erneut senden",
+      "remove": "Entfernen",
+      "check": "Prüfen",
+      "imageDescribed": "Bild: {alt}",
+      "clausesAria": "Sätze zum Verbinden",
+      "frameAria": "Satzteile zum Verwenden",
+      "state": {
+        "submitting": "Wird gesendet…",
+        "pendingSync": "Auf diesem Gerät gespeichert. Es wird geprüft, sobald du wieder online bist – noch kein Ergebnis.",
+        "notSent": "Deine letzte Antwort wird noch bearbeitet – versuche es gleich noch einmal.",
+        "stalePlan": "Diese Aktivität hat sich seit dem Öffnen geändert. Deine Arbeit bleibt erhalten; lade neu, um die neueste Version zu bekommen.",
+        "scorerUnavailable": "Gespeichert. Die Prüfung ist gerade nicht verfügbar, daher wurde nichts als richtig oder falsch markiert.",
+        "needsReview": "Gespeichert. Eine Lehrkraft sieht sich das an.",
+        "recorded": "Gespeichert. Hier gibt es kein Richtig oder Falsch.",
+        "retriable": "Senden fehlgeschlagen. Deine Arbeit bleibt erhalten.",
+        "unavailable": "Das kann gerade nicht gesendet werden. Deine Arbeit bleibt erhalten."
+      },
+      "dimension": {
+        "comprehension": "Die Frage verstehen",
+        "relationship": "Wie die Zahlen zusammenhängen",
+        "representation": "Die Aufgabe darstellen",
+        "strategy": "Einen Lösungsweg wählen",
+        "calculation": "Ausrechnen",
+        "interpretation": "Was die Antwort bedeutet",
+        "reasonableness": "Prüfen, ob es Sinn ergibt",
+        "meaning": "Was der Satz aussagt",
+        "word_order": "Wortstellung",
+        "agreement": "Wörter, die zusammenpassen",
+        "punctuation": "Zeichensetzung",
+        "tense_form": "Verbform",
+        "tense_meaning": "Wann es passiert",
+        "detail": "Details ergänzen",
+        "other": "Dieser Teil"
+      },
+      "status": {
+        "demonstrated": "Das hast du gezeigt",
+        "not_yet": "Noch nicht – mach weiter",
+        "uncertain": "Noch nicht sicher",
+        "unscored": "Nicht bewertet",
+        "needs_review": "Eine Lehrkraft prüft das"
+      },
+      "evidence": {
+        "recognition": "Aus Optionen gewählt",
+        "reconstruction": "Nach einem Modell nachgebaut",
+        "combining": "Vorgegebene Sätze verbunden",
+        "cued": "Mit einem Satzrahmen",
+        "independent": "Selbst erstellt",
+        "transfer": "An neuer Stelle genutzt"
+      },
+      "revision": {
+        "title": "Eine Sache zum Ausprobieren",
+        "idea": "Idee:",
+        "yourTurn": "Ändere deinen Satz selbst, wenn du möchtest – für dich wird nichts geändert.",
+        "yourDraft": "Dein Satz:"
+      },
+      "supports": {
+        "aria": "Hilfe zum Verstehen der Aufgabe",
+        "what_is_it_asking": "Was wird gefragt?",
+        "read_aloud": "Lies es mir vor",
+        "repeat": "Noch einmal sagen",
+        "vocabulary": "Worthilfe",
+        "visual_model": "Zeig mir ein Bild",
+        "noted": "Deine Lehrkraft kann sehen, wann du diese Hilfe nutzt.",
+        "unavailable": "Diese Hilfe ist gerade nicht verfügbar."
+      },
+      "wp": {
+        "original": "Die Aufgabe",
+        "stagesAria": "Schritte für diese Aufgabe",
+        "stage": {
+          "understand": "Verstehen",
+          "show": "Darstellen",
+          "solve": "Lösen",
+          "check": "Prüfen"
+        },
+        "done": "erledigt",
+        "skipped": "übersprungen",
+        "finished": "Alle Schritte gespeichert.",
+        "prompt": {
+          "understand": "Was wird gefragt, und was brauchst du?",
+          "show": "Zeig, wie die Zahlen zusammenhängen.",
+          "solve": "Rechne die Antwort aus.",
+          "check": "Ergibt deine Antwort Sinn?"
+        },
+        "questionPart": "Welcher Teil ist die Frage?",
+        "factsNeeded": "Welche Angaben brauchst du?",
+        "notEnoughInfo": "Es gibt nicht genug Informationen für eine Antwort",
+        "relation": "Wie hängen die Zahlen zusammen?",
+        "rel": {
+          "part_whole": "Teile ergeben ein Ganzes",
+          "compare": "Zwei Mengen vergleichen",
+          "equal_groups": "Gleich große Gruppen"
+        },
+        "parts": "Teile deines Modells",
+        "partLabel": "Name von Teil {n}",
+        "partValue": "Menge von Teil {n}",
+        "unknown": "Unbekannt (?)",
+        "removePart": "Teil {n} entfernen",
+        "addPart": "Teil hinzufügen",
+        "noRepresentation": "Hier ist kein Modell nötig – speichere, um weiterzumachen.",
+        "strategy": "Wie willst du es lösen?",
+        "answerGroup": "Deine Antwort mit Einheit",
+        "answer": "Antwort",
+        "unit": "Einheit",
+        "pickUnit": "Wähle eine Einheit",
+        "makesSense": "Ist deine Antwort sinnvoll?",
+        "sense": {
+          "yes": "Ja",
+          "no": "Nein, ich möchte sie ändern"
+        },
+        "explain": "Warum? (optional)",
+        "saveStage": "Diesen Schritt speichern"
+      },
+      "composer": {
+        "methodAria": "Wie möchtest du antworten?",
+        "method": {
+          "chips": "Wortkarten nutzen",
+          "typed": "Eintippen"
+        },
+        "empty": "Tippe auf Wortkarten, um deinen Satz zu bauen",
+        "tokenAria": "{word}, Wort {n} von {total}",
+        "tokenTools": "Gewähltes Wort verschieben oder entfernen",
+        "earlier": "Nach vorne",
+        "later": "Nach hinten",
+        "bankAfter": "Wortkarten – wird nach „{word}“ eingefügt",
+        "bank": "Wortkarten",
+        "added": "{word} an Stelle {n} eingefügt",
+        "moved": "{word} an Stelle {n} von {total} verschoben",
+        "undo": "Rückgängig",
+        "clear": "Neu anfangen",
+        "yourSentence": "Dein Satz"
+      },
+      "demand": {
+        "reconstruct": "Bau den Mustersatz nach",
+        "combine": "Verbinde die Sätze",
+        "frame": "Nutze den Satzrahmen",
+        "create": "Bilde deinen eigenen Satz"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "Wähle das Verb, das zur Zeit passt",
+          "produce": "Erzähl es mit deinen eigenen Worten"
+        },
+        "timeClue": "Zeithinweis:",
+        "timelineAria": "Wann es passiert",
+        "eventHere": "(hier passiert es)",
+        "mode": {
+          "select": "Auswählen",
+          "build": "Wortkarten nutzen",
+          "type": "Eintippen"
+        },
+        "choose": "Wähle eine Antwort"
+      }
+    },
+    "genericFallback": "Die eigene Aktivität dieses Tutors ist noch nicht bereit — dies ist allgemeine Übung.",
+    "continue": "Weiter",
+    "check": "Prüfen",
+    "cellAria": "Zeile {row}, Spalte {col}",
+    "unscoredNote": "Deine Arbeit ist gespeichert — hier gibt es kein Richtig oder Falsch.",
+    "send": "Senden",
+    "share": "Teilen",
+    "undo": "Rückgängig",
+    "moveUp": "{item} nach oben",
+    "moveDown": "{item} nach unten",
+    "sage": {
+      "construct": {
+        "decoding": "Decodieren",
+        "flu": "Flüssigkeit",
+        "fluency": "Flüssigkeit",
+        "comp": "Verstehen",
+        "comprehension": "Verstehen",
+        "wri": "Schreiben",
+        "writing": "Schreiben"
+      },
+      "answerAria": "Deine Antwort"
+    },
+    "echo": {
+      "boardAria": "Kommunikationstafel"
+    },
+    "pixel": {
+      "codeAria": "Code-Editor",
+      "runUnavailable": "Ausführen ist hier nicht möglich — dein Code bleibt gespeichert."
+    },
+    "muse": {
+      "workLabel": "Beschreibe oder gestalte dein Werk",
+      "reflectLabel": "Wie lief es? (wird nicht bewertet)"
+    },
+    "spark": {
+      "predict": "1. Vorhersagen: Was wird passieren?",
+      "observe": "2. Beobachten: Was hast du bemerkt?",
+      "explain": "3. Erklären: Warum ist es passiert?",
+      "noted": "Deine Beobachtung",
+      "obsAria": "Beobachtung für Zeile {row}"
+    },
+    "chrono": {
+      "seqHint": "Bringe das in die Reihenfolge — mit den Pfeilen (Tasten oder Tastatur).",
+      "compareLabel": "Worin stimmen die Quellen überein, worin nicht?"
+    },
+    "atlas": {
+      "textAlt": "Textschritte (ohne Karte)"
+    },
+    "cadence": {
+      "beatPrompt": "Tippe {count}-mal im Takt",
+      "bpm": "{bpm} Schläge pro Minute",
+      "tap": "Tippen",
+      "tapCount": "{done} von {total} Tipps",
+      "notePrompt": "Wähle die Noten, die du hörst oder siehst",
+      "noteAria": "Notenauswahl"
+    },
+    "vigor": {
+      "choiceAria": "Optionen",
+      "noteLabel": "Was würdest du tun? (nur Teilnahme, unbewertet)"
+    },
+    "forge": {
+      "outlineLabel": "1. Baue deine Gliederung",
+      "buildLabel": "1. Baue es",
+      "testLabel": "2. Teste: funktioniert es / hält es zusammen?",
+      "reviseLabel": "3. Überarbeite: was würdest du ändern?"
+    },
+    "compass": {
+      "hint": "Tippe die Karten in der richtigen Reihenfolge an",
+      "cardsAria": "Schrittkarten",
+      "placedAria": "Platzierte Schritte"
+    },
+    "harmony": {
+      "prompt": "Welche dieser Gefühle kommen hier vor? Wähle alle passenden.",
+      "itemsAria": "Gefühlsauswahl",
+      "shareSkip": "Teilen ist immer freiwillig — du musst nie.",
+      "share": "Ich möchte mit jemandem sprechen"
     }
   }
 }

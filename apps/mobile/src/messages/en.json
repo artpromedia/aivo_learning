@@ -1361,6 +1361,337 @@
       "invalidActivity": "This activity is not ready to open. Nothing has been marked. Ask for another activity.",
       "beatHelp": "Each tap marks one numbered visual beat. The outlined beat is your latest tap. There is no countdown; follow your own comfortable pace.",
       "enableHaptics": "Optional gentle tap feedback, when supported (off in calm or reduced-motion mode)"
+    },
+    "cl": {
+      "ts": {
+        "back": "Back",
+        "next": "Next",
+        "connective": "Joining word",
+        "model": "Model sentence:",
+        "noMethod": "This activity can't take an answer on this device yet. Nothing was marked.",
+        "recordedNoReceipt": "Saved. This one isn't marked right or wrong yet.",
+        "stale": "This activity was updated while you worked. Your work is kept — check it and send again.",
+        "withHelp": "with help",
+        "clarification": {
+          "recognition_unconfirmed": "Check that we got your words right, then send again.",
+          "scorer_unavailable": "Saved. Checking isn't available right now, so this wasn't marked right or wrong.",
+          "presentation_not_approved": "Saved. This version of the question can't be marked yet, so nothing was marked."
+        },
+        "result": {
+          "correct": "That's right.",
+          "incorrect": "Not quite yet — have another go.",
+          "needs_clarification": "We need to check one thing before marking this.",
+          "needs_review": "Saved. A teacher will look at this one.",
+          "not_scored": "Saved as practice. This one isn't marked."
+        },
+        "status": {
+          "demonstrated": "You showed this",
+          "not_demonstrated": "Not yet",
+          "uncertain": "Not sure yet"
+        },
+        "draft": {
+          "saved": "Your work is saved.",
+          "local": "Your work is saved on this device.",
+          "conflict": "Newer saved work exists for this activity. Your work here is kept on this device."
+        },
+        "dimension": {
+          "question": "Understanding the question",
+          "quantities": "Finding the numbers",
+          "relationship": "How the numbers are related",
+          "strategy": "Choosing a way to solve",
+          "calculation": "Working it out",
+          "interpretation": "What the answer means",
+          "meaning": "What the sentence says",
+          "completeness": "A whole sentence",
+          "agreement": "Words that match",
+          "morphology": "Word endings",
+          "connective": "Joining words",
+          "punctuation": "Punctuation",
+          "spelling": "Spelling",
+          "time_meaning": "When it happens",
+          "verb_form": "Verb form",
+          "consistency": "Keeping the time the same"
+        },
+        "guide": {
+          "who": "Who",
+          "action": "Does what",
+          "detail": "More detail",
+          "when": "When",
+          "where": "Where",
+          "connector": "Joining word",
+          "verb": "Verb",
+          "blank": "Fill in"
+        },
+        "wp": {
+          "factsPrompt": "Which numbers do you need, and what do they count?",
+          "number": "Number",
+          "notNeeded": "Not needed",
+          "representPrompt": "How will you show the problem?",
+          "equations": "Your number sentence (one per line)",
+          "barKind": "What kind of bar model?",
+          "repOwn": "Use objects or a drawing to show it, then go on.",
+          "rep": {
+            "equation": "Number sentence",
+            "bar_model": "Bar model",
+            "number_line": "Number line",
+            "table": "Table",
+            "objects": "Objects"
+          },
+          "bar": {
+            "part_whole": "Parts make a whole",
+            "compare": "Comparing two amounts",
+            "equal_groups": "Equal groups"
+          },
+          "barField": {
+            "whole": "Whole",
+            "parts_0": "Part 1",
+            "parts_1": "Part 2",
+            "larger": "Larger amount",
+            "smaller": "Smaller amount",
+            "difference": "Difference",
+            "groups": "Groups",
+            "perGroup": "In each group",
+            "total": "Total"
+          },
+          "stage": {
+            "understand": "Understand",
+            "facts": "Facts",
+            "represent": "Show it",
+            "strategy": "Plan",
+            "solve": "Solve",
+            "check": "Check"
+          }
+        }
+      },
+      "contentUnavailable": "This activity can't be shown right now. Nothing was marked — please try again later or ask your teacher.",
+      "retry": "Try sending again",
+      "remove": "Remove",
+      "check": "Check",
+      "imageDescribed": "Picture: {alt}",
+      "clausesAria": "Sentences to join",
+      "frameAria": "Sentence parts to use",
+      "state": {
+        "submitting": "Sending…",
+        "pendingSync": "Saved on this device. It will be checked when you're back online — no result yet.",
+        "notSent": "Still working on your last answer — try again in a moment.",
+        "stalePlan": "This activity changed since it was opened. Your work is kept; reload to get the latest version.",
+        "scorerUnavailable": "Saved. Checking isn't available right now, so this wasn't marked right or wrong.",
+        "needsReview": "Saved. A teacher will look at this one.",
+        "recorded": "Saved. This one isn't marked right or wrong.",
+        "retriable": "Couldn't send. Your work is kept.",
+        "unavailable": "This can't be sent right now. Your work is kept."
+      },
+      "dimension": {
+        "comprehension": "Understanding the question",
+        "relationship": "How the numbers are related",
+        "representation": "Showing the problem",
+        "strategy": "Choosing a way to solve",
+        "calculation": "Working it out",
+        "interpretation": "What the answer means",
+        "reasonableness": "Checking it makes sense",
+        "meaning": "What the sentence says",
+        "word_order": "Word order",
+        "agreement": "Words that match",
+        "punctuation": "Punctuation",
+        "tense_form": "Verb form",
+        "tense_meaning": "When it happens",
+        "detail": "Adding detail",
+        "other": "This part"
+      },
+      "status": {
+        "demonstrated": "You showed this",
+        "not_yet": "Not yet — keep going",
+        "uncertain": "Not sure yet",
+        "unscored": "Not marked",
+        "needs_review": "A teacher will check"
+      },
+      "evidence": {
+        "recognition": "Chose from options",
+        "reconstruction": "Rebuilt from a model",
+        "combining": "Joined given sentences",
+        "cued": "Used a sentence frame",
+        "independent": "Made it yourself",
+        "transfer": "Used it somewhere new"
+      },
+      "revision": {
+        "title": "One thing to try",
+        "idea": "Idea:",
+        "yourTurn": "Change your sentence yourself if you'd like — nothing is changed for you.",
+        "yourDraft": "Your sentence:"
+      },
+      "supports": {
+        "aria": "Help understanding the task",
+        "what_is_it_asking": "What is it asking?",
+        "read_aloud": "Read it to me",
+        "repeat": "Say it again",
+        "vocabulary": "Word help",
+        "visual_model": "Show me a picture",
+        "noted": "Your teacher can see when you use this help.",
+        "unavailable": "This help isn't available right now."
+      },
+      "wp": {
+        "original": "The problem",
+        "stagesAria": "Steps for this problem",
+        "stage": {
+          "understand": "Understand",
+          "show": "Show it",
+          "solve": "Solve",
+          "check": "Check"
+        },
+        "done": "done",
+        "skipped": "skipped",
+        "finished": "All steps saved.",
+        "prompt": {
+          "understand": "What is the question asking, and what do you need?",
+          "show": "Show how the numbers are related.",
+          "solve": "Work out the answer.",
+          "check": "Does your answer make sense?"
+        },
+        "questionPart": "Which part is the question?",
+        "factsNeeded": "Which facts do you need?",
+        "notEnoughInfo": "There isn't enough information to answer",
+        "relation": "How are the numbers related?",
+        "rel": {
+          "part_whole": "Parts make a whole",
+          "compare": "Comparing two amounts",
+          "equal_groups": "Equal groups"
+        },
+        "parts": "Parts of your model",
+        "partLabel": "Part {n} name",
+        "partValue": "Part {n} amount",
+        "unknown": "Unknown (?)",
+        "removePart": "Remove part {n}",
+        "addPart": "Add a part",
+        "noRepresentation": "No model is needed for this one — save to go on.",
+        "strategy": "How will you solve it?",
+        "answerGroup": "Your answer with its unit",
+        "answer": "Answer",
+        "unit": "Unit",
+        "pickUnit": "Choose a unit",
+        "makesSense": "Does your answer make sense?",
+        "sense": {
+          "yes": "Yes",
+          "no": "No, I want to change it"
+        },
+        "explain": "Why? (optional)",
+        "saveStage": "Save this step"
+      },
+      "composer": {
+        "methodAria": "How do you want to answer?",
+        "method": {
+          "chips": "Use word cards",
+          "typed": "Type it"
+        },
+        "empty": "Tap word cards to build your sentence",
+        "tokenAria": "{word}, word {n} of {total}",
+        "tokenTools": "Move or remove the chosen word",
+        "earlier": "Move earlier",
+        "later": "Move later",
+        "bankAfter": "Word cards — adds after “{word}”",
+        "bank": "Word cards",
+        "added": "Added {word} at place {n}",
+        "moved": "{word} moved to place {n} of {total}",
+        "undo": "Undo",
+        "clear": "Start over",
+        "yourSentence": "Your sentence"
+      },
+      "demand": {
+        "reconstruct": "Rebuild the model sentence",
+        "combine": "Join the sentences",
+        "frame": "Use the sentence frame",
+        "create": "Make your own sentence"
+      },
+      "tense": {
+        "demand": {
+          "recognize": "Choose the verb that fits the time",
+          "produce": "Tell it in your own words"
+        },
+        "timeClue": "Time clue:",
+        "timelineAria": "When it happens",
+        "eventHere": "(this is when it happens)",
+        "mode": {
+          "select": "Choose",
+          "build": "Use word cards",
+          "type": "Type it"
+        },
+        "choose": "Choose one"
+      }
+    },
+    "genericFallback": "This tutor's own activity isn't ready yet — this is general practice.",
+    "continue": "Continue",
+    "check": "Check",
+    "cellAria": "Row {row}, column {col}",
+    "unscoredNote": "Your work is saved — this one isn't marked right or wrong.",
+    "send": "Send",
+    "share": "Share",
+    "undo": "Undo",
+    "moveUp": "Move {item} up",
+    "moveDown": "Move {item} down",
+    "sage": {
+      "construct": {
+        "decoding": "Decoding",
+        "flu": "Fluency",
+        "fluency": "Fluency",
+        "comp": "Comprehension",
+        "comprehension": "Comprehension",
+        "wri": "Writing",
+        "writing": "Writing"
+      },
+      "answerAria": "Your answer"
+    },
+    "echo": {
+      "boardAria": "Communication board"
+    },
+    "pixel": {
+      "codeAria": "Code editor",
+      "runUnavailable": "Run isn't available here — your code is still saved."
+    },
+    "muse": {
+      "workLabel": "Describe or make your piece",
+      "reflectLabel": "How did it go? (not graded)"
+    },
+    "spark": {
+      "predict": "1. Predict: what do you think will happen?",
+      "observe": "2. Observe: what did you notice?",
+      "explain": "3. Explain: why did it happen?",
+      "noted": "What you noticed",
+      "obsAria": "Observation for row {row}"
+    },
+    "chrono": {
+      "seqHint": "Put these in order — use the arrows (buttons or keyboard).",
+      "compareLabel": "What do the sources agree or disagree on?"
+    },
+    "atlas": {
+      "textAlt": "Text steps (no map needed)"
+    },
+    "cadence": {
+      "beatPrompt": "Tap {count} times on the beat",
+      "bpm": "{bpm} beats per minute",
+      "tap": "Tap",
+      "tapCount": "{done} of {total} taps",
+      "notePrompt": "Pick the notes you hear or see",
+      "noteAria": "Note choices"
+    },
+    "vigor": {
+      "choiceAria": "Choices",
+      "noteLabel": "What would you do? (participation only, not graded)"
+    },
+    "forge": {
+      "outlineLabel": "1. Build your outline",
+      "buildLabel": "1. Build it",
+      "testLabel": "2. Test: does it work / hold together?",
+      "reviseLabel": "3. Revise: what would you change?"
+    },
+    "compass": {
+      "hint": "Tap the cards in the right order",
+      "cardsAria": "Step cards",
+      "placedAria": "Steps you've placed"
+    },
+    "harmony": {
+      "prompt": "Which of these feelings show up here? Pick all that fit.",
+      "itemsAria": "Feeling choices",
+      "shareSkip": "Sharing is always optional — you never have to.",
+      "share": "I want to talk to someone"
     }
   }
 }
