@@ -84,7 +84,18 @@ export interface CognitiveLearningProfile {
 }
 
 export interface AccommodationEntry {
-  source: "parent" | "teacher" | "therapist" | "iep" | "baseline" | "system";
+  /**
+   * Where the entry's authority comes from. `parent_approved_recommendation`
+   * is a platform recommendation a guardian approved (recommendation-svc
+   * apply) — distinct from `parent` (a parent-REPORTED accommodation), so a
+   * later removal can tell an approved AI proposal from a family report.
+   */
+  source: "parent" | "teacher" | "therapist" | "iep" | "baseline" | "system" | "parent_approved_recommendation";
+  /**
+   * The accommodation named. Legacy rows written before the canonical shape
+   * carry `token` instead; history is append-only, so readers take the name
+   * through @aivo/db `accommodationNameOf`.
+   */
   accommodation: string;
   /**
    * Required accommodations (IEP/therapist/parent-sourced) are a contract:

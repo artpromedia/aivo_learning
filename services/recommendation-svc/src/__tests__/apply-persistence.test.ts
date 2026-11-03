@@ -227,8 +227,8 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
       .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
       .limit(1);
-    const accommodations = profile.accommodations as Array<{ token: string }>;
-    expect(accommodations.some((a) => a.token === "read_aloud")).toBe(true);
+    const accommodations = profile.accommodations as Array<{ accommodation: string }>;
+    expect(accommodations.some((a) => a.accommodation === "read_aloud")).toBe(true);
   });
 
   it("two accommodation approvals against the SAME stale brain row both travel as independent deltas", async () => {
@@ -563,7 +563,7 @@ describeDb("persistAppliedRecommendation — governing base (Postgres)", () => {
     expect(created.synthesisProfile).toEqual({ strengths: ["approved strength"] });
     expect(created.academicPlacements).toEqual(approvedPlacements);
     expect(created.accessProfile).toEqual({ responseMode: "point" });
-    const tokens = (created.accommodations as Array<{ token: string }>).map((a) => a.token);
+    const tokens = (created.accommodations as Array<{ accommodation: string }>).map((a) => a.accommodation);
     expect(tokens).toEqual(["extra_time", "read_aloud"]);
     expect(JSON.stringify(created)).not.toContain("unreviewed strength");
     expect(JSON.stringify(created)).not.toContain("pending_only");
@@ -630,7 +630,7 @@ describeDb("persistAppliedRecommendation — governing base (Postgres)", () => {
       expect(created.profileVersion).toBe(2);
       expect(created.reviewStatus).toBe("approved");
       expect(created.synthesisProfile).toEqual({});
-      expect((created.accommodations as Array<{ token: string }>).map((a) => a.token)).toEqual([
+      expect((created.accommodations as Array<{ accommodation: string }>).map((a) => a.accommodation)).toEqual([
         "read_aloud",
       ]);
     } finally {
@@ -720,7 +720,7 @@ describeDb("persistAppliedRecommendation — governing base (Postgres)", () => {
       expect(created.reviewStatus).toBe("approved");
       expect(created.enrolledGrade).toBe("4");
       expect(created.synthesisProfile).toEqual({ strengths: ["own strength"] });
-      expect((created.accommodations as Array<{ token: string }>).map((a) => a.token)).toEqual([
+      expect((created.accommodations as Array<{ accommodation: string }>).map((a) => a.accommodation)).toEqual([
         "extra_time",
         "read_aloud",
       ]);

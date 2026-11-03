@@ -51,9 +51,13 @@
 import { desc, eq, sql } from "drizzle-orm";
 import {
   OWNER_COMMAND_TARGETS,
+  accommodationKey,
+  accommodationNameOf,
   brainStates,
+  canonicalAccommodationEntry,
   enqueueAdaptiveEvent,
   enqueueOwnerCommand,
+  isProtectedAccommodationEntry,
   learnerAdaptiveProfiles,
   learnerObservedStateCheckpoints,
   learnerProfiles,
@@ -93,7 +97,57 @@ export interface ApplyActor {
 
 export type PersistOutcome =
   | { ok: true; receipt: AppliedReceipt }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; refusal?: AccommodationRemovalRefusal };
+
+/**
+ * Governed accommodation source written for an approved recommendation's
+ * addition (AccommodationEntry.source in @aivo/pedagogy). Not "parent": the
+ * entry is an AI proposal a guardian APPROVED, not a parent-reported
+ * accommodation, and the same value already marks parent-approved placements
+ * and delivery levels.
+ */
+export const APPROVED_RECOMMENDATION_ACCOMMODATION_SOURCE = "parent_approved_recommendation";
+
+/** Confidence recorded when a recommendation carries no usable 0–1 confidence. */
+export const APPROVED_RECOMMENDATION_DEFAULT_CONFIDENCE = 0.5;
+
+export interface AccommodationRemovalRefusal {
+  code: "accommodation_removal_refused";
+  /** The accommodation the recommendation asked to remove. */
+  requested: string;
+  /** The governed entry that protects it (required, or IEP / school / clinical sourced). */
+  protectedEntry: { accommodation: string; source: string | null; required: boolean };
+}
+
+/**
+ * Typed refusal: an approved recommendation may never remove a required or
+ * IEP / school-sourced accommodation (they are never removed or faded
+ * automatically — they change only through their own channel). Thrown
+ * inside the apply transaction so nothing it wrote survives.
+ */
+export class ProtectedAccommodationRemovalError extends Error {
+  readonly code = "accommodation_removal_refused" as const;
+  readonly refusal: AccommodationRemovalRefusal;
+  constructor(requested: string, entry: Record<string, unknown>) {
+    super("accommodation_removal_refused");
+    this.name = "ProtectedAccommodationRemovalError";
+    this.refusal = {
+      code: "accommodation_removal_refused",
+      requested,
+      protectedEntry: {
+        accommodation: accommodationNameOf(entry) ?? requested,
+        source: typeof entry.source === "string" ? entry.source : null,
+        required: entry.required === true,
+      },
+    };
+  }
+}
+
+function recommendationConfidence(confidence: unknown): number {
+  return typeof confidence === "number" && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1
+    ? confidence
+    : APPROVED_RECOMMENDATION_DEFAULT_CONFIDENCE;
+}
 
 /** Canonical subject key carried on a per-subject proposal (Wave C, G1). */
 export function proposedSubjectKey(proposed: unknown): string | null {
@@ -361,6 +415,22 @@ export async function persistAppliedRecommendation(
         case "accommodation_remove": {
           const token = asStringToken(proposed);
           if (!token) return { ok: false, reason: "accommodation_token_missing" };
+          // A required or IEP / school-sourced entry is never removed by a
+          // recommendation — refuse the whole apply (governed AND brain).
+          const governingEntries = Array.isArray(governingProfile?.accommodations)
+            ? (governingProfile!.accommodations as unknown[])
+            : [];
+          const protectedMatch = governingEntries.find((a) => {
+            const name = accommodationNameOf(a);
+            return (
+              name !== null &&
+              accommodationKey(name) === accommodationKey(token) &&
+              isProtectedAccommodationEntry(a)
+            );
+          });
+          if (protectedMatch) {
+            throw new ProtectedAccommodationRemovalError(token, protectedMatch as Record<string, unknown>);
+          }
           governed.accommodationsRemove = [token];
           brainEffects.push({ kind: "list_remove", field: "activeAccommodations", token });
           details.accommodation = token;
@@ -628,27 +698,39 @@ export async function persistAppliedRecommendation(
           .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
           .limit(1);
         const nextVersion = (newest?.profileVersion ?? 0) + 1;
+        // Base entries in the CANONICAL AccommodationEntry shape: a legacy
+        // `{ token }` row (pre-D-D apply) is normalized forward onto this new
+        // revision; the stored base row is never rewritten (append-only).
         const baseAccommodations: Array<Record<string, unknown>> = Array.isArray(
           base?.accommodations,
         )
-          ? [...(base!.accommodations as Array<Record<string, unknown>>)]
+          ? (base!.accommodations as unknown[])
+              .map(canonicalAccommodationEntry)
+              .filter((a): a is Record<string, unknown> => a !== null)
           : [];
         let accommodations = baseAccommodations;
+        const names = (a: Record<string, unknown>, token: string) =>
+          accommodationKey(String(a.accommodation)) === accommodationKey(token);
         for (const token of governed.accommodationsAdd ?? []) {
-          if (!accommodations.some((a) => a.token === token)) {
+          if (!accommodations.some((a) => names(a, token))) {
             accommodations = [
               ...accommodations,
               {
-                token,
-                source: "parent_approved_recommendation",
+                source: APPROVED_RECOMMENDATION_ACCOMMODATION_SOURCE,
+                accommodation: token,
                 required: false,
+                confidence: recommendationConfidence(recommendation.confidence),
                 recommendationId: recommendation.id,
               },
             ];
           }
         }
         for (const token of governed.accommodationsRemove ?? []) {
-          accommodations = accommodations.filter((a) => a.token !== token);
+          // Protected entries were refused above; the guard is repeated so
+          // this filter can never drop one.
+          accommodations = accommodations.filter(
+            (a) => !names(a, token) || isProtectedAccommodationEntry(a),
+          );
         }
         const baseAccess =
           base?.accessProfile && typeof base.accessProfile === "object"
@@ -963,6 +1045,18 @@ export async function persistAppliedRecommendation(
       return { ok: true, receipt };
     });
   } catch (err) {
+    if (err instanceof ProtectedAccommodationRemovalError) {
+      log.warn(
+        {
+          event: "recommendation.accommodation_removal_refused",
+          learnerId: recommendation.learnerId,
+          recommendationId: recommendation.id,
+          refusal: err.refusal,
+        },
+        "[apply-persistence] refused to remove a protected accommodation",
+      );
+      return { ok: false, reason: err.code, refusal: err.refusal };
+    }
     const reason = err instanceof Error ? err.message : String(err);
     log.warn(
       {
