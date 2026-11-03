@@ -4,6 +4,7 @@
  *
  *   GET /api/family/learners/:learnerId/whole-learner/consents
  *   PUT /api/family/learners/:learnerId/whole-learner/consents
+ *   GET /api/family/learners/:learnerId/whole-learner/materials?topic=
  *
  * What this pins:
  *   • the six topics in client order; `offered` only under jurisdiction +
@@ -20,6 +21,8 @@
  *     under 18 the student is refused (consent.guardian_required);
  *   • no active version → every topic offered:false;
  *   • a ledger outage is 503 consent.store_unavailable and changes nothing;
+ *   • materials: approved instruments only, projected without answer keys,
+ *     drafts and other topics excluded, 400 consent.invalid_topic;
  *   • materialsHref is an ABSOLUTE web URL (mobile opens it with Linking).
  *
  * The release flag AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL is never read or
@@ -343,6 +346,7 @@ async function fixture(): Promise<Fixture> {
 }
 
 const consentsPath = (learnerId: string) => `/api/family/learners/${learnerId}/whole-learner/consents`;
+const materialsPath = (learnerId: string, topic: string) => `/api/family/learners/${learnerId}/whole-learner/materials?topic=${encodeURIComponent(topic)}`;
 
 function get(app: any, url: string, token: string) {
   return app.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}` } });
@@ -526,7 +530,7 @@ test("disabled topic → 409 consent.not_required; nothing written", { skip: SKI
   assert.equal(governance.calls.length, before);
 });
 
-test("teacher: GET and PUT are 403 with the policy denial body — never 404", { skip: SKIP }, async () => {
+test("teacher: GET, PUT and materials are 403 with the policy denial body — never 404", { skip: SKIP }, async () => {
   const { app, governance } = await bootstrap();
   const fx = await fixture();
   const before = governance.calls.length;
@@ -538,6 +542,10 @@ test("teacher: GET and PUT are 403 with the policy denial body — never 404", {
   const write = await put(app, fx.learner.id, fx.teacher.token, { topic: "feelings_checkin", granted: true, policyVersion: fx.activeVersionId });
   assert.equal(write.statusCode, 403, write.payload);
   assert.equal(write.json().code, "policy.denied_no_grant");
+
+  const materials = await get(app, materialsPath(fx.learner.id, "feelings_checkin"), fx.teacher.token);
+  assert.equal(materials.statusCode, 403, materials.payload);
+  assert.equal(materials.json().code, "policy.denied_no_grant");
 
   // An unknown learner id is the SAME denial, not a 404 the client reads as "not live".
   const ghost = await get(app, consentsPath(randomUUID()), fx.teacher.token);
@@ -694,4 +702,123 @@ test("ledger outage → 503 consent.store_unavailable; the decision is not repor
     if (savedEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = savedEnv;
   }
+});
+
+test("materials: approved instruments and materials for the topic without answer keys; drafts and other topics excluded; unknown topic → 400", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fx = await fixture();
+  const { domainItems } = await import("@aivo/db");
+  const stamp = uniq("wl-item");
+  await db.insert(domainItems).values([
+    {
+      itemKey: `${stamp}.har-check`,
+      version: 1,
+      schema: "HAR-CHECK@v1",
+      construct: "feelings_checkin",
+      payload: { scale: "faces", options: [{ id: "ok", label: "Okay", glyph: "🙂" }, { id: "low", label: "Low" }], allowNote: true },
+      answerKey: null,
+      scoringMode: "unscored",
+      status: "approved",
+      approvedAt: new Date(),
+    },
+    {
+      itemKey: `${stamp}.vig-feel-draft`,
+      version: 1,
+      schema: "VIG-FEEL@v1",
+      construct: "feelings_checkin",
+      payload: { scale: "words", options: [{ id: "calm", label: "Calm" }] },
+      answerKey: null,
+      scoringMode: "unscored",
+      status: "draft",
+    },
+    {
+      itemKey: `${stamp}.vig-lit-mhl`,
+      version: 1,
+      schema: "VIG-LIT@v1",
+      construct: "health_literacy",
+      payload: {
+        topic: "Sleep and stress",
+        sensitivity: "sensitive",
+        policyTopic: "mental_health_literacy",
+        info: "Most teens need eight to ten hours of sleep. Stress makes falling asleep harder.",
+        options: [{ id: "a", label: "Eight to ten hours" }, { id: "b", label: "Four hours" }],
+        acceptedAnswers: ["a"],
+      },
+      answerKey: { acceptedAnswers: ["a"] },
+      scoringMode: "auto",
+      status: "approved",
+      approvedAt: new Date(),
+    },
+    {
+      itemKey: `${stamp}.vig-lit-substance`,
+      version: 1,
+      schema: "VIG-LIT@v1",
+      construct: "health_literacy",
+      payload: { topic: "Vaping", sensitivity: "sensitive", policyTopic: "substance_use", info: "Nicotine is addictive.", options: [{ id: "a", label: "True" }], acceptedAnswers: ["a"] },
+      answerKey: { acceptedAnswers: ["a"] },
+      scoringMode: "auto",
+      status: "approved",
+      approvedAt: new Date(),
+    },
+    {
+      itemKey: `${stamp}.vig-lit-general`,
+      version: 1,
+      schema: "VIG-LIT@v1",
+      construct: "health_literacy",
+      payload: { topic: "Breakfast", sensitivity: "general", info: "Breakfast helps focus.", options: [{ id: "a", label: "True" }], acceptedAnswers: ["a"] },
+      answerKey: { acceptedAnswers: ["a"] },
+      scoringMode: "auto",
+      status: "approved",
+      approvedAt: new Date(),
+    },
+  ] as any);
+
+  const mhl = await get(app, materialsPath(fx.learner.id, "mental_health_literacy"), fx.parent.token);
+  assert.equal(mhl.statusCode, 200, mhl.payload);
+  const mhlBody = mhl.json();
+  assert.equal(mhlBody.topic, "mental_health_literacy");
+  assert.equal(mhlBody.offered, true);
+  assert.equal(mhlBody.policyVersion, fx.activeVersionId);
+  assert.equal(mhlBody.consentMode, "parent_opt_in_written");
+  assert.equal(mhlBody.gradeBand, "g68");
+  assert.match(mhlBody.noticeText, /Your district offers/);
+  assert.doesNotMatch(mhlBody.noticeText, /compliant/i, "never 'compliant' (design §5)");
+  const mhlItems = mhlBody.instruments.filter((i: any) => String(i.itemKey).startsWith(stamp));
+  assert.equal(mhlItems.length, 1, "only the approved literacy card that names this policyTopic");
+  assert.equal(mhlItems[0].schema, "VIG-LIT@v1");
+  assert.equal(mhlItems[0].title, "Sleep and stress");
+  assert.equal(mhlItems[0].prompt, "Most teens need eight to ten hours of sleep. Stress makes falling asleep harder.");
+  assert.deepEqual(mhlItems[0].options, [{ id: "a", label: "Eight to ten hours" }, { id: "b", label: "Four hours" }]);
+  const mhlMaterials = mhlBody.materials.filter((m: any) => String(m.itemKey).startsWith(stamp));
+  assert.deepEqual(mhlMaterials, [{ itemKey: `${stamp}.vig-lit-mhl`, title: "Sleep and stress", summary: "Most teens need eight to ten hours of sleep. Stress makes falling asleep harder." }]);
+  const serialized = mhl.payload;
+  for (const forbidden of ["acceptedAnswers", "answerKey", "answer_key", "acceptedMaps", "acceptedRegionIds", "scoringMode", "rubric"]) {
+    assert.ok(!serialized.includes(forbidden), `response never carries ${forbidden}`);
+  }
+  assert.ok(!serialized.includes("Vaping"), "another topic's card is not disclosed");
+  assert.ok(!serialized.includes("Breakfast"), "a general card is not a sensitive-topic material");
+
+  const feelings = await get(app, materialsPath(fx.learner.id, "feelings_checkin"), fx.parent.token);
+  assert.equal(feelings.statusCode, 200, feelings.payload);
+  const checkins = feelings.json().instruments.filter((i: any) => String(i.itemKey).startsWith(stamp));
+  assert.equal(checkins.length, 1, "the approved check-in only — the draft never appears");
+  assert.equal(checkins[0].schema, "HAR-CHECK@v1");
+  assert.equal(checkins[0].scale, "faces");
+  assert.deepEqual(checkins[0].options, [{ id: "ok", label: "Okay" }, { id: "low", label: "Low" }], "options are id+label only");
+  assert.equal(feelings.json().materials.filter((m: any) => String(m.itemKey).startsWith(stamp)).length, 0);
+
+  // A topic the district does not offer: nothing to inspect, truthfully.
+  const substance = await get(app, materialsPath(fx.learner.id, "substance_use"), fx.parent.token);
+  assert.equal(substance.statusCode, 200, substance.payload);
+  assert.equal(substance.json().offered, false);
+  assert.deepEqual(substance.json().instruments, []);
+  assert.deepEqual(substance.json().materials, []);
+  assert.equal(substance.json().policyVersion, null);
+
+  const unknown = await get(app, materialsPath(fx.learner.id, "astrology"), fx.parent.token);
+  assert.equal(unknown.statusCode, 400, unknown.payload);
+  assert.equal(unknown.json().error.code, "consent.invalid_topic");
+  const missing = await get(app, `/api/family/learners/${fx.learner.id}/whole-learner/materials`, fx.parent.token);
+  assert.equal(missing.statusCode, 400, missing.payload);
+  assert.equal(missing.json().error.code, "consent.invalid_topic");
 });
