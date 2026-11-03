@@ -185,3 +185,36 @@ test("rejects a service envelope addressed to another audience or with a wrong t
   assert.equal(inserted.length, 0);
   await app.close();
 });
+
+// "Addressed to comms-svc" means exactly that: the envelope must name
+// comms-svc as its audience. A valid shared token with no x-aivo-audience
+// (the shape identity-svc's brain-svc outbox delivery sends) or with no
+// calling-service name is not a comms-svc service identity and stays 401.
+test("rejects a service envelope that names no audience or no calling service", async () => {
+  const { db, inserted } = fakeDb([]);
+  const app = await buildApp(db);
+  const { "x-aivo-audience": _audience, ...noAudience } = internalServiceHeaders({
+    serviceName: "recommendation-svc",
+    audience: "comms-svc",
+  });
+  const missingAudience = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: noAudience,
+    payload: PAYLOAD,
+  });
+  assert.equal(missingAudience.statusCode, 401);
+  const { "x-internal-service": _service, ...noService } = internalServiceHeaders({
+    serviceName: "recommendation-svc",
+    audience: "comms-svc",
+  });
+  const missingService = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: noService,
+    payload: PAYLOAD,
+  });
+  assert.equal(missingService.statusCode, 401);
+  assert.equal(inserted.length, 0);
+  await app.close();
+});
