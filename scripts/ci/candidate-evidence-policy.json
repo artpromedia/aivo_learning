@@ -338,6 +338,7 @@
                 "tests/agentic-prepare.integration.test.ts": 3,
                 "tests/authored-variant-gate.test.ts": 8,
                 "tests/b3-concept-intake.integration.test.ts": 5,
+                "tests/banked-domain-answer-route.test.ts": 3,
                 "tests/completion-reconciler.test.ts": 2,
                 "tests/d02-domain-response.test.ts": 1,
                 "tests/d05-assignment-entry.test.ts": 2,

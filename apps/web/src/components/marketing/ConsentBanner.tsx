@@ -67,12 +67,13 @@ export function ConsentBanner() {
           <p className="font-body text-xs leading-4 text-muted">{t("body")}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          {/* Identical classes on both buttons — the only difference is the label. */}
+          {/* Identical classes on both buttons — the only difference is the label.
+              min-h-11 on all three: 44px adult targets (design/proposal.md §2). */}
           <button
             type="button"
             data-consent-choice
             onClick={() => choose("essential")}
-            className="inline-flex h-9 items-center justify-center rounded-pill border border-default bg-card px-2 font-body text-xs font-extrabold text-ink transition hover:bg-surface-hover sm:px-3"
+            className="inline-flex min-h-11 items-center justify-center rounded-pill border border-default bg-card px-2 font-body text-xs font-extrabold text-ink transition hover:bg-surface-hover sm:px-3"
           >
             {t("essentialOnly")}
           </button>
@@ -80,14 +81,14 @@ export function ConsentBanner() {
             type="button"
             data-consent-choice
             onClick={() => choose("analytics")}
-            className="inline-flex h-9 items-center justify-center rounded-pill border border-default bg-card px-2 font-body text-xs font-extrabold text-ink transition hover:bg-surface-hover sm:px-3"
+            className="inline-flex min-h-11 items-center justify-center rounded-pill border border-default bg-card px-2 font-body text-xs font-extrabold text-ink transition hover:bg-surface-hover sm:px-3"
           >
             {t("allowAll")}
           </button>
           <button
             type="button"
             onClick={() => bannerRef.current?.querySelector<HTMLButtonElement>("[data-consent-choice]")?.focus()}
-            className="inline-flex h-9 items-center px-1 font-body text-xs font-bold text-ink underline-offset-2 hover:underline sm:px-2"
+            className="inline-flex min-h-11 min-w-11 items-center px-1 font-body text-xs font-bold text-ink underline-offset-2 hover:underline sm:px-2"
           >
             {t("settings")}
           </button>

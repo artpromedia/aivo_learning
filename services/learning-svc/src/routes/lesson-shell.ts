@@ -4317,7 +4317,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // nothing here writes mastery directly). Anything else keeps the
         // D02/D03 recorded/unscored outcome.
         let bankedScore: DomainScoreOutcome | null = null;
-        if (domainUnscored && step.domainTask?.itemRef) {
+        if (domainUnscored && step.domainTask?.itemRef && body.domainResponse) {
+          // The scorer reads the bare value; the envelope's declared schema
+          // (and the step's) must match the item's before anything is
+          // scored. The full envelope is what the response row keeps.
           bankedScore = await scoreBankedDomainResponse(tx, {
             tenantId: scope.tenantId,
             learnerId: scope.learnerId,
@@ -4325,7 +4328,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepId: step.id,
             itemKey: step.domainTask.itemRef.itemKey,
             itemVersion: step.domainTask.itemRef.version,
-            response: body.domainResponse,
+            response: body.domainResponse.value,
+            responseSchema: body.domainResponse.schema,
+            stepSchema: step.domainTask.schema,
+            persistedResponse: body.domainResponse,
             idempotencyKey: attemptKey,
           });
         }
