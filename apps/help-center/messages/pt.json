@@ -246,6 +246,7 @@
       "viewFull": "Ver a página de status completa",
       "lastUpdated": "Última atualização",
       "unavailableTitle": "O status ao vivo está temporariamente indisponível",
+      "retry": "Tentar novamente",
       "unavailableBody": "Não foi possível acessar o serviço de status no momento, então o estado atual dos sistemas não pode ser exibido aqui.",
       "componentsHeading": "Componentes",
       "incidentsHeading": "Incidentes ativos",
@@ -381,6 +382,7 @@
       "colSource": "Origem",
       "sourceCatalog": "Catálogo",
       "sourceDraft": "Rascunho",
+      "empty": "Nenhum artigo corresponde a estes filtros.",
       "manage": "Gerenciar",
       "view": "Ver"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "Aprovado",
       "actionPublished": "Publicado",
       "actionArchived": "Arquivado",
-      "actionRestored": "Restaurado da v{version}"
+      "actionRestored": "Restaurado da v{version}",
+      "workflowTitle": "Ações do fluxo de trabalho"
     },
     "reports": {
       "title": "Relatórios",

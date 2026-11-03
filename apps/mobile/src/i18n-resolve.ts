@@ -24,6 +24,33 @@ import {
 
 export type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function cloneCatalogValue(value: unknown): Json {
+  if (Array.isArray(value)) return value.map(cloneCatalogValue);
+  if (isPlainObject(value)) return mergeCatalogOverlay({}, value);
+  return value as Json;
+}
+
+export function mergeCatalogOverlay(base: unknown, overlay: unknown): Json {
+  if (!isPlainObject(base) || !isPlainObject(overlay)) return cloneCatalogValue(overlay);
+
+  const merged: { [key: string]: Json } = {};
+  for (const [key, value] of Object.entries(base)) {
+    merged[key] = cloneCatalogValue(value);
+  }
+  for (const [key, value] of Object.entries(overlay)) {
+    merged[key] = Object.prototype.hasOwnProperty.call(base, key)
+      ? mergeCatalogOverlay(base[key], value)
+      : cloneCatalogValue(value);
+  }
+  return merged;
+}
+
 export function lookupIn(catalog: unknown, path: string): Json | undefined {
   return path.split(".").reduce<Json | undefined>((o, k) => {
     if (o && typeof o === "object" && !Array.isArray(o)) return (o as Record<string, Json>)[k];

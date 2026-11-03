@@ -68,7 +68,7 @@ function GentleSummaryCard({ summary }: { summary: SessionSummary }) {
   const supports = summary.supportsActive ?? [];
   const scaffolds = summary.scaffoldsUsed ?? [];
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-slate-200 bg-white p-5 ">
       <header>
         <h3 className="font-heading text-base font-bold text-slate-900">
           {summary.learner && summary.lesson && summary.tutorName
@@ -101,7 +101,7 @@ function GentleSummaryCard({ summary }: { summary: SessionSummary }) {
       {scaffolds.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {scaffolds.map((scaffold) => (
-            <li key={scaffold.name} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
+            <li key={scaffold.name} className="rounded-sm bg-surface px-2.5 py-1 text-xs font-bold text-ink-2">
               {gentleScaffoldLabel(tr, scaffold.name)} × {scaffold.count}
             </li>
           ))}

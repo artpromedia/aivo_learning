@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { MyLearningSetup } from "@/components/learner/setup/MyLearningSetup";
@@ -18,5 +19,5 @@ import { MyLearningSetup } from "@/components/learner/setup/MyLearningSetup";
 export default async function LearnerSetupPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <MyLearningSetup learnerId={user.id} />;
+  return <div className={styles.page}><MyLearningSetup learnerId={user.id} /></div>;
 }

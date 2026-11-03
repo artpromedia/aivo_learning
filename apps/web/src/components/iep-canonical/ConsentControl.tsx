@@ -82,7 +82,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
           is bound to THAT change and the plan version it was drafted
           against — it never doubles as approval for anything else. */}
       {consent.linkedRecommendationId && (
-        <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-xs font-bold text-violet-800" data-consent-binding={consent.linkedRecommendationId}>
+        <p className="mt-1.5 rounded-md border border-subtle bg-canvas-cool px-2.5 py-1.5 text-xs font-bold text-ink-2" data-consent-binding={consent.linkedRecommendationId}>
           {consent.versionId ? t("bindingNoteVersioned") : t("bindingNote")}
         </p>
       )}

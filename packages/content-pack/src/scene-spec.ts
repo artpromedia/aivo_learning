@@ -25,6 +25,8 @@
  * `answer` — never by a model, never ad hoc in a component (GROUNDRULES).
  */
 import { z } from "zod";
+import { novaMathActivitySchema } from "./nova-math.js";
+import { mathWorkbenchSchema, proofGraphSchema, validProofGraph } from "./math-workbench.js";
 
 /**
  * Canonical tutor slugs — mirrors `TutorKey` in
@@ -225,6 +227,8 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("values"),
       expected: z.record(z.string(), z.number()),
+      equivalence: z.literal("fraction").optional(),
+      proofGraph: proofGraphSchema.optional(),
     })
     .strict(),
   /** Deterministic simulation of the learner's plan reaches the goal. */
@@ -299,6 +303,8 @@ export type SceneCard = z.infer<typeof sceneCardSchema>;
  * component renders and the scene `answer` evaluates against.
  */
 export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
+  novaMathActivitySchema,
+  mathWorkbenchSchema,
   /** Fraction number line: 0..1 cut into `denominator`, find `numerator`/denominator. */
   z
     .object({
@@ -337,7 +343,8 @@ export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("funcgraph"),
-      points: z.array(z.tuple([z.number(), z.number()])).length(2),
+      family: z.enum(["linear", "quadratic"]).optional(),
+      points: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(2).max(3),
     })
     .strict(),
 ]);
@@ -404,6 +411,19 @@ export const sceneSpecSchema = z
   .superRefine((scene, ctx) => {
     const issue = (message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+
+    if (scene.answer.kind === "values" && scene.answer.proofGraph && !validProofGraph(scene.answer.proofGraph)) issue("proofGraph must be acyclic with unique nodes and reachable goals");
+    if (scene.bandActivity?.kind === "funcgraph" && scene.bandActivity.family === "quadratic" && scene.bandActivity.points.length !== 3) issue("quadratic grapher requires three target points");
+    if (scene.bandActivity?.kind === "mathlab") {
+      const model = scene.bandActivity.model;
+      if (model.mode === "probability" && model.favourable > model.outcomes) issue("favourable outcomes cannot exceed sample space");
+      if (model.mode === "equation" && model.leftCoefficient === model.rightCoefficient) issue("equation workbench needs one finite solution");
+      if (model.mode === "proof") {
+        const graph = scene.answer.kind === "values" ? scene.answer.proofGraph : undefined;
+        const ids = new Set(model.cards.map(card => card.id));
+        if (!graph || ids.size !== model.cards.length || graph.nodes.some(node => !ids.has(node.id)) || graph.nodes.length !== ids.size) issue("proof cards must match the server proof graph");
+      }
+    }
 
     if ((scene.primitive === "manipulate" || scene.primitive === "order") && !scene.bandActivity) {
       const hero = (scene.manipulatives?.length ?? 0) > 0 && !!scene.container;
@@ -479,4 +499,3 @@ export function validateSceneSpec(candidate: unknown): SceneSpecValidation {
     issues: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
   };
 }
-

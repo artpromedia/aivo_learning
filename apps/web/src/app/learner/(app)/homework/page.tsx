@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -20,9 +21,11 @@ export default async function HomeworkHelperPage() {
     speechCaptureEnabled = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
   }
   return (
+    <div className={styles.page}>
     <HomeworkIntakeClient
       learnerId={user.id}
       speechCaptureEnabled={speechCaptureEnabled}
     />
+      </div>
   );
 }

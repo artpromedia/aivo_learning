@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ClassworkItemClient } from "@/components/learner/ClassworkItemClient";
@@ -11,5 +12,5 @@ export default async function LearnerClassworkItemPage({
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { itemId } = await params;
-  return <ClassworkItemClient learnerId={user.id} itemId={itemId} />;
+  return <div className={styles.page}><ClassworkItemClient learnerId={user.id} itemId={itemId} /></div>;
 }

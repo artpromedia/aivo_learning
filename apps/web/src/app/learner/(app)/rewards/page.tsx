@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { RecognitionClient } from "@/components/learner/recognition/RecognitionClient";
@@ -10,5 +11,5 @@ import { RecognitionClient } from "@/components/learner/recognition/RecognitionC
 export default async function RecognitionPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <RecognitionClient learnerId={user.id} />;
+  return <div className={styles.page}><RecognitionClient learnerId={user.id} /></div>;
 }

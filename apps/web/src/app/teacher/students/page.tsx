@@ -7,27 +7,16 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
-import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { AttentionReason, MasteryBar, MasteryChip } from "@/components/teacher/MasteryChip";
 import { ClassOversightExceptions } from "@/components/oversight/ClassOversightExceptions";
-
-// How each learner reached this teacher's roster — the two onboarding tracks converging
-// (family-svc /api/teacher/roster `source`). Labels are English source-of-truth; lift to
-// next-intl keys when the rest of teacher.students copy is translated.
-const SOURCE_META: Record<TeacherRosterEntry["source"], { label: string; cls: string }> = {
-  classroom: { label: "District", cls: "bg-sky-50 text-sky-600" },
-  parent_invite: { label: "Parent invite", cls: "bg-primary/10 text-primary-dark" },
-  both: { label: "District + Parent", cls: "bg-teal-50 text-teal-600" },
-};
+import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TeacherChip, TEACHER_PRIMARY_BUTTON, TEACHER_COMPACT_BUTTON, TEACHER_MODAL, TEACHER_TABLE_WRAP, TEACHER_TH, TEACHER_TD } from "@/components/teacher/ui/TeacherPage";
 
 function SourceChip({ source }: { source: TeacherRosterEntry["source"] }) {
-  const m = SOURCE_META[source];
-  if (!m) return null;
-  return <span className={cn("rounded-pill px-2 py-0.5 text-xs font-extrabold", m.cls)}>{m.label}</span>;
+  const t = useTranslations("teacher.students");
+  return <TeacherChip>{t(`sources.${source}`)}</TeacherChip>;
 }
 
 export default function TeacherStudentsPage() {
@@ -52,59 +41,56 @@ export default function TeacherStudentsPage() {
   const selectedEnrollment = selected ? enrollmentById.get(selected.id) : undefined;
 
   return (
-    <div>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-base text-muted">
-            {students.status === "success" ? t("subtitle", { count: rows.length }) : tc("states.loading")}
-          </p>
-        </div>
-        <Link
-          href="/teacher/learners/provision"
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <UserPlus className="size-4" aria-hidden /> Add learner
-        </Link>
-      </div>
+    <TeacherPage>
+      <TeacherPageHeader
+        title={t("title")}
+        description={students.status === "success" ? t("subtitle", { count: rows.length }) : students.status === "error" ? t("errorTitle") : tc("states.loading")}
+        actions={
+          <Link href="/teacher/learners/provision" className={TEACHER_PRIMARY_BUTTON}>
+            <UserPlus className="size-4" aria-hidden /> {t("addLearner")}
+          </Link>
+        }
+      />
 
-      <div className="mt-4">
-        {students.status === "loading" && <Loading label={tc("states.loading")} />}
+      <TeacherSection padded={false} aria-label={t("title")}>
+        {students.status === "loading" && <TeacherStateFrame className="p-4"><TeacherSkeleton label={tc("states.loading")} /></TeacherStateFrame>}
         {students.status === "error" && (
-          <ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          <TeacherStateFrame><ErrorState title={t("errorTitle")} onRetry={students.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></TeacherStateFrame>
         )}
-        {students.status === "success" && rows.length === 0 && <EmptyState title={t("empty")} body={t("emptyBody")} variant="compact" />}
+        {students.status === "success" && rows.length === 0 && <TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />}
         {students.status === "success" && rows.length > 0 && (
-          <div className="overflow-hidden rounded-lg border border-default bg-card">
-            <div className="grid grid-cols-[2fr_1fr_1fr_1fr_0.8fr] gap-2.5 border-b border-subtle px-5 py-3.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
+          <div className={cn(TEACHER_MODAL, TEACHER_TABLE_WRAP, "border-0")}>
+            <div className="min-w-[760px]">
+            <div className={cn(TEACHER_TH, "grid grid-cols-[2fr_0.6fr_1fr_1fr_0.6fr] gap-3")}>
               <span>{t("colStudent")}</span><span>{t("colIep")}</span><span>{t("colMastery")}</span><span>{t("colActive")}</span><span />
             </div>
             {rows.map((r) => (
-              <div key={r.id} className="grid grid-cols-[2fr_1fr_1fr_1fr_0.8fr] items-center gap-2.5 border-b border-subtle px-5 py-3.5 last:border-0">
+              <div key={r.id} className={cn(TEACHER_TD, "grid grid-cols-[2fr_0.6fr_1fr_1fr_0.6fr] items-center gap-3 last:border-0")}>
                 <div className="flex items-center gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ background: r.avatarColor }}>{r.initials}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-xs font-bold text-ink">{r.initials}</span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-extrabold text-ink">{r.name}</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate text-sm font-bold text-ink">{r.name}</span>
                       {enrollmentById.get(r.id) && <SourceChip source={enrollmentById.get(r.id)!.source} />}
                       <AttentionReason attention={r.attention} />
                     </div>
-                    <div className="text-xs text-muted">{r.focus}</div>
+                    <div className="text-xs text-ink-2">{r.focus}</div>
                   </div>
                 </div>
                 <span>
                   {r.hasIep
-                    ? <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-xs font-extrabold text-primary-dark">{t("iepYes")}</span>
-                    : <span className="text-sm text-muted-faint">{t("iepNo")}</span>}
+                    ? <TeacherChip>{t("iepYes")}</TeacherChip>
+                    : <span className="text-sm text-ink-2">{t("iepNo")}</span>}
                 </span>
                 <MasteryChip mastery={r.mastery} pct={r.masteryPct} />
-                <span className="text-xs text-muted">{r.lastActive}</span>
-                <button type="button" onClick={() => setSelected(r)} className="justify-self-start rounded-md border border-subtle bg-card px-3.5 py-1.5 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("open")}</button>
+                <span className="text-xs text-ink-2">{r.lastActive}</span>
+                <button type="button" onClick={() => setSelected(r)} className={cn(TEACHER_COMPACT_BUTTON, "justify-self-start")}>{t("open")}</button>
               </div>
             ))}
+            </div>
           </div>
         )}
-      </div>
+      </TeacherSection>
 
       {classrooms.length > 0 && (
         <div className="mt-6 space-y-4" data-testid="teacher-class-exceptions">
@@ -115,53 +101,54 @@ export default function TeacherStudentsPage() {
       )}
 
       <Modal
+        className={TEACHER_MODAL}
         open={selected !== null}
         onClose={() => setSelected(null)}
         title={selected?.name}
         description={selected?.focus}
         icon={
           selected ? (
-            <span className="grid size-12 place-items-center rounded-full text-base font-extrabold text-white" style={{ background: selected.avatarColor }}>{selected.initials}</span>
+            <span className="grid size-12 place-items-center rounded-full bg-surface text-base font-bold text-ink">{selected.initials}</span>
           ) : undefined
         }
       >
         {selected && (
           <dl className="grid grid-cols-2 gap-4">
             <div>
-              <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colIep")}</dt>
-              <dd className="text-sm font-extrabold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
+              <dt className="mb-1 text-xs font-bold text-ink-2">{t("colIep")}</dt>
+              <dd className="text-sm font-bold text-ink">{selected.hasIep ? t("iepYes") : t("iepNo")}</dd>
             </div>
             <div>
-              <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
-              <dd className="text-sm font-extrabold">
+              <dt className="mb-1 text-xs font-bold text-ink-2">{t("colMastery")}</dt>
+              <dd className="text-sm font-bold">
                 <MasteryChip mastery={selected.mastery} pct={selected.masteryPct} />
               </dd>
             </div>
             <div>
-              <dt className="mb-1 text-xs font-bold text-muted-faint">{t("colActive")}</dt>
-              <dd className="text-sm font-extrabold text-ink">{selected.lastActive}</dd>
+              <dt className="mb-1 text-xs font-bold text-ink-2">{t("colActive")}</dt>
+              <dd className="text-sm font-bold text-ink">{selected.lastActive}</dd>
             </div>
             {selected.goalsCount != null && (
               <div>
-                <dt className="mb-1 text-xs font-bold text-muted-faint">Goals</dt>
-                <dd className="text-sm font-extrabold text-ink">{selected.goalsCount}</dd>
+                <dt className="mb-1 text-xs font-bold text-ink-2">{t("goals")}</dt>
+                <dd className="text-sm font-bold text-ink">{selected.goalsCount}</dd>
               </div>
             )}
             {selectedEnrollment && (
               <div>
-                <dt className="mb-1 text-xs font-bold text-muted-faint">Enrollment</dt>
+                <dt className="mb-1 text-xs font-bold text-ink-2">{t("enrollment")}</dt>
                 <dd className="mt-0.5"><SourceChip source={selectedEnrollment.source} /></dd>
               </div>
             )}
             {selectedEnrollment?.parentEmail && (
               <div>
-                <dt className="mb-1 text-xs font-bold text-muted-faint">Parent</dt>
-                <dd className="text-sm font-extrabold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
-                {selectedEnrollment.parentName && <dd className="text-xs text-muted">{selectedEnrollment.parentEmail}</dd>}
+                <dt className="mb-1 text-xs font-bold text-ink-2">{t("parent")}</dt>
+                <dd className="text-sm font-bold text-ink">{selectedEnrollment.parentName ?? selectedEnrollment.parentEmail}</dd>
+                {selectedEnrollment.parentName && <dd className="text-xs text-ink-2">{selectedEnrollment.parentEmail}</dd>}
               </div>
             )}
             <div className="col-span-2">
-              <dt className="mb-1.5 text-xs font-bold text-muted-faint">{t("colMastery")}</dt>
+              <dt className="mb-1.5 text-xs font-bold text-ink-2">{t("colMastery")}</dt>
               <dd>
                 <MasteryBar mastery={selected.mastery} pct={selected.masteryPct} />
               </dd>
@@ -169,6 +156,6 @@ export default function TeacherStudentsPage() {
           </dl>
         )}
       </Modal>
-    </div>
+    </TeacherPage>
   );
 }

@@ -1888,7 +1888,8 @@
         "mastered": "クリア",
         "current": "いまここ",
         "next": "このあと"
-      }
+      },
+      "purpose": "チューターと練習したステップを確認しましょう。"
     },
     "safeSpace": "安心スペース",
     "home": {
@@ -2230,7 +2231,8 @@
         "sel": "きもち",
         "slp": "スピーチ（SLP）"
       },
-      "title": "インターベンション体験"
+      "title": "インターベンション体験",
+      "purpose": "自分に合った方法で練習するためのツールを選びましょう。"
     },
     "calm": {
       "back": "ホーム",
@@ -2471,7 +2473,8 @@
         "scratchpad": "スクラッチパッド"
       },
       "title": "作業スペース",
-      "tryAgain": "— もう少し、もう一度試してみて"
+      "tryAgain": "— もう少し、もう一度試してみて",
+      "purpose": "絵を描いたり、図形を調べたり、数を扱ったりする画面を選びましょう。"
     },
     "settings": {
       "title": "設定",
@@ -3076,6 +3079,36 @@
           "unverifiedLabel": "まだチェックしていません",
           "retrySend": "もう一度送る",
           "unverifiedOnline": "まだチェックしていません：同期できませんでした。きみの作業はここに残っています。準備ができたら、もう一度送ってね。"
+        },
+        "kit": {
+          "title": "ワークベンチ",
+          "play": "再生",
+          "pause": "一時停止",
+          "step": "1段階進む",
+          "reset": "リセット",
+          "reducedMotion": "視覚効果を減らす設定が有効です。「1段階進む」で少しずつ進めます。",
+          "value": "値",
+          "invalidNumber": "この形式で数値を入力してください。",
+          "sortBins": "項目を分類先に分けます",
+          "scan": {
+            "nextChoice": "次の選択肢",
+            "select": "選択",
+            "choiceHighlighted": "現在の選択肢: {label}"
+          },
+          "tapPlace": "項目を選び、次に置く場所を選んでください。",
+          "check": "確認",
+          "tryAgain": "入力した内容はそのままです。別の答えを試せます。",
+          "sequence": "手順を順番に並べます",
+          "moveUp": "上へ移動",
+          "moveDown": "下へ移動",
+          "canvasPosition": "キャンバスの位置",
+          "chartDescription": "グラフの説明",
+          "previous": "前へ",
+          "next": "次へ",
+          "slider": "値を選択",
+          "stepper": "値を調整",
+          "table": "データ表",
+          "chart": "データグラフ"
         }
       },
       "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",
@@ -7761,7 +7794,8 @@
       "gradebook": "成績簿",
       "quizzes": "クイズ",
       "classroomSync": "クラス同期",
-      "reviewQueue": "レビューキュー"
+      "reviewQueue": "レビューキュー",
+      "messagesSubtitle": "クラスの生徒のご家族にメッセージを送ります。"
     },
     "assignments": {
       "addCategory": "カテゴリを追加",
@@ -7771,6 +7805,7 @@
       "enterScores": "スコアを入力",
       "gradesTitle": "成績",
       "maxPoints": "最大点数",
+      "pointsValue": "{points} 点",
       "newAssignment": "新しい課題",
       "noAssignments": "まだ課題がありません — 採点を始めるには課題を作成してください。",
       "noGrades": "スコアを入力すると、計算された成績が表示されます。",
@@ -7910,6 +7945,11 @@
       "copyFailed": "リンクをコピーできませんでした — 手動で選択してコピーできます"
     },
     "calendar": {
+      "previousMonth": "前の月",
+      "nextMonth": "次の月",
+      "upcoming": "今後の予定",
+      "empty": "予定はありません",
+      "emptyBody": "個別教育計画の見直し、授業、招待の期限がここに表示されます。",
       "events": [
         {
           "kind": "lessons",
@@ -8157,9 +8197,21 @@
       "school": "学校",
       "schoolValue": "リンカーン小学校",
       "subtitle": "プロフィールと教室の設定。",
-      "title": "設定"
+      "title": "設定",
+      "email": "メール",
+      "notConfigured": "未設定",
+      "notAssigned": "未割り当て"
     },
     "students": {
+      "addLearner": "学習者を追加",
+      "goals": "目標",
+      "enrollment": "登録情報",
+      "parent": "保護者",
+      "sources": {
+        "classroom": "学区",
+        "parent_invite": "保護者からの招待",
+        "both": "学区と保護者"
+      },
       "colActive": "最終アクティブ",
       "colIep": "IEP",
       "colMastery": "習熟度",
@@ -8171,7 +8223,12 @@
       "iepYes": "IEP",
       "open": "開く",
       "subtitle": "2年生の名簿 · {count}人の学習者",
-      "title": "生徒"
+      "title": "生徒",
+      "provision": {
+        "back": "生徒",
+        "title": "学習者を追加",
+        "description": "学習者を登録し、保護者を招待して初期設定を完了してもらいます。学習者は担当一覧に自動的に追加されます。"
+      }
     },
     "syllabus": {
       "aligned": "整合済み",
@@ -15052,6 +15109,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Aivo Learningへようこそ",
       "actionError": "完了できませんでした。もう一度お試しください。",
       "acceptCta": "承認してチームに参加",
       "acceptedBody": "ようこそ — あなたは{role}として{learner}を支援しています。{inviter}に通知されました。",
@@ -22755,7 +22813,9 @@
     "footer": "© Aivo Learning · {learner}の養育者アクセス",
     "goals": {
       "empty": "表示する目標はありません",
+      "sectionTitle": "現在の目標",
       "subtitle": "{learner}の学習目標。読み取り専用 — 編集できるのは保護者とケアチームのみです。",
+      "statusUnknown": "進捗はまだ報告されていません",
       "title": "目標"
     },
     "home": {
@@ -22910,8 +22970,8 @@
       "masteryTitle": "教科別の習熟度",
       "subtitle": "{learner}が各教科でどのように成長しているか。{inviter}が共有しています。",
       "title": "進捗",
-      "winBody": "{learner}の読解が18ポイント上昇しました — これまでで最高の伸びです。誇りに思っていることを伝えてあげてください！",
-      "winTitle": "今週の成果 🎉"
+      "winBody": "{learner}さんのハイライトは記録された学習活動を示すもので、測定された伸びを示すものではありません。",
+      "winTitle": "注目したい学習活動"
     },
     "reports": {
       "empty": "レポートはまだありません",
@@ -23346,7 +23406,8 @@
         "services": "サービス",
         "staff": "担当スタッフ",
         "review": "見直し日",
-        "submit": "確認して送信"
+        "submit": "確認して送信",
+        "dates": "日程"
       },
       "learner": {
         "title": "この IEP はどの学習者向けですか？",
@@ -23574,7 +23635,10 @@
           "deadline": "期限",
           "consent": "同意",
           "signature": "署名",
-          "decision": "決定"
+          "decision": "決定",
+          "meeting": "会議",
+          "recommendation": "推薦",
+          "evidence": "証拠"
         },
         "dueDate": "— 期限 {date}",
         "evidenceUnavailable": "エビデンスの準備状況を確認できません — {reason}。",
@@ -23988,7 +24052,8 @@
           "amendment": "修正",
           "records_release": "記録の開示",
           "excusal": "チームメンバーの出席免除",
-          "medicaid_billing": "Medicaid請求"
+          "medicaid_billing": "Medicaid請求",
+          "services": "サービス"
         },
         "picker": {
           "title": "この変更が決定する推奨",
@@ -27634,6 +27699,9 @@
       "title": "アダプティブ学習",
       "subtitle": "{learner}さんのアダプティブ学習の状況です — 集計された事実のみを、あなたのケアの役割のために共有しています。",
       "therapistSubtitle": "このクライアントのアダプティブ学習について、ケースロードの範囲でご覧いただける情報です — 集計された事実のみです。",
+      "placementSectionTitle": "学習のサポート",
+      "overviewSectionTitle": "アダプティブ学習の概要",
+      "evidenceSectionTitle": "気づきを共有",
       "noLearnerTitle": "学習者が選択されていません",
       "noLearnerBody": "サポートしている学習者を選択すると、その学習者のアダプティブ概要がここに表示されます。"
     },
@@ -27797,6 +27865,7 @@
       "whatChanged": "このバージョンでの変更点 →",
       "allVersions": "すべての過去バージョン →",
       "onThisPage": "このページの内容",
+      "tableRegionLabel": "スクロール可能な表",
       "changesTitle": "バージョン {version} の変更点 · {date}"
     },
     "privacy": {
@@ -29932,7 +30001,8 @@
       "reasonStorageEvicted": "ブラウザーのストレージは削除される場合があります。",
       "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。",
       "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。",
-      "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。"
+      "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。",
+      "purpose": "選んだ学習教材をオフラインでも使えるようにしましょう。"
     }
   },
   "oversight": {
@@ -30684,5 +30754,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "領域別の課題",
+      "card": "合成された領域課題",
+      "answerRule": "回答は採点のためにサーバーへ送信されます。",
+      "listen": "問題を聞く",
+      "showTyping": "文字入力の回答を表示",
+      "hideTyping": "文字入力の回答を非表示",
+      "partnerNote": "支援者は選択肢を指し示し、あなたの合図を待つことができます。",
+      "singleSwitch": "単一スイッチ操作：選択肢が強調されるまで待ってから選びます。",
+      "hearWord": "単語を聞く",
+      "wordsAria": "選択する単語",
+      "listenThenTapWord": "聞いてから、聞こえた単語をタップしてください。",
+      "hearMyChoice": "選んだ答えを聞く",
+      "hearSentence": "文 {n} を聞く",
+      "hearMessage": "メッセージを聞く",
+      "hearChoice": "聞く：{label}",
+      "typeInstead": "代わりに入力する",
+      "nextChoice": "次の選択肢",
+      "selectChoice": "選択",
+      "choicePosition": "{total} 個中 {n} 番目の選択肢：{label}",
+      "partPosition": "{total} 個中 {n} 番目：{label}",
+      "back": "戻る",
+      "next": "次へ",
+      "schemaTitles": {
+        "domain-nova-ratio": "比の表 · NOVA-RATIO@v1",
+        "domain-sage-dec": "解読 · SAGE-DEC@v1",
+        "domain-sage-flu": "流暢な読解 · SAGE-FLU@v1",
+        "domain-sage-comp": "読解 · SAGE-COMP@v1",
+        "domain-sage-wri": "文章表現 · SAGE-WRI@v1",
+        "domain-echo-comm": "機能的コミュニケーション · ECHO-COMM@v1",
+        "domain-pixel-code": "プログラミング · PIXEL-CODE@v1",
+        "domain-muse-proc": "創作プロセス · MUSE-PROC@v1",
+        "domain-spark-poe": "予測 · SPARK-POE@v1",
+        "domain-chr-seq": "歴史の順序 · CHR-SEQ@v1",
+        "domain-chr-src": "資料分析 · CHR-SRC@v1",
+        "domain-atl-map": "地図推論 · ATL-MAP@v1",
+        "domain-cad-beat": "リズムと拍 · CAD-BEAT@v1",
+        "domain-cad-note": "記譜 · CAD-NOTE@v1",
+        "domain-vig-hlth": "ウェルビーイング · VIG-HLTH@v1",
+        "domain-ling-l": "聞く · LING-L@v1",
+        "domain-ling-r": "読む · LING-R@v1",
+        "domain-ling-s": "話す · LING-S@v1",
+        "domain-ling-w": "書く · LING-W@v1",
+        "domain-frg-out": "成果 · FRG-OUT@v1",
+        "domain-frg-proc": "プロセス · FRG-PROC@v1",
+        "domain-comp-seq": "日常の順序 · COMP-SEQ@v1",
+        "domain-har-id": "感情と自己認識 · HAR-ID@v1",
+        "domain-nova-wp": "文章題 · NOVA-WP@v1",
+        "domain-lang-sent": "文の構成 · LANG-SENT@v1",
+        "domain-lang-tense": "時制と時間表現 · LANG-TENSE@v1"
+      }
+    },
+    "title": "学習パターン",
+    "description": "再利用でき、誰もが使いやすい学習体験を紹介します。",
+    "submissionReceived": "回答を受け取りました。実際のレッスンで学習エンジンが確認します。",
+    "backToDesignSystem": "デザインシステムに戻る",
+    "openRoute": "ギャラリー全体を開く",
+    "controls": "ギャラリーの操作",
+    "pattern": "パターン",
+    "allPatterns": "すべてのパターン",
+    "register": "レジスター",
+    "density": "表示密度",
+    "level": "機能レベル",
+    "reducedMotion": "動きを減らす",
+    "lowStimulation": "刺激を抑える",
+    "locale": "言語",
+    "answerRule": "決定的な回答ルール",
+    "currentState": "現在の状態",
+    "hint": "ヒントを表示",
+    "showHint": "ヒントを表示",
+    "audioFirst": "画像と音声を優先するラベル",
+    "singleSwitch": "単一スイッチで走査",
+    "partnerNote": "パートナー支援のメモ",
+    "causeEffect": "単一の因果関係ターゲット",
+    "levelGuidance": {
+      "STANDARD": "追加の支援はありません。",
+      "SUPPORTED": "選択肢を減らし、ヒントを表示します。",
+      "LOW_VERBAL": "画像と音声ラベルを優先します。",
+      "NON_VERBAL": "1つのスイッチを使います。選択肢が1つずつ点灯し、自分の選択肢が点灯したら選択します。",
+      "partnerNote": "パートナーは各選択肢を指さし、学習者の合図を待つことができます。",
+      "PRE_SYMBOLIC": "大きなターゲットを1つ用意し、触れると何かが起こります。"
+    },
+    "stateLabels": {
+      "frameAnswer": "あなたの答え: {value}",
+      "canvasSelection": "選択したセル: {value}",
+      "sliderValue": "スライダーの値: {value}",
+      "stepperValue": "カウント: {value}",
+      "parsedValue": "解析された値: {value}",
+      "dataSummary": "表の値 — 犬: {dogs}、猫: {cats}、魚: {fish}、鳥: {birds}。",
+      "simulationStep": "現在の状態: {value}",
+      "sequence": "現在の順序: {value}",
+      "sortPlaced": "{total} 個中 {placed} 個を配置。",
+      "evidenceSelection": "根拠の選択: 主張を裏付ける文を選びます。",
+      "register": "学習者レジスター: {register}。"
+    },
+    "coverageOnly": "カバレッジ情報のみ。プロトタイプは計画中です。",
+    "prompt": "課題",
+    "toolRail": "ツール欄",
+    "supportRail": "サポート欄",
+    "first": "1番目",
+    "second": "2番目",
+    "third": "3番目",
+    "groups": {
+      "kit": "ワークベンチキット",
+      "band": "バンド活動",
+      "stage": "学習レジスター"
+    },
+    "cards": {
+      "kit-frame": "ワークベンチ枠",
+      "kit-canvas": "キャンバス",
+      "kit-slider": "温度スライダー",
+      "kit-stepper": "グループカウンター",
+      "kit-number": "数値入力",
+      "kit-data": "ペットのデータ",
+      "kit-sim": "氷が溶けるシミュレーション",
+      "kit-sort": "動物の分類",
+      "kit-sequence": "植物の順序",
+      "band-fracline": "数直線",
+      "band-angle": "角度ツール",
+      "band-balance": "てんびん",
+      "band-coordplot": "座標プロット",
+      "band-evidence": "文章の根拠",
+      "band-funcgraph": "関数グラフ",
+      "stage-register": "学習レジスター"
+    },
+    "rules": {
+      "kit-frame": "数値の答えが設定された目標と一致すること。",
+      "kit-canvas": "選択したセルを記録します。描画は採点しません。",
+      "kit-slider": "指定された範囲と刻み幅を使います。",
+      "kit-stepper": "指定された範囲と刻み幅を使います。",
+      "kit-number": "数値の答えが設定された目標と一致すること。",
+      "kit-data": "グラフは表の値を正確に示します。",
+      "kit-sim": "各ステップで状態が決定的に進みます。",
+      "kit-sort": "各項目を正しい分類先または順序にします。",
+      "kit-sequence": "各項目を正しい分類先または順序にします。",
+      "band-fracline": "指定された範囲と刻み幅を使います。",
+      "band-angle": "指定された範囲と刻み幅を使います。",
+      "band-balance": "数値の答えが設定された目標と一致すること。",
+      "band-coordplot": "位置またはグラフ値が目標と一致すること。",
+      "band-evidence": "選んだ文が主張を直接裏付けること。",
+      "band-funcgraph": "位置またはグラフ値が目標と一致すること。",
+      "stage-register": "決められた答えに合う選択肢を選びます。"
+    },
+    "prompts": {
+      "frame": "サムの袋は3つで各4個のリンゴがあります。全部で何個？",
+      "canvas": "{row}行{column}列の星へ移動します。採点対象外です。",
+      "slider": "温度を予想します（°C）。",
+      "stepper": "0から10までグループを数えます。",
+      "number": "2分の1を入力します。",
+      "data": "犬6、猫4、魚2、鳥3。",
+      "sim": "氷が溶ける段階を進めます。",
+      "sort": "6匹の動物を陸・水・空に分類します。",
+      "sequence": "植物の成長段階を順番に並べます。",
+      "band": "活動を使って答えます。",
+      "register": "このレジスターで同じK–5場面を使います。",
+      "stageQuestion": "星はいくつありますか？"
+    },
+    "stageHints": {
+      "nudge": "星を数えましょう。",
+      "strategy": "数えながら星を1つずつ触ります。",
+      "showMe": "星は3つあります。"
+    },
+    "evidence": {
+      "claim": "植物が育ちました。",
+      "one": "植物に葉が3枚できました。",
+      "two": "鉢は青色です。",
+      "three": "植物は日当たりのよい場所にあります。"
+    },
+    "pets": {
+      "dogs": "犬",
+      "cats": "猫",
+      "fish": "魚",
+      "birds": "鳥"
+    },
+    "bins": {
+      "land": "陸に住む",
+      "water": "水に住む",
+      "air": "飛ぶ"
+    },
+    "sequence": {
+      "seed": "種",
+      "sprout": "芽",
+      "flower": "花",
+      "fruit": "果実"
+    },
+    "simulationSteps": {
+      "1": "氷",
+      "2": "溶けかけ",
+      "3": "水",
+      "4": "温水"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "就学前–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "就学前–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "グループ{group}のリンゴ4個",
+    "canvasPosition": "{row}行{column}列",
+    "feedback": {
+      "correct": "正解：リンゴは12個です。",
+      "retry": "まだです。入力は保存されています。ヒントを試しましょう。",
+      "numberCorrect": "正解。"
+    },
+    "hints": {
+      "1": "袋を1つ数え、袋の数を足します。",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "対応パターン",
+    "skill": "スキル",
+    "response": "回答",
+    "levels": {
+      "STANDARD": "標準",
+      "SUPPORTED": "支援あり",
+      "LOW_VERBAL": "発話が少ない",
+      "NON_VERBAL": "非言語",
+      "PRE_SYMBOLIC": "前記号段階"
+    },
+    "sortAnimals": {
+      "dog": "犬",
+      "fish": "魚",
+      "eagle": "ワシ",
+      "frog": "カエル",
+      "cat": "猫",
+      "shark": "サメ"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "就学前–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "学習レジスター",
+    "contentBand": "内容の学年帯",
+    "bandStates": {
+      "band-fracline": "選択した分数：2/4。",
+      "band-angle": "角度の目標：90°。",
+      "band-balance": "てんびんの目標：x = 3。",
+      "band-coordplot": "点：(4, 3)。",
+      "band-evidence": "植物の成長を示す文を選びます。",
+      "band-funcgraph": "直線：y = 2x + 1。"
+    },
+    "p3": {
+      "prism": "角柱",
+      "cylinder": "円柱",
+      "rightTriangle": "直角三角形",
+      "circle": "円",
+      "contentBand": "学習内容の水準",
+      "tools": "ツール",
+      "diagram": "図",
+      "work": "作業",
+      "table": "連動データ",
+      "item": "項目",
+      "answer": "答え（小数第{precision}位に丸める）",
+      "submit": "確認のため送信",
+      "hint": "ヒント",
+      "break": "休憩",
+      "resume": "再開",
+      "retained": "休憩中も作業内容は保持されます。",
+      "unverified": "まだ確認していません。",
+      "verified": "レッスンエンジンで確認済みです。",
+      "retry": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "calculatorAllowed": "電卓を使用できます",
+      "calculatorNotAllowed": "この活動では電卓を使用しません",
+      "phases": "学習段階",
+      "teach": "解説例",
+      "guided": "ガイド付き練習",
+      "independent": "自主練習",
+      "checkPhase": "理解を確かめる",
+      "reflection": "振り返り",
+      "reflectionPrompt": "何が役立ちましたか？",
+      "target": "目標の点",
+      "undefined": "未定義",
+      "zeroPairs": "ゼロの組：{count}",
+      "spread": "中央値：{median}、平均絶対偏差：{mad}",
+      "sampleSpace": "該当する結果：{total}中{favourable}。試行：{trials}。",
+      "stepTrial": "1回試行",
+      "resetTrials": "試行をリセット",
+      "proofCards": "命題と理由のカード",
+      "proofOrder": "証明の順序",
+      "undo": "最後の手順を戻す",
+      "nextChoice": "次の選択肢",
+      "selectChoice": "選択",
+      "notation": "構造化された数式",
+      "notationType": "数式の種類",
+      "first": "1つ目の値",
+      "second": "2つ目の値",
+      "fraction": "分数",
+      "power": "累乗",
+      "root": "平方根",
+      "subscript": "下付き文字",
+      "spokenfraction": "{first}割る{second}",
+      "spokenpower": "{first}の{second}乗",
+      "spokenroot": "{first}の平方根",
+      "spokensubscript": "{first}、下付き{second}",
+      "workNote": "考え方をここに記録",
+      "description": "{pattern}。現在のデータ：{state}。",
+      "factor": "倍率",
+      "angle": "角度（度）",
+      "left": "左",
+      "right": "右",
+      "sin": "サイン",
+      "cos": "コサイン",
+      "ratioTitle": "比の表現",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "rationalTitle": "符号付きの数",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "equationTitle": "方程式のつり合い",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "functionTitle": "関数スタジオ",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "geometryTitle": "図形の計測",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "statisticsTitle": "分布の探究",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "probabilityTitle": "確率の試行",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "trigonometryTitle": "単位円",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "proofTitle": "証明の組み立て",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "作業を残したまま表現を比べ、次の手順を試しましょう。",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "解説例",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "二辺夾角相等"
+    },
+    "nova": {
+      "gallery": "ノヴァの算数学習パターン",
+      "allPatterns": "すべての学習パターン",
+      "pattern": "パターン",
+      "register": "年齢に応じた表示",
+      "density": "内容の密度",
+      "level": "アクセス支援",
+      "phase": "学習段階",
+      "stateLabel": "接続状態",
+      "locale": "言語",
+      "reducedMotion": "動きを減らす",
+      "lowStimulation": "刺激を減らす",
+      "hear": "説明を聞く",
+      "peek": "ものを見せる",
+      "hide": "ものを隠す",
+      "hop": "ひとつジャンプ",
+      "check": "答えを確かめる",
+      "checking": "先生が確認中です",
+      "recovery": "取り組みは残っています。別の方法を試そう。",
+      "complete": "方法が見つかったね。振り返ろうか。",
+      "offlineDraft": "取り組みは残ります。確認するには再接続しよう。",
+      "instruction": "モデルを調べ、操作してから答えを確かめよう。",
+      "shortInstruction": "調べる。選ぶ。確かめる。",
+      "scan": "パートナーと選択を順に確認",
+      "nextChoice": "次の選択肢",
+      "selectChoice": "これを選ぶ",
+      "example": "{tool} — 例 {value}",
+      "tools": {
+        "count": "数える",
+        "line": "数直線",
+        "bond": "部分と全体",
+        "place": "位取り",
+        "array": "配列とわり算",
+        "tape": "テープ図",
+        "fraction": "分数モデル",
+        "shape": "形の工房",
+        "measure": "測定の道具",
+        "data": "データとグラフ",
+        "solid": "面積・周の長さ・体積",
+        "machine": "入力と出力の機械"
+      },
+      "fields": {
+        "left": "左の部分",
+        "right": "右の部分",
+        "position": "着地点",
+        "jump": "ジャンプの大きさ",
+        "numerator": "分子",
+        "denominator": "分母",
+        "answer": "あなたの答え",
+        "quotient": "商",
+        "remainder": "あまり",
+        "partial": "取り出すグループ",
+        "row": "記録した数"
+      },
+      "panels": {
+        "objects": "もの",
+        "frame": "十の枠",
+        "line": "数直線",
+        "left": "左の部分",
+        "right": "右の部分",
+        "whole": "全体",
+        "place": "位取りブロック",
+        "array": "配列",
+        "remainder": "あまり",
+        "tape": "テープ",
+        "target": "示された量",
+        "wall": "分数の壁",
+        "operation": "計算",
+        "fraction": "あなたの分数",
+        "shapes": "形",
+        "bins": "分類する箱",
+        "grid": "座標のます目",
+        "clock": "時計",
+        "balance": "てんびん",
+        "measure": "測定",
+        "coins": "硬貨",
+        "data": "データ表",
+        "solid": "単位の正方形",
+        "depth": "層",
+        "machine": "入力と出力",
+        "rule": "機械の規則"
+      },
+      "levels": {
+        "STANDARD": "標準",
+        "SUPPORTED": "支援あり",
+        "LOW_VERBAL": "言葉を少なく",
+        "NON_VERBAL": "言葉を使わずに",
+        "PRE_SYMBOLIC": "記号の前段階のパートナー支援"
+      },
+      "phases": {
+        "teach": "モデルを調べる",
+        "guided": "一緒に試す",
+        "independent": "自分で試す",
+        "check": "答えを確かめる",
+        "recovery": "取り組みを残してもう一度",
+        "break": "休憩。取り組みは残ります",
+        "reflection": "わかった理由を示すか話す",
+        "complete": "完了。続ける前に振り返る"
+      },
+      "states": {
+        "ready": "準備完了",
+        "loading": "モデルを読み込み中",
+        "saving": "取り組みを保存中",
+        "saved": "保存しました",
+        "offline": "オフライン。探索は続けられます",
+        "reconnecting": "再接続中。下書きを残します",
+        "resumed": "下書きから再開しました",
+        "partial": "一部の内容を読み込み中",
+        "unavailable": "モデルが使えません。別の活動をお願いしよう",
+        "denied": "このアカウントでは利用できません"
+      },
+      "registers": {
+        "prek2": "就学前〜小学2年",
+        "g35": "小学3〜5年",
+        "g68": "6〜8年生",
+        "g912": "9〜12年生"
+      },
+      "state": "{value}個を選択。もの{selected}。配置：{placements}",
+      "placeState": "表した値：{value}",
+      "cell": "もの{index}",
+      "position": "位置{value}",
+      "whole": "全体：{value}",
+      "power": "10の{power}乗の位、単位の値{value}",
+      "block": "ブロック{index}、値{value}",
+      "bundle": "{value}の単位を十個まとめる",
+      "unbundle": "大きな単位を{value}の十個に分ける",
+      "takeGroups": "このグループを取る",
+      "part": "{value}のうち{index}番目",
+      "fractionPart": "{denominator}分の{numerator}",
+      "calculation": "計算：{a}/{b} {operation} {c}/{d}",
+      "gridCell": "ます目：x{column}、y{row}",
+      "bin": "分類の箱{index}",
+      "measureValue": "測定値{value} {unit}",
+      "coin": "硬貨の値{value}セント",
+      "dataRow": "分類{index}：{value}",
+      "layers": "{value}層",
+      "machineRow": "行{index}、入力{value}",
+      "decrease": "{label}を減らす",
+      "increase": "{label}を増やす",
+      "diagram": "数学の図です。下のラベル付きモデルと操作欄に値が示されています。",
+      "clockReading": "時計：午前0時から{value}分",
+      "tasks": {
+        "count": "一つずつ一回触ろう。枠にはもの一つにつき一つ入れよう。自分で見せたり隠したりできるよ。",
+        "line": "印の数から始めて、{target}までジャンプしよう。",
+        "bond": "全体を二つに分けよう。方法は一つではないよ。",
+        "place": "位取りブロックで示された量を作ろう。値を変えずにまとめたり分けたりしよう。",
+        "array": "配列の全部の数、または同じ数のグループに分けた商とあまりを求めよう。",
+        "tape": "テープの空いた部分を求めよう。小さな区切り一つが一単位だよ。",
+        "fraction": "示された量や計算結果を分数で表そう。同じ大きさの分数も使えるよ。",
+        "shape": "丸・三角・四角に分けよう。または輪郭を埋め、中央で折り返し、点(2, 2)を置こう。",
+        "measure": "長さやてんびんの差を求めよう。午前0時からの分、硬貨の合計、測定の道具を読もう。",
+        "data": "各分類を読み、同じ順番で数を記録しよう。",
+        "solid": "面積は単位の正方形、周は辺の単位、体積は全層の立方体を数えよう。",
+        "machine": "示された規則で出力を求めよう。"
+      },
+      "shapes": {
+        "circle": "丸",
+        "triangle": "三角",
+        "square": "四角"
+      },
+      "rules": {
+        "add": "{value}を足す",
+        "multiply": "{value}をかける"
+      },
+      "units": {
+        "unit": "{value, plural, one {単位} other {単位}}",
+        "cm": "{value, plural, one {センチメートル} other {センチメートル}}",
+        "inch": "{value, plural, one {インチ} other {インチ}}",
+        "gram": "{value, plural, one {グラム} other {グラム}}",
+        "millilitre": "{value, plural, one {ミリリットル} other {ミリリットル}}",
+        "minute": "{value, plural, one {分} other {分}}",
+        "degree": "{value, plural, one {度} other {度}}",
+        "cent": "{value, plural, one {セント} other {セント}}"
+      }
+    }
   }
 }

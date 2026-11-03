@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { getCurrentUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { LearnerSurfaces } from "@/components/learner/LearnerSurfaces";
@@ -6,5 +7,5 @@ import { LearnerSurfaces } from "@/components/learner/LearnerSurfaces";
 export default async function LearnerSurfacesPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <LearnerSurfaces learnerId={user.id} />;
+  return <div className={styles.page}><LearnerSurfaces learnerId={user.id} /></div>;
 }

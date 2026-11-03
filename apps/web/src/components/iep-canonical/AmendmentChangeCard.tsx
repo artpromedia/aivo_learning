@@ -308,7 +308,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
             data-amendment-change-state={boundChange.state}
             aria-label={t("change.proposedChange")}
           >
-            <h4 className="text-xs font-extrabold uppercase tracking-wide text-primary-dark">{t("change.proposedChange")}</h4>
+            <h4 className="text-xs font-extrabold uppercase tracking-wide text-action">{t("change.proposedChange")}</h4>
             <p className="mt-1 text-sm font-extrabold text-ink">{boundChange.title}</p>
             {boundChange.patches.length > 0 ? (
               <dl className="mt-1.5 flex flex-col gap-0.5 text-xs text-ink-2">
@@ -410,7 +410,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
         <button
           type="button"
           onClick={onRefresh}
-          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-chip border border-default bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           <RefreshCw className="size-3.5" aria-hidden /> {t("status.refresh")}
         </button>

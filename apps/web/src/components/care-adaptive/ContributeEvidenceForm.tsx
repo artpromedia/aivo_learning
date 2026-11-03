@@ -28,7 +28,7 @@ import {
 } from "./contract";
 
 const FIELD_CLS =
-  "w-full rounded-xl border border-default bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-300";
+  "w-full rounded-sm border border-default bg-card px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 const LABEL_CLS = "mb-1 block text-xs font-bold text-ink";
 
 type SubmitState = { kind: "idle" } | { kind: "submitting" } | { kind: "result"; result: MutationResult };
@@ -69,11 +69,11 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-lg border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 "
       aria-label={t("title")}
     >
       <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-ink">
-        <NotebookPen className="size-[16px] text-teal-600" aria-hidden />
+        <NotebookPen className="size-[16px] text-ink" aria-hidden />
         {t("title")}
       </div>
       {/* The standing guarantee — adult evidence informs supports and access
@@ -163,7 +163,7 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-action px-4 py-2 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submit.kind === "submitting" ? t("submitting") : t("submit")}
         </button>
@@ -174,19 +174,19 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
         // The DESIGNED unavailable state — calm, truthful, nothing lost.
         <div
           role="status"
-          className="mt-4 rounded-xl border border-dashed border-default bg-page px-4 py-3"
+          className="mt-4 rounded-md border border-dashed border-default bg-page px-4 py-3"
         >
           <p className="font-heading text-sm font-bold text-ink">{t("unavailableTitle")}</p>
           <p className="mt-0.5 text-xs text-muted">{t("unavailableBody")}</p>
         </div>
       )}
       {submit.kind === "result" && !submit.result.ok && submit.result.state !== "unavailable" && (
-        <div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+        <div role="status" className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3">
           <p className="text-xs font-bold text-amber-800">{t("errorBody")}</p>
         </div>
       )}
       {submit.kind === "result" && submit.result.ok && (
-        <div role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+        <div role="status" className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3">
           <p className="text-xs font-bold text-emerald-800">
             {t("receipt", { id: submit.result.receipt.id })}
           </p>

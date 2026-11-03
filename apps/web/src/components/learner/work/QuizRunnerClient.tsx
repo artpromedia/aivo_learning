@@ -191,11 +191,11 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
 
   /* ------------------------------- render --------------------------------- */
   return (
-    <div className="mx-auto max-w-[680px] px-5 py-8" data-testid="quiz-take-root" data-record={quizId}>
+    <div className="mx-auto w-full max-w-[880px] px-4 py-6 sm:px-6" data-testid="quiz-take-root" data-record={quizId}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Link
           href="/learner/quizzes"
-          className={cn("inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 py-2.5 text-sm font-extrabold text-primary", FOCUS_RING)}
+          className={cn("inline-flex min-h-[56px] items-center gap-1.5 rounded-md border border-subtle bg-card px-4 text-sm font-semibold text-ink", FOCUS_RING)}
         >
           <ChevronLeft className="size-4" aria-hidden /> {tr("backToList")}
         </Link>
@@ -252,7 +252,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
           </p>
 
           {result && (
-            <div className="mt-4 rounded-lg border border-default bg-card p-5 text-center shadow-card" data-testid="quiz-result">
+            <div className="mt-4 rounded-md border border-default bg-card p-5 text-center" data-testid="quiz-result">
               <div className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
                 {tr("resultTitle")}
               </div>
@@ -286,7 +286,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
               <button
                 type="button"
                 onClick={() => setView("question")}
-                className={cn("mt-5 inline-flex min-h-12 items-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
+                className={cn("mt-5 inline-flex min-h-[56px] items-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
                 style={PRIMARY_CTA_STYLE}
               >
                 {tr("breakBack")}
@@ -310,7 +310,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Link
                   href="/learner/quizzes"
-                  className={cn("inline-flex min-h-12 items-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
+                  className={cn("inline-flex min-h-[56px] items-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
                   style={PRIMARY_CTA_STYLE}
                 >
                   {tr("backToList")}
@@ -328,7 +328,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                 <button
                   type="button"
                   onClick={() => setView("question")}
-                  className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-[56px] items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 >
                   {tr("reviewGoBack")}
@@ -398,7 +398,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                   data-testid="quiz-take-submit"
                   onClick={() => void submit()}
                   disabled={submitting}
-                  className={cn("inline-flex min-h-[52px] flex-1 items-center justify-center rounded-lg font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+                  className={cn("inline-flex min-h-[56px] flex-1 items-center justify-center rounded-lg font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
                   style={PRIMARY_CTA_STYLE}
                 >
                   {submitting ? t("sending") : t("submitQuiz")}
@@ -406,7 +406,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                 <button
                   type="button"
                   onClick={() => setView("question")}
-                  className={cn("inline-flex min-h-[52px] items-center rounded-lg bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-[56px] items-center rounded-lg bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 >
                   {tr("reviewGoBack")}
@@ -517,8 +517,8 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     <button
                       type="button"
                       onClick={() => setIndex((i) => Math.min(questions.length - 1, i + 1))}
-                      className={cn("inline-flex min-h-[52px] items-center gap-1 rounded-pill px-5 font-heading text-base font-semibold text-white", FOCUS_RING)}
-                      style={PRIMARY_CTA_STYLE}
+                      className={cn("inline-flex min-h-[56px] items-center gap-1 rounded-pill px-5 font-heading text-base font-semibold text-white hover:shadow-md", FOCUS_RING)}
+                      style={{ background: PRIMARY_CTA_STYLE.background }}
                       data-testid="quiz-next"
                     >
                       {tr("next")} <ChevronRight className="size-4" aria-hidden />
@@ -590,7 +590,7 @@ function QuestionCard({
   return (
     <div
       className={cn(
-        "mt-3 rounded-lg bg-white p-5",
+        "mt-3 rounded-md bg-card p-5",
         verdict ? (verdict.isCorrect ? "border-2 border-emerald-300" : "border-2 border-slate-300") : "border border-default",
       )}
       data-testid={`quiz-question-${index}`}
@@ -617,7 +617,7 @@ function QuestionCard({
                 aria-checked={selected}
                 disabled={locked}
                 onClick={() => onAnswer(opt.value)}
-                className={cn("flex min-h-[64px] items-center rounded-lg px-4 text-left font-heading text-lg font-semibold", FOCUS_RING)}
+                className={cn("flex min-h-[64px] items-center rounded-md px-4 text-left font-heading text-lg font-semibold", FOCUS_RING)}
                 style={
                   selected
                     ? { border: "2px solid var(--brand-600)", background: "var(--brand-wash)", color: "var(--brand-800)" }

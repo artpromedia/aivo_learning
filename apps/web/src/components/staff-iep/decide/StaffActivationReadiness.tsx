@@ -26,9 +26,15 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import {
+  STAFF_PRIMARY_BUTTON,
+  STAFF_SECONDARY_BUTTON,
+  StaffNotice,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { GateChecklist } from "@/components/iep-canonical/GateChecklist";
 import { ReceiptChip } from "@/components/iep-canonical/ReceiptChip";
@@ -40,11 +46,11 @@ export function StaffActivationReadiness({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.activate");
   const { state } = usePlanVersions(learnerId);
 
-  if (state.status === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
-  if (state.status === "not_enabled") return <NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} />;
-  if (state.status === "denied") return <StaffIepPermissionDenied />;
-  if (state.status === "no_plan") return <div className="p-6"><EmptyState title={t("noPlan")} body={t("noPlanBody")} /></div>;
-  if (state.status === "error") return <div className="p-6"><ErrorState title={t("loadFailed")} body={state.message} /></div>;
+  if (state.status === "loading") return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
+  if (state.status === "not_enabled") return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} /></StaffPage>;
+  if (state.status === "denied") return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><StaffIepPermissionDenied /></StaffPage>;
+  if (state.status === "no_plan") return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><StaffStateBlock kind="empty" title={t("noPlan")} body={t("noPlanBody")} /></StaffPage>;
+  if (state.status === "error") return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><StaffStateBlock kind="unavailable" title={t("loadFailed")} body={state.message} /></StaffPage>;
 
   return <ActivationGate planId={state.plan.id} learnerId={learnerId} />;
 }
@@ -57,6 +63,7 @@ function fmtDate(d: string | null | undefined): string {
 
 function ActivationGate({ planId, learnerId }: { planId: string; learnerId: string }) {
   const t = useTranslations("staffIep.author.activate");
+  const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const [report, setReport] = React.useState<ActivationReportWire | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
@@ -85,9 +92,9 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
     };
   }, [planId, tick]);
 
-  if (loadState === "loading") return <div className="p-6"><Loading label={t("evaluating")} /></div>;
+  if (loadState === "loading") return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><StaffStateBlock kind="loading" title={t("evaluating")} /></StaffPage>;
   if (loadState === "error" || !report) {
-    return <div className="p-6"><ErrorState title={t("loadFailed")} body={loadMessage ?? undefined} onRetry={() => setTick((n) => n + 1)} /></div>;
+    return <StaffPage><StaffPageHeader title={t("titleNoVersion")} purpose={t("subtitle")} /><StaffStateBlock kind="unavailable" title={t("loadFailed")} body={loadMessage ?? undefined} retryLabel="Retry" onRetry={() => setTick((n) => n + 1)} /></StaffPage>;
   }
 
   const activated = report.version?.state === "active";
@@ -115,38 +122,37 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
   };
 
   return (
-    <div className="mx-auto flex max-w-[720px] flex-col gap-4 p-6">
-      <header>
-        <h1 className="font-heading text-xl font-extrabold text-ink">
-          {versionNumber != null ? t("title", { version: versionNumber }) : t("titleNoVersion")}
-        </h1>
-        <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
-      </header>
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title={versionNumber != null ? t("title", { version: versionNumber }) : t("titleNoVersion")}
+        purpose={t("subtitle")}
+      />
 
       {!activated && !report.canActivate && (
-        <p role="status" className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-bold text-[#B91C1C]">
+        <StaffNotice role="status" tone="danger">
           {t("blockedHeading", { count: outstanding })}
-        </p>
+        </StaffNotice>
       )}
 
+      <StaffSection title={t("subtitle")} bodyClassName="min-w-0">
       <div aria-live="polite">
         {report.checks.length === 0 ? (
-          <EmptyState title={t("noChecks")} body={t("noChecksBody")} variant="compact" />
+          <StaffStateBlock kind="empty" title={t("noChecks")} body={t("noChecksBody")} compact />
         ) : (
           <GateChecklist checks={report.checks} blockers={blockers} learnerId={learnerId} />
         )}
       </div>
 
-      <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-xs font-bold text-[#92400E]">
+      <StaffNotice tone="warning">
         {t("humanTriggered")}
-      </div>
+      </StaffNotice>
 
       {activateError && (
-        <p role="alert" className="text-xs font-bold text-[#B91C1C]">{activateError}</p>
+        <StaffNotice role="alert" tone="danger">{activateError}</StaffNotice>
       )}
 
       {activated ? (
-        <div role="status" className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-700">
+        <StaffNotice role="status" tone="success" className="flex flex-col gap-2">
           <span>{t("activated", { version: versionNumber ?? "" })}</span>
           {report.receipt && (
             <ReceiptChip
@@ -156,21 +162,21 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
               label={t("receiptLabel", { count: report.receipt.responsibilitiesDelivered })}
             />
           )}
-        </div>
+        </StaffNotice>
       ) : report.canActivate ? (
         reviewing ? (
-          <section aria-labelledby="activation-review" className="flex flex-col gap-3 rounded-lg border border-default bg-card p-4">
+          <section aria-labelledby="activation-review" className="flex flex-col gap-3 rounded-card border border-default bg-card p-4">
             <h2 id="activation-review" className="text-base font-extrabold text-ink">{t("reviewHeading", { version: versionNumber ?? "" })}</h2>
             <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-xs">
-              <dt className="font-bold text-muted">{t("review.version")}</dt>
+              <dt className="font-bold text-muted-strong">{t("review.version")}</dt>
               <dd className="text-ink-2">v{versionNumber ?? "—"}</dd>
-              <dt className="font-bold text-muted">{t("review.hash")}</dt>
+              <dt className="font-bold text-muted-strong">{t("review.hash")}</dt>
               <dd className="font-mono text-ink-2">sha256 · {hash8 || "—"}</dd>
-              <dt className="font-bold text-muted">{t("review.effective")}</dt>
+              <dt className="font-bold text-muted-strong">{t("review.effective")}</dt>
               <dd className="text-ink-2">{fmtDate(report.version?.effectiveStart)} → {fmtDate(report.version?.effectiveEnd)}</dd>
-              <dt className="font-bold text-muted">{t("review.delivers")}</dt>
+              <dt className="font-bold text-muted-strong">{t("review.delivers")}</dt>
               <dd className="text-ink-2">{delivers === null ? t("review.deliversUnavailable") : t("review.deliversCount", { count: delivers })}</dd>
-              <dt className="font-bold text-muted">{t("review.replaces")}</dt>
+              <dt className="font-bold text-muted-strong">{t("review.replaces")}</dt>
               <dd className="text-ink-2">{report.plan?.activeVersionId ? t("review.replacesActive") : t("review.replacesNone")}</dd>
             </dl>
             <p className="text-xs font-bold leading-relaxed text-ink-2">
@@ -181,7 +187,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
                 type="button"
                 disabled={busy}
                 onClick={() => void activate()}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className={`${STAFF_PRIMARY_BUTTON} min-h-[48px] disabled:cursor-wait`}
               >
                 {busy ? t("activating") : t("activateCta", { version: versionNumber ?? "" })}
               </button>
@@ -189,7 +195,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
                 type="button"
                 disabled={busy}
                 onClick={() => setReviewing(false)}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-default bg-card px-5 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className={`${STAFF_SECONDARY_BUTTON} min-h-[48px]`}
               >
                 {t("goBack")}
               </button>
@@ -199,12 +205,13 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
           <button
             type="button"
             onClick={() => setReviewing(true)}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className={`${STAFF_PRIMARY_BUTTON} min-h-[48px]`}
           >
             {t("reviewCta", { version: versionNumber ?? "" })}
           </button>
         )
       ) : null}
-    </div>
+      </StaffSection>
+    </StaffPage>
   );
 }

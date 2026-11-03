@@ -1,3 +1,4 @@
+import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import * as React from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -17,8 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AivoPadThankYouPage() {
   return (
+    <MarketingSurface variant="form">
     <div className="bg-[#FBFAFE]">
       <PadThankYou />
     </div>
+    </MarketingSurface>
   );
 }

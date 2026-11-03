@@ -80,17 +80,19 @@ export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; 
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
-      <header>
+      <header className="border-b border-subtle pb-6">
         <h1 className="font-heading text-3xl font-bold text-ink">{t("projects.title")}</h1>
         <p className="mt-1 text-sm text-muted">{t("projects.subtitle")}</p>
       </header>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <section className="min-w-0">
       {projects.length > 0 ? (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-3">
           {projects.map((project) => (
             <li key={project.projectId}>
               <Card className="h-full">
                 <h2 className="font-heading text-lg font-bold text-ink">{project.question}</h2>
-                <Link className="mt-4 inline-flex min-h-11 items-center font-bold text-primary underline" href={`/learner/projects/${encodeURIComponent(project.projectId)}`}>{t("projects.openProject")}</Link>
+                <Link className="mt-4 inline-flex min-h-12 items-center font-bold text-primary underline" href={`/learner/projects/${encodeURIComponent(project.projectId)}`}>{t("projects.openProject")}</Link>
               </Card>
             </li>
           ))}
@@ -101,7 +103,8 @@ export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; 
           <p className="mt-1 text-sm text-muted">{t("projects.spaceReadyHint")}</p>
         </Card>
       )}
-      <Card>
+      </section>
+      <Card className="min-w-0">
         <h2 className="font-heading text-xl font-bold text-ink">{t("projects.startTitle")}</h2>
         <ul className="mt-2 space-y-1 text-sm text-muted">
           {capabilityCells.map((cell) => <li key={`${cell.subjectKey}-${cell.responseMethod}`}>
@@ -113,7 +116,7 @@ export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; 
         ) : (
           <>
             <label className="mt-3 block text-sm font-bold">{t("projects.chooseStartingPoint")}
-              <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
+              <select className="mt-1 min-h-12 w-full rounded-input border border-default bg-card px-3" value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
                 <option value="">{t("projects.chooseTemplate")}</option>
                 {templates.map((template) => <option key={template.templateId} value={template.templateId}>{template.title}</option>)}
               </select>
@@ -121,12 +124,13 @@ export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; 
             <label className="mt-3 block text-sm font-bold">{t("projects.questionPrompt")}
               <textarea maxLength={280} className="mt-1 min-h-20 w-full rounded-input border border-default p-3 font-normal" value={question} onChange={(event) => setQuestion(event.target.value)} />
             </label>
-            <Button className="mt-3 min-h-11" disabled={!templateId || !question.trim()} onClick={() => void startProject()}>{t("projects.createProject")}</Button>
+            <Button className="mt-3 min-h-12" disabled={!templateId || !question.trim()} onClick={() => void startProject()}>{t("projects.createProject")}</Button>
           </>
         )}
         {message ? <p aria-live="polite" className="mt-2 text-sm text-muted">{message}</p> : null}
       </Card>
-      <Link href="/learner/portfolio" className="inline-flex min-h-11 items-center font-bold text-primary underline">{t("projects.goToPortfolio")}</Link>
+      </div>
+      <Link href="/learner/portfolio" className="inline-flex min-h-12 items-center font-bold text-primary underline">{t("projects.goToPortfolio")}</Link>
     </main>
   );
 }

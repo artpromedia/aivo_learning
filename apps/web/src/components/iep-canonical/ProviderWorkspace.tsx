@@ -149,10 +149,10 @@ function WeekPicker({ week, onChange }: { week: string | undefined; onChange: (w
         type="date"
         value={week ?? ""}
         onChange={(e) => onChange(e.target.value || undefined)}
-        className="rounded-input border border-default bg-card px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+        className="rounded-input border border-default bg-card px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       />
       {week && (
-        <button type="button" onClick={() => onChange(undefined)} className="text-xs font-extrabold text-primary underline underline-offset-2">
+        <button type="button" onClick={() => onChange(undefined)} className="text-xs font-bold text-ink-2 underline underline-offset-2">
           {t("weekPickerReset")}
         </button>
       )}
@@ -172,7 +172,7 @@ function AssignedLearners({
   const learnerIds = [...prescriptionsByLearner.keys()];
   return (
     <section aria-labelledby="pw-learners-heading" className="flex flex-col gap-2.5">
-      <h2 id="pw-learners-heading" className="text-sm font-extrabold text-ink">
+      <h2 id="pw-learners-heading" className="text-sm font-bold text-ink">
         {t("assignedLearnersHeading", { count: learnerIds.length })}
       </h2>
       {learnerIds.length === 0 ? (
@@ -211,7 +211,7 @@ function ThisWeekSessions({
   const t = useTranslations("iep.canonical.providerWorkspace");
   return (
     <section aria-labelledby="pw-sessions-heading" className="flex flex-col gap-2.5">
-      <h2 id="pw-sessions-heading" className="text-sm font-extrabold text-ink">
+      <h2 id="pw-sessions-heading" className="text-sm font-bold text-ink">
         {t("sessionsHeading", { count: sessions.length })}
       </h2>
       {sessions.length === 0 ? (
@@ -243,7 +243,7 @@ function SessionRow({ delivery, prescription }: { delivery: ServiceDeliveryWire;
       </div>
       {delivery.cancellationReason && <p className="mt-1 text-xs text-muted-faint">{t("reasonLine", { reason: delivery.cancellationReason })}</p>}
       {delivery.makeupRequired && (
-        <p className="mt-1.5 text-xs font-extrabold text-amber-700">
+        <p className="mt-1.5 text-xs font-bold text-amber-700">
           {t("makeupOwedBadge")}
           {delivery.makeupOfDeliveryId ? t("makeupScheduledSuffix") : ""}
         </p>
@@ -266,7 +266,7 @@ function MakeupLedger({
   const tName = useTranslations("iep.canonical");
   return (
     <section aria-labelledby="pw-makeup-heading" className="flex flex-col gap-2.5">
-      <h2 id="pw-makeup-heading" className="text-sm font-extrabold text-ink">
+      <h2 id="pw-makeup-heading" className="text-sm font-bold text-ink">
         {t("makeupHeading", { count: ledger.length })}
       </h2>
       {ledger.length === 0 ? (
@@ -275,7 +275,7 @@ function MakeupLedger({
         <ul className="flex flex-col gap-1.5">
           {ledger.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs">
-              <span className="font-extrabold text-amber-800">{t("makeupOwedLabel")}</span>
+              <span className="font-bold text-amber-800">{t("makeupOwedLabel")}</span>
               <span className="font-bold text-ink-2">{prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")}</span>
               <span className="text-muted-faint">{t("makeupOriginally", { date: new Date(d.scheduledFor).toLocaleDateString() })}</span>
               <span className="text-muted-faint">{t("makeupLearner", { name: nameFor(d.learnerId) ?? tName("nameUnavailable") })}</span>
@@ -351,7 +351,7 @@ function LogSessionForm({
 
   return (
     <section aria-labelledby="pw-log-heading" className="rounded-lg border border-default bg-card p-4">
-      <h2 id="pw-log-heading" className="text-sm font-extrabold text-ink">
+      <h2 id="pw-log-heading" className="text-sm font-bold text-ink">
         {t("logFormHeading")}
       </h2>
       <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
@@ -363,7 +363,7 @@ function LogSessionForm({
             id="pw-rx"
             value={prescriptionId}
             onChange={(e) => setPrescriptionId(e.target.value)}
-            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <option value="">{t("prescriptionPlaceholder")}</option>
             {prescriptions.map((p) => (
@@ -384,7 +384,7 @@ function LogSessionForm({
               type="datetime-local"
               value={scheduledFor}
               onChange={(e) => setScheduledFor(e.target.value)}
-              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
           </div>
           <div>
@@ -395,7 +395,7 @@ function LogSessionForm({
               id="pw-outcome"
               value={outcome}
               onChange={(e) => setOutcome(e.target.value as LogServiceDeliveryInput["outcome"])}
-              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {OUTCOME_VALUES.map((value) => (
                 <option key={value} value={value}>
@@ -414,7 +414,7 @@ function LogSessionForm({
               min={0}
               value={deliveredMinutes}
               onChange={(e) => setDeliveredMinutes(e.target.value)}
-              className="mt-1 w-24 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+              className="mt-1 w-24 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
           </div>
         </div>
@@ -439,7 +439,7 @@ function LogSessionForm({
               id="pw-cancel-reason"
               value={cancellationReason}
               onChange={(e) => setCancellationReason(e.target.value)}
-              className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+              className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
             {outcome === "missed_provider_cancelled" && (
               <p className="mt-1 text-xs text-amber-700">{t("cancelNote")}</p>
@@ -456,14 +456,14 @@ function LogSessionForm({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
-            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </div>
 
         <button
           type="submit"
           disabled={busy || !prescriptionId || !scheduledFor}
-          className="w-fit rounded-input bg-primary px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50"
+          className="w-fit rounded-input bg-action px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
         >
           {busy ? t("submitBusy") : t("submit")}
         </button>

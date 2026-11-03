@@ -246,6 +246,7 @@
       "viewFull": "عرض صفحة الحالة الكاملة",
       "lastUpdated": "آخر تحديث",
       "unavailableTitle": "الحالة المباشرة غير متاحة مؤقتًا",
+      "retry": "حاول مرة أخرى",
       "unavailableBody": "يتعذر الوصول إلى خدمة الحالة حاليًا، لذا لا يمكن عرض حالة الأنظمة الحالية هنا.",
       "componentsHeading": "المكوّنات",
       "incidentsHeading": "الحوادث النشطة",
@@ -381,6 +382,7 @@
       "colSource": "المصدر",
       "sourceCatalog": "الكتالوج",
       "sourceDraft": "مسودة",
+      "empty": "لا توجد مقالات تطابق عوامل التصفية هذه.",
       "manage": "إدارة",
       "view": "عرض"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "اعتُمدت",
       "actionPublished": "نُشرت",
       "actionArchived": "أُرشفت",
-      "actionRestored": "استُعيدت من النسخة {version}"
+      "actionRestored": "استُعيدت من النسخة {version}",
+      "workflowTitle": "إجراءات سير العمل"
     },
     "reports": {
       "title": "التقارير",

@@ -79,7 +79,7 @@ function IssueSummary({ issues }: { issues: string[] }) {
   const unique = [...new Set(issues)];
   return (
     <div role="alert" className="rounded-input border border-red-200 bg-red-50 p-3.5">
-      <p className="text-sm font-extrabold text-red-700">
+      <p className="text-sm font-bold text-red-700">
         {unique.length} blocking issue{unique.length === 1 ? "" : "s"}:
       </p>
       <ul className="mt-1.5 list-disc space-y-1 pl-5">
@@ -304,7 +304,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
           This notice is type &ldquo;{notice?.noticeType}&rdquo; — the PWN builder only applies to
           prior_written_notice carriers.
         </p>
-        <Link href={`/learners/${encodeURIComponent(learnerId)}/iep`} className="mt-4 inline-block text-xs font-extrabold text-primary underline underline-offset-2">
+        <Link href={`/learners/${encodeURIComponent(learnerId)}/iep`} className="mt-4 inline-block text-xs font-bold text-ink-2 underline underline-offset-2">
           Back to IEP overview
         </Link>
       </div>
@@ -318,7 +318,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex items-center gap-1 text-xs font-extrabold text-muted hover:text-ink"
+          className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
@@ -343,8 +343,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
           {saveError && <FormErrorBanner title="Could not create">{saveError}</FormErrorBanner>}
           <button
             type="button"
-            className="mt-3 min-h-[44px] rounded-input px-4 text-sm font-extrabold text-white disabled:opacity-60"
-            style={{ backgroundColor: "var(--brand-600)" }}
+            className="mt-3 min-h-[44px] rounded-input bg-action px-4 text-sm font-bold text-action-fg disabled:opacity-60"
             disabled={creating}
             onClick={() => void onCreate()}
           >
@@ -362,37 +361,37 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
           )}
 
           <section className="flex flex-col gap-3 rounded-input border border-default bg-card p-4">
-            <h2 className="text-sm font-extrabold text-ink">Typed fields</h2>
+            <h2 className="text-sm font-bold text-ink">Typed fields</h2>
             {saveError && <FormErrorBanner title="Could not save">{saveError}</FormErrorBanner>}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-extrabold text-ink-2">
+              <label className="text-xs font-bold text-ink-2">
                 Action kind
                 <select className={inputCls} disabled={frozen} value={form.actionKind} onChange={(e) => setForm((f) => ({ ...f, actionKind: e.target.value as "proposed" | "refused" }))}>
                   <option value="proposed">Proposed</option>
                   <option value="refused">Refused</option>
                 </select>
               </label>
-              <label className="text-xs font-extrabold text-ink-2" id="pwn-agency">
+              <label className="text-xs font-bold text-ink-2" id="pwn-agency">
                 Issuing agency
                 <input className={inputCls} disabled={frozen} value={form.issuingAgency} onChange={(e) => setForm((f) => ({ ...f, issuingAgency: e.target.value }))} />
               </label>
             </div>
 
-            <label className="text-xs font-extrabold text-ink-2" id="pwn-action-description">
+            <label className="text-xs font-bold text-ink-2" id="pwn-action-description">
               Action description
               <textarea className={inputCls} rows={2} disabled={frozen} value={form.actionDescription} onChange={(e) => setForm((f) => ({ ...f, actionDescription: e.target.value }))} />
             </label>
-            <label className="text-xs font-extrabold text-ink-2" id="pwn-explanation">
+            <label className="text-xs font-bold text-ink-2" id="pwn-explanation">
               Explanation
               <textarea className={inputCls} rows={3} disabled={frozen} value={form.explanation} onChange={(e) => setForm((f) => ({ ...f, explanation: e.target.value }))} />
             </label>
 
             <div id="pwn-evidence">
-              <span className="text-xs font-extrabold text-ink-2">Evidence relied upon (ids)</span>
+              <span className="text-xs font-bold text-ink-2">Evidence relied upon (ids)</span>
               <ul className="mt-1 flex flex-wrap gap-1.5">
                 {form.evidenceReliedUpon.map((e, i) => (
-                  <li key={i} className="flex items-center gap-1 rounded-pill border border-default px-2 py-1 text-xs font-mono text-muted">
+                  <li key={i} className="flex items-center gap-1 rounded-chip border border-default px-2 py-1 text-xs font-mono text-muted">
                     {e.evidenceId}
                     {!frozen && (
                       <button type="button" onClick={() => setForm((f) => ({ ...f, evidenceReliedUpon: f.evidenceReliedUpon.filter((_, idx) => idx !== i) }))} aria-label={`Remove evidence ${e.evidenceId}`}>
@@ -407,7 +406,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
                   <input className={inputCls} placeholder="Evidence id" value={evidenceIdInput} onChange={(e) => setEvidenceIdInput(e.target.value)} />
                   <button
                     type="button"
-                    className="min-h-[44px] shrink-0 rounded-input border border-default px-3 text-xs font-extrabold text-muted"
+                    className="min-h-[44px] shrink-0 rounded-input border border-default px-3 text-xs font-bold text-muted"
                     onClick={() => {
                       if (!evidenceIdInput.trim()) return;
                       setForm((f) => ({ ...f, evidenceReliedUpon: [...f.evidenceReliedUpon, { evidenceId: evidenceIdInput.trim(), kind: "evidence_snapshot_item" }] }));
@@ -420,13 +419,13 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
               )}
             </div>
 
-            <label className="text-xs font-extrabold text-ink-2" id="pwn-safeguards">
+            <label className="text-xs font-bold text-ink-2" id="pwn-safeguards">
               Procedural safeguards statement
               <textarea className={inputCls} rows={2} disabled={frozen} value={form.proceduralSafeguardsStatement} onChange={(e) => setForm((f) => ({ ...f, proceduralSafeguardsStatement: e.target.value }))} />
             </label>
 
             <div id="pwn-resources">
-              <span className="text-xs font-extrabold text-ink-2">Assistance resources</span>
+              <span className="text-xs font-bold text-ink-2">Assistance resources</span>
               <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-ink-2">
                 {form.assistanceResources.map((r, i) => (
                   <li key={i} className="flex items-center gap-2">
@@ -444,7 +443,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
                   <input className={inputCls} placeholder="Resource (e.g. parent center phone number)" value={resourceInput} onChange={(e) => setResourceInput(e.target.value)} />
                   <button
                     type="button"
-                    className="min-h-[44px] shrink-0 rounded-input border border-default px-3 text-xs font-extrabold text-muted"
+                    className="min-h-[44px] shrink-0 rounded-input border border-default px-3 text-xs font-bold text-muted"
                     onClick={() => {
                       if (!resourceInput.trim()) return;
                       setForm((f) => ({ ...f, assistanceResources: [...f.assistanceResources, resourceInput.trim()] }));
@@ -458,7 +457,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
             </div>
 
             <div id="pwn-options">
-              <span className="text-xs font-extrabold text-ink-2">Options considered — every rejected option keeps its reason</span>
+              <span className="text-xs font-bold text-ink-2">Options considered — every rejected option keeps its reason</span>
               {form.optionsConsidered.map((o, i) => (
                 <div key={i} className="mt-1.5 flex flex-col gap-1 rounded-md border border-default bg-surface p-2 sm:flex-row">
                   <input
@@ -493,7 +492,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
               {!frozen && (
                 <button
                   type="button"
-                  className="mt-1.5 rounded-input border border-default px-2.5 py-1.5 text-xs font-extrabold text-muted hover:bg-surface"
+                  className="mt-1.5 rounded-input border border-default px-2.5 py-1.5 text-xs font-bold text-muted hover:bg-surface"
                   onClick={() => setForm((f) => ({ ...f, optionsConsidered: [...f.optionsConsidered, { option: "", rejectedReason: "" }] }))}
                 >
                   + Add option considered
@@ -501,17 +500,17 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
               )}
             </div>
 
-            <label className="text-xs font-extrabold text-ink-2">
+            <label className="text-xs font-bold text-ink-2">
               Other relevant factors (optional)
               <textarea className={inputCls} rows={2} disabled={frozen} value={form.otherRelevantFactors} onChange={(e) => setForm((f) => ({ ...f, otherRelevantFactors: e.target.value }))} />
             </label>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="text-xs font-extrabold text-ink-2">
+              <label className="text-xs font-bold text-ink-2">
                 Effective date (optional)
                 <input type="date" className={inputCls} disabled={frozen} value={form.effectiveDate} onChange={(e) => setForm((f) => ({ ...f, effectiveDate: e.target.value }))} />
               </label>
-              <label className="text-xs font-extrabold text-ink-2" id="pwn-language">
+              <label className="text-xs font-bold text-ink-2" id="pwn-language">
                 Language
                 <input className={inputCls} disabled={frozen} value={form.language} onChange={(e) => setForm((f) => ({ ...f, language: e.target.value }))} />
               </label>
@@ -520,14 +519,14 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
             <IssueSummary issues={mirrorBlockingIssues(form)} />
 
             {!frozen && (
-              <button type="button" className="min-h-[44px] self-start rounded-input px-4 text-sm font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "var(--brand-600)" }} disabled={saving} onClick={() => void onSaveFields()}>
+              <button type="button" className="min-h-[44px] self-start rounded-input bg-action px-4 text-sm font-bold text-action-fg disabled:opacity-60" disabled={saving} onClick={() => void onSaveFields()}>
                 {saving ? "Saving…" : "Save fields"}
               </button>
             )}
           </section>
 
           <section id="pwn-narrative" className="rounded-input border border-default bg-card p-4">
-            <h2 className="text-sm font-extrabold text-ink">Deterministic narrative preview</h2>
+            <h2 className="text-sm font-bold text-ink">Deterministic narrative preview</h2>
             <p className="mt-1 text-xs text-muted">Assembled server-side, verbatim from the typed fields above — never AI-drafted here.</p>
             <IssueSummary issues={narrativeIssues} />
             {pwn.narrativeText ? (
@@ -537,7 +536,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
             )}
             <button
               type="button"
-              className="mt-3 min-h-[44px] rounded-input border border-default px-4 text-sm font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
+              className="mt-3 min-h-[44px] rounded-input border border-default px-4 text-sm font-bold text-ink-2 hover:bg-surface disabled:opacity-60"
               disabled={narrativeBusy}
               onClick={() => void onDraftNarrative()}
             >
@@ -546,14 +545,14 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
           </section>
 
           <section id="pwn-countersign" className="rounded-input border border-default bg-card p-4">
-            <h2 className="text-sm font-extrabold text-ink">Reviewer countersign</h2>
+            <h2 className="text-sm font-bold text-ink">Reviewer countersign</h2>
             {countersignError && <FormErrorBanner title="Could not countersign">{countersignError}</FormErrorBanner>}
             {pwn.reviewerCountersignedAt ? (
               <p className="mt-1.5 text-xs font-bold text-emerald-700">Countersigned {pwn.reviewerCountersignedAt.slice(0, 16).replace("T", " ")}.</p>
             ) : (
               <>
                 <p className="mt-1.5 text-xs text-muted">Required before issuance — the reviewer must differ from the author.</p>
-                <button type="button" className="mt-2 min-h-[44px] rounded-input border border-default px-4 text-sm font-extrabold text-ink-2 hover:bg-surface" onClick={() => void onCountersign()}>
+                <button type="button" className="mt-2 min-h-[44px] rounded-input border border-default px-4 text-sm font-bold text-ink-2 hover:bg-surface" onClick={() => void onCountersign()}>
                   Countersign as reviewer
                 </button>
               </>
@@ -562,7 +561,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
 
           <section className="rounded-input border border-default bg-card p-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-ink">Issuance &amp; delivery</h2>
+              <h2 className="text-sm font-bold text-ink">Issuance &amp; delivery</h2>
               <Pill visual={DELIVERY_STATE_META[notice.deliveryState] ?? DELIVERY_STATE_META.draft} />
             </div>
             <IssueSummary issues={issueIssues} />
@@ -570,8 +569,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
             {notice.deliveryState === "draft" ? (
               <button
                 type="button"
-                className="mt-2 min-h-[44px] rounded-input px-4 text-sm font-extrabold text-white disabled:opacity-60"
-                style={{ backgroundColor: "var(--brand-600)" }}
+                className="mt-2 min-h-[44px] rounded-input bg-action px-4 text-sm font-bold text-action-fg disabled:opacity-60"
                 disabled={issueBusy}
                 onClick={() => void onIssue()}
               >
@@ -583,7 +581,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
                   <button
                     key={s}
                     type="button"
-                    className="min-h-[44px] rounded-input border border-default px-3.5 text-xs font-extrabold text-ink-2 hover:bg-surface"
+                    className="min-h-[44px] rounded-input border border-default px-3.5 text-xs font-bold text-ink-2 hover:bg-surface"
                     onClick={() => void onDeliver(s)}
                   >
                     Mark {s.replace(/_/g, " ")}

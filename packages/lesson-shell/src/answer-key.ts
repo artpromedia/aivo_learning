@@ -17,6 +17,7 @@
  * is outside the pnpm workspace and cannot import workspace code.
  */
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
+import { canonicalProofOrder } from "@aivo/content-pack";
 import { expandedSources, expandedZones, shortestCodePlan, type SceneResponse } from "@aivo/content-pack/scene-answer";
 import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/content-pack/scene-client";
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
@@ -65,7 +66,7 @@ export function correctSceneResponse(scene: SceneSpec): SceneResponse {
     case "range":
       return { value: answer.target };
     case "values":
-      return { values: { ...answer.expected } };
+      return { values: { ...answer.expected }, ...(answer.proofGraph ? { proofSteps: canonicalProofOrder(answer.proofGraph) } : {}) };
     default: {
       const exhaustive: never = answer;
       throw new Error(

@@ -1888,7 +1888,8 @@
         "mastered": "已完成",
         "current": "你在这里",
         "next": "即将到来"
-      }
+      },
+      "purpose": "查看你与导师一起练习过的步骤。"
     },
     "safeSpace": "安全空间",
     "home": {
@@ -2230,7 +2231,8 @@
         "sel": "情绪",
         "slp": "言语（SLP）"
       },
-      "title": "干预体验"
+      "title": "干预体验",
+      "purpose": "选择能帮助你按自己的方式练习的工具。"
     },
     "calm": {
       "back": "主页",
@@ -2471,7 +2473,8 @@
         "scratchpad": "草稿区"
       },
       "title": "演算区",
-      "tryAgain": "——还差一点，再试一次"
+      "tryAgain": "——还差一点，再试一次",
+      "purpose": "选择一个工作区来画画、探索图形或进行数字练习。"
     },
     "settings": {
       "title": "设置",
@@ -3076,6 +3079,36 @@
           "unverifiedLabel": "尚未检查",
           "retrySend": "再发送一次",
           "unverifiedOnline": "尚未检查：我们无法同步。你的作答还在这里。准备好后再发送一次。"
+        },
+        "kit": {
+          "title": "工作区",
+          "play": "播放",
+          "pause": "暂停",
+          "step": "逐步",
+          "reset": "重置",
+          "reducedMotion": "已启用减少动态效果。请使用“逐步”一次前进一步。",
+          "value": "数值",
+          "invalidNumber": "请按此格式输入数字。",
+          "sortBins": "将项目分类放入各栏",
+          "scan": {
+            "nextChoice": "下一个选项",
+            "select": "选择",
+            "choiceHighlighted": "当前选项：{label}"
+          },
+          "tapPlace": "先选择一个项目，再选择它应放置的位置。",
+          "check": "检查",
+          "tryAgain": "你的作答仍保留在这里。可以尝试其他答案。",
+          "sequence": "按顺序排列这些步骤",
+          "moveUp": "上移",
+          "moveDown": "下移",
+          "canvasPosition": "画布位置",
+          "chartDescription": "图表说明",
+          "previous": "上一个",
+          "next": "下一个",
+          "slider": "选择数值",
+          "stepper": "调整数值",
+          "table": "数据表",
+          "chart": "数据图表"
         }
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
@@ -7761,7 +7794,8 @@
       "gradebook": "成绩册",
       "quizzes": "测验",
       "classroomSync": "课堂同步",
-      "reviewQueue": "审阅队列"
+      "reviewQueue": "审阅队列",
+      "messagesSubtitle": "向班级学生的家人发送消息。"
     },
     "assignments": {
       "addCategory": "添加类别",
@@ -7771,6 +7805,7 @@
       "enterScores": "输入分数",
       "gradesTitle": "成绩",
       "maxPoints": "满分",
+      "pointsValue": "{points} 分",
       "newAssignment": "新建作业",
       "noAssignments": "暂无作业——创建一个以开始评分。",
       "noGrades": "输入一些分数以查看计算出的成绩。",
@@ -7910,6 +7945,11 @@
       "copyFailed": "无法复制链接——您可以手动选中并复制"
     },
     "calendar": {
+      "previousMonth": "上个月",
+      "nextMonth": "下个月",
+      "upcoming": "即将到来",
+      "empty": "暂无安排",
+      "emptyBody": "个别化教育计划评审、课程和邀请截止日期将在此处显示。",
       "events": [
         {
           "kind": "lessons",
@@ -8157,9 +8197,21 @@
       "school": "学校",
       "schoolValue": "林肯小学",
       "subtitle": "您的个人资料和班级偏好设置。",
-      "title": "设置"
+      "title": "设置",
+      "email": "电子邮件",
+      "notConfigured": "未配置",
+      "notAssigned": "未分配"
     },
     "students": {
+      "addLearner": "添加学生",
+      "goals": "目标",
+      "enrollment": "入学信息",
+      "parent": "家长",
+      "sources": {
+        "classroom": "学区",
+        "parent_invite": "家长邀请",
+        "both": "学区及家长"
+      },
       "colActive": "最近活跃",
       "colIep": "IEP",
       "colMastery": "掌握程度",
@@ -8171,7 +8223,12 @@
       "iepYes": "IEP",
       "open": "打开",
       "subtitle": "您的二年级花名册 · {count} 名学习者",
-      "title": "学生"
+      "title": "学生",
+      "provision": {
+        "back": "学生",
+        "title": "添加一名学生",
+        "description": "为学生开通账户，并邀请其监护人完成初始设置。学生会自动加入您负责的学生名单。"
+      }
     },
     "syllabus": {
       "aligned": "已对齐",
@@ -15052,6 +15109,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "欢迎使用 Aivo Learning",
       "actionError": "我们无法完成该操作。请重试。",
       "acceptCta": "接受并加入团队",
       "acceptedBody": "欢迎——您现在以 {role} 的身份支持 {learner}。已通知 {inviter}。",
@@ -22755,7 +22813,9 @@
     "footer": "© Aivo Learning · 面向 {learner} 的照护者访问权限",
     "goals": {
       "empty": "暂无可显示的目标",
+      "sectionTitle": "当前目标",
       "subtitle": "{learner} 的学习目标。仅供查看 — 只有家长和照护团队可以编辑。",
+      "statusUnknown": "尚未报告进度",
       "title": "目标"
     },
     "home": {
@@ -22910,8 +22970,8 @@
       "masteryTitle": "按学科划分的掌握度",
       "subtitle": "{learner} 在各学科的成长情况。由 {inviter} 分享。",
       "title": "进度",
-      "winBody": "{learner} 的阅读提升了 18 分 — 这是迄今为止最好的进步。告诉他们你为他们骄傲吧！",
-      "winTitle": "本周亮点 🎉"
+      "winBody": "关于{learner}，这些亮点反映已记录的学习活动，并不代表经过测量的进步。",
+      "winTitle": "值得关注的学习活动"
     },
     "reports": {
       "empty": "暂无报告",
@@ -23346,7 +23406,8 @@
         "services": "服务",
         "staff": "责任工作人员",
         "review": "复审日期",
-        "submit": "复核并提交"
+        "submit": "复核并提交",
+        "dates": "日期"
       },
       "learner": {
         "title": "这份 IEP 是为哪位学习者创建的？",
@@ -23574,7 +23635,10 @@
           "deadline": "截止日期",
           "consent": "同意",
           "signature": "签名",
-          "decision": "决定"
+          "decision": "决定",
+          "meeting": "会议",
+          "recommendation": "建议",
+          "evidence": "证据"
         },
         "dueDate": "— 截止于 {date}",
         "evidenceUnavailable": "无法查看证据准备情况 — {reason}。",
@@ -23988,7 +24052,8 @@
           "amendment": "修订",
           "records_release": "记录披露",
           "excusal": "团队成员出席豁免",
-          "medicaid_billing": "Medicaid 计费"
+          "medicaid_billing": "Medicaid 计费",
+          "services": "服务"
         },
         "picker": {
           "title": "本次变更所决定的建议",
@@ -27634,6 +27699,9 @@
       "title": "自适应学习",
       "subtitle": "{learner} 的自适应学习进展——仅分享汇总事实，供你的照护角色参考。",
       "therapistSubtitle": "此来访者自适应学习情况的个案范围视图——仅包含汇总事实。",
+      "placementSectionTitle": "学习支持",
+      "overviewSectionTitle": "自适应学习概览",
+      "evidenceSectionTitle": "分享观察",
       "noLearnerTitle": "尚未选择学习者",
       "noLearnerBody": "一旦选择了你所支持的学习者，其自适应学习概览就会显示在这里。"
     },
@@ -27797,6 +27865,7 @@
       "whatChanged": "此版本的变更 →",
       "allVersions": "所有历史版本 →",
       "onThisPage": "本页目录",
+      "tableRegionLabel": "可滚动表格",
       "changesTitle": "版本 {version} 变更 · {date}"
     },
     "privacy": {
@@ -29932,7 +30001,8 @@
       "reasonStorageEvicted": "浏览器可能会清除存储的数据。",
       "reasonNoBackgroundDownload": "下载无法在后台继续。",
       "reasonRestartNotGuaranteed": "无法保证离线重启可用。",
-      "reasonStorageQuotaVaries": "存储空间因浏览器而异。"
+      "reasonStorageQuotaVaries": "存储空间因浏览器而异。",
+      "purpose": "保存所选学习材料，以便离线时使用。"
     }
   },
   "oversight": {
@@ -30684,5 +30754,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "学科任务",
+      "card": "合成学科任务",
+      "answerRule": "回答将发送到服务器评分。",
+      "listen": "听取题目",
+      "showTyping": "显示文字作答",
+      "hideTyping": "隐藏文字作答",
+      "partnerNote": "协助者可以指向选项并等待你的信号。",
+      "singleSwitch": "单开关操作：等待选项高亮后再选择。",
+      "hearWord": "听单词",
+      "wordsAria": "可选词语",
+      "listenThenTapWord": "先听一听，再点击你听到的单词。",
+      "hearMyChoice": "听我的选择",
+      "hearSentence": "听第 {n} 句",
+      "hearMessage": "听消息",
+      "hearChoice": "听：{label}",
+      "typeInstead": "改为输入",
+      "nextChoice": "下一个选项",
+      "selectChoice": "选择",
+      "choicePosition": "共 {total} 个选项中的第 {n} 个：{label}",
+      "partPosition": "共 {total} 部分中的第 {n} 部分：{label}",
+      "back": "返回",
+      "next": "下一步",
+      "schemaTitles": {
+        "domain-nova-ratio": "比例表 · NOVA-RATIO@v1",
+        "domain-sage-dec": "解码 · SAGE-DEC@v1",
+        "domain-sage-flu": "阅读流畅度 · SAGE-FLU@v1",
+        "domain-sage-comp": "阅读理解 · SAGE-COMP@v1",
+        "domain-sage-wri": "书面表达 · SAGE-WRI@v1",
+        "domain-echo-comm": "功能性沟通 · ECHO-COMM@v1",
+        "domain-pixel-code": "编程 · PIXEL-CODE@v1",
+        "domain-muse-proc": "创作过程 · MUSE-PROC@v1",
+        "domain-spark-poe": "预测 · SPARK-POE@v1",
+        "domain-chr-seq": "历史排序 · CHR-SEQ@v1",
+        "domain-chr-src": "资料分析 · CHR-SRC@v1",
+        "domain-atl-map": "地图推理 · ATL-MAP@v1",
+        "domain-cad-beat": "节奏与节拍 · CAD-BEAT@v1",
+        "domain-cad-note": "记谱 · CAD-NOTE@v1",
+        "domain-vig-hlth": "身心健康 · VIG-HLTH@v1",
+        "domain-ling-l": "听力 · LING-L@v1",
+        "domain-ling-r": "阅读 · LING-R@v1",
+        "domain-ling-s": "口语 · LING-S@v1",
+        "domain-ling-w": "写作 · LING-W@v1",
+        "domain-frg-out": "成果 · FRG-OUT@v1",
+        "domain-frg-proc": "过程 · FRG-PROC@v1",
+        "domain-comp-seq": "日常排序 · COMP-SEQ@v1",
+        "domain-har-id": "情绪与自我认同 · HAR-ID@v1",
+        "domain-nova-wp": "文字题 · NOVA-WP@v1",
+        "domain-lang-sent": "句子构建 · LANG-SENT@v1",
+        "domain-lang-tense": "时态与时间表达 · LANG-TENSE@v1"
+      }
+    },
+    "title": "学习模式",
+    "description": "浏览可重复使用且易于访问的学习互动。",
+    "submissionReceived": "已收到回答 — 课程引擎会在真实课程中检查。",
+    "backToDesignSystem": "返回设计系统",
+    "openRoute": "打开完整图库",
+    "controls": "图库控件",
+    "pattern": "模式",
+    "allPatterns": "所有模式",
+    "register": "年龄呈现",
+    "density": "密度",
+    "level": "功能水平",
+    "reducedMotion": "减少动态效果",
+    "lowStimulation": "低刺激显示",
+    "locale": "语言",
+    "answerRule": "确定性答案规则",
+    "currentState": "当前状态",
+    "hint": "显示提示",
+    "showHint": "显示提示",
+    "audioFirst": "图片与音频优先标签",
+    "singleSwitch": "单开关扫描",
+    "partnerNote": "同伴协助备注",
+    "causeEffect": "单一因果目标",
+    "levelGuidance": {
+      "STANDARD": "不提供额外支持。",
+      "SUPPORTED": "显示更少的选项和一个提示。",
+      "LOW_VERBAL": "优先显示图片和语音标签。",
+      "NON_VERBAL": "使用一个开关：选项会逐个亮起；当你的选项亮起时选择。",
+      "partnerNote": "伙伴可以逐个指向选项并等待学习者的信号。",
+      "PRE_SYMBOLIC": "一个大目标：任何触碰都会触发反应。"
+    },
+    "stateLabels": {
+      "frameAnswer": "你的答案：{value}",
+      "canvasSelection": "已选单元格：{value}",
+      "sliderValue": "滑块数值：{value}",
+      "stepperValue": "计数：{value}",
+      "parsedValue": "解析后的数值：{value}",
+      "dataSummary": "表格数值 — 狗：{dogs}，猫：{cats}，鱼：{fish}，鸟：{birds}。",
+      "simulationStep": "当前状态：{value}",
+      "sequence": "当前顺序：{value}",
+      "sortPlaced": "已放置 {placed} 项，共 {total} 项。",
+      "evidenceSelection": "证据选择：选择一个支持该主张的句子。",
+      "register": "学习者注册：{register}。"
+    },
+    "coverageOnly": "仅覆盖记录；原型计划中。",
+    "prompt": "提示",
+    "toolRail": "工具栏",
+    "supportRail": "支持栏",
+    "first": "第一",
+    "second": "第二",
+    "third": "第三",
+    "groups": {
+      "kit": "工作台工具包",
+      "band": "分段活动",
+      "stage": "学习阶段"
+    },
+    "cards": {
+      "kit-frame": "工作台框架",
+      "kit-canvas": "画布",
+      "kit-slider": "温度滑块",
+      "kit-stepper": "分组计数器",
+      "kit-number": "数字输入",
+      "kit-data": "宠物数据",
+      "kit-sim": "冰融化模拟",
+      "kit-sort": "动物分类",
+      "kit-sequence": "植物顺序",
+      "band-fracline": "数轴",
+      "band-angle": "角度工具",
+      "band-balance": "天平",
+      "band-coordplot": "坐标图",
+      "band-evidence": "文本证据",
+      "band-funcgraph": "函数图",
+      "stage-register": "学习阶段"
+    },
+    "rules": {
+      "kit-frame": "数字答案必须符合设定目标。",
+      "kit-canvas": "记录所选单元格；绘图不计分。",
+      "kit-slider": "使用指定范围和步长。",
+      "kit-stepper": "使用指定范围和步长。",
+      "kit-number": "数字答案必须符合设定目标。",
+      "kit-data": "图表准确呈现表格数据。",
+      "kit-sim": "每一步都按确定规则推进状态。",
+      "kit-sort": "每个项目都要符合接受的类别或顺序。",
+      "kit-sequence": "每个项目都要符合接受的类别或顺序。",
+      "band-fracline": "使用指定范围和步长。",
+      "band-angle": "使用指定范围和步长。",
+      "band-balance": "数字答案必须符合设定目标。",
+      "band-coordplot": "位置或图表数值必须符合设定目标。",
+      "band-evidence": "所选句子必须直接支持该观点。",
+      "band-funcgraph": "位置或图表数值必须符合设定目标。",
+      "stage-register": "请选择与设定答案相符的选项。"
+    },
+    "prompts": {
+      "frame": "Sam有3个袋子，每袋有4个苹果。一共有多少个？",
+      "canvas": "移动到第{row}行第{column}列的星星处。不计分。",
+      "slider": "估算温度（°C）。",
+      "stepper": "数一数0到10组。",
+      "number": "输入二分之一。",
+      "data": "狗6、猫4、鱼2、鸟3。",
+      "sim": "逐步观察冰融化。",
+      "sort": "将6种动物分到陆地、水中或空中。",
+      "sequence": "按顺序排列植物的生长阶段。",
+      "band": "使用活动完成回答。",
+      "register": "使用此阶段查看同一个K–5场景。",
+      "stageQuestion": "有几颗星星？"
+    },
+    "stageHints": {
+      "nudge": "数一数星星。",
+      "strategy": "数数时每次触摸一颗星星。",
+      "showMe": "这里有三颗星星。"
+    },
+    "evidence": {
+      "claim": "植物长大了。",
+      "one": "植物长出了三片叶子。",
+      "two": "花盆是蓝色的。",
+      "three": "植物在阳光充足的地方。"
+    },
+    "pets": {
+      "dogs": "狗",
+      "cats": "猫",
+      "fish": "鱼",
+      "birds": "鸟"
+    },
+    "bins": {
+      "land": "生活在陆地",
+      "water": "生活在水中",
+      "air": "会飞"
+    },
+    "sequence": {
+      "seed": "种子",
+      "sprout": "幼芽",
+      "flower": "花",
+      "fruit": "果实"
+    },
+    "simulationSteps": {
+      "1": "冰",
+      "2": "半融冰",
+      "3": "水",
+      "4": "温水"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "学前–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "学前–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "第{group}组有四个苹果",
+    "canvasPosition": "第{row}行，第{column}列",
+    "feedback": {
+      "correct": "正确：12个苹果。",
+      "retry": "还不对——你的内容已保存。试试提示。",
+      "numberCorrect": "正确。"
+    },
+    "hints": {
+      "1": "数一个袋子，再把袋子数相加。",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "覆盖模式",
+    "skill": "技能",
+    "response": "回答",
+    "levels": {
+      "STANDARD": "标准",
+      "SUPPORTED": "支持型",
+      "LOW_VERBAL": "少言语",
+      "NON_VERBAL": "非语言",
+      "PRE_SYMBOLIC": "前符号阶段"
+    },
+    "sortAnimals": {
+      "dog": "狗",
+      "fish": "鱼",
+      "eagle": "鹰",
+      "frog": "青蛙",
+      "cat": "猫",
+      "shark": "鲨鱼"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "学前–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "学习阶段",
+    "contentBand": "内容年级段",
+    "bandStates": {
+      "band-fracline": "所选分数：2/4。",
+      "band-angle": "角度目标：90°。",
+      "band-balance": "天平目标：x = 3。",
+      "band-coordplot": "点：(4, 3)。",
+      "band-evidence": "证据目标：植物生长。",
+      "band-funcgraph": "直线：y = 2x + 1。"
+    },
+    "p3": {
+      "prism": "棱柱",
+      "cylinder": "圆柱",
+      "rightTriangle": "直角三角形",
+      "circle": "圆",
+      "contentBand": "教学内容级别",
+      "tools": "工具",
+      "diagram": "图示",
+      "work": "你的解题过程",
+      "table": "关联数据",
+      "item": "项目",
+      "answer": "答案（保留{precision}位小数）",
+      "submit": "提交核对",
+      "hint": "提示",
+      "break": "休息一下",
+      "resume": "继续",
+      "retained": "休息期间保留你的解题过程。",
+      "unverified": "尚未核对。",
+      "verified": "课程引擎已核对。",
+      "retry": "保留解题过程，比较不同表示，再试下一步。",
+      "calculatorAllowed": "可用计算器",
+      "calculatorNotAllowed": "此活动不使用计算器",
+      "phases": "学习阶段",
+      "teach": "解题示例",
+      "guided": "引导练习",
+      "independent": "独立练习",
+      "checkPhase": "展示所学",
+      "reflection": "反思",
+      "reflectionPrompt": "什么对你有帮助？",
+      "target": "目标点",
+      "undefined": "未定义",
+      "zeroPairs": "零对：{count}",
+      "spread": "中位数：{median}；平均绝对偏差：{mad}",
+      "sampleSpace": "有利结果：{total}个中的{favourable}个。试验：{trials}次。",
+      "stepTrial": "试验一次",
+      "resetTrials": "重置试验",
+      "proofCards": "命题和理由卡片",
+      "proofOrder": "你的证明顺序",
+      "undo": "撤销上一步",
+      "nextChoice": "下一选项",
+      "selectChoice": "选择",
+      "notation": "结构化表示",
+      "notationType": "表示类型",
+      "first": "第一个值",
+      "second": "第二个值",
+      "fraction": "分数",
+      "power": "幂",
+      "root": "平方根",
+      "subscript": "下标",
+      "spokenfraction": "{first}除以{second}",
+      "spokenpower": "{first}的{second}次方",
+      "spokenroot": "{first}的平方根",
+      "spokensubscript": "{first}下标{second}",
+      "workNote": "在此记录推理",
+      "description": "{pattern}。当前数据：{state}。",
+      "factor": "缩放因子",
+      "angle": "角度（度）",
+      "left": "左侧",
+      "right": "右侧",
+      "sin": "正弦",
+      "cos": "余弦",
+      "ratioTitle": "比率表示",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "保留解题过程，比较不同表示，再试下一步。",
+      "rationalTitle": "有符号数",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "保留解题过程，比较不同表示，再试下一步。",
+      "equationTitle": "方程平衡",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "保留解题过程，比较不同表示，再试下一步。",
+      "functionTitle": "函数工作室",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "保留解题过程，比较不同表示，再试下一步。",
+      "geometryTitle": "几何测量",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "保留解题过程，比较不同表示，再试下一步。",
+      "statisticsTitle": "分布探索",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "保留解题过程，比较不同表示，再试下一步。",
+      "probabilityTitle": "概率试验",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "保留解题过程，比较不同表示，再试下一步。",
+      "trigonometryTitle": "单位圆",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "保留解题过程，比较不同表示，再试下一步。",
+      "proofTitle": "证明构建",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "保留解题过程，比较不同表示，再试下一步。",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "解题示例",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "边角边"
+    },
+    "nova": {
+      "gallery": "诺瓦数学学习模式",
+      "allPatterns": "所有学习模式",
+      "pattern": "模式",
+      "register": "年龄显示风格",
+      "density": "内容密度",
+      "level": "无障碍支持",
+      "phase": "学习阶段",
+      "stateLabel": "连接状态",
+      "locale": "语言",
+      "reducedMotion": "减少动态效果",
+      "lowStimulation": "低刺激",
+      "hear": "听说明",
+      "peek": "显示物品",
+      "hide": "隐藏物品",
+      "hop": "跳一步",
+      "check": "检查我的作答",
+      "checking": "老师正在检查",
+      "recovery": "你的作答还在。试试另一种方法。",
+      "complete": "你找到方法了。一起回顾一下？",
+      "offlineDraft": "作答保留在这里。重新连接后再检查。",
+      "instruction": "探索模型，使用控件，然后检查作答。",
+      "shortInstruction": "探索。选择。检查。",
+      "scan": "伙伴辅助扫描",
+      "nextChoice": "下一个选项",
+      "selectChoice": "选择这个",
+      "example": "{tool}——示例{value}",
+      "tools": {
+        "count": "计数",
+        "line": "数轴",
+        "bond": "部分与整体",
+        "place": "位值",
+        "array": "阵列与除法",
+        "tape": "条形图示",
+        "fraction": "分数模型",
+        "shape": "图形工坊",
+        "measure": "测量工具",
+        "data": "数据与统计图",
+        "solid": "面积、周长与体积",
+        "machine": "输入输出机器"
+      },
+      "fields": {
+        "left": "左边部分",
+        "right": "右边部分",
+        "position": "落点位置",
+        "jump": "跳步大小",
+        "numerator": "分子",
+        "denominator": "分母",
+        "answer": "你的答案",
+        "quotient": "商",
+        "remainder": "余数",
+        "partial": "取走的组数",
+        "row": "记录的数量"
+      },
+      "panels": {
+        "objects": "物品",
+        "frame": "十格框",
+        "line": "数轴",
+        "left": "左边部分",
+        "right": "右边部分",
+        "whole": "整体",
+        "place": "位值积木",
+        "array": "阵列",
+        "remainder": "余数",
+        "tape": "条带",
+        "target": "显示的量",
+        "wall": "分数墙",
+        "operation": "运算",
+        "fraction": "你的分数",
+        "shapes": "图形",
+        "bins": "分类箱",
+        "grid": "坐标网格",
+        "clock": "时钟",
+        "balance": "天平",
+        "measure": "测量",
+        "coins": "硬币",
+        "data": "数据表",
+        "solid": "单位正方形",
+        "depth": "层数",
+        "machine": "输入与输出",
+        "rule": "机器规则"
+      },
+      "levels": {
+        "STANDARD": "标准",
+        "SUPPORTED": "辅助",
+        "LOW_VERBAL": "少量语言",
+        "NON_VERBAL": "非语言",
+        "PRE_SYMBOLIC": "前符号阶段伙伴支持"
+      },
+      "phases": {
+        "teach": "探索模型",
+        "guided": "一起尝试",
+        "independent": "独立尝试",
+        "check": "检查作答",
+        "recovery": "保留作答再试一次",
+        "break": "休息；作答保留在这里",
+        "reflection": "展示或说明你怎么知道",
+        "complete": "已完成；继续前先回顾"
+      },
+      "states": {
+        "ready": "准备好了",
+        "loading": "正在加载模型",
+        "saving": "正在保存",
+        "saved": "已保存",
+        "offline": "离线；仍可探索",
+        "reconnecting": "正在重新连接；保留草稿",
+        "resumed": "已从草稿继续",
+        "partial": "部分内容仍在加载",
+        "unavailable": "模型不可用；请请求其他活动",
+        "denied": "此账户无法使用该活动"
+      },
+      "registers": {
+        "prek2": "学前至二年级",
+        "g35": "三至五年级",
+        "g68": "六至八年级",
+        "g912": "九至十二年级"
+      },
+      "state": "已选{value}个。物品{selected}。放置：{placements}",
+      "placeState": "表示的数值：{value}",
+      "cell": "物品{index}",
+      "position": "位置{value}",
+      "whole": "整体：{value}",
+      "power": "10的{power}次方数位；单位值{value}",
+      "block": "积木{index}，值{value}",
+      "bundle": "将十个{value}单位合并",
+      "unbundle": "将大单位拆成十个{value}单位",
+      "takeGroups": "取走这些组",
+      "part": "{value}份中的第{index}份",
+      "fractionPart": "{denominator}分之{numerator}",
+      "calculation": "计算：{a}/{b} {operation} {c}/{d}",
+      "gridCell": "网格：x {column}，y {row}",
+      "bin": "分类箱{index}",
+      "measureValue": "测量值{value} {unit}",
+      "coin": "硬币面值{value}美分",
+      "dataRow": "类别{index}：{value}",
+      "layers": "{value}层",
+      "machineRow": "第{index}行，输入{value}",
+      "decrease": "减少{label}",
+      "increase": "增加{label}",
+      "diagram": "数学图示。下方带标签的模型和控件提供具体数值。",
+      "clockReading": "时钟：午夜后{value}分钟",
+      "tasks": {
+        "count": "每件物品点一次。每件物品在框里占一格。你可以自行显示或隐藏。",
+        "line": "从标记的数字出发，跳到{target}。",
+        "bond": "把整体分成两部分。方法不止一种。",
+        "place": "用位值积木搭出显示的数量。合并或拆分时保持数值不变。",
+        "array": "求阵列总数，或把物品分成显示的等大组并记录余数。",
+        "tape": "求条带缺少的部分。每小段是一单位。",
+        "fraction": "用分数表示显示的量或运算结果。等值分数也正确。",
+        "shape": "按圆形、三角形、正方形分类。或覆盖轮廓、沿中线对称，或标出(2, 2)。",
+        "measure": "求长度或天平两边的差。读取午夜后分钟数、硬币总值或测量工具的读数。",
+        "data": "读取每个类别，按同样顺序记录数量。",
+        "solid": "面积数单位正方形，周长数边缘单位，体积数所有层的单位正方体。",
+        "machine": "使用显示的规则求每个输出。"
+      },
+      "shapes": {
+        "circle": "圆形",
+        "triangle": "三角形",
+        "square": "正方形"
+      },
+      "rules": {
+        "add": "加{value}",
+        "multiply": "乘以{value}"
+      },
+      "units": {
+        "unit": "{value, plural, one {单位} other {单位}}",
+        "cm": "{value, plural, one {厘米} other {厘米}}",
+        "inch": "{value, plural, one {英寸} other {英寸}}",
+        "gram": "{value, plural, one {克} other {克}}",
+        "millilitre": "{value, plural, one {毫升} other {毫升}}",
+        "minute": "{value, plural, one {分钟} other {分钟}}",
+        "degree": "{value, plural, one {度} other {度}}",
+        "cent": "{value, plural, one {美分} other {美分}}"
+      }
+    }
   }
 }

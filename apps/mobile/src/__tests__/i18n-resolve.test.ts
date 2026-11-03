@@ -2,7 +2,11 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { resolveMessage, lookupMessage } from "../i18n-resolve.ts";
+import {
+  resolveMessage,
+  lookupMessage,
+  mergeCatalogOverlay,
+} from "../i18n-resolve.ts";
 import {
   RECOVERY_COPY,
   recoveryCopy,
@@ -148,4 +152,45 @@ test("authored content with braces resolves unchanged", () => {
     resolveMessage(catalogs, "en", "math.sets"),
     "The set {x | x > 0} is unbounded.",
   );
+});
+
+test("mobile catalog overlays deep-merge without mutating either input", () => {
+  const base = {
+    shared: {
+      web: "Web",
+      nested: { fromBase: "base", overridden: "base" },
+      items: ["base"],
+    },
+  };
+  const overlay = {
+    shared: {
+      mobile: "Mobile",
+      nested: { fromOverlay: "overlay", overridden: "overlay" },
+      items: ["overlay"],
+    },
+  };
+
+  const merged = mergeCatalogOverlay(base, overlay) as typeof base;
+
+  assert.deepEqual(merged, {
+    shared: {
+      web: "Web",
+      mobile: "Mobile",
+      nested: { fromBase: "base", fromOverlay: "overlay", overridden: "overlay" },
+      items: ["overlay"],
+    },
+  });
+  assert.notStrictEqual(merged, base);
+  assert.notStrictEqual(merged.shared, base.shared);
+  assert.notStrictEqual(merged.shared.items, overlay.shared.items);
+  assert.deepEqual(base.shared, {
+    web: "Web",
+    nested: { fromBase: "base", overridden: "base" },
+    items: ["base"],
+  });
+  assert.deepEqual(overlay.shared, {
+    mobile: "Mobile",
+    nested: { fromOverlay: "overlay", overridden: "overlay" },
+    items: ["overlay"],
+  });
 });

@@ -4,11 +4,21 @@ import Svg, { Circle, Line, Text as SvgText } from "react-native-svg";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import { BandActionButton, BandNumberInput, BandStatusNative, BandStepperNative, clampNumber, safeNumber, useBandStatus, type BandRendererNativeProps } from "./bandNativeUi";
 import { C, RADIUS } from "@mobile/theme";
+import { MathBandActivityNative } from "./MathWorkbenchNative";
 
 const LIMIT = 9;
 const RANGE = 6;
 
-export function FunctionGrapherNative({ scene, tutor, awaitingNext, ladder, t, sound }: BandRendererNativeProps) {
+export function FunctionGrapherNative(props: BandRendererNativeProps) {
+  const activity=props.scene.bandActivity;
+  if(activity?.kind === "funcgraph" && activity.family === "quadratic") return <MathBandActivityNative {...props} scene={{...props.scene,bandActivity:{kind:"mathlab",model:{mode:"function",family:"quadratic",points:activity.points},calculator:"not-allowed",precision:3}}} ladder={{...props.ladder,landed:(response,options)=>{
+    const {a=1,b=1,h=0,k=0}=response.values??{};
+    return props.ladder.landed({values:{a:a*b*b,b:-2*a*b*b*h,c:a*b*b*h*h+k}},options);
+  }}} />;
+  return <LinearFunctionGrapherNative {...props} />;
+}
+
+function LinearFunctionGrapherNative({ scene, tutor, awaitingNext, ladder, t, sound }: BandRendererNativeProps) {
   const activity = scene.bandActivity?.kind === "funcgraph" ? scene.bandActivity : null;
   const points = activity?.points ?? [[1, 1], [3, 5]];
   const [m, setM] = React.useState(1);

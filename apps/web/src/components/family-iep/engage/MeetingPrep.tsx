@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { MeetingSummaryWire } from "@/lib/api/iepCanonical";
 import { getCanonicalFamilyOverview, isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
@@ -11,6 +12,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
 import { loadMeetingQuestions, saveMeetingQuestions } from "./drafts";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 
 /**
  * W5 §6.7 "Meeting preparation" — built ONLY on what the family-authorized
@@ -70,15 +72,15 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
 
   if (overviewResult.status === "loading") {
     return (
-      <div className="p-7">
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]">
         <Loading label={tc("loading")} />
       </div>
     );
   }
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(overviewResult.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]"><NotEnabledState /></div>;
     return (
-      <div className="p-7">
+      <div className="mx-auto w-full max-w-[1080px] rounded-md border border-subtle bg-card p-5 [--focus-ring-color:var(--action-bg)]">
         <ErrorState title={tc("errorTitle")} body={tc("errorBody")} onRetry={overviewResult.reload} />
       </div>
     );
@@ -115,12 +117,11 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
   const goalCount = overview.goals.length;
 
   return (
-    <div className="mx-auto flex max-w-[720px] flex-col gap-4 p-5">
-      <Link href={`/family/${learnerId}/iep`} className="self-start text-xs font-extrabold text-primary underline">
-        ← {tc("backToPlan")}
-      </Link>
-      <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader title={t("title")} backHref={`/family/${learnerId}/iep`} backLabel={tc("backToPlan")} />
 
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-4 lg:col-span-8">
       {next ? (
         <section aria-label={t("nextLabel")} className="flex flex-col gap-2.5 rounded-card border border-default bg-card p-5">
           <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("nextLabel")}</div>
@@ -163,7 +164,7 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
         <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm font-semibold leading-relaxed text-ink-2">
           <li>
             {t("prepReadPlan")}{" "}
-            <Link href={`/family/${learnerId}/iep`} className="font-extrabold text-primary underline">
+              <Link href={`/family/${learnerId}/iep`} className="font-semibold text-ink underline underline-offset-4 hover:text-action">
               {t("openPlan")}
             </Link>
           </li>
@@ -223,8 +224,7 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
             <button
               type="button"
               onClick={addQuestion}
-              className="min-h-[44px] rounded-pill px-4 text-xs font-extrabold text-white"
-              style={{ backgroundColor: "var(--brand-600)" }}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {t("addQuestionAction")}
             </button>
@@ -239,11 +239,15 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
         </section>
       </div>
 
-      <section className="flex flex-col gap-2 rounded-card border border-default bg-card p-4">
+      </main>
+      <aside className="space-y-4 lg:col-span-4">
+      <section className="flex flex-col gap-2 rounded-md border border-subtle bg-card p-4 sm:p-5">
         <h2 className="text-sm font-extrabold text-ink">{tc("askTitle")}</h2>
         <p className="text-xs font-semibold leading-relaxed text-ink-2">{tc("askBody")}</p>
         <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
       </section>
+      </aside>
+      </div>
     </div>
   );
 }

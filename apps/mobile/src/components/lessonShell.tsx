@@ -15,11 +15,12 @@ import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
 // C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
 // answer key, no scene scoring rule — so the client shapes are what
 // `Lesson` / `Step` mean here.
 import type {
-  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
+  LessonGoal, AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, ClientSceneSpec, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
@@ -33,6 +34,7 @@ import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { BandActivityNative } from "@mobile/components/stage/band/BandActivityNative";
+import { BAND_ACTIVITY_KINDS } from "@mobile/components/stage/band/bandActivityKinds";
 import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 
@@ -69,6 +71,7 @@ export function PrimaryCtaLabel({ label }: { label: string }) {
 
 export interface StepActivityProps {
   step: Step;
+  learnerAgeBand?: AgeBand | null;
   hideVisual?: boolean;
   lesson: Lesson;
   renderProfile: RenderProfile | null;
@@ -159,6 +162,21 @@ function cardPrompt(props: StepActivityProps): string | null {
   return promptFor(props.step, props.renderProfile);
 }
 
+function canRenderBandActivity(scene: ClientSceneSpec): boolean {
+  const activity = scene.bandActivity;
+  if (!activity) return false;
+  if (activity.kind === "evidence") {
+    return (
+      typeof activity.claim === "string" &&
+      activity.claim.length > 0 &&
+      Array.isArray(activity.sentences) &&
+      activity.sentences.length >= 2 &&
+      activity.sentences.every((sentence) => typeof sentence === "string" && sentence.length > 0)
+    );
+  }
+  return BAND_ACTIVITY_KINDS.includes(activity.kind);
+}
+
 export function StepActivity(rawProps: StepActivityProps) {
   // D1 response methods: the chosen method renames the reported input mode
   // only where it truly describes how the very same control was reached
@@ -212,12 +230,13 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "manipulate":
       if (
         step.scene?.bandActivity &&
-        ["fracline", "angle", "balance", "coordplot", "funcgraph"].includes(step.scene.bandActivity.kind)
+        canRenderBandActivity(step.scene)
       ) {
         return (
           <BandActivityNative
             key={step.id}
             scene={step.scene}
+            learnerAgeBand={props.learnerAgeBand}
             tutor={props.tutor}
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
@@ -238,6 +257,7 @@ export function StepActivity(rawProps: StepActivityProps) {
           <StageSceneNative
             step={step}
             scene={step.scene}
+            learnerAgeBand={props.learnerAgeBand}
             tutor={props.tutor}
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}

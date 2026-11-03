@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser, getSession } from "@/lib/auth/session";
@@ -45,6 +46,7 @@ export default async function TutorStagePage({
     impersonatorRole: session?.impersonator?.role ?? null,
   });
   return (
+    <div className={styles.page}>
     <LessonShellClient
       learnerId={user.id}
       scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
@@ -69,5 +71,6 @@ export default async function TutorStagePage({
       openTopic={typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined}
       graphSkillId={typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined}
     />
+      </div>
   );
 }

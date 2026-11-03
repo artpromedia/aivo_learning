@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { QuizzesClient } from "@/components/learner/QuizzesClient";
@@ -8,5 +9,5 @@ import { QuizzesClient } from "@/components/learner/QuizzesClient";
 export default async function LearnerQuizzesPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <QuizzesClient />;
+  return <div className={styles.page}><QuizzesClient /></div>;
 }

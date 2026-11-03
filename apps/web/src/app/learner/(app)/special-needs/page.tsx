@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { getCurrentUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { SpecialNeedsExperience } from "@/components/learner/SpecialNeedsExperience";
@@ -6,5 +7,5 @@ import { SpecialNeedsExperience } from "@/components/learner/SpecialNeedsExperie
 export default async function LearnerSpecialNeedsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <SpecialNeedsExperience learnerId={user.id} />;
+  return <div className={styles.page}><SpecialNeedsExperience learnerId={user.id} /></div>;
 }

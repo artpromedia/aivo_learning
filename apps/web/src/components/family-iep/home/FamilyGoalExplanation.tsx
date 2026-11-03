@@ -20,6 +20,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { ChartNoAxesColumn, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getCanonicalFamilyOverview, isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
@@ -28,33 +29,31 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
 import { WARM, isNoPlanError } from "./familyHomeState";
-import { BackPill, FamilyLoadingSkeleton, OfflineBanner, WarmCard } from "./FamilyChrome";
+import { BackPill, FamilyLoadingSkeleton, FamilyPageHeader, OfflineBanner, WarmCard } from "./FamilyChrome";
 
 function GoalRow({
-  emoji,
-  tileBg,
+  icon,
   label,
   children,
 }: {
-  emoji: string;
-  tileBg: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   label: string;
   children: React.ReactNode;
 }) {
+  const Icon = icon;
   return (
     <div className="flex items-start gap-3">
       <span
         aria-hidden
-        className="grid size-[34px] shrink-0 place-items-center rounded-md text-base"
-        style={{ background: tileBg }}
+        className="grid size-[34px] shrink-0 place-items-center rounded-md bg-canvas-cool text-action"
       >
-        {emoji}
+        <Icon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
+        <div className="text-xs font-semibold uppercase !tracking-[0.06em] text-muted">
           {label}
         </div>
-        <div className="mt-0.5 text-sm font-bold leading-relaxed" style={{ color: WARM.ink }}>
+        <div className="mt-0.5 text-sm font-semibold leading-relaxed text-ink">
           {children}
         </div>
       </div>
@@ -69,7 +68,7 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
   if (overviewResult.status === "loading") return <FamilyLoadingSkeleton />;
 
   const notFound = (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3.5 p-5 sm:p-6">
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
       <BackPill href={`/family/${learnerId}`} label={t("backToPlanNoName")} />
       <EmptyState
         variant="compact"
@@ -78,8 +77,7 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
         action={
           <Link
             href={`/family/${learnerId}`}
-            className="inline-flex min-h-[44px] items-center rounded-full px-4 text-xs font-extrabold"
-            style={{ border: `1.5px solid ${WARM.purpleBorder}`, background: WARM.purpleTint, color: WARM.purpleText }}
+            className="inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool"
           >
             {t("goalNotFoundCta")}
           </Link>
@@ -89,11 +87,20 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
   );
 
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState backHref={`/family/${learnerId}`} />;
+    if (isCanonicalNotEnabled(overviewResult.error)) {
+      return (
+        <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+          <FamilyPageHeader title={t("goalTitle")} backHref={`/family/${learnerId}`} backLabel={t("backToPlanNoName")} />
+          <section className="rounded-md border border-subtle bg-card p-5 sm:p-6"><NotEnabledState /></section>
+        </div>
+      );
+    }
     if (isNoPlanError(overviewResult.error)) return notFound;
     return (
-      <div className="mx-auto max-w-[760px] p-5 sm:p-6">
-        <ErrorState title={t("errorTitle")} body={t("errorBody")} onRetry={overviewResult.reload} />
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <ErrorState title={t("errorTitle")} body={t("errorBody")} onRetry={overviewResult.reload} />
+        </section>
       </div>
     );
   }
@@ -109,31 +116,21 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
     : t("backToPlanNoName");
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3.5 p-5 sm:p-6">
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
       <OfflineBanner />
-      <BackPill href={`/family/${learnerId}`} label={backLabel} />
-
-      <div>
-        <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}>
-          {goal.domain.replace(/_/g, " ")}
-        </div>
-        <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
-          {t("goalTitle")}
-        </h1>
-      </div>
+      <FamilyPageHeader eyebrow={goal.domain.replace(/_/g, " ")} title={t("goalTitle")} backHref={`/family/${learnerId}`} backLabel={backLabel} />
 
       <WarmCard className="flex flex-col gap-4">
-        <GoalRow emoji="🎯" tileBg={WARM.purpleTile} label={t("goalStatementLabel")}>
+        <GoalRow icon={Target} label={t("goalStatementLabel")}>
           {goal.statement}
         </GoalRow>
-        <GoalRow emoji="📊" tileBg={WARM.greenBg} label={t("goalProgressRowLabel")}>
+        <GoalRow icon={ChartNoAxesColumn} label={t("goalProgressRowLabel")}>
           {goal.progress}
         </GoalRow>
       </WarmCard>
 
       <div
-        className="rounded-2xl px-4 py-3 text-sm font-semibold leading-relaxed"
-        style={{ background: WARM.softBg, border: `1px solid ${WARM.softBorder}`, color: WARM.secondary }}
+        className="rounded-md border border-subtle bg-canvas-cool px-4 py-3 text-sm leading-relaxed text-muted-strong"
       >
         <span className="font-extrabold">{t("goalHonestyTitle")}</span> {t("goalHonestyBody")}
       </div>

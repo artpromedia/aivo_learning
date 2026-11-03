@@ -1,3 +1,4 @@
+import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import * as React from "react";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
@@ -990,6 +991,8 @@ export function TutorStage() {
       <DomainTaskPanel
         key={`domain-${step.id}`}
         step={step}
+        register={resolution.ageBand ?? registerFallbackForContentBand("k5")}
+        presentationMode={shellPresentation.mode}
         surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, actorRole: authRole ?? undefined, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>
@@ -1015,6 +1018,7 @@ export function TutorStage() {
       <StepActivity
         key={step.id}
         step={step}
+        learnerAgeBand={resolution.ageBand}
         hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
         lesson={session.lesson}
         renderProfile={session.renderProfile}

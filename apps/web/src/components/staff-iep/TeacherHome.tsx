@@ -22,13 +22,22 @@ import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { RosterStudent } from "@/lib/contracts/types";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import {
+  STAFF_LINK,
+  STAFF_PRIMARY_BUTTON,
+  StaffChip,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
+import { Freshness } from "@/components/iep-canonical/Freshness";
 import { WorkQueueTile } from "@/components/iep-canonical/WorkQueueTile";
-import { HomeSkeleton, StaffHomeHeader, StaffKpiGrid, StaffQueueHeader } from "./StaffHomeChrome";
+import { StaffKpiGrid } from "./StaffHomeChrome";
 
 export function TeacherHome() {
   const t = useTranslations("staffIep.homes.teacher");
+  const tCommon = useTranslations("common");
   const r = useResult(() => api.listStudentsForTeacher(), []);
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
   React.useEffect(() => {
@@ -37,20 +46,19 @@ export function TeacherHome() {
 
   if (r.status === "loading") {
     return (
-      <div className="mx-auto max-w-[1040px] p-5">
-        <HomeSkeleton />
-      </div>
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffStateBlock kind="loading" title={t("title")} body={t("queueSubtitle")} />
+      </StaffPage>
     );
   }
   if (r.status === "error") {
     // The honest state keeps the page's identity visible.
     return (
-      <div className="mx-auto max-w-lg p-5">
-        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-        <div className="mt-4">
-          <ErrorState title={t("loadErrorTitle")} onRetry={r.reload} />
-        </div>
-      </div>
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffStateBlock kind="unavailable" title={t("loadErrorTitle")} body={tCommon("states.errorBody")} retryLabel={tCommon("actions.tryAgain")} onRetry={r.reload} />
+      </StaffPage>
     );
   }
 
@@ -60,15 +68,16 @@ export function TeacherHome() {
   const flagged = roster.filter((s) => s.flag != null);
 
   return (
-    <div className="mx-auto flex max-w-[1040px] flex-col gap-5 p-5">
-      <StaffHomeHeader
+    <StaffPage>
+      <StaffPageHeader
         title={t("title")}
-        subtitle={t("subtitle", { iep: withIep.length, roster: roster.length })}
-        fetchedAt={fetchedAt}
-        onRefresh={r.reload}
+        purpose={t("subtitle", { iep: withIep.length, roster: roster.length })}
+        meta={<Freshness fetchedAt={fetchedAt} onRefresh={r.reload} />}
+        actions={<Link href="/teacher/iep" className={STAFF_PRIMARY_BUTTON}>{t("fullCaseloadLink")}</Link>}
       />
 
-      <StaffKpiGrid>
+      <StaffSection bodyClassName="min-w-0">
+        <StaffKpiGrid>
         <WorkQueueTile
           label={t("kpi.withIep")}
           count={withIep.length}
@@ -87,27 +96,26 @@ export function TeacherHome() {
           tone={withoutIep.length > 0 ? "amber" : "neutral"}
         />
         <WorkQueueTile label={t("kpi.roster")} count={roster.length} deepLink="#staff-teacher-queue" />
-      </StaffKpiGrid>
+        </StaffKpiGrid>
+      </StaffSection>
 
-      <section aria-labelledby="staff-teacher-queue" className="flex flex-col gap-2.5">
-        <StaffQueueHeader id="staff-teacher-queue" title={t("queueTitle")} subtitle={t("queueSubtitle")} />
+      <StaffSection id="staff-teacher-queue" headingId="staff-teacher-queue-heading" title={t("queueTitle")} description={t("queueSubtitle")} bodyClassName="min-w-0">
         {roster.length === 0 ? (
-          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
+          <StaffStateBlock kind="empty" title={t("emptyTitle")} body={t("emptyBody")} />
         ) : withIep.length === 0 ? (
-          <EmptyState variant="compact" title={t("noIepTitle")} body={t("noIepBody")} />
+          <StaffStateBlock kind="empty" compact title={t("noIepTitle")} body={t("noIepBody")} />
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex min-w-0 flex-col gap-2">
             {withIep.map((s) => (
               <RosterRow key={s.id} student={s} cta={t("openIep")} href={`/learners/${encodeURIComponent(s.id)}/iep`} />
             ))}
           </ul>
         )}
-      </section>
+      </StaffSection>
 
       {withoutIep.length > 0 && (
-        <section aria-labelledby="staff-teacher-start" className="flex flex-col gap-2.5">
-          <StaffQueueHeader id="staff-teacher-start" title={t("startTitle")} subtitle={t("startSubtitle")} />
-          <ul className="flex flex-col gap-2">
+        <StaffSection id="staff-teacher-start" headingId="staff-teacher-start-heading" title={t("startTitle")} description={t("startSubtitle")} bodyClassName="min-w-0">
+          <ul className="flex min-w-0 flex-col gap-2">
             {withoutIep.map((s) => (
               <RosterRow
                 key={s.id}
@@ -117,60 +125,51 @@ export function TeacherHome() {
               />
             ))}
           </ul>
-        </section>
+        </StaffSection>
       )}
 
       <p className="text-xs text-muted-strong">
         <Link
           href="/teacher/implementation"
-          className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className={STAFF_LINK}
         >
           {t("implementationLink")}
         </Link>{" "}
         {t("implementationNote")}
       </p>
-
       <p className="text-xs text-muted-strong">
-        <Link
-          href="/teacher/iep"
-          className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {t("fullCaseloadLink")}
-        </Link>{" "}
+        <Link href="/teacher/iep" className={STAFF_LINK}>{t("fullCaseloadLink")}</Link>{" "}
         {t("fullCaseloadNote")}
       </p>
-    </div>
+
+    </StaffPage>
   );
 }
 
 function RosterRow({ student, cta, href }: { student: RosterStudent; cta: string; href: string }) {
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
+    <li className="flex min-w-0 flex-wrap items-center gap-3 rounded-card border border-default bg-card p-4">
       <span
         className="grid size-[34px] shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
-        style={{ background: student.avatarColor }}
+        style={{ background: `color-mix(in srgb, ${student.avatarColor} 35%, #000 65%)` }}
         aria-hidden
       >
         {student.initials}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-extrabold text-ink">{student.name}</div>
-        <div className="text-xs text-muted">{student.focus}</div>
+        <div className="text-sm font-bold text-ink">{student.name}</div>
+        <div className="text-xs text-muted-strong">{student.focus}</div>
         {student.flag && (
-          <div
-            className={
-              student.flag.tone === "warn"
-                ? "mt-0.5 text-xs font-bold text-amber-800"
-                : "mt-0.5 text-xs font-semibold text-muted-strong"
-            }
-          >
+          <div className="mt-1">
+            <StaffChip tone={student.flag.tone === "warn" ? "warning" : "neutral"}>
             {student.flag.note}
+            </StaffChip>
           </div>
         )}
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className={STAFF_PRIMARY_BUTTON}
       >
         {cta}
       </Link>

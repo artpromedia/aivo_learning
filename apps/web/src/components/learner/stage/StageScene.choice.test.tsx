@@ -124,7 +124,7 @@ function fakeServer(stored: SceneSpec) {
 }
 
 /** Renders the WIRE scene (projected, keyless) and walks it loading → instruction → working. */
-function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSubmit?: ReturnType<typeof vi.fn>; onStuck?: ReturnType<typeof vi.fn> } = {}) {
+function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; learnerAgeBand?: "prek2" | "g35" | "g68" | "g912" | null; onSubmit?: ReturnType<typeof vi.fn>; onStuck?: ReturnType<typeof vi.fn> } = {}) {
   // The wire scene is projected per learner: the `reduced` subset travels
   // only under the reducedChoices render flag (C03), so the test projects
   // exactly as the server would for this learner.
@@ -137,6 +137,7 @@ function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSu
       <StageScene
         step={step}
         scene={scene}
+        learnerAgeBand={opts.learnerAgeBand}
         tutor={tutor}
         awaitingNext={false}
         sound={{ cue: () => {}, count: () => {} }}
@@ -151,6 +152,7 @@ function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSu
     b.textContent?.includes("letsGo"),
   )!;
   act(() => letsGo.click()); // instruction → working
+  return scene;
 }
 
 function choiceChips(): HTMLButtonElement[] {
@@ -166,6 +168,31 @@ function chipByText(text: string): HTMLButtonElement {
 }
 
 describe("StageScene choice answers", () => {
+  it("uses the learner register without changing the k5 scene content", () => {
+    const stored = choiceScene();
+    const scene = renderWorking(stored, { learnerAgeBand: "g912" });
+    const stage = container.querySelector<HTMLElement>("[data-register]");
+    const coach = container.querySelector<HTMLImageElement>('img[src="/assets/cloud-coach.png"]')?.parentElement;
+
+    expect(stage?.dataset.register).toBe("g912");
+    expect(stage?.dataset.contentBand).toBe("k5");
+    expect(coach?.style.width).toBe("58px");
+    expect(coach?.className).not.toContain("animate-floaty");
+    expect(scene.band).toBe(stored.band);
+    expect(scene.prompt).toBe(stored.prompt);
+    expect(scene.sources).toEqual(stored.sources);
+    expect(scene.answer).toMatchObject({ kind: "choice", options: [4, 5, 6] });
+    expect(choiceChips().map((button) => button.textContent)).toEqual(["4", "5", "6"]);
+    expect(container.textContent).toContain(stored.prompt);
+  });
+
+  it("uses the content band when the learner age is unknown", () => {
+    renderWorking(choiceScene({ band: "9-12" }), { learnerAgeBand: null });
+    const stage = container.querySelector<HTMLElement>("[data-register]");
+    expect(stage?.dataset.register).toBe("g912");
+    expect(stage?.dataset.contentBand).toBe("9-12");
+  });
+
   it("renders every option as a chip (with the scene question) when reducedChoices is off", () => {
     renderWorking(choiceScene());
     expect(choiceChips().map((b) => b.textContent)).toEqual(["4", "5", "6"]);

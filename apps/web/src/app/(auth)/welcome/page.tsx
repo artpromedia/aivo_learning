@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { WelcomeScreen } from "@/components/auth/clerk/WelcomeScreen";
 import { maskEmail, emailDomainTail } from "@/components/auth/clerk/mask";
 import { PLAN_CATALOG } from "@aivo/billing-entitlements";

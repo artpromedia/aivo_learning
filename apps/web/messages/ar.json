@@ -1888,7 +1888,8 @@
         "mastered": "تم",
         "current": "أنت هنا",
         "next": "قادم"
-      }
+      },
+      "purpose": "تابع الخطوات التي تدربت عليها مع معلمك."
     },
     "safeSpace": "مساحة آمنة",
     "home": {
@@ -2230,7 +2231,8 @@
         "sel": "المشاعر",
         "slp": "النطق (SLP)"
       },
-      "title": "تجارب التدخّل"
+      "title": "تجارب التدخّل",
+      "purpose": "اختر الأدوات التي تساعدك على التدرب بطريقتك."
     },
     "calm": {
       "back": "الرئيسية",
@@ -2471,7 +2473,8 @@
         "scratchpad": "المسوّدة"
       },
       "title": "أسطح العمل",
-      "tryAgain": "— ليس تمامًا، حاول مرة أخرى"
+      "tryAgain": "— ليس تمامًا، حاول مرة أخرى",
+      "purpose": "اختر مساحة للرسم أو استكشاف الأشكال أو التعامل مع الأرقام."
     },
     "settings": {
       "title": "الإعدادات",
@@ -3076,6 +3079,36 @@
           "unverifiedLabel": "لم يتم التحقق بعد",
           "retrySend": "أرسله مرة أخرى",
           "unverifiedOnline": "لم يتم التحقق بعد: تعذّرت مزامنته. عملك ما زال هنا. أرسله مرة أخرى عندما تكون مستعدًا."
+        },
+        "kit": {
+          "title": "مساحة العمل",
+          "play": "تشغيل",
+          "pause": "إيقاف مؤقت",
+          "step": "خطوة",
+          "reset": "إعادة ضبط",
+          "reducedMotion": "تقليل الحركة مفعّل. استخدم خطوة للتقدم تدريجيًا.",
+          "value": "القيمة",
+          "invalidNumber": "أدخل رقمًا بهذا التنسيق.",
+          "sortBins": "صنّف العناصر في الخانات",
+          "scan": {
+            "nextChoice": "الخيار التالي",
+            "select": "اختيار",
+            "choiceHighlighted": "الخيار الحالي: {label}"
+          },
+          "tapPlace": "اختر عنصرًا، ثم اختر مكانه.",
+          "check": "تحقق",
+          "tryAgain": "عملك محفوظ هنا. يمكنك تجربة إجابة أخرى.",
+          "sequence": "رتّب هذه الخطوات",
+          "moveUp": "تحريك لأعلى",
+          "moveDown": "تحريك لأسفل",
+          "canvasPosition": "موضع اللوحة",
+          "chartDescription": "وصف المخطط",
+          "previous": "السابق",
+          "next": "التالي",
+          "slider": "اختر قيمة",
+          "stepper": "عدّل القيمة",
+          "table": "جدول البيانات",
+          "chart": "مخطط البيانات"
         }
       },
       "sceneNeedsStage": "هذا النشاط يُلعب على المسرح الكبير — افتحه على حاسوب أو شاشة أكبر للعب هذا الجزء.",
@@ -7761,7 +7794,8 @@
       "gradebook": "سجل الدرجات",
       "quizzes": "الاختبارات القصيرة",
       "classroomSync": "مزامنة الفصل",
-      "reviewQueue": "قائمة المراجعة"
+      "reviewQueue": "قائمة المراجعة",
+      "messagesSubtitle": "راسل أسر الطلاب في صفك."
     },
     "assignments": {
       "addCategory": "إضافة فئة",
@@ -7771,6 +7805,7 @@
       "enterScores": "إدخال الدرجات",
       "gradesTitle": "الدرجات",
       "maxPoints": "الحد الأقصى للنقاط",
+      "pointsValue": "{points} نقطة",
       "newAssignment": "واجب جديد",
       "noAssignments": "لا توجد واجبات بعد — أنشئ واحدًا لبدء التقييم.",
       "noGrades": "أدخل بعض الدرجات لرؤية الدرجات المحسوبة.",
@@ -7910,6 +7945,11 @@
       "copyFailed": "تعذّر نسخ الرابط — يمكنك تحديده ونسخه يدويًا"
     },
     "calendar": {
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "upcoming": "القادم",
+      "empty": "لا توجد مواعيد مجدولة",
+      "emptyBody": "ستظهر هنا مراجعات خطة التعليم الفردية والدروس والمواعيد النهائية للدعوات.",
       "events": [
         {
           "kind": "دروس",
@@ -8157,9 +8197,21 @@
       "school": "المدرسة",
       "schoolValue": "لينكون الابتدائية",
       "subtitle": "ملفك الشخصي وتفضيلات صفّك.",
-      "title": "الإعدادات"
+      "title": "الإعدادات",
+      "email": "البريد الإلكتروني",
+      "notConfigured": "لم يُضبط",
+      "notAssigned": "لم يُعيّن"
     },
     "students": {
+      "addLearner": "إضافة متعلم",
+      "goals": "الأهداف",
+      "enrollment": "التسجيل",
+      "parent": "ولي الأمر",
+      "sources": {
+        "classroom": "المنطقة التعليمية",
+        "parent_invite": "دعوة ولي الأمر",
+        "both": "المنطقة التعليمية وولي الأمر"
+      },
       "colActive": "آخر نشاط",
       "colIep": "IEP",
       "colMastery": "الإتقان",
@@ -8171,7 +8223,12 @@
       "iepYes": "IEP",
       "open": "فتح",
       "subtitle": "قائمة الصف الثاني · {count} متعلمين",
-      "title": "الطلاب"
+      "title": "الطلاب",
+      "provision": {
+        "back": "الطلاب",
+        "title": "إضافة متعلم",
+        "description": "أنشئ حساب متعلم وادعُ ولي أمره لإكمال الإعداد. ينضم المتعلم إلى قائمة الطلاب الذين تشرف عليهم تلقائياً."
+      }
     },
     "syllabus": {
       "aligned": "مواءم",
@@ -15052,6 +15109,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "مرحبًا بك في Aivo Learning",
       "actionError": "تعذّر علينا إتمام ذلك. يرجى المحاولة مرة أخرى.",
       "acceptCta": "القبول والانضمام إلى الفريق",
       "acceptedBody": "مرحبًا — أنت الآن تدعم {learner} بصفتك {role}. تم إشعار {inviter}.",
@@ -22755,7 +22813,9 @@
     "footer": "© Aivo Learning · وصول مقدّم الرعاية لـ {learner}",
     "goals": {
       "empty": "لا توجد أهداف لعرضها",
+      "sectionTitle": "الأهداف الحالية",
       "subtitle": "أهداف تعلّم {learner}. للقراءة فقط — يمكن لولي الأمر وفريق الرعاية فقط التحرير.",
+      "statusUnknown": "لم يُبلَّغ عن التقدّم بعد",
       "title": "الأهداف"
     },
     "home": {
@@ -22910,8 +22970,8 @@
       "masteryTitle": "الإتقان حسب المادة",
       "subtitle": "كيف ينمو {learner} عبر المواد. تمت مشاركته بواسطة {inviter}.",
       "title": "التقدّم",
-      "winBody": "ارتفعت قراءة {learner} بمقدار 18 نقطة — أفضل تحسّن له حتى الآن. أخبره أنك فخور به!",
-      "winTitle": "إنجاز هذا الأسبوع 🎉"
+      "winBody": "بالنسبة إلى {learner}، تعكس هذه النقاط أنشطة التعلم المسجلة، لا مكاسب تم قياسها.",
+      "winTitle": "أنشطة تعليمية تستحق الانتباه"
     },
     "reports": {
       "empty": "لا توجد تقارير بعد",
@@ -23346,7 +23406,8 @@
         "services": "الخدمات",
         "staff": "الموظفون المسؤولون",
         "review": "تواريخ المراجعة",
-        "submit": "المراجعة والإرسال"
+        "submit": "المراجعة والإرسال",
+        "dates": "التواريخ"
       },
       "learner": {
         "title": "لأي متعلّم هذه الخطة التعليمية الفردية (IEP)؟",
@@ -23574,7 +23635,10 @@
           "deadline": "موعد نهائي",
           "consent": "موافقة",
           "signature": "توقيع",
-          "decision": "قرار"
+          "decision": "قرار",
+          "meeting": "اجتماع",
+          "recommendation": "توصية",
+          "evidence": "أدلة"
         },
         "dueDate": "— يستحق في {date}",
         "evidenceUnavailable": "لا يمكن الاطلاع على حالة جاهزية الأدلة — {reason}.",
@@ -23988,7 +24052,8 @@
           "amendment": "تعديل",
           "records_release": "الإفصاح عن السجلات",
           "excusal": "إعفاء عضو من الفريق",
-          "medicaid_billing": "الفوترة عبر Medicaid"
+          "medicaid_billing": "الفوترة عبر Medicaid",
+          "services": "الخدمات"
         },
         "picker": {
           "title": "التوصية التي يقررها هذا التعديل",
@@ -27634,6 +27699,9 @@
       "title": "التعلّم التكيّفي",
       "subtitle": "كيف يسير التعلّم التكيّفي لـ {learner} — حقائق إجمالية فقط، تُشارَك حسب دورك في الرعاية.",
       "therapistSubtitle": "عرض مقتصر على حالاتك لتعلّم هذا العميل التكيّفي — حقائق إجمالية فقط.",
+      "placementSectionTitle": "دعم التعلّم",
+      "overviewSectionTitle": "نظرة عامة على التعلّم التكيّفي",
+      "evidenceSectionTitle": "شارك ملاحظة",
       "noLearnerTitle": "لم يتم اختيار متعلّم",
       "noLearnerBody": "بمجرد اختيار متعلّم تدعمه، تظهر نظرته التكيّفية العامة هنا."
     },
@@ -27797,6 +27865,7 @@
       "whatChanged": "ما الذي تغيّر في هذا الإصدار ←",
       "allVersions": "جميع الإصدارات السابقة ←",
       "onThisPage": "في هذه الصفحة",
+      "tableRegionLabel": "جدول قابل للتمرير",
       "changesTitle": "التغييرات في الإصدار {version} · {date}"
     },
     "privacy": {
@@ -29932,7 +30001,8 @@
       "reasonStorageEvicted": "قد يحذف المتصفح البيانات المخزنة.",
       "reasonNoBackgroundDownload": "لا تستمر التنزيلات في الخلفية.",
       "reasonRestartNotGuaranteed": "إعادة التشغيل دون اتصال غير مضمونة.",
-      "reasonStorageQuotaVaries": "تختلف سعة التخزين حسب المتصفح."
+      "reasonStorageQuotaVaries": "تختلف سعة التخزين حسب المتصفح.",
+      "purpose": "احتفظ بمواد التعلم المختارة متاحة عندما لا تكون متصلاً بالإنترنت."
     }
   },
   "oversight": {
@@ -30684,5 +30754,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "مهام المجالات",
+      "card": "مهمة مجال اصطناعية",
+      "answerRule": "تُرسل الإجابات إلى الخادم لتقييمها.",
+      "listen": "استمع إلى السؤال",
+      "showTyping": "إظهار إجابة الكتابة",
+      "hideTyping": "إخفاء إجابة الكتابة",
+      "partnerNote": "يمكن للشريك الإشارة إلى الخيارات وانتظار إشارتك.",
+      "singleSwitch": "استخدام مفتاح واحد: انتظر إضاءة الخيار ثم حدده.",
+      "hearWord": "استمع إلى الكلمة",
+      "wordsAria": "الكلمات المتاحة للاختيار",
+      "listenThenTapWord": "استمع، ثم اضغط على الكلمة التي تسمعها",
+      "hearMyChoice": "استمع إلى اختياري",
+      "hearSentence": "استمع إلى الجملة {n}",
+      "hearMessage": "استمع إلى الرسالة",
+      "hearChoice": "استمع: {label}",
+      "typeInstead": "اكتب بدلًا من ذلك",
+      "nextChoice": "الخيار التالي",
+      "selectChoice": "اختيار",
+      "choicePosition": "الخيار {n} من {total}: {label}",
+      "partPosition": "الجزء {n} من {total}: {label}",
+      "back": "السابق",
+      "next": "التالي",
+      "schemaTitles": {
+        "domain-nova-ratio": "جداول النسب · NOVA-RATIO@v1",
+        "domain-sage-dec": "فك الترميز · SAGE-DEC@v1",
+        "domain-sage-flu": "طلاقة القراءة · SAGE-FLU@v1",
+        "domain-sage-comp": "الفهم القرائي · SAGE-COMP@v1",
+        "domain-sage-wri": "التعبير الكتابي · SAGE-WRI@v1",
+        "domain-echo-comm": "التواصل الوظيفي · ECHO-COMM@v1",
+        "domain-pixel-code": "البرمجة · PIXEL-CODE@v1",
+        "domain-muse-proc": "العملية الإبداعية · MUSE-PROC@v1",
+        "domain-spark-poe": "التنبؤ · SPARK-POE@v1",
+        "domain-chr-seq": "التسلسل التاريخي · CHR-SEQ@v1",
+        "domain-chr-src": "تحليل المصادر · CHR-SRC@v1",
+        "domain-atl-map": "استدلال الخرائط · ATL-MAP@v1",
+        "domain-cad-beat": "الإيقاع والنبض · CAD-BEAT@v1",
+        "domain-cad-note": "التدوين الموسيقي · CAD-NOTE@v1",
+        "domain-vig-hlth": "العافية · VIG-HLTH@v1",
+        "domain-ling-l": "الاستماع · LING-L@v1",
+        "domain-ling-r": "القراءة · LING-R@v1",
+        "domain-ling-s": "التحدث · LING-S@v1",
+        "domain-ling-w": "الكتابة · LING-W@v1",
+        "domain-frg-out": "الإنتاج · FRG-OUT@v1",
+        "domain-frg-proc": "العملية · FRG-PROC@v1",
+        "domain-comp-seq": "التسلسل اليومي · COMP-SEQ@v1",
+        "domain-har-id": "المشاعر وتحديد الذات · HAR-ID@v1",
+        "domain-nova-wp": "المسائل اللفظية · NOVA-WP@v1",
+        "domain-lang-sent": "صياغة الجمل · LANG-SENT@v1",
+        "domain-lang-tense": "الزمن والإحالة الزمنية · LANG-TENSE@v1"
+      }
+    },
+    "title": "أنماط التعلّم",
+    "description": "استكشف تفاعلات تعليمية يسهل الوصول إليها وإعادة استخدامها.",
+    "submissionReceived": "تم استلام الإجابة — يتحقق منها محرك الدرس في جلسة فعلية.",
+    "backToDesignSystem": "العودة إلى نظام التصميم",
+    "openRoute": "فتح المعرض الكامل",
+    "controls": "عناصر التحكم في المعرض",
+    "pattern": "النمط",
+    "allPatterns": "كل الأنماط",
+    "register": "الفئة العمرية",
+    "density": "الكثافة",
+    "level": "مستوى الأداء",
+    "reducedMotion": "تقليل الحركة",
+    "lowStimulation": "عرض منخفض التحفيز",
+    "locale": "اللغة",
+    "answerRule": "قاعدة إجابة حتمية",
+    "currentState": "الحالة الحالية",
+    "hint": "تلميح ظاهر",
+    "showHint": "عرض تلميح",
+    "audioFirst": "تسميات تبدأ بالصورة والصوت",
+    "singleSwitch": "مسح بمفتاح واحد",
+    "partnerNote": "ملاحظة بمساعدة شريك",
+    "causeEffect": "هدف واحد للسبب والنتيجة",
+    "levelGuidance": {
+      "STANDARD": "لا توجد مساعدة إضافية.",
+      "SUPPORTED": "تُعرض خيارات أقل وتلميح.",
+      "LOW_VERBAL": "تأتي الصور والتسميات المنطوقة أولًا.",
+      "NON_VERBAL": "استخدم مفتاحًا واحدًا: تضيء الخيارات واحدًا تلو الآخر؛ اختر عندما يضيء خيارك.",
+      "partnerNote": "يمكن للشريك الإشارة إلى كل خيار وانتظار إشارة المتعلم.",
+      "PRE_SYMBOLIC": "هدف كبير واحد: أي لمسة تُحدث استجابة."
+    },
+    "stateLabels": {
+      "frameAnswer": "إجابتك: {value}",
+      "canvasSelection": "الخلية المحددة: {value}",
+      "sliderValue": "قيمة المنزلق: {value}",
+      "stepperValue": "العدد: {value}",
+      "parsedValue": "القيمة المحللة: {value}",
+      "dataSummary": "قيم الجدول — الكلاب: {dogs}، القطط: {cats}، الأسماك: {fish}، الطيور: {birds}.",
+      "simulationStep": "الحالة الحالية: {value}",
+      "sequence": "الترتيب الحالي: {value}",
+      "sortPlaced": "تم وضع {placed} من {total}.",
+      "evidenceSelection": "اختيار الدليل: اختر جملة تدعم الادعاء.",
+      "register": "مستوى سجل المتعلم: {register}."
+    },
+    "coverageOnly": "سجل تغطية فقط؛ النموذج الأولي مخطط له.",
+    "prompt": "التوجيه",
+    "toolRail": "شريط الأدوات",
+    "supportRail": "شريط الدعم",
+    "first": "الأول",
+    "second": "الثاني",
+    "third": "الثالث",
+    "groups": {
+      "kit": "أدوات العمل",
+      "band": "أنشطة النطاق",
+      "stage": "مستوى المتعلم"
+    },
+    "cards": {
+      "kit-frame": "إطار العمل",
+      "kit-canvas": "لوحة الرسم",
+      "kit-slider": "مؤشر الحرارة",
+      "kit-stepper": "عدّ المجموعات",
+      "kit-number": "إدخال رقم",
+      "kit-data": "بيانات الحيوانات الأليفة",
+      "kit-sim": "محاكاة ذوبان الجليد",
+      "kit-sort": "فرز الحيوانات",
+      "kit-sequence": "تسلسل نمو النبات",
+      "band-fracline": "خط الأعداد",
+      "band-angle": "أداة الزاوية",
+      "band-balance": "الميزان",
+      "band-coordplot": "مخطط الإحداثيات",
+      "band-evidence": "دليل النص",
+      "band-funcgraph": "الرسم البياني للدالة",
+      "stage-register": "مستوى المتعلم"
+    },
+    "rules": {
+      "kit-frame": "يجب أن تطابق الإجابة الرقمية الهدف المحدد.",
+      "kit-canvas": "يُسجّل اختيار الخلية؛ ولا يُقيّم الرسم.",
+      "kit-slider": "استخدم النطاق والخطوة المحددين.",
+      "kit-stepper": "استخدم النطاق والخطوة المحددين.",
+      "kit-number": "يجب أن تطابق الإجابة الرقمية الهدف المحدد.",
+      "kit-data": "يعرض المخطط بيانات الجدول بدقة.",
+      "kit-sim": "تُحدّث كل خطوة الحالة بطريقة محددة.",
+      "kit-sort": "يجب أن يطابق كل عنصر التصنيف أو الترتيب المقبول.",
+      "kit-sequence": "يجب أن يطابق كل عنصر التصنيف أو الترتيب المقبول.",
+      "band-fracline": "استخدم النطاق والخطوة المحددين.",
+      "band-angle": "استخدم النطاق والخطوة المحددين.",
+      "band-balance": "يجب أن تطابق الإجابة الرقمية الهدف المحدد.",
+      "band-coordplot": "يجب أن يطابق الموضع أو الرسم الهدف المحدد.",
+      "band-evidence": "يجب أن تدعم الجملة المختارة الادعاء مباشرة.",
+      "band-funcgraph": "يجب أن يطابق الموضع أو الرسم الهدف المحدد.",
+      "stage-register": "اختر الخيار الذي يطابق الإجابة المحددة."
+    },
+    "prompts": {
+      "frame": "لدى سام 3 أكياس في كل منها 4 تفاحات. كم تفاحة؟",
+      "canvas": "انتقل إلى النجمة في الصف {row} والعمود {column}. لا يُحتسب النشاط.",
+      "slider": "قدّر درجة الحرارة (°C).",
+      "stepper": "عدّ المجموعات من 0 إلى 10.",
+      "number": "أدخل النصف.",
+      "data": "كلاب 6، قطط 4، أسماك 2، طيور 3.",
+      "sim": "تقدّم عبر مراحل ذوبان الجليد.",
+      "sort": "صنّف ستة حيوانات: بر أو ماء أو هواء.",
+      "sequence": "رتّب مراحل نمو النبات.",
+      "band": "أجب باستخدام النشاط.",
+      "register": "استخدم مشهد K–5 نفسه مع هذا المستوى.",
+      "stageQuestion": "كم عدد النجوم؟"
+    },
+    "stageHints": {
+      "nudge": "عُدّ النجوم.",
+      "strategy": "المس نجمة واحدة في كل مرة أثناء العد.",
+      "showMe": "هناك ثلاث نجوم."
+    },
+    "evidence": {
+      "claim": "نمت النبتة.",
+      "one": "أخرجت النبتة ثلاث أوراق.",
+      "two": "الوعاء أزرق.",
+      "three": "النبتة في مكان مشمس."
+    },
+    "pets": {
+      "dogs": "كلاب",
+      "cats": "قطط",
+      "fish": "أسماك",
+      "birds": "طيور"
+    },
+    "bins": {
+      "land": "يعيش على اليابسة",
+      "water": "يعيش في الماء",
+      "air": "يطير"
+    },
+    "sequence": {
+      "seed": "بذرة",
+      "sprout": "برعم",
+      "flower": "زهرة",
+      "fruit": "ثمرة"
+    },
+    "simulationSteps": {
+      "1": "جليد",
+      "2": "جليد ذائب",
+      "3": "ماء",
+      "4": "ماء دافئ"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "ما قبل الروضة–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "ما قبل الروضة–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "أربع تفاحات في المجموعة {group}",
+    "canvasPosition": "الصف {row}، العمود {column}",
+    "feedback": {
+      "correct": "صحيح: 12 تفاحة.",
+      "retry": "ليس بعد — تم حفظ عملك. جرّب تلميحًا.",
+      "numberCorrect": "صحيح."
+    },
+    "hints": {
+      "1": "عدّ كيسًا واحدًا ثم اجمع الأكياس.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "الأنماط المشمولة",
+    "skill": "المهارة",
+    "response": "الإجابة",
+    "levels": {
+      "STANDARD": "قياسي",
+      "SUPPORTED": "مدعوم",
+      "LOW_VERBAL": "قليل الكلام",
+      "NON_VERBAL": "غير لفظي",
+      "PRE_SYMBOLIC": "قبل الرمزي"
+    },
+    "sortAnimals": {
+      "dog": "كلب",
+      "fish": "سمكة",
+      "eagle": "نسر",
+      "frog": "ضفدع",
+      "cat": "قطة",
+      "shark": "قرش"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "ما قبل الروضة–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "مستوى المتعلم",
+    "contentBand": "نطاق المحتوى",
+    "bandStates": {
+      "band-fracline": "الكسر المحدد: 2/4.",
+      "band-angle": "الزاوية المستهدفة: 90°.",
+      "band-balance": "هدف الميزان: x = 3.",
+      "band-coordplot": "النقطة: (4, 3).",
+      "band-evidence": "دليل نمو النبتة.",
+      "band-funcgraph": "الخط: y = 2x + 1."
+    },
+    "p3": {
+      "prism": "منشور",
+      "cylinder": "أسطوانة",
+      "rightTriangle": "مثلث قائم الزاوية",
+      "circle": "دائرة",
+      "contentBand": "المستوى التعليمي للمحتوى",
+      "tools": "الأدوات",
+      "diagram": "الرسم",
+      "work": "عملك",
+      "table": "البيانات المرتبطة",
+      "item": "العنصر",
+      "answer": "الإجابة (قرّب إلى {precision} منازل عشرية)",
+      "submit": "إرسال للتحقق",
+      "hint": "تلميح",
+      "break": "استراحة",
+      "resume": "متابعة",
+      "retained": "يبقى عملك هنا أثناء الاستراحة.",
+      "unverified": "لم يتم التحقق بعد.",
+      "verified": "تحقق محرّك الدرس من الإجابة.",
+      "retry": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "calculatorAllowed": "الآلة الحاسبة متاحة",
+      "calculatorNotAllowed": "لا تُستخدم آلة حاسبة في هذا النشاط",
+      "phases": "مرحلة الدرس",
+      "teach": "مثال محلول",
+      "guided": "تدريب موجّه",
+      "independent": "تدريب مستقل",
+      "checkPhase": "أظهر ما تعرفه",
+      "reflection": "تأمل",
+      "reflectionPrompt": "ما الذي ساعدك؟",
+      "target": "النقاط المستهدفة",
+      "undefined": "غير معرّف",
+      "zeroPairs": "أزواج الصفر: {count}",
+      "spread": "الوسيط: {median}؛ متوسط الانحراف المطلق: {mad}",
+      "sampleSpace": "النواتج المفضّلة: {favourable} من {total}. التجارب: {trials}.",
+      "stepTrial": "تجربة واحدة",
+      "resetTrials": "إعادة التجارب",
+      "proofCards": "بطاقات العبارة والسبب",
+      "proofOrder": "ترتيب البرهان",
+      "undo": "تراجع عن الخطوة",
+      "nextChoice": "الخيار التالي",
+      "selectChoice": "اختيار",
+      "notation": "تدوين منظّم",
+      "notationType": "نوع التدوين",
+      "first": "القيمة الأولى",
+      "second": "القيمة الثانية",
+      "fraction": "كسر",
+      "power": "أس",
+      "root": "جذر تربيعي",
+      "subscript": "رمز سفلي",
+      "spokenfraction": "{first} مقسوم على {second}",
+      "spokenpower": "{first} أس {second}",
+      "spokenroot": "الجذر التربيعي لـ {first}",
+      "spokensubscript": "{first} برمز سفلي {second}",
+      "workNote": "اكتب خطوات تفكيرك هنا",
+      "description": "{pattern}. البيانات الحالية: {state}.",
+      "factor": "معامل القياس",
+      "angle": "الزاوية بالدرجات",
+      "left": "اليسار",
+      "right": "اليمين",
+      "sin": "الجيب",
+      "cos": "جيب التمام",
+      "ratioTitle": "تمثيلات النسبة",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "rationalTitle": "الأعداد الموجّهة",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "equationTitle": "اتزان المعادلة",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "functionTitle": "استوديو الدوال",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "geometryTitle": "القياس الهندسي",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "statisticsTitle": "استكشاف التوزيع",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "probabilityTitle": "تجارب الاحتمال",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "trigonometryTitle": "دائرة الوحدة",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "proofTitle": "بناء البرهان",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "احتفظ بعملك وقارن التمثيلات وجرّب خطوة أخرى.",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "مثال محلول",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "ض ز ض"
+    },
+    "nova": {
+      "gallery": "أنماط تعلم الرياضيات مع نوفا",
+      "allPatterns": "كل أنماط التعلم",
+      "pattern": "النمط",
+      "register": "السجل حسب العمر",
+      "density": "كثافة المحتوى",
+      "level": "دعم الوصول",
+      "phase": "مرحلة التعلم",
+      "stateLabel": "حالة الاتصال",
+      "locale": "اللغة",
+      "reducedMotion": "حركة أقل",
+      "lowStimulation": "تحفيز منخفض",
+      "hear": "استمع إلى التعليمات",
+      "peek": "أظهر الأشياء",
+      "hide": "أخف الأشياء",
+      "hop": "قم بقفزة",
+      "check": "تحقق من عملي",
+      "checking": "يتحقق معلمك من العمل",
+      "recovery": "عملك ما زال هنا. جرب طريقة أخرى.",
+      "complete": "وجدت طريقة. هل نراجع تفكيرك؟",
+      "offlineDraft": "يبقى عملك هنا. أعد الاتصال للتحقق.",
+      "instruction": "استكشف النموذج. استخدم أدوات التحكم ثم تحقق من عملك.",
+      "shortInstruction": "استكشف. اختر. تحقق.",
+      "scan": "مسح بمساعدة شريك",
+      "nextChoice": "الخيار التالي",
+      "selectChoice": "اختر هذا",
+      "example": "{tool} — مثال {value}",
+      "tools": {
+        "count": "العد",
+        "line": "خطوط الأعداد",
+        "bond": "علاقات الجزء والكل",
+        "place": "القيمة المكانية",
+        "array": "المصفوفات والقسمة",
+        "tape": "مخططات الأشرطة",
+        "fraction": "نماذج الكسور",
+        "shape": "ورشة الأشكال",
+        "measure": "أدوات القياس",
+        "data": "البيانات والرسوم",
+        "solid": "المساحة والمحيط والحجم",
+        "machine": "آلة المدخلات والمخرجات"
+      },
+      "fields": {
+        "left": "الجزء الأيسر",
+        "right": "الجزء الأيمن",
+        "position": "موضع الوصول",
+        "jump": "حجم القفزة",
+        "numerator": "البسط",
+        "denominator": "المقام",
+        "answer": "إجابتك",
+        "quotient": "خارج القسمة",
+        "remainder": "الباقي",
+        "partial": "المجموعات المراد أخذها",
+        "row": "الكمية المسجلة"
+      },
+      "panels": {
+        "objects": "الأشياء",
+        "frame": "إطار العشرة",
+        "line": "خط الأعداد",
+        "left": "الجزء الأيسر",
+        "right": "الجزء الأيمن",
+        "whole": "الكل",
+        "place": "مكعبات القيمة المكانية",
+        "array": "المصفوفة",
+        "remainder": "الباقي",
+        "tape": "الشريط",
+        "target": "الكمية المعروضة",
+        "wall": "جدار الكسور",
+        "operation": "العملية",
+        "fraction": "كسرك",
+        "shapes": "الأشكال",
+        "bins": "خانات التصنيف",
+        "grid": "شبكة الإحداثيات",
+        "clock": "الساعة",
+        "balance": "الميزان",
+        "measure": "القياس",
+        "coins": "العملات",
+        "data": "جدول البيانات",
+        "solid": "مربعات الوحدة",
+        "depth": "الطبقات",
+        "machine": "المدخلات والمخرجات",
+        "rule": "قاعدة الآلة"
+      },
+      "levels": {
+        "STANDARD": "قياسي",
+        "SUPPORTED": "مع دعم",
+        "LOW_VERBAL": "كلام قليل",
+        "NON_VERBAL": "غير لفظي",
+        "PRE_SYMBOLIC": "دعم شريك قبل الرموز"
+      },
+      "phases": {
+        "teach": "استكشف نموذجًا",
+        "guided": "جربا معًا",
+        "independent": "جرب بنفسك",
+        "check": "تحقق من عملك",
+        "recovery": "احتفظ بعملك وجرب مجددًا",
+        "break": "استراحة؛ يبقى عملك هنا",
+        "reflection": "أظهر أو اشرح كيف عرفت",
+        "complete": "انتهيت؛ فكر قبل المتابعة"
+      },
+      "states": {
+        "ready": "جاهز",
+        "loading": "جار تحميل النموذج",
+        "saving": "جار حفظ العمل",
+        "saved": "تم حفظ العمل",
+        "offline": "دون اتصال؛ تابع الاستكشاف",
+        "reconnecting": "جار إعادة الاتصال؛ احتفظ بمسودتك",
+        "resumed": "تم الاستئناف مع مسودتك",
+        "partial": "بعض المحتوى ما زال يتحمل",
+        "unavailable": "النموذج غير متاح؛ اطلب نشاطًا آخر",
+        "denied": "هذا النشاط غير متاح لهذا الحساب"
+      },
+      "registers": {
+        "prek2": "ما قبل الروضة–الصف الثاني",
+        "g35": "الصفوف الثالث–الخامس",
+        "g68": "الصفوف السادس–الثامن",
+        "g912": "الصفوف التاسع–الثاني عشر"
+      },
+      "state": "تم اختيار {value}. العنصر {selected}. المواضع: {placements}",
+      "placeState": "القيمة الممثلة: {value}",
+      "cell": "العنصر {index}",
+      "position": "الموضع {value}",
+      "whole": "الكل: {value}",
+      "power": "منزلة ١٠ أس {power}؛ قيمة الوحدة {value}",
+      "block": "المكعب {index}، القيمة {value}",
+      "bundle": "اجمع عشر وحدات من {value}",
+      "unbundle": "فك وحدة أكبر إلى عشر وحدات من {value}",
+      "takeGroups": "خذ هذه المجموعات",
+      "part": "الجزء {index} من {value}",
+      "fractionPart": "{numerator} على {denominator}",
+      "calculation": "الحساب: {a}/{b} {operation} {c}/{d}",
+      "gridCell": "الشبكة: س {column}، ص {row}",
+      "bin": "خانة التصنيف {index}",
+      "measureValue": "القياس {value} {unit}",
+      "coin": "قيمة العملة {value} سنت",
+      "dataRow": "الفئة {index}: {value}",
+      "layers": "{value} طبقات",
+      "machineRow": "الصف {index}، المدخل {value}",
+      "decrease": "أنقص {label}",
+      "increase": "زد {label}",
+      "diagram": "رسم رياضي. يوضح النموذج المسمى وعناصر التحكم أدناه القيم.",
+      "clockReading": "قراءة الساعة: {value} دقيقة بعد منتصف الليل",
+      "tasks": {
+        "count": "المس كل عنصر مرة واحدة. املأ خانة لكل عنصر في الإطار. أنت تتحكم في الإظهار والإخفاء.",
+        "line": "ابدأ من العدد المحدد. اقفز للوصول إلى {target}.",
+        "bond": "قسم الكل إلى جزأين. توجد طرق متعددة.",
+        "place": "ابن الكمية المعروضة بمكعبات القيمة المكانية. اجمع أو فك دون تغيير القيمة.",
+        "array": "أوجد المجموع في المصفوفة أو قسم الأشياء إلى مجموعات متساوية وسجل الباقي.",
+        "tape": "أوجد الجزء المفقود من الشريط. كل مقطع صغير وحدة واحدة.",
+        "fraction": "مثل الكمية أو نتيجة العملية بكسر. تقبل الكسور المتكافئة.",
+        "shape": "صنف الدائرة والمثلث والمربع. غط المحيط أو اعكس حول المنتصف أو حدد (٢، ٢).",
+        "measure": "قارن الأطوال أو الميزان بإيجاد الفرق. اقرأ الساعة بالدقائق منذ منتصف الليل أو عد العملات أو اقرأ أداة القياس.",
+        "data": "اقرأ كل فئة وسجل كميتها بالترتيب نفسه.",
+        "solid": "عد مربعات الوحدة للمساحة ووحدات الحافة للمحيط أو مكعبات كل الطبقات للحجم.",
+        "machine": "استخدم القاعدة المعروضة لإيجاد كل مخرج."
+      },
+      "shapes": {
+        "circle": "دائرة",
+        "triangle": "مثلث",
+        "square": "مربع"
+      },
+      "rules": {
+        "add": "أضف {value}",
+        "multiply": "اضرب في {value}"
+      },
+      "units": {
+        "unit": "{value, plural, one {وحدة} other {وحدة}}",
+        "cm": "{value, plural, one {سنتيمتر} other {سنتيمتر}}",
+        "inch": "{value, plural, one {بوصة} other {بوصة}}",
+        "gram": "{value, plural, one {غرام} other {غرام}}",
+        "millilitre": "{value, plural, one {ملليلتر} other {ملليلتر}}",
+        "minute": "{value, plural, one {دقيقة} other {دقيقة}}",
+        "degree": "{value, plural, one {درجة} other {درجة}}",
+        "cent": "{value, plural, one {سنت} other {سنت}}"
+      }
+    }
   }
 }

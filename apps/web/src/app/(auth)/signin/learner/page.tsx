@@ -4,7 +4,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { getDb } from "@/server/db/client";
 import { resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
-import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
+import { AuthAside } from "@/components/auth/AuthShell";
+import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { LearnerProfileForm, type LearnerProfileSummary } from "@/components/auth/LearnerProfileForm";
 import { AivoLogo } from "@/components/brand/AivoLogo";
@@ -28,7 +29,7 @@ export default async function LearnerSigninPage() {
   }));
 
   return (
-    <AuthShell aside={<AuthAside heading={t("encourage")} body={t("encourageBody")} />}>
+    <AuthShell learner aside={<AuthAside heading={t("encourage")} body={t("encourageBody")} />}>
       <div className="mb-5 flex justify-center">
         <AivoLogo className="h-[46px] w-auto" />
       </div>

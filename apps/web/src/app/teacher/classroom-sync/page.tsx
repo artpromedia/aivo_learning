@@ -1,5 +1,7 @@
 "use client";
 
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+import { TeacherPageHeader, TeacherStateFrame } from "@/components/teacher/ui/TeacherPage";
 import * as React from "react";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -46,35 +48,36 @@ function TeacherClassSyncPageInner() {
     [effectiveClassId],
   );
 
-  if (targets.status === "loading") return <Loading label={t("title")} />;
+  if (targets.status === "loading") return <TeacherSurface><TeacherPageHeader title={t("title")} /><TeacherStateFrame><Loading label={t("title")} /></TeacherStateFrame></TeacherSurface>;
   if (targets.status === "error") {
     return (
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <TeacherSurface>
+        <TeacherPageHeader title={t("title")} />
         <div className="mt-6 max-w-xl">
           <ErrorState onRetry={targets.reload} />
         </div>
-      </div>
+      </TeacherSurface>
     );
   }
 
   if (classrooms.length === 0) {
     return (
-      <div className="mx-auto max-w-xl py-8">
+      <TeacherSurface className="max-w-3xl space-y-5 py-6">
+        <TeacherPageHeader title={t("title")} />
         <EmptyState title={t("noClassesTitle")} body={t("noClassesBody")} />
         {/* No classes is exactly the direct operating mode's audience —
             weekly learning needs no class or LMS at all (D07). */}
         <p className="mt-4 text-center">
-          <Link href="/teacher/weekly" className="text-sm font-bold text-sky-800 hover:underline">
+          <Link href="/teacher/weekly" className="text-sm font-bold text-ink underline underline-offset-2 hover:underline">
             {tw("title")} →
           </Link>
         </p>
-      </div>
+      </TeacherSurface>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <TeacherSurface className="space-y-5">
       {classrooms.length > 1 && (
         <nav aria-label={t("classPicker")} className="flex flex-wrap gap-2">
           {classrooms.map((c) => (
@@ -84,9 +87,9 @@ function TeacherClassSyncPageInner() {
               aria-pressed={effectiveClassId === c.id}
               onClick={() => setClassId(c.id)}
               className={cn(
-                "min-h-[44px] rounded-pill border px-4 text-sm font-bold",
+                "min-h-[44px] rounded-sm border px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
                 effectiveClassId === c.id
-                  ? "border-sky-400 bg-sky-50 text-sky-900"
+                  ? "border-action bg-action text-action-fg"
                   : "border-default bg-card text-ink hover:bg-slate-50",
               )}
             >
@@ -127,7 +130,7 @@ function TeacherClassSyncPageInner() {
           </p>
         </>
       )}
-    </div>
+    </TeacherSurface>
   );
 }
 

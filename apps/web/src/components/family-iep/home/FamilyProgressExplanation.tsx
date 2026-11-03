@@ -23,7 +23,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
 import { WARM, isNoPlanError } from "./familyHomeState";
-import { BackPill, FamilyLoadingSkeleton, OfflineBanner, WarmCard } from "./FamilyChrome";
+import { BackPill, FamilyLoadingSkeleton, FamilyPageHeader, OfflineBanner, WarmCard } from "./FamilyChrome";
 
 export function FamilyProgressExplanation({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.home");
@@ -32,18 +32,27 @@ export function FamilyProgressExplanation({ learnerId }: { learnerId: string }) 
   if (overviewResult.status === "loading") return <FamilyLoadingSkeleton />;
 
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState backHref={`/family/${learnerId}`} />;
+    if (isCanonicalNotEnabled(overviewResult.error)) {
+      return (
+        <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+          <FamilyPageHeader title={t("progressTitle")} description={t("progressSubtitle")} backHref={`/family/${learnerId}`} backLabel={t("backToPlanNoName")} />
+          <section className="rounded-md border border-subtle bg-card p-5 sm:p-6"><NotEnabledState /></section>
+        </div>
+      );
+    }
     if (isNoPlanError(overviewResult.error)) {
       return (
-        <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3.5 p-5 sm:p-6">
+        <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
           <BackPill href={`/family/${learnerId}`} label={t("backToPlanNoName")} />
           <EmptyState variant="compact" title={t("progressEmptyNoVersionTitle")} body={t("progressEmptyNoVersionBody")} />
         </div>
       );
     }
     return (
-      <div className="mx-auto max-w-[760px] p-5 sm:p-6">
-        <ErrorState title={t("errorTitle")} body={t("errorBody")} onRetry={overviewResult.reload} />
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <ErrorState title={t("errorTitle")} body={t("errorBody")} onRetry={overviewResult.reload} />
+        </section>
       </div>
     );
   }
@@ -56,18 +65,9 @@ export function FamilyProgressExplanation({ learnerId }: { learnerId: string }) 
     : t("backToPlanNoName");
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3.5 p-5 sm:p-6">
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
       <OfflineBanner />
-      <BackPill href={`/family/${learnerId}`} label={backLabel} />
-
-      <div>
-        <h1 className="font-heading text-2xl font-semibold leading-tight" style={{ color: WARM.ink }}>
-          {t("progressTitle")}
-        </h1>
-        <p className="mt-1 text-sm font-semibold" style={{ color: WARM.tertiary }}>
-          {t("progressSubtitle")}
-        </p>
-      </div>
+      <FamilyPageHeader title={t("progressTitle")} description={t("progressSubtitle")} backHref={`/family/${learnerId}`} backLabel={backLabel} />
 
       {!overview.version ? (
         <EmptyState variant="compact" title={t("progressEmptyNoVersionTitle")} body={t("progressEmptyNoVersionBody")} />
@@ -75,36 +75,40 @@ export function FamilyProgressExplanation({ learnerId }: { learnerId: string }) 
         <EmptyState variant="compact" title={t("progressEmptyNoGoalsTitle")} body={t("progressEmptyNoGoalsBody")} />
       ) : (
         <>
+          <div className="grid gap-4 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-8">
           {overview.goals.map((g) => (
             <WarmCard key={g.id} className="flex flex-col gap-2">
-              <div className="text-xs font-extrabold uppercase" style={{ color: WARM.tertiary, letterSpacing: "0.04em" }}>
+              <div className="text-xs font-semibold uppercase !tracking-[0.06em] text-muted">
                 {g.domain.replace(/_/g, " ")}
               </div>
-              <div className="text-sm font-extrabold leading-relaxed" style={{ color: WARM.ink }}>
+              <div className="text-sm font-semibold leading-relaxed text-ink">
                 {g.statement}
               </div>
               <div
-                className="self-start rounded-lg px-3.5 py-2 text-sm font-bold"
-                style={{ background: WARM.greenBg, border: `1px solid ${WARM.greenBorder}`, color: WARM.greenText }}
+                className="self-start rounded-sm border border-success/30 bg-success/10 px-3 py-2 text-sm font-semibold text-emerald-800"
               >
                 {t("goalProgressLabel")} {g.progress}
               </div>
               <Link
                 href={`/family/${learnerId}/goals/${g.id}`}
-                className="inline-flex min-h-[44px] items-center self-start rounded-full px-4 text-xs font-extrabold"
-                style={{ border: `1.5px solid ${WARM.purpleBorder}`, background: WARM.purpleTint, color: WARM.purpleText }}
+                className="inline-flex min-h-[44px] items-center self-start rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool"
               >
                 {t("progressGoalCta")}
               </Link>
             </WarmCard>
           ))}
-          <p className="text-xs font-semibold leading-relaxed" style={{ color: WARM.tertiary }}>
+          </div>
+          <aside className="lg:col-span-4">
+          {overview.version && <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version.id} />}
+          </aside>
+          </div>
+          <p className="text-xs font-semibold leading-relaxed text-muted">
             {t("progressSourceNote")}
           </p>
         </>
       )}
 
-      {overview.version && <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version.id} />}
     </div>
   );
 }

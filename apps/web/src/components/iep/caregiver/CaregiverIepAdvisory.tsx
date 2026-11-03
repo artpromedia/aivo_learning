@@ -9,7 +9,7 @@
  */
 
 import * as React from "react";
-import { Bell, Check, Handshake, ListChecks, X } from "lucide-react";
+import { Bell, Check, Clock3, Handshake, ListChecks, X } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { formatDate } from "@/lib/time";
@@ -25,10 +25,10 @@ export function CaregiverIepAdvisory() {
   if (status !== "ready" || !activeLearnerId) return null;
   return (
     <div className="mt-5 space-y-4">
-      <div className="flex items-start gap-3 rounded-lg border border-primary-light/50 bg-primary/5 px-4 py-3.5">
-        <Handshake className="mt-0.5 size-[18px] shrink-0 text-primary" aria-hidden />
+      <div className="flex items-start gap-3 rounded-lg border border-default bg-card px-4 py-3.5">
+        <Handshake className="mt-0.5 size-[18px] shrink-0 text-ink-2" aria-hidden />
         <div>
-          <div className="text-sm font-extrabold text-primary-dark">Advisory — no consent authority</div>
+          <div className="text-sm font-extrabold text-ink">Advisory — no consent authority</div>
           <div className="text-xs leading-[1.55] text-ink-2">
             You can share observations, read the plan, and acknowledge it. Approval, consent, and signatures stay with the team and the parent.
           </div>
@@ -66,7 +66,7 @@ function CaregiverIepTasks({ learnerId }: { learnerId: string }) {
   return (
     <Card className="rounded-lg">
       <div className="flex items-center gap-2">
-        <ListChecks className="size-[18px] text-primary" aria-hidden />
+        <ListChecks className="size-[18px] text-action" aria-hidden />
         <h3 className="font-heading text-lg font-semibold text-ink">Your IEP tasks</h3>
       </div>
       <ul className="mt-3 flex flex-col gap-2">
@@ -75,14 +75,14 @@ function CaregiverIepTasks({ learnerId }: { learnerId: string }) {
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold text-ink">{t.title}</span>
               {t.body && <span className="block text-xs leading-[1.5] text-muted">{t.body}</span>}
-              {t.dueAt && <span className="mt-0.5 block text-xs font-extrabold text-amber-700">◔ Due {formatDate(t.dueAt)}</span>}
+              {t.dueAt && <span className="mt-0.5 flex items-center gap-1 text-xs font-extrabold text-amber-700"><Clock3 className="size-3.5" aria-hidden />Due {formatDate(t.dueAt)}</span>}
             </span>
             <span className="flex gap-2">
               <button
                 type="button"
                 disabled={busy === t.id}
                 onClick={() => void act(t.id, "complete")}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-pill border-[1.5px] border-emerald-300 bg-emerald-50 px-3.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border-[1.5px] border-emerald-300 bg-emerald-50 px-3.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 <Check className="size-3.5" aria-hidden /> Done
               </button>
@@ -90,7 +90,7 @@ function CaregiverIepTasks({ learnerId }: { learnerId: string }) {
                 type="button"
                 disabled={busy === t.id}
                 onClick={() => void act(t.id, "dismiss")}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-pill border border-default bg-card px-3.5 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-sm border border-default bg-card px-3.5 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 <X className="size-3.5" aria-hidden /> Dismiss
               </button>
@@ -128,17 +128,17 @@ function CaregiverIepUpdates({ learnerId }: { learnerId: string }) {
   return (
     <Card className="rounded-lg">
       <div className="flex items-center gap-2">
-        <Bell className="size-[18px] text-primary" aria-hidden />
+        <Bell className="size-[18px] text-action" aria-hidden />
         <h3 className="font-heading text-lg font-semibold text-ink">IEP updates</h3>
       </div>
       <ul className="mt-3 flex flex-col gap-2">
         {mine.map((n) => {
           const unread = !n.readAt && !readIds.has(n.id);
           return (
-            <li key={n.id} className={cn("rounded-lg border px-3.5 py-3", unread ? "border-primary-light/60 bg-primary/5" : "border-subtle")}>
+            <li key={n.id} className={cn("rounded-lg border bg-card px-3.5 py-3", unread ? "border-default" : "border-subtle")}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-ink">{n.subject}</span>
-                {unread && <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-xs font-extrabold text-primary-dark">● New</span>}
+                {unread && <span className="rounded-sm bg-surface px-2 py-0.5 text-xs font-extrabold text-action">● New</span>}
                 <span className="ml-auto text-xs text-muted">{formatDate(n.createdAt)}</span>
               </div>
               {n.body && <p className="mt-1 text-xs leading-[1.55] text-ink-2">{n.body}</p>}

@@ -8,7 +8,7 @@ import * as api from "@/lib/api";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT =
-  "h-[46px] w-full rounded-input border border-[#E2DBF0] bg-white px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink";
+  "h-[46px] w-full rounded-input border border-default bg-white px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2";
 
 export function ContactForm() {
   const t = useTranslations("marketing.pages.contact");
@@ -53,9 +53,9 @@ export function ContactForm() {
   };
 
   return (
-    <div className="rounded-lg border border-[#EFEAF8] bg-white p-6">
+    <div className="rounded-lg border border-default bg-white p-6">
       <div className="font-heading text-lg font-bold text-ink">{t("formTitle")}</div>
-      <p className="mb-4 mt-1 text-sm text-[#8A82A0]">{t("formSub")}</p>
+      <p className="mb-4 mt-1 text-sm text-muted-strong">{t("formSub")}</p>
       {sent ? (
         <div className="flex items-center gap-2 rounded-input border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-extrabold text-emerald-700">
           <Check className="size-5 shrink-0" strokeWidth={2.4} aria-hidden /> {t("sent")}
@@ -63,7 +63,7 @@ export function ContactForm() {
       ) : (
         <form onSubmit={submit} noValidate className="flex flex-col gap-3">
           <div>
-            <label htmlFor="ct-name" className="sr-only">{t("name")}</label>
+            <label htmlFor="ct-name" className="mb-2 block text-sm font-semibold text-ink">{t("name")}</label>
             <input
               id="ct-name"
               value={name}
@@ -76,7 +76,7 @@ export function ContactForm() {
             {errors.name && <FieldError>{t("errName")}</FieldError>}
           </div>
           <div>
-            <label htmlFor="ct-email" className="sr-only">{t("email")}</label>
+            <label htmlFor="ct-email" className="mb-2 block text-sm font-semibold text-ink">{t("email")}</label>
             <input
               id="ct-email"
               type="email"
@@ -90,7 +90,7 @@ export function ContactForm() {
             {errors.email && <FieldError>{t("errEmail")}</FieldError>}
           </div>
           <div>
-            <label htmlFor="ct-message" className="sr-only">{t("message")}</label>
+            <label htmlFor="ct-message" className="mb-2 block text-sm font-semibold text-ink">{t("message")}</label>
             <textarea
               id="ct-message"
               rows={4}
@@ -99,7 +99,7 @@ export function ContactForm() {
               placeholder={t("message")}
               aria-invalid={errors.message}
               disabled={busy}
-              className="w-full resize-y rounded-input border border-[#E2DBF0] bg-white px-3.5 py-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink"
+              className="w-full resize-y rounded-input border border-default bg-white px-3.5 py-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             />
             {errors.message && <FieldError>{t("errMessage")}</FieldError>}
           </div>
@@ -113,7 +113,7 @@ export function ContactForm() {
             type="submit"
             disabled={busy}
             aria-busy={busy}
-            className="h-12 rounded-input bg-ink font-heading text-base font-semibold text-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-70
+            className="h-12 rounded-input bg-action font-heading text-base font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 focus-visible:ring-offset-2 disabled:opacity-70
           ">
             {busy ? t("sending") : t("send")}
           </button>

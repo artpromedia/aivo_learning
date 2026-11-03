@@ -192,12 +192,12 @@ function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
   const { label, rows, reason } = patchToDiff(patch);
   return (
     <div className="rounded-input border border-default bg-card p-3.5">
-      <h3 className="text-sm font-extrabold text-ink">
+      <h3 className="text-sm font-bold text-ink">
         {index + 1}. {label}
       </h3>
       <table className="mt-2 w-full text-left text-xs">
         <caption className="sr-only">Current versus proposed values for {label}</caption>
-        <thead className="text-xs font-extrabold uppercase tracking-wide text-muted">
+        <thead className="text-xs font-bold uppercase tracking-wide text-muted">
           <tr>
             <th className="py-1 pr-3">Field</th>
             <th className="py-1 pr-3">Current</th>
@@ -216,7 +216,7 @@ function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
               </td>
               <td className="py-1.5">
                 <span className="font-bold text-ink">{r.proposed}</span>
-                <span className="ml-1.5 text-xs font-bold uppercase text-primary">proposed</span>
+                <span className="ml-1.5 text-xs font-bold uppercase text-ink-2">proposed</span>
               </td>
             </tr>
           ))}
@@ -241,7 +241,7 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
             ? { glyph: "✓", color: "#047857", bg: "#ECFDF5" }
             : state === "current"
               ? { glyph: "◑", color: "#B45309", bg: "#FEF7E6" }
-              : { glyph: "◌", color: "var(--slate-500)", bg: "#F1F5F9" };
+              : { glyph: "◌", color: "#475569", bg: "#F1F5F9" };
         return (
           <li
             key={step.step}
@@ -251,7 +251,7 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
             <span aria-hidden style={{ color: meta.color }}>
               {meta.glyph}
             </span>
-            <span className="text-xs font-extrabold" style={{ color: meta.color }}>
+            <span className="text-xs font-bold" style={{ color: meta.color }}>
               {CHAIN_STEP_LABELS[step.step] ?? step.step}
             </span>
             <span className="ml-auto text-xs font-bold text-muted">
@@ -333,12 +333,12 @@ function TrendSection({
 
   return (
     <section aria-labelledby="trend-heading" className="rounded-input border border-default bg-card p-4">
-      <h2 id="trend-heading" className="text-sm font-extrabold text-ink">
+      <h2 id="trend-heading" className="text-sm font-bold text-ink">
         Supporting trend
       </h2>
       {goal && (
         <p className="mt-1 text-sm text-ink-2">
-          <span className="font-extrabold">Affected goal</span> ({goal.domain}): {goal.statement}
+          <span className="font-bold">Affected goal</span> ({goal.domain}): {goal.statement}
         </p>
       )}
       {recent.length === 0 ? (
@@ -357,7 +357,7 @@ function TrendSection({
                 <div key={o.id} className="flex flex-1 flex-col items-center gap-1" data-observation-channel={o.channel} data-observation-unknown={unknown ? "true" : "false"}>
                   {unknown ? (
                     <div
-                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-md border border-dashed border-[#B45309] text-sm font-extrabold text-[#B45309]"
+                      className="flex w-full max-w-[52px] items-center justify-center rounded-t-md border border-dashed border-[#B45309] text-sm font-bold text-[#B45309]"
                       style={{ height: 28 }}
                       aria-hidden
                     >
@@ -370,7 +370,7 @@ function TrendSection({
                       aria-hidden
                     />
                   )}
-                  <span className="text-xs font-extrabold text-muted">
+                  <span className="text-xs font-bold text-muted">
                     {unknown ? "not reported" : `${o.valueRaw}${assistedBar ? "*" : ""}`}
                   </span>
                 </div>
@@ -378,7 +378,7 @@ function TrendSection({
             })}
           </div>
           <p className="mt-2 text-xs text-muted">
-            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-sm" style={{ background: "var(--brand-600)" }} />
+            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-sm bg-action" />
             Independent&nbsp;&nbsp;
             <span aria-hidden className="mr-1 inline-block size-2.5 rounded-sm" style={{ background: ASSISTED_STRIPE }} />
             * Partner-assisted (shown separately, never mixed into the trend)
@@ -596,7 +596,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex items-center gap-1 text-xs font-extrabold text-muted hover:text-ink"
+          className="inline-flex items-center gap-1 text-xs font-bold text-muted hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
@@ -641,7 +641,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       )}
 
       <section aria-labelledby="why-now-heading">
-        <h2 id="why-now-heading" className="text-sm font-extrabold text-ink">
+        <h2 id="why-now-heading" className="text-sm font-bold text-ink">
           Why now
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-ink-2">{rec.rationale}</p>
@@ -660,7 +660,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       )}
 
       <section aria-labelledby="sufficiency-heading">
-        <h2 id="sufficiency-heading" className="text-sm font-extrabold text-ink">
+        <h2 id="sufficiency-heading" className="text-sm font-bold text-ink">
           Sufficiency
         </h2>
         <p className="mt-1 text-sm text-ink-2">{rec.sufficiency}</p>
@@ -668,7 +668,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <section aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading" className="text-sm font-extrabold text-ink">
+        <h2 id="evidence-heading" className="text-sm font-bold text-ink">
           Evidence citations ({rec.evidence.length})
         </h2>
         {rec.evidence.length === 0 ? (
@@ -695,7 +695,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <section aria-labelledby="diff-heading" className="flex flex-col gap-3">
-        <h2 id="diff-heading" className="text-sm font-extrabold text-ink">
+        <h2 id="diff-heading" className="text-sm font-bold text-ink">
           Current vs. proposed — base version {rec.baseVersionId.slice(0, 8)}
         </h2>
         {rec.patches.map((p, i) => (
@@ -704,7 +704,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
       </section>
 
       <section aria-labelledby="chain-heading" className="flex flex-col gap-2">
-        <h2 id="chain-heading" className="text-sm font-extrabold text-ink">
+        <h2 id="chain-heading" className="text-sm font-bold text-ink">
           Required decision chain
         </h2>
         <p className="text-xs text-muted">
@@ -718,8 +718,8 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
       {/* Mandatory split banners — always rendered TOGETHER (fidelity check 5). */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-3.5">
-        <div className="rounded-lg border border-[#DDD1F5] bg-brand-wash px-5 py-4">
-          <p className="text-sm leading-relaxed text-violet-900">
+        <div className="rounded-lg border border-default bg-action/10 px-5 py-4">
+          <p className="text-sm leading-relaxed text-ink-2">
             <strong>Formal IEP change.</strong> This follows your team&apos;s amendment process and takes
             effect only after the steps above complete — never automatically.
           </p>
@@ -742,7 +742,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
       {decidable ? (
         <section aria-labelledby="decide-heading" className="rounded-input border border-default bg-card p-4">
-          <h2 id="decide-heading" className="text-sm font-extrabold text-ink">
+          <h2 id="decide-heading" className="text-sm font-bold text-ink">
             Record the team&apos;s decision
           </h2>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Decision outcome">
@@ -751,7 +751,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 key={o}
                 type="button"
                 aria-pressed={decidingOutcome === o}
-                className={`min-h-[44px] rounded-input border-2 px-4 text-sm font-extrabold ${decidingOutcome === o ? "border-primary text-primary bg-primary/5" : "border-default text-ink-2"}`}
+                className={`min-h-[44px] rounded-input border-2 px-4 text-sm font-bold ${decidingOutcome === o ? "border-action text-ink-2 bg-surface-hover" : "border-default text-ink-2"}`}
                 onClick={() => setDecidingOutcome(o)}
               >
                 {o[0]!.toUpperCase() + o.slice(1)}
@@ -760,7 +760,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
           </div>
           {decidingOutcome && (
             <div className="mt-3 flex flex-col gap-2.5">
-              <label htmlFor="decision-reason" className="text-xs font-extrabold text-ink-2">
+              <label htmlFor="decision-reason" className="text-xs font-bold text-ink-2">
                 Reason (required — becomes part of the record)
               </label>
               <textarea
@@ -772,7 +772,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
               {decidingOutcome === "modified" && rec && (
                 <div className="flex flex-col gap-2.5">
                   <div>
-                    <h3 className="text-xs font-extrabold text-ink-2">
+                    <h3 className="text-xs font-bold text-ink-2">
                       Edit the proposed changes
                     </h3>
                     <p className="mt-0.5 text-xs text-muted">
@@ -795,7 +795,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                     />
                   ))}
                   {fieldProblems.length > 0 ? (
-                    <p role="alert" className="text-xs font-extrabold text-red-700">
+                    <p role="alert" className="text-xs font-bold text-red-700">
                       {fieldProblems.length} field
                       {fieldProblems.length === 1 ? "" : "s"} still need
                       {fieldProblems.length === 1 ? "s" : ""} attention.
@@ -811,8 +811,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="min-h-[44px] rounded-input px-4 text-sm font-extrabold text-white disabled:opacity-60"
-                  style={{ backgroundColor: "var(--brand-600)" }}
+                  className="min-h-[44px] rounded-input bg-action px-4 text-sm font-bold text-action-fg disabled:opacity-60"
                   disabled={
                     !reason.trim() ||
                     busy ||
@@ -824,7 +823,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 </button>
                 <button
                   type="button"
-                  className="min-h-[44px] rounded-input border border-default px-4 text-sm font-extrabold text-muted"
+                  className="min-h-[44px] rounded-input border border-default px-4 text-sm font-bold text-muted"
                   onClick={() => {
                     setDecidingOutcome(null);
                     setReason("");

@@ -17,6 +17,11 @@
       "import": "./dist/presentation/safeUnknown.js",
       "default": "./dist/presentation/safeUnknown.js"
     },
+    "./band": {
+      "types": "./dist/presentation/band.d.ts",
+      "import": "./dist/presentation/band.js",
+      "default": "./dist/presentation/band.js"
+    },
     "./level-vocabulary": {
       "types": "./dist/levelVocabulary.d.ts",
       "import": "./dist/levelVocabulary.js",

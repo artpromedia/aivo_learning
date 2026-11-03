@@ -208,3 +208,15 @@ export {
   scienceKFall2026,
   codingK2Fall2026,
 } from "./seeds/index.js";
+
+export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+export * from "./math-workbench.js";
+export * from "./scenes/math-workbenches.js";
+export * from "./nova-math.js";
+export * from "./nova-board.js";
+export * from "./nova-diagram.js";
+export * from "./nova-exemplars.js";
+export {
+  DOMAIN_TASK_GALLERY_FIXTURES,
+  GALLERY_CARD_SKILL_IDS,
+} from "./pattern-gallery-fixtures.js";

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
+import { AuthAside } from "@/components/auth/AuthShell";
+import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
 import { VerifyEmailView } from "@/components/auth/VerifyEmailView";
 
 // The /verify-email page hosts a client component that POSTs the email token

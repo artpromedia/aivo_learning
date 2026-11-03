@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -19,5 +20,5 @@ export default async function LearnerWorkPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  return <WorkFeedClient learnerId={user.id} learningExperienceFlags={flags} />;
+  return <div className={styles.page}><WorkFeedClient learnerId={user.id} learningExperienceFlags={flags} /></div>;
 }

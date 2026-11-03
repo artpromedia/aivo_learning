@@ -79,7 +79,7 @@ export function AgentDraftView({ learnerId, draftId }: { learnerId: string; draf
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-4 p-5">
       <div className="flex items-center gap-2">
-        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-xs font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2">
+        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
       </div>
@@ -122,7 +122,7 @@ export function AgentDraftView({ learnerId, draftId }: { learnerId: string; draf
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <ProvenancePill label={seg.label} citeCount={seg.cites.length} material={seg.material} />
                   {seg.cites.map((c, ci) => (
-                    <span key={ci} className="rounded-pill border border-default px-2 py-0.5 text-xs font-extrabold text-muted">
+                    <span key={ci} className="rounded-chip border border-default px-2 py-0.5 text-xs font-bold text-muted">
                       {c.kind.replace(/_/g, " ")}
                     </span>
                   ))}
@@ -137,23 +137,23 @@ export function AgentDraftView({ learnerId, draftId }: { learnerId: string; draf
       )}
 
       {draft.proposal && (
-        <div className="rounded-input border border-violet-200 bg-brand-wash p-3.5">
+        <div className="rounded-input border border-default bg-action/10 p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-violet-600">{draft.proposal.title}</h2>
+            <h2 className="text-sm font-bold text-ink-2">{draft.proposal.title}</h2>
             <Pill visual={{ glyph: "✦", label: draft.proposal.materiality === "material" ? "Material" : "Minor", text: "#7C3AED", bg: "#FFFFFF" }} />
           </div>
           <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">Current</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Current</dt>
               <dd className="text-sm font-semibold text-ink line-through decoration-2">{draft.proposal.current}</dd>
             </div>
             <div>
-              <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">Proposed</dt>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Proposed</dt>
               <dd className="text-sm font-bold text-ink">{draft.proposal.proposed}</dd>
             </div>
           </dl>
           <p className="mt-2 text-xs text-ink-2">{draft.proposal.impact}</p>
-          <p className="mt-1.5 text-xs font-bold text-violet-600">Nothing is applied — this is a proposal for the team to decide.</p>
+          <p className="mt-1.5 text-xs font-bold text-ink-2">Nothing is applied — this is a proposal for the team to decide.</p>
         </div>
       )}
 

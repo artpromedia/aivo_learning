@@ -1888,7 +1888,8 @@
         "mastered": "Geschafft",
         "current": "Du bist hier",
         "next": "Als Nächstes"
-      }
+      },
+      "purpose": "Verfolge die Schritte, die du mit deinem Tutor geübt hast."
     },
     "safeSpace": "Sicherer Raum",
     "home": {
@@ -2230,7 +2231,8 @@
         "sel": "Gefühle",
         "slp": "Sprache (SLP)"
       },
-      "title": "Interventionserfahrungen"
+      "title": "Interventionserfahrungen",
+      "purpose": "Wähle die Werkzeuge, die dir beim Üben auf deine Art helfen."
     },
     "calm": {
       "back": "Startseite",
@@ -2471,7 +2473,8 @@
         "scratchpad": "Notizblock"
       },
       "title": "Arbeitsflächen",
-      "tryAgain": "– nicht ganz, versuch es noch einmal"
+      "tryAgain": "– nicht ganz, versuch es noch einmal",
+      "purpose": "Wähle eine Fläche zum Zeichnen, Erkunden von Formen oder Rechnen."
     },
     "settings": {
       "title": "Einstellungen",
@@ -3076,6 +3079,36 @@
           "unverifiedLabel": "Noch nicht geprüft",
           "retrySend": "Noch einmal senden",
           "unverifiedOnline": "Noch nicht geprüft: Wir konnten es nicht synchronisieren. Deine Arbeit ist noch da. Schick sie noch einmal, wenn du so weit bist."
+        },
+        "kit": {
+          "title": "Arbeitsbereich",
+          "play": "Abspielen",
+          "pause": "Pausieren",
+          "step": "Schritt",
+          "reset": "Zurücksetzen",
+          "reducedMotion": "Reduzierte Bewegung ist aktiviert. Mit Schritt gehst du einzeln weiter.",
+          "value": "Wert",
+          "invalidNumber": "Gib eine Zahl in diesem Format ein.",
+          "sortBins": "Sortiere die Elemente in die Fächer",
+          "scan": {
+            "nextChoice": "Nächste Auswahl",
+            "select": "Auswählen",
+            "choiceHighlighted": "Aktuelle Auswahl: {label}"
+          },
+          "tapPlace": "Wähle ein Element und dann seinen Platz aus.",
+          "check": "Prüfen",
+          "tryAgain": "Deine Arbeit bleibt erhalten. Du kannst eine andere Antwort versuchen.",
+          "sequence": "Bringe diese Schritte in die richtige Reihenfolge",
+          "moveUp": "Nach oben",
+          "moveDown": "Nach unten",
+          "canvasPosition": "Position der Zeichenfläche",
+          "chartDescription": "Diagrammbeschreibung",
+          "previous": "Zurück",
+          "next": "Weiter",
+          "slider": "Wert auswählen",
+          "stepper": "Wert anpassen",
+          "table": "Datentabelle",
+          "chart": "Datendiagramm"
         }
       },
       "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",
@@ -7761,7 +7794,8 @@
       "gradebook": "Notenbuch",
       "quizzes": "Quizze",
       "classroomSync": "Klassen-Sync",
-      "reviewQueue": "Review-Warteschlange"
+      "reviewQueue": "Review-Warteschlange",
+      "messagesSubtitle": "Schreiben Sie den Familien der Schülerinnen und Schüler Ihrer Klasse."
     },
     "assignments": {
       "addCategory": "Kategorie hinzufügen",
@@ -7771,6 +7805,7 @@
       "enterScores": "Punkte eingeben",
       "gradesTitle": "Noten",
       "maxPoints": "Maximale Punktzahl",
+      "pointsValue": "{points} Punkte",
       "newAssignment": "Neue Aufgabe",
       "noAssignments": "Noch keine Aufgaben – erstellen Sie eine, um mit der Benotung zu beginnen.",
       "noGrades": "Geben Sie Punkte ein, um berechnete Noten zu sehen.",
@@ -7910,6 +7945,11 @@
       "copyFailed": "Der Link konnte nicht kopiert werden — Sie können ihn markieren und manuell kopieren"
     },
     "calendar": {
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "upcoming": "Demnächst",
+      "empty": "Keine Termine geplant",
+      "emptyBody": "Hier erscheinen Förderplanbesprechungen, Unterrichtsstunden und Einladungsfristen.",
       "events": [
         {
           "kind": "lessons",
@@ -8157,9 +8197,21 @@
       "school": "Schule",
       "schoolValue": "Lincoln-Grundschule",
       "subtitle": "Ihr Profil und Ihre Klasseneinstellungen.",
-      "title": "Einstellungen"
+      "title": "Einstellungen",
+      "email": "E-Mail",
+      "notConfigured": "Nicht konfiguriert",
+      "notAssigned": "Nicht zugewiesen"
     },
     "students": {
+      "addLearner": "Lernende hinzufügen",
+      "goals": "Ziele",
+      "enrollment": "Einschreibung",
+      "parent": "Elternteil",
+      "sources": {
+        "classroom": "Schulbezirk",
+        "parent_invite": "Einladung der Eltern",
+        "both": "Schulbezirk + Eltern"
+      },
       "colActive": "Zuletzt aktiv",
       "colIep": "IEP",
       "colMastery": "Beherrschung",
@@ -8171,7 +8223,12 @@
       "iepYes": "IEP",
       "open": "Öffnen",
       "subtitle": "Ihre Klassenliste für Klasse 2 · {count} Lernende",
-      "title": "Schüler"
+      "title": "Schüler",
+      "provision": {
+        "back": "Schüler",
+        "title": "Einen Lernenden hinzufügen",
+        "description": "Legen Sie einen Lernenden an und laden Sie dessen Sorgeberechtigten ein, die Einrichtung abzuschließen. Der Lernende wird automatisch Ihrer Betreuungsliste hinzugefügt."
+      }
     },
     "syllabus": {
       "aligned": "Ausgerichtet",
@@ -15052,6 +15109,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Willkommen bei Aivo Learning",
       "actionError": "Das konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
       "acceptCta": "Annehmen & dem Team beitreten",
       "acceptedBody": "Willkommen – Sie unterstützen {learner} jetzt als {role}. {inviter} wurde benachrichtigt.",
@@ -22755,7 +22813,9 @@
     "footer": "© Aivo Learning · Betreuungszugang für {learner}",
     "goals": {
       "empty": "Keine Ziele anzuzeigen",
+      "sectionTitle": "Aktuelle Ziele",
       "subtitle": "Lernziele von {learner}. Schreibgeschützt – nur das Elternteil und das Betreuungsteam können sie bearbeiten.",
+      "statusUnknown": "Fortschritt noch nicht gemeldet",
       "title": "Ziele"
     },
     "home": {
@@ -22910,8 +22970,8 @@
       "masteryTitle": "Beherrschung nach Fach",
       "subtitle": "Wie sich {learner} über die Fächer hinweg entwickelt. Geteilt von {inviter}.",
       "title": "Fortschritt",
-      "winBody": "Das Lesen von {learner} stieg um 18 Punkte – der bisher beste Zuwachs. Sagen Sie ihnen, dass Sie stolz sind!",
-      "winTitle": "Erfolg dieser Woche 🎉"
+      "winBody": "Bei {learner} spiegeln diese Hinweise erfasste Lernaktivitäten wider, keine gemessenen Lernzuwächse.",
+      "winTitle": "Bemerkenswerte Lernaktivitäten"
     },
     "reports": {
       "empty": "Noch keine Berichte",
@@ -23346,7 +23406,8 @@
         "services": "Dienste",
         "staff": "Verantwortliche Mitarbeitende",
         "review": "Überprüfungstermine",
-        "submit": "Überprüfen & einreichen"
+        "submit": "Überprüfen & einreichen",
+        "dates": "Termine"
       },
       "learner": {
         "title": "Für welchen Lernenden ist dieses IEP?",
@@ -23574,7 +23635,10 @@
           "deadline": "Frist",
           "consent": "Einwilligung",
           "signature": "Unterschrift",
-          "decision": "Entscheidung"
+          "decision": "Entscheidung",
+          "meeting": "Besprechung",
+          "recommendation": "Empfehlung",
+          "evidence": "Nachweis"
         },
         "dueDate": "— fällig am {date}",
         "evidenceUnavailable": "Der Nachweisstatus ist nicht verfügbar — {reason}.",
@@ -23988,7 +24052,8 @@
           "amendment": "Änderung",
           "records_release": "Freigabe der Unterlagen",
           "excusal": "Freistellung eines Teammitglieds",
-          "medicaid_billing": "Medicaid-Abrechnung"
+          "medicaid_billing": "Medicaid-Abrechnung",
+          "services": "Dienste"
         },
         "picker": {
           "title": "Empfehlung, über die diese Änderung entscheidet",
@@ -27634,6 +27699,9 @@
       "title": "Adaptives Lernen",
       "subtitle": "Wie adaptives Lernen für {learner} läuft — nur zusammengefasste Fakten, geteilt für Ihre Betreuungsrolle.",
       "therapistSubtitle": "Eine auf Ihre Fallliste beschränkte Ansicht des adaptiven Lernens dieses Klienten — nur zusammengefasste Fakten.",
+      "placementSectionTitle": "Lernunterstützung",
+      "overviewSectionTitle": "Überblick zum adaptiven Lernen",
+      "evidenceSectionTitle": "Beobachtung teilen",
       "noLearnerTitle": "Kein Lernender ausgewählt",
       "noLearnerBody": "Sobald ein Lernender, den Sie betreuen, ausgewählt ist, erscheint hier dessen adaptive Übersicht."
     },
@@ -27797,6 +27865,7 @@
       "whatChanged": "Was sich in dieser Version geändert hat →",
       "allVersions": "Alle früheren Versionen →",
       "onThisPage": "Auf dieser Seite",
+      "tableRegionLabel": "Scrollbare Tabelle",
       "changesTitle": "Änderungen in Version {version} · {date}"
     },
     "privacy": {
@@ -29932,7 +30001,8 @@
       "reasonStorageEvicted": "Browserspeicher kann gelöscht werden.",
       "reasonNoBackgroundDownload": "Downloads laufen nicht im Hintergrund weiter.",
       "reasonRestartNotGuaranteed": "Ein Neustart ohne Verbindung ist nicht garantiert.",
-      "reasonStorageQuotaVaries": "Der verfügbare Speicher hängt vom Browser ab."
+      "reasonStorageQuotaVaries": "Der verfügbare Speicher hängt vom Browser ab.",
+      "purpose": "Halte ausgewählte Lernmaterialien auch ohne Internet verfügbar."
     }
   },
   "oversight": {
@@ -30684,5 +30754,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "Fachaufgaben",
+      "card": "Synthetische Fachaufgabe",
+      "answerRule": "Antworten werden zur Bewertung an den Server gesendet.",
+      "listen": "Aufgabe anhören",
+      "showTyping": "Texteingabe anzeigen",
+      "hideTyping": "Texteingabe ausblenden",
+      "partnerNote": "Eine Begleitperson kann auf Optionen zeigen und auf dein Signal warten.",
+      "singleSwitch": "Einzelschalter: Warte auf die Hervorhebung und wähle dann aus.",
+      "hearWord": "Wort anhören",
+      "wordsAria": "Wörter zur Auswahl",
+      "listenThenTapWord": "Höre zu und tippe dann auf das Wort, das du hörst.",
+      "hearMyChoice": "Meine Auswahl anhören",
+      "hearSentence": "Satz {n} anhören",
+      "hearMessage": "Nachricht anhören",
+      "hearChoice": "Anhören: {label}",
+      "typeInstead": "Stattdessen schreiben",
+      "nextChoice": "Nächste Auswahl",
+      "selectChoice": "Auswählen",
+      "choicePosition": "Auswahl {n} von {total}: {label}",
+      "partPosition": "Teil {n} von {total}: {label}",
+      "back": "Zurück",
+      "next": "Weiter",
+      "schemaTitles": {
+        "domain-nova-ratio": "Verhältnistabellen · NOVA-RATIO@v1",
+        "domain-sage-dec": "Dekodierung · SAGE-DEC@v1",
+        "domain-sage-flu": "Leseflüssigkeit · SAGE-FLU@v1",
+        "domain-sage-comp": "Leseverständnis · SAGE-COMP@v1",
+        "domain-sage-wri": "Schriftlicher Ausdruck · SAGE-WRI@v1",
+        "domain-echo-comm": "Funktionale Kommunikation · ECHO-COMM@v1",
+        "domain-pixel-code": "Programmierung · PIXEL-CODE@v1",
+        "domain-muse-proc": "Kreativer Prozess · MUSE-PROC@v1",
+        "domain-spark-poe": "Vorhersage · SPARK-POE@v1",
+        "domain-chr-seq": "Historische Reihenfolge · CHR-SEQ@v1",
+        "domain-chr-src": "Quellenanalyse · CHR-SRC@v1",
+        "domain-atl-map": "Kartenverständnis · ATL-MAP@v1",
+        "domain-cad-beat": "Rhythmus und Takt · CAD-BEAT@v1",
+        "domain-cad-note": "Musiknotation · CAD-NOTE@v1",
+        "domain-vig-hlth": "Wohlbefinden · VIG-HLTH@v1",
+        "domain-ling-l": "Hören · LING-L@v1",
+        "domain-ling-r": "Lesen · LING-R@v1",
+        "domain-ling-s": "Sprechen · LING-S@v1",
+        "domain-ling-w": "Schreiben · LING-W@v1",
+        "domain-frg-out": "Ergebnis · FRG-OUT@v1",
+        "domain-frg-proc": "Prozess · FRG-PROC@v1",
+        "domain-comp-seq": "Alltagsabfolge · COMP-SEQ@v1",
+        "domain-har-id": "Gefühle und Selbstwahrnehmung · HAR-ID@v1",
+        "domain-nova-wp": "Sachaufgaben · NOVA-WP@v1",
+        "domain-lang-sent": "Satzbildung · LANG-SENT@v1",
+        "domain-lang-tense": "Zeitformen · LANG-TENSE@v1"
+      }
+    },
+    "title": "Lernmuster",
+    "description": "Entdecken Sie wiederverwendbare, barrierearme Lerninteraktionen.",
+    "submissionReceived": "Antwort eingegangen — die Lern-Engine prüft sie in einer echten Sitzung.",
+    "backToDesignSystem": "Zurück zum Designsystem",
+    "openRoute": "Vollständige Galerie öffnen",
+    "controls": "Galerieeinstellungen",
+    "pattern": "Muster",
+    "allPatterns": "Alle Muster",
+    "register": "Altersstufe",
+    "density": "Dichte",
+    "level": "Unterstützungsstufe",
+    "reducedMotion": "Bewegung reduzieren",
+    "lowStimulation": "Reizarme Darstellung",
+    "locale": "Sprache",
+    "answerRule": "Deterministische Antwortregel",
+    "currentState": "Aktueller Zustand",
+    "hint": "Hinweis sichtbar",
+    "showHint": "Hinweis anzeigen",
+    "audioFirst": "Bild- und Audioauswahl",
+    "singleSwitch": "Ein-Taster-Scan",
+    "partnerNote": "Mit Unterstützung einer Partnerperson",
+    "causeEffect": "Ein Ursache-Wirkungs-Ziel",
+    "levelGuidance": {
+      "STANDARD": "Keine zusätzliche Unterstützung.",
+      "SUPPORTED": "Weniger Auswahlmöglichkeiten und ein Hinweis werden angezeigt.",
+      "LOW_VERBAL": "Bilder und gesprochene Bezeichnungen kommen zuerst.",
+      "NON_VERBAL": "Verwende einen Schalter: Die Auswahlmöglichkeiten leuchten nacheinander auf. Wähle, wenn deine Auswahl aufleuchtet.",
+      "partnerNote": "Eine Partnerperson kann auf jede Auswahl zeigen und auf das Signal des Lernenden warten.",
+      "PRE_SYMBOLIC": "Ein großes Ziel: Jede Berührung löst etwas aus."
+    },
+    "stateLabels": {
+      "frameAnswer": "Deine Antwort: {value}",
+      "canvasSelection": "Ausgewähltes Feld: {value}",
+      "sliderValue": "Reglerwert: {value}",
+      "stepperValue": "Zählstand: {value}",
+      "parsedValue": "Erkannter Wert: {value}",
+      "dataSummary": "Tabellenwerte — Hunde: {dogs}, Katzen: {cats}, Fische: {fish}, Vögel: {birds}.",
+      "simulationStep": "Aktueller Zustand: {value}",
+      "sequence": "Aktuelle Reihenfolge: {value}",
+      "sortPlaced": "{placed} von {total} platziert.",
+      "evidenceSelection": "Belegauswahl: Wähle einen Satz, der die Aussage stützt.",
+      "register": "Lernendenregister: {register}."
+    },
+    "coverageOnly": "Nur Abdeckungseintrag; Prototyp noch geplant.",
+    "prompt": "Aufgabe",
+    "toolRail": "Werkzeugleiste",
+    "supportRail": "Unterstützungsleiste",
+    "first": "Erstens",
+    "second": "Zweitens",
+    "third": "Drittens",
+    "groups": {
+      "kit": "Workbench-Kit",
+      "band": "Bandaktivitäten",
+      "stage": "Lernregister"
+    },
+    "cards": {
+      "kit-frame": "Workbench-Rahmen",
+      "kit-canvas": "Leinwand",
+      "kit-slider": "Temperaturregler",
+      "kit-stepper": "Gruppenzähler",
+      "kit-number": "Zahleneingabe",
+      "kit-data": "Haustierdaten",
+      "kit-sim": "Eisschmelz-Simulation",
+      "kit-sort": "Tiere sortieren",
+      "kit-sequence": "Pflanzenfolge",
+      "band-fracline": "Zahlenstrahl",
+      "band-angle": "Winkelwerkzeug",
+      "band-balance": "Waage",
+      "band-coordplot": "Koordinatenfeld",
+      "band-evidence": "Textbeleg",
+      "band-funcgraph": "Funktionsgraph",
+      "stage-register": "Lernregister"
+    },
+    "rules": {
+      "kit-frame": "Die Zahl muss dem festgelegten Ziel entsprechen.",
+      "kit-canvas": "Die gewählte Zelle wird erfasst; Zeichnen wird nicht bewertet.",
+      "kit-slider": "Nutze den angegebenen Bereich und die Schrittweite.",
+      "kit-stepper": "Nutze den angegebenen Bereich und die Schrittweite.",
+      "kit-number": "Die Zahl muss dem festgelegten Ziel entsprechen.",
+      "kit-data": "Das Diagramm bildet die Tabelle exakt ab.",
+      "kit-sim": "Jeder Schritt verändert den Zustand eindeutig.",
+      "kit-sort": "Jedes Element muss in den passenden Behälter oder die richtige Reihenfolge.",
+      "kit-sequence": "Jedes Element muss in den passenden Behälter oder die richtige Reihenfolge.",
+      "band-fracline": "Nutze den angegebenen Bereich und die Schrittweite.",
+      "band-angle": "Nutze den angegebenen Bereich und die Schrittweite.",
+      "band-balance": "Die Zahl muss dem festgelegten Ziel entsprechen.",
+      "band-coordplot": "Position oder Graphwerte müssen dem Ziel entsprechen.",
+      "band-evidence": "Der gewählte Satz muss die Aussage direkt belegen.",
+      "band-funcgraph": "Position oder Graphwerte müssen dem Ziel entsprechen.",
+      "stage-register": "Wähle die Antwort, die zur vorgegebenen Lösung passt."
+    },
+    "prompts": {
+      "frame": "Sam hat 3 Beutel mit je 4 Äpfeln. Wie viele Äpfel?",
+      "canvas": "Gehe zum Stern in Zeile {row}, Spalte {column}. Ohne Bewertung.",
+      "slider": "Schätze die Temperatur (°C).",
+      "stepper": "Zähle Gruppen von 0 bis 10.",
+      "number": "Gib ein Halb ein.",
+      "data": "Hunde 6, Katzen 4, Fische 2, Vögel 3.",
+      "sim": "Verfolge das Schmelzen des Eises.",
+      "sort": "Sortiere sechs Tiere nach Land, Wasser oder Luft.",
+      "sequence": "Bringe die Wachstumsphasen der Pflanze in Reihenfolge.",
+      "band": "Beantworte die Aufgabe mit der Aktivität.",
+      "register": "Nutze dieselbe K–5-Szene mit diesem Register.",
+      "stageQuestion": "Wie viele Sterne sind es?"
+    },
+    "stageHints": {
+      "nudge": "Zähle die Sterne.",
+      "strategy": "Berühre beim Zählen jeweils einen Stern.",
+      "showMe": "Es sind drei Sterne."
+    },
+    "evidence": {
+      "claim": "Die Pflanze ist gewachsen.",
+      "one": "Die Pflanze bekam drei Blätter.",
+      "two": "Der Topf ist blau.",
+      "three": "Die Pflanze steht an einem sonnigen Ort."
+    },
+    "pets": {
+      "dogs": "Hunde",
+      "cats": "Katzen",
+      "fish": "Fische",
+      "birds": "Vögel"
+    },
+    "bins": {
+      "land": "Lebt an Land",
+      "water": "Lebt im Wasser",
+      "air": "Fliegt"
+    },
+    "sequence": {
+      "seed": "Samen",
+      "sprout": "Keimling",
+      "flower": "Blüte",
+      "fruit": "Frucht"
+    },
+    "simulationSteps": {
+      "1": "Eis",
+      "2": "Matsch",
+      "3": "Wasser",
+      "4": "Warmes Wasser"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Vorschule–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "Vorschule–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "Vier Äpfel in Gruppe {group}",
+    "canvasPosition": "Zeile {row}, Spalte {column}",
+    "feedback": {
+      "correct": "Das stimmt: 12 Äpfel.",
+      "retry": "Noch nicht — deine Arbeit ist gespeichert. Nutze einen Hinweis.",
+      "numberCorrect": "Richtig."
+    },
+    "hints": {
+      "1": "Zähle einen Beutel, dann addiere die Beutel.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "Abgedeckte Muster",
+    "skill": "Fertigkeit",
+    "response": "Antwort",
+    "levels": {
+      "STANDARD": "Standard",
+      "SUPPORTED": "Unterstützt",
+      "LOW_VERBAL": "Wenig Sprache",
+      "NON_VERBAL": "Kommunikation ohne Sprache",
+      "PRE_SYMBOLIC": "Vorsymbolisch"
+    },
+    "sortAnimals": {
+      "dog": "Hund",
+      "fish": "Fisch",
+      "eagle": "Adler",
+      "frog": "Frosch",
+      "cat": "Katze",
+      "shark": "Hai"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Vorschule–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "Lernregister",
+    "contentBand": "Inhaltsband",
+    "bandStates": {
+      "band-fracline": "Ausgewählter Bruch: 2/4.",
+      "band-angle": "Winkelziel: 90°.",
+      "band-balance": "Waagenziel: x = 3.",
+      "band-coordplot": "Punkt: (4, 3).",
+      "band-evidence": "Belegziel: Pflanzenwachstum.",
+      "band-funcgraph": "Gerade: y = 2x + 1."
+    },
+    "p3": {
+      "prism": "Prisma",
+      "cylinder": "Zylinder",
+      "rightTriangle": "Rechtwinkliges Dreieck",
+      "circle": "Kreis",
+      "contentBand": "Unterrichtliche Inhaltsstufe",
+      "tools": "Werkzeuge",
+      "diagram": "Diagramm",
+      "work": "Deine Arbeit",
+      "table": "Verknüpfte Daten",
+      "item": "Eintrag",
+      "answer": "Antwort (auf {precision} Dezimalstellen runden)",
+      "submit": "Zur Prüfung senden",
+      "hint": "Hinweis",
+      "break": "Pause",
+      "resume": "Fortsetzen",
+      "retained": "Deine Arbeit bleibt während der Pause erhalten.",
+      "unverified": "Noch nicht geprüft.",
+      "verified": "Von der Lektions-Engine geprüft.",
+      "retry": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "calculatorAllowed": "Taschenrechner erlaubt",
+      "calculatorNotAllowed": "In dieser Aufgabe kein Taschenrechner",
+      "phases": "Lernphase",
+      "teach": "Gelöstes Beispiel",
+      "guided": "Angeleitete Übung",
+      "independent": "Selbstständige Übung",
+      "checkPhase": "Zeige dein Wissen",
+      "reflection": "Reflexion",
+      "reflectionPrompt": "Was hat dir geholfen?",
+      "target": "Zielpunkte",
+      "undefined": "Nicht definiert",
+      "zeroPairs": "Nullpaare: {count}",
+      "spread": "Median: {median}; mittlere absolute Abweichung: {mad}",
+      "sampleSpace": "Günstige Ergebnisse: {favourable} von {total}. Versuche: {trials}.",
+      "stepTrial": "Ein Versuch",
+      "resetTrials": "Versuche zurücksetzen",
+      "proofCards": "Aussage- und Begründungskarten",
+      "proofOrder": "Deine Beweisreihenfolge",
+      "undo": "Letzten Schritt zurücknehmen",
+      "nextChoice": "Nächste Auswahl",
+      "selectChoice": "Auswählen",
+      "notation": "Strukturierte Notation",
+      "notationType": "Notationstyp",
+      "first": "Erster Wert",
+      "second": "Zweiter Wert",
+      "fraction": "Bruch",
+      "power": "Potenz",
+      "root": "Quadratwurzel",
+      "subscript": "Tiefstellung",
+      "spokenfraction": "{first} geteilt durch {second}",
+      "spokenpower": "{first} hoch {second}",
+      "spokenroot": "Quadratwurzel aus {first}",
+      "spokensubscript": "{first} tiefgestellt {second}",
+      "workNote": "Halte deine Überlegungen hier fest",
+      "description": "{pattern}. Aktuelle Daten: {state}.",
+      "factor": "Skalierungsfaktor",
+      "angle": "Winkel in Grad",
+      "left": "Links",
+      "right": "Rechts",
+      "sin": "Sinus",
+      "cos": "Kosinus",
+      "ratioTitle": "Verhältnisdarstellungen",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "rationalTitle": "Zahlen mit Vorzeichen",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "equationTitle": "Gleichungswaage",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "functionTitle": "Funktionsstudio",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "geometryTitle": "Geometrisches Messen",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "statisticsTitle": "Verteilungen erkunden",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "probabilityTitle": "Zufallsversuche",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "trigonometryTitle": "Einheitskreis",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "proofTitle": "Beweisbaukasten",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "Behalte deine Arbeit. Vergleiche die Darstellungen und versuche einen weiteren Schritt.",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "Gelöstes Beispiel",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "SWS"
+    },
+    "nova": {
+      "gallery": "Nova: mathematische Lernmuster",
+      "allPatterns": "Alle Lernmuster",
+      "pattern": "Muster",
+      "register": "Altersregister",
+      "density": "Inhaltsdichte",
+      "level": "Unterstützung",
+      "phase": "Lernphase",
+      "stateLabel": "Verbindungsstatus",
+      "locale": "Sprache",
+      "reducedMotion": "Weniger Bewegung",
+      "lowStimulation": "Reizarm",
+      "hear": "Anweisung anhören",
+      "peek": "Objekte zeigen",
+      "hide": "Objekte ausblenden",
+      "hop": "Einen Sprung machen",
+      "check": "Meine Arbeit prüfen",
+      "checking": "Dein Tutor prüft",
+      "recovery": "Deine Arbeit bleibt erhalten. Versuche einen anderen Weg.",
+      "complete": "Du hast einen Weg gefunden. Möchtest du darüber nachdenken?",
+      "offlineDraft": "Deine Arbeit bleibt hier. Verbinde dich zum Prüfen.",
+      "instruction": "Erkunde das Modell. Nutze die Steuerelemente und prüfe deine Arbeit.",
+      "shortInstruction": "Erkunden. Wählen. Prüfen.",
+      "scan": "Partnergestütztes Scannen",
+      "nextChoice": "Nächste Auswahl",
+      "selectChoice": "Dies auswählen",
+      "example": "{tool} — Beispiel {value}",
+      "tools": {
+        "count": "Zählen",
+        "line": "Zahlenstrahlen",
+        "bond": "Teil-Ganzes-Beziehungen",
+        "place": "Stellenwert",
+        "array": "Anordnungen und Division",
+        "tape": "Streifendiagramme",
+        "fraction": "Bruchmodelle",
+        "shape": "Formenwerkstatt",
+        "measure": "Messwerkzeuge",
+        "data": "Daten und Diagramme",
+        "solid": "Fläche, Umfang und Volumen",
+        "machine": "Eingabe-Ausgabe-Maschine"
+      },
+      "fields": {
+        "left": "Linker Teil",
+        "right": "Rechter Teil",
+        "position": "Landeposition",
+        "jump": "Sprungweite",
+        "numerator": "Zähler",
+        "denominator": "Nenner",
+        "answer": "Deine Antwort",
+        "quotient": "Ergebnis der Division",
+        "remainder": "Rest",
+        "partial": "Gruppen entnehmen",
+        "row": "Erfasste Menge"
+      },
+      "panels": {
+        "objects": "Objekte",
+        "frame": "Zehnerfeld",
+        "line": "Zahlenstrahl",
+        "left": "Linker Teil",
+        "right": "Rechter Teil",
+        "whole": "Ganzes",
+        "place": "Stellenwertblöcke",
+        "array": "Anordnung",
+        "remainder": "Rest",
+        "tape": "Streifen",
+        "target": "Gezeigte Menge",
+        "wall": "Bruchmauer",
+        "operation": "Rechenoperation",
+        "fraction": "Dein Bruch",
+        "shapes": "Formen",
+        "bins": "Sortierfelder",
+        "grid": "Koordinatengitter",
+        "clock": "Uhr",
+        "balance": "Waage",
+        "measure": "Messung",
+        "coins": "Münzen",
+        "data": "Datentabelle",
+        "solid": "Einheitsquadrate",
+        "depth": "Schichten",
+        "machine": "Eingabe und Ausgabe",
+        "rule": "Maschinenregel"
+      },
+      "levels": {
+        "STANDARD": "Reguläre Unterstützung",
+        "SUPPORTED": "Mit Unterstützung",
+        "LOW_VERBAL": "Wenig Sprache",
+        "NON_VERBAL": "Ohne Sprache",
+        "PRE_SYMBOLIC": "Vorsymbolische Partnerunterstützung"
+      },
+      "phases": {
+        "teach": "Ein Modell erkunden",
+        "guided": "Gemeinsam versuchen",
+        "independent": "Selbst versuchen",
+        "check": "Arbeit prüfen",
+        "recovery": "Arbeit behalten und erneut versuchen",
+        "break": "Pause; deine Arbeit bleibt hier",
+        "reflection": "Zeigen oder erklären, woher du es weißt",
+        "complete": "Fertig; vor dem Fortfahren nachdenken"
+      },
+      "states": {
+        "ready": "Bereit",
+        "loading": "Modell wird geladen",
+        "saving": "Arbeit wird gespeichert",
+        "saved": "Arbeit gespeichert",
+        "offline": "Offline; weiter erkunden",
+        "reconnecting": "Verbindung wird hergestellt; Entwurf behalten",
+        "resumed": "Mit Entwurf fortgesetzt",
+        "partial": "Einige Inhalte werden noch geladen",
+        "unavailable": "Modell nicht verfügbar; andere Aktivität anfragen",
+        "denied": "Diese Aktivität ist für dieses Konto nicht verfügbar"
+      },
+      "registers": {
+        "prek2": "Vorschule–Klasse 2",
+        "g35": "Klassen 3–5",
+        "g68": "Klassen 6–8",
+        "g912": "Klassen 9–12"
+      },
+      "state": "{value} ausgewählt. Objekt {selected}. Zuordnungen: {placements}",
+      "placeState": "Dargestellter Wert: {value}",
+      "cell": "Objekt {index}",
+      "position": "Markierung bei {value}",
+      "whole": "Ganzes: {value}",
+      "power": "Stelle 10 hoch {power}; Einheitswert {value}",
+      "block": "Block {index}, Wert {value}",
+      "bundle": "Zehn Einheiten von {value} bündeln",
+      "unbundle": "Eine größere Einheit in zehn von {value} zerlegen",
+      "takeGroups": "Diese Gruppen entnehmen",
+      "part": "Teil {index} von {value}",
+      "fractionPart": "{numerator} durch {denominator}",
+      "calculation": "Rechnung: {a}/{b} {operation} {c}/{d}",
+      "gridCell": "Gitter: x {column}, y {row}",
+      "bin": "Sortierfeld {index}",
+      "measureValue": "Messwert {value} {unit}",
+      "coin": "Münzwert {value} Cent",
+      "dataRow": "Kategorie {index}: {value}",
+      "layers": "{value} Schichten",
+      "machineRow": "Zeile {index}, Eingabe {value}",
+      "decrease": "{label} verringern",
+      "increase": "{label} erhöhen",
+      "diagram": "Mathematische Darstellung. Das beschriftete Modell und die Bedienelemente darunter geben die Werte an.",
+      "clockReading": "Uhrzeit: {value} Minuten nach Mitternacht",
+      "tasks": {
+        "count": "Berühre jedes Objekt einmal. Fülle im Feld einen Platz pro Objekt. Du steuerst das Ein- und Ausblenden.",
+        "line": "Beginne bei der markierten Zahl. Springe bis {target}.",
+        "bond": "Zerlege das Ganze in zwei Teile. Es gibt mehrere Wege.",
+        "place": "Baue die gezeigte Zahl mit Stellenwertblöcken. Bündeln verändert den Wert nicht.",
+        "array": "Bestimme die Gesamtmenge oder teile in die gezeigten gleich großen Gruppen und notiere den Rest.",
+        "tape": "Finde den fehlenden Streifenteil. Jeder kleine Abschnitt zählt eine Einheit.",
+        "fraction": "Stelle die gezeigte Menge oder das Rechenergebnis als Bruch dar. Gleichwertige Brüche gelten.",
+        "shape": "Sortiere Kreis, Dreieck, Quadrat. Bedecke den Umriss, spiegle an der Mitte oder markiere (2, 2).",
+        "measure": "Bestimme den Unterschied bei Längen und Waage. Lies die Uhr in Minuten nach Mitternacht, zähle Münzen oder lies das Messgerät.",
+        "data": "Lies jede Kategorie. Notiere die Menge in derselben Reihenfolge.",
+        "solid": "Zähle Einheitsquadrate für die Fläche, Randlängen für den Umfang oder Würfel aller Schichten für das Volumen.",
+        "machine": "Nutze die angezeigte Regel für jede Ausgabe."
+      },
+      "shapes": {
+        "circle": "Kreis",
+        "triangle": "Dreieck",
+        "square": "Quadrat"
+      },
+      "rules": {
+        "add": "{value} addieren",
+        "multiply": "Mit {value} multiplizieren"
+      },
+      "units": {
+        "unit": "{value, plural, one {Einheit} other {Einheiten}}",
+        "cm": "{value, plural, one {Zentimeter} other {Zentimeter}}",
+        "inch": "{value, plural, one {Zoll} other {Zoll}}",
+        "gram": "{value, plural, one {Gramm} other {Gramm}}",
+        "millilitre": "{value, plural, one {Milliliter} other {Milliliter}}",
+        "minute": "{value, plural, one {Minute} other {Minuten}}",
+        "degree": "{value, plural, one {Grad} other {Grad}}",
+        "cent": "{value, plural, one {Cent} other {Cent}}"
+      }
+    }
   }
 }

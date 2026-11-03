@@ -45,4 +45,49 @@ describe("resolveMotionFlags", () => {
     });
     expect(minimal).toEqual(resolveMotionFlags({ prefersReducedMotion: true, band: "k5" }));
   });
+
+  it("a g912 learner keeps a k5 scene in the quiet register", () => {
+    const flags = resolveMotionFlags({
+      prefersReducedMotion: false,
+      band: "k5",
+      register: "g912",
+    });
+    expect(flags.bobEnabled).toBe(false);
+    expect(flags.particleCap).toBe(STAGE_MOTION.celebrationParticleCapBand912);
+  });
+
+  it("a prek2 learner keeps a 9-12 scene out of the quiet register", () => {
+    const flags = resolveMotionFlags({
+      prefersReducedMotion: false,
+      band: "9-12",
+      register: "prek2",
+    });
+    expect(flags.bobEnabled).toBe(true);
+    expect(flags.particleCap).toBe(STAGE_MOTION.celebrationParticleCap);
+  });
+
+  it("reduced motion wins over every learner register", () => {
+    for (const register of ["prek2", "g35", "g68", "g912"] as const) {
+      const flags = resolveMotionFlags({
+        prefersReducedMotion: true,
+        band: "k5",
+        register,
+      });
+      expect(flags.bobEnabled, register).toBe(false);
+      expect(flags.particleCap, register).toBe(0);
+      expect(flags.loadingDriftEnabled, register).toBe(false);
+      expect(flags.themeCrossfadeMs, register).toBe(0);
+      expect(flags.wrongWiggleMs, register).toBe(0);
+
+      const minimal = resolveMotionFlags({
+        prefersReducedMotion: false,
+        band: "k5",
+        register,
+        motionBudget: "minimal",
+      });
+      expect(minimal.bobEnabled, register).toBe(false);
+      expect(minimal.particleCap, register).toBe(0);
+      expect(minimal.loadingDriftEnabled, register).toBe(false);
+    }
+  });
 });

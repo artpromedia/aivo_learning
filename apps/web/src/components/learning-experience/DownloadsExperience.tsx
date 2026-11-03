@@ -29,8 +29,11 @@ export function DownloadsExperience({ learnerId, enabled }: { learnerId: string;
   if (!enabled || failed) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner" />;
   if (!catalog) return <main className="p-5"><p role="status">{t("loading")}</p></main>;
   const web = catalog.platforms.web;
-  return <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
-    <h1 className="text-2xl font-black">{t("title")}</h1>
+  return <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+    <header className="border-b border-subtle pb-6">
+      <h1 className="font-heading text-2xl font-semibold">{t("title")}</h1>
+      <p className="mt-2 max-w-prose text-sm text-muted">{t("purpose")}</p>
+      </header>
     <section className="rounded-2xl border border-default bg-card p-5" data-offline-support={web.support}>
       <h2 className="font-bold">{t("webLimited")}</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5">

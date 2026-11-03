@@ -10,6 +10,7 @@ import * as api from "@/lib/api";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
+import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 export function TherapistSettingsClient({ user }: { user: User }) {
   const t = useTranslations("therapist.settings");
@@ -48,13 +49,12 @@ export function TherapistSettingsClient({ user }: { user: User }) {
   ];
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle")} />
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
-          <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
+          <div className="rounded-lg border border-default bg-card p-[22px] ">
             <div className="mb-[18px] flex items-start justify-between gap-3">
               <div>
                 <div className="font-heading text-lg font-bold text-ink">{t("profileTitle")}</div>
@@ -63,7 +63,7 @@ export function TherapistSettingsClient({ user }: { user: User }) {
               <button type="button" onClick={openEdit} className="rounded-md border border-subtle bg-card px-3.5 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
             </div>
             <div className="flex items-start gap-5">
-              <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-pink-700 font-heading text-xl font-bold text-white">
+              <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-action font-heading text-xl font-bold text-action-fg">
                 {initials || <UserRound className="size-6" aria-hidden />}
               </span>
               <div className="grid flex-1 gap-4 sm:grid-cols-2">
@@ -77,30 +77,30 @@ export function TherapistSettingsClient({ user }: { user: User }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
+          <div className="rounded-lg border border-default bg-card p-[22px] ">
             <div className="font-heading text-base font-bold text-ink">{t("billingTitle")}</div>
             <p className="mb-4 mt-1 text-sm leading-relaxed text-muted">Billing access is managed through the parent or organization billing service.</p>
-            <div className="flex flex-wrap items-center gap-4 rounded-lg border border-subtle bg-surface px-4 py-3.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-md bg-pink-50">
-                <CreditCard className="size-5 text-pink-700" aria-hidden />
+            <div className="flex flex-wrap items-center gap-4 rounded-lg border border-subtle bg-card px-4 py-3.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-md bg-card">
+                <CreditCard className="size-5 text-action" aria-hidden />
               </span>
               <div className="min-w-[180px] flex-1">
                 <div className="text-sm font-extrabold text-ink">{t("invoicingTitle")}</div>
                 <div className="text-xs text-muted">No therapist self-service invoice data is exposed on this surface.</div>
               </div>
-              <button type="button" onClick={() => setBillingOpen(true)} className="rounded-md bg-pink-700 px-4 py-2.5 text-sm font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("manage")}</button>
+              <button type="button" onClick={() => setBillingOpen(true)} className="rounded-sm bg-action px-4 py-2.5 text-sm font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{t("manage")}</button>
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-pink-200 bg-pink-50/60 p-5">
-          <div className="mb-2 font-heading text-base font-bold text-pink-800">{t("twoWaysTitle")}</div>
+        <div className="rounded-lg border border-default bg-card p-5">
+          <div className="mb-2 font-heading text-base font-bold text-ink">{t("twoWaysTitle")}</div>
           {[t("twoWaysDistrict"), t("twoWaysParent")].map((line) => {
             const idx = line.indexOf(":");
             const label = line.slice(0, idx);
             const rest = line.slice(idx + 1);
             return (
-              <p key={label} className="mb-2.5 text-xs leading-relaxed text-pink-900/80 last:mb-0">
+              <p key={label} className="mb-2.5 text-xs leading-relaxed text-ink-2 last:mb-0">
                 <b>{label}:</b>{rest}
               </p>
             );
@@ -116,18 +116,18 @@ export function TherapistSettingsClient({ user }: { user: User }) {
         footer={
           <>
             <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface">{tc("actions.cancel")}</button>
-            <button type="button" onClick={saveProfile} disabled={saving} className="rounded-md bg-pink-700 px-4 py-2 text-sm font-extrabold text-white hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
+            <button type="button" onClick={saveProfile} disabled={saving} className="rounded-sm bg-action px-4 py-2 text-sm font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-60">{tc("actions.save")}</button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
           <div>
             <Label htmlFor="therapist-name">{t("name")}</Label>
-            <Input id="therapist-name" value={draft.name} onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))} />
+            <Input id="therapist-name" containerClassName="border-default bg-card focus-within:border-action focus-within:ring-0" value={draft.name} onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))} />
           </div>
           <div>
             <Label htmlFor="therapist-email">Email</Label>
-            <Input id="therapist-email" type="email" value={draft.email} onChange={(e) => setDraft((p) => ({ ...p, email: e.target.value }))} />
+            <Input id="therapist-email" type="email" containerClassName="border-default bg-card focus-within:border-action focus-within:ring-0" value={draft.email} onChange={(e) => setDraft((p) => ({ ...p, email: e.target.value }))} />
           </div>
         </div>
       </Modal>
@@ -138,16 +138,16 @@ export function TherapistSettingsClient({ user }: { user: User }) {
         title={t("billingTitle")}
         description="Billing access is managed through the parent or organization billing service."
         icon={
-          <span className="grid size-12 place-items-center rounded-lg bg-pink-50">
-            <CreditCard className="size-6 text-pink-700" aria-hidden />
+          <span className="grid size-12 place-items-center rounded-lg bg-card">
+            <CreditCard className="size-6 text-action" aria-hidden />
           </span>
         }
         footer={
-          <button type="button" onClick={() => setBillingOpen(false)} className="rounded-md bg-pink-700 px-4 py-2 text-sm font-extrabold text-white hover:brightness-105">{tc("actions.done")}</button>
+          <button type="button" onClick={() => setBillingOpen(false)} className="rounded-sm bg-action px-4 py-2 text-sm font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{tc("actions.done")}</button>
         }
       >
         <dl className="flex flex-col gap-3">
-          <div className="flex items-center justify-between rounded-lg border border-subtle bg-surface px-4 py-3">
+          <div className="flex items-center justify-between rounded-lg border border-subtle bg-card px-4 py-3">
             <dt className="text-sm font-extrabold text-ink">{t("invoicingTitle")}</dt>
             <dd className="text-sm font-bold text-muted">Managed outside therapist settings</dd>
           </div>
@@ -156,6 +156,6 @@ export function TherapistSettingsClient({ user }: { user: User }) {
 
       {/* Linked sign-in identities — same surface as mobile Settings */}
       <ConnectedAccountsPanel />
-    </div>
+    </CarePage>
   );
 }

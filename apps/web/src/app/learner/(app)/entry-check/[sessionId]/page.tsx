@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { EntryCheckClient } from "@/components/learner/entry-check/EntryCheckClient";
@@ -16,8 +17,10 @@ export default async function EntryCheckPage({
   if (!user) redirect("/signin");
   const { sessionId } = await params;
   return (
+    <div className={styles.page}>
     <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page, var(--canvas))" }}>
       <EntryCheckClient learnerId={user.id} sessionId={sessionId} />
     </main>
+      </div>
   );
 }

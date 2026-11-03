@@ -1888,7 +1888,8 @@
         "mastered": "Feito",
         "current": "Você está aqui",
         "next": "Em seguida"
-      }
+      },
+      "purpose": "Acompanhe as etapas que você praticou com seu tutor."
     },
     "safeSpace": "Espaço seguro",
     "home": {
@@ -2230,7 +2231,8 @@
         "sel": "Sentimentos",
         "slp": "Fala (SLP)"
       },
-      "title": "Experiências de intervenção"
+      "title": "Experiências de intervenção",
+      "purpose": "Escolha as ferramentas que ajudam você a praticar do seu jeito."
     },
     "calm": {
       "back": "Início",
@@ -2471,7 +2473,8 @@
         "scratchpad": "Rascunho"
       },
       "title": "Superfícies de trabalho",
-      "tryAgain": "— quase lá, tente novamente"
+      "tryAgain": "— quase lá, tente novamente",
+      "purpose": "Escolha uma superfície para desenhar, explorar formas ou trabalhar com números."
     },
     "settings": {
       "title": "Configurações",
@@ -3076,6 +3079,36 @@
           "unverifiedLabel": "Ainda não verificado",
           "retrySend": "Enviar de novo",
           "unverifiedOnline": "Ainda não verificado: não conseguimos sincronizar. Seu trabalho continua aqui. Envie de novo quando quiser."
+        },
+        "kit": {
+          "title": "Área de trabalho",
+          "play": "Reproduzir",
+          "pause": "Pausar",
+          "step": "Avançar",
+          "reset": "Reiniciar",
+          "reducedMotion": "O movimento reduzido está ativado. Use Avançar para progredir passo a passo.",
+          "value": "Valor",
+          "invalidNumber": "Insira um número neste formato.",
+          "sortBins": "Separe os itens nas categorias",
+          "scan": {
+            "nextChoice": "Próxima opção",
+            "select": "Selecionar",
+            "choiceHighlighted": "Opção atual: {label}"
+          },
+          "tapPlace": "Selecione um item e depois o lugar onde ele pertence.",
+          "check": "Verificar",
+          "tryAgain": "Seu trabalho continua aqui. Você pode tentar outra resposta.",
+          "sequence": "Coloque estas etapas em ordem",
+          "moveUp": "Mover para cima",
+          "moveDown": "Mover para baixo",
+          "canvasPosition": "Posição da tela",
+          "chartDescription": "Descrição do gráfico",
+          "previous": "Anterior",
+          "next": "Próximo",
+          "slider": "Escolha um valor",
+          "stepper": "Ajuste o valor",
+          "table": "Tabela de dados",
+          "chart": "Gráfico de dados"
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
@@ -7761,7 +7794,8 @@
       "gradebook": "Diário de classe",
       "quizzes": "Questionários",
       "classroomSync": "Sincronização de turma",
-      "reviewQueue": "Fila de revisão"
+      "reviewQueue": "Fila de revisão",
+      "messagesSubtitle": "Envie mensagens às famílias dos alunos da sua turma."
     },
     "assignments": {
       "addCategory": "Adicionar categoria",
@@ -7771,6 +7805,7 @@
       "enterScores": "Inserir notas",
       "gradesTitle": "Notas",
       "maxPoints": "Pontos máximos",
+      "pointsValue": "{points} pontos",
       "newAssignment": "Nova tarefa",
       "noAssignments": "Ainda não há tarefas — crie uma para começar a avaliar.",
       "noGrades": "Insira algumas notas para ver as notas calculadas.",
@@ -7910,6 +7945,11 @@
       "copyFailed": "Não foi possível copiar o link — você pode selecioná-lo e copiá-lo manualmente"
     },
     "calendar": {
+      "previousMonth": "Mês anterior",
+      "nextMonth": "Próximo mês",
+      "upcoming": "Próximos eventos",
+      "empty": "Nenhum evento agendado",
+      "emptyBody": "As revisões do PEI, as aulas e os prazos dos convites aparecerão aqui.",
       "events": [
         {
           "kind": "lições",
@@ -8157,9 +8197,21 @@
       "school": "Escola",
       "schoolValue": "Primária Lincoln",
       "subtitle": "Seu perfil e preferências da turma.",
-      "title": "Configurações"
+      "title": "Configurações",
+      "email": "E-mail",
+      "notConfigured": "Não configurado",
+      "notAssigned": "Não atribuído"
     },
     "students": {
+      "addLearner": "Adicionar estudante",
+      "goals": "Metas",
+      "enrollment": "Matrícula",
+      "parent": "Responsável",
+      "sources": {
+        "classroom": "Distrito escolar",
+        "parent_invite": "Convite do responsável",
+        "both": "Distrito + responsável"
+      },
       "colActive": "Última atividade",
       "colIep": "IEP",
       "colMastery": "Domínio",
@@ -8171,7 +8223,12 @@
       "iepYes": "IEP",
       "open": "Abrir",
       "subtitle": "Sua lista do 2º ano · {count} alunos",
-      "title": "Alunos"
+      "title": "Alunos",
+      "provision": {
+        "back": "Alunos",
+        "title": "Adicionar um aluno",
+        "description": "Cadastre um aluno e convide o responsável para concluir a configuração inicial. O aluno é adicionado automaticamente à sua lista de acompanhamento."
+      }
     },
     "syllabus": {
       "aligned": "Alinhado",
@@ -15052,6 +15109,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Boas-vindas ao Aivo Learning",
       "actionError": "Não foi possível concluir isso. Tente novamente.",
       "acceptCta": "Aceitar e entrar na equipe",
       "acceptedBody": "Bem-vindo(a) — agora você está apoiando {learner} como {role}. {inviter} foi notificado(a).",
@@ -22755,7 +22813,9 @@
     "footer": "© Aivo Learning · Acesso de cuidador para {learner}",
     "goals": {
       "empty": "Nenhuma meta para exibir",
+      "sectionTitle": "Metas atuais",
       "subtitle": "Metas de aprendizagem de {learner}. Somente leitura — apenas o responsável e a equipe de cuidado podem editar.",
+      "statusUnknown": "Progresso ainda não informado",
       "title": "Metas"
     },
     "home": {
@@ -22910,8 +22970,8 @@
       "masteryTitle": "Domínio por disciplina",
       "subtitle": "Como {learner} está evoluindo nas disciplinas. Compartilhado por {inviter}.",
       "title": "Progresso",
-      "winBody": "A leitura de {learner} subiu 18 pontos — o melhor avanço até agora. Diga que você está orgulhoso!",
-      "winTitle": "Conquista da semana 🎉"
+      "winBody": "Para {learner}, estes destaques refletem atividades de aprendizagem registradas, não ganhos medidos.",
+      "winTitle": "Atividades para observar"
     },
     "reports": {
       "empty": "Nenhum relatório ainda",
@@ -23346,7 +23406,8 @@
         "services": "Serviços",
         "staff": "Equipe responsável",
         "review": "Revisar datas",
-        "submit": "Revisar e enviar"
+        "submit": "Revisar e enviar",
+        "dates": "Datas"
       },
       "learner": {
         "title": "Para qual aluno é este IEP?",
@@ -23574,7 +23635,10 @@
           "deadline": "Prazo",
           "consent": "Consentimento",
           "signature": "Assinatura",
-          "decision": "Decisão"
+          "decision": "Decisão",
+          "meeting": "Reunião",
+          "recommendation": "Recomendação",
+          "evidence": "Evidência"
         },
         "dueDate": "— vence em {date}",
         "evidenceUnavailable": "A disponibilidade de evidência não pôde ser consultada — {reason}.",
@@ -23988,7 +24052,8 @@
           "amendment": "Emenda",
           "records_release": "Liberação de registros",
           "excusal": "Dispensa de um membro da equipe",
-          "medicaid_billing": "Faturamento pelo Medicaid"
+          "medicaid_billing": "Faturamento pelo Medicaid",
+          "services": "Serviços"
         },
         "picker": {
           "title": "Recomendação que esta alteração decide",
@@ -27634,6 +27699,9 @@
       "title": "Aprendizagem adaptativa",
       "subtitle": "Como está a aprendizagem adaptativa de {learner} — apenas fatos agregados, compartilhados para a sua função de cuidado.",
       "therapistSubtitle": "Uma visão limitada à sua carga de casos sobre a aprendizagem adaptativa deste cliente — apenas fatos agregados.",
+      "placementSectionTitle": "Apoios à aprendizagem",
+      "overviewSectionTitle": "Visão geral da aprendizagem adaptativa",
+      "evidenceSectionTitle": "Compartilhar uma observação",
       "noLearnerTitle": "Nenhum aluno selecionado",
       "noLearnerBody": "Assim que um aluno que você apoia for selecionado, a visão geral adaptativa dele aparece aqui."
     },
@@ -27797,6 +27865,7 @@
       "whatChanged": "O que mudou nesta versão →",
       "allVersions": "Todas as versões anteriores →",
       "onThisPage": "Nesta página",
+      "tableRegionLabel": "Tabela rolável",
       "changesTitle": "Alterações na versão {version} · {date}"
     },
     "privacy": {
@@ -29932,7 +30001,8 @@
       "reasonStorageEvicted": "O armazenamento do navegador pode ser removido.",
       "reasonNoBackgroundDownload": "Os downloads não continuam em segundo plano.",
       "reasonRestartNotGuaranteed": "A reinicialização offline não é garantida.",
-      "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador."
+      "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador.",
+      "purpose": "Mantenha os materiais de aprendizagem selecionados disponíveis quando estiver offline."
     }
   },
   "oversight": {
@@ -30684,5 +30754,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "Tarefas por domínio",
+      "card": "Tarefa de domínio sintética",
+      "answerRule": "As respostas são enviadas ao servidor para avaliação.",
+      "listen": "Ouvir a instrução",
+      "showTyping": "Mostrar resposta digitada",
+      "hideTyping": "Ocultar resposta digitada",
+      "partnerNote": "Uma pessoa parceira pode apontar as opções e aguardar seu sinal.",
+      "singleSwitch": "Acesso com um único botão: aguarde o destaque e faça a seleção.",
+      "hearWord": "Ouvir a palavra",
+      "wordsAria": "Palavras para escolher",
+      "listenThenTapWord": "Ouça e toque na palavra que você ouvir.",
+      "hearMyChoice": "Ouvir minha escolha",
+      "hearSentence": "Ouvir a frase {n}",
+      "hearMessage": "Ouvir a mensagem",
+      "hearChoice": "Ouvir: {label}",
+      "typeInstead": "Digitar em vez disso",
+      "nextChoice": "Próxima opção",
+      "selectChoice": "Selecionar",
+      "choicePosition": "Opção {n} de {total}: {label}",
+      "partPosition": "Parte {n} de {total}: {label}",
+      "back": "Voltar",
+      "next": "Próximo",
+      "schemaTitles": {
+        "domain-nova-ratio": "Tabelas de razão · NOVA-RATIO@v1",
+        "domain-sage-dec": "Decodificação · SAGE-DEC@v1",
+        "domain-sage-flu": "Fluência · SAGE-FLU@v1",
+        "domain-sage-comp": "Compreensão · SAGE-COMP@v1",
+        "domain-sage-wri": "Expressão escrita · SAGE-WRI@v1",
+        "domain-echo-comm": "Comunicação funcional · ECHO-COMM@v1",
+        "domain-pixel-code": "Programação · PIXEL-CODE@v1",
+        "domain-muse-proc": "Processo criativo · MUSE-PROC@v1",
+        "domain-spark-poe": "Previsão · SPARK-POE@v1",
+        "domain-chr-seq": "Sequência histórica · CHR-SEQ@v1",
+        "domain-chr-src": "Análise de fontes · CHR-SRC@v1",
+        "domain-atl-map": "Raciocínio com mapas · ATL-MAP@v1",
+        "domain-cad-beat": "Ritmo e compasso · CAD-BEAT@v1",
+        "domain-cad-note": "Notação · CAD-NOTE@v1",
+        "domain-vig-hlth": "Bem-estar · VIG-HLTH@v1",
+        "domain-ling-l": "Escuta · LING-L@v1",
+        "domain-ling-r": "Leitura · LING-R@v1",
+        "domain-ling-s": "Fala · LING-S@v1",
+        "domain-ling-w": "Escrita · LING-W@v1",
+        "domain-frg-out": "Produção · FRG-OUT@v1",
+        "domain-frg-proc": "Processo · FRG-PROC@v1",
+        "domain-comp-seq": "Sequência cotidiana · COMP-SEQ@v1",
+        "domain-har-id": "Sentimentos e identidade · HAR-ID@v1",
+        "domain-nova-wp": "Problemas escritos · NOVA-WP@v1",
+        "domain-lang-sent": "Formação de frases · LANG-SENT@v1",
+        "domain-lang-tense": "Tempo e referência temporal · LANG-TENSE@v1"
+      }
+    },
+    "title": "Padrões de aprendizagem",
+    "description": "Explore interações de aprendizagem acessíveis e reutilizáveis.",
+    "submissionReceived": "Resposta recebida — o mecanismo da aula verifica em uma sessão real.",
+    "backToDesignSystem": "Voltar ao sistema de design",
+    "openRoute": "Abrir a galeria completa",
+    "controls": "Controles da galeria",
+    "pattern": "Padrão",
+    "allPatterns": "Todos os padrões",
+    "register": "Registro",
+    "density": "Densidade",
+    "level": "Nível de funcionamento",
+    "reducedMotion": "Reduzir movimento",
+    "lowStimulation": "Baixa estimulação",
+    "locale": "Idioma",
+    "answerRule": "Regra determinística de resposta",
+    "currentState": "Estado atual",
+    "hint": "Dica visível",
+    "showHint": "Mostrar dica",
+    "audioFirst": "Rótulos com imagem e áudio primeiro",
+    "singleSwitch": "Varredura com um único acionador",
+    "partnerNote": "Nota com apoio de outra pessoa",
+    "causeEffect": "Um alvo de causa e efeito",
+    "levelGuidance": {
+      "STANDARD": "Sem apoio adicional.",
+      "SUPPORTED": "Menos opções e uma dica são exibidas.",
+      "LOW_VERBAL": "Imagens e rótulos falados vêm primeiro.",
+      "NON_VERBAL": "Use um único acionador: as opções se iluminam uma de cada vez; selecione quando sua opção estiver iluminada.",
+      "partnerNote": "Um parceiro pode apontar para cada opção e aguardar o sinal do estudante.",
+      "PRE_SYMBOLIC": "Um alvo grande: qualquer toque faz algo acontecer."
+    },
+    "stateLabels": {
+      "frameAnswer": "Sua resposta: {value}",
+      "canvasSelection": "Célula selecionada: {value}",
+      "sliderValue": "Valor do controle: {value}",
+      "stepperValue": "Contagem: {value}",
+      "parsedValue": "Valor interpretado: {value}",
+      "dataSummary": "Valores da tabela — Cães: {dogs}, Gatos: {cats}, Peixes: {fish}, Pássaros: {birds}.",
+      "simulationStep": "Estado atual: {value}",
+      "sequence": "Ordem atual: {value}",
+      "sortPlaced": "{placed} de {total} posicionados.",
+      "evidenceSelection": "Seleção de evidência: escolha uma frase que apoie a afirmação.",
+      "register": "Registro do estudante: {register}."
+    },
+    "coverageOnly": "Somente registro de cobertura; protótipo planejado.",
+    "prompt": "Enunciado",
+    "toolRail": "Barra de ferramentas",
+    "supportRail": "Barra de apoio",
+    "first": "Primeiro",
+    "second": "Segundo",
+    "third": "Terceiro",
+    "groups": {
+      "kit": "Kit de bancada",
+      "band": "Atividades por faixa",
+      "stage": "Registro do estudante"
+    },
+    "cards": {
+      "kit-frame": "Estrutura da bancada",
+      "kit-canvas": "Tela",
+      "kit-slider": "Controle de temperatura",
+      "kit-stepper": "Contador de grupos",
+      "kit-number": "Entrada numérica",
+      "kit-data": "Dados de animais",
+      "kit-sim": "Simulação do gelo derretendo",
+      "kit-sort": "Classificação de animais",
+      "kit-sequence": "Sequência da planta",
+      "band-fracline": "Reta numérica",
+      "band-angle": "Ferramenta de ângulo",
+      "band-balance": "Balança",
+      "band-coordplot": "Plano de coordenadas",
+      "band-evidence": "Evidência no texto",
+      "band-funcgraph": "Gráfico de função",
+      "stage-register": "Registro do estudante"
+    },
+    "rules": {
+      "kit-frame": "A resposta numérica deve corresponder ao alvo definido.",
+      "kit-canvas": "A célula selecionada é registrada; o desenho não é avaliado.",
+      "kit-slider": "Use o intervalo e o passo indicados.",
+      "kit-stepper": "Use o intervalo e o passo indicados.",
+      "kit-number": "A resposta numérica deve corresponder ao alvo definido.",
+      "kit-data": "O gráfico reflete exatamente a tabela.",
+      "kit-sim": "Cada etapa avança o estado de forma determinística.",
+      "kit-sort": "Cada item deve corresponder a uma categoria ou ordem aceita.",
+      "kit-sequence": "Cada item deve corresponder a uma categoria ou ordem aceita.",
+      "band-fracline": "Use o intervalo e o passo indicados.",
+      "band-angle": "Use o intervalo e o passo indicados.",
+      "band-balance": "A resposta numérica deve corresponder ao alvo definido.",
+      "band-coordplot": "A posição ou os valores do gráfico devem corresponder ao alvo.",
+      "band-evidence": "A frase escolhida deve apoiar diretamente a afirmação.",
+      "band-funcgraph": "A posição ou os valores do gráfico devem corresponder ao alvo.",
+      "stage-register": "Escolha a opção que corresponde à resposta esperada."
+    },
+    "prompts": {
+      "frame": "Sam tem 3 sacos com 4 maçãs cada. Quantas maçãs há?",
+      "canvas": "Vá até a estrela na linha {row}, coluna {column}. Não há pontuação.",
+      "slider": "Estime a temperatura (°C).",
+      "stepper": "Conte grupos de 0 a 10.",
+      "number": "Digite um meio.",
+      "data": "Cães 6, gatos 4, peixes 2, pássaros 3.",
+      "sim": "Avance pelas etapas do gelo derretendo.",
+      "sort": "Classifique seis animais: terra, água ou ar.",
+      "sequence": "Coloque as etapas do crescimento da planta em ordem.",
+      "band": "Responda usando a atividade.",
+      "register": "Use a mesma cena K–5 neste registro.",
+      "stageQuestion": "Quantas estrelas há?"
+    },
+    "stageHints": {
+      "nudge": "Conte as estrelas.",
+      "strategy": "Toque em uma estrela de cada vez enquanto conta.",
+      "showMe": "Há três estrelas."
+    },
+    "evidence": {
+      "claim": "A planta cresceu.",
+      "one": "A planta ganhou três folhas.",
+      "two": "O vaso é azul.",
+      "three": "A planta está em um lugar ensolarado."
+    },
+    "pets": {
+      "dogs": "Cães",
+      "cats": "Gatos",
+      "fish": "Peixes",
+      "birds": "Pássaros"
+    },
+    "bins": {
+      "land": "Vive em terra",
+      "water": "Vive na água",
+      "air": "Voa"
+    },
+    "sequence": {
+      "seed": "Semente",
+      "sprout": "Broto",
+      "flower": "Flor",
+      "fruit": "Fruto"
+    },
+    "simulationSteps": {
+      "1": "Gelo",
+      "2": "Gelo derretido",
+      "3": "Água",
+      "4": "Água morna"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Pré-escola–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "Pré-escola–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "Quatro maçãs no grupo {group}",
+    "canvasPosition": "Linha {row}, coluna {column}",
+    "feedback": {
+      "correct": "Isso mesmo: 12 maçãs.",
+      "retry": "Ainda não — seu trabalho foi salvo. Tente uma dica.",
+      "numberCorrect": "Correto."
+    },
+    "hints": {
+      "1": "Conte um saco e depois some os sacos.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "Padrões atendidos",
+    "skill": "Habilidade",
+    "response": "Resposta",
+    "levels": {
+      "STANDARD": "Padrão",
+      "SUPPORTED": "Apoiado",
+      "LOW_VERBAL": "Pouca fala",
+      "NON_VERBAL": "Não verbal",
+      "PRE_SYMBOLIC": "Pré-simbólico"
+    },
+    "sortAnimals": {
+      "dog": "Cão",
+      "fish": "Peixe",
+      "eagle": "Águia",
+      "frog": "Sapo",
+      "cat": "Gato",
+      "shark": "Tubarão"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Pré-escola–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "Registro do estudante",
+    "contentBand": "Faixa de conteúdo",
+    "bandStates": {
+      "band-fracline": "Fração selecionada: 2/4.",
+      "band-angle": "Ângulo alvo: 90°.",
+      "band-balance": "Alvo da balança: x = 3.",
+      "band-coordplot": "Ponto: (4, 3).",
+      "band-evidence": "Evidência alvo: crescimento da planta.",
+      "band-funcgraph": "Reta: y = 2x + 1."
+    },
+    "p3": {
+      "prism": "Prisma",
+      "cylinder": "Cilindro",
+      "rightTriangle": "Triângulo retângulo",
+      "circle": "Círculo",
+      "contentBand": "Nível instrucional do conteúdo",
+      "tools": "Ferramentas",
+      "diagram": "Diagrama",
+      "work": "Seu trabalho",
+      "table": "Dados vinculados",
+      "item": "Item",
+      "answer": "Resposta (arredonde para {precision} casas decimais)",
+      "submit": "Enviar para verificar",
+      "hint": "Dica",
+      "break": "Fazer uma pausa",
+      "resume": "Continuar",
+      "retained": "Seu trabalho fica salvo durante a pausa.",
+      "unverified": "Ainda não verificado.",
+      "verified": "Verificado pelo motor da lição.",
+      "retry": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "calculatorAllowed": "Calculadora permitida",
+      "calculatorNotAllowed": "Esta atividade não usa calculadora",
+      "phases": "Fase da lição",
+      "teach": "Exemplo resolvido",
+      "guided": "Prática guiada",
+      "independent": "Prática independente",
+      "checkPhase": "Mostre o que sabe",
+      "reflection": "Reflexão",
+      "reflectionPrompt": "O que ajudou você?",
+      "target": "Pontos-alvo",
+      "undefined": "Não definido",
+      "zeroPairs": "Pares de zero: {count}",
+      "spread": "Mediana: {median}; desvio absoluto médio: {mad}",
+      "sampleSpace": "Resultados favoráveis: {favourable} de {total}. Tentativas: {trials}.",
+      "stepTrial": "Uma tentativa",
+      "resetTrials": "Reiniciar tentativas",
+      "proofCards": "Cartões de afirmação e justificativa",
+      "proofOrder": "Ordem da sua demonstração",
+      "undo": "Desfazer último passo",
+      "nextChoice": "Próxima opção",
+      "selectChoice": "Selecionar opção",
+      "notation": "Notação estruturada",
+      "notationType": "Tipo de notação",
+      "first": "Primeiro valor",
+      "second": "Segundo valor",
+      "fraction": "Fração",
+      "power": "Potência",
+      "root": "Raiz quadrada",
+      "subscript": "Subscrito",
+      "spokenfraction": "{first} dividido por {second}",
+      "spokenpower": "{first} elevado a {second}",
+      "spokenroot": "Raiz quadrada de {first}",
+      "spokensubscript": "{first} subscrito {second}",
+      "workNote": "Registre seu raciocínio aqui",
+      "description": "{pattern}. Dados atuais: {state}.",
+      "factor": "Fator de escala",
+      "angle": "Ângulo em graus",
+      "left": "Esquerda",
+      "right": "Direita",
+      "sin": "Seno",
+      "cos": "Cosseno",
+      "ratioTitle": "Representações de razões",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "rationalTitle": "Números com sinal",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "equationTitle": "Equilíbrio de equações",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "functionTitle": "Estúdio de funções",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "geometryTitle": "Medidas geométricas",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "statisticsTitle": "Explorador de distribuições",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "probabilityTitle": "Tentativas de probabilidade",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "trigonometryTitle": "Círculo unitário",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "proofTitle": "Construtor de demonstrações",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "Mantenha seu trabalho. Compare as representações e tente outro passo.",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "Exemplo resolvido",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "LAL"
+    },
+    "nova": {
+      "gallery": "Padrões de aprendizagem matemática Nova",
+      "allPatterns": "Todos os padrões",
+      "pattern": "Padrão",
+      "register": "Registro etário",
+      "density": "Densidade do conteúdo",
+      "level": "Apoio de acesso",
+      "phase": "Fase de aprendizagem",
+      "stateLabel": "Estado da conexão",
+      "locale": "Idioma",
+      "reducedMotion": "Movimento reduzido",
+      "lowStimulation": "Baixa estimulação",
+      "hear": "Ouvir a instrução",
+      "peek": "Mostrar objetos",
+      "hide": "Ocultar objetos",
+      "hop": "Dar um salto",
+      "check": "Conferir meu trabalho",
+      "checking": "Seu tutor está conferindo",
+      "recovery": "Seu trabalho continua aqui. Tente outra forma.",
+      "complete": "Você encontrou um caminho. Vamos refletir?",
+      "offlineDraft": "Seu trabalho fica aqui. Reconecte para conferir.",
+      "instruction": "Explore o modelo. Use os controles e confira seu trabalho.",
+      "shortInstruction": "Explore. Escolha. Confira.",
+      "scan": "Varredura com apoio de parceiro",
+      "nextChoice": "Próxima opção",
+      "selectChoice": "Escolher esta",
+      "example": "{tool} — exemplo {value}",
+      "tools": {
+        "count": "Contagem",
+        "line": "Retas numéricas",
+        "bond": "Relações parte-todo",
+        "place": "Valor posicional",
+        "array": "Arranjos e divisão",
+        "tape": "Diagramas de barras",
+        "fraction": "Modelos de frações",
+        "shape": "Oficina de formas",
+        "measure": "Instrumentos de medida",
+        "data": "Dados e gráficos",
+        "solid": "Área, perímetro e volume",
+        "machine": "Máquina de entrada e saída"
+      },
+      "fields": {
+        "left": "Parte esquerda",
+        "right": "Parte direita",
+        "position": "Posição de chegada",
+        "jump": "Tamanho do salto",
+        "numerator": "Numerador",
+        "denominator": "Denominador",
+        "answer": "Sua resposta",
+        "quotient": "Quociente",
+        "remainder": "Resto",
+        "partial": "Grupos a retirar",
+        "row": "Quantidade registrada"
+      },
+      "panels": {
+        "objects": "Objetos",
+        "frame": "Quadro de dez",
+        "line": "Reta numérica",
+        "left": "Parte esquerda",
+        "right": "Parte direita",
+        "whole": "Todo",
+        "place": "Blocos posicionais",
+        "array": "Arranjo",
+        "remainder": "Resto",
+        "tape": "Barra",
+        "target": "Quantidade mostrada",
+        "wall": "Muro de frações",
+        "operation": "Operação",
+        "fraction": "Sua fração",
+        "shapes": "Formas",
+        "bins": "Caixas de classificação",
+        "grid": "Grade de coordenadas",
+        "clock": "Relógio",
+        "balance": "Balança",
+        "measure": "Medida",
+        "coins": "Moedas",
+        "data": "Tabela de dados",
+        "solid": "Quadrados unitários",
+        "depth": "Camadas",
+        "machine": "Entrada e saída",
+        "rule": "Regra da máquina"
+      },
+      "levels": {
+        "STANDARD": "Padrão",
+        "SUPPORTED": "Com apoio",
+        "LOW_VERBAL": "Pouca linguagem",
+        "NON_VERBAL": "Não verbal",
+        "PRE_SYMBOLIC": "Apoio pré-simbólico com parceiro"
+      },
+      "phases": {
+        "teach": "Explorar um modelo",
+        "guided": "Tentar juntos",
+        "independent": "Tentar sozinho",
+        "check": "Conferir seu trabalho",
+        "recovery": "Manter o trabalho e tentar novamente",
+        "break": "Pausa; seu trabalho fica aqui",
+        "reflection": "Mostrar ou contar como sabe",
+        "complete": "Concluído; refletir antes de continuar"
+      },
+      "states": {
+        "ready": "Pronto",
+        "loading": "Carregando o modelo",
+        "saving": "Salvando o trabalho",
+        "saved": "Trabalho salvo",
+        "offline": "Sem conexão; continue explorando",
+        "reconnecting": "Reconectando; mantenha seu rascunho",
+        "resumed": "Retomado com seu rascunho",
+        "partial": "Parte do conteúdo ainda está carregando",
+        "unavailable": "Modelo indisponível; peça outra atividade",
+        "denied": "Esta atividade não está disponível para esta conta"
+      },
+      "registers": {
+        "prek2": "Pré-escola–2º ano",
+        "g35": "3º–5º ano",
+        "g68": "6º–8º ano",
+        "g912": "9º–12º ano"
+      },
+      "state": "{value} selecionados. Objeto {selected}. Posições: {placements}",
+      "placeState": "Valor representado: {value}",
+      "cell": "Objeto {index}",
+      "position": "Posição {value}",
+      "whole": "Todo: {value}",
+      "power": "Posição 10 elevado a {power}; valor unitário {value}",
+      "block": "Bloco {index}, valor {value}",
+      "bundle": "Agrupar dez unidades de {value}",
+      "unbundle": "Trocar uma unidade maior por dez de {value}",
+      "takeGroups": "Retirar estes grupos",
+      "part": "Parte {index} de {value}",
+      "fractionPart": "{numerator} sobre {denominator}",
+      "calculation": "Cálculo: {a}/{b} {operation} {c}/{d}",
+      "gridCell": "Grade: x {column}, y {row}",
+      "bin": "Caixa {index}",
+      "measureValue": "Medida {value} {unit}",
+      "coin": "Moeda de {value} centavos",
+      "dataRow": "Categoria {index}: {value}",
+      "layers": "{value} camadas",
+      "machineRow": "Linha {index}, entrada {value}",
+      "decrease": "Diminuir {label}",
+      "increase": "Aumentar {label}",
+      "diagram": "Diagrama matemático. O modelo identificado e os controles abaixo apresentam os valores.",
+      "clockReading": "Relógio: {value} minutos após a meia-noite",
+      "tasks": {
+        "count": "Toque em cada objeto uma vez. No quadro, preencha um espaço por objeto. Você controla mostrar e ocultar.",
+        "line": "Comece no número marcado. Salte até {target}.",
+        "bond": "Separe o todo em duas partes. Há mais de uma forma.",
+        "place": "Construa a quantidade com blocos posicionais. Agrupe ou troque sem mudar o valor.",
+        "array": "Encontre o total do arranjo ou divida em grupos iguais e registre o resto.",
+        "tape": "Encontre a parte que falta. Cada pequena seção vale uma unidade.",
+        "fraction": "Represente a quantidade mostrada ou o resultado da operação com uma fração. Frações equivalentes são aceitas.",
+        "shape": "Classifique círculo, triângulo e quadrado. Cubra o contorno, reflita pelo centro ou marque (2, 2).",
+        "measure": "Compare comprimentos ou a balança calculando a diferença. Leia minutos desde a meia-noite, conte moedas ou leia o instrumento.",
+        "data": "Leia cada categoria. Registre a quantidade na mesma ordem.",
+        "solid": "Conte quadrados unitários para área, unidades da borda para perímetro ou cubos de todas as camadas para volume.",
+        "machine": "Use a regra mostrada para encontrar cada saída."
+      },
+      "shapes": {
+        "circle": "Círculo",
+        "triangle": "Triângulo",
+        "square": "Quadrado"
+      },
+      "rules": {
+        "add": "Somar {value}",
+        "multiply": "Multiplicar por {value}"
+      },
+      "units": {
+        "unit": "{value, plural, one {unidade} other {unidades}}",
+        "cm": "{value, plural, one {centímetro} other {centímetros}}",
+        "inch": "{value, plural, one {polegada} other {polegadas}}",
+        "gram": "{value, plural, one {grama} other {gramas}}",
+        "millilitre": "{value, plural, one {mililitro} other {mililitros}}",
+        "minute": "{value, plural, one {minuto} other {minutos}}",
+        "degree": "{value, plural, one {grau} other {graus}}",
+        "cent": "{value, plural, one {centavo} other {centavos}}"
+      }
+    }
   }
 }

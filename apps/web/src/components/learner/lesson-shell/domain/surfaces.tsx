@@ -1,548 +1,843 @@
 "use client";
 
-/**
- * D03 tutor domain surfaces (§15/§17): one component per schema family.
- * Every surface submits `domainResponse {schema, value}` via onRespond,
- * renders the server's `unscored` verdict as "not marked wrong" (never a
- * red-X client-side), and is keyboard/switch/reduced-motion accessible.
- */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { DataTableChart } from "../../stage/kit/DataTableChart";
+import { Sequencer } from "../../stage/kit/Sequencer";
+import type { SequenceItem } from "../../stage/kit/Sequencer";
+import { controlStyle, targetStyle } from "../../stage/kit/kitStyles";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { DomainTaskCtx } from "./index";
+import {
+  ChoiceTiles,
+  ChunkPager,
+  DomainFrame,
+  DomainTextArea,
+  DomainTextField,
+  HearButton,
+  ScanControls,
+  TypeInstead,
+  useDomainVariant,
+} from "./domainKit";
 
-const btn =
-  "mt-2 rounded-full bg-slate-700 px-4 py-2 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
-const card = "rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3";
-const input =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500";
+const panelStyle: React.CSSProperties = {
+  display: "grid",
+  gap: "var(--space-3)",
+  color: "var(--ink)",
+};
+
+const actionStyle = (register: AgeBand) => ({
+  ...targetStyle(register),
+  ...controlStyle,
+});
+
+function swapAt(values: string[], first: number, second: number) {
+  if (first === second || first < 0 || second < 0 || first >= values.length || second >= values.length) return values;
+  const next = [...values];
+  [next[first], next[second]] = [next[second], next[first]];
+  return next;
+}
 
 function UnscoredNote() {
   const t = useTranslations("domain");
+  return <p data-testid="domain-unscored" role="status">{t("unscoredNote")}</p>;
+}
+
+function SubmitButton({
+  register,
+  children,
+  onClick,
+  disabled = false,
+  testId,
+}: {
+  register: AgeBand;
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  testId?: string;
+}) {
   return (
-    <p data-testid="domain-unscored" role="status" className="mt-2 text-xs font-bold text-slate-500">
-      {t("unscoredNote")}
-    </p>
+    <button
+      type="button"
+      data-testid={testId}
+      data-register-target={register}
+      style={{ ...actionStyle(register), fontWeight: 700 }}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 
-/* Sage — construct label shown; retell-of-audio is never labelled decoding. */
-export function SageSurface({ step, onRespond }: DomainTaskCtx) {
+function SurfacePrompt({ children, register }: { children: React.ReactNode; register: AgeBand }) {
+  return <p style={{ margin: 0, fontSize: `var(--register-${register}-type-body)` }}>{children}</p>;
+}
+
+/* Sage decoding, fluency, comprehension, and writing share a construct frame,
+   but each keeps its own answer contract and response mode. */
+export function SageSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const dt = step.domainTask!;
+  const td = useTranslations("learningPatterns.domain");
+  const variant = useDomainVariant(ctx);
+  const dt = ctx.step.domainTask!;
   const p = dt.payload as Record<string, unknown>;
-  const constructKey = dt.schema.slice(5, 8); // DEC|FLU|COMP|WRI
+  const constructKey = dt.schema.slice(5, 8);
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
+  const [selectedWord, setSelectedWord] = React.useState("");
   const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  const words = Array.isArray(p.words) ? (p.words as string[]) : [];
+  const target = typeof p.target === "string" ? p.target : ctx.step.prompt ?? "";
+  const passage = typeof p.passage === "string" ? p.passage : "";
+  const prompt = typeof p.prompt === "string" ? p.prompt : ctx.step.prompt ?? "";
+  const isDecoding = dt.schema === "SAGE-DEC@v1";
+  const isFluency = dt.schema === "SAGE-FLU@v1";
+  const isComprehension = dt.schema === "SAGE-COMP@v1";
+  const isWriting = dt.schema === "SAGE-WRI@v1";
+  const targetIsWord = words.includes(target);
+  const decodingPrompt = variant.audioFirst && targetIsWord ? td("listenThenTapWord") : target;
+  const constructName = isDecoding ? "decoding" : isComprehension ? "comp" : constructKey.toLowerCase();
+  const constructSlug = isComprehension ? "comp" : constructKey.toLowerCase();
+  const constructLabel = t(`sage.construct.${constructName}`);
+  const sentences = passage.match(/[^.!?]+[.!?]?/g)?.map((sentence) => sentence.trim()).filter(Boolean) ?? [];
+  const textAnswer = (
+    <DomainTextArea
+      register={variant.register}
+      label={t("sage.answerAria")}
+      value={answers.text ?? ""}
+      onChange={(text) => setAnswers((state) => ({ ...state, text }))}
+      minRows={4}
+    />
+  );
+
   return (
-    <div data-testid={`sage-${constructKey.toLowerCase()}`} className={card}>
-      <span data-testid="sage-construct" className="inline-block  bg-violet-50 px-2 py-0.5  font-extrabold text-violet-700">
-        {t(`sage.construct.${constructKey === "DEC" && dt.schema === "SAGE-DEC@v1" ? "decoding" : constructKey.toLowerCase()}`)}
-      </span>
-      {typeof p.target === "string" && <p className="mt-2  font-extrabold text-slate-800">{p.target}</p>}
-      {Array.isArray(p.words) && (
-        <ul className="mt-2 flex flex-wrap gap-2">
-          {(p.words as string[]).map((w) => (
-            <li key={w} className="rounded-lg bg-white px-3 py-1.5 text-base font-bold text-slate-800 shadow-sm">{w}</li>
-          ))}
-        </ul>
-      )}
-      {typeof p.passage === "string" && <p className="mt-2 whitespace-pre-wrap  leading-relaxed text-slate-700">{p.passage}</p>}
-      {typeof p.prompt === "string" && <p className="mt-2  font-extrabold text-slate-800">{p.prompt}</p>}
-      {questions.map((q, i) => (
-        <fieldset key={i} className="mt-3">
-          <legend className="text-sm font-bold text-slate-700">{q.q}</legend>
-          {q.choices ? (
-            <div className="mt-1 flex flex-col gap-1">
-              {q.choices.map((c) => (
-                <label key={c} className="flex items-center gap-2  font-bold text-slate-700">
-                  <input type="radio" name={`q${i}`} value={c} checked={answers[`q${i}`] === c} onChange={() => setAnswers((s) => ({ ...s, [`q${i}`]: c }))} />
-                  {c}
-                </label>
-              ))}
-            </div>
-          ) : (
-            <input aria-label={q.q} value={answers[`q${i}`] ?? ""} onChange={(e) => setAnswers((s) => ({ ...s, [`q${i}`]: e.target.value }))} className={`${input} mt-1`} />
-          )}
-        </fieldset>
-      ))}
-      {dt.schema === "SAGE-WRI@v1" || dt.schema === "SAGE-DEC@v1" || dt.schema === "SAGE-FLU@v1" || questions.length === 0 ? (
-        <textarea aria-label={t("sage.answerAria")} value={answers.text ?? ""} onChange={(e) => setAnswers((s) => ({ ...s, text: e.target.value }))} className={`${input} mt-2 min-h-20`} />
-      ) : null}
-      {!dt.scored && <UnscoredNote />}
-      <button type="button" className={btn} onClick={() => onRespond({ construct: dt.construct, answers })}>{t("check")}</button>
-    </div>
+    <DomainFrame
+      variant={variant}
+      title={constructLabel}
+      titleTestId={isDecoding ? "sage-construct" : undefined}
+      prompt={isDecoding ? decodingPrompt : isFluency ? passage || prompt : prompt}
+      shortPrompt={isDecoding ? decodingPrompt : prompt}
+      testId={`sage-${constructSlug}`}
+    >
+      <div style={panelStyle}>
+        {isDecoding ? (
+          <>
+            {variant.audioFirst ? (
+              <HearButton
+                readAloud={ctx.readAloud}
+                text={target}
+                label={td("hearWord")}
+                register={variant.register}
+                testId="sage-hear-word"
+              />
+            ) : null}
+            {variant.audioFirst || variant.typingDefault === "behindToggle" ? (
+              <ChoiceTiles
+                variant={variant}
+                legend={t("sage.answerAria")}
+                options={words.map((word) => ({ value: word, label: word }))}
+                value={selectedWord}
+                testIdPrefix="sage-word"
+                onChange={(value) => {
+                  if (typeof value !== "string") return;
+                  setSelectedWord(value);
+                  setAnswers((state) => ({ ...state, text: value }));
+                }}
+              />
+            ) : (
+              <div role="list" aria-label={t("sage.answerAria")} style={{ display: "flex", flexWrap: "wrap", gap: `var(--register-${variant.register}-gap)` }}>
+                {words.map((word) => (
+                  <span key={word} role="listitem" data-testid="sage-word-chip" style={{ padding: "var(--space-2) var(--space-3)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-row)", background: "var(--card)", fontSize: `var(--register-${variant.register}-type-body)` }}>
+                    {word}
+                  </span>
+                ))}
+              </div>
+            )}
+            {variant.audioFirst ? (
+              <HearButton
+                readAloud={ctx.readAloud}
+                text={selectedWord}
+                label={td("hearMyChoice")}
+                register={variant.register}
+                testId="sage-hear-my-choice"
+              />
+            ) : null}
+            {variant.typingDefault === "behindToggle" ? (
+              <TypeInstead defaultShown={false} register={variant.register}>{textAnswer}</TypeInstead>
+            ) : textAnswer}
+          </>
+        ) : null}
+        {isFluency ? (
+          <>
+            {variant.audioFirst
+              ? sentences.map((sentence, index) => (
+                  <HearButton
+                    key={`${index}-${sentence}`}
+                    readAloud={ctx.readAloud}
+                    text={sentence}
+                    label={td("hearSentence", { n: index + 1 })}
+                    register={variant.register}
+                    testId={`sage-hear-sentence-${index}`}
+                  />
+                ))
+              : null}
+            {variant.typingDefault === "behindToggle" ? (
+              <TypeInstead defaultShown={false} register={variant.register}>{textAnswer}</TypeInstead>
+            ) : textAnswer}
+          </>
+        ) : null}
+        {isComprehension ? (
+          <ChunkPager
+            variant={variant}
+            count={questions.length}
+            partLabel={(index) => questions[index]?.q ?? ""}
+            renderPart={(index) => {
+              const question = questions[index];
+              if (!question) return null;
+              return (
+                <div data-testid={`sage-question-${index}`} style={panelStyle}>
+                  <SurfacePrompt register={variant.register}>{question.q}</SurfacePrompt>
+                  {question.choices ? (
+                    <ChoiceTiles
+                      variant={variant}
+                      legend={question.q}
+                      options={question.choices.map((choice) => ({ value: choice, label: choice }))}
+                      value={answers[`q${index}`] ?? ""}
+                      testIdPrefix={`sage-answer-${index}`}
+                      onChange={(value) => {
+                        if (typeof value === "string") {
+                          setAnswers((state) => ({ ...state, [`q${index}`]: value }));
+                        }
+                      }}
+                    />
+                  ) : (
+                    <DomainTextField
+                      register={variant.register}
+                      label={question.q}
+                      value={answers[`q${index}`] ?? ""}
+                      onChange={(value) => setAnswers((state) => ({ ...state, [`q${index}`]: value }))}
+                    />
+                  )}
+                </div>
+              );
+            }}
+          />
+        ) : null}
+        {isWriting ? textAnswer : null}
+        {!isDecoding && !isFluency && !isComprehension && !isWriting
+          ? questions.map((question, index) => (
+              <DomainTextField
+                key={`${index}-${question.q}`}
+                register={variant.register}
+                label={question.q}
+                value={answers[`q${index}`] ?? ""}
+                onChange={(value) => setAnswers((state) => ({ ...state, [`q${index}`]: value }))}
+              />
+            ))
+          : null}
+        {!dt.scored ? <UnscoredNote /> : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ construct: dt.construct, answers })}>
+          {t("check")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Echo — AAC / symbol board: pressable symbol chips compose a message. */
-export function EchoCommSurface({ step, onRespond }: DomainTaskCtx) {
+/* AAC symbol tiles append to the message; typed speech is an alternate path. */
+export function EchoCommSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
+  const td = useTranslations("learningPatterns.domain");
   const td02 = useTranslations("redteamD02");
-  const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
   const [typedMessage, setTypedMessage] = React.useState("");
+  const typedField = (
+    <DomainTextField
+      register={variant.register}
+      label={td02("echo.typeLabel")}
+      value={typedMessage}
+      testId="echo-typed-message"
+      onChange={setTypedMessage}
+    />
+  );
   return (
-    <div data-testid="echo-comm" className={card}>
-      {p.prompt && <p className="text-sm font-extrabold text-slate-800">{p.prompt}</p>}
-      <div role="group" aria-label={t("echo.boardAria")} className="mt-2 flex flex-wrap gap-2">
-        {symbols.map((sym) => (
-          <button
-            key={sym}
-            type="button"
-            aria-pressed={picked.includes(sym)}
-            onClick={() => setPicked((s) => (s.includes(sym) ? s.filter((x) => x !== sym) : [...s, sym]))}
-            className="rounded-xl border-2 border-sky-200 bg-white px-4 py-3  font-bold text-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 aria-pressed:border-sky-500 aria-pressed:bg-sky-50"
-          >
-            {sym}
-          </button>
-        ))}
-      </div>
-      <p aria-live="polite" className="mt-2 min-h-5  font-bold text-slate-600">{picked.join(" ")}</p>
-      <label className="mt-2 block">
-        <span className="text-xs font-bold text-slate-600">{td02("echo.typeLabel")}</span>
-        <input
-          type="text"
-          data-testid="echo-typed-message"
-          value={typedMessage}
-          onChange={(event) => setTypedMessage(event.target.value)}
-          className={`${input} mt-1`}
+    <DomainFrame variant={variant} title={t("echo.boardAria")} prompt={p.prompt ?? ctx.step.prompt} testId="echo-comm">
+      <div style={panelStyle}>
+        <ChoiceTiles
+          variant={variant}
+          legend={t("echo.boardAria")}
+          options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
+          value={[]}
+          multiple
+          testIdPrefix="echo-symbol"
+          onChange={(next) => setPicked((current) => [...current, ...(Array.isArray(next) ? next : [next])])}
         />
-      </label>
-      {!step.domainTask!.scored && <UnscoredNote />}
-      <button
-        type="button"
-        className={btn}
-        disabled={picked.length === 0 && !typedMessage.trim()}
-        onClick={() => onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
-      >
-        {t("send")}
-      </button>
-    </div>
+        <p data-testid="echo-message-strip" aria-live="polite" role="status" style={{ minHeight: "var(--register-" + variant.register + "-target)", padding: "var(--space-2)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-row)" }}>
+          {picked.join(" ")}
+        </p>
+        <HearButton
+          readAloud={ctx.readAloud}
+          text={picked.join(" ")}
+          label={td("hearMessage")}
+          register={variant.register}
+          testId="echo-hear-message"
+        />
+        {variant.typingDefault === "behindToggle"
+          ? <TypeInstead defaultShown={false} register={variant.register}>{typedField}</TypeInstead>
+          : typedField}
+        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+        <SubmitButton
+          register={variant.register}
+          disabled={!picked.length && !typedMessage.trim()}
+          onClick={() => ctx.onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
+        >
+          {t("send")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Pixel — code editor + the existing isolated-execution result shape; when
-   no execution backend is reachable the honest "Run isn't available" note. */
-export function PixelCodeSurface({ step, onRespond }: DomainTaskCtx) {
+/* Code execution output is display-only; an unavailable runner stays explicit. */
+export function PixelCodeSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
   const td02 = useTranslations("redteamD02");
-  const p = step.domainTask!.payload as {
-    program?: string; goal?: string;
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as {
+    program?: string;
+    goal?: string;
     execution?: { status?: "ok" | "error" | "timeout"; stdout?: string; error?: string };
   };
   const [code, setCode] = React.useState(p.program ?? "");
   const output = p.execution?.stdout || p.execution?.error || "";
-  const truncated = output.length > 4000;
-  const runState =
-    p.execution?.status === "ok" ? "pixel.itRan"
-      : p.execution?.status === "error" ? "pixel.itError"
-        : p.execution?.status === "timeout" ? "pixel.itStopped"
-          : null;
+  const runState = p.execution?.status === "ok" ? "pixel.itRan"
+    : p.execution?.status === "error" ? "pixel.itError"
+      : p.execution?.status === "timeout" ? "pixel.itStopped" : null;
   return (
-    <div data-testid="pixel-code" className={card}>
-      {p.goal && <p className="text-sm font-extrabold text-slate-800">{p.goal}</p>}
-      <label className="mt-2 block">
-        <span className="sr-only">{t("pixel.codeAria")}</span>
-        <textarea data-testid="pixel-editor" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} className={`${input} min-h-28 font-mono text-sm`} />
-      </label>
-      {p.execution ? (
-        <>
-          {runState ? (
-            <p role="status" data-testid="pixel-run-state" className="mt-2 text-xs font-bold text-slate-700">
-              {td02(runState)}
-            </p>
-          ) : null}
-          <output data-testid="pixel-run-result" className={`mt-1 block rounded-lg px-3 py-2 font-mono text-xs ${p.execution.status === "error" ? "bg-rose-50 text-rose-800" : p.execution.status === "timeout" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
-            {output.slice(0, 4000)}
-          </output>
-          {truncated ? (
-            <p role="note" data-testid="pixel-output-truncated" className="mt-1 text-xs font-bold text-slate-600">
-              {td02("pixel.outputCutShort")}
-            </p>
-          ) : null}
-        </>
-      ) : (
-        <p data-testid="pixel-run-unavailable" className="mt-2 text-xs font-bold text-slate-500">{t("pixel.runUnavailable")}</p>
-      )}
-      {!step.domainTask!.scored && <UnscoredNote />}
-      <button type="button" className={btn} onClick={() => onRespond({ program: code })}>{t("check")}</button>
-    </div>
+    <DomainFrame variant={variant} title={t("pixel.codeAria")} prompt={p.goal ?? ctx.step.prompt} testId="pixel-code">
+      <div style={panelStyle}>
+        <label style={{ display: "grid", gap: `var(--register-${variant.register}-gap)` }}>
+          <span>{t("pixel.codeAria")}</span>
+          <textarea
+            data-testid="pixel-editor"
+            aria-label={t("pixel.codeAria")}
+            value={code}
+            onChange={(event) => setCode(event.currentTarget.value)}
+            spellCheck={false}
+            style={{
+              ...targetStyle(variant.register),
+              minHeight: `calc(var(--register-${variant.register}-target) * 3)`,
+              width: "100%",
+              padding: "var(--space-3)",
+              border: "1px solid var(--border-default)",
+              borderRadius: "var(--radius-row)",
+              color: "var(--ink)",
+              backgroundColor: "var(--card)",
+              fontFamily: "var(--font-mono)",
+            }}
+          />
+        </label>
+        {p.execution ? (
+          <>
+            {runState ? <p role="status" data-testid="pixel-run-state">{td02(runState)}</p> : null}
+            <output
+              data-testid="pixel-run-result"
+              style={{
+                display: "block",
+                padding: "var(--space-3)",
+                color: p.execution.status === "error" ? "var(--status-watch-fg)" : p.execution.status === "timeout" ? "var(--status-warn-fg)" : "var(--status-ok-fg)",
+                background: p.execution.status === "error" ? "var(--status-watch-bg)" : p.execution.status === "timeout" ? "var(--status-warn-bg)" : "var(--status-ok-bg)",
+                borderRadius: "var(--radius-row)",
+                fontFamily: "var(--font-mono)",
+                whiteSpace: "pre-wrap",
+              }}
+            >
+              {output.slice(0, 4000)}
+            </output>
+            {output.length > 4000 ? <p role="note" data-testid="pixel-output-truncated">{td02("pixel.outputCutShort")}</p> : null}
+          </>
+        ) : (
+          <p data-testid="pixel-run-unavailable">{t("pixel.runUnavailable")}</p>
+        )}
+        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ program: code })}>{t("check")}</SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Muse — process capture + unscored reflection (never graded). */
-export function MuseProcessSurface({ step, onRespond }: DomainTaskCtx) {
+/* Process reflection is participation data and is never client-scored. */
+export function MuseProcessSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const p = step.domainTask!.payload as { medium?: string; prompt: string; unscoredReflection?: boolean };
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as { medium?: string; prompt: string; unscoredReflection?: boolean };
   const [work, setWork] = React.useState("");
   const [reflection, setReflection] = React.useState("");
   return (
-    <div data-testid="muse-proc" className={card}>
-      {p.medium && <span className="rounded-full bg-fuchsia-50 px-2 py-0.5 text-xs font-extrabold text-fuchsia-700">{p.medium}</span>}
-      <p className="mt-2 text-sm font-extrabold text-slate-800">{p.prompt}</p>
-      <label className="mt-2 block">
-        <span className="text-xs font-bold text-slate-600">{t("muse.workLabel")}</span>
-        <textarea data-testid="muse-work" value={work} onChange={(e) => setWork(e.target.value)} className={`${input} mt-1 min-h-20`} />
-      </label>
-      <label className="mt-2 block">
-        <span className="text-xs font-bold text-slate-600">{t("muse.reflectLabel")}</span>
-        <textarea data-testid="muse-reflection" value={reflection} onChange={(e) => setReflection(e.target.value)} className={`${input} mt-1 min-h-14`} />
-      </label>
-      <UnscoredNote />
-      <button type="button" className={btn} onClick={() => onRespond({ work, reflection })}>{t("share")}</button>
-    </div>
+    <DomainFrame variant={variant} title={t("muse.workLabel")} prompt={p.prompt} testId="muse-proc">
+      <div style={panelStyle}>
+        {p.medium ? <span>{p.medium}</span> : null}
+        <DomainTextArea register={variant.register} label={t("muse.workLabel")} value={work} testId="muse-work" onChange={setWork} />
+        <DomainTextArea register={variant.register} label={t("muse.reflectLabel")} value={reflection} testId="muse-reflection" onChange={setReflection} />
+        <UnscoredNote />
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ work, reflection })}>{t("share")}</SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Spark — predict → observe (table rows) → explain. */
-export function SparkPoeSurface({ step, onRespond }: DomainTaskCtx) {
+/* Prediction, observation, explanation: the learner's authored observations
+   remain strings while the supplied numeric data uses the kit chart. */
+export function SparkPoeSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
   const td02 = useTranslations("redteamD02");
-  const p = step.domainTask!.payload as { prediction?: string; observationRows?: Record<string, unknown>[]; explanation?: string };
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as { prediction?: string; observationRows?: Record<string, unknown>[]; explanation?: string };
   const rows = p.observationRows ?? [];
   const [prediction, setPrediction] = React.useState(p.prediction ?? "");
   const [obs, setObs] = React.useState<Record<number, string>>({});
   const [explanation, setExplanation] = React.useState(p.explanation ?? "");
-  const headers = rows.length ? Object.keys(rows[0]) : [];
-  return (
-    <div data-testid="spark-poe" className={card}>
-      <ol className="flex flex-col gap-3">
-        <li>
-          <label className="block">
-            <span className="text-xs font-bold text-slate-600">{t("spark.predict")}</span>
-            <input data-testid="spark-prediction" value={prediction} onChange={(e) => setPrediction(e.target.value)} className={`${input} mt-1`} />
-          </label>
-        </li>
-        {rows.length > 0 && (
-          <li>
-            <span className="text-xs font-bold text-slate-600">{td02("spark.whatISaw")}</span>
-            <table className="mt-1 w-full border-collapse">
-              <caption className="caption-top py-1 text-left text-xs font-semibold text-slate-500">{td02("spark.lessonData")}</caption>
-              <thead><tr>{headers.map((h) => <th key={h} className="border border-slate-200 px-2 py-1 text-left text-xs font-bold text-slate-600">{h}</th>)}<th className="border border-slate-200 px-2 py-1 text-left text-xs font-bold text-slate-600">{td02("spark.whatISaw")}</th></tr></thead>
-              <tbody>
-                {rows.map((r, i) => (
-                  <tr key={i}>
-                    {headers.map((h) => <td key={h} className="border border-slate-200 px-2 py-1 text-sm font-bold">{String(r[h] ?? "")}</td>)}
-                    <td className="border border-slate-200 px-1 py-1">
-                      <input aria-label={t("spark.obsAria", { row: i + 1 })} value={obs[i] ?? ""} onChange={(e) => setObs((s) => ({ ...s, [i]: e.target.value }))} className="w-full rounded border border-slate-300 px-1 py-0.5 text-sm" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </li>
-        )}
-        <li>
-          <label className="block">
-            <span className="text-xs font-bold text-slate-600">{td02("spark.inference")}</span>
-            <textarea data-testid="spark-explanation" value={explanation} onChange={(e) => setExplanation(e.target.value)} className={`${input} mt-1 min-h-16`} />
-          </label>
-        </li>
-      </ol>
-      {!step.domainTask!.scored && <UnscoredNote />}
-      <button type="button" className={btn} onClick={() => onRespond({ prediction, observations: obs, explanation })}>{t("check")}</button>
-    </div>
+  const chartRows = rows.flatMap((row, index) =>
+    Object.entries(row).flatMap(([key, value]) => {
+      const numericValue = typeof value === "number" ? value : Number(value);
+      return Number.isFinite(numericValue)
+        ? [{ label: `${index + 1}. ${key}`, value: numericValue }]
+        : [];
+    }),
   );
-}
-
-/* Chrono sequence — up/down buttons + keyboard, never drag-only. */
-export function ChronoSequenceSurface({ step, onRespond }: DomainTaskCtx) {
-  const t = useTranslations("domain");
-  const [order, setOrder] = React.useState<string[]>([...(step.domainTask!.payload as { events: string[] }).events]);
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= order.length) return;
-    setOrder((s) => { const n = [...s]; [n[i], n[j]] = [n[j], n[i]]; return n; });
-  };
-  return (
-    <div data-testid="chrono-seq" className={card}>
-      <p className="text-sm font-bold text-slate-600">{t("chrono.seqHint")}</p>
-      <ol className="mt-2 flex flex-col gap-1">
-        {order.map((ev, i) => (
-          <li key={ev} className="flex items-center gap-2 rounded-lg bg-white px-2 py-1.5 shadow-sm">
-            <span className="w-5 text-center text-xs font-extrabold text-slate-500">{i + 1}</span>
-            <span className="flex-1 text-sm font-bold text-slate-800">{ev}</span>
-            <button type="button" aria-label={t("moveUp", { item: ev })} disabled={i === 0} onClick={() => move(i, -1)} className="rounded px-2 py-0.5 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-30">↑</button>
-            <button type="button" aria-label={t("moveDown", { item: ev })} disabled={i === order.length - 1} onClick={() => move(i, 1)} className="rounded px-2 py-0.5 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-30">↓</button>
-          </li>
+  const stages = [
+    <DomainTextField
+      key="predict"
+      register={variant.register}
+      label={t("spark.predict")}
+      value={prediction}
+      testId="spark-prediction"
+      onChange={setPrediction}
+    />,
+    rows.length ? (
+      <div key="observe" style={panelStyle}>
+        <SurfacePrompt register={variant.register}>{td02("spark.whatISaw")}</SurfacePrompt>
+        <DataTableChart register={variant.register} rows={chartRows} />
+        {rows.map((row, index) => (
+          <DomainTextField
+            key={`${index}-${Object.keys(row).join("-")}`}
+            register={variant.register}
+            label={t("spark.obsAria", { row: index + 1 })}
+            value={obs[index] ?? ""}
+            onChange={(value) => setObs((current) => ({ ...current, [index]: value }))}
+          />
         ))}
-      </ol>
-      <button type="button" className={btn} onClick={() => onRespond({ order })}>{t("check")}</button>
-    </div>
+      </div>
+    ) : null,
+    <DomainTextArea
+      key="explain"
+      register={variant.register}
+      label={td02("spark.inference")}
+      value={explanation}
+      testId="spark-explanation"
+      onChange={setExplanation}
+    />,
+  ].filter(Boolean) as React.ReactNode[];
+  return (
+    <DomainFrame variant={variant} title={t("spark.predict")} prompt={ctx.step.prompt} testId="spark-poe">
+      <div style={panelStyle}>
+        <ol aria-label={t("spark.predict")} style={{ display: "flex", flexWrap: "wrap", gap: `var(--register-${variant.register}-gap)`, paddingInlineStart: "var(--space-5)" }}>
+          <li>{td02("spark.whatISaw")}</li>
+          <li>{td02("spark.inference")}</li>
+          <li>{td02("spark.lessonData")}</li>
+        </ol>
+        <ChunkPager variant={variant} count={stages.length} partLabel={(index) => t(["spark.predict", "spark.observe", "spark.explain"][index] ?? "spark.predict")} renderPart={(index) => stages[index]} />
+        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ prediction, observations: obs, explanation })}>
+          {t("check")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Chrono source — compare two sources side by side. */
-export function ChronoSourceSurface({ step, onRespond }: DomainTaskCtx) {
+export function ChronoSequenceSurface(ctx: DomainTaskCtx) {
+  const t = useTranslations("domain");
+  const variant = useDomainVariant(ctx);
+  const events = (ctx.step.domainTask!.payload as { events: string[] }).events;
+  const items: SequenceItem[] = events.map((event, index) => ({ id: `${index}:${event}`, label: event }));
+  const [order, setOrder] = React.useState(items.map((item) => item.id));
+  const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
+  return (
+    <DomainFrame variant={variant} title={t("chrono.seqHint")} prompt={ctx.step.prompt} testId="chrono-seq">
+      <div style={panelStyle}>
+        <SurfacePrompt register={variant.register}>{t("chrono.seqHint")}</SurfacePrompt>
+        <Sequencer register={variant.register} items={items} order={order} acceptedOrders={[order]} onOrderChange={setOrder} showCheck={false} />
+        {variant.singleSwitch ? (
+          <ScanControls
+            register={variant.register}
+            testId="chrono-seq-scan"
+            labels={order.map((id) => items.find((item) => item.id === id)?.label ?? id)}
+            onSelect={(index) => {
+              if (scanAnchor === null) setScanAnchor(index);
+              else {
+                setOrder((current) => swapAt(current, scanAnchor, index));
+                setScanAnchor(null);
+              }
+            }}
+          />
+        ) : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ order: order.map((id) => items.find((item) => item.id === id)?.label ?? id) })}>
+          {t("check")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
+  );
+}
+
+/* Source cards and the unavailable state remain explicit, with one comparison
+   response and source ids in their existing contract. */
+export function ChronoSourceSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
   const td02 = useTranslations("redteamD02");
-  const { sources = [] } = step.domainTask!.payload as { sources?: { id: string; title: string; snippet?: string }[] };
+  const variant = useDomainVariant(ctx);
+  const sources = (ctx.step.domainTask!.payload as { sources?: { id: string; title: string; snippet?: string }[] }).sources ?? [];
   const [note, setNote] = React.useState("");
-  if (sources.length === 0) {
+  if (!sources.length) {
     return (
-      <div data-testid="chrono-src" className={card}>
-        <p role="status" data-testid="chrono-src-unavailable" className="text-sm font-semibold text-slate-700">
-          {td02("chrono.unavailable")}
-        </p>
-      </div>
+      <DomainFrame variant={variant} title={t("chrono.compareLabel")} testId="chrono-src">
+        <p role="status" data-testid="chrono-src-unavailable">{td02("chrono.unavailable")}</p>
+      </DomainFrame>
     );
   }
   return (
-    <div data-testid="chrono-src" className={card}>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {sources.map((src) => (
-          <article key={src.id} data-testid={`chrono-src-${src.id}`} className="rounded-lg bg-white p-3 shadow-sm">
-            <h4 className="text-sm font-extrabold text-slate-800">{src.title}</h4>
-            {src.snippet ? (
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">{src.snippet}</p>
-            ) : (
-              <p className="mt-1 text-xs font-semibold text-slate-500">{td02("chrono.excerptUnavailable")}</p>
-            )}
-          </article>
-        ))}
-      </div>
-      <label className="mt-2 block">
-        <span className="text-xs font-bold text-slate-600">{t("chrono.compareLabel")}</span>
-        <textarea data-testid="chrono-src-note" value={note} onChange={(e) => setNote(e.target.value)} className={`${input} mt-1 min-h-14`} />
-      </label>
-      {!step.domainTask!.scored && <UnscoredNote />}
-      <button type="button" className={btn} onClick={() => onRespond({ comparison: note, sourceIds: sources.map((s) => s.id) })}>{t("check")}</button>
-    </div>
-  );
-}
-
-/* Atlas map — route nodes in order + always-available text-steps alternative. */
-export function AtlasMapSurface({ step, onRespond }: DomainTaskCtx) {
-  const t = useTranslations("domain");
-  const p = step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
-  const nodes = p.routeNodes ?? [];
-  const [order, setOrder] = React.useState<string[]>(nodes.map((n) => n.id));
-  const labelOf = (id: string) => nodes.find((n) => n.id === id)?.label ?? id;
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= order.length) return;
-    setOrder((s) => { const n = [...s]; [n[i], n[j]] = [n[j], n[i]]; return n; });
-  };
-  return (
-    <div data-testid="atlas-map" className={card}>
-      {nodes.length > 0 ? (
-        <ol className="flex flex-col gap-1">
-          {order.map((id, i) => (
-            <li key={id} className="flex items-center gap-2 rounded-lg bg-white px-2 py-1.5 shadow-sm">
-              <span className="w-5 text-center text-xs font-extrabold text-emerald-600">{i + 1}</span>
-              <span className="flex-1 text-sm font-bold text-slate-800">{labelOf(id)}</span>
-              <button type="button" aria-label={t("moveUp", { item: labelOf(id) })} disabled={i === 0} onClick={() => move(i, -1)} className="rounded px-2 py-0.5 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-30">↑</button>
-              <button type="button" aria-label={t("moveDown", { item: labelOf(id) })} disabled={i === order.length - 1} onClick={() => move(i, 1)} className="rounded px-2 py-0.5 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-30">↓</button>
-            </li>
+    <DomainFrame variant={variant} title={t("chrono.compareLabel")} prompt={ctx.step.prompt} testId="chrono-src">
+      <div style={panelStyle}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,16rem),1fr))", gap: `var(--register-${variant.register}-gap)` }}>
+          {sources.map((source) => (
+            <article key={source.id} data-testid={`chrono-src-${source.id}`} style={{ padding: "var(--space-3)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-card)" }}>
+              <h3 style={{ marginBlock: 0, fontSize: `var(--register-${variant.register}-type-label)` }}>{source.title}</h3>
+              <p>{source.snippet ?? td02("chrono.excerptUnavailable")}</p>
+            </article>
           ))}
-        </ol>
-      ) : null}
-      {p.textSteps && p.textSteps.length > 0 && (
-        <div className={nodes.length ? "mt-3" : ""}>
-          <p className="text-xs font-bold text-slate-600">{t("atlas.textAlt")}</p>
-          <ol data-testid="atlas-text-steps" className="mt-1 list-decimal pl-5 text-sm font-bold text-slate-700">
-            {p.textSteps.map((s) => <li key={s}>{s}</li>)}
-          </ol>
         </div>
-      )}
-      <button type="button" className={btn} onClick={() => onRespond({ route: order })}>{t("check")}</button>
-    </div>
+        <DomainTextArea register={variant.register} label={t("chrono.compareLabel")} value={note} testId="chrono-src-note" onChange={setNote} />
+        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ comparison: note, sourceIds: sources.map((source) => source.id) })}>
+          {t("check")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Cadence beat — tap N beats; Cadence note — pick the note names. */
-export function CadenceBeatSurface({ step, onRespond }: DomainTaskCtx) {
+/* Atlas uses the common sequence interaction while retaining authored text
+   steps as an alternative route representation. */
+export function AtlasMapSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const { beats, bpm } = step.domainTask!.payload as { beats: number; bpm?: number };
-  const [taps, setTaps] = React.useState<number[]>([]);
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
+  const nodes = p.routeNodes ?? [];
+  const items = nodes.map((node) => ({ id: node.id, label: node.label }));
+  const [order, setOrder] = React.useState(items.map((item) => item.id));
+  const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
   return (
-    <div data-testid="cadence-beat" className={card}>
-      <p className="text-sm font-extrabold text-slate-800">{t("cadence.beatPrompt", { count: beats })}</p>
-      {bpm && <p className="text-xs font-bold text-slate-500">{t("cadence.bpm", { bpm })}</p>}
-      <button
-        type="button"
-        data-testid="cadence-tap"
-        aria-live="polite"
-        onClick={() => setTaps((s) => (s.length < beats ? [...s, Date.now()] : s))}
-        onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setTaps((s) => (s.length < beats ? [...s, Date.now()] : s)); } }}
-        className="mt-3 h-16 w-16 rounded-full bg-rose-500 text-base font-extrabold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300 disabled:opacity-50"
-      >
-        {t("cadence.tap")}
-      </button>
-      <p aria-live="polite" className="mt-2 text-sm font-bold text-slate-600">{t("cadence.tapCount", { done: taps.length, total: beats })}</p>
-      <button type="button" className={btn} disabled={taps.length < beats} onClick={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])) })}>{t("check")}</button>
-    </div>
+    <DomainFrame variant={variant} title={t("atlas.textAlt")} prompt={ctx.step.prompt} testId="atlas-map">
+      <div style={panelStyle}>
+        {nodes.length ? <Sequencer register={variant.register} items={items} order={order} acceptedOrders={[order]} onOrderChange={setOrder} showCheck={false} /> : null}
+        {variant.singleSwitch && nodes.length ? (
+          <ScanControls
+            register={variant.register}
+            testId="atlas-map-scan"
+            labels={order.map((id) => items.find((item) => item.id === id)?.label ?? id)}
+            onSelect={(index) => {
+              if (scanAnchor === null) setScanAnchor(index);
+              else {
+                setOrder((current) => swapAt(current, scanAnchor, index));
+                setScanAnchor(null);
+              }
+            }}
+          />
+        ) : null}
+        {p.textSteps?.length && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) ? (
+          <div>
+            <p>{t("atlas.textAlt")}</p>
+            <ol data-testid="atlas-text-steps" style={{ paddingInlineStart: "var(--space-5)" }}>
+              {p.textSteps.map((text, index) => <li key={`${index}-${text}`}>{text}</li>)}
+            </ol>
+          </div>
+        ) : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ route: order })}>{t("check")}</SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-export function CadenceNoteSurface({ step, onRespond }: DomainTaskCtx) {
+/* Beat practice is untimed: the visual count and text remain available with
+   reduced motion, and submitted offsets keep the original shape. */
+export function CadenceBeatSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const { notes } = step.domainTask!.payload as { notes: string[] };
+  const variant = useDomainVariant(ctx);
+  const { beats, bpm } = ctx.step.domainTask!.payload as { beats: number; bpm?: number };
+  const [taps, setTaps] = React.useState<number[]>([]);
+  const tap = () => setTaps((current) => (current.length < beats ? [...current, Date.now()] : current));
+  return (
+    <DomainFrame variant={variant} title={t("cadence.beatPrompt", { count: beats })} prompt={ctx.step.prompt} testId="cadence-beat">
+      <div style={panelStyle} data-reduced-motion={ctx.reducedMotion ?? false}>
+        <SurfacePrompt register={variant.register}>{t("cadence.beatPrompt", { count: beats })}</SurfacePrompt>
+        {bpm ? <p>{t("cadence.bpm", { bpm })}</p> : null}
+        <div role="group" aria-label={t("cadence.beatPrompt", { count: beats })} style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+          {Array.from({ length: beats }, (_, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              data-beat-filled={index < taps.length}
+              style={{
+                width: "var(--register-" + variant.register + "-type-prompt)",
+                height: "var(--register-" + variant.register + "-type-prompt)",
+                borderRadius: "50%",
+                border: "2px solid var(--brand-600)",
+                background: index < taps.length ? "var(--brand-600)" : "var(--card)",
+              }}
+            />
+          ))}
+        </div>
+        <p aria-live="polite" role="status" data-testid="cadence-count">{t("cadence.tapCount", { done: taps.length, total: beats })}</p>
+        <button
+          type="button"
+          data-testid="cadence-tap"
+          data-register-target={variant.register}
+          aria-label={t("cadence.tap")}
+          style={{
+            ...targetStyle(variant.register),
+            ...controlStyle,
+            minWidth: `calc(var(--register-${variant.register}-target) * 1.5)`,
+            minHeight: `calc(var(--register-${variant.register}-target) * 1.5)`,
+            borderRadius: "50%",
+            fontWeight: 700,
+          }}
+          onClick={tap}
+          onKeyDown={(event) => {
+            if (event.key === " " || event.key === "Enter") {
+              event.preventDefault();
+              tap();
+            }
+          }}
+        >
+          {t("cadence.tap")}
+        </button>
+        <SubmitButton
+          register={variant.register}
+          disabled={taps.length < beats}
+          onClick={() => ctx.onRespond({ tapOffsetsMs: taps.map((time, index) => (index === 0 ? 0 : time - taps[0])) })}
+        >
+          {t("check")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
+  );
+}
+
+export function CadenceNoteSurface(ctx: DomainTaskCtx) {
+  const t = useTranslations("domain");
+  const variant = useDomainVariant(ctx);
+  const { notes } = ctx.step.domainTask!.payload as { notes: string[] };
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
-    <div data-testid="cadence-note" className={card}>
-      <p className="text-sm font-extrabold text-slate-800">{t("cadence.notePrompt")}</p>
-      <div role="group" aria-label={t("cadence.noteAria")} className="mt-2 flex flex-wrap gap-2">
-        {notes.map((n) => (
-          <button
-            key={n}
-            type="button"
-            aria-pressed={picked.includes(n)}
-            onClick={() => setPicked((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n]))}
-            className="rounded-lg border-2 border-rose-200 bg-white px-4 py-2 text-base font-extrabold text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 aria-pressed:border-rose-500 aria-pressed:bg-rose-50"
-          >
-            {n}
-          </button>
-        ))}
+    <DomainFrame variant={variant} title={t("cadence.notePrompt")} prompt={ctx.step.prompt} testId="cadence-note">
+      <div style={panelStyle}>
+        <ChoiceTiles
+          variant={variant}
+          legend={t("cadence.noteAria")}
+          options={notes.map((note) => ({ value: note, label: note }))}
+          value={picked}
+          multiple
+          testIdPrefix="cadence-note-choice"
+          onHear={ctx.readAloud ? (note) => ctx.readAloud?.(note) : undefined}
+          onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+        />
+        <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ notes: picked })}>
+          {t("check")}
+        </SubmitButton>
       </div>
-      <button type="button" className={btn} disabled={picked.length === 0} onClick={() => onRespond({ notes: picked })}>{t("check")}</button>
-    </div>
+    </DomainFrame>
   );
 }
 
-/* Vigor — health scenario + unscored participation. */
-export function VigorHealthSurface({ step, onRespond }: DomainTaskCtx) {
+/* Health scenarios support tile-based choices and record participation only. */
+export function VigorHealthSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const p = step.domainTask!.payload as { topic?: string; choices?: string[]; unscoredParticipation?: boolean };
-  const [choice, setChoice] = React.useState<string | null>(null);
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as { topic?: string; choices?: string[]; unscoredParticipation?: boolean; seatedAlternativeNote?: string };
+  const [choice, setChoice] = React.useState("");
   const [note, setNote] = React.useState("");
   return (
-    <div data-testid="vigor-health" className={card}>
-      {p.topic && <p className="text-sm font-extrabold text-slate-800">{p.topic}</p>}
-      {p.choices && (
-        <div role="radiogroup" aria-label={t("vigor.choiceAria")} className="mt-2 flex flex-col gap-1">
-          {p.choices.map((c) => (
-            <label key={c} className="flex items-center gap-2 text-sm font-bold text-slate-700">
-              <input type="radio" name="vigor" value={c} checked={choice === c} onChange={() => setChoice(c)} />
-              {c}
-            </label>
-          ))}
-        </div>
-      )}
-      <label className="mt-2 block">
-        <span className="text-xs font-bold text-slate-600">{t("vigor.noteLabel")}</span>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} className={`${input} mt-1 min-h-14`} />
-      </label>
-      <UnscoredNote />
-      <button type="button" className={btn} onClick={() => onRespond({ choice, note, participation: true })}>{t("share")}</button>
-    </div>
+    <DomainFrame variant={variant} title={t("vigor.choiceAria")} prompt={p.topic ?? ctx.step.prompt} shortPrompt={p.topic} testId="vigor-health">
+      <div style={panelStyle}>
+        {p.choices ? (
+          <ChoiceTiles
+            variant={variant}
+            legend={t("vigor.choiceAria")}
+            options={p.choices.map((item) => ({ value: item, label: item }))}
+            value={choice}
+            testIdPrefix="vigor-choice"
+            onChange={(value) => { if (typeof value === "string") setChoice(value); }}
+          />
+        ) : null}
+        {p.seatedAlternativeNote ? <p role="note">{p.seatedAlternativeNote}</p> : null}
+        <DomainTextArea register={variant.register} label={t("vigor.noteLabel")} value={note} onChange={setNote} minRows={2} />
+        <UnscoredNote />
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ choice: choice || null, note, participation: true })}>
+          {t("share")}
+        </SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Forge — build → test → revise; outcome vs process kept distinct. */
-export function ForgeSurface({ step, onRespond }: DomainTaskCtx) {
+/* Forge keeps the build, test, and revise responses while showing one stage
+   at a time whenever the current variant requests chunking. */
+export function ForgeSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const p = step.domainTask!.payload as { sections?: string[]; steps?: string[] };
+  const variant = useDomainVariant(ctx);
+  const p = ctx.step.domainTask!.payload as { sections?: string[]; steps?: string[] };
   const items = p.sections ?? p.steps ?? [];
-  const isOutline = step.domainTask!.schema === "FRG-OUT@v1";
+  const isOutline = ctx.step.domainTask!.schema === "FRG-OUT@v1";
   const [build, setBuild] = React.useState<Record<string, string>>({});
   const [testNote, setTestNote] = React.useState("");
   const [revise, setRevise] = React.useState("");
   return (
-    <div data-testid="forge" className={card}>
-      <ol className="flex flex-col gap-3">
-        <li>
-          <span className="text-xs font-bold text-slate-600">{isOutline ? t("forge.outlineLabel") : t("forge.buildLabel")}</span>
-          {items.map((it) => (
-            <label key={it} className="mt-1 block">
-              <span className="text-xs font-bold text-slate-500">{it}</span>
-              <input value={build[it] ?? ""} onChange={(e) => setBuild((s) => ({ ...s, [it]: e.target.value }))} className={`${input} mt-0.5`} />
-            </label>
-          ))}
-        </li>
-        <li>
-          <label className="block">
-            <span className="text-xs font-bold text-slate-600">{t("forge.testLabel")}</span>
-            <textarea data-testid="forge-test" value={testNote} onChange={(e) => setTestNote(e.target.value)} className={`${input} mt-1 min-h-12`} />
-          </label>
-        </li>
-        <li>
-          <label className="block">
-            <span className="text-xs font-bold text-slate-600">{t("forge.reviseLabel")}</span>
-            <textarea data-testid="forge-revise" value={revise} onChange={(e) => setRevise(e.target.value)} className={`${input} mt-1 min-h-12`} />
-          </label>
-        </li>
-      </ol>
-      {!step.domainTask!.scored && <UnscoredNote />}
-      <button type="button" className={btn} onClick={() => onRespond({ build, testNote, revise })}>{t("check")}</button>
-    </div>
+    <DomainFrame variant={variant} title={isOutline ? t("forge.outlineLabel") : t("forge.buildLabel")} prompt={ctx.step.prompt} testId="forge">
+      <div style={panelStyle}>
+        <ChunkPager
+          variant={variant}
+          count={3}
+          partLabel={(index) => t(["forge.buildLabel", "forge.testLabel", "forge.reviseLabel"][index] ?? "forge.buildLabel")}
+          renderPart={(index) => {
+            if (index === 0) {
+              return (
+                <div style={panelStyle}>
+                  <p>{isOutline ? t("forge.outlineLabel") : t("forge.buildLabel")}</p>
+                  {items.map((item) => (
+                    <DomainTextField
+                      key={item}
+                      register={variant.register}
+                      label={item}
+                      value={build[item] ?? ""}
+                      onChange={(value) => setBuild((current) => ({ ...current, [item]: value }))}
+                    />
+                  ))}
+                </div>
+              );
+            }
+            if (index === 1) {
+              return <DomainTextArea register={variant.register} label={t("forge.testLabel")} value={testNote} testId="forge-test" onChange={setTestNote} />;
+            }
+            return <DomainTextArea register={variant.register} label={t("forge.reviseLabel")} value={revise} testId="forge-revise" onChange={setRevise} />;
+          }}
+        />
+        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ build, testNote, revise })}>{t("check")}</SubmitButton>
+      </div>
+    </DomainFrame>
   );
 }
 
-/* Compass — picture+word cards in sequence, with undo. */
-export function CompassSeqSurface({ step, onRespond }: DomainTaskCtx) {
+/* Compass places cards in order and permits undo; the kit sequencer supports
+   keyboard and tap-tap reordering of cards already placed. */
+export function CompassSeqSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const { steps } = step.domainTask!.payload as { steps: string[] };
+  const variant = useDomainVariant(ctx);
+  const { steps } = ctx.step.domainTask!.payload as { steps: string[] };
+  const items = steps.map((label, index) => ({ id: `${index}:${label}`, label }));
   const [placed, setPlaced] = React.useState<string[]>([]);
-  const remaining = steps.filter((s) => !placed.includes(s));
+  const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
+  const remaining = items.filter((item) => !placed.includes(item.id));
   return (
-    <div data-testid="compass-seq" className={card}>
-      <p className="text-sm font-bold text-slate-600">{t("compass.hint")}</p>
-      <ol data-testid="compass-placed" aria-live="polite" className="mt-2 flex min-h-8 flex-wrap gap-1 rounded-lg bg-white p-2">
-        {placed.map((s, i) => (
-          <li key={s} className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-extrabold text-emerald-800">{i + 1}. {s}</li>
-        ))}
-      </ol>
-      <div role="group" aria-label={t("compass.cardsAria")} className="mt-2 flex flex-wrap gap-2">
-        {remaining.map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => setPlaced((p0) => [...p0, s])}
-            className="rounded-xl border-2 border-amber-200 bg-white px-4 py-3 text-sm font-bold text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-          >
-            {s}
+    <DomainFrame variant={variant} title={t("compass.hint")} prompt={ctx.step.prompt} testId="compass-seq">
+      <div style={panelStyle}>
+        <SurfacePrompt register={variant.register}>{t("compass.hint")}</SurfacePrompt>
+        <ol data-testid="compass-placed" aria-live="polite" role="status" style={{ paddingInlineStart: "var(--space-5)" }}>
+          {placed.map((id, index) => <li key={id}>{index + 1}. {items.find((item) => item.id === id)?.label ?? id}</li>)}
+        </ol>
+        <div role="group" aria-label={t("compass.cardsAria")}>
+          <ChoiceTiles
+            variant={variant}
+            legend={t("compass.cardsAria")}
+            options={remaining.map((item) => ({ value: item.id, label: item.label }))}
+            value=""
+            testIdPrefix="compass-card"
+            onChange={(value) => {
+              if (typeof value === "string") setPlaced((current) => [...current, value]);
+            }}
+          />
+        </div>
+        <Sequencer register={variant.register} items={items} order={placed} acceptedOrders={[placed]} onOrderChange={setPlaced} />
+        {variant.singleSwitch && placed.length ? (
+          <ScanControls
+            register={variant.register}
+            testId="compass-sequence-scan"
+            labels={placed.map((id) => items.find((item) => item.id === id)?.label ?? id)}
+            onSelect={(index) => {
+              if (scanAnchor === null) setScanAnchor(index);
+              else {
+                setPlaced((current) => swapAt(current, scanAnchor, index));
+                setScanAnchor(null);
+              }
+            }}
+          />
+        ) : null}
+        <div style={{ display: "flex", gap: `var(--register-${variant.register}-gap)` }}>
+          <button type="button" data-testid="compass-undo" disabled={!placed.length} style={actionStyle(variant.register)} onClick={() => setPlaced((current) => current.slice(0, -1))}>
+            {t("undo")}
           </button>
-        ))}
+          <SubmitButton register={variant.register} disabled={remaining.length > 0} onClick={() => ctx.onRespond({ order: placed.map((id) => items.find((item) => item.id === id)?.label ?? id) })}>
+            {t("check")}
+          </SubmitButton>
+        </div>
       </div>
-      <div className="mt-2 flex gap-2">
-        <button type="button" data-testid="compass-undo" disabled={placed.length === 0} onClick={() => setPlaced((p0) => p0.slice(0, -1))} className="rounded-full border border-slate-300 px-4 py-1.5 text-xs font-bold text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:opacity-40">
-          {t("undo")}
-        </button>
-        <button type="button" className={btn} disabled={remaining.length > 0} onClick={() => onRespond({ order: placed })}>{t("check")}</button>
-      </div>
-    </div>
+    </DomainFrame>
   );
 }
 
-/* Harmony — multi-answer feeling identification; the share step is optional
-   and routes to the existing safety flow (/learner/calm) — never required. */
-export function HarmonyFeelingsSurface({ step, onRespond }: DomainTaskCtx) {
+/* Feelings are multi-select; sharing is optional and routes to the established
+   calming flow without blocking answer submission. */
+export function HarmonyFeelingsSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
+  const variant = useDomainVariant(ctx);
   const router = useRouter();
-  const { items } = step.domainTask!.payload as { items: { id: string; label: string }[]; multiAnswer: true; shareSkippable: true };
+  const { items } = ctx.step.domainTask!.payload as { items: { id: string; label: string }[]; multiAnswer: true; shareSkippable: true };
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
-    <div data-testid="harmony-feelings" className={card}>
-      <p className="text-sm font-extrabold text-slate-800">{t("harmony.prompt")}</p>
-      <div role="group" aria-label={t("harmony.itemsAria")} className="mt-2 flex flex-wrap gap-2">
-        {items.map((it) => (
+    <DomainFrame variant={variant} title={t("harmony.prompt")} prompt={t("harmony.prompt")} shortPrompt={ctx.step.prompt} testId="harmony-feelings">
+      <div style={panelStyle}>
+        <div role="group" aria-label={t("harmony.itemsAria")}>
+          <ChoiceTiles
+            variant={variant}
+            legend={t("harmony.itemsAria")}
+            options={items.map((item) => ({ value: item.id, label: item.label }))}
+            value={picked}
+            multiple
+            testIdPrefix="harmony-feeling"
+            onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+          />
+        </div>
+        <p>{t("harmony.shareSkip")}</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: `var(--register-${variant.register}-gap)` }}>
           <button
-            key={it.id}
             type="button"
-            aria-pressed={picked.includes(it.id)}
-            onClick={() => setPicked((s) => (s.includes(it.id) ? s.filter((x) => x !== it.id) : [...s, it.id]))}
-            className="rounded-xl border-2 border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 aria-pressed:border-pink-500 aria-pressed:bg-pink-50"
+            data-testid="harmony-share"
+            data-register-target={variant.register}
+            style={{ ...targetStyle(variant.register), ...controlStyle }}
+            onClick={() => router.push("/learner/calm?from=harmony")}
           >
-            {it.label}
+            {t("harmony.share")}
           </button>
-        ))}
+          <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ selected: picked })}>
+            {t("check")}
+          </SubmitButton>
+        </div>
+        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
       </div>
-      <p className="mt-2 text-xs font-bold text-slate-500">{t("harmony.shareSkip")}</p>
-      <div className="mt-2 flex gap-2">
-        <button
-          type="button"
-          data-testid="harmony-share"
-          onClick={() => router.push("/learner/calm?from=harmony")}
-          className="rounded-full border border-pink-300 px-4 py-1.5 text-xs font-bold text-pink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
-        >
-          {t("harmony.share")}
-        </button>
-        <button type="button" className={btn} disabled={picked.length === 0} onClick={() => onRespond({ selected: picked })}>{t("check")}</button>
-      </div>
-      {!step.domainTask!.scored && <UnscoredNote />}
-    </div>
+    </DomainFrame>
   );
 }

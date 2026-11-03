@@ -11,7 +11,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Container } from "@/components/ui";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { buttonClass, PageHeader } from "@/components/page-kit";
+import { StatusRetryButton } from "@/components/StatusRetryButton";
 import { localizedAlternates } from "@/lib/seo";
 import { fetchStatusSummary, type ComponentStatus } from "@/lib/status";
 
@@ -60,19 +61,19 @@ export default async function StatusPage() {
   const summary = await fetchStatusSummary();
 
   return (
-    <Container className="py-8">
-      <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} />
-      <h1 className="mt-4 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">{t("description")}</p>
+    <>
+      <PageHeader crumbs={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} title={t("title")} description={t("description")} />
+      <Container className="py-8">
 
       {summary === null ? (
-        <div className="mt-6 rounded-lg border border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)] px-5 py-4">
+        <div className="mt-2 rounded-md border border-[var(--status-warn-fg)]/40 bg-[var(--status-warn-bg)] px-5 py-4">
           <p className="flex items-center gap-2 text-base font-bold text-[var(--status-warn-fg)]">
             <AlertTriangle className="size-5 shrink-0" aria-hidden /> {t("unavailableTitle")}
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">{t("unavailableBody")}</p>
+          <StatusRetryButton label={t("retry")} />
           {externalStatus ? (
-            <a href={externalStatus} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+            <a href={externalStatus} target="_blank" rel="noopener noreferrer" className={`${buttonClass("secondary")} mt-3`}>
               {t("viewFull")} <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}
@@ -175,6 +176,7 @@ export default async function StatusPage() {
           ) : null}
         </>
       )}
-    </Container>
+      </Container>
+    </>
   );
 }

@@ -101,11 +101,11 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
   const unsupported = cells.filter((cell) => cell.support === "unsupported");
   return (
     <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6" data-testid="project-workspace">
-      <header className="rounded-card border border-subtle bg-card p-5 shadow-card">
-        <Link href="/learner/projects" className="inline-flex min-h-11 items-center font-bold text-primary underline">{t("projects.myProjects")}</Link>
+      <header className="rounded-card border border-subtle bg-card p-5 shadow-none">
+        <Link href="/learner/projects" className="inline-flex min-h-12 items-center font-bold text-primary underline">{t("projects.myProjects")}</Link>
         <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{project.question}</h1>
         <ul className="mt-2 flex flex-wrap gap-2">
-          {project.objectives.map((objective) => <li key={objective.objectiveId} className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">{objective.label}</li>)}
+          {project.objectives.map((objective) => <li key={objective.objectiveId} className="rounded-chip border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary-dark">{objective.label}</li>)}
         </ul>
         {unsupported.length ? <ul className="mt-2 flex flex-wrap gap-2 text-sm text-muted">{unsupported.map((cell) => <li key={`${cell.subjectKey}-${cell.responseMethod}`}>{t("projects.unsupportedMode", { mode: t(`projects.responseModes.${cell.responseMethod}`) })}: {cell.explanation}</li>)}</ul> : null}
       </header>
@@ -114,9 +114,9 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
           <Card>
             <h2 className="font-heading text-xl font-bold text-ink">{t("projects.milestones")}</h2>
             <ul className="mt-3 space-y-2">
-              {project.milestones.map((milestone) => <li key={milestone.milestoneId} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-subtle p-3">
+              {project.milestones.map((milestone) => <li key={milestone.milestoneId} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-subtle p-3">
                 <span>{milestone.label}</span>
-                {milestone.state === "done" ? <span className="font-semibold text-emerald-700">{t("projects.done")}</span> : <Button className="min-h-11" size="sm" onClick={async () => {
+                {milestone.state === "done" ? <span className="font-semibold text-emerald-700">{t("projects.done")}</span> : <Button className="min-h-12" size="sm" onClick={async () => {
                   const result = await completeProjectMilestone(project.projectId, milestone.milestoneId, milestone.version);
                   if (result.status === "success") void reload();
                   else setNotice(t("projects.milestoneFailed"));
@@ -147,7 +147,7 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
             {project.state === "completed" ? (
               <p className="mt-4 text-sm font-semibold text-emerald-700">{t("projects.finishSucceeded")}</p>
             ) : (
-              <Button className="mt-4 min-h-11" disabled={finishing} onClick={() => void finishProject()}>
+              <Button className="mt-4 min-h-12" disabled={finishing} onClick={() => void finishProject()}>
                 {t("projects.finishProject")}
               </Button>
             )}
@@ -169,12 +169,12 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
               <p className="mb-1 text-xs font-bold text-muted">{t(suggestion.source === "adult" ? "projects.adultSuggestion" : "projects.tutorSuggestion")}</p>
               <p className="text-sm">{suggestion.text}</p>
               <div className="mt-3 flex gap-2">
-                <Button className="min-h-11" size="sm" onClick={async () => {
+                <Button className="min-h-12" size="sm" onClick={async () => {
                   const result = await decideProjectSuggestion(project.projectId, suggestion.suggestionId, "accept");
                   if (result.status === "success") void reload();
                   else setNotice(result.error?.code === "suggestion_stale" ? t("projects.suggestionStale") : t("projects.acceptIdeaFailed"));
                 }}>{t("projects.accept")}</Button>
-                <Button className="min-h-11" size="sm" variant="secondary" onClick={async () => {
+                <Button className="min-h-12" size="sm" variant="secondary" onClick={async () => {
                   const result = await decideProjectSuggestion(project.projectId, suggestion.suggestionId, "reject");
                   if (result.status === "success") void reload();
                 }}>{t("projects.notNow")}</Button>
@@ -310,9 +310,9 @@ function ArtifactEditor({
             <div className="rounded-lg bg-white p-3"><h4 className="font-bold">{t("projects.otherVersion")}</h4><p className="mt-1 whitespace-pre-wrap text-sm">{conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : t("projects.differentWorkKind")}</p></div>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button className="min-h-11" size="sm" onClick={() => void resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: conflict.mineText })}>{t("projects.keepMine")}</Button>
-            <Button className="min-h-11" size="sm" variant="secondary" onClick={() => void resolve(conflict.theirs.revisionId, conflict.mineId, conflict.theirs.content)}>{t("projects.keepOther")}</Button>
-            <Button className="min-h-11" size="sm" variant="ghost" onClick={() => void resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: `${conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : ""}\n\n${conflict.mineText}` })}>{t("projects.putBothTogether")}</Button>
+            <Button className="min-h-12" size="sm" onClick={() => void resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: conflict.mineText })}>{t("projects.keepMine")}</Button>
+            <Button className="min-h-12" size="sm" variant="secondary" onClick={() => void resolve(conflict.theirs.revisionId, conflict.mineId, conflict.theirs.content)}>{t("projects.keepOther")}</Button>
+            <Button className="min-h-12" size="sm" variant="ghost" onClick={() => void resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: `${conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : ""}\n\n${conflict.mineText}` })}>{t("projects.putBothTogether")}</Button>
           </div>
         </section>
       ) : null}
@@ -332,7 +332,7 @@ function ArtifactEditor({
       <section className="mt-5 border-t border-subtle pt-4">
         <h3 className="font-bold text-ink">{t("projects.addToPortfolio")}</h3>
         <p className="mt-1 text-sm text-muted">{t("portfolio.privateByDefault")}</p>
-        <Button className="mt-2 min-h-11" size="sm" onClick={async () => {
+        <Button className="mt-2 min-h-12" size="sm" onClick={async () => {
           const result = await addPortfolioEntry({
             learnerId: project.learnerId,
             projectId: project.projectId,
@@ -347,7 +347,7 @@ function ArtifactEditor({
           <div className="mt-3 rounded-lg bg-surface p-3">
             <p className="text-sm font-bold">{t("portfolio.entryPrivate")}</p>
             <label className="mt-2 block text-sm">{t("portfolio.chooseWhoCanSee")}
-              <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={audienceId} onChange={async (event) => {
+              <select className="mt-1 min-h-12 w-full rounded-input border border-default bg-card px-3" value={audienceId} onChange={async (event) => {
                 const audience = event.target.value as PortfolioShareAudience;
                 setAudienceId(audience);
                 setPortfolioPreview(null);
@@ -370,7 +370,7 @@ function ArtifactEditor({
                   <PortfolioRevisionContent state={{ status: "ready", revision: portfolioPreview.revision }} />
                   <p className="mt-2 text-xs text-muted">{portfolioPreview.copyNotice}</p>
                 </div>
-                <Button className="mt-3 min-h-11" size="sm" onClick={async () => {
+                <Button className="mt-3 min-h-12" size="sm" onClick={async () => {
                   const result = await sharePortfolioEntry(portfolioEntry, audienceId as PortfolioShareAudience);
                   if (result.status === "success" && result.data) {
                     onNotice([t("portfolio.shareSuccess"), ...result.data.audienceNames, result.data.copyNotice].filter(Boolean).join(" "));
@@ -384,9 +384,9 @@ function ArtifactEditor({
       <section className="mt-5 border-t border-subtle pt-4">
         <h3 className="font-bold text-ink">{t("projects.addPhoto")}</h3>
         <label className="mt-2 block text-sm font-bold">{t("projects.photoDescriptionRequired")}
-          <input className="mt-1 min-h-11 w-full rounded-input border border-default px-3" value={altText} onChange={(event) => setAltText(event.target.value)} />
+          <input className="mt-1 min-h-12 w-full rounded-input border border-default px-3" value={altText} onChange={(event) => setAltText(event.target.value)} />
         </label>
-        <input className="mt-2 block min-h-11 w-full text-sm" type="file" accept="image/*" aria-label={t("projects.choosePhoto")} onChange={async (event) => {
+        <input className="mt-2 block min-h-12 w-full text-sm" type="file" accept="image/*" aria-label={t("projects.choosePhoto")} onChange={async (event) => {
           const file = event.target.files?.[0];
           if (!file || !altText.trim()) {
             setPhotoState(t("projects.photoDescriptionFirst"));

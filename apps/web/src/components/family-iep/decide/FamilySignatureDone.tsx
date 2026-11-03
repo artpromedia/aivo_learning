@@ -18,6 +18,8 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { useTranslations } from "next-intl";
 import type { SignatureRowWire } from "@/components/staff-iep/decide/canonicalWire";
 import { fmtDateTime, shortHash, signatureHandoffKey } from "./shared";
@@ -61,9 +63,9 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
 
   if (!handoff) {
     return (
-      <div className="mx-auto flex max-w-[460px] flex-col gap-4 p-6">
+      <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+        <FamilyPageHeader title={t("noneTitle")} backHref={`/family/${encodeURIComponent(learnerId)}/signature`} backLabel={t("goToSignature")} />
         <div role="status" className="rounded-lg border border-default bg-surface p-5">
-          <h1 className="font-heading text-lg font-extrabold text-ink">{t("noneTitle")}</h1>
           <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("noneBody")}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -89,12 +91,14 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
   const signerName = typeof sig.typedName === "string" && sig.typedName ? sig.typedName : null;
 
   return (
-    <div className="mx-auto flex max-w-[460px] flex-col items-center gap-4 p-6 text-center">
-      <div className="w-full rounded-lg border-[1.5px] border-[#A7F3D0] bg-card p-7">
-        <div aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-[#ECFDF5] text-2xl text-[#047857]">
-          ✓
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader title={t("title")} backHref={`/family/${encodeURIComponent(learnerId)}/iep`} backLabel={tc("backToPlan")} />
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="lg:col-span-8">
+      <div className="w-full rounded-md border border-success/30 bg-card p-5 sm:p-6">
+        <div aria-hidden className="mx-auto grid size-12 place-items-center rounded-sm bg-success/10 text-success">
+          <Check className="size-6" aria-hidden />
         </div>
-        <h1 className="mt-3 font-heading text-2xl font-bold text-[#047857]">{t("title")}</h1>
 
         {/* Facts from the server response only. */}
         <p className="mt-2.5 text-sm font-semibold leading-relaxed text-ink-2">
@@ -119,15 +123,18 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
           )}
         </dl>
 
-        <p className="mt-3.5 text-xs font-semibold leading-relaxed text-muted">{t("nextBody")}</p>
       </div>
-
+      </main>
+      <aside className="space-y-4 lg:col-span-4">
+        <p className="rounded-md border border-subtle bg-card p-5 text-xs font-semibold leading-relaxed text-muted">{t("nextBody")}</p>
       <Link
         href={`/family/${encodeURIComponent(learnerId)}/iep`}
-        className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-5 text-sm font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+        className="inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         {tc("backToPlan")}
       </Link>
+      </aside>
+      </div>
     </div>
   );
 }

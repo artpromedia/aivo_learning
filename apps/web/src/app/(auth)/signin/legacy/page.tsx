@@ -4,9 +4,10 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { readLegacyNotice } from "@/lib/auth/legacy-notice";
-import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
+import { AuthAside } from "@/components/auth/AuthShell";
+import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
 import { SigninForm } from "@/components/auth/SigninForm";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { LegacyDoorNotice } from "@/components/auth/clerk/LegacyDoorNotice";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 

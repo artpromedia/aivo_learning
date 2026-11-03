@@ -1,8 +1,9 @@
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
-import { EmptyState } from "@/components/states/EmptyState";
+import { TeacherPageHeader, TeacherStatePanel } from "@/components/teacher/ui/TeacherPage";
 import { TeacherAssistantClient } from "@/components/planning-assistant/TeacherAssistantClient";
 
 /**
@@ -21,12 +22,12 @@ export default async function TeacherAssistantPage({
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   if (!flags.planningAssistant || !flags.syllabusAssistant) {
     const t = await getTranslations("teacher.assistant");
-    return <EmptyState title={t("disabledTitle")} body={t("disabledBody")} variant="feature" />;
+    return <TeacherSurface className="max-w-4xl space-y-5"><TeacherPageHeader title={t("entryCta")} /><TeacherStatePanel kind="denied" title={t("disabledTitle")} body={t("disabledBody")} /></TeacherSurface>;
   }
   const { requestId, versionId } = await searchParams;
   return (
-    <div className="h-[calc(100vh-4rem)]">
+    <TeacherSurface className="h-[calc(100vh-4rem)]">
       <TeacherAssistantClient curriculumRequestId={requestId} curriculumVersionId={versionId} />
-    </div>
+    </TeacherSurface>
   );
 }

@@ -95,7 +95,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
   const field = (name: string) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
-    className: `w-full rounded-input border bg-canvas px-3.5 py-2.5 text-base outline-none transition focus-visible:ring-2 focus-visible:ring-primary/30 ${errors[name] ? "border-error focus-visible:border-error" : "border-default focus-visible:border-primary"}`,
+    className: `w-full min-h-[44px] rounded-sm border bg-canvas px-3.5 py-2.5 text-base text-ink outline-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${errors[name] ? "border-error focus-visible:border-error" : "border-default focus-visible:border-primary"}`,
   });
 
   const Err = ({ name }: { name: string }) =>
@@ -106,7 +106,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       {formError ? (
-        <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg border border-[var(--status-watch-fg)] bg-[var(--status-watch-bg)] px-4 py-3 text-sm font-semibold text-error">
+        <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-md border border-[var(--status-watch-fg)]/40 bg-[var(--status-watch-bg)] px-4 py-3 text-sm font-semibold text-[var(--status-watch-fg)]">
           {formError}
           {filesStillAttached ? <span className="mt-1 block font-normal text-[var(--status-watch-fg)]">{ta("stillAttached")}</span> : null}
         </div>
@@ -181,7 +181,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={submitBlocked} className="self-start rounded-pill bg-action hover:bg-action-hover px-7 py-3 text-base font-semibold text-action-fg  disabled:opacity-60">
+        <button type="submit" disabled={submitBlocked} className="min-h-[44px] self-start rounded-sm bg-action px-7 py-3 text-base font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
           {submitting ? t("submitting") : t("submit")}
         </button>
         {/* Disabled-with-reason: the wait is explained, never a dead button. */}

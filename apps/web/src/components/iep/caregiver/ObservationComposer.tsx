@@ -9,7 +9,7 @@
  */
 
 import * as React from "react";
-import { AlertTriangle, Send } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, Home, Moon, Send, Smile, Star, type LucideIcon } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { formatDate } from "@/lib/time";
@@ -24,6 +24,13 @@ const TAGS: Array<{ id: string; glyph: string; label: string }> = [
   { id: "sleep", glyph: "😴", label: "Sleep" },
   { id: "wins", glyph: "🌟", label: "A win" },
 ];
+const TAG_ICONS: Record<string, LucideIcon> = {
+  home_routine: Home,
+  homework: BookOpen,
+  mood: Smile,
+  sleep: Moon,
+  wins: Star,
+};
 
 export function ObservationComposer({ learnerId }: { learnerId: string }) {
   const { toast } = useToast();
@@ -63,20 +70,24 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
         What you see at home helps the team. Observations are logged as caregiver-reported evidence — visible to the team and the parent.
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Observation tags">
-        {TAGS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            aria-pressed={tag === t.id}
-            onClick={() => setTag((cur) => (cur === t.id ? null : t.id))}
-            className={cn(
-              "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] px-3.5 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-              tag === t.id ? "border-primary bg-primary/10 text-primary-dark" : "border-default bg-card text-muted-strong hover:bg-surface",
-            )}
-          >
-            <span aria-hidden>{t.glyph}</span> {t.label}
-          </button>
-        ))}
+        {TAGS.map((t) => {
+          const Icon = TAG_ICONS[t.id];
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={tag === t.id}
+              onClick={() => setTag((cur) => (cur === t.id ? null : t.id))}
+              className={cn(
+                "inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border px-3.5 text-sm font-extrabold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+                tag === t.id ? "border-action bg-surface text-ink" : "border-default bg-card text-ink-2 hover:bg-surface",
+              )}
+            >
+              <Icon className="size-4" aria-hidden />
+              {t.label}
+            </button>
+          );
+        })}
       </div>
       <textarea
         rows={3}
@@ -84,21 +95,21 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
         onChange={(e) => setNotes(e.target.value)}
         placeholder="E.g., Used the break card during homework today, then finished all of it…"
         aria-label="Your observation"
-        className="mt-3 w-full resize-y rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-3 w-full resize-y rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       />
       <div className="mt-2.5 flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={sending || !notes.trim()}
           onClick={() => void send()}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-gradient-primary px-5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-action px-4 text-sm font-bold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Send className="size-4" aria-hidden /> {error ? "Retry sharing" : "Share with team"}
         </button>
         {/* The 15-minute window is enforced server-side (family-svc
             observations route) — surface it so the limit is never a surprise. */}
         <span className="text-xs text-muted">
-          Logs as 🏠 caregiver-reported evidence · you can edit for 15 minutes after sharing.
+          Logs as caregiver-reported evidence · you can edit for 15 minutes after sharing.
         </span>
       </div>
       {error && (
@@ -112,10 +123,10 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
       {shared.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2" aria-label="Shared observations">
           {shared.slice(0, 5).map((o) => (
-            <li key={o.id} className="rounded-lg border border-subtle px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-muted">
-                {o.category && <span className="rounded-pill bg-surface px-2 py-0.5">{TAGS.find((t) => t.id === o.category)?.label ?? o.category}</span>}
-                <span>✓ Shared{o.date ? ` · ${formatDate(o.date)}` : ""}</span>
+            <li key={o.id} className="rounded-md border border-default px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-ink-2">
+                {o.category && <span className="rounded-sm bg-surface px-2 py-0.5">{TAGS.find((t) => t.id === o.category)?.label ?? o.category}</span>}
+                <span className="inline-flex items-center gap-1"><Check className="size-3.5" aria-hidden />Shared{o.date ? ` · ${formatDate(o.date)}` : ""}</span>
               </div>
               <p className="mt-1 text-sm leading-[1.55] text-ink-2">{o.notes}</p>
             </li>

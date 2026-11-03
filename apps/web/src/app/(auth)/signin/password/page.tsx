@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { PasswordScreen } from "@/components/auth/clerk/PasswordScreen";
 
 /** P — migrated password sign-in (Clerk password strategy). */

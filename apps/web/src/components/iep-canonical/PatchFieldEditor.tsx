@@ -39,9 +39,9 @@ export interface PatchFieldEditorProps {
   disabled?: boolean;
 }
 
-const labelCls = "text-xs font-extrabold text-ink-2";
+const labelCls = "text-xs font-bold text-ink-2";
 const inputCls =
-  "w-full rounded-md border border-default bg-surface p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60";
+  "w-full rounded-md border border-default bg-surface p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:outline-action focus-visible:ring-offset-2 disabled:opacity-60";
 
 export function PatchFieldEditor({
   original,
@@ -65,7 +65,7 @@ export function PatchFieldEditor({
         className="rounded-input border border-dashed border-amber-300 bg-amber-50/60 p-3.5"
         data-testid={`patch-unsupported-${index}`}
       >
-        <h4 className="text-sm font-extrabold text-amber-900">
+        <h4 className="text-sm font-bold text-amber-900">
           {index + 1}. {spec.label}
         </h4>
         <p className="mt-1 text-xs font-bold text-amber-900">
@@ -83,19 +83,19 @@ export function PatchFieldEditor({
   return (
     <div className="rounded-input border border-default bg-card p-3.5" data-testid={`patch-editor-${index}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-extrabold text-ink">
+        <h4 className="text-sm font-bold text-ink">
           {index + 1}. {spec.label}
         </h4>
         {edited ? (
           <div className="flex items-center gap-2">
-            <span className="rounded-pill bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold text-primary-dark">
+            <span className="rounded-chip bg-surface px-2.5 py-0.5 text-xs font-bold text-ink-2">
               Edited by you
             </span>
             <button
               type="button"
               disabled={disabled}
               onClick={() => onChange(original)}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-input px-2 text-xs font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-input px-2 text-xs font-bold text-ink-2 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:outline-action focus-visible:ring-offset-2"
             >
               <RotateCcw className="size-3.5" aria-hidden />
               Revert to the AI&apos;s version
@@ -198,7 +198,7 @@ function Field({
           <input
             id={id}
             type="checkbox"
-            className="size-5 rounded border-default focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="size-5 rounded border-default focus-visible:outline-none focus-visible:ring-[3px] focus-visible:outline-action focus-visible:ring-offset-2"
             checked={raw === true}
             disabled={disabled}
             aria-describedby={describedBy || undefined}
@@ -245,7 +245,7 @@ function Field({
         </p>
       ) : null}
       {problem ? (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-xs font-extrabold text-red-700">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-xs font-bold text-red-700">
           {problem.message}
         </p>
       ) : null}

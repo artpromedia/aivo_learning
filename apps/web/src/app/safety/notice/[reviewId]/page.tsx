@@ -7,6 +7,7 @@ import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
 import { getDb } from "@/server/db/client";
 import { admitNoticeRosterRead } from "@/server/services/safety/notice-budget";
 import { getCrisisResources } from "@/server/brain/crisisResources";
+import { AlertTriangle, Ban, Check, Circle, CircleDashed, CircleDot } from "lucide-react";
 import { AcknowledgeNotice } from "./AcknowledgeNotice";
 import { SentenceWithTime } from "./LocalTime";
 import { loadSafetyNoticeView, type NoticeDelivery, type SafetyNoticeView } from "./load";
@@ -89,19 +90,19 @@ export default async function SafetyNoticePage({ params }: Params) {
     // only that this account's access could not be confirmed just now. The
     // lifelines are the same public list every learner and adult sees.
     return (
-      <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
-        <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-unavailable">
+      <main className="min-h-screen bg-canvas px-4 py-10 sm:py-16 [--focus-ring-color:var(--action-bg)]">
+        <div role="status" className="mx-auto w-full max-w-xl rounded-md border border-subtle bg-card px-6 py-8 text-center sm:px-8 sm:py-10" data-testid="safety-notice-unavailable">
           <h1 className="font-heading text-xl font-bold text-ink">{t("unavailableTitle")}</h1>
           <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{t("unavailable")}</p>
           <a
             href={noticePath(reviewId)}
-            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             data-testid="safety-notice-retry"
           >
             {t("unavailableRetry")}
           </a>
-          <section aria-labelledby="safety-notice-unavailable-resources" className="mt-6 rounded-lg border border-subtle bg-surface p-4 text-start">
-            <h2 id="safety-notice-unavailable-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
+          <section aria-labelledby="safety-notice-unavailable-resources" className="mt-6 rounded-md border border-subtle bg-surface p-4 text-start">
+            <h2 id="safety-notice-unavailable-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted">
               {t("resourcesTitle")}
             </h2>
             <p className="mt-2  leading-relaxed text-muted-strong">{t("unavailableEmergency")}</p>
@@ -113,7 +114,7 @@ export default async function SafetyNoticePage({ params }: Params) {
               ))}
             </ul>
           </section>
-          <a href={homeHref} className="mt-5 inline-block  font-extrabold text-primary underline-offset-2 hover:underline">
+          <a href={homeHref} className="mt-5 inline-block min-h-[44px] py-2 font-semibold text-ink underline-offset-2 hover:text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
             {t("backHome")}
           </a>
         </div>
@@ -123,11 +124,11 @@ export default async function SafetyNoticePage({ params }: Params) {
 
   if (view.state === "none") {
     return (
-      <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
-        <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-empty">
+      <main className="min-h-screen bg-canvas px-4 py-10 sm:py-16 [--focus-ring-color:var(--action-bg)]">
+        <div role="status" className="mx-auto w-full max-w-xl rounded-md border border-subtle bg-card px-6 py-8 text-center sm:px-8 sm:py-10" data-testid="safety-notice-empty">
           <h1 className="font-heading  font-bold text-ink">{t("nothingHereTitle")}</h1>
           <p className="mx-auto mt-2 max-w-sm  leading-relaxed text-muted-strong">{t("nothingHere")}</p>
-          <a href={homeHref} className="mt-5 inline-block  font-extrabold text-primary underline-offset-2 hover:underline">
+          <a href={homeHref} className="mt-5 inline-block min-h-[44px] py-2 font-semibold text-ink underline-offset-2 hover:text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
             {t("backHome")}
           </a>
         </div>
@@ -188,10 +189,10 @@ export default async function SafetyNoticePage({ params }: Params) {
   };
 
   return (
-    <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
-      <article className="mx-auto w-full max-w-2xl rounded-card border border-subtle bg-card p-6 shadow-card sm:p-9" data-testid="safety-notice">
-        <p className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("eyebrow")}</p>
-        <h1 className="mt-1 font-heading text-2xl font-bold text-ink">{t("title", { learner })}</h1>
+    <main className="min-h-screen bg-canvas px-4 py-10 sm:py-16 [--focus-ring-color:var(--action-bg)]">
+      <article className="mx-auto w-full max-w-2xl rounded-md border border-subtle bg-card p-5 sm:p-8" data-testid="safety-notice">
+        <p className="text-xs font-semibold uppercase !tracking-[0.06em] text-muted">{t("eyebrow")}</p>
+        <h1 className="mt-1 font-heading text-2xl font-bold leading-tight text-ink sm:text-3xl">{t("title", { learner })}</h1>
         {openedTemplate && notice.openedAt && (
           <p className="mt-2 text-sm text-muted-strong" data-testid="safety-notice-opened">
             <SentenceWithTime template={openedTemplate} iso={notice.openedAt} locale={locale} testId="safety-notice-opened-time" />
@@ -199,7 +200,7 @@ export default async function SafetyNoticePage({ params }: Params) {
         )}
 
         <section aria-labelledby="safety-notice-steps" className="mt-6">
-          <h2 id="safety-notice-steps" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
+          <h2 id="safety-notice-steps" className="text-sm font-extrabold uppercase tracking-wide text-muted">
             {t("nextStepsTitle")}
           </h2>
           <ol className="mt-2 list-decimal space-y-2 ps-5 text-base leading-relaxed text-ink">
@@ -211,8 +212,8 @@ export default async function SafetyNoticePage({ params }: Params) {
           </ol>
         </section>
 
-        <section aria-labelledby="safety-notice-resources" className="mt-6 rounded-lg border border-subtle bg-surface p-4">
-          <h2 id="safety-notice-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
+        <section aria-labelledby="safety-notice-resources" className="mt-6 rounded-md border border-subtle bg-surface p-4">
+          <h2 id="safety-notice-resources" className="text-sm font-extrabold uppercase tracking-wide text-muted">
             {t("resourcesTitle")}
           </h2>
           {/* The same 988 / Crisis Text Line copy the learner sees (brain/crisisResources.ts). */}
@@ -224,11 +225,11 @@ export default async function SafetyNoticePage({ params }: Params) {
               </li>
             ))}
           </ul>
-          <p className="mt-2  text-muted-faint">{t("resourcesHint")}</p>
+          <p className="mt-2 text-muted">{t("resourcesHint")}</p>
         </section>
 
         <section aria-labelledby="safety-notice-delivery" className="mt-6">
-          <h2 id="safety-notice-delivery" className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
+          <h2 id="safety-notice-delivery" className="text-sm font-extrabold uppercase tracking-wide text-muted">
             {t("deliveryTitle")}
           </h2>
           <ul className="mt-2 space-y-1  text-muted-strong" data-testid="safety-notice-deliveries">
@@ -236,13 +237,15 @@ export default async function SafetyNoticePage({ params }: Params) {
               const line = stateLine(d);
               return (
                 <li key={`${d.channel}-${i}`} className="flex gap-2 break-words" data-status={line.state}>
-                  <span aria-hidden="true" className="shrink-0 font-extrabold text-ink">{line.glyph}</span>
+                  <span aria-hidden="true" className="shrink-0 text-ink">
+                    {line.glyph === "✓" ? <Check className="size-4" aria-hidden /> : line.glyph === "◐" ? <CircleDot className="size-4" aria-hidden /> : line.glyph === "⚠" ? <AlertTriangle className="size-4" aria-hidden /> : line.glyph === "⊘" ? <Ban className="size-4" aria-hidden /> : line.glyph === "◔" ? <CircleDashed className="size-4" aria-hidden /> : <Circle className="size-4" aria-hidden />}
+                  </span>
                   <span>{line.text}</span>
                 </li>
               );
             })}
           </ul>
-          {notice.contact && <p className="mt-1  text-muted-faint">{t("contactLine", { contact: notice.contact })}</p>}
+          {notice.contact && <p className="mt-1  text-muted">{t("contactLine", { contact: notice.contact })}</p>}
         </section>
 
         {/* The control is offered only when the route can honour it: a row of
@@ -278,7 +281,7 @@ export default async function SafetyNoticePage({ params }: Params) {
           </div>
         )}
 
-        <a href={homeHref} className="mt-6 inline-block text-sm font-extrabold text-primary underline-offset-2 hover:underline">
+        <a href={homeHref} className="mt-6 inline-flex min-h-[44px] items-center text-sm font-semibold text-ink underline-offset-2 hover:text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
           {t("backHome")}
         </a>
       </article>

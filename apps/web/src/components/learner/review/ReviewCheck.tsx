@@ -73,14 +73,14 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
   const check = envelope.data;
   if (!check) {
     return (
-      <section className="mx-auto max-w-2xl rounded-3xl border border-slate-100 bg-white p-9 text-center shadow-sm">
+      <section className="mx-auto max-w-2xl rounded-3xl border border-slate-100 bg-white p-9 text-center shadow-none">
         <h1 className="font-heading text-2xl font-semibold text-slate-900">
           {t("unavailableTitle")}
         </h1>
         <p className="mt-2 text-sm font-bold text-slate-600">{t("unavailableBody")}</p>
         <Link
           href="/learner"
-          className="mt-5 inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="mt-5 inline-block min-h-12 rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-none-900/40"
         >
           {t("backToday")}
         </Link>
@@ -95,7 +95,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
       <Link href="/learner" className="text-sm font-extrabold text-violet-600">
         ← {t("backToday")}
       </Link>
-      <div className="mt-3 rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
+      <div className="mt-3 rounded-3xl border border-slate-100 bg-white p-7 shadow-none">
         <header className="mb-4 flex items-center gap-3">
           <span
             aria-hidden
@@ -157,13 +157,13 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
               <button
                 type="button"
                 onClick={() => respond(phase.choiceId, phase.attempt)}
-                className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
+                className="min-h-12 rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-sm font-extrabold text-white shadow-2xl shadow-none-900/40"
               >
                 {t("queuedRetry")}
               </button>
               <Link
                 href="/learner"
-                className="min-h-[44px] rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-extrabold text-slate-600"
+                className="min-h-12 rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-extrabold text-slate-600"
               >
                 {t("backToday")}
               </Link>
@@ -206,7 +206,7 @@ function AnsweredPanel({ outcome }: { outcome: ReviewOutcome | null }) {
       <div className="mt-5">
         <Link
           href="/learner"
-          className="inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="inline-block min-h-12 rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-none-900/40"
         >
           {t("backToday")}
         </Link>
@@ -260,7 +260,7 @@ function ResultPanel({
       <div className="mt-5 flex gap-2.5">
         <Link
           href="/learner"
-          className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="min-h-12 rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-none-900/40"
         >
           {t("backToday")}
         </Link>
@@ -268,7 +268,7 @@ function ResultPanel({
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-[44px] rounded-full border border-slate-200 bg-white px-6 text-sm font-extrabold text-slate-600"
+            className="min-h-12 rounded-full border border-slate-200 bg-white px-6 text-sm font-extrabold text-slate-600"
           >
             {t("tryAgain")}
           </button>

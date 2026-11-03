@@ -1,3 +1,6 @@
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+import { getTranslations } from "next-intl/server";
+import { TeacherPageHeader, TeacherSection, TEACHER_TEXT_LINK } from "@/components/teacher/ui/TeacherPage";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProvisionLearnerWizard } from "@/components/provision/ProvisionLearnerWizard";
@@ -10,18 +13,15 @@ export const dynamic = "force-dynamic";
  * learner's school from the teacher's own school. The guardian is invited into
  * onboarding and the learner is linked to the teacher's caseload.
  */
-export default function TeacherProvisionLearnerPage() {
+export default async function TeacherProvisionLearnerPage() {
+  const t = await getTranslations("teacher.students.provision");
   return (
-    <div>
-      <Link href="/teacher/students" className="mb-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Students
+    <TeacherSurface className="max-w-4xl space-y-5">
+      <Link href="/teacher/students" className={`inline-flex min-h-[44px] items-center gap-1.5 text-sm ${TEACHER_TEXT_LINK}`}>
+        <ArrowLeft className="size-4" aria-hidden /> {t("back")}
       </Link>
-      <h1 className="font-heading text-2xl font-bold text-ink">Add a learner</h1>
-      <p className="mb-6 text-sm text-muted-faint">
-        Provision a learner and invite their guardian to complete onboarding. The learner joins your
-        caseload automatically.
-      </p>
-      <ProvisionLearnerWizard audience="teacher" backHref="/teacher/students" />
-    </div>
+      <TeacherPageHeader title={t("title")} description={t("description")} />
+      <TeacherSection><ProvisionLearnerWizard audience="teacher" backHref="/teacher/students" /></TeacherSection>
+    </TeacherSurface>
   );
 }

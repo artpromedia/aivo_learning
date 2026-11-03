@@ -246,6 +246,7 @@
       "viewFull": "Ver la página de estado completa",
       "lastUpdated": "Última actualización",
       "unavailableTitle": "El estado en vivo no está disponible temporalmente",
+      "retry": "Intentar de nuevo",
       "unavailableBody": "No podemos conectar con el servicio de estado en este momento, por lo que no se puede mostrar el estado actual del sistema.",
       "componentsHeading": "Componentes",
       "incidentsHeading": "Incidentes activos",
@@ -381,6 +382,7 @@
       "colSource": "Origen",
       "sourceCatalog": "Catálogo",
       "sourceDraft": "Borrador",
+      "empty": "Ningún artículo coincide con estos filtros.",
       "manage": "Gestionar",
       "view": "Ver"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "Aprobado",
       "actionPublished": "Publicado",
       "actionArchived": "Archivado",
-      "actionRestored": "Restaurado desde v{version}"
+      "actionRestored": "Restaurado desde v{version}",
+      "workflowTitle": "Acciones del flujo de trabajo"
     },
     "reports": {
       "title": "Informes",

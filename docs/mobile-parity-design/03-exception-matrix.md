@@ -8,3 +8,19 @@ PE-05 webOnly — bulk CSV import (rosters, item banks). Single-record create ha
 PE-06 tablet-preferred — grade grid. Phone card entry is full-capability; grid is the adaptation, not the requirement.
 
 Enforcement: each row is a nav-registry entry with platform + exception fields; the runtime parity test fails on any web route lacking either a mobile intent or a declared exception.
+
+## PE-P3 — mathematical diagram presentation adaptation
+
+Component-level adaptation, not a new web-only navigation route. P3 web has SVG
+function/measurement/number-line/distribution diagrams plus a text description
+and data table. MathWorkbenchNative currently uses complete mathematical text,
+named parameters, target points and the same table rather than SVG diagrams.
+All numeric/proof/trial/notation controls and raw responses exist on both
+platforms; native controls additionally use ScanTarget. No scored operation
+requires dragging or seeing the SVG. This avoids a new native rendering
+dependency but does not claim equivalent visual graph-reading experience.
+
+Owner review: a visual native graph/geometry implementation is still desirable
+before broad visual-mathematics rollout. Screen-reader and physical AT device
+certification remains separate. The baseline is tested as a text adaptation,
+not presented as complete P3 curriculum or native visual parity.

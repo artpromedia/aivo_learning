@@ -18,30 +18,24 @@ export async function StartHero({ vm }: { vm: FamilyPricingViewModel }) {
 
   return (
     <section
-      className="@container relative overflow-hidden text-ink-inverse"
-      style={{ background: "linear-gradient(135deg, var(--brand-900), var(--slate-900) 60%, var(--slate-800))" }}
+      className="@container relative overflow-hidden border-b border-default bg-[var(--workspace-warm-canvas)] text-ink"
       data-testid="start-hero"
     >
-      {/* Glow blob, top-end so it mirrors under RTL. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-[120px] -end-24 size-[460px] rounded-full bg-hero-glow-violet blur-[70px]"
-      />
-      <div className="relative mx-auto grid max-w-marketing-page grid-cols-1 items-center gap-8 px-6 py-hero-y-sub min-[720px]:grid-cols-[1.15fr_.85fr] sm:px-10">
+      <div className="relative mx-auto grid max-w-marketing-page grid-cols-1 items-center gap-10 px-6 py-12 sm:py-16 min-[720px]:grid-cols-[1.15fr_.85fr] sm:px-10">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-pill border border-glass bg-glass px-3.5 py-1.5 font-body text-xs font-bold">
+          <p className="inline-flex items-center gap-2 rounded-input border border-default bg-[var(--workspace-warm-panel)] px-3.5 py-1.5 font-body text-xs font-bold">
             <span aria-hidden className="size-2 rounded-full bg-success" />
             {t("eyebrow")}
           </p>
-          <h1 className="mt-5 font-heading text-[clamp(30px,4vw,42px)] font-bold leading-[1.05] tracking-[-0.02em] text-balance">
+          <h1 className="mt-5 font-heading text-4xl sm:text-6xl font-bold leading-[1.05] tracking-[-0.02em] text-balance">
             {t("title")}
           </h1>
-          <p className="mt-4 max-w-[56ch] font-body text-lg leading-relaxed text-white/[.78]">{t("body")}</p>
+          <p className="mt-4 max-w-[56ch] font-body text-lg leading-relaxed text-muted-strong">{t("body")}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <CampaignCta from="start_hero" size="hero" surface="dark">
+            <CampaignCta from="start_hero" size="hero" surface="dark" className="!bg-action !text-white shadow-none hover:!bg-action-hover hover:!shadow-none">
               {t("cta")}
             </CampaignCta>
-            <p className="font-body text-sm font-bold leading-snug text-glass-fg-muted">
+            <p className="font-body text-sm font-bold leading-snug text-muted-strong">
               {showFacts ? (
                 <span className="block">{t("supportLine", { tutors: freeTutors, minutes: freeWeeklyMinutes })}</span>
               ) : null}
@@ -50,7 +44,7 @@ export async function StartHero({ vm }: { vm: FamilyPricingViewModel }) {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-lg border border-white/[.18] shadow-2xl" data-testid="start-hero-art">
+        <div className="relative overflow-hidden rounded-panel border border-default" data-testid="start-hero-art">
           <Image
             src="/assets/family-hero.png"
             alt={t("imageAlt")}

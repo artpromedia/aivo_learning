@@ -99,12 +99,12 @@ export function InviteUnavailable({
   };
 
   return (
-    <div className="theme-cool grid min-h-screen place-items-center bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#F1EAFE_0%,transparent_55%)] bg-[#F4F1FA] px-6">
+    <div className="grid min-h-screen place-items-center bg-[var(--workspace-warm-canvas)] px-4 py-10">
       <div
         data-testid={`invite-unavailable-${reason}`}
         role="alert"
         aria-live="polite"
-        className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]"
+        className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center"
       >
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-amber-50">
           <AlertTriangle className="size-7 text-amber-600" aria-hidden />
@@ -119,7 +119,7 @@ export function InviteUnavailable({
             {requestPhase === "sent" ? (
               <p
                 aria-live="polite"
-                className="inline-flex items-center gap-2 text-sm font-extrabold text-emerald-600"
+                className="inline-flex items-center gap-2 text-sm font-extrabold text-emerald-700"
               >
                 <MailCheck className="size-4" aria-hidden /> {t("requestSent")}
               </p>
@@ -136,7 +136,7 @@ export function InviteUnavailable({
                   )}
                   {requestPhase === "requesting" ? t("requesting") : t("requestNew")}
                 </button>
-                <p aria-live="polite" className="mt-2 text-sm font-bold text-error">
+                <p aria-live="polite" className="mt-2 text-sm font-bold text-journey-status-failure-fg">
                   {requestPhase === "failed" ? t("requestFailed") : null}
                 </p>
               </>

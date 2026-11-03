@@ -487,7 +487,7 @@ export function HomeworkIntakeClient({
   const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
 
   return (
-    <div className="mx-auto max-w-[720px] px-6 pb-16 pt-4">
+    <div className="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6">
       {/* Hidden inputs stay mounted so retake works from every screen. The
           camera input opens the OS camera — the app's own viewfinder is
           blocked by the Permissions-Policy header (see file comment). */}
@@ -495,16 +495,16 @@ export function HomeworkIntakeClient({
       <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
       <input ref={pdfRef} type="file" accept="application/pdf" className="hidden" onChange={onPickFile} data-testid="hw-pdf-input" />
 
-      <div className="rounded-lg border-2 border-[#99F6E4] bg-white p-6 shadow-card">
-        <div className="flex items-center gap-4">
+      <div className="rounded-lg border border-subtle bg-white p-5 sm:p-7">
+        <header className="flex items-center gap-4 border-b border-subtle pb-5">
           <span aria-hidden className="grid size-[52px] place-items-center rounded-lg bg-[#F0FDFA]">
             <LearnerUiIcon name="backpack" className="size-7" />
           </span>
           <div>
-            <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+            <h1 className="font-heading text-2xl font-semibold text-ink">{t("title")}</h1>
             <p className="text-sm font-semibold text-[#0F766E]">{t("promise")}</p>
           </div>
-        </div>
+        </header>
 
         {/* §4.2 journey strip, hidden on the sub-lock screen, per spec. */}
         {screen.kind !== "subLock" && <HomeworkPhaseBar phase={phase} />}
@@ -657,7 +657,7 @@ export function HomeworkIntakeClient({
                   type="button"
                   disabled={detecting || !online}
                   onClick={() => void detect(chip.key)}
-                  className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border-2 border-subtle bg-white px-3 py-3 text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                  className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border border-subtle bg-white px-3 py-3 text-sm font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   style={{ borderRadius: pres.vars.radius }}
                 >
                   <LearnerUiIcon name={chip.icon} className="size-5" />
@@ -686,7 +686,7 @@ export function HomeworkIntakeClient({
                       }
                     }}
                     placeholder={t("describePlaceholder")}
-                    className="max-h-40 min-h-[40px] flex-1 resize-none overflow-y-auto border-none bg-transparent py-2 text-base leading-6 text-ink outline-none placeholder:text-muted-faint"
+                    className="max-h-40 min-h-[40px] flex-1 resize-none overflow-y-auto border-none bg-transparent py-2 text-base leading-6 text-ink outline-none placeholder:text-muted"
                   />
                   <button
                     type="button"
@@ -722,7 +722,7 @@ export function HomeworkIntakeClient({
                       const file = heldFileRef.current;
                       if (file) void sendFile(file);
                     }}
-                    className={`inline-flex min-h-11 items-center rounded-pill border-2 bg-white px-4 text-sm font-extrabold text-amber-800 ${FOCUS_RING} focus-visible:ring-amber-500`}
+                    className={`inline-flex min-h-12 items-center rounded-input border-2 bg-white px-4 text-sm font-extrabold text-amber-800 ${FOCUS_RING} focus-visible:ring-amber-500`}
                     style={{ borderColor: "#F4D9A6" }}
                   >
                     {msg("tryUploadAgain", "Send my page again")}
@@ -766,7 +766,7 @@ export function HomeworkIntakeClient({
                   <p className="text-base font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
                   {getTutorShell(detected.tutorSlug) && (
                     <span
-                      className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-sm font-extrabold"
+                      className="inline-flex items-center gap-1.5 rounded-input py-1 pl-1.5 pr-3 text-sm font-extrabold"
                       style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}
                     >
                       <img
@@ -784,7 +784,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     onClick={startShell}
-                    className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-violet-600`}
+                    className={`inline-flex items-center rounded-input px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-violet-600`}
                     style={{ ...PRIMARY_CTA_STYLE, minHeight: pres.vars.ctaHeight, fontSize: pres.vars.ctaFont }}
                   >
                     {t("looksRight")}
@@ -792,7 +792,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     onClick={() => setDetected(null)}
-                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-input border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                   >
                     <RotateCcw className="size-3.5" aria-hidden /> {t("changeSubject")}
                   </button>
@@ -801,7 +801,7 @@ export function HomeworkIntakeClient({
                       type="button"
                       data-testid="homework-intake-fix-question"
                       onClick={() => void fixQuestion()}
-                      className={`inline-flex min-h-12 items-center rounded-pill border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                      className={`inline-flex min-h-12 items-center rounded-input border-2 border-teal-300 bg-white px-4 text-sm font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
                     >
                       {t("fixQuestion")}
                     </button>
@@ -810,7 +810,7 @@ export function HomeworkIntakeClient({
                     type="button"
                     data-testid="objective-not-this"
                     onClick={() => void notThis()}
-                    className={`inline-flex min-h-12 items-center rounded-pill px-4 text-sm font-extrabold text-muted underline ${FOCUS_RING}`}
+                    className={`inline-flex min-h-12 items-center rounded-input px-4 text-sm font-extrabold text-muted underline ${FOCUS_RING}`}
                   >
                     {t("notThis")}
                   </button>

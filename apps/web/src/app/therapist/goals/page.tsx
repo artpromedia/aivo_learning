@@ -17,14 +17,15 @@ import {
   useRequestedTherapistLearner,
   useTherapistExactRouteOverride,
 } from "@/components/therapist/TherapistScope";
+import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 const AREA_COLOR: Record<string, { text: string; bg: string; bar: string }> = {
-  Articulation: { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" },
-  Language: { text: "text-primary-dark", bg: "bg-primary/10", bar: "#8B5CF6" },
-  Fluency: { text: "text-teal-700", bg: "bg-teal-50", bar: "#0D9488" },
+  Articulation: { text: "text-action", bg: "bg-surface", bar: "var(--action-bg)" },
+  Language: { text: "text-action", bg: "bg-surface", bar: "var(--action-bg)" },
+  Fluency: { text: "text-action", bg: "bg-surface", bar: "var(--action-bg)" },
 };
 const areaColor = (a: string | null | undefined) =>
-  (a ? AREA_COLOR[a] : undefined) ?? { text: "text-pink-700", bg: "bg-pink-50", bar: "#EC4899" };
+  (a ? AREA_COLOR[a] : undefined) ?? { text: "text-action", bg: "bg-surface", bar: "var(--action-bg)" };
 
 export default function TherapistGoalsPage() {
   const t = useTranslations("therapist.goals");
@@ -78,24 +79,21 @@ export default function TherapistGoalsPage() {
   const noClient = !scopeLoading && !scopeError && !clientId;
 
   if (scope.status === "ready" && scope.learners.length === 0 && !unavailable) {
-    return <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />;
+    return (
+      <CarePage>
+        <CarePageHeader title={t("titleGeneric")} description={t("subtitle")} />
+        <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
+      </CarePage>
+    );
   }
 
   return (
-    <div>
+    <CarePage>
         <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">
-            {clientName ? t("title", { name: clientName }) : t("titleGeneric")}
-          </h1>
-          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
-        </div>
-        {clientId && !requestedLearnerMissing && !scopeLoading && !scopeError && (
-          <div className="flex gap-2.5">
-            {/* The IEP contribution is the page's only write; success is claimed
-                only after the API confirms it (was: fire-and-forget + a decoy
-                "Save" button that persisted nothing). */}
+      <CarePageHeader
+        title={clientName ? t("title", { name: clientName }) : t("titleGeneric")}
+        description={t("subtitle")}
+        actions={clientId && !requestedLearnerMissing && !scopeLoading && !scopeError ? (
             <button
               type="button"
               disabled={contributing}
@@ -106,11 +104,10 @@ export default function TherapistGoalsPage() {
                 if (r.status === "success") toast(t("contributedToast"), { tone: "success" });
                 else toast(errorText(r.error, tc("states.errorBody")), { tone: "error" });
               }}
-              className="rounded-md bg-pink-700 px-[18px] py-2.5 text-sm font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+              className="rounded-sm bg-action px-[18px] py-2.5 text-sm font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-60"
             >{t("contribute")}</button>
-          </div>
-        )}
-      </div>
+        ) : null}
+      />
 
       {scopeLoading && <Loading label={tc("states.loading")} />}
       {scopeError && (
@@ -130,9 +127,9 @@ export default function TherapistGoalsPage() {
               {exactGoals.map((g) => {
                 const c = areaColor(g.area);
                 return (
-                  <div key={g.id} className="rounded-lg border border-default bg-card p-5 shadow-card">
+                  <div key={g.id} className="rounded-lg border border-default bg-card p-5 ">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className={cn("rounded-pill px-2.5 py-1 text-xs font-extrabold", c.bg, c.text)}>
+                      <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", c.bg, c.text)}>
                         {g.area ?? t("areaUnrecorded")}
                       </span>
                       {/* GL-F05: a trial TARGET is not recorded anywhere, so
@@ -151,7 +148,7 @@ export default function TherapistGoalsPage() {
                     {g.progressPct !== null ? (
                       <div className="mt-3 flex items-center gap-2.5">
                         <div
-                          className="h-[7px] flex-1 overflow-hidden rounded-full bg-[#F1ECE2]"
+                          className="h-[7px] flex-1 overflow-hidden rounded-full bg-surface"
                           role="progressbar"
                           aria-valuenow={g.progressPct}
                           aria-valuemin={0}
@@ -181,6 +178,6 @@ export default function TherapistGoalsPage() {
           )}
         </>
       )}
-    </div>
+    </CarePage>
   );
 }

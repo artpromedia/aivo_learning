@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { RecoveryScreen } from "@/components/auth/clerk/RecoveryScreen";
 
 /** N3 — recovery menu (capability-gated: never offers an uncertified door).

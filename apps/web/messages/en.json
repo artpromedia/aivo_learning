@@ -5402,7 +5402,8 @@
         "mastered": "Done",
         "current": "You are here",
         "next": "Coming up"
-      }
+      },
+      "purpose": "Follow the steps you have practised with your tutor."
     },
     "safeSpace": "Safe Space",
     "settings": {
@@ -5956,7 +5957,8 @@
         "tag": "Feelings · SEL",
         "title": "How are you feeling right now?",
         "sub": "Theres no wrong answer. Pick the one that fits."
-      }
+      },
+      "purpose": "Choose the tools that help you practise your way."
     },
     "surfaces": {
       "title": "Work surfaces",
@@ -5995,7 +5997,8 @@
         "label": "My scratchpad: nothing here is graded",
         "keep": "Keep in my notes",
         "parity": "Free space to work it out: ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
-      }
+      },
+      "purpose": "Choose a surface to draw, explore shapes, or work with numbers."
     },
     "quizzes": {
       "title": "My quizzes",
@@ -6590,6 +6593,36 @@
           "unverifiedLabel": "Not checked yet",
           "retrySend": "Send it again",
           "unverifiedOnline": "Not checked yet: we couldn't sync it. Your work is still here. Send it again when you're ready."
+        },
+        "kit": {
+          "title": "Workbench",
+          "play": "Play",
+          "pause": "Pause",
+          "step": "Step",
+          "reset": "Reset",
+          "reducedMotion": "Reduced motion is on. Use Step to move one step at a time.",
+          "value": "Value",
+          "invalidNumber": "Enter a number in this format.",
+          "sortBins": "Sort the items into bins",
+          "scan": {
+            "nextChoice": "Next choice",
+            "select": "Select",
+            "choiceHighlighted": "Current choice: {label}"
+          },
+          "tapPlace": "Select an item, then select where it belongs.",
+          "check": "Check",
+          "tryAgain": "Your work is still here. You can try another answer.",
+          "sequence": "Put these steps in order",
+          "moveUp": "Move up",
+          "moveDown": "Move down",
+          "canvasPosition": "Canvas position",
+          "chartDescription": "Chart description",
+          "previous": "Previous",
+          "next": "Next",
+          "slider": "Choose a value",
+          "stepper": "Adjust value",
+          "table": "Data table",
+          "chart": "Data chart"
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
@@ -8117,7 +8150,8 @@
       "reports": "Reports",
       "settings": "Settings",
       "classroomSync": "Classroom Sync",
-      "reviewQueue": "Review queue"
+      "reviewQueue": "Review queue",
+      "messagesSubtitle": "Message the families of students in your class."
     },
     "assignments": {
       "title": "Assignments & grades",
@@ -8131,6 +8165,7 @@
       "gradesTitle": "Grades",
       "noGrades": "Enter some scores to see computed grades.",
       "maxPoints": "Max points",
+      "pointsValue": "{points} points",
       "dueDate": "Due date",
       "category": "Category",
       "saveScores": "Save scores",
@@ -8375,6 +8410,15 @@
       "openStudents": "Open students"
     },
     "students": {
+      "addLearner": "Add learner",
+      "goals": "Goals",
+      "enrollment": "Enrollment",
+      "parent": "Parent",
+      "sources": {
+        "classroom": "District",
+        "parent_invite": "Parent invite",
+        "both": "District + Parent"
+      },
       "title": "Students",
       "subtitle": "Your Grade 2 roster · {count} learners",
       "colStudent": "Student",
@@ -8386,7 +8430,12 @@
       "open": "Open",
       "empty": "No students yet",
       "emptyBody": "Students appear here once they’re enrolled in your class.",
-      "errorTitle": "We couldn’t load your roster"
+      "errorTitle": "We couldn’t load your roster",
+      "provision": {
+        "back": "Students",
+        "title": "Add a learner",
+        "description": "Provision a learner and invite their guardian to complete onboarding. The learner joins your caseload automatically."
+      }
     },
     "iep": {
       "title": "Develop IEP · {name}",
@@ -8481,6 +8530,11 @@
       "errorTitle": "We couldn’t load reports"
     },
     "calendar": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "upcoming": "Upcoming",
+      "empty": "Nothing scheduled",
+      "emptyBody": "IEP reviews, lessons, and invite deadlines will appear here.",
       "title": "Calendar",
       "subtitle": "Lessons, IEP meetings, and key school dates.",
       "weekdays": [
@@ -8543,7 +8597,10 @@
       "iepReminderTitle": "IEP review reminders",
       "iepReminderBody": "Alert me 7 days before a review is due.",
       "billingTitle": "Billing",
-      "billingBody": "Your Aivo seats are funded by Lincoln District. There’s no billing to manage from your account — reach your district admin for licensing questions."
+      "billingBody": "Your Aivo seats are funded by Lincoln District. There’s no billing to manage from your account — reach your district admin for licensing questions.",
+      "email": "Email",
+      "notConfigured": "Not configured",
+      "notAssigned": "Not assigned"
     },
     "invite": {
       "title": "Invite a parent",
@@ -9421,7 +9478,9 @@
     "goals": {
       "title": "Goals",
       "subtitle": "{learner}’s learning goals. Read only — only the parent and care team can edit.",
-      "empty": "No goals to show"
+      "empty": "No goals to show",
+      "sectionTitle": "Current goals",
+      "statusUnknown": "Progress not reported yet"
     },
     "sessions": {
       "title": "Sessions",
@@ -9579,8 +9638,8 @@
       "title": "Progress",
       "subtitle": "How {learner} is growing across subjects. Shared by {inviter}.",
       "masteryTitle": "Mastery by subject",
-      "winTitle": "This week’s win 🎉",
-      "winBody": "{learner}’s reading rose 18 points — their best gain yet. Tell them you’re proud!",
+      "winTitle": "Progress to notice",
+      "winBody": "{learner}’s highlights reflect recorded learning activity, not measured gains.",
       "empty": "No progress to show yet",
       "errorTitle": "We couldn’t load progress"
     },
@@ -9801,6 +9860,7 @@
       "versions": "{count} retained version(s) on file"
     },
     "accept": {
+      "guardianWelcomeTitle": "Welcome to Aivo Learning",
       "secure": "Secure invitation",
       "backToDashboard": "Back to dashboard",
       "invitedAs": "You’re invited as {role}",
@@ -23273,7 +23333,8 @@
         "services": "Services",
         "staff": "Responsible staff",
         "review": "Review dates",
-        "submit": "Review & submit"
+        "submit": "Review & submit",
+        "dates": "Dates"
       },
       "learner": {
         "title": "Which learner is this IEP for?",
@@ -23501,7 +23562,10 @@
           "deadline": "Deadline",
           "consent": "Consent",
           "signature": "Signature",
-          "decision": "Decision"
+          "decision": "Decision",
+          "meeting": "Meeting",
+          "recommendation": "Recommendation",
+          "evidence": "Evidence"
         },
         "dueDate": "— due {date}",
         "evidenceUnavailable": "Evidence readiness unavailable — {reason}.",
@@ -23918,7 +23982,8 @@
           "amendment": "Amendment",
           "records_release": "Records release",
           "excusal": "Team-member excusal",
-          "medicaid_billing": "Medicaid billing"
+          "medicaid_billing": "Medicaid billing",
+          "services": "Services"
         },
         "picker": {
           "title": "Recommendation this amendment decides",
@@ -27632,6 +27697,9 @@
       "title": "Adaptive learning",
       "subtitle": "How adaptive learning is going for {learner} — aggregate facts only, shared for your care role.",
       "therapistSubtitle": "A caseload-scoped view of this client’s adaptive learning — aggregate facts only.",
+      "placementSectionTitle": "Learning supports",
+      "overviewSectionTitle": "Adaptive overview",
+      "evidenceSectionTitle": "Share an observation",
       "noLearnerTitle": "No learner selected",
       "noLearnerBody": "Once a learner you support is selected, their adaptive overview appears here."
     },
@@ -27795,6 +27863,7 @@
       "whatChanged": "What changed in this version →",
       "allVersions": "All previous versions →",
       "onThisPage": "On this page",
+      "tableRegionLabel": "Scrollable table",
       "changesTitle": "Changes in version {version} · {date}"
     },
     "privacy": {
@@ -29930,7 +29999,8 @@
       "reasonStorageEvicted": "Browser storage may be evicted.",
       "reasonNoBackgroundDownload": "Downloads cannot continue in the background.",
       "reasonRestartNotGuaranteed": "Offline restart is not guaranteed.",
-      "reasonStorageQuotaVaries": "Storage quota varies by browser."
+      "reasonStorageQuotaVaries": "Storage quota varies by browser.",
+      "purpose": "Keep selected learning materials available when you are offline."
     }
   },
   "oversight": {
@@ -30682,5 +30752,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "Domain tasks",
+      "card": "Synthetic domain task",
+      "answerRule": "Responses are sent to the server for scoring.",
+      "listen": "Listen to the prompt",
+      "showTyping": "Show typing response",
+      "hideTyping": "Hide typing response",
+      "partnerNote": "A partner may point to choices and wait for your signal.",
+      "singleSwitch": "Single-switch access: wait for the highlighted choice, then select.",
+      "hearWord": "Hear the word",
+      "wordsAria": "Words to choose from",
+      "listenThenTapWord": "Listen, then tap the word you hear",
+      "hearMyChoice": "Hear my choice",
+      "hearSentence": "Hear sentence {n}",
+      "hearMessage": "Hear message",
+      "hearChoice": "Hear: {label}",
+      "typeInstead": "Type instead",
+      "nextChoice": "Next choice",
+      "selectChoice": "Select",
+      "choicePosition": "Choice {n} of {total}: {label}",
+      "partPosition": "Part {n} of {total}: {label}",
+      "back": "Back",
+      "next": "Next",
+      "schemaTitles": {
+        "domain-nova-ratio": "Ratio tables · NOVA-RATIO@v1",
+        "domain-sage-dec": "Decoding · SAGE-DEC@v1",
+        "domain-sage-flu": "Fluency · SAGE-FLU@v1",
+        "domain-sage-comp": "Comprehension · SAGE-COMP@v1",
+        "domain-sage-wri": "Written expression · SAGE-WRI@v1",
+        "domain-echo-comm": "Functional communication · ECHO-COMM@v1",
+        "domain-pixel-code": "Programming · PIXEL-CODE@v1",
+        "domain-muse-proc": "Creative process · MUSE-PROC@v1",
+        "domain-spark-poe": "Prediction · SPARK-POE@v1",
+        "domain-chr-seq": "Historical sequencing · CHR-SEQ@v1",
+        "domain-chr-src": "Source analysis · CHR-SRC@v1",
+        "domain-atl-map": "Map reasoning · ATL-MAP@v1",
+        "domain-cad-beat": "Rhythm and beat · CAD-BEAT@v1",
+        "domain-cad-note": "Notation · CAD-NOTE@v1",
+        "domain-vig-hlth": "Wellbeing · VIG-HLTH@v1",
+        "domain-ling-l": "Listening · LING-L@v1",
+        "domain-ling-r": "Reading · LING-R@v1",
+        "domain-ling-s": "Speaking · LING-S@v1",
+        "domain-ling-w": "Writing · LING-W@v1",
+        "domain-frg-out": "Output · FRG-OUT@v1",
+        "domain-frg-proc": "Process · FRG-PROC@v1",
+        "domain-comp-seq": "Everyday sequencing · COMP-SEQ@v1",
+        "domain-har-id": "Feelings and self-identification · HAR-ID@v1",
+        "domain-nova-wp": "Word problems · NOVA-WP@v1",
+        "domain-lang-sent": "Sentence formulation · LANG-SENT@v1",
+        "domain-lang-tense": "Tense and time reference · LANG-TENSE@v1"
+      }
+    },
+    "title": "Learning patterns",
+    "description": "Explore reusable, accessible learning interactions.",
+    "submissionReceived": "Response received — the lesson engine checks it in a real session.",
+    "backToDesignSystem": "Back to design system",
+    "openRoute": "Open the full gallery",
+    "controls": "Gallery controls",
+    "pattern": "Pattern",
+    "allPatterns": "All patterns",
+    "register": "Register",
+    "density": "Density",
+    "level": "Functioning level",
+    "reducedMotion": "Reduced motion",
+    "lowStimulation": "Low stimulation",
+    "locale": "Locale",
+    "answerRule": "Deterministic answer rule",
+    "currentState": "Current state",
+    "hint": "Hint shown",
+    "showHint": "Show a hint",
+    "audioFirst": "Picture and audio-first labels",
+    "singleSwitch": "Single-switch scan",
+    "partnerNote": "Partner-assisted note",
+    "causeEffect": "Single cause-and-effect target",
+    "levelGuidance": {
+      "STANDARD": "No additional support.",
+      "SUPPORTED": "Fewer choices and a hint are shown.",
+      "LOW_VERBAL": "Pictures and spoken labels come first.",
+      "NON_VERBAL": "Use one switch: choices light up one at a time; select when your choice is lit.",
+      "partnerNote": "A partner can point to each choice and wait for the learner's signal.",
+      "PRE_SYMBOLIC": "One large target: any touch makes something happen."
+    },
+    "stateLabels": {
+      "frameAnswer": "Your answer: {value}",
+      "canvasSelection": "Selected cell: {value}",
+      "sliderValue": "Slider value: {value}",
+      "stepperValue": "Count: {value}",
+      "parsedValue": "Parsed value: {value}",
+      "dataSummary": "Table values — Dogs: {dogs}, Cats: {cats}, Fish: {fish}, Birds: {birds}.",
+      "simulationStep": "Current state: {value}",
+      "sequence": "Current order: {value}",
+      "sortPlaced": "Placed {placed} of {total}.",
+      "evidenceSelection": "Evidence selection: choose a sentence that supports the claim.",
+      "register": "Learner register: {register}."
+    },
+    "coverageOnly": "Coverage entry only; prototype planned.",
+    "prompt": "Prompt",
+    "toolRail": "Tool rail",
+    "supportRail": "Support rail",
+    "first": "First",
+    "second": "Second",
+    "third": "Third",
+    "groups": {
+      "kit": "Workbench kit",
+      "band": "Band activities",
+      "stage": "Stage"
+    },
+    "cards": {
+      "kit-frame": "Workbench frame",
+      "kit-canvas": "Canvas",
+      "kit-slider": "Temperature slider",
+      "kit-stepper": "Group counter",
+      "kit-number": "Number input",
+      "kit-data": "Pets data",
+      "kit-sim": "Ice-melting simulation",
+      "kit-sort": "Animal sort",
+      "kit-sequence": "Plant sequence",
+      "band-fracline": "Fraction line",
+      "band-angle": "Angle tool",
+      "band-balance": "Balance",
+      "band-coordplot": "Coordinate plot",
+      "band-evidence": "Text evidence",
+      "band-funcgraph": "Function graph",
+      "stage-register": "Learner register"
+    },
+    "rules": {
+      "kit-frame": "Numeric response matches its authored target.",
+      "kit-canvas": "The selected cell is recorded; drawing is unscored.",
+      "kit-slider": "Use the stated range and step size.",
+      "kit-stepper": "Use the stated range and step size.",
+      "kit-number": "Numeric response matches its authored target.",
+      "kit-data": "The chart exactly reflects the supplied table.",
+      "kit-sim": "Each step deterministically advances the state.",
+      "kit-sort": "Every item must match an accepted bin or order.",
+      "kit-sequence": "Every item must match an accepted bin or order.",
+      "band-fracline": "Use the stated range and step size.",
+      "band-angle": "Use the stated range and step size.",
+      "band-balance": "Numeric response matches its authored target.",
+      "band-coordplot": "Position or graph values must match the authored target.",
+      "band-evidence": "The selected sentence must directly support the claim.",
+      "band-funcgraph": "Position or graph values must match the authored target.",
+      "stage-register": "Select the option that matches the authored answer."
+    },
+    "prompts": {
+      "frame": "Sam has 3 bags with 4 apples each. How many apples?",
+      "canvas": "Move to the star at row {row}, column {column}. This is unscored.",
+      "slider": "Estimate the temperature (°C).",
+      "stepper": "Count groups from 0 to 10.",
+      "number": "Enter one half.",
+      "data": "Dogs 6, Cats 4, Fish 2, Birds 3.",
+      "sim": "Step through melting ice.",
+      "sort": "Sort six animals into land, water, or air.",
+      "sequence": "Put plant growth stages in order.",
+      "band": "Use the activity to answer.",
+      "register": "Use the same K–5 scene under this register.",
+      "stageQuestion": "How many stars?"
+    },
+    "stageHints": {
+      "nudge": "Count the stars.",
+      "strategy": "Touch one star at a time as you count.",
+      "showMe": "There are three stars."
+    },
+    "evidence": {
+      "claim": "The plant grew.",
+      "one": "The plant grew three leaves.",
+      "two": "The pot is blue.",
+      "three": "The plant is in a sunny place."
+    },
+    "pets": {
+      "dogs": "Dogs",
+      "cats": "Cats",
+      "fish": "Fish",
+      "birds": "Birds"
+    },
+    "bins": {
+      "land": "Lives on land",
+      "water": "Lives in water",
+      "air": "Flies"
+    },
+    "sequence": {
+      "seed": "Seed",
+      "sprout": "Sprout",
+      "flower": "Flower",
+      "fruit": "Fruit"
+    },
+    "simulationSteps": {
+      "1": "Ice",
+      "2": "Slush",
+      "3": "Water",
+      "4": "Warm water"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Pre-K–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "Pre-K–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "Four apples in group {group}",
+    "canvasPosition": "Row {row}, column {column}",
+    "feedback": {
+      "correct": "That works: 12 apples.",
+      "retry": "Not yet — your work is saved. Try a hint.",
+      "numberCorrect": "Correct."
+    },
+    "hints": {
+      "1": "Count one bag, then add bags.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "Served patterns",
+    "skill": "Skill",
+    "response": "Response",
+    "levels": {
+      "STANDARD": "Standard",
+      "SUPPORTED": "Supported",
+      "LOW_VERBAL": "Low verbal",
+      "NON_VERBAL": "Nonverbal",
+      "PRE_SYMBOLIC": "Pre-symbolic"
+    },
+    "sortAnimals": {
+      "dog": "Dog",
+      "fish": "Fish",
+      "eagle": "Eagle",
+      "frog": "Frog",
+      "cat": "Cat",
+      "shark": "Shark"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Pre-K–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "Learner register",
+    "contentBand": "Content band",
+    "bandStates": {
+      "band-fracline": "Selected fraction: 2/4.",
+      "band-angle": "Angle target: 90°.",
+      "band-balance": "Balance target: x = 3.",
+      "band-coordplot": "Point: (4, 3).",
+      "band-evidence": "Evidence target: plant growth.",
+      "band-funcgraph": "Line: y = 2x + 1."
+    },
+    "p3": {
+      "prism": "Prism",
+      "cylinder": "Cylinder",
+      "rightTriangle": "Right triangle",
+      "circle": "Circle",
+      "contentBand": "Instructional content band",
+      "tools": "Tools",
+      "diagram": "Diagram",
+      "work": "Your work",
+      "table": "Linked data",
+      "item": "Item",
+      "answer": "Answer (round to {precision} decimal places)",
+      "submit": "Send for checking",
+      "hint": "Hint",
+      "break": "Take a break",
+      "resume": "Resume",
+      "retained": "Your work stays here while you take a break.",
+      "unverified": "Not checked yet.",
+      "verified": "Checked by the lesson engine.",
+      "retry": "Keep your work. Compare the representations and try another step.",
+      "calculatorAllowed": "Calculator allowed",
+      "calculatorNotAllowed": "Calculator not used in this activity",
+      "phases": "Lesson phase",
+      "teach": "Worked example",
+      "guided": "Guided practice",
+      "independent": "Independent practice",
+      "checkPhase": "Show what you know",
+      "reflection": "Reflection",
+      "reflectionPrompt": "What helped you?",
+      "target": "Target points",
+      "undefined": "Not defined",
+      "zeroPairs": "Zero pairs: {count}",
+      "spread": "Median: {median}; mean absolute deviation: {mad}",
+      "sampleSpace": "Favourable outcomes: {favourable} of {total}. Trials: {trials}.",
+      "stepTrial": "Run one trial",
+      "resetTrials": "Reset trials",
+      "proofCards": "Statement and reason cards",
+      "proofOrder": "Your proof order",
+      "undo": "Undo last step",
+      "nextChoice": "Next choice",
+      "selectChoice": "Select choice",
+      "notation": "Structured notation",
+      "notationType": "Notation type",
+      "first": "First value",
+      "second": "Second value",
+      "fraction": "Fraction",
+      "power": "Power",
+      "root": "Square root",
+      "subscript": "Subscript",
+      "spokenfraction": "{first} divided by {second}",
+      "spokenpower": "{first} to the power {second}",
+      "spokenroot": "Square root of {first}",
+      "spokensubscript": "{first} subscript {second}",
+      "workNote": "Keep your reasoning here",
+      "description": "{pattern}. Current data: {state}.",
+      "factor": "Scale factor",
+      "angle": "Angle in degrees",
+      "left": "Left",
+      "right": "Right",
+      "sin": "Sine",
+      "cos": "Cosine",
+      "ratioTitle": "Ratio representations",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "Keep your work. Compare the representations and try another step.",
+      "rationalTitle": "Signed numbers",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "Keep your work. Compare the representations and try another step.",
+      "equationTitle": "Equation balance",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "Keep your work. Compare the representations and try another step.",
+      "functionTitle": "Function studio",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "Keep your work. Compare the representations and try another step.",
+      "geometryTitle": "Geometry measure",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "Keep your work. Compare the representations and try another step.",
+      "statisticsTitle": "Distribution explorer",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "Keep your work. Compare the representations and try another step.",
+      "probabilityTitle": "Probability trials",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "Keep your work. Compare the representations and try another step.",
+      "trigonometryTitle": "Unit circle",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "Keep your work. Compare the representations and try another step.",
+      "proofTitle": "Proof builder",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "Keep your work. Compare the representations and try another step.",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "Worked example",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "SAS"
+    },
+    "nova": {
+      "gallery": "Nova math learning patterns",
+      "allPatterns": "All learning patterns",
+      "pattern": "Pattern",
+      "register": "Age register",
+      "density": "Content density",
+      "level": "Access support",
+      "phase": "Learning phase",
+      "stateLabel": "Connection state",
+      "locale": "Language",
+      "reducedMotion": "Reduced motion",
+      "lowStimulation": "Low stimulation",
+      "hear": "Hear the instruction",
+      "peek": "Show the objects",
+      "hide": "Hide the objects",
+      "hop": "Make a hop",
+      "check": "Check my work",
+      "checking": "Checking with your tutor",
+      "recovery": "Your work is still here. Try another way.",
+      "complete": "You found a way. Ready to reflect?",
+      "offlineDraft": "Your work stays here. Reconnect to check it.",
+      "instruction": "Explore the model. Use the controls, then check your work.",
+      "shortInstruction": "Explore. Choose. Check.",
+      "scan": "Partner-assisted scanning",
+      "nextChoice": "Next choice",
+      "selectChoice": "Choose this",
+      "example": "{tool} — example {value}",
+      "tools": {
+        "count": "Counting",
+        "line": "Number lines",
+        "bond": "Part–whole bonds",
+        "place": "Place value",
+        "array": "Arrays and division",
+        "tape": "Tape diagrams",
+        "fraction": "Fraction models",
+        "shape": "Shape workshop",
+        "measure": "Measurement tools",
+        "data": "Data and graphs",
+        "solid": "Area, perimeter and volume",
+        "machine": "Input–output machine"
+      },
+      "fields": {
+        "left": "Left part",
+        "right": "Right part",
+        "position": "Landing position",
+        "jump": "Hop size",
+        "numerator": "Numerator",
+        "denominator": "Denominator",
+        "answer": "Your answer",
+        "quotient": "Quotient",
+        "remainder": "Remainder",
+        "partial": "Groups to take",
+        "row": "Recorded amount"
+      },
+      "panels": {
+        "objects": "Objects",
+        "frame": "Ten frame",
+        "line": "Number line",
+        "left": "Left part",
+        "right": "Right part",
+        "whole": "Whole",
+        "place": "Place-value blocks",
+        "array": "Array",
+        "remainder": "Remainder",
+        "tape": "Tape",
+        "target": "Shown amount",
+        "wall": "Fraction wall",
+        "operation": "Operation",
+        "fraction": "Your fraction",
+        "shapes": "Shapes",
+        "bins": "Sorting bins",
+        "grid": "Coordinate grid",
+        "clock": "Clock",
+        "balance": "Balance",
+        "measure": "Measurement",
+        "coins": "Coins",
+        "data": "Data table",
+        "solid": "Unit squares",
+        "depth": "Layers",
+        "machine": "Input and output",
+        "rule": "Machine rule"
+      },
+      "levels": {
+        "STANDARD": "Standard",
+        "SUPPORTED": "Supported",
+        "LOW_VERBAL": "Low verbal",
+        "NON_VERBAL": "Non-verbal",
+        "PRE_SYMBOLIC": "Pre-symbolic partner support"
+      },
+      "phases": {
+        "teach": "Explore a model",
+        "guided": "Try it together",
+        "independent": "Try it yourself",
+        "check": "Check your work",
+        "recovery": "Keep your work and try again",
+        "break": "Pause; your work stays here",
+        "reflection": "Show or tell how you know",
+        "complete": "Finished; reflect before continuing"
+      },
+      "states": {
+        "ready": "Ready",
+        "loading": "Loading the model",
+        "saving": "Saving work",
+        "saved": "Work saved",
+        "offline": "Offline; keep exploring",
+        "reconnecting": "Reconnecting; keep your draft",
+        "resumed": "Resumed with your draft",
+        "partial": "Some content is still loading",
+        "unavailable": "Model unavailable; ask for another activity",
+        "denied": "This activity is not available to this account"
+      },
+      "registers": {
+        "prek2": "Pre-K–2",
+        "g35": "Grades 3–5",
+        "g68": "Grades 6–8",
+        "g912": "Grades 9–12"
+      },
+      "state": "{value} selected. Item {selected}. Placements: {placements}",
+      "placeState": "Represented value: {value}",
+      "cell": "Object {index}",
+      "position": "Position {value}",
+      "whole": "Whole: {value}",
+      "power": "Place 10 to power {power}; unit value {value}",
+      "block": "Block {index}, value {value}",
+      "bundle": "Bundle ten units of {value}",
+      "unbundle": "Unbundle one larger unit into ten of {value}",
+      "takeGroups": "Take these groups",
+      "part": "Part {index} of {value}",
+      "fractionPart": "{numerator} over {denominator}",
+      "calculation": "{a}/{b} {operation} {c}/{d}",
+      "gridCell": "Grid: x {column}, y {row}",
+      "bin": "Sorting bin {index}",
+      "measureValue": "Measurement {value} {unit}",
+      "coin": "Coin value {value} cents",
+      "dataRow": "Category {index}: {value}",
+      "layers": "{value} layers",
+      "machineRow": "Row {index}, input {value}",
+      "decrease": "Decrease {label}",
+      "increase": "Increase {label}",
+      "diagram": "Mathematical diagram. The labeled model and controls below provide the values.",
+      "clockReading": "Clock reading: {value} minutes after midnight",
+      "tasks": {
+        "count": "Touch each object once. For a frame, fill one space for each object. You can show or hide a peek yourself.",
+        "line": "Start on the marked number. Make hops to land on {target}.",
+        "bond": "Split the whole into two parts. There is more than one way.",
+        "place": "Build the shown quantity with place-value blocks. Bundle or unbundle without changing its value.",
+        "array": "Find the total in the array, or divide the objects into the shown equal groups and record any remainder.",
+        "tape": "Find the missing part of the tape. Each small section is one unit.",
+        "fraction": "Make a fraction matching the shown amount. If there is an operation, represent its result. Equivalent fractions work.",
+        "shape": "Sort by shape: circle, triangle, square. Or cover the marked outline, reflect across the middle, or plot (2, 2).",
+        "measure": "Compare lengths or the balance by finding the difference. Read the clock in minutes after midnight, count the coins, or read the indicated measuring tool.",
+        "data": "Read each category. Record its amount in the same order.",
+        "solid": "Count square units for area, edge units for perimeter, or cubes across all layers for volume.",
+        "machine": "Use the displayed rule to find each output."
+      },
+      "shapes": {
+        "circle": "Circle",
+        "triangle": "Triangle",
+        "square": "Square"
+      },
+      "rules": {
+        "add": "Add {value}",
+        "multiply": "Multiply by {value}"
+      },
+      "units": {
+        "unit": "{value, plural, one {unit} other {units}}",
+        "cm": "{value, plural, one {centimetre} other {centimetres}}",
+        "inch": "{value, plural, one {inch} other {inches}}",
+        "gram": "{value, plural, one {gram} other {grams}}",
+        "millilitre": "{value, plural, one {millilitre} other {millilitres}}",
+        "minute": "{value, plural, one {minute} other {minutes}}",
+        "degree": "{value, plural, one {degree} other {degrees}}",
+        "cent": "{value, plural, one {cent} other {cents}}"
+      }
+    }
   }
 }

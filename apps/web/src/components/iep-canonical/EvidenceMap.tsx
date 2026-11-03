@@ -98,7 +98,7 @@ export function EvidenceMap({ learnerId }: { learnerId: string }) {
       <SnapshotCard snapshot={data.evidenceSnapshot} sourceDocuments={data.sourceDocuments} />
 
       <section aria-labelledby="goals-heading" className="flex flex-col gap-3">
-        <h2 id="goals-heading" className="text-sm font-extrabold text-ink">
+        <h2 id="goals-heading" className="text-sm font-bold text-ink">
           Per-goal readiness ({data.goals.length})
         </h2>
         {!data.versionId ? (
@@ -137,7 +137,7 @@ function SnapshotCard({
     <section aria-label="Snapshot metadata" className="rounded-lg border border-default bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">Evidence snapshot</div>
+          <div className="text-xs font-bold uppercase tracking-wide text-muted-faint">Evidence snapshot</div>
           {snapshot ? (
             <div className="mt-1 space-y-0.5">
               <div className="font-mono text-xs font-bold text-ink-2">{snapshot.id}</div>
@@ -148,7 +148,7 @@ function SnapshotCard({
           )}
         </div>
         <div>
-          <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">Source documents</div>
+          <div className="text-xs font-bold uppercase tracking-wide text-muted-faint">Source documents</div>
           <div className="mt-1 flex items-center gap-2">
             <Pill visual={docMeta} />
             {sourceDocuments.count != null ? (
@@ -169,7 +169,7 @@ function GoalReadinessRow({ goal }: { goal: EvidenceReadinessGoalWire }) {
   const freshMeta = evidenceStateMeta(goal.freshness.state);
   return (
     <li className="rounded-lg border border-default bg-card p-4">
-      <div className="text-sm font-extrabold text-ink">{goal.statement}</div>
+      <div className="text-sm font-bold text-ink">{goal.statement}</div>
       {!goal.measurementPlan ? (
         <p className="mt-1.5  text-amber-700">No active team-approved measurement plan for this goal.</p>
       ) : (
@@ -267,16 +267,16 @@ function UnlinkedEvidenceQueue({
 
   return (
     <section aria-labelledby="unlinked-heading" className="rounded-lg border border-default bg-card p-4">
-      <h2 id="unlinked-heading" className="text-sm font-extrabold text-ink">
+      <h2 id="unlinked-heading" className="text-sm font-bold text-ink">
         Unlinked-evidence queue
       </h2>
       <div className="mt-1.5 flex items-center gap-2">
         {unlinked.count == null ? (
-          <span className="rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted">
+          <span className="rounded-chip bg-surface px-2.5 py-1 text-xs font-bold text-muted">
             unavailable{unlinked.unavailableReason ? ` — ${unlinked.unavailableReason}` : ""}
           </span>
         ) : (
-          <span className="rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-ink-2">
+          <span className="rounded-chip bg-surface px-2.5 py-1 text-xs font-bold text-ink-2">
             {unlinked.count} observation(s) recorded with no goal
           </span>
         )}
@@ -297,7 +297,7 @@ function UnlinkedEvidenceQueue({
             value={observationId}
             onChange={(e) => setObservationId(e.target.value)}
             placeholder="e.g. 8f14e45f-…"
-            className="mt-1 w-64 rounded-input border border-default bg-surface px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-primary"
+            className="mt-1 w-64 rounded-input border border-default bg-surface px-2.5 py-1.5 font-mono text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </div>
         <div>
@@ -308,7 +308,7 @@ function UnlinkedEvidenceQueue({
             id="ev-goal-id"
             value={goalId}
             onChange={(e) => setGoalId(e.target.value)}
-            className="mt-1 w-64 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
+            className="mt-1 w-64 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <option value="">Select a goal…</option>
             {goals.map((g) => (
@@ -329,14 +329,14 @@ function UnlinkedEvidenceQueue({
               value={otherGoalId}
               onChange={(e) => setOtherGoalId(e.target.value)}
               placeholder="goal id"
-              className="mt-1 w-56 rounded-input border border-default bg-surface px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-primary"
+              className="mt-1 w-56 rounded-input border border-default bg-surface px-2.5 py-1.5 font-mono text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
           </div>
         )}
         <button
           type="submit"
           disabled={busy || !observationId.trim() || !effectiveGoalId}
-          className="rounded-input bg-primary px-3.5 py-2 text-xs font-extrabold text-white disabled:opacity-50"
+          className="rounded-input bg-action px-3.5 py-2 text-xs font-bold text-white disabled:opacity-50"
         >
           {busy ? "Assigning…" : "Assign"}
         </button>
@@ -367,14 +367,14 @@ function AgentReviewNote({ learnerId }: { learnerId: string }) {
   return (
     <section className="rounded-lg border border-dashed border-default bg-surface p-4">
       <div className="flex items-center gap-2">
-        <Sparkles className="size-4 text-primary" aria-hidden />
-        <h2 className="text-sm font-extrabold text-ink">Need more detail on one goal?</h2>
+        <Sparkles className="size-4 text-ink-2" aria-hidden />
+        <h2 className="text-sm font-bold text-ink">Need more detail on one goal?</h2>
       </div>
       <p className="mt-1 text-xs text-muted-faint">
         Open the{" "}
         <a
           href={`/learners/${encodeURIComponent(learnerId)}/iep/agent?mode=missing_evidence_review`}
-          className="font-extrabold text-primary underline underline-offset-2"
+          className="font-bold text-ink-2 underline underline-offset-2"
         >
           IEP Agent&apos;s missing-evidence review
         </a>{" "}

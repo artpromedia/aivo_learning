@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TEACHER_SECONDARY_BUTTON, TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TEACHER_PRIMARY_BUTTON, TEACHER_FIELD, TEACHER_LABEL, TEACHER_MODAL } from "@/components/teacher/ui/TeacherPage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, ChevronRight, ListChecks, MoreHorizontal, CheckCircle2 } from "lucide-react";
@@ -12,8 +13,6 @@ import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
-import { Loading } from "@/components/states/Loading";
-import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { QuizDeleteFlow, QUIZ_DELETED_BANNER_KEY } from "@/components/teacher/QuizDeleteFlow";
 import { TeacherStateRegion } from "@/components/states/TeacherStateRegion";
@@ -22,9 +21,9 @@ import { UnsavedGuardDialog } from "@/components/hooks/UnsavedGuardDialog";
 import { TEACHER_IDS } from "@aivo/ui-state-contracts";
 
 const STATUS_TONE: Record<string, string> = {
-  published: "bg-emerald-50 text-emerald-600",
+  published: "bg-emerald-50 text-emerald-800",
   draft: "bg-amber-50 text-amber-700",
-  archived: "bg-slate-100 text-muted-strong",
+  archived: "bg-slate-100 text-ink-2",
 };
 
 export default function TeacherQuizzesPage() {
@@ -124,51 +123,47 @@ export default function TeacherQuizzesPage() {
   const rows = quizzes.data ?? [];
 
   return (
-    <div>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink outline-none">{t("title")}</h1>
-          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
-        </div>
-        <button type="button" data-testid={TEACHER_IDS.newQuiz} onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    <TeacherPage>
+      <TeacherPageHeader title={t("title")} description={t("subtitle")} titleRef={headingRef} titleTabIndex={-1}
+        actions={<button type="button" data-testid={TEACHER_IDS.newQuiz} onClick={() => setOpen(true)} className={TEACHER_PRIMARY_BUTTON}>
           <Plus className="size-4" aria-hidden /> {t("newQuiz")}
-        </button>
-      </div>
+        </button>}
+      />
 
       {deletedBanner && (
-        <div role="status" aria-live="polite" data-testid={TEACHER_IDS.deletedBanner} className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-extrabold text-emerald-700">
+        <div role="status" aria-live="polite" data-testid={TEACHER_IDS.deletedBanner} className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700">
           <CheckCircle2 className="size-4 shrink-0" aria-hidden /> {t("deletedBanner", { title: deletedBanner })}
         </div>
       )}
 
-      <div className="mt-4">
+      <TeacherSection>
         <TeacherStateRegion
           area="quizzes"
           status={quizzes.status}
           errorCode={quizzes.error?.code}
           empty={rows.length === 0}
-          loading={<Loading label={tc("states.loading")} />}
+          loading={<TeacherSkeleton label={tc("states.loading")} />}
           unavailable={
-            <ErrorState title={tc("states.errorTitle")} onRetry={quizzes.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} retryTestId={TEACHER_IDS.retry} />
+            <TeacherStateFrame><ErrorState title={tc("states.errorTitle")} onRetry={quizzes.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} retryTestId={TEACHER_IDS.retry} /></TeacherStateFrame>
           }
-          emptyView={<EmptyState title={t("emptyTitle")} body={t("emptyBody")} variant="compact" />}
+          emptyView={<TeacherStatePanel kind="empty" title={t("emptyTitle")} body={t("emptyBody")} />}
         >
           <div className="flex flex-col gap-2.5">
             {rows.map((q) => (
               <div key={q.id} data-testid={TEACHER_IDS.row} data-id={q.id} data-status={q.status} className="flex items-center gap-1.5">
-                <Link href={`/teacher/quizzes/${q.id}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-lg border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10"><ListChecks className="size-5 text-primary" aria-hidden /></span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-extrabold text-ink">{q.title}</div>
-                    <div className="text-xs text-muted">
+                <Link href={`/teacher/quizzes/${q.id}`} className="flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-lg border border-default bg-card px-4 py-3.5 transition-colors hover:border-default hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-surface"><ListChecks className="size-5 text-ink" aria-hidden /></span>
+                  <div className="min-w-0 flex-1 basis-32">
+                    <div className="truncate text-sm font-bold text-ink">{q.title}</div>
+                    <div className="text-xs text-ink-2">
                       {q.subject ? `${q.subject} · ` : ""}
                       {t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}
                     </div>
                   </div>
-                  <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold", STATUS_TONE[q.status])}>
+                  <span className={cn("shrink-0 rounded-sm px-2.5 py-1 text-xs font-bold", STATUS_TONE[q.status])}>
                     {q.status === "published" ? t("statusPublished") : q.status === "archived" ? t("statusArchived") : t("statusDraft")}
                   </span>
-                  <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+                  <ChevronRight className="size-4 text-ink-2" aria-hidden />
                 </Link>
                 <RowMenu
                   label={t("rowMenuA11y", { title: q.title })}
@@ -186,7 +181,7 @@ export default function TeacherQuizzesPage() {
             ))}
           </div>
         </TeacherStateRegion>
-      </div>
+      </TeacherSection>
 
       {deleteFor && (
         <QuizDeleteFlow
@@ -204,6 +199,7 @@ export default function TeacherQuizzesPage() {
       )}
 
       <Modal
+      className={TEACHER_MODAL}
         open={open}
         onClose={() => guard.request(closeForm)}
         title={t("newQuiz")}
@@ -212,13 +208,13 @@ export default function TeacherQuizzesPage() {
         dataState={saving ? "saving" : saveFailed ? "save-failed" : "form"}
         footer={
         <>
-          <button type="button" data-testid={TEACHER_IDS.formSubmit} onClick={create} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? t("creating") : t("create")}</button>
-          <button type="button" data-testid={TEACHER_IDS.formCancel} onClick={() => guard.request(closeForm)} disabled={saving} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60">{tc("actions.cancel")}</button>
+          <button type="button" data-testid={TEACHER_IDS.formSubmit} onClick={create} disabled={saving} className={TEACHER_PRIMARY_BUTTON}>{saving ? t("creating") : t("create")}</button>
+          <button type="button" data-testid={TEACHER_IDS.formCancel} onClick={() => guard.request(closeForm)} disabled={saving} className={TEACHER_SECONDARY_BUTTON}>{tc("actions.cancel")}</button>
         </>
       }>
         <div className="flex flex-col gap-3.5">
-          <div><Label htmlFor="q-title">{t("titleLabel")}</Label><Input id="q-title" data-testid={TEACHER_IDS.formTitle} value={title} readOnly={saving} onChange={(e) => setTitle(e.target.value)} placeholder={t("titlePlaceholder")} /></div>
-          <div><Label htmlFor="q-subject">{t("subjectLabel")}</Label><Input id="q-subject" data-testid={TEACHER_IDS.formSubject} value={subject} readOnly={saving} onChange={(e) => setSubject(e.target.value)} placeholder={t("subjectPlaceholder")} /></div>
+          <div><Label className={TEACHER_LABEL} htmlFor="q-title">{t("titleLabel")}</Label><Input containerClassName={TEACHER_FIELD} id="q-title" data-testid={TEACHER_IDS.formTitle} value={title} readOnly={saving} onChange={(e) => setTitle(e.target.value)} placeholder={t("titlePlaceholder")} /></div>
+          <div><Label className={TEACHER_LABEL} htmlFor="q-subject">{t("subjectLabel")}</Label><Input containerClassName={TEACHER_FIELD} id="q-subject" data-testid={TEACHER_IDS.formSubject} value={subject} readOnly={saving} onChange={(e) => setSubject(e.target.value)} placeholder={t("subjectPlaceholder")} /></div>
           {saveFailed && (
             <p role="alert" aria-live="polite" className="text-xs font-bold text-error">
               {t("createError")}
@@ -227,7 +223,7 @@ export default function TeacherQuizzesPage() {
         </div>
       </Modal>
       <UnsavedGuardDialog guard={guard} />
-    </div>
+    </TeacherPage>
   );
 }
 
@@ -257,12 +253,12 @@ function RowMenu({ label, items }: { label: string; items: { label: string; onSe
         aria-haspopup="menu"
         aria-expanded={openMenu}
         onClick={() => setOpenMenu((o) => !o)}
-        className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="grid size-9 place-items-center rounded-sm text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         <MoreHorizontal className="size-[18px]" aria-hidden />
       </button>
       {openMenu && (
-        <div role="menu" aria-label={label} className="absolute right-0 top-10 z-20 min-w-44 rounded-lg border border-default bg-card p-1 shadow-modal">
+        <div role="menu" aria-label={label} className="absolute right-0 top-10 z-20 min-w-44 rounded-lg border border-default bg-card p-1">
           {items.map((item) => (
             <button
               key={item.label}
@@ -270,7 +266,7 @@ function RowMenu({ label, items }: { label: string; items: { label: string; onSe
               type="button"
               onClick={() => { setOpenMenu(false); item.onSelect(); }}
               className={cn(
-                "block w-full rounded-md px-3 py-2 text-left text-sm font-extrabold hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "block w-full rounded-md px-3 py-2 text-left text-sm font-bold hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
                 item.danger ? "text-error" : "text-ink",
               )}
             >

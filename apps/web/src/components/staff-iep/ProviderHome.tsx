@@ -24,6 +24,17 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
+  STAFF_LINK,
+  STAFF_PRIMARY_BUTTON,
+  STAFF_SECONDARY_BUTTON,
+  StaffChip,
+  StaffNotice,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
+import {
   getProviderServices,
   isCanonicalNotEnabled,
   type ServiceDeliveryWire,
@@ -31,16 +42,16 @@ import {
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { useLearnerNames } from "@/lib/api/useLearnerNames";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { WorkQueueTile } from "@/components/iep-canonical/WorkQueueTile";
 import { Pill } from "@/components/iep-canonical/Pill";
 import { SERVICE_SESSION_OUTCOME_META } from "@/components/iep-canonical/tokens";
-import { HomeSkeleton, StaffHomeHeader, StaffKpiGrid, StaffQueueHeader } from "./StaffHomeChrome";
+import { Freshness } from "@/components/iep-canonical/Freshness";
+import { StaffKpiGrid } from "./StaffHomeChrome";
 
 export function ProviderHome() {
   const t = useTranslations("staffIep.homes.provider");
+  const tCommon = useTranslations("common");
   const r = useResult(() => getProviderServices(), []);
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
   React.useEffect(() => {
@@ -55,28 +66,27 @@ export function ProviderHome() {
 
   if (r.status === "loading") {
     return (
-      <div className="mx-auto max-w-[1040px] p-5">
-        <HomeSkeleton />
-      </div>
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffStateBlock kind="loading" title={t("title")} body={t("queueSubtitle")} />
+      </StaffPage>
     );
   }
   if (r.status === "error") {
     // The honest states keep the page's identity visible.
     if (isCanonicalNotEnabled(r.error)) {
       return (
-        <div className="mx-auto max-w-[1040px] p-5">
-          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+        <StaffPage>
+          <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
           <NotEnabledState />
-        </div>
+        </StaffPage>
       );
     }
     return (
-      <div className="mx-auto max-w-lg p-5">
-        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-        <div className="mt-4">
-          <ErrorState title={t("loadErrorTitle")} onRetry={r.reload} />
-        </div>
-      </div>
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffStateBlock kind="unavailable" title={t("loadErrorTitle")} body={tCommon("states.errorBody")} retryLabel={tCommon("actions.tryAgain")} onRetry={r.reload} />
+      </StaffPage>
     );
   }
 
@@ -87,49 +97,42 @@ export function ProviderHome() {
   const prescriptionsById = new Map(data.prescriptions.map((p) => [p.id, p]));
 
   return (
-    <div className="mx-auto flex max-w-[1040px] flex-col gap-5 p-5">
-      <StaffHomeHeader
+    <StaffPage>
+      <StaffPageHeader
         title={t("title")}
-        subtitle={t("subtitle", { sessions: data.sessions.length, learners: learnerIds.length })}
-        fetchedAt={fetchedAt}
-        onRefresh={r.reload}
+        purpose={t("subtitle", { sessions: data.sessions.length, learners: learnerIds.length })}
+        meta={<Freshness fetchedAt={fetchedAt} onRefresh={r.reload} />}
+        actions={
+          <Link href="/providers/me/services" className={STAFF_PRIMARY_BUTTON}>
+            {t("logSession")}
+          </Link>
+        }
       />
 
-      <StaffKpiGrid>
-        <WorkQueueTile label={t("kpi.sessions")} count={data.sessions.length} deepLink="#staff-provider-sessions" />
-        <WorkQueueTile
-          label={t("kpi.minutesLogged")}
-          count={minutesLogged}
-          deepLink="#staff-provider-sessions"
-          tone="green"
-        />
-        <WorkQueueTile
-          label={t("kpi.makeupOwed")}
-          count={data.makeupLedger.length}
-          deepLink="#staff-provider-makeup"
-          tone={data.makeupLedger.length > 0 ? "amber" : "neutral"}
-        />
-        <WorkQueueTile label={t("kpi.learners")} count={learnerIds.length} deepLink="#staff-provider-sessions" />
-      </StaffKpiGrid>
+      <StaffSection bodyClassName="min-w-0">
+        <StaffKpiGrid>
+          <WorkQueueTile label={t("kpi.sessions")} count={data.sessions.length} deepLink="#staff-provider-sessions" />
+          <WorkQueueTile
+            label={t("kpi.minutesLogged")}
+            count={minutesLogged}
+            deepLink="#staff-provider-sessions"
+            tone="green"
+          />
+          <WorkQueueTile
+            label={t("kpi.makeupOwed")}
+            count={data.makeupLedger.length}
+            deepLink="#staff-provider-makeup"
+            tone={data.makeupLedger.length > 0 ? "amber" : "neutral"}
+          />
+          <WorkQueueTile label={t("kpi.learners")} count={learnerIds.length} deepLink="#staff-provider-sessions" />
+        </StaffKpiGrid>
+      </StaffSection>
 
-      <section aria-labelledby="staff-provider-sessions" className="flex flex-col gap-2.5">
-        <StaffQueueHeader
-          id="staff-provider-sessions"
-          title={t("queueTitle")}
-          subtitle={t("queueSubtitle")}
-          action={
-            <Link
-              href="/providers/me/services"
-              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              {t("logSession")}
-            </Link>
-          }
-        />
+      <StaffSection id="staff-provider-sessions" headingId="staff-provider-sessions-heading" title={t("queueTitle")} description={t("queueSubtitle")} bodyClassName="min-w-0">
         {data.sessions.length === 0 ? (
-          <EmptyState variant="compact" title={t("sessionsEmptyTitle")} body={t("sessionsEmptyBody")} />
+          <StaffStateBlock kind="empty" compact title={t("sessionsEmptyTitle")} body={t("sessionsEmptyBody")} />
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex min-w-0 flex-col gap-2">
             {data.sessions.map((s) => (
               <SessionRow
                 key={s.id}
@@ -140,29 +143,28 @@ export function ProviderHome() {
             ))}
           </ul>
         )}
-      </section>
+      </StaffSection>
 
-      <section aria-labelledby="staff-provider-makeup" className="flex flex-col gap-2.5">
-        <StaffQueueHeader id="staff-provider-makeup" title={t("makeupTitle")} subtitle={t("makeupSubtitle")} />
+      <StaffSection id="staff-provider-makeup" headingId="staff-provider-makeup-heading" title={t("makeupTitle")} description={t("makeupSubtitle")} bodyClassName="min-w-0">
         {data.makeupLedger.length === 0 ? (
-          <p className="text-xs font-semibold text-emerald-700">{t("makeupEmpty")}</p>
+          <StaffNotice tone="success">{t("makeupEmpty")}</StaffNotice>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex min-w-0 flex-col gap-1.5">
             {data.makeupLedger.map((d) => (
               <li
                 key={d.id}
-                className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs"
+                className="flex min-w-0 flex-wrap items-center gap-2 rounded-card border border-default bg-card px-3.5 py-2.5 text-xs"
               >
-                <span className="font-extrabold text-amber-800">{t("makeupOwedLabel")}</span>
+                <StaffChip tone="warning">{t("makeupOwedLabel")}</StaffChip>
                 <span className="font-bold text-ink-2">
                   {prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")}
                 </span>
-                <span className="text-muted-faint">
+                <span className="text-muted-strong">
                   {t("makeupOriginally", { date: new Date(d.scheduledFor).toLocaleDateString() })}
                 </span>
                 <Link
                   href={`/learners/${encodeURIComponent(d.learnerId)}/iep`}
-                  className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className={STAFF_LINK}
                 >
                   {t("openLearnerIep")}
                 </Link>
@@ -170,18 +172,18 @@ export function ProviderHome() {
             ))}
           </ul>
         )}
-      </section>
+      </StaffSection>
 
       <p className="text-xs text-muted-strong">
         <Link
           href="/providers/me/services"
-          className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className={STAFF_LINK}
         >
           {t("fullWorkspaceLink")}
         </Link>{" "}
         {t("fullWorkspaceNote")}
       </p>
-    </div>
+    </StaffPage>
   );
 }
 
@@ -198,11 +200,11 @@ function SessionRow({
   const tName = useTranslations("iep.canonical");
   const meta = SERVICE_SESSION_OUTCOME_META[delivery.outcome] ?? SERVICE_SESSION_OUTCOME_META.missed_other;
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
+    <li className="flex min-w-0 flex-wrap items-center gap-3 rounded-card border border-default bg-card p-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Pill visual={meta} />
-          <span className="text-sm font-extrabold text-ink">{learnerName ?? tName("nameUnavailable")}</span>
+          <span className="text-sm font-bold text-ink">{learnerName ?? tName("nameUnavailable")}</span>
           <span className="text-xs font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
         </div>
         <div className="mt-1 text-xs text-muted-strong">
@@ -211,13 +213,13 @@ function SessionRow({
             ? t("minutesOfPrescribed", { delivered: delivery.deliveredMinutes, prescribed: prescription.sessionMinutes })
             : t("minutesDelivered", { delivered: delivery.deliveredMinutes })}
           {delivery.makeupRequired && (
-            <span className="ml-2 font-extrabold text-amber-800">{t("makeupOwedBadge")}</span>
+            <StaffChip tone="warning">{t("makeupOwedBadge")}</StaffChip>
           )}
         </div>
       </div>
       <Link
         href={`/learners/${encodeURIComponent(delivery.learnerId)}/iep`}
-        className="inline-flex min-h-[40px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className={STAFF_SECONDARY_BUTTON}
       >
         {t("openLearnerIep")}
       </Link>

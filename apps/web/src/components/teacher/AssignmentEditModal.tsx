@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TEACHER_PRIMARY_BUTTON, TEACHER_SECONDARY_BUTTON, TEACHER_INPUT, TEACHER_FIELD, TEACHER_LABEL, TEACHER_MODAL } from "@/components/teacher/ui/TeacherPage";
 import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { GradeAssignment } from "@/lib/contracts/types";
@@ -159,11 +160,12 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
         onClose={requestClose}
         title={t("editAssignmentTitle")}
         size="md"
-        className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[92dvh] max-md:max-w-none max-md:overflow-y-auto max-md:rounded-b-none"
+        className={TEACHER_MODAL + " max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[92dvh] max-md:max-w-none max-md:overflow-y-auto max-md:rounded-b-none"}
         footer={
           conflict ? undefined : (
             <>
               <Button
+                className={TEACHER_PRIMARY_BUTTON + " [&]:bg-none [&]:bg-action [&]:shadow-none [&]:rounded-sm [&:hover]:translate-y-0 [&:focus-visible]:ring-0"}
                 variant="primary"
                 shape="rounded"
                 loading={saving}
@@ -173,7 +175,7 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
               >
                 {saving ? t("rowSaving") : tc("actions.save")}
               </Button>
-              <Button variant="ghost" shape="rounded" onClick={requestClose} disabled={saving}>
+              <Button className={TEACHER_SECONDARY_BUTTON} variant="ghost" shape="rounded" onClick={requestClose} disabled={saving}>
                 {tc("actions.cancel")}
               </Button>
             </>
@@ -190,18 +192,18 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
           }}
         >
           <div>
-            <Label htmlFor="ae-title">{t("titleLabel")}</Label>
-            <Input id="ae-title" value={title} disabled={saving} onChange={(e) => setTitle(e.target.value)} state={titleErr ? "error" : "default"} />
+            <Label className={TEACHER_LABEL} htmlFor="ae-title">{t("titleLabel")}</Label>
+            <Input containerClassName={TEACHER_FIELD} id="ae-title" value={title} disabled={saving} onChange={(e) => setTitle(e.target.value)} state={titleErr ? "error" : "default"} />
             {titleErr && <FieldError>{titleErr}</FieldError>}
           </div>
           <div>
-            <Label htmlFor="ae-cat">{t("category")}</Label>
+            <Label className={TEACHER_LABEL} htmlFor="ae-cat">{t("category")}</Label>
             <select
               id="ae-cat"
               value={categoryId}
               disabled={saving}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className={TEACHER_INPUT}
             >
               <option value="">{t("uncategorized")}</option>
               {categories.map((c) => (
@@ -210,23 +212,23 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
             </select>
           </div>
           <div>
-            <Label htmlFor="ae-status">{t("statusLabel")}</Label>
+            <Label className={TEACHER_LABEL} htmlFor="ae-status">{t("statusLabel")}</Label>
             <select
               id="ae-status"
               value={status}
               disabled={saving}
               onChange={(e) => setStatus(e.target.value)}
-              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className={TEACHER_INPUT}
             >
               <option value="published">{t("statusOpen")}</option>
               <option value="closed">{t("statusClosed")}</option>
             </select>
-            {status === "closed" && <p className="mt-1 text-xs text-muted">{t("statusClosedHelp")}</p>}
+            {status === "closed" && <p className="mt-1 text-xs text-ink-2">{t("statusClosedHelp")}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
             <div>
-              <Label htmlFor="ae-max">{t("maxPoints")}</Label>
-              <Input
+              <Label className={TEACHER_LABEL} htmlFor="ae-max">{t("maxPoints")}</Label>
+              <Input containerClassName={TEACHER_FIELD}
                 id="ae-max"
                 type="number"
                 inputMode="decimal"
@@ -239,14 +241,14 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
               {maxErr && <FieldError>{maxErr}</FieldError>}
             </div>
             <div>
-              <Label htmlFor="ae-due">{t("dueDate")}</Label>
-              <Input id="ae-due" type="date" value={dueDate} disabled={saving} onChange={(e) => setDueDate(e.target.value)} />
+              <Label className={TEACHER_LABEL} htmlFor="ae-due">{t("dueDate")}</Label>
+              <Input containerClassName={TEACHER_FIELD} id="ae-due" type="date" value={dueDate} disabled={saving} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>
 
           {needsAck && (
             <div id={`${ackId}-warning`} className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5" data-testid="max-points-warning">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-amber-800">
+              <div className="flex items-center gap-2 text-sm font-bold text-amber-800">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden />
                 {t("maxPointsWarningTitle")}
               </div>

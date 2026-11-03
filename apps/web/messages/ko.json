@@ -1888,7 +1888,8 @@
         "mastered": "완료",
         "current": "지금 여기",
         "next": "다음"
-      }
+      },
+      "purpose": "튜터와 함께 연습한 단계를 살펴보세요."
     },
     "safeSpace": "안전한 공간",
     "home": {
@@ -2230,7 +2231,8 @@
         "sel": "감정",
         "slp": "말하기 (SLP)"
       },
-      "title": "중재 경험"
+      "title": "중재 경험",
+      "purpose": "자신에게 맞는 방식으로 연습하는 데 도움이 되는 도구를 선택하세요."
     },
     "calm": {
       "back": "홈",
@@ -2471,7 +2473,8 @@
         "scratchpad": "연습장"
       },
       "title": "작업 화면",
-      "tryAgain": "— 거의 다 왔어요, 다시 해 보세요"
+      "tryAgain": "— 거의 다 왔어요, 다시 해 보세요",
+      "purpose": "그림을 그리거나 도형을 탐색하거나 숫자를 다룰 작업 공간을 선택하세요."
     },
     "settings": {
       "title": "설정",
@@ -3076,6 +3079,36 @@
           "unverifiedLabel": "아직 확인 안 됨",
           "retrySend": "다시 보내기",
           "unverifiedOnline": "아직 확인하지 못했어요: 동기화할 수 없었어요. 네 작업은 그대로 여기 있어요. 준비되면 한 번 더 보내 주세요."
+        },
+        "kit": {
+          "title": "작업 공간",
+          "play": "재생",
+          "pause": "일시 정지",
+          "step": "한 단계",
+          "reset": "초기화",
+          "reducedMotion": "동작 줄이기가 켜져 있습니다. 한 단계씩 진행하려면 한 단계를 선택하세요.",
+          "value": "값",
+          "invalidNumber": "이 형식으로 숫자를 입력하세요.",
+          "sortBins": "항목을 칸에 분류하세요",
+          "scan": {
+            "nextChoice": "다음 선택지",
+            "select": "선택",
+            "choiceHighlighted": "현재 선택지: {label}"
+          },
+          "tapPlace": "항목을 선택한 다음 놓을 위치를 선택하세요.",
+          "check": "확인",
+          "tryAgain": "작성한 내용은 그대로 남아 있습니다. 다른 답을 시도할 수 있어요.",
+          "sequence": "단계를 순서대로 놓으세요",
+          "moveUp": "위로 이동",
+          "moveDown": "아래로 이동",
+          "canvasPosition": "캔버스 위치",
+          "chartDescription": "차트 설명",
+          "previous": "이전",
+          "next": "다음",
+          "slider": "값 선택",
+          "stepper": "값 조정",
+          "table": "데이터 표",
+          "chart": "데이터 차트"
         }
       },
       "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요.",
@@ -7761,7 +7794,8 @@
       "gradebook": "성적부",
       "quizzes": "퀴즈",
       "classroomSync": "클래스 동기화",
-      "reviewQueue": "검토 대기열"
+      "reviewQueue": "검토 대기열",
+      "messagesSubtitle": "우리 반 학생의 가족에게 메시지를 보내세요."
     },
     "assignments": {
       "addCategory": "카테고리 추가",
@@ -7771,6 +7805,7 @@
       "enterScores": "점수 입력",
       "gradesTitle": "성적",
       "maxPoints": "최대 점수",
+      "pointsValue": "{points}점",
       "newAssignment": "새 과제",
       "noAssignments": "아직 과제가 없습니다 — 채점을 시작하려면 하나 만드세요.",
       "noGrades": "산출된 성적을 보려면 점수를 입력하세요.",
@@ -7910,6 +7945,11 @@
       "copyFailed": "링크를 복사하지 못했습니다 — 직접 선택하여 복사할 수 있습니다"
     },
     "calendar": {
+      "previousMonth": "이전 달",
+      "nextMonth": "다음 달",
+      "upcoming": "다가오는 일정",
+      "empty": "예정된 일정이 없습니다",
+      "emptyBody": "개별화 교육 계획 검토, 수업 및 초대 마감일이 여기에 표시됩니다.",
       "events": [
         {
           "kind": "lessons",
@@ -8157,9 +8197,21 @@
       "school": "학교",
       "schoolValue": "링컨 초등학교",
       "subtitle": "프로필과 교실 환경설정.",
-      "title": "설정"
+      "title": "설정",
+      "email": "이메일",
+      "notConfigured": "설정되지 않음",
+      "notAssigned": "배정되지 않음"
     },
     "students": {
+      "addLearner": "학습자 추가",
+      "goals": "목표",
+      "enrollment": "등록 정보",
+      "parent": "보호자",
+      "sources": {
+        "classroom": "학군",
+        "parent_invite": "보호자 초대",
+        "both": "학군 및 보호자"
+      },
       "colActive": "마지막 활동",
       "colIep": "IEP",
       "colMastery": "숙달도",
@@ -8171,7 +8223,12 @@
       "iepYes": "IEP",
       "open": "열기",
       "subtitle": "2학년 명단 · 학습자 {count}명",
-      "title": "학생"
+      "title": "학생",
+      "provision": {
+        "back": "학생",
+        "title": "학습자 추가",
+        "description": "학습자를 등록하고 보호자를 초대하여 초기 설정을 완료하세요. 학습자는 담당 명단에 자동으로 추가됩니다."
+      }
     },
     "syllabus": {
       "aligned": "정렬됨",
@@ -15052,6 +15109,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Aivo Learning에 오신 것을 환영합니다",
       "actionError": "완료할 수 없습니다. 다시 시도하세요.",
       "acceptCta": "수락하고 팀에 참여하기",
       "acceptedBody": "환영합니다 — 이제 {role}(으)로 {learner}을(를) 지원하게 되었습니다. {inviter}님에게 알림이 전송되었습니다.",
@@ -22755,7 +22813,9 @@
     "footer": "© Aivo Learning · {learner}님을 위한 보호자 액세스",
     "goals": {
       "empty": "표시할 목표가 없습니다",
+      "sectionTitle": "현재 목표",
       "subtitle": "{learner}님의 학습 목표입니다. 읽기 전용 — 부모와 케어 팀만 편집할 수 있습니다.",
+      "statusUnknown": "진행 상황이 아직 보고되지 않았습니다",
       "title": "목표"
     },
     "home": {
@@ -22910,8 +22970,8 @@
       "masteryTitle": "과목별 숙달도",
       "subtitle": "{learner}님이 과목 전반에서 어떻게 성장하고 있는지 보여줍니다. {inviter}님이 공유했습니다.",
       "title": "진행 상황",
-      "winBody": "{learner}님의 읽기 점수가 18점 올랐습니다 — 지금까지 최고의 성장입니다. 자랑스럽다고 말해 주세요!",
-      "winTitle": "이번 주의 성과 🎉"
+      "winBody": "{learner}님의 하이라이트는 기록된 학습 활동을 나타내며, 측정된 향상을 의미하지 않습니다.",
+      "winTitle": "주목할 학습 활동"
     },
     "reports": {
       "empty": "아직 보고서가 없습니다",
@@ -23346,7 +23406,8 @@
         "services": "서비스",
         "staff": "담당 교직원",
         "review": "검토 날짜",
-        "submit": "검토 및 제출"
+        "submit": "검토 및 제출",
+        "dates": "날짜"
       },
       "learner": {
         "title": "이 IEP는 어떤 학습자를 위한 것인가요?",
@@ -23574,7 +23635,10 @@
           "deadline": "기한",
           "consent": "동의",
           "signature": "서명",
-          "decision": "결정"
+          "decision": "결정",
+          "meeting": "회의",
+          "recommendation": "권고",
+          "evidence": "증거"
         },
         "dueDate": "— 마감일 {date}",
         "evidenceUnavailable": "근거 자료 준비 상태를 확인할 수 없습니다 — {reason}.",
@@ -23988,7 +24052,8 @@
           "amendment": "수정",
           "records_release": "기록 공개",
           "excusal": "팀 구성원 참석 면제",
-          "medicaid_billing": "Medicaid 청구"
+          "medicaid_billing": "Medicaid 청구",
+          "services": "서비스"
         },
         "picker": {
           "title": "이 변경이 결정하는 권고",
@@ -27634,6 +27699,9 @@
       "title": "적응형 학습",
       "subtitle": "{learner}님의 적응형 학습 진행 상황이에요 — 돌봄 역할을 위해 종합된 사실만 공유돼요.",
       "therapistSubtitle": "담당 사례 범위 내에서 이 대상자의 적응형 학습을 보여주는 화면이에요 — 종합된 사실만 포함돼요.",
+      "placementSectionTitle": "학습 지원",
+      "overviewSectionTitle": "적응형 학습 개요",
+      "evidenceSectionTitle": "관찰 공유",
       "noLearnerTitle": "선택된 학습자가 없어요",
       "noLearnerBody": "지원하는 학습자를 선택하면 이곳에 적응형 개요가 표시돼요."
     },
@@ -27797,6 +27865,7 @@
       "whatChanged": "이 버전에서 달라진 점 →",
       "allVersions": "모든 이전 버전 →",
       "onThisPage": "이 페이지의 목차",
+      "tableRegionLabel": "스크롤 가능한 표",
       "changesTitle": "버전 {version} 변경 사항 · {date}"
     },
     "privacy": {
@@ -29932,7 +30001,8 @@
       "reasonStorageEvicted": "브라우저 저장 공간이 삭제될 수 있어요.",
       "reasonNoBackgroundDownload": "백그라운드에서 다운로드를 계속할 수 없어요.",
       "reasonRestartNotGuaranteed": "오프라인 재시작은 보장되지 않아요.",
-      "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요."
+      "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요.",
+      "purpose": "선택한 학습 자료를 오프라인에서도 사용할 수 있게 보관하세요."
     }
   },
   "oversight": {
@@ -30684,5 +30754,539 @@
   },
   "brand": {
     "logoAlt": "Aivo Learning"
+  },
+  "learningPatterns": {
+    "domain": {
+      "group": "영역 과제",
+      "card": "합성 영역 과제",
+      "answerRule": "응답은 채점을 위해 서버로 전송됩니다.",
+      "listen": "문제 듣기",
+      "showTyping": "문자 입력 답변 표시",
+      "hideTyping": "문자 입력 답변 숨기기",
+      "partnerNote": "도움을 주는 사람이 선택지를 가리키고 신호를 기다릴 수 있습니다.",
+      "singleSwitch": "단일 스위치 사용: 선택지가 강조될 때까지 기다린 뒤 선택하세요.",
+      "hearWord": "단어 듣기",
+      "wordsAria": "선택할 단어",
+      "listenThenTapWord": "듣고 들리는 단어를 탭하세요.",
+      "hearMyChoice": "내 선택 듣기",
+      "hearSentence": "문장 {n} 듣기",
+      "hearMessage": "메시지 듣기",
+      "hearChoice": "듣기: {label}",
+      "typeInstead": "대신 입력하기",
+      "nextChoice": "다음 선택지",
+      "selectChoice": "선택",
+      "choicePosition": "{total}개 중 {n}번째 선택지: {label}",
+      "partPosition": "{total}개 중 {n}번째 부분: {label}",
+      "back": "이전",
+      "next": "다음",
+      "schemaTitles": {
+        "domain-nova-ratio": "비율표 · NOVA-RATIO@v1",
+        "domain-sage-dec": "해독 · SAGE-DEC@v1",
+        "domain-sage-flu": "읽기 유창성 · SAGE-FLU@v1",
+        "domain-sage-comp": "독해 · SAGE-COMP@v1",
+        "domain-sage-wri": "문어 표현 · SAGE-WRI@v1",
+        "domain-echo-comm": "기능적 의사소통 · ECHO-COMM@v1",
+        "domain-pixel-code": "프로그래밍 · PIXEL-CODE@v1",
+        "domain-muse-proc": "창작 과정 · MUSE-PROC@v1",
+        "domain-spark-poe": "예측 · SPARK-POE@v1",
+        "domain-chr-seq": "역사적 순서 · CHR-SEQ@v1",
+        "domain-chr-src": "자료 분석 · CHR-SRC@v1",
+        "domain-atl-map": "지도 추론 · ATL-MAP@v1",
+        "domain-cad-beat": "리듬과 박자 · CAD-BEAT@v1",
+        "domain-cad-note": "기보법 · CAD-NOTE@v1",
+        "domain-vig-hlth": "웰빙 · VIG-HLTH@v1",
+        "domain-ling-l": "듣기 · LING-L@v1",
+        "domain-ling-r": "읽기 · LING-R@v1",
+        "domain-ling-s": "말하기 · LING-S@v1",
+        "domain-ling-w": "쓰기 · LING-W@v1",
+        "domain-frg-out": "산출 · FRG-OUT@v1",
+        "domain-frg-proc": "과정 · FRG-PROC@v1",
+        "domain-comp-seq": "일상 순서 · COMP-SEQ@v1",
+        "domain-har-id": "감정과 자기 인식 · HAR-ID@v1",
+        "domain-nova-wp": "문장제 · NOVA-WP@v1",
+        "domain-lang-sent": "문장 구성 · LANG-SENT@v1",
+        "domain-lang-tense": "시제와 시간 표현 · LANG-TENSE@v1"
+      }
+    },
+    "title": "학습 패턴",
+    "description": "재사용할 수 있고 접근성이 높은 학습 상호작용을 살펴보세요.",
+    "submissionReceived": "응답을 받았습니다. 실제 수업에서 학습 엔진이 확인합니다.",
+    "backToDesignSystem": "디자인 시스템으로 돌아가기",
+    "openRoute": "전체 갤러리 열기",
+    "controls": "갤러리 제어",
+    "pattern": "패턴",
+    "allPatterns": "모든 패턴",
+    "register": "레지스터",
+    "density": "밀도",
+    "level": "기능 수준",
+    "reducedMotion": "움직임 줄이기",
+    "lowStimulation": "자극 낮추기",
+    "locale": "언어",
+    "answerRule": "결정적 응답 규칙",
+    "currentState": "현재 상태",
+    "hint": "힌트 표시",
+    "showHint": "힌트 보기",
+    "audioFirst": "그림 및 오디오 우선 레이블",
+    "singleSwitch": "단일 스위치 스캔",
+    "partnerNote": "파트너 지원 메모",
+    "causeEffect": "하나의 원인과 결과 대상",
+    "levelGuidance": {
+      "STANDARD": "추가 지원이 없습니다.",
+      "SUPPORTED": "더 적은 선택지와 힌트가 표시됩니다.",
+      "LOW_VERBAL": "그림과 음성 레이블을 먼저 제공합니다.",
+      "NON_VERBAL": "스위치 하나를 사용하세요. 선택지가 하나씩 밝아지고, 원하는 선택지가 밝아지면 선택합니다.",
+      "partnerNote": "파트너는 각 선택지를 가리키고 학습자의 신호를 기다릴 수 있습니다.",
+      "PRE_SYMBOLIC": "큰 목표 하나: 어떤 터치든 반응이 나타납니다."
+    },
+    "stateLabels": {
+      "frameAnswer": "내 답: {value}",
+      "canvasSelection": "선택한 셀: {value}",
+      "sliderValue": "슬라이더 값: {value}",
+      "stepperValue": "개수: {value}",
+      "parsedValue": "해석된 값: {value}",
+      "dataSummary": "표의 값 — 개: {dogs}, 고양이: {cats}, 물고기: {fish}, 새: {birds}.",
+      "simulationStep": "현재 상태: {value}",
+      "sequence": "현재 순서: {value}",
+      "sortPlaced": "{total}개 중 {placed}개 배치됨.",
+      "evidenceSelection": "근거 선택: 주장을 뒷받침하는 문장을 고르세요.",
+      "register": "학습자 레지스터: {register}."
+    },
+    "coverageOnly": "커버리지 항목만 있습니다. 프로토타입은 계획 중입니다.",
+    "prompt": "안내",
+    "toolRail": "도구 영역",
+    "supportRail": "지원 영역",
+    "first": "첫째",
+    "second": "둘째",
+    "third": "셋째",
+    "groups": {
+      "kit": "워크벤치 키트",
+      "band": "수준별 활동",
+      "stage": "학습 레지스터"
+    },
+    "cards": {
+      "kit-frame": "워크벤치 틀",
+      "kit-canvas": "캔버스",
+      "kit-slider": "온도 슬라이더",
+      "kit-stepper": "그룹 세기",
+      "kit-number": "숫자 입력",
+      "kit-data": "반려동물 데이터",
+      "kit-sim": "얼음 녹기 시뮬레이션",
+      "kit-sort": "동물 분류",
+      "kit-sequence": "식물 순서",
+      "band-fracline": "수직선",
+      "band-angle": "각도 도구",
+      "band-balance": "저울",
+      "band-coordplot": "좌표 그래프",
+      "band-evidence": "문장 근거",
+      "band-funcgraph": "함수 그래프",
+      "stage-register": "학습 레지스터"
+    },
+    "rules": {
+      "kit-frame": "숫자 답이 설정된 목표와 일치해야 합니다.",
+      "kit-canvas": "선택한 칸을 기록합니다. 그림은 채점하지 않습니다.",
+      "kit-slider": "지정된 범위와 간격을 사용하세요.",
+      "kit-stepper": "지정된 범위와 간격을 사용하세요.",
+      "kit-number": "숫자 답이 설정된 목표와 일치해야 합니다.",
+      "kit-data": "그래프는 표의 값을 정확히 나타냅니다.",
+      "kit-sim": "각 단계가 상태를 결정적으로 진행합니다.",
+      "kit-sort": "각 항목을 허용된 분류나 순서에 맞춥니다.",
+      "kit-sequence": "각 항목을 허용된 분류나 순서에 맞춥니다.",
+      "band-fracline": "지정된 범위와 간격을 사용하세요.",
+      "band-angle": "지정된 범위와 간격을 사용하세요.",
+      "band-balance": "숫자 답이 설정된 목표와 일치해야 합니다.",
+      "band-coordplot": "위치나 그래프 값이 목표와 일치해야 합니다.",
+      "band-evidence": "선택한 문장이 주장을 직접 뒷받침해야 합니다.",
+      "band-funcgraph": "위치나 그래프 값이 목표와 일치해야 합니다.",
+      "stage-register": "정해진 답과 일치하는 선택지를 고르세요."
+    },
+    "prompts": {
+      "frame": "샘에게 봉지 3개가 있고 각 봉지에 사과 4개가 있습니다. 모두 몇 개인가요?",
+      "canvas": "{row}행 {column}열의 별로 이동하세요. 채점되지 않습니다.",
+      "slider": "온도를 어림하세요(°C).",
+      "stepper": "0부터 10까지 그룹을 세세요.",
+      "number": "1/2을 입력하세요.",
+      "data": "개 6, 고양이 4, 물고기 2, 새 3.",
+      "sim": "얼음이 녹는 단계를 진행하세요.",
+      "sort": "동물 6마리를 땅, 물, 하늘로 분류하세요.",
+      "sequence": "식물의 성장 단계를 순서대로 놓으세요.",
+      "band": "활동을 사용해 답하세요.",
+      "register": "이 레지스터로 같은 K–5 장면을 사용하세요.",
+      "stageQuestion": "별은 몇 개 있나요?"
+    },
+    "stageHints": {
+      "nudge": "별을 세어 보세요.",
+      "strategy": "셀 때 별을 하나씩 누르세요.",
+      "showMe": "별은 세 개입니다."
+    },
+    "evidence": {
+      "claim": "식물이 자랐습니다.",
+      "one": "식물에 잎이 세 장 자랐습니다.",
+      "two": "화분은 파란색입니다.",
+      "three": "식물은 햇빛이 드는 곳에 있습니다."
+    },
+    "pets": {
+      "dogs": "개",
+      "cats": "고양이",
+      "fish": "물고기",
+      "birds": "새"
+    },
+    "bins": {
+      "land": "땅에 살아요",
+      "water": "물에 살아요",
+      "air": "날아요"
+    },
+    "sequence": {
+      "seed": "씨앗",
+      "sprout": "싹",
+      "flower": "꽃",
+      "fruit": "열매"
+    },
+    "simulationSteps": {
+      "1": "얼음",
+      "2": "녹은 얼음",
+      "3": "물",
+      "4": "따뜻한 물"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "유치원–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "유치원–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "그룹 {group}의 사과 네 개",
+    "canvasPosition": "{row}행 {column}열",
+    "feedback": {
+      "correct": "맞습니다: 사과 12개입니다.",
+      "retry": "아직 아닙니다. 작업은 저장되었습니다. 힌트를 사용해 보세요.",
+      "numberCorrect": "정답입니다."
+    },
+    "hints": {
+      "1": "봉지 하나를 세고 봉지 수를 더하세요.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "지원 패턴",
+    "skill": "기술",
+    "response": "응답",
+    "levels": {
+      "STANDARD": "표준",
+      "SUPPORTED": "지원",
+      "LOW_VERBAL": "낮은 언어적",
+      "NON_VERBAL": "비언어적",
+      "PRE_SYMBOLIC": "전상징 단계"
+    },
+    "sortAnimals": {
+      "dog": "개",
+      "fish": "물고기",
+      "eagle": "독수리",
+      "frog": "개구리",
+      "cat": "고양이",
+      "shark": "상어"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "유치원–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "학습 레지스터",
+    "contentBand": "콘텐츠 학년대",
+    "bandStates": {
+      "band-fracline": "선택한 분수: 2/4.",
+      "band-angle": "각도 목표: 90°.",
+      "band-balance": "저울 목표: x = 3.",
+      "band-coordplot": "점: (4, 3).",
+      "band-evidence": "식물 성장 근거를 선택하세요.",
+      "band-funcgraph": "직선: y = 2x + 1."
+    },
+    "p3": {
+      "prism": "각기둥",
+      "cylinder": "원기둥",
+      "rightTriangle": "직각삼각형",
+      "circle": "원",
+      "contentBand": "학습 내용 수준",
+      "tools": "도구",
+      "diagram": "도표",
+      "work": "내 풀이",
+      "table": "연결된 자료",
+      "item": "항목",
+      "answer": "답 (소수점 {precision}자리로 반올림)",
+      "submit": "확인을 위해 보내기",
+      "hint": "힌트",
+      "break": "휴식",
+      "resume": "계속하기",
+      "retained": "휴식 중에도 풀이가 유지됩니다.",
+      "unverified": "아직 확인하지 않았습니다.",
+      "verified": "수업 엔진이 확인했습니다.",
+      "retry": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "calculatorAllowed": "계산기 사용 가능",
+      "calculatorNotAllowed": "이 활동에서는 계산기를 사용하지 않습니다",
+      "phases": "수업 단계",
+      "teach": "풀이 예시",
+      "guided": "안내 연습",
+      "independent": "독립 연습",
+      "checkPhase": "배운 내용 확인",
+      "reflection": "성찰",
+      "reflectionPrompt": "무엇이 도움이 되었나요?",
+      "target": "목표 점",
+      "undefined": "정의되지 않음",
+      "zeroPairs": "영 쌍: {count}",
+      "spread": "중앙값: {median}; 평균 절대 편차: {mad}",
+      "sampleSpace": "유리한 결과: {total}개 중 {favourable}개. 시행: {trials}.",
+      "stepTrial": "한 번 시행",
+      "resetTrials": "시행 초기화",
+      "proofCards": "명제와 이유 카드",
+      "proofOrder": "증명 순서",
+      "undo": "마지막 단계 취소",
+      "nextChoice": "다음 선택",
+      "selectChoice": "선택하기",
+      "notation": "구조화된 표기",
+      "notationType": "표기 유형",
+      "first": "첫째 값",
+      "second": "둘째 값",
+      "fraction": "분수",
+      "power": "거듭제곱",
+      "root": "제곱근",
+      "subscript": "아래 첨자",
+      "spokenfraction": "{first} 나누기 {second}",
+      "spokenpower": "{first}의 {second}제곱",
+      "spokenroot": "{first}의 제곱근",
+      "spokensubscript": "{first} 아래 첨자 {second}",
+      "workNote": "추론을 여기에 기록하세요",
+      "description": "{pattern}. 현재 자료: {state}.",
+      "factor": "배율",
+      "angle": "각도 (도)",
+      "left": "왼쪽",
+      "right": "오른쪽",
+      "sin": "사인",
+      "cos": "코사인",
+      "ratioTitle": "비율 표현",
+      "ratioPrompt": "2 : 3; 8 : ?",
+      "ratioWorked": "2 : 3 = 4 : 6",
+      "ratioHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "rationalTitle": "부호 있는 수",
+      "rationalPrompt": "−3 + 5 = ?",
+      "rationalWorked": "−2 + 3 = 1",
+      "rationalHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "equationTitle": "방정식 균형",
+      "equationPrompt": "2x + 3 = x + 7; x = ?",
+      "equationWorked": "2x + 1 = x + 4 → x = 3",
+      "equationHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "functionTitle": "함수 스튜디오",
+      "functionPrompt": "a · f(b(x − h)) + k",
+      "functionWorked": "f(x) = x²; f(2) = 4",
+      "functionHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "geometryTitle": "기하 측정",
+      "geometryPrompt": "a = 3, b = 4; c = ?",
+      "geometryWorked": "3² + 4² = 5²",
+      "geometryHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "statisticsTitle": "분포 탐색",
+      "statisticsPrompt": "(2 + 3 + 3 + 4 + 8) / 5 = ?",
+      "statisticsWorked": "(1 + 2 + 3) / 3 = 2",
+      "statisticsHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "probabilityTitle": "확률 시행",
+      "probabilityPrompt": "P = 2 / 6 = ?",
+      "probabilityWorked": "P = 1 / 2 = 0.5",
+      "probabilityHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "trigonometryTitle": "단위원",
+      "trigonometryPrompt": "sin(90°) = ?",
+      "trigonometryWorked": "sin(0°) = 0; cos(0°) = 1",
+      "trigonometryHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "proofTitle": "증명 만들기",
+      "proofPrompt": "△ABC ≅ △ADC",
+      "proofWorked": "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+      "proofHint": "풀이를 유지하세요. 표현을 비교하고 다음 단계를 시도하세요.",
+      "a": "a",
+      "b": "b",
+      "h": "h",
+      "k": "k",
+      "x": "x",
+      "proofGiven": "AB = AD; ∠BAC = ∠DAC",
+      "proofSide": "AC = AC",
+      "proofConclusion": "△ABC ≅ △ADC",
+      "proofReasonGiven": "풀이 예시",
+      "proofReasonSide": "AC",
+      "proofReasonConclusion": "SAS 합동"
+    },
+    "nova": {
+      "gallery": "노바 수학 학습 패턴",
+      "allPatterns": "모든 학습 패턴",
+      "pattern": "패턴",
+      "register": "연령별 표시",
+      "density": "내용 밀도",
+      "level": "접근 지원",
+      "phase": "학습 단계",
+      "stateLabel": "연결 상태",
+      "locale": "언어",
+      "reducedMotion": "움직임 줄이기",
+      "lowStimulation": "자극 줄이기",
+      "hear": "설명 듣기",
+      "peek": "물건 보기",
+      "hide": "물건 숨기기",
+      "hop": "한 번 뛰기",
+      "check": "내 답 확인",
+      "checking": "선생님이 확인 중이에요",
+      "recovery": "한 일이 그대로 있어요. 다른 방법으로 해 봐요.",
+      "complete": "방법을 찾았네요. 돌아볼까요?",
+      "offlineDraft": "한 일은 남아 있어요. 확인하려면 다시 연결해요.",
+      "instruction": "모형을 살펴보고 조작한 뒤 답을 확인해요.",
+      "shortInstruction": "살펴봐요. 골라요. 확인해요.",
+      "scan": "파트너와 차례로 선택하기",
+      "nextChoice": "다음 선택",
+      "selectChoice": "이것 선택",
+      "example": "{tool} — 예시 {value}",
+      "tools": {
+        "count": "세기",
+        "line": "수직선",
+        "bond": "부분과 전체",
+        "place": "자릿값",
+        "array": "배열과 나눗셈",
+        "tape": "띠 그림",
+        "fraction": "분수 모형",
+        "shape": "도형 작업실",
+        "measure": "측정 도구",
+        "data": "자료와 그래프",
+        "solid": "넓이, 둘레와 부피",
+        "machine": "입력과 출력 기계"
+      },
+      "fields": {
+        "left": "왼쪽 부분",
+        "right": "오른쪽 부분",
+        "position": "도착 위치",
+        "jump": "뛰는 크기",
+        "numerator": "분자",
+        "denominator": "분모",
+        "answer": "나의 답",
+        "quotient": "몫",
+        "remainder": "나머지",
+        "partial": "덜어낼 묶음",
+        "row": "기록한 양"
+      },
+      "panels": {
+        "objects": "물건",
+        "frame": "열 칸 틀",
+        "line": "수직선",
+        "left": "왼쪽 부분",
+        "right": "오른쪽 부분",
+        "whole": "전체",
+        "place": "자릿값 블록",
+        "array": "배열",
+        "remainder": "나머지",
+        "tape": "띠",
+        "target": "표시된 양",
+        "wall": "분수 벽",
+        "operation": "계산",
+        "fraction": "나의 분수",
+        "shapes": "도형",
+        "bins": "분류 상자",
+        "grid": "좌표 격자",
+        "clock": "시계",
+        "balance": "양팔저울",
+        "measure": "측정",
+        "coins": "동전",
+        "data": "자료 표",
+        "solid": "단위 정사각형",
+        "depth": "층",
+        "machine": "입력과 출력",
+        "rule": "기계의 규칙"
+      },
+      "levels": {
+        "STANDARD": "기본",
+        "SUPPORTED": "지원 있음",
+        "LOW_VERBAL": "말 줄이기",
+        "NON_VERBAL": "비언어적",
+        "PRE_SYMBOLIC": "상징 이전 단계의 파트너 지원"
+      },
+      "phases": {
+        "teach": "모형 살펴보기",
+        "guided": "함께 해 보기",
+        "independent": "혼자 해 보기",
+        "check": "답 확인하기",
+        "recovery": "한 일을 남겨 두고 다시 해 보기",
+        "break": "쉬기. 한 일은 남아 있어요",
+        "reflection": "어떻게 알았는지 보여 주거나 말하기",
+        "complete": "완료. 계속하기 전에 돌아보기"
+      },
+      "states": {
+        "ready": "준비됨",
+        "loading": "모형 불러오는 중",
+        "saving": "저장 중",
+        "saved": "저장됨",
+        "offline": "오프라인. 계속 살펴봐요",
+        "reconnecting": "다시 연결 중. 초안을 유지해요",
+        "resumed": "초안에서 다시 시작했어요",
+        "partial": "일부 내용을 불러오는 중",
+        "unavailable": "모형을 쓸 수 없어요. 다른 활동을 요청해요",
+        "denied": "이 계정에서는 사용할 수 없어요"
+      },
+      "registers": {
+        "prek2": "취학 전~2학년",
+        "g35": "3~5학년",
+        "g68": "6~8학년",
+        "g912": "9~12학년"
+      },
+      "state": "{value}개 선택. 물건 {selected}. 배치: {placements}",
+      "placeState": "나타낸 값: {value}",
+      "cell": "물건 {index}",
+      "position": "위치 {value}",
+      "whole": "전체: {value}",
+      "power": "10의 {power}제곱 자리, 단위 값 {value}",
+      "block": "블록 {index}, 값 {value}",
+      "bundle": "{value} 단위 열 개 묶기",
+      "unbundle": "큰 단위 하나를 {value} 열 개로 풀기",
+      "takeGroups": "이 묶음 덜기",
+      "part": "{value} 중 {index}번째",
+      "fractionPart": "{denominator}분의 {numerator}",
+      "calculation": "계산: {a}/{b} {operation} {c}/{d}",
+      "gridCell": "격자: x {column}, y {row}",
+      "bin": "분류 상자 {index}",
+      "measureValue": "측정값 {value} {unit}",
+      "coin": "동전 값 {value}센트",
+      "dataRow": "분류 {index}: {value}",
+      "layers": "{value}층",
+      "machineRow": "행 {index}, 입력 {value}",
+      "decrease": "{label} 줄이기",
+      "increase": "{label} 늘리기",
+      "diagram": "수학 도표입니다. 아래의 이름표가 있는 모형과 조작 항목에서 값을 확인할 수 있습니다.",
+      "clockReading": "시계: 자정부터 {value}분",
+      "tasks": {
+        "count": "물건마다 한 번씩 눌러요. 틀에는 물건 하나당 한 칸을 채워요. 직접 보거나 숨길 수 있어요.",
+        "line": "표시된 수에서 시작해 {target}까지 뛰어요.",
+        "bond": "전체를 두 부분으로 나눠요. 여러 방법이 있어요.",
+        "place": "자릿값 블록으로 표시된 양을 만들어요. 값을 바꾸지 않고 묶거나 풀어요.",
+        "array": "배열의 전체 수를 구하거나 같은 크기의 묶음으로 나누어 몫과 나머지를 적어요.",
+        "tape": "띠의 빈 부분을 구해요. 작은 칸 하나가 한 단위예요.",
+        "fraction": "표시된 양이나 계산 결과를 분수로 나타내요. 크기가 같은 분수도 맞아요.",
+        "shape": "원, 삼각형, 정사각형으로 나눠요. 또는 윤곽을 채우고 가운데를 기준으로 반사하거나 (2, 2)를 표시해요.",
+        "measure": "길이나 저울의 차이를 구해요. 자정부터 지난 분, 동전 합계 또는 측정 도구를 읽어요.",
+        "data": "분류마다 읽고 같은 순서로 양을 기록해요.",
+        "solid": "넓이는 단위 정사각형, 둘레는 가장자리 단위, 부피는 모든 층의 정육면체를 세어요.",
+        "machine": "표시된 규칙으로 출력을 구해요."
+      },
+      "shapes": {
+        "circle": "원",
+        "triangle": "삼각형",
+        "square": "정사각형"
+      },
+      "rules": {
+        "add": "{value} 더하기",
+        "multiply": "{value} 곱하기"
+      },
+      "units": {
+        "unit": "{value, plural, one {단위} other {단위}}",
+        "cm": "{value, plural, one {센티미터} other {센티미터}}",
+        "inch": "{value, plural, one {인치} other {인치}}",
+        "gram": "{value, plural, one {그램} other {그램}}",
+        "millilitre": "{value, plural, one {밀리리터} other {밀리리터}}",
+        "minute": "{value, plural, one {분} other {분}}",
+        "degree": "{value, plural, one {도} other {도}}",
+        "cent": "{value, plural, one {센트} other {센트}}"
+      }
+    }
   }
 }
