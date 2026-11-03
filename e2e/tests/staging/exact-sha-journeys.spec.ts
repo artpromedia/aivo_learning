@@ -98,12 +98,28 @@ test.describe("exact-SHA staging journeys", () => {
 
   test("adult sign-in surface serves the real form", async ({ page }) => {
     // /signin is mode-dependent (ADR 0022 dual rule): a legacy deployment
-    // serves the password form directly; dual/clerk serve the unified start.
-    // Either way the door must be interactive…
+    // serves the password form directly; dual/clerk serve the unified start,
+    // whose redesign (728b6fd9) asks for the email address ON the start
+    // screen (`#auth-start-email` + the "Continue" submit) instead of
+    // linking out through "Continue with email". Either way the door must be
+    // interactive…
     await page.goto("/signin");
     const legacyEmailInput = page.locator('input[name="email"]');
-    const unifiedEmailMethod = page.getByRole("link", { name: /continue with email/i });
-    await expect(legacyEmailInput.or(unifiedEmailMethod).first()).toBeVisible();
+    const unifiedEmailInput = page.locator("#auth-start-email");
+    await expect(legacyEmailInput.or(unifiedEmailInput).first()).toBeVisible();
+    if (await unifiedEmailInput.isVisible()) {
+      // …a real form on the unified start: the email submit is live, and the
+      // other doors (password, legacy, SSO) are one disclosure away — the
+      // redesign folds them behind "Other ways to sign in", which is where
+      // the Clerk journey drivers (utils/clerk-journey.ts) now start.
+      await expect(page.getByTestId("auth-clerk-email-method")).toBeEnabled();
+      const otherWays = page.getByRole("button", { name: /other ways to sign in/i });
+      await expect(otherWays).toHaveAttribute("aria-expanded", "false");
+      await otherWays.click();
+      await expect(otherWays).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByTestId("auth-clerk-password-link")).toBeVisible();
+      await expect(page.getByTestId("auth-legacy-signin-link")).toBeVisible();
+    }
     // …and the password form itself must stay reachable in EVERY mode:
     // /signin/legacy serves it under dual/clerk and redirects to /signin
     // (which serves it) under legacy.
