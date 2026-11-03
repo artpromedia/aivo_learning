@@ -14,6 +14,7 @@ import { FractionLineNative } from "./FractionLineNative";
 import { FunctionGrapherNative } from "./FunctionGrapherNative";
 import { EvidenceHighlighterNative } from "./EvidenceHighlighterNative";
 import { NovaMathBandNative } from "./NovaMathBandNative";
+import { MathBandActivityNative } from "./MathWorkbenchNative";
 
 export interface BandActivityNativeProps {
   scene: ClientSceneSpec;
@@ -66,6 +67,9 @@ export function BandActivityNative(props: BandActivityNativeProps) {
 
   let activity: React.ReactNode = null;
   switch (scene.bandActivity?.kind) {
+    case "mathlab":
+      activity = <MathBandActivityNative key={scene.sceneId} {...shared} />;
+      break;
     case "novaMath":
       activity = <NovaMathBandNative {...shared} />;
       break;

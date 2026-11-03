@@ -15,6 +15,7 @@ import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
+import { MathBandActivity } from "./MathBandActivity";
 
 export interface FunctionGrapherProps {
   scene: ClientSceneSpec;
@@ -31,7 +32,19 @@ export interface FunctionGrapherProps {
 const RANGE = 6; // axes run -6..6
 const CELL = 30;
 
-export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: FunctionGrapherProps) {
+export function FunctionGrapher(props: FunctionGrapherProps) {
+  const activity = props.scene.bandActivity;
+  if (activity?.kind === "funcgraph" && activity.family === "quadratic") {
+    return <MathBandActivity {...props} register="g912" scene={{...props.scene,bandActivity:{kind:"mathlab",model:{mode:"function",family:"quadratic",points:activity.points},calculator:"not-allowed",precision:3}}}
+      ladder={{...props.ladder,landed:(response,options)=>{
+        const {a=1,b=1,h=0,k=0}=response.values??{};
+        return props.ladder.landed({values:{a:a*b*b,b:-2*a*b*b*h,c:a*b*b*h*h+k}},options);
+      }}} />;
+  }
+  return <LinearFunctionGrapher {...props} />;
+}
+
+function LinearFunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: FunctionGrapherProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "funcgraph" ? scene.bandActivity : null;
   const points = activity?.points ?? [[1, 1], [3, 5]];

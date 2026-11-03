@@ -25,6 +25,7 @@ import { EvidenceHighlighter } from "./EvidenceHighlighter";
 import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
 import { NovaMathBand } from "./NovaMathBand";
+import { MathBandActivity } from "./MathBandActivity";
 import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
@@ -65,6 +66,8 @@ export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tuto
 
   const activity = (() => {
     switch (scene.bandActivity?.kind) {
+      case "mathlab":
+        return <MathBandActivity key={scene.sceneId} {...props} />;
       case "novaMath":
         return <NovaMathBand {...props} />;
       case "fracline":

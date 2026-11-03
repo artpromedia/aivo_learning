@@ -29,6 +29,8 @@ import {
 import { BandActivity } from "@/components/learner/stage/band";
 import { StageScene } from "@/components/learner/stage/StageScene";
 import { applySensory } from "@/lib/sensory";
+import { P3Gallery } from "./P3Gallery";
+import { P3Messages } from "@/components/learner/stage/band/P3Messages";
 
 const registers = ["prek2", "g35", "g68", "g912"] as const;
 const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
@@ -137,7 +139,16 @@ export default function LearningPatternsGallery({
 }: {
   initialState?: Record<string, string>;
 }) {
+  return <P3Messages><LearningPatternsGalleryInner initialState={initialState} /></P3Messages>;
+}
+
+function LearningPatternsGalleryInner({
+  initialState,
+}: {
+  initialState?: Record<string, string>;
+}) {
   const t = useTranslations("learningPatterns");
+  const p3 = useTranslations("learningPatterns.p3");
   const kitText = useTranslations("learner.lesson.stage.kit");
   const [state, setState] = React.useState(() => readInitialState(initialState));
   const [submissions, setSubmissions] = React.useState<Record<string, unknown>>({});
@@ -389,7 +400,7 @@ export default function LearningPatternsGallery({
   };
 
   return (
-    <main className="mx-auto grid max-w-7xl gap-5 p-4" data-sensory={state.ls ? "calm" : "standard"}>
+    <main className="mx-auto grid min-w-0 max-w-7xl grid-cols-1 gap-5 p-4" style={{ overflowWrap: "anywhere" }} data-sensory={state.ls ? "calm" : "standard"}>
       <header className="grid gap-2">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p>{t("description")}</p>
@@ -397,8 +408,10 @@ export default function LearningPatternsGallery({
         <Link className="text-link underline" href="/design-system">{t("backToDesignSystem")}</Link>
       </header>
       <section className="flex flex-wrap items-end gap-3" aria-label={t("controls")}>
-        <label className="grid gap-1">{t("pattern")}<select className="min-h-11" value={state.pattern} onChange={(event) => setState({ ...state, pattern: event.target.value })}>
+        <label className="grid min-w-0 max-w-full gap-1">{t("pattern")}<select className="min-h-11 w-full min-w-0 max-w-full" value={state.pattern} onChange={(event) => setState({ ...state, pattern: event.target.value })}>
           <option value="all">{t("allPatterns")}</option>
+          <option value="p3">Nova · 6–12</option>
+          {["ratio","rational","equation","function","geometry","statistics","probability","trigonometry","proof"].map(mode=><option key={mode} value={`p3-${mode}`}>Nova · {p3(mode+"Title")}</option>)}
           {Object.entries(cardGroups).map(([group, ids]) => <optgroup key={group} label={t(group === "domain" ? "domain.group" : `groups.${group}`)}>
             <option value={group}>{t(group === "domain" ? "domain.group" : `groups.${group}`)}</option>
             {ids.map((id) => {
@@ -407,21 +420,22 @@ export default function LearningPatternsGallery({
             })}
           </optgroup>)}
         </select></label>
-        <label className="grid gap-1">{t("register")}<select className="min-h-11" value={state.register === "prek2" || state.register === "g35" ? "k5" : state.register} onChange={(event) => setState({ ...state, register: event.target.value === "k5" ? "g35" : event.target.value as GalleryState["register"] })}>
+        <label className="grid min-w-0 max-w-full gap-1">{t("register")}<select className="min-h-11 w-full min-w-0 max-w-full" value={state.register === "prek2" || state.register === "g35" ? "k5" : state.register} onChange={(event) => setState({ ...state, register: event.target.value === "k5" ? "g35" : event.target.value as GalleryState["register"] })}>
           <option value="k5">{t("registers.k5")}</option><option value="g68">{t("registers.g68")}</option><option value="g912">{t("registers.g912")}</option>
         </select></label>
-        {(state.register === "prek2" || state.register === "g35") && <label className="grid gap-1">{t("density")}<select className="min-h-11" value={state.register} onChange={(event) => setState({ ...state, register: event.target.value as GalleryState["register"] })}>
+        {(state.register === "prek2" || state.register === "g35") && <label className="grid min-w-0 max-w-full gap-1">{t("density")}<select className="min-h-11 w-full min-w-0 max-w-full" value={state.register} onChange={(event) => setState({ ...state, register: event.target.value as GalleryState["register"] })}>
           <option value="prek2">{t("densityNames.prek2")}</option><option value="g35">{t("densityNames.g35")}</option>
         </select></label>}
-        <label className="grid gap-1">{t("level")}<select className="min-h-11" value={state.level} onChange={(event) => setState({ ...state, level: event.target.value as GalleryState["level"] })}>{levels.map((level) => <option key={level} value={level}>{t(`levels.${level}`)}</option>)}</select></label>
+        <label className="grid min-w-0 max-w-full gap-1">{t("level")}<select className="min-h-11 w-full min-w-0 max-w-full" value={state.level} onChange={(event) => setState({ ...state, level: event.target.value as GalleryState["level"] })}>{levels.map((level) => <option key={level} value={level}>{t(`levels.${level}`)}</option>)}</select></label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={state.rm} onChange={(event) => setState({ ...state, rm: event.target.checked })} />{t("reducedMotion")}</label>
         <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={state.ls} onChange={(event) => setState({ ...state, ls: event.target.checked })} />{t("lowStimulation")}</label>
-        <label className="grid gap-1">{t("locale")}<select className="min-h-11" value={state.locale} onChange={(event) => {
+        <label className="grid min-w-0 max-w-full gap-1">{t("locale")}<select className="min-h-11 w-full min-w-0 max-w-full" value={state.locale} onChange={(event) => {
           const params = new URLSearchParams(window.location.search);
           params.set("locale", event.target.value);
           window.location.assign(`/design-system/learning-patterns?${params.toString()}`);
         }}>{localeOptions.map((locale) => <option key={locale}>{locale}</option>)}</select></label>
       </section>
+      {(state.pattern==="all"||state.pattern==="p3"||state.pattern.startsWith("p3-"))&&<P3Gallery register={register} level={state.level} pattern={state.pattern} locale={state.locale} reducedMotion={state.rm} lowStimulation={state.ls} />}
       {Object.entries(cardGroups).map(([group, ids]) => {
         const cards = ids.filter((id) => selectedCards.includes(id));
         if (!cards.length) return null;

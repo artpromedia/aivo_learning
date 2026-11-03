@@ -9,6 +9,7 @@
 import type { SceneSpec } from "./scene-spec.js";
 import { interpretNumeric } from "./numeric-interpretation.js";
 import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
+import { validProofOrder } from "./math-workbench.js";
 export { interpretNumeric } from "./numeric-interpretation.js";
 export type { NumericGrammar, NumericInterpretation } from "./numeric-interpretation.js";
 
@@ -43,6 +44,7 @@ export interface SceneResponse {
   reachedGoal?: boolean;
   /** values: the named values the learner settled on (m/b, x/y/area…). */
   values?: Record<string, number>;
+  proofSteps?: string[];
 }
 
 /** Board geometry for a code scene: [col,row], origin top-left. */
@@ -156,6 +158,7 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
       return parsed.status === "valid" && parsed.value !== null && Math.abs(parsed.value - answer.target) <= answer.tolerance ? "correct" : "incorrect";
     }
     case "values": {
+      if (answer.proofGraph && !validProofOrder(answer.proofGraph, response.proofSteps ?? [])) return "incorrect";
       const got = response.values;
       if (!got) return "incorrect";
       if (scene.bandActivity?.kind === "novaMath") {
@@ -164,7 +167,7 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
       }
       if (answer.equivalence === "fraction") return novaFractionCorrect(answer.expected, got) ? "correct" : "incorrect";
       const keys = Object.keys(answer.expected);
-      return keys.length > 0 && keys.every((k) => got[k] === answer.expected[k])
+      return (keys.length > 0 || !!answer.proofGraph) && keys.every((k) => got[k] === answer.expected[k])
         ? "correct"
         : "incorrect";
     }
