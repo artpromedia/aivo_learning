@@ -309,6 +309,7 @@ import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesso
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
+  brainStateSeqOf,
   completeAdaptiveLessonPlan,
   persistAdaptiveLessonPlan,
   persistMasteryEvidence,
@@ -3856,10 +3857,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subject: identity.subject,
           // AIVO-P1-11: the UUID revision id is the authoritative provenance
           // key — NULL when no approved revision exists (visibly unknown),
-          // never fabricated. The integer version keeps its legacy default
-          // for old readers but is no longer the source of truth.
+          // never fabricated. The integer version follows it: NULL with no
+          // approved revision (D10 / migration 0380), never a fake 1.
           profileRevisionId: adaptivePlan.profileRevision?.id ?? null,
-          profileVersion: adaptivePlan.profileRevision?.profileVersion ?? 1,
+          profileVersion: adaptivePlan.profileRevision?.profileVersion ?? null,
           // Content provenance (0232): the served source, its version/locale
           // and the MEASURED readability of the composed script.
           contentSource: provenance.contentSource,
@@ -3878,6 +3879,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // session row records, plus the access-plan version in force.
           brainStateId: (brainRow as any)?.id ?? null,
           brainVersion: (brainRow as any)?.version ?? null,
+          // D10: `version` is the reviewed revision and does not move when
+          // brain-svc's inbox applies a command; state_seq does (0252), so
+          // the plan shows which applied commands it was planned against.
+          brainStateSeq: brainStateSeqOf(brainRow),
           brainApprovalStatus: (brainRow as any)?.approvalStatus ?? null,
           accessPlanVersion: accessPlanVersionOf(adaptivePlan.accessPlan),
           adaptationsApplied: [

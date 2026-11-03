@@ -901,6 +901,19 @@ function difficultyBandOf(targets: Extract<GradeTargetResolution, { ok: true }>)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
 
+/**
+ * The brain row's monotonic `state_seq` (CC-08, migration 0252) as a plan
+ * pin, or NULL when the row did not carry one — never invented. brain-svc's
+ * inbox bumps it on every applied command; `version` (the reviewed revision)
+ * does not move then, so only this pin can show apply lag.
+ */
+export function brainStateSeqOf(brainRow: unknown): number | null {
+  const raw = (brainRow as { stateSeq?: unknown; state_seq?: unknown } | null | undefined)?.stateSeq
+    ?? (brainRow as { state_seq?: unknown } | null | undefined)?.state_seq;
+  const n = typeof raw === "string" ? Number(raw) : raw;
+  return typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
 /** Confirmed durable-state proof for a persisted plan + decision (A7):
  *  ids exist iff the corresponding row committed. */
 export interface PersistedPlanReceipt {
@@ -918,14 +931,19 @@ export async function persistAdaptiveLessonPlan(
     tenantId: string;
     tutorSlug: string;
     subject: string;
-    profileVersion?: number;
+    /** Governing profile version — NULL (or omitted) = no approved revision;
+     * never defaulted to a fabricated 1 (migration 0380). */
+    profileVersion?: number | null;
     /** AIVO-P1-11: the authoritative UUID revision id — NULL means "no
-     * approved revision existed", visibly, unlike the integer's default. */
+     * approved revision existed", visibly. */
     profileRevisionId?: string | null;
     adaptationsApplied: string[];
     /** Brain revision pins (teach-gated identity) — NULL = truthfully unknown. */
     brainStateId?: string | null;
     brainVersion?: number | null;
+    /** brain_states.state_seq at plan time: moves on every inbox-applied
+     * command, unlike the reviewed brainVersion (migration 0380). */
+    brainStateSeq?: number | null;
     brainApprovalStatus?: string | null;
     accessPlanVersion?: string | null;
     observedStateVersion?: number | null;
@@ -957,7 +975,7 @@ export async function persistAdaptiveLessonPlan(
     lessonSessionId: args.lessonSessionId,
     subjectId: args.subject,
     tutorKey: args.tutorSlug,
-    profileVersion: args.profileVersion ?? 1,
+    profileVersion: args.profileVersion ?? null,
     profileRevisionId: args.profileRevisionId ?? null,
     plannerVersion: args.plan.plannerVersion,
     targetStandard: args.plan.curriculumTarget ?? {
@@ -1053,6 +1071,7 @@ export async function persistAdaptiveLessonPlan(
       profileRevisionId: args.profileRevisionId ?? null,
       brainStateId: args.brainStateId ?? null,
       brainVersion: args.brainVersion ?? null,
+      brainStateSeq: args.brainStateSeq ?? null,
       brainApprovalStatus: args.brainApprovalStatus ?? null,
       observedStateVersion: args.observedStateVersion ?? null,
       accessPlanVersion: args.accessPlanVersion ?? null,

@@ -60,6 +60,10 @@ fields, and every other party — including the web and mobile clients — propo
   command; the command records `applied_state_seq`. Producers may pin `expectedStateSeq`
   (`STALE_STATE_SEQ` on mismatch). learning-svc and recommendation-svc do **not** pin (the
   governed-profile version is recommendation-svc's currency guard; folds may legitimately race).
+  `brain_states.version` stays the REVIEWED revision counter (paired with a snapshot, and the clone
+  rebuild's optimistic lock), so the inbox never bumps it; each lesson plan therefore pins
+  `state_seq` on its decision row (`adaptive_next_action_decisions.brain_state_seq`, migration 0380)
+  next to `brain_version`, which is what makes apply lag visible.
 - **Replay / convergence:** evidence folds are replayed from an anchored ledger sorted by
   `observed_at` (then `received_at`) — duplicate and out-of-order deliveries converge to the same
   state (`test_inbox_adjudication.py::test_replay_converges_for_every_delivery_order`,
