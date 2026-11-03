@@ -25,15 +25,11 @@ tags:
     visible:
       id: "auth-clerk-start-screen"
     timeout: 20000
-# Email lane → back to start.
-- tapOn:
+# Email code is inline on the start screen; SSO remains a separate route.
+- assertVisible:
     id: "auth-clerk-email-method"
-- extendedWaitUntil:
-    visible:
-      id: "auth-clerk-email-screen"
-    timeout: 15000
-- runFlow:
-    file: ../helpers/clerk-back-to-start.yaml
+- assertVisible:
+    id: "auth-clerk-email-input"
 # Enterprise SSO lane → back to start. (The IdP round-trip itself leaves the
 # app and is not device-automatable; reaching and leaving the screen is.)
 - tapOn:

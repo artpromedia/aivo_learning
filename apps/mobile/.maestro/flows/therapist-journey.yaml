@@ -111,6 +111,11 @@ tags:
 # neither rendered label — "File note" / "File amendment").
 - tapOn:
     id: "therapist-file-note"
+- scrollUntilVisible:
+    element:
+      id: "therapist-note-saved"
+    direction: UP
+    timeout: 30000
 # Server-confirmed only: the banner is rendered from the create call's success
 # envelope, so asserting it asserts the real persisted write. Filing a note
 # against a session that owed one clears the obligation ("Note filed — this
