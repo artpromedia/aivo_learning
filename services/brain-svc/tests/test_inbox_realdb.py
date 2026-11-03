@@ -557,3 +557,59 @@ def test_canonical_lookup_failure_does_not_poison_the_locked_transaction(rows, m
         .first()
     )
     assert recorded["status"] == "applied"
+
+
+def test_approved_functioning_level_lands_where_the_readers_look(rows):
+    """D-E on the real row: an approved functioning_level_change lands on
+    functioning_level_profile.level — the key lesson-shell,
+    adaptation_profile and master_brain (``->>'level'``) read — both from the
+    fixed producer's ``{"level"}`` and from a pre-fix ``{"functioningLevel"}``
+    command still in the outbox."""
+    db, brain_id = rows["db"], rows["brain"]
+
+    def read_level():
+        return dict(
+            db.execute(
+                text(
+                    "SELECT functioning_level_profile->>'level' AS level, "
+                    "functioning_level_profile ? 'functioningLevel' AS has_alias "
+                    "FROM brain_states WHERE id = :id"
+                ),
+                {"id": brain_id},
+            )
+            .mappings()
+            .first()
+        )
+
+    legacy = _effect_cmd(
+        rows,
+        "brain-cmd:effect:flc-legacy",
+        "functioning_level_change",
+        {
+            "effects": [
+                {
+                    "kind": "merge",
+                    "field": "functioningLevelProfile",
+                    "patch": {"functioningLevel": "SUPPORTED"},
+                }
+            ]
+        },
+    )
+    assert adjudicate_command(db, legacy)["status"] == "applied"
+    assert read_level() == {"level": "SUPPORTED", "has_alias": False}
+    fixed = _effect_cmd(
+        rows,
+        "brain-cmd:effect:flc-fixed",
+        "functioning_level_change",
+        {
+            "effects": [
+                {
+                    "kind": "merge",
+                    "field": "functioningLevelProfile",
+                    "patch": {"level": "EMERGING"},
+                }
+            ]
+        },
+    )
+    assert adjudicate_command(db, fixed)["status"] == "applied"
+    assert read_level() == {"level": "EMERGING", "has_alias": False}

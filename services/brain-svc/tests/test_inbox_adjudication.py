@@ -477,7 +477,9 @@ def test_functioning_level_change_lands_on_the_level_key_every_reader_uses():
     sensory = _validate_recommendation_effects(
         {
             "recommendationType": "sensory_setting_change",
-            "effects": [{"kind": "merge", "field": "sensoryProfile", "patch": {"functioningLevel": "x"}}],
+            "effects": [
+                {"kind": "merge", "field": "sensoryProfile", "patch": {"functioningLevel": "x"}}
+            ],
         }
     )
     assert sensory[0]["patch"] == {"functioningLevel": "x"}
