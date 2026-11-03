@@ -44,6 +44,7 @@ export type {
   ResponseMode,
   ScaffoldTier,
 } from "./adaptive/types.js";
+export { AAC_COMPATIBLE_RESPONSE_MODES } from "./adaptive/types.js";
 export {
   resolveAccessLevel,
   type ResolveAccessLevelInput,

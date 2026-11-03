@@ -21,7 +21,7 @@
  * client capabilities and pass them in.
  */
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
-import type { AccessPlan } from "./types.js";
+import { AAC_COMPATIBLE_RESPONSE_MODES, type AccessPlan } from "./types.js";
 
 export const SUPPORT_REQUIREMENTS_VERSION = "support-requirements/1" as const;
 export const SUPPORT_READINESS_VERSION = "support-readiness/1" as const;
@@ -620,8 +620,12 @@ export function applyRequiredSupportFloor(plan: AccessPlan, supports: Pick<Contr
   if (required.has("chunking") && next.stepSize === "standard") next.stepSize = "small";
   if (required.has("breaks")) next.breakPolicy = "frequent";
   if (required.has("visual_supports") && (next.visualSupport === "none" || next.visualSupport === "light")) next.visualSupport = "moderate";
-  if (required.has("aac")) next.responseMode = "aac";
-  else if (required.has("switch_access")) next.responseMode = "switch";
+  // Same precedence as resolveAccessLevel (D-G): a required AAC support
+  // replaces any non-AAC mode (touch default, typing, speech) but keeps an
+  // AAC-compatible access route (switch / eye_gaze / partner_assisted).
+  if (required.has("aac")) {
+    if (!AAC_COMPATIBLE_RESPONSE_MODES.has(next.responseMode)) next.responseMode = "aac";
+  } else if (required.has("switch_access")) next.responseMode = "switch";
   return next;
 }
 

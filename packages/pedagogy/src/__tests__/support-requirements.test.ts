@@ -147,6 +147,22 @@ describe("support requirements (support-requirements/1)", () => {
     expect(s.compatibleResponseMethods[0]).toBe("aac");
     expect([...s.compatibleResponseMethods].sort()).toEqual([...OFFERED].sort());
   });
+
+  it("D-G: the required-AAC floor replaces a non-AAC mode but keeps an AAC-compatible access route", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "aac", authority: "iep" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(applyRequiredSupportFloor({ ...PLAN, responseMode: "touch" }, s).responseMode).toBe("aac");
+    expect(applyRequiredSupportFloor({ ...PLAN, responseMode: "speech" }, s).responseMode).toBe("aac");
+    for (const mode of ["switch", "eye_gaze", "partner_assisted"] as const) {
+      const floored = applyRequiredSupportFloor({ ...PLAN, responseMode: mode }, s);
+      expect(floored.responseMode).toBe(mode);
+      expect(floored.languageComplexity).toBe(PLAN.languageComplexity);
+    }
+  });
 });
 
 describe("support readiness (support-readiness/1)", () => {

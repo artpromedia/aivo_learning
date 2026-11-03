@@ -13,6 +13,7 @@
  * means a lower objective.
  */
 import {
+  AAC_COMPATIBLE_RESPONSE_MODES,
   type AccessPlan,
   type AccessProfile,
   type AdaptationExplanation,
@@ -152,10 +153,28 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     (functioning !== "STANDARD" ? "high" : visualsStrong ? "moderate" : "light");
 
   // --- Response mode + choices ---------------------------------------------
-  const responseMode: ResponseMode =
-    (access.responseMode as ResponseMode | undefined) ??
-    (hasToken(input.activeAccommodations, "aac") ? "aac" : "touch");
-  const requiresAAC = access.requiresAAC === true || responseMode === "aac";
+  // Precedence (D-G). Every baseline revision carries a responseMode — the
+  // assessment writer's neutral default is "touch" — so the profile's mode
+  // alone can never prove an adult chose it over an AAC accommodation.
+  //   1. An AAC need (profile requiresAAC, or an `aac` accommodation, required
+  //      or active — the planner passes brain tokens ∪ required entries) sets
+  //      "aac", UNLESS the profile names an AAC-compatible access route
+  //      (switch / eye_gaze / partner_assisted): that is how the learner
+  //      operates their AAC, so an adult's explicit choice there is kept.
+  //      Any other mode (touch, typing, speech) conflicts with the AAC need
+  //      and yields. Nothing is taken away: every response method stays
+  //      offered to the learner (lesson-shell D1).
+  //   2. Otherwise the profile's mode is honoured as recorded.
+  //   3. Otherwise "touch".
+  // The response mode never feeds language complexity or reading demand.
+  const profileMode = access.responseMode as ResponseMode | undefined;
+  const aacNeed = access.requiresAAC === true || hasToken(input.activeAccommodations, "aac");
+  const responseMode: ResponseMode = aacNeed
+    ? profileMode && AAC_COMPATIBLE_RESPONSE_MODES.has(profileMode)
+      ? profileMode
+      : "aac"
+    : profileMode ?? "touch";
+  const requiresAAC = aacNeed || responseMode === "aac";
   const choiceCount = Math.min(
     access.choiceCountMax ?? Number.POSITIVE_INFINITY,
     FUNCTIONING_CHOICE_MAX[functioning] ?? 4,
@@ -213,11 +232,11 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     explanations.push({
       decision: "AAC-compatible responses",
       reason: "the learner's response mode is AAC — comprehension is assessed through their mode, never assumed low because of it",
-      evidenceSources: [ev("iep", "responseMode=aac")],
+      evidenceSources: [ev("iep", `responseMode=${responseMode}`)],
       confidence: 0.95,
       learnerFacingSummary: "You answer in the way that works for you.",
       parentFacingSummary: "All questions accept AAC responses.",
-      teacherFacingSummary: "Response mode: AAC. Do not interpret mode as comprehension level.",
+      teacherFacingSummary: `Response mode: ${responseMode === "aac" ? "AAC" : `${responseMode} (AAC access route)`}. Do not interpret mode as comprehension level.`,
     });
   }
 

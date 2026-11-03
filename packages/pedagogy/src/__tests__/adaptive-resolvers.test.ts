@@ -329,3 +329,78 @@ describe("resolveAccessLevel — evidence-based presentation", () => {
     expect(withLabel.plan).toEqual(without.plan);
   });
 });
+
+/**
+ * D-G: every baseline profile revision carries `accessProfile.responseMode`
+ * (the assessment writer's neutral default is "touch"), so a profile-supplied
+ * mode can never be read as an adult decision that beats an AAC
+ * accommodation. Precedence (documented in access-plan.ts):
+ *   1. an AAC need (requiresAAC, or an `aac` accommodation — required or
+ *      active) → "aac", unless the profile names an AAC-compatible access
+ *      route (switch, eye_gaze, partner_assisted), which is HOW the learner
+ *      reaches their AAC and is kept;
+ *   2. otherwise the profile's mode;
+ *   3. otherwise "touch".
+ * An AAC response mode never lowers the language band.
+ */
+describe("resolveAccessLevel — AAC accommodation vs a defaulted response mode (D-G)", () => {
+  const base = { subjectKey: "reading", targetGrade: "4", deliveryLevel: "4", functioningLevel: "STANDARD" };
+
+  it("an active AAC accommodation wins over the writer's default 'touch' and never lowers the language band", () => {
+    const { plan, explanations } = resolveAccessLevel({
+      ...base,
+      accessProfile: { responseMode: "touch", languageComplexityLevel: "4", readingAccessLevel: "4" },
+      activeAccommodations: ["aac"],
+    });
+    expect(plan.responseMode).toBe("aac");
+    expect(plan.languageComplexity).toBe("4");
+    expect(plan.readingDemand).toBe("4");
+    const aac = explanations.find((e) => e.decision.includes("AAC"));
+    expect(aac?.teacherFacingSummary).toContain("Do not interpret mode as comprehension");
+  });
+
+  it("a required AAC accommodation (merged into the governed accommodation list) wins over a defaulted 'touch'", () => {
+    const { plan } = resolveAccessLevel({
+      ...base,
+      accessProfile: { responseMode: "touch" },
+      // The planner passes brain tokens ∪ required profile entries.
+      activeAccommodations: ["extended_time", "aac"],
+    });
+    expect(plan.responseMode).toBe("aac");
+  });
+
+  it("requiresAAC on the profile wins over a defaulted 'touch'", () => {
+    const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode: "touch", requiresAAC: true } });
+    expect(plan.responseMode).toBe("aac");
+    expect(plan.languageComplexity).toBe("4");
+  });
+
+  it("an explicit AAC-compatible access route (switch, eye_gaze, partner_assisted) is honoured alongside an AAC need", () => {
+    for (const responseMode of ["switch", "eye_gaze", "partner_assisted"] as const) {
+      const { plan, explanations } = resolveAccessLevel({
+        ...base,
+        accessProfile: { responseMode },
+        activeAccommodations: ["aac"],
+      });
+      expect(plan.responseMode).toBe(responseMode);
+      expect(plan.languageComplexity).toBe("4");
+      // The AAC need is still declared — mode is never read as comprehension.
+      expect(explanations.some((e) => e.decision.includes("AAC"))).toBe(true);
+    }
+  });
+
+  it("a profile mode that conflicts with an AAC need (speech, typing) yields to AAC", () => {
+    for (const responseMode of ["speech", "typing"] as const) {
+      const { plan } = resolveAccessLevel({ ...base, accessProfile: { responseMode }, activeAccommodations: ["aac"] });
+      expect(plan.responseMode).toBe("aac");
+    }
+  });
+
+  it("without an AAC need an explicit non-touch profile mode is honoured unchanged", () => {
+    for (const responseMode of ["switch", "eye_gaze", "partner_assisted", "typing", "speech"] as const) {
+      const { plan, explanations } = resolveAccessLevel({ ...base, accessProfile: { responseMode } });
+      expect(plan.responseMode).toBe(responseMode);
+      expect(explanations.some((e) => e.decision.includes("AAC"))).toBe(false);
+    }
+  });
+});

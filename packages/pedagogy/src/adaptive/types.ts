@@ -55,6 +55,21 @@ export type ResponseMode =
   | "aac"
   | "partner_assisted";
 
+/**
+ * Response modes through which a learner reaches AAC: the AAC mode itself
+ * and the motor/partner access routes an AAC system is operated by. When an
+ * AAC need is on file, one of these named explicitly is kept (it is HOW the
+ * learner uses their AAC); any other mode — including the assessment
+ * writer's neutral "touch" default — yields to "aac". None of them is ever
+ * read as comprehension or lowers the language band.
+ */
+export const AAC_COMPATIBLE_RESPONSE_MODES: ReadonlySet<ResponseMode> = new Set<ResponseMode>([
+  "aac",
+  "switch",
+  "eye_gaze",
+  "partner_assisted",
+]);
+
 /** How material must be presented so this learner can engage with it. */
 export interface AccessProfile {
   readingAccessLevel: string;
