@@ -6,7 +6,7 @@ import type { AppDownloadLabels } from "./labels";
 /**
  * Homepage final-CTA app module (board 1c, dark variant).
  *
- * Sits BELOW the audience CTA pair inside the closing band and never competes
+ * Sits BELOW the CTA pair inside the closing band and never competes
  * with it: a quiet divider, a short uppercase prompt, then the store pills.
  * Presentational — the homepage passes the server-resolved links through the
  * client FinalCtaSection as a slot, so the band stays a client island without

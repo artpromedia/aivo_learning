@@ -284,6 +284,14 @@ describe("homepage composition (rendered tree)", () => {
     expect(audience.querySelector('a[href="/families"]')).not.toBeNull();
     expect(audience.querySelector('a[href="/institutions"]')).not.toBeNull();
   });
+
+  it("final CTA closes every visitor with Start free and a discovery call (no audience re-weighting)", async () => {
+    const doc = dom(await html(<HomePage />));
+    const band = doc.querySelector('[data-testid="home-band-final-cta"]')!;
+    expect(band.querySelector("h2")?.textContent).toBe(en("marketing.home.finalCta.unselected.title"));
+    expect(band.querySelector(`a[href="${appHostUrl("/signup")}"]`)?.textContent).toContain(en("marketing.cta.startFree"));
+    expect(band.querySelector('a[href="/institutions/discovery"]')?.textContent).toContain(en("marketing.cta.bookDiscoveryCall"));
+  });
 });
 
 describe("homepage renders in every shipped locale with a strict translator", () => {
