@@ -123,7 +123,7 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
         ) : list.length === 0 ? (
           <Text style={s.body}>{t("noLearners")}</Text>
         ) : (
-          list.map((l, index) => {
+          learners.data?.map((l, index) => {
             const name = `${l.firstName}${l.lastName ? ` ${l.lastName}` : ""}`;
             return (
               <View key={l.id} style={[s.learnerRow, index < list.length - 1 && s.divider]}>
