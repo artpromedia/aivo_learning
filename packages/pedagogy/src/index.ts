@@ -38,14 +38,16 @@ export type {
   DomainPlacement,
   ObjectiveBindingState,
   EvidenceSource,
+  LanguageComplexityCapSource,
   LearnerAdaptiveProfile,
   MasteryEvidenceOutcome,
   PrerequisiteGap,
   ResponseMode,
   ScaffoldTier,
 } from "./adaptive/types.js";
-export { AAC_COMPATIBLE_RESPONSE_MODES } from "./adaptive/types.js";
+export { AAC_COMPATIBLE_RESPONSE_MODES, LANGUAGE_COMPLEXITY_CAP_SOURCES } from "./adaptive/types.js";
 export {
+  adultLanguageComplexityCap,
   resolveAccessLevel,
   type ResolveAccessLevelInput,
   type ResolvedAccessLevel,

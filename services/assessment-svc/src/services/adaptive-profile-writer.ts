@@ -75,6 +75,7 @@ import {
   type BaselineScope,
   type MeasuredSubject,
 } from "./subject-measurement.js";
+import { hasAdultLanguageCap, LANGUAGE_CAP_KEYS } from "./access-language-cap.js";
 
 /** 2: measurement records on placements, no automatic boost, confidence null, carry-forward. */
 export const PROFILE_WRITER_VERSION = "adaptive-profile-writer/2";
@@ -92,10 +93,13 @@ export const SUPPORTED_LEVEL_POLICY_VERSION = "supported-level/1";
  * telemetry) — a re-baseline replaces these on the prior governing revision.
  * Every other access key is adult/official/recommendation-sourced (or a
  * neutral default) and is carried forward (carryForwardUnmeasured).
+ * `languageComplexityLevel` is NOT one of them (D7): it is an adult language
+ * cap (access-language-cap.ts); the baseline's global θ band is
+ * `baselineLanguageLevel`.
  */
 export const BASELINE_MEASURED_ACCESS_FIELDS: readonly string[] = [
   "readingAccessLevel",
-  "languageComplexityLevel",
+  "baselineLanguageLevel",
   "processingTimeMultiplier",
 ];
 
@@ -405,9 +409,16 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
   const prefs = input.accessPreferences;
   const ctx = input.accessContext;
   const wantsReadAloud = prefs?.readAloud === "always" || ctx?.requiresReadAloud === true;
-  const accessProfile = {
-    readingAccessLevel: readingPlacement?.currentIndependentLevel ?? globalIndependent,
-    languageComplexityLevel: globalIndependent,
+  // Language and reading levels (D7). The access resolver drives each
+  // subject's language from THAT subject's delivery band; a profile
+  // `languageComplexityLevel` is an ADULT cap (simplified language), so the
+  // baseline never writes it — its global θ band is recorded as
+  // `baselineLanguageLevel`, evidence only. Likewise only a real reading
+  // measure (the reading placement) is a reading-access level: a global θ
+  // band would floor every subject's reading demand at the baseline's band.
+  const accessProfile: Record<string, unknown> = {
+    ...(readingPlacement ? { readingAccessLevel: readingPlacement.currentIndependentLevel } : {}),
+    baselineLanguageLevel: globalIndependent,
     visualSupportLevel: "light",
     audioSupportRequired: input.readingDifficulty || wantsReadAloud,
     responseMode: prefs?.responseMode ?? ctx?.responseMode ?? "touch",
@@ -622,6 +633,24 @@ export function retiredInstructionalOverrideProvenance(
   };
 }
 
+/**
+ * The revision's reading access follows its READING placement (D7): when this
+ * run did not measure reading but a prior reading placement was carried
+ * forward (carryForwardPlacements), that placement's independent level is
+ * the reading-access measure on file, so the revision keeps it — lessons and
+ * the profile agree, and no global θ band stands in for a reading measure.
+ * Nothing is invented without a reading placement. Pure.
+ */
+export function readingAccessFromPlacements(
+  accessProfile: Record<string, unknown>,
+  academicPlacements: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  if (typeof accessProfile.readingAccessLevel === "string") return accessProfile;
+  const reading = plainObject(academicPlacements["reading"]);
+  const level = reading?.currentIndependentLevel;
+  return typeof level === "string" && level.length > 0 ? { ...accessProfile, readingAccessLevel: level } : accessProfile;
+}
+
 function plainObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
@@ -666,7 +695,11 @@ export interface CarriedUnmeasured {
  *                      regulationSupports, sensorySettings, languageSupports…)
  *                      keeps the prior's value. EXCEPT the subject-less
  *                      `instructionalOverride`, which a new baseline retires
- *                      on purpose (retiredInstructionalOverrideProvenance).
+ *                      on purpose (retiredInstructionalOverrideProvenance),
+ *                      and a `languageComplexityLevel` without an adult
+ *                      `languageComplexitySource` (D7: a pre-D7 baseline's
+ *                      global θ band, re-measured as baselineLanguageLevel);
+ *                      an adult language cap is carried with its source.
  *   cognitiveProfile — the prior's value for every key it holds (the baseline
  *                      only writes neutral defaults: it cannot measure
  *                      attention, EF supports, a functioning level or a tutor
@@ -705,8 +738,14 @@ export function carryForwardUnmeasured(
 
   const accessProfile: Record<string, unknown> = { ...baseAccess };
   const carriedAccess: string[] = [];
-  for (const [key, value] of Object.entries(plainObject(prior.accessProfile) ?? {})) {
+  const priorAccess = plainObject(prior.accessProfile) ?? {};
+  // D7: a language cap travels only as an ADULT decision. A prior
+  // languageComplexityLevel without an adult source is a pre-D7 baseline's
+  // global θ band — re-measured here as baselineLanguageLevel, never carried.
+  const priorAdultLanguageCap = hasAdultLanguageCap(priorAccess);
+  for (const [key, value] of Object.entries(priorAccess)) {
     if (key === "instructionalOverride" || measured.has(key) || value === undefined) continue;
+    if (LANGUAGE_CAP_KEYS.has(key) && !priorAdultLanguageCap) continue;
     if (supports.has(key)) {
       if (value === true && accessProfile[key] !== true) {
         accessProfile[key] = true;
@@ -742,6 +781,9 @@ export function carryForwardUnmeasured(
   for (const [key, value] of Object.entries(plainObject(prior.fieldProvenance) ?? {})) {
     if (key === "academicPlacements" || key.startsWith("academicPlacements.")) continue;
     if (key.startsWith("accessProfile.") && measured.has(key.slice("accessProfile.".length))) continue;
+    if (key.startsWith("accessProfile.") && LANGUAGE_CAP_KEYS.has(key.slice("accessProfile.".length)) && !priorAdultLanguageCap) {
+      continue;
+    }
     fieldProvenance[key] = value;
   }
 
@@ -806,6 +848,7 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
   // above all), synthesis, adult/recommendation access + cognitive fields —
   // is carried from the governing revision this one is about to displace.
   const carried = carryForwardUnmeasured(row, prior, at);
+  const accessProfile = readingAccessFromPlacements(carried.accessProfile, academicPlacements);
   const retired = retiredInstructionalOverrideProvenance(prior, at);
   const evidenceProvenance = [
     ...row.evidenceProvenance,
@@ -830,7 +873,7 @@ export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Pr
     .values({
       ...columns,
       academicPlacements,
-      accessProfile: carried.accessProfile,
+      accessProfile,
       cognitiveProfile: carried.cognitiveProfile,
       accommodations: carried.accommodations,
       synthesisProfile: carried.synthesisProfile,

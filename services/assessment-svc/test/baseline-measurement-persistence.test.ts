@@ -1258,6 +1258,10 @@ test("re-baseline carries forward what the baseline does not measure: accommodat
   const ap = rev.access_profile;
   assert.notEqual(ap.readingAccessLevel, "prior-reading-level", "θ-derived reading access level is re-measured");
   assert.notEqual(ap.languageComplexityLevel, "prior-language-level", "θ-derived language level is re-measured");
+  // D7: the prior's unattributed language level was a baseline's global band,
+  // not an adult cap — retired, and this run's global band is recorded apart.
+  assert.equal(ap.languageComplexityLevel, undefined, "a baseline language band is never carried as a language cap");
+  assert.equal(typeof ap.baselineLanguageLevel, "string", "the global θ band is recorded as baselineLanguageLevel");
   assert.equal(ap.processingTimeMultiplier, 1, "latency telemetry is re-measured");
   assert.equal(rev.academic_placements.math.source, "baseline", "placements are re-measured");
   // …and carries forward everything it does not measure.

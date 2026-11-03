@@ -14,6 +14,7 @@
  */
 import {
   AAC_COMPATIBLE_RESPONSE_MODES,
+  LANGUAGE_COMPLEXITY_CAP_SOURCES,
   type AccessPlan,
   type AccessProfile,
   type AdaptationExplanation,
@@ -75,6 +76,24 @@ function bandFloor(a: string, b: string): string {
   return order[Math.min(ia, ib)]!;
 }
 
+/**
+ * The adult-set language-complexity cap on a profile, or null. Provenance
+ * travels with the value: `languageComplexityLevel` is a cap only when
+ * `languageComplexitySource` names an adult source (simplified language as a
+ * deliberate accommodation). Revisions written before D7 carry the baseline's
+ * GLOBAL θ band in `languageComplexityLevel` with no source — no adult writer
+ * ever set that key — so an unattributed (or `baseline`) value is not a cap.
+ * Pure.
+ */
+export function adultLanguageComplexityCap(
+  access: Partial<AccessProfile> | null | undefined,
+): string | null {
+  const level = access?.languageComplexityLevel;
+  const source = access?.languageComplexitySource;
+  if (typeof level !== "string" || level.length === 0) return null;
+  return typeof source === "string" && LANGUAGE_COMPLEXITY_CAP_SOURCES.has(source) ? level : null;
+}
+
 export interface ResolvedAccessLevel {
   plan: AccessPlan;
   /** One explanation per non-default decision — persisted by the planner. */
@@ -96,11 +115,16 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
   const baseline = input.baseline ?? {};
 
   // --- Language + reading load ------------------------------------------
-  // Language complexity is the delivery band; reading DEMAND additionally
-  // floors to the reading access level when one is on file — a math lesson
-  // may run at instructional band 3 while its word problems stay at the
-  // learner's reading band 2.
-  const languageComplexity = access.languageComplexityLevel ?? input.deliveryLevel;
+  // Language complexity is THIS SUBJECT's delivery band (D7), so a subject's
+  // own placement — and a parent-approved delivery change on it — moves its
+  // language and reading demand. A profile language level only CAPS it, and
+  // only when an adult set it (adultLanguageComplexityCap); a baseline-
+  // derived global band never overrides the subject band. Reading DEMAND
+  // additionally floors to the reading access level when one is on file — a
+  // math lesson may run at instructional band 3 while its word problems stay
+  // at the learner's reading band 2. The target grade is never read here.
+  const languageCap = adultLanguageComplexityCap(access);
+  const languageComplexity = languageCap ? bandFloor(languageCap, input.deliveryLevel) : input.deliveryLevel;
   const readingDemand = access.readingAccessLevel
     ? bandFloor(access.readingAccessLevel, languageComplexity)
     : languageComplexity;
@@ -108,7 +132,13 @@ export function resolveAccessLevel(input: ResolveAccessLevelInput): ResolvedAcce
     explanations.push({
       decision: `reading demand capped at grade ${readingDemand}`,
       reason: `placement/access evidence puts comfortable reading at grade ${readingDemand}; the grade-${input.targetGrade} objective is unchanged`,
-      evidenceSources: [ev("baseline", `deliveryLevel=${input.deliveryLevel}, readingAccessLevel=${access.readingAccessLevel ?? "n/a"}`)],
+      evidenceSources: [
+        ev(
+          "baseline",
+          `deliveryLevel=${input.deliveryLevel}, readingAccessLevel=${access.readingAccessLevel ?? "n/a"}` +
+            (languageCap ? `, languageComplexityCap=${languageCap} (${access.languageComplexitySource})` : ""),
+        ),
+      ],
       confidence: 0.8,
       learnerFacingSummary: "We use words that feel comfortable so you can focus on the ideas.",
       parentFacingSummary: `Lessons keep grade-${input.targetGrade} goals but are written at a grade-${readingDemand} reading level.`,

@@ -98,6 +98,40 @@ test("AAC / switch / eye-gaze evidence sets access needs but NEVER lowers placem
   assert.deepEqual(out.academicPlacements, BASELINE_REVISION.academicPlacements);
 });
 
+test("D7: a baseline's global language band is never synthesized into a language cap; an adult cap is kept", () => {
+  // Pre-D7 baseline revision: its global θ band sits in languageComplexityLevel
+  // with no source. It is the baseline's measure, not an adult cap.
+  const legacy = synth([], {
+    ...BASELINE_REVISION,
+    accessProfile: { ...BASELINE_REVISION.accessProfile, languageComplexityLevel: "2" } as any,
+  });
+  assert.equal(legacy.accessProfile.languageComplexityLevel, undefined);
+  assert.equal(legacy.accessProfile.languageComplexitySource, undefined);
+  assert.equal(legacy.accessProfile.baselineLanguageLevel, "2");
+
+  // Current baseline revision: the global band is already baselineLanguageLevel.
+  const current = synth([], {
+    ...BASELINE_REVISION,
+    accessProfile: { ...BASELINE_REVISION.accessProfile, baselineLanguageLevel: "3" } as any,
+  });
+  assert.equal(current.accessProfile.languageComplexityLevel, undefined);
+  assert.equal(current.accessProfile.baselineLanguageLevel, "3");
+
+  // An adult-set cap on the base is honoured as recorded, with its source.
+  const adult = synth([], {
+    ...BASELINE_REVISION,
+    accessProfile: {
+      ...BASELINE_REVISION.accessProfile,
+      languageComplexityLevel: "2",
+      languageComplexitySource: "iep",
+      baselineLanguageLevel: "3",
+    } as any,
+  });
+  assert.equal(adult.accessProfile.languageComplexityLevel, "2");
+  assert.equal(adult.accessProfile.languageComplexitySource, "iep");
+  assert.equal(adult.accessProfile.baselineLanguageLevel, "3");
+});
+
 test("rule C: reported diagnoses stay unverified; official categories verified; required accommodations official-only", () => {
   const out = synth([
     ev({ constructId: "HIS-DIAGNOSES", domain: "reported_history", value: ["autism_spectrum"], contributorRole: "parent" }),

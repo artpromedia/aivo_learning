@@ -70,10 +70,51 @@ export const AAC_COMPATIBLE_RESPONSE_MODES: ReadonlySet<ResponseMode> = new Set<
   "partner_assisted",
 ]);
 
+/**
+ * Who may set `AccessProfile.languageComplexityLevel` as a CAP: an adult
+ * (parent / teacher / therapist report, an IEP, or a guardian-approved
+ * recommendation) choosing simplified language on purpose. The baseline is
+ * deliberately absent — what it measures is `baselineLanguageLevel`.
+ */
+export type LanguageComplexityCapSource =
+  | "parent"
+  | "teacher"
+  | "therapist"
+  | "iep"
+  | "parent_approved_recommendation";
+
+export const LANGUAGE_COMPLEXITY_CAP_SOURCES: ReadonlySet<string> = new Set<LanguageComplexityCapSource>([
+  "parent",
+  "teacher",
+  "therapist",
+  "iep",
+  "parent_approved_recommendation",
+]);
+
 /** How material must be presented so this learner can engage with it. */
 export interface AccessProfile {
-  readingAccessLevel: string;
-  languageComplexityLevel: string;
+  /**
+   * The learner's measured reading access (the reading placement's
+   * independent level). May FLOOR a subject's reading demand — access, never
+   * the target. Absent when no reading placement is on file: a global θ band
+   * is not a reading-access measure (D7).
+   */
+  readingAccessLevel?: string;
+  /**
+   * An adult-set language-complexity CAP (simplified language). It caps a
+   * subject's delivery band only when `languageComplexitySource` names an
+   * adult source; without one (every revision written before D7, where the
+   * baseline stored its GLOBAL θ band here) it is not a cap and is ignored —
+   * the subject's own delivery band drives language. Never raises the band.
+   */
+  languageComplexityLevel?: string;
+  /** Who set `languageComplexityLevel`; only an adult source makes it a cap. */
+  languageComplexitySource?: LanguageComplexityCapSource | "baseline";
+  /**
+   * The baseline's GLOBAL θ-derived language band — evidence on record, never
+   * a cap: each subject's language follows that subject's delivery band.
+   */
+  baselineLanguageLevel?: string;
   visualSupportLevel: "none" | "light" | "moderate" | "high";
   audioSupportRequired: boolean;
   responseMode: ResponseMode;

@@ -431,3 +431,97 @@ describe("resolveAccessLevel — AAC accommodation vs a defaulted response mode 
     }
   });
 });
+
+describe("resolveAccessLevel — the subject's delivery band drives language and reading demand (D7)", () => {
+  // The baseline writer used to store its GLOBAL θ band as
+  // accessProfile.languageComplexityLevel on every revision, and the resolver
+  // preferred it over the subject's delivery band — freezing every subject's
+  // language at the baseline's global band. A profile language level now only
+  // CAPS the subject band, and only when an adult set it.
+  const base = { subjectKey: "math", targetGrade: "5", functioningLevel: "STANDARD" };
+
+  it("(a) a baseline-derived languageComplexityLevel never overrides the subject's delivery band", () => {
+    // Legacy rows carry no source; new baseline rows carry baselineLanguageLevel.
+    for (const accessProfile of [
+      { languageComplexityLevel: "2", responseMode: "touch" as const },
+      { languageComplexityLevel: "2", languageComplexitySource: "baseline" as const },
+      { baselineLanguageLevel: "2", responseMode: "touch" as const },
+    ]) {
+      const { plan } = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile });
+      expect(plan.languageComplexity).toBe("4");
+      expect(plan.readingDemand).toBe("4");
+    }
+  });
+
+  it("(b) a parent-approved delivery change on the subject moves its language and reading demand", () => {
+    const accessProfile = { languageComplexityLevel: "2", baselineLanguageLevel: "2", responseMode: "touch" as const };
+    const before = resolveAccessLevel({ ...base, deliveryLevel: "3", accessProfile }).plan;
+    const raised = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile }).plan;
+    const lowered = resolveAccessLevel({ ...base, deliveryLevel: "2", accessProfile }).plan;
+    expect([before.languageComplexity, raised.languageComplexity, lowered.languageComplexity]).toEqual(["3", "4", "2"]);
+    expect([before.readingDemand, raised.readingDemand, lowered.readingDemand]).toEqual(["3", "4", "2"]);
+  });
+
+  it("(b) a real reading-access measure still floors reading demand (access), never language", () => {
+    const { plan } = resolveAccessLevel({
+      ...base,
+      deliveryLevel: "4",
+      accessProfile: { languageComplexityLevel: "2", readingAccessLevel: "3" },
+    });
+    expect(plan.languageComplexity).toBe("4");
+    expect(plan.readingDemand).toBe("3");
+  });
+
+  it("(c) an adult-set simplified-language cap caps language and reading demand — and never raises them", () => {
+    for (const source of ["iep", "parent", "teacher", "therapist", "parent_approved_recommendation"] as const) {
+      const capped = resolveAccessLevel({
+        ...base,
+        deliveryLevel: "4",
+        accessProfile: { languageComplexityLevel: "2", languageComplexitySource: source },
+      });
+      expect(capped.plan.languageComplexity).toBe("2");
+      expect(capped.plan.readingDemand).toBe("2");
+      // A cap above the subject band is not a raise.
+      const above = resolveAccessLevel({
+        ...base,
+        deliveryLevel: "3",
+        accessProfile: { languageComplexityLevel: "5", languageComplexitySource: source },
+      });
+      expect(above.plan.languageComplexity).toBe("3");
+      expect(above.plan.readingDemand).toBe("3");
+    }
+  });
+
+  it("(d) AAC never lowers the band, with or without a baseline-derived language level", () => {
+    for (const accessProfile of [
+      { responseMode: "touch" as const, languageComplexityLevel: "2" },
+      { responseMode: "aac" as const, requiresAAC: true, baselineLanguageLevel: "2" },
+    ]) {
+      const { plan } = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile, activeAccommodations: ["aac"] });
+      expect(plan.responseMode).toBe("aac");
+      expect(plan.languageComplexity).toBe("4");
+      expect(plan.readingDemand).toBe("4");
+    }
+  });
+
+  it("(e) the target grade is never touched: explanations keep the grade-5 objective", () => {
+    for (const accessProfile of [
+      { languageComplexityLevel: "2" },
+      { languageComplexityLevel: "2", languageComplexitySource: "iep" as const },
+    ]) {
+      const { plan, explanations } = resolveAccessLevel({ ...base, deliveryLevel: "4", accessProfile });
+      expect((plan as unknown as Record<string, unknown>).targetGrade).toBeUndefined();
+      const reading = explanations.find((e) => e.decision.startsWith("reading demand"));
+      expect(reading?.teacherFacingSummary).toContain("target standard remains grade 5");
+    }
+  });
+
+  it("is deterministic", () => {
+    const input = {
+      ...base,
+      deliveryLevel: "4",
+      accessProfile: { languageComplexityLevel: "2", languageComplexitySource: "iep" as const },
+    };
+    expect(resolveAccessLevel(input).plan).toEqual(resolveAccessLevel(input).plan);
+  });
+});

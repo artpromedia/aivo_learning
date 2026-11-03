@@ -28,6 +28,7 @@ import {
   carryForwardUnmeasured,
   composeAdaptiveProfileRow,
   composeDomainPlacement,
+  readingAccessFromPlacements,
   supportedLevelFor,
   type ComposeProfileInput,
 } from "../src/services/adaptive-profile-writer.js";
@@ -527,7 +528,7 @@ test("placements are keyed by the canonical subject; provenance records the dyna
   assert.match(row.evidenceProvenance[1]!.detail, /supported-retest/);
 });
 
-test("reading placement drives readingAccessLevel; global θ drives language band", () => {
+test("reading placement drives readingAccessLevel; the global θ band is recorded as baselineLanguageLevel, never as a language cap (D7)", () => {
   const row = composeAdaptiveProfileRow(
     inputWith({
       result: resultWith({}, -0.1), // global: -0.1 ∈ [-0.3, 0.4) ⇒ offset 1 ⇒ grade 3
@@ -536,7 +537,72 @@ test("reading placement drives readingAccessLevel; global θ drives language ban
   )!;
   const access = row.accessProfile as Record<string, unknown>;
   assert.equal(access.readingAccessLevel, row.academicPlacements["reading"]!.currentIndependentLevel);
-  assert.equal(access.languageComplexityLevel, "3");
+  assert.equal(access.baselineLanguageLevel, "3");
+  // The access resolver reads languageComplexityLevel as an ADULT cap; a
+  // global θ band stored there froze every subject's language at it.
+  assert.equal(access.languageComplexityLevel, undefined);
+  assert.equal(access.languageComplexitySource, undefined);
+  assert.ok(row.measuredAccessFields.includes("baselineLanguageLevel"));
+  assert.ok(!row.measuredAccessFields.includes("languageComplexityLevel"), "an adult cap is not something a baseline measures");
+});
+
+test("no reading placement ⇒ no readingAccessLevel: the global θ band is not a reading-access measure (D7)", () => {
+  const row = composeAdaptiveProfileRow(
+    inputWith({ result: resultWith({}, -1.4), subjectMeasurements: measured({ math: -0.1 }) }),
+  )!;
+  const access = row.accessProfile as Record<string, unknown>;
+  assert.equal(row.academicPlacements["reading"], undefined);
+  assert.equal(access.readingAccessLevel, undefined, "a global band would floor every subject's reading demand");
+  assert.equal(access.baselineLanguageLevel, "1");
+});
+
+test("readingAccessFromPlacements: a carried reading placement keeps its reading access; none ⇒ none (D7)", () => {
+  const carriedReading = { reading: { currentIndependentLevel: "2", source: "carried_forward" }, math: { currentIndependentLevel: "4" } };
+  assert.deepEqual(readingAccessFromPlacements({ responseMode: "touch" }, carriedReading), {
+    responseMode: "touch",
+    readingAccessLevel: "2",
+  });
+  // This run's own reading measure is never replaced.
+  assert.deepEqual(readingAccessFromPlacements({ readingAccessLevel: "3" }, carriedReading), { readingAccessLevel: "3" });
+  // No reading placement at all ⇒ nothing is invented.
+  assert.deepEqual(readingAccessFromPlacements({}, { math: { currentIndependentLevel: "4" } }), {});
+});
+
+test("carry-forward: a pre-D7 baseline language level is retired; an ADULT language cap survives a re-baseline (D7)", () => {
+  const row = composeAdaptiveProfileRow(inputWith({ result: resultWith({}, -0.1) }))!;
+  // PRIOR_GOVERNING's languageComplexityLevel "1" carries no source — a
+  // pre-D7 baseline wrote it from its global θ band. It is not an adult cap.
+  const legacy = carryForwardUnmeasured(row, PRIOR_GOVERNING, NOW);
+  assert.equal(legacy.accessProfile.languageComplexityLevel, undefined);
+  assert.equal(legacy.accessProfile.languageComplexitySource, undefined);
+  assert.equal(legacy.accessProfile.baselineLanguageLevel, "3", "this run's global measure");
+
+  const adultPrior = {
+    ...PRIOR_GOVERNING,
+    accessProfile: {
+      ...PRIOR_GOVERNING.accessProfile,
+      languageComplexityLevel: "2",
+      languageComplexitySource: "iep",
+      baselineLanguageLevel: "1",
+    },
+    fieldProvenance: {
+      ...PRIOR_GOVERNING.fieldProvenance,
+      "accessProfile.languageComplexityLevel": { evidenceIds: ["ev-iep-simplified"] },
+    },
+  };
+  const adult = carryForwardUnmeasured(row, adultPrior, NOW);
+  assert.equal(adult.accessProfile.languageComplexityLevel, "2", "the adult cap is not re-measured by a baseline");
+  assert.equal(adult.accessProfile.languageComplexitySource, "iep");
+  assert.equal(adult.accessProfile.baselineLanguageLevel, "3", "the baseline's own measure is re-measured");
+  assert.deepEqual(adult.fieldProvenance["accessProfile.languageComplexityLevel"], { evidenceIds: ["ev-iep-simplified"] });
+
+  // A legacy entry's provenance does not travel without its value.
+  const legacyWithProvenance = carryForwardUnmeasured(
+    row,
+    { ...PRIOR_GOVERNING, fieldProvenance: { "accessProfile.languageComplexityLevel": { evidenceIds: ["ev-x"] } } },
+    NOW,
+  );
+  assert.equal(legacyWithProvenance.fieldProvenance["accessProfile.languageComplexityLevel"], undefined);
 });
 
 test("the profile row is a baseline revision anchored to the enrolled band", () => {
