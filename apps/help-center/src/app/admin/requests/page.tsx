@@ -6,6 +6,7 @@ import { hasHelpPermission } from "@/lib/admin/permissions";
 import { listSupportRequestsAdmin } from "@/lib/admin/metrics";
 import { listAttachmentsForRequest, type SupportAttachmentRecord } from "@/lib/attachments/service";
 import { formatBytes, formatDate } from "@/lib/admin/format";
+import { AdminPageHeader, Banner } from "@/components/page-kit";
 
 export const dynamic = "force-dynamic";
 
@@ -56,9 +57,7 @@ export default async function AdminRequestsPage() {
   const session = await getSession();
   if (!session || !hasHelpPermission(session.role, "help.support.read")) {
     return (
-      <div className="rounded-lg border border-[var(--status-watch-fg)] bg-[var(--status-watch-bg)] px-5 py-4 text-sm font-semibold text-error" role="alert">
-        {t("accessDenied")}
-      </div>
+      <Banner tone="danger" role="alert">{t("accessDenied")}</Banner>
     );
   }
 
@@ -70,25 +69,22 @@ export default async function AdminRequestsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-base text-muted">{t("intro", { count: requests.length })}</p>
-      </div>
+      <AdminPageHeader title={t("title")} description={t("intro", { count: requests.length })} />
 
       {requests.length === 0 ? (
         <div className="flex items-center gap-2 rounded-lg border border-default bg-canvas px-5 py-4 text-base text-muted">
           <Inbox className="size-5" aria-hidden /> {t("empty")}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-default bg-canvas">
-          <table className="w-full text-start text-sm">
-            <thead className="border-b border-default bg-surface text-xs uppercase tracking-wide text-muted">
+        <div className="overflow-x-auto rounded-md border border-default bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" role="region" aria-label={t("title")} tabIndex={0}>
+          <table className="w-full min-w-[1050px] table-fixed text-start text-sm">
+            <thead className="border-b border-default bg-surface text-xs font-semibold text-muted">
               <tr>
-                <th className="px-4 py-2.5 text-start">{t("colRequest")}</th>
-                <th className="px-4 py-2.5 text-start">{t("colSubject")}</th>
-                <th className="px-4 py-2.5 text-start">{t("colFrom")}</th>
-                <th className="px-4 py-2.5 text-start">{t("colStatus")}</th>
-                <th className="px-4 py-2.5 text-start">{t("colAttachments")}</th>
+                <th className="w-[180px] px-4 py-2.5 text-start">{t("colRequest")}</th>
+                <th className="w-[260px] px-4 py-2.5 text-start">{t("colSubject")}</th>
+                <th className="w-[220px] px-4 py-2.5 text-start">{t("colFrom")}</th>
+                <th className="w-[140px] px-4 py-2.5 text-start">{t("colStatus")}</th>
+                <th className="w-[250px] px-4 py-2.5 text-start">{t("colAttachments")}</th>
               </tr>
             </thead>
             <tbody>
@@ -104,9 +100,9 @@ export default async function AdminRequestsPage() {
                       <div className="font-semibold">{r.subject}</div>
                       <div className="mt-0.5 text-xs text-muted">{r.topic}</div>
                     </td>
-                    <td className="px-4 py-2.5 text-muted">
+                    <td className="break-words px-4 py-2.5 text-muted">
                       {r.name}
-                      <div className="mt-0.5 text-xs text-muted">{r.email}</div>
+                      <div className="mt-0.5 break-words text-xs text-muted">{r.email}</div>
                     </td>
                     <td className="px-4 py-2.5 text-muted">{r.status === "ticket_created" ? t("ticket", { id: r.ticketId ?? "" }).trim() : t("received")}</td>
                     <td className="px-4 py-2.5">

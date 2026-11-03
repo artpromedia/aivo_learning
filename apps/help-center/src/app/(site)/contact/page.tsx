@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ShieldCheck, Clock, Search } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/ui";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PageHeader } from "@/components/page-kit";
 import { ContactForm } from "@/components/ContactForm";
 import { localizedAlternates, helpOpenGraph } from "@/lib/seo";
 import { getSession, roleAudience } from "@/lib/auth";
@@ -26,33 +26,33 @@ export default async function ContactPage() {
   const audience = session ? roleAudience(session.role) : undefined;
 
   return (
-    <Container className="py-8">
-      <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} />
-      <div className="mt-4 grid gap-10 lg:grid-cols-[1fr_300px]">
+    <>
+      <PageHeader crumbs={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} title={t("title")} description={t("intro")} />
+      <Container className="py-8">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">{t("intro")}</p>
-          <div className="mt-6">
+          <div className="rounded-md border border-default bg-canvas p-5 sm:p-6">
             <ContactForm defaults={{ name: session?.name, email: session?.email, role: audience }} />
           </div>
         </div>
 
         <aside className="flex flex-col gap-5">
-          <div className="rounded-lg border border-default bg-surface p-5">
+          <div className="rounded-md border border-default bg-surface p-5">
             <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink"><Clock className="size-4 text-primary" aria-hidden /> {t("responseTitle")}</div>
             <p className="text-sm leading-relaxed text-muted">{t("responseText")}</p>
           </div>
-          <div className="rounded-lg border border-default bg-surface p-5">
+          <div className="rounded-md border border-default bg-surface p-5">
             <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink"><Search className="size-4 text-primary" aria-hidden /> {t("beforeTitle")}</div>
             <p className="text-sm leading-relaxed text-muted">{t("beforeText")}</p>
             <Link href="/" className="mt-2 inline-block text-sm font-bold text-primary hover:underline">{t("searchHelp")}</Link>
           </div>
-          <div className="rounded-lg border border-default bg-surface p-5">
+          <div className="rounded-md border border-default bg-surface p-5">
             <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink-2"><ShieldCheck className="size-4" aria-hidden /> {t("privacyTitle")}</div>
             <p className="text-sm leading-relaxed text-muted">{t("privacyText")}</p>
           </div>
         </aside>
       </div>
-    </Container>
+      </Container>
+    </>
   );
 }

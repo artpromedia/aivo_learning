@@ -246,6 +246,7 @@
       "viewFull": "Vollständige Statusseite anzeigen",
       "lastUpdated": "Zuletzt aktualisiert",
       "unavailableTitle": "Live-Status vorübergehend nicht verfügbar",
+      "retry": "Erneut versuchen",
       "unavailableBody": "Der Statusdienst ist derzeit nicht erreichbar, daher kann der aktuelle Systemzustand hier nicht angezeigt werden.",
       "componentsHeading": "Komponenten",
       "incidentsHeading": "Aktive Vorfälle",
@@ -381,6 +382,7 @@
       "colSource": "Quelle",
       "sourceCatalog": "Katalog",
       "sourceDraft": "Entwurf",
+      "empty": "Keine Artikel entsprechen diesen Filtern.",
       "manage": "Verwalten",
       "view": "Ansehen"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "Genehmigt",
       "actionPublished": "Veröffentlicht",
       "actionArchived": "Archiviert",
-      "actionRestored": "Wiederhergestellt aus v{version}"
+      "actionRestored": "Wiederhergestellt aus v{version}",
+      "workflowTitle": "Workflow-Aktionen"
     },
     "reports": {
       "title": "Berichte",

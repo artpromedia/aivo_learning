@@ -43,7 +43,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="rounded-lg border border-default bg-surface p-5">
+    <div className="rounded-lg border border-default bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-base font-extrabold text-ink">{t("question")}</span>
         <div className="flex gap-2">
@@ -51,7 +51,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
             type="button"
             disabled={submitting}
             onClick={() => { void send(true); setStage("done"); }}
-            className="hit-target inline-flex items-center gap-1.5 rounded-pill border border-default bg-canvas px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-canvas px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ThumbsUp className="size-4" aria-hidden /> {t("yes")}
           </button>
@@ -60,7 +60,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
             disabled={submitting}
             onClick={() => setStage("reason")}
             aria-expanded={stage === "reason"}
-            className="hit-target inline-flex items-center gap-1.5 rounded-pill border border-default bg-canvas px-4 py-2 text-sm font-bold text-ink-2 hover:border-primary hover:text-primary"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-canvas px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ThumbsDown className="size-4" aria-hidden /> {t("no")}
           </button>
@@ -94,7 +94,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
               className="w-full rounded-input border border-default p-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
             />
           </label>
-          <button type="submit" disabled={submitting} className="self-start rounded-pill bg-action hover:bg-action-hover px-5 py-2 text-sm font-semibold text-action-fg ">
+          <button type="submit" disabled={submitting} className="min-h-[44px] self-start rounded-sm bg-action px-5 py-2 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             {t("submit")}
           </button>
         </form>

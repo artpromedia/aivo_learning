@@ -246,6 +246,7 @@
       "viewFull": "Voir la page d'état complète",
       "lastUpdated": "Dernière mise à jour",
       "unavailableTitle": "Le statut en direct est temporairement indisponible",
+      "retry": "Réessayer",
       "unavailableBody": "Impossible de joindre le service de statut pour le moment ; l'état actuel des systèmes ne peut pas être affiché ici.",
       "componentsHeading": "Composants",
       "incidentsHeading": "Incidents en cours",
@@ -381,6 +382,7 @@
       "colSource": "Origine",
       "sourceCatalog": "Catalogue",
       "sourceDraft": "Brouillon",
+      "empty": "Aucun article ne correspond à ces filtres.",
       "manage": "Gérer",
       "view": "Afficher"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "Approuvé",
       "actionPublished": "Publié",
       "actionArchived": "Archivé",
-      "actionRestored": "Restauré depuis la v{version}"
+      "actionRestored": "Restauré depuis la v{version}",
+      "workflowTitle": "Actions du processus"
     },
     "reports": {
       "title": "Rapports",

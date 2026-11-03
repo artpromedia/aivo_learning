@@ -7,6 +7,7 @@ import { ARTICLE_REDIRECTS } from "@/content/redirects";
 import { readFeedback, readSearchFailures } from "@/lib/admin/metrics";
 import { FEEDBACK_REASONS } from "@/lib/feedback";
 import { formatDate } from "@/lib/admin/format";
+import { AdminPageHeader } from "@/components/page-kit";
 
 /** Feedback reason ids (snake_case) → the public site's help.feedback.reasons.* keys. */
 const REASON_KEYS: Record<string, string> = {
@@ -36,8 +37,8 @@ export default async function ReportsPage() {
     .sort((a, b) => b[1] - a[1]).slice(0, 20);
 
   const Section = ({ title, items, empty }: { title: string; items: React.ReactNode[]; empty: string }) => (
-    <div className="rounded-lg border border-default bg-canvas p-5">
-      <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink">
+    <div className="rounded-md border border-default bg-canvas p-5">
+      <div className="mb-2 flex items-center gap-2 font-heading text-base font-semibold text-ink">
         {items.length === 0 ? <CheckCircle2 className="size-4 text-[var(--status-ok-fg)]" aria-hidden /> : <AlertTriangle className="size-4 text-[var(--status-warn-fg)]" aria-hidden />}
         {title} <span className="text-muted">({items.length})</span>
       </div>
@@ -46,11 +47,8 @@ export default async function ReportsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
-      </div>
+    <div className="flex flex-col gap-7">
+      <AdminPageHeader title={t("title")} description={t("subtitle")} />
 
       <section>
         <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("contentIntegrity")}</h2>
@@ -100,9 +98,9 @@ export default async function ReportsPage() {
 
       <section>
         <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("redirects")}</h2>
-        <div className="overflow-hidden rounded-lg border border-default bg-canvas">
+        <div className="overflow-hidden rounded-md border border-default bg-canvas">
           <table className="w-full text-start text-sm">
-            <thead className="border-b border-default bg-surface text-xs uppercase tracking-wide text-muted"><tr><th className="px-4 py-2.5 text-start">{t("colFrom")}</th><th className="px-4 py-2.5 text-start">{t("colTo")}</th><th className="px-4 py-2.5 text-start">{t("colType")}</th></tr></thead>
+            <thead className="border-b border-default bg-surface text-xs font-semibold text-muted"><tr><th className="px-4 py-2.5 text-start">{t("colFrom")}</th><th className="px-4 py-2.5 text-start">{t("colTo")}</th><th className="px-4 py-2.5 text-start">{t("colType")}</th></tr></thead>
             <tbody>
               {ARTICLE_REDIRECTS.map((r) => (
                 <tr key={r.from} className="border-b border-surface-hover last:border-0">

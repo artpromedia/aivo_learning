@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, LifeBuoy } from "lucide-react";
 import { Container } from "@/components/ui";
-import { SearchBox } from "@/components/SearchBox";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { ArticleListItem, CategoryCard } from "@/components/Cards";
+import { PageHeader } from "@/components/page-kit";
 import { CategoryIcon } from "@/components/Icon";
+import { SearchBox } from "@/components/SearchBox";
+import { ArticleListItem, CategoryCard } from "@/components/Cards";
 import { JsonLd } from "@/components/JsonLd";
 import { TrackView } from "@/components/Analytics";
 import { CATEGORIES, getCategory } from "@/content/categories";
@@ -75,34 +75,33 @@ export default async function CategoryPage({
       <TrackView event={{ type: "category_view", category: slug }} />
 
       {/* Category hero */}
-      <section className="border-b border-default bg-surface">
-        <Container className="py-8">
-          <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: category.title }]} />
-          <div className="mt-4 flex items-start gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-sm bg-surface-hover text-ink" aria-hidden><CategoryIcon name={category.icon} className="size-5" /></span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <CategoryIcon name={category.icon} className="size-5" color={category.accent} />
-                <h1 className="font-heading text-2xl font-bold leading-tight text-ink">{category.title}</h1>
-              </div>
-              <p className="mt-1.5 max-w-2xl text-base leading-relaxed text-muted">{category.description}</p>
-              <p className="mt-1 text-sm font-semibold text-muted">{countArticlesByCategory(category.id)} {tc("articles")}</p>
-            </div>
-          </div>
-          <div className="mt-5 max-w-xl"><SearchBox size="sm" /></div>
-        </Container>
-      </section>
+      <PageHeader
+        crumbs={[{ name: tc("helpHome"), href: "/" }, { name: category.title }]}
+        title={
+          <>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-sm border border-default bg-canvas">
+              <CategoryIcon name={category.icon} className="size-5 text-ink" />
+            </span>
+            {category.title}
+          </>
+        }
+        titleClassName="flex items-center gap-3"
+        description={category.description}
+        meta={`${countArticlesByCategory(category.id)} ${tc("articles")}`}
+      >
+        <div className="max-w-xl"><SearchBox size="sm" /></div>
+      </PageHeader>
 
-      <Container className="grid gap-10 py-10 lg:grid-cols-[1fr_280px]">
+      <Container className="grid gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0">
           {/* Audience filters (real links, keyboard accessible) */}
           {audiencesInCat.length > 1 ? (
             <div className="mb-6">
               <span className="me-2 text-sm font-bold text-muted">{t("filterByAudience")}</span>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-surface-hover text-primary" : "border-default text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
+                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-sm border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
                 {audiencesInCat.map((aud) => (
-                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-surface-hover text-primary" : "border-default text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
+                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-sm border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
                 ))}
               </div>
             </div>

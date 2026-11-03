@@ -246,6 +246,7 @@
       "viewFull": "完全なステータスページを見る",
       "lastUpdated": "最終更新",
       "unavailableTitle": "ライブステータスは一時的に利用できません",
+      "retry": "再試行",
       "unavailableBody": "現在ステータスサービスに接続できないため、システムの現在の状態を表示できません。",
       "componentsHeading": "コンポーネント",
       "incidentsHeading": "進行中のインシデント",
@@ -381,6 +382,7 @@
       "colSource": "ソース",
       "sourceCatalog": "カタログ",
       "sourceDraft": "下書き",
+      "empty": "これらのフィルターに一致する記事はありません。",
       "manage": "管理",
       "view": "表示"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "承認",
       "actionPublished": "公開",
       "actionArchived": "アーカイブ",
-      "actionRestored": "v{version} から復元"
+      "actionRestored": "v{version} から復元",
+      "workflowTitle": "ワークフロー操作"
     },
     "reports": {
       "title": "レポート",

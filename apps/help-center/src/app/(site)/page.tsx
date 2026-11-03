@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, Activity, ShieldCheck, Accessibility as A11yIcon } from "lucide-react";
 import { Container } from "@/components/ui";
+import { PageHeader } from "@/components/page-kit";
 import { SearchBox } from "@/components/SearchBox";
 import { CategoryCard, ArticleListItem } from "@/components/Cards";
 import { JsonLd } from "@/components/JsonLd";
@@ -42,29 +43,22 @@ export default async function HomePage() {
       <JsonLd graph={[organizationSchema(), websiteSchema(), faqLd]} />
       <TrackView event={{ type: "homepage_view" }} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-default">
-        <div className="pointer-events-none absolute inset-0" style={{ background: "var(--slate-100)" }} aria-hidden />
-        <Container className="relative py-14 text-center sm:py-20">
-          <span className="inline-flex items-center rounded-pill bg-surface-hover px-3.5 py-1.5 text-xs font-bold text-ink">{tc("helpCenter")}</span>
-          <h1 className="mx-auto mt-4 max-w-2xl font-heading text-3xl font-bold leading-[1.1] text-ink sm:text-4xl">{t("heroTitle")}</h1>
-          <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted">{t("heroSubtitle")}</p>
-          <div className="mx-auto mt-7 max-w-2xl">
-            <SearchBox size="lg" />
-          </div>
-          <p className="mt-3 text-sm text-muted">
-            {t("popularLabel")}{" "}
+      <PageHeader eyebrow={tc("helpCenter")} title={t("heroTitle")} titleClassName="text-4xl lg:text-5xl" description={t("heroSubtitle")}>
+        <div className="space-y-3">
+          <div className="w-full max-w-2xl"><SearchBox size="lg" /></div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
+            <span>{t("popularLabel")}</span>
             {popular.slice(0, 4).map((q, i) => (
               <React.Fragment key={q.slug}>
-                {i > 0 ? " · " : ""}
+                {i > 0 ? <span aria-hidden>·</span> : null}
                 <Link href={`/articles/${q.slug}`} className="font-semibold text-primary hover:underline">{q.q.replace(/\?$/, "")}</Link>
               </React.Fragment>
             ))}
-          </p>
-        </Container>
-      </section>
+          </div>
+        </div>
+      </PageHeader>
 
-      <Container className="py-12">
+      <Container className="py-8 sm:py-10">
         {/* Featured categories */}
         <h2 id="categories" className="mb-1 font-heading text-2xl font-bold text-ink">{t("browseTitle")}</h2>
         <p className="mb-5 text-base text-muted">{t("browseSubtitle")}</p>
@@ -84,7 +78,7 @@ export default async function HomePage() {
           {/* System status card — a real link (to the status page/service). */}
           <a
             href={STATUS_URL}
-            className="group flex flex-col rounded-md border border-default bg-surface p-6 transition hover:-translate-y-0.5 hover:border-default hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="group flex flex-col rounded-lg border border-default bg-canvas p-5 transition hover:border-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6"
             {...(STATUS_URL.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             <div className="mb-3 flex items-center gap-3">

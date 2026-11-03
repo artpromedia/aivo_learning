@@ -185,7 +185,7 @@ export function AttachmentUploader({
   if (disabledReason) {
     return (
       <div>
-        <span className="mb-1.5 block text-sm font-bold text-ink">{t("label")} <span className="font-normal text-muted">{t("optional")}</span></span>
+        <span className="mb-1.5 block text-sm font-semibold text-ink">{t("label")} <span className="font-normal text-muted">{t("optional")}</span></span>
         <div className="flex items-center gap-2 rounded-md border border-dashed border-default bg-surface px-3.5 py-3 text-sm text-muted">
           <AlertCircle className="size-4 shrink-0" aria-hidden />
           {disabledReason}
@@ -196,7 +196,7 @@ export function AttachmentUploader({
 
   return (
     <div>
-      <span id="attachments-label" className="mb-1.5 block text-sm font-bold text-ink">
+      <span id="attachments-label" className="mb-1.5 block text-sm font-semibold text-ink">
         {t("label")} <span className="font-normal text-muted">{t("optional")}</span>
       </span>
       <span aria-live="polite" className="sr-only">{announce}</span>
@@ -215,7 +215,7 @@ export function AttachmentUploader({
           if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
         }}
         aria-describedby="attachments-hint"
-        className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3.5 py-3 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-primary/30 ${
+        className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-md border border-dashed px-3.5 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
           dragOver ? "border-primary bg-surface text-primary" : "border-default bg-surface text-muted hover:border-primary/60"
         }`}
       >
@@ -240,7 +240,7 @@ export function AttachmentUploader({
       {chips.length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1.5" aria-label={t("listLabel")}>
           {chips.map((chip) => (
-            <li key={chip.key} className="rounded-lg border border-default bg-canvas px-3 py-2">
+            <li key={chip.key} className="rounded-md border border-default bg-canvas px-3 py-2">
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                   {chip.file.name} <span className="font-normal text-muted">· {humanSize(chip.file.size)}</span>
@@ -248,7 +248,7 @@ export function AttachmentUploader({
                 {chip.state.phase === "uploading" ? (
                   <>
                     <span className="text-xs font-bold text-primary">{t("uploadingPct", { pct: chip.state.pct })}</span>
-                    <button type="button" onClick={() => cancel(chip)} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-hover" aria-label={t("cancelAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => cancel(chip)} className="flex size-10 items-center justify-center rounded-sm text-ink-2 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t("cancelAria", { name: chip.file.name })}>
                       <X className="size-4" aria-hidden />
                     </button>
                   </>
@@ -263,16 +263,16 @@ export function AttachmentUploader({
                         <ShieldAlert className="size-3" aria-hidden /> {t("unscanned")}
                       </span>
                     ) : null}
-                    <button type="button" onClick={() => remove(chip)} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-hover" aria-label={t("removeAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => remove(chip)} className="flex size-10 items-center justify-center rounded-sm text-ink-2 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t("removeAria", { name: chip.file.name })}>
                       <X className="size-4" aria-hidden />
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => retry(chip)} className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-bold text-primary hover:bg-surface-hover" aria-label={t("retryAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => retry(chip)} className="inline-flex min-h-[40px] items-center gap-1 rounded-sm px-2 text-xs font-semibold text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t("retryAria", { name: chip.file.name })}>
                       <RefreshCw className="size-3.5" aria-hidden /> {t("retry")}
                     </button>
-                    <button type="button" onClick={() => remove(chip)} className="flex size-8 items-center justify-center rounded-lg text-muted hover:bg-surface-hover" aria-label={t("removeAria", { name: chip.file.name })}>
+                    <button type="button" onClick={() => remove(chip)} className="flex size-10 items-center justify-center rounded-sm text-ink-2 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t("removeAria", { name: chip.file.name })}>
                       <X className="size-4" aria-hidden />
                     </button>
                   </>

@@ -246,6 +246,7 @@
       "viewFull": "查看完整状态页面",
       "lastUpdated": "最后更新",
       "unavailableTitle": "实时状态暂时不可用",
+      "retry": "重试",
       "unavailableBody": "当前无法连接状态服务，因此无法在此显示系统实时状态。",
       "componentsHeading": "组件",
       "incidentsHeading": "进行中的事件",
@@ -381,6 +382,7 @@
       "colSource": "来源",
       "sourceCatalog": "目录",
       "sourceDraft": "草稿",
+      "empty": "没有文章符合这些筛选条件。",
       "manage": "管理",
       "view": "查看"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "已批准",
       "actionPublished": "已发布",
       "actionArchived": "已归档",
-      "actionRestored": "已从 v{version} 恢复"
+      "actionRestored": "已从 v{version} 恢复",
+      "workflowTitle": "工作流操作"
     },
     "reports": {
       "title": "报告",
