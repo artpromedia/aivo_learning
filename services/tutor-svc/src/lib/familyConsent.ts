@@ -20,14 +20,25 @@ function requireUrl(name: string, devDefault: string): string {
   if (IS_PROD) throw new Error(`tutor-svc: ${name} must be set in production`);
   return devDefault;
 }
-const FAMILY_SVC_URL = requireUrl("FAMILY_SVC_URL", "http://localhost:3007");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+// Fail fast at boot in production when the target is unset (unchanged), but
+// resolve the URL and key per call so the process env — not the moment the
+// module loaded — decides where a consent check goes and what it presents.
+requireUrl("FAMILY_SVC_URL", "http://localhost:3007");
+function familySvcUrl(): string {
+  return requireUrl("FAMILY_SVC_URL", "http://localhost:3007").replace(/\/+$/, "");
+}
+function internalKey(): string {
+  return process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+}
 
 export class ConsentError extends Error {
   status: number;
-  constructor(msg: string, status = 403) {
+  /** family-svc's typed refusal reason (no_record, withdrawn, revoked, …) when it gave one. */
+  reason?: string;
+  constructor(msg: string, status = 403, reason?: string) {
     super(msg);
     this.status = status;
+    if (reason) this.reason = reason;
   }
 }
 
@@ -58,12 +69,12 @@ export async function verifyConsent(args: {
 }): Promise<string> {
   const dev = devLookup(args.tenantId, args.learnerId);
   if (dev) return dev;
-  const url = `${FAMILY_SVC_URL}/api/family/internal/speech-buddy/consent/verify`;
+  const url = `${familySvcUrl()}/api/family/internal/speech-buddy/consent/verify`;
   const res = await fetch(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-internal-key": INTERNAL_KEY,
+      "x-internal-key": internalKey(),
     },
     body: JSON.stringify(args),
   });
@@ -88,8 +99,17 @@ export async function verifyConsent(args: {
  * has an active family consent on file. The contract intentionally
  * mirrors `verifyConsent` so existing family-svc infra is reused.
  *
+ * family-svc (routes/tutor-consent.ts) answers from the canonical consent
+ * ledger — the guardian's `child_data_collection` decision for the learner
+ * in the learner's tenant: 200 granted; 404 nothing on file (reason
+ * no_record / learner_not_found); 403 a decision not in effect (withdrawn /
+ * revoked / expired / not_yet_effective). Any other status (401 key
+ * mismatch, 400, 5xx) or a network error is a failed check, never a
+ * consent answer.
+ *
  * Returns the consent record id on success; throws `ConsentError` on
- * any failure (the route maps that to HTTP 403/502).
+ * any failure (the route maps that to HTTP 403/502). A refusal carries
+ * family-svc's typed `reason`.
  *
  * Dev / test short-circuit: set `TUTOR_DEV_CONSENTS` to a comma-list
  * of `tenant:learner:consentId[:tutorKey]` entries. The optional 4th
@@ -103,14 +123,14 @@ export async function verifyTutorConsent(args: {
 }): Promise<string> {
   const dev = devLookup(args.tenantId, args.learnerId, args.tutorKey);
   if (dev) return dev;
-  const url = `${FAMILY_SVC_URL}/api/family/internal/tutor/consent/verify`;
+  const url = `${familySvcUrl()}/api/family/internal/tutor/consent/verify`;
   let res: Response;
   try {
     res = await fetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-internal-key": INTERNAL_KEY,
+        "x-internal-key": internalKey(),
       },
       body: JSON.stringify(args),
     });
@@ -120,15 +140,28 @@ export async function verifyTutorConsent(args: {
       502,
     );
   }
-  if (res.status === 404) {
-    throw new ConsentError(`No consent on file for tutor "${args.tutorKey}".`, 403);
+  if (res.status === 404 || res.status === 403) {
+    const refusal = (await res.json().catch(() => null)) as { reason?: unknown } | null;
+    const reason = typeof refusal?.reason === "string" ? refusal.reason : undefined;
+    if (res.status === 404) {
+      throw new ConsentError(
+        `No consent on file for tutor "${args.tutorKey}".`,
+        403,
+        reason ?? "no_record",
+      );
+    }
+    throw new ConsentError(
+      `Consent for tutor "${args.tutorKey}" is not in effect${reason ? ` (${reason})` : ""}.`,
+      403,
+      reason ?? "refused",
+    );
   }
   if (!res.ok) {
     throw new ConsentError(`Consent check failed (status ${res.status})`, 502);
   }
   const body = (await res.json()) as { consentRecordId?: string; granted?: boolean };
   if (!body.granted || !body.consentRecordId) {
-    throw new ConsentError(`Consent for tutor "${args.tutorKey}" has been revoked.`, 403);
+    throw new ConsentError(`Consent for tutor "${args.tutorKey}" has been revoked.`, 403, "revoked");
   }
   return body.consentRecordId;
 }

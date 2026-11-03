@@ -127,6 +127,37 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     assert.equal(plan.contentPackSource, "authored");
   });
 
+  it("refuses with family-svc's typed reason when the guardian's consent is not in effect", async () => {
+    const originalFetch = globalThis.fetch;
+    let calledUrl = "";
+    globalThis.fetch = (async (url: string | URL | Request) => {
+      calledUrl = String(url);
+      return new Response(
+        JSON.stringify({
+          error: "Tutor consent is not in effect (withdrawn)",
+          granted: false,
+          code: "tutor_consent_required",
+          reason: "withdrawn",
+        }),
+        { status: 403, headers: { "content-type": "application/json" } },
+      );
+    }) as typeof fetch;
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/tutors/harmony/plan",
+        payload: { learnerId: "l-withdrawn", tenantId: "t-withdrawn" },
+      });
+      assert.match(calledUrl, /\/api\/family\/internal\/tutor\/consent\/verify$/);
+      assert.equal(res.statusCode, 403, res.body);
+      const body = res.json() as { code: string; reason?: string };
+      assert.equal(body.code, "consent_check_failed");
+      assert.equal(body.reason, "withdrawn");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("still 403s for a consent-required tutor when no tenantId is provided", async () => {
     const res = await app.inject({
       method: "POST",

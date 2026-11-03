@@ -288,9 +288,11 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
           });
         } catch (err) {
           if (err instanceof ConsentError) {
-            return reply
-              .code(err.status)
-              .send({ error: err.message, code: "consent_check_failed" });
+            return reply.code(err.status).send({
+              error: err.message,
+              code: "consent_check_failed",
+              ...(err.reason ? { reason: err.reason } : {}),
+            });
           }
           throw err;
         }
