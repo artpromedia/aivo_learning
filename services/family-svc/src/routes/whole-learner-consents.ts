@@ -15,6 +15,9 @@
  *       Writes the canonical `consents` ledger THROUGH data-governance-svc's
  *       internal upsert (one ledger writer, canonical grant/revoke semantics,
  *       `policyVersion` = the active district version id) — never directly.
+ *   GET /api/family/learners/:learnerId/whole-learner/materials?topic=
+ *       → 200 the approved instruments and materials the learner could be
+ *         shown for the topic, projected WITHOUT answer keys (PPRA inspection).
  *
  * Authority: the learner read-policy engine with WHOLE_LEARNER_CONSENT_READ /
  * _WRITE (guardian `owner` or learner `self` only — teachers, caregivers and
@@ -27,15 +30,18 @@
  * here reads or sets it — the resolver in learning-svc owns serving.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   WHOLE_LEARNER_CONSENT_READ,
   WHOLE_LEARNER_CONSENT_WRITE,
   WHOLE_LEARNER_LEARNER_ACTOR_ROLE,
+  WHOLE_LEARNER_LITERACY_SCHEMA,
   WHOLE_LEARNER_SENSITIVE_TOPICS,
+  WHOLE_LEARNER_TOPIC_SCHEMAS,
   ageInYears,
   authorizeLearnerRead,
   consentRowsForTopic,
+  domainItems,
   evaluateConsentDecision,
   gradeBandForGradeLevel,
   isWholeLearnerGradeBand,
@@ -69,7 +75,7 @@ import { callInternalService } from "@aivo/security";
 import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { getWholeLearnerConsentsSchema, putWholeLearnerConsentSchema } from "./schemas.js";
+import { getWholeLearnerConsentsSchema, getWholeLearnerMaterialsSchema, putWholeLearnerConsentSchema } from "./schemas.js";
 
 type FamilyDb = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -379,6 +385,142 @@ async function writeConsentThroughGovernance(
   return { ok: true };
 }
 
+// ── PPRA inspection projection (never an answer key) ───────────────────────
+
+const TOPIC_LABELS: Record<WholeLearnerSensitiveTopic, string> = {
+  feelings_checkin: "Feelings check-ins",
+  mental_health_literacy: "Mental health literacy",
+  human_growth_puberty: "Human growth and puberty",
+  relationships_sexual_health: "Relationships and sexual health",
+  substance_use: "Substance use",
+  personal_safety_abuse_prevention: "Personal safety and abuse prevention",
+};
+
+const BAND_LABELS: Record<WholeLearnerGradeBand, string> = { k2: "K-2", g35: "3-5", g68: "6-8", g912: "9-12" };
+
+const MODE_LABELS: Record<WholeLearnerConsentMode, string> = {
+  notice_opt_out: "included after notice unless you opt out",
+  parent_opt_in_written: "your written opt-in is required first",
+  parent_opt_in_separate: "your separate written opt-in is required first",
+  not_permitted: "not permitted",
+};
+
+/**
+ * Neutral, factual English notice (the multilingual notice pipeline is a
+ * later package). Wording is always "under your district's policy" — never
+ * "compliant" (design §5).
+ */
+export function wholeLearnerNoticeText(args: {
+  topic: WholeLearnerSensitiveTopic;
+  offered: boolean;
+  band: WholeLearnerGradeBand | null;
+  version: number | null;
+  mode: WholeLearnerConsentMode | null;
+}): string {
+  const label = TOPIC_LABELS[args.topic];
+  if (!args.offered) {
+    return `Your district does not currently offer "${label}" to this learner under its whole-learner policy. Nothing on this topic is served, and there are no materials to inspect.`;
+  }
+  const band = args.band ? ` to learners in grades ${BAND_LABELS[args.band]}` : "";
+  const version = args.version != null ? ` (version ${args.version})` : "";
+  const mode = args.mode ? `; ${MODE_LABELS[args.mode]}` : "";
+  return `Your district offers "${label}"${band} under its whole-learner policy${version}${mode}. You can inspect the instruments and materials below exactly as a learner would see them; answer keys are never shown here. Nothing on this topic is served to the learner unless the decision shown on the consent screen allows it.`;
+}
+
+interface InspectionOption {
+  id: string;
+  label: string;
+}
+
+export interface InspectionInstrument {
+  schema: string;
+  itemKey: string;
+  version: number;
+  construct: string;
+  title: string;
+  prompt: string;
+  scale: string | null;
+  options: InspectionOption[];
+}
+
+export interface InspectionMaterial {
+  itemKey: string;
+  title: string;
+  summary: string;
+}
+
+type DomainItemRow = typeof domainItems.$inferSelect;
+
+/** Learner-visible options only: `{ id, label }` — never accepted maps, keys or scoring hints. */
+function projectOptions(payload: Record<string, unknown>): InspectionOption[] {
+  const raw = Array.isArray(payload.options) ? payload.options : [];
+  const out: InspectionOption[] = [];
+  for (const entry of raw) {
+    const o = asRecord(entry);
+    const id = str(o.id);
+    const label = str(o.label);
+    if (id && label) out.push({ id, label });
+  }
+  return out;
+}
+
+/** The item names bands (`gradeBands` / `bands` array or `gradeBand` string) → keep only the learner's; silent items belong to every band. */
+function itemFitsBand(payload: Record<string, unknown>, band: WholeLearnerGradeBand): boolean {
+  const list = Array.isArray(payload.gradeBands) ? payload.gradeBands : Array.isArray(payload.bands) ? payload.bands : null;
+  if (list) return list.some((b) => b === band);
+  const single = str(payload.gradeBand);
+  if (single) return single === band;
+  return true;
+}
+
+/** An approved bank row carries the topic: feelings schemas always; VIG-LIT only when sensitive AND `payload.policyTopic` names it. */
+function itemCarriesTopic(row: DomainItemRow, topic: WholeLearnerSensitiveTopic): boolean {
+  const schemas = WHOLE_LEARNER_TOPIC_SCHEMAS[topic] ?? [];
+  if (!schemas.includes(row.schema)) return false;
+  if (row.schema !== WHOLE_LEARNER_LITERACY_SCHEMA) return true;
+  const payload = asRecord(row.payload);
+  if (payload.sensitivity === "general") return false;
+  return payload.policyTopic === topic;
+}
+
+/**
+ * The inspection projection is an ALLOWLIST built field by field — the row's
+ * payload is never spread, so `acceptedAnswers`, `acceptedMaps`,
+ * `acceptedRegionIds`, `answer_key`, rubrics and scoring modes cannot leak.
+ */
+export function projectInstrument(row: DomainItemRow): InspectionInstrument {
+  const payload = asRecord(row.payload);
+  return {
+    schema: row.schema,
+    itemKey: row.itemKey,
+    version: row.version,
+    construct: row.construct,
+    title: str(payload.title) ?? str(payload.topic) ?? row.construct,
+    prompt: str(payload.prompt) ?? str(payload.info) ?? "",
+    scale: str(payload.scale),
+    options: projectOptions(payload),
+  };
+}
+
+export function projectMaterial(row: DomainItemRow): InspectionMaterial | null {
+  if (row.schema !== WHOLE_LEARNER_LITERACY_SCHEMA) return null;
+  const payload = asRecord(row.payload);
+  const summary = str(payload.info);
+  if (!summary) return null;
+  return { itemKey: row.itemKey, title: str(payload.topic) ?? row.construct, summary };
+}
+
+async function loadApprovedItemsForTopic(db: FamilyDb, topic: WholeLearnerSensitiveTopic, band: WholeLearnerGradeBand): Promise<DomainItemRow[]> {
+  const schemas = [...(WHOLE_LEARNER_TOPIC_SCHEMAS[topic] ?? [])];
+  if (!schemas.length) return [];
+  const rows = await db
+    .select()
+    .from(domainItems)
+    .where(and(eq(domainItems.status, "approved"), inArray(domainItems.schema, schemas)))
+    .orderBy(domainItems.itemKey, domainItems.version);
+  return rows.filter((row) => itemCarriesTopic(row, topic) && itemFitsBand(asRecord(row.payload), band));
+}
+
 // ── Routes ──────────────────────────────────────────────────────────────────
 
 export async function registerWholeLearnerConsentRoutes(app: FastifyInstance) {
@@ -495,5 +637,47 @@ export async function registerWholeLearnerConsentRoutes(app: FastifyInstance) {
     // 9. Re-read: the state the screen shows is what the ledger now holds.
     const after = await loadLearnerPolicyContext(db, { tenantId: ctx.tenantId, learnerId, now: new Date() });
     return reply.send(resolveTopicConsent(after, topic, viewer).wire);
+  });
+
+  app.get("/api/family/learners/:learnerId/whole-learner/materials", { schema: getWholeLearnerMaterialsSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const learnerId = (request.params as { learnerId: string }).learnerId;
+    const topic = (request.query as { topic?: unknown } | undefined)?.topic;
+    if (!isWholeLearnerSensitiveTopic(topic)) {
+      return sendTyped(reply, 400, "consent.invalid_topic", "topic must name one of the sensitive whole-learner topics", {
+        topics: [...WHOLE_LEARNER_SENSITIVE_TOPICS],
+      });
+    }
+    const decision = await authorizeLearnerRead(db, claims, learnerId, WHOLE_LEARNER_CONSENT_READ);
+    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
+    const viewer: Viewer = decision.via === "self" ? "learner" : "guardian";
+
+    const tenantId = await resolveLearnerTenantId(db, claims, learnerId);
+    const ctx = await loadLearnerPolicyContext(db, { tenantId: tenantId ?? "", learnerId });
+    const resolved = resolveTopicConsent(ctx, topic, viewer);
+    const offered = resolved.wire.offered && !!ctx.active && !!ctx.band;
+    const items = offered ? await loadApprovedItemsForTopic(db, topic, ctx.band as WholeLearnerGradeBand) : [];
+    const materials: InspectionMaterial[] = [];
+    for (const row of items) {
+      const material = projectMaterial(row);
+      if (material) materials.push(material);
+    }
+    return reply.send({
+      topic,
+      offered,
+      policyVersion: resolved.wire.policyVersion,
+      consentMode: resolved.wire.consentMode,
+      gradeBand: ctx.band,
+      noticeText: wholeLearnerNoticeText({
+        topic,
+        offered,
+        band: ctx.band,
+        version: offered ? ctx.active!.version : null,
+        mode: resolved.wire.consentMode,
+      }),
+      instruments: items.map(projectInstrument),
+      materials,
+    });
   });
 }

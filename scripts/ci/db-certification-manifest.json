@@ -519,7 +519,7 @@
         },
         {
           "file": "test/whole-learner-consents.test.ts",
-          "minCases": 12
+          "minCases": 13
         }
       ]
     },

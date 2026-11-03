@@ -3364,3 +3364,12 @@ export const putWholeLearnerConsentSchema = {
   body: { type: "object", additionalProperties: true },
   response: { 200: passthroughObject, ...wholeLearnerConsentErrors },
 } as const;
+
+export const getWholeLearnerMaterialsSchema = {
+  tags: ["Family"],
+  operationId: "getWholeLearnerMaterials",
+  summary: "GET /api/family/learners/:learnerId/whole-learner/materials?topic= — PPRA inspection of approved instruments and materials (no answer keys)",
+  params: learnerIdParam,
+  querystring: { type: "object", additionalProperties: true, properties: { topic: { type: "string" } } },
+  response: { 200: passthroughObject, ...wholeLearnerConsentErrors },
+} as const;
