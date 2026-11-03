@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 369,
+        "routes": 370,
         "apis": 283,
         "controls": 725
       },
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 105,
-        "registered": 105,
-        "controls": 292
+        "screens": 107,
+        "registered": 107,
+        "controls": 290
       }
     },
     "repo": {
-      "routes": 465,
+      "routes": 466,
       "apis": 308,
-      "screens": 105,
-      "controls": 1743
+      "screens": 107,
+      "controls": 1741
     }
   },
   "routes": [
