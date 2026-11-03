@@ -3521,7 +3521,9 @@
         "unavailableTitle": "Nous n'avons pas pu enregistrer cette réponse ici",
         "unavailableBody": "Les réponses déjà enregistrées sont conservées. Retourne à tes leçons et reprends à partir de là.",
         "leave": "Retour à mes leçons",
-        "awaitingRestoredBody": "Enregistré sur cet appareil. Vérification en cours."
+        "awaitingRestoredBody": "Enregistré sur cet appareil. Vérification en cours.",
+        "unscoredHereLabel": "Pas vérifié ici",
+        "unscoredHereBody": "Cette réponse ne peut pas être vérifiée pour le moment. Ton travail est conservé."
       },
       "responseMethod": {
         "title": "Comment veux-tu répondre ?",

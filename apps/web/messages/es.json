@@ -3521,7 +3521,9 @@
         "unavailableTitle": "No pudimos guardar esta respuesta aquí",
         "unavailableBody": "Las respuestas que ya guardaste se conservan. Vuelve a tus lecciones y continúa desde allí.",
         "leave": "Volver a mis lecciones",
-        "awaitingRestoredBody": "Guardado en este dispositivo. Comprobándolo ahora."
+        "awaitingRestoredBody": "Guardado en este dispositivo. Comprobándolo ahora.",
+        "unscoredHereLabel": "Sin revisar aquí",
+        "unscoredHereBody": "Esta respuesta no se puede revisar ahora mismo. Tu trabajo se conserva."
       },
       "responseMethod": {
         "title": "¿Cómo quieres responder?",

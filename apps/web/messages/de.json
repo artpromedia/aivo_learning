@@ -3521,7 +3521,9 @@
         "unavailableTitle": "Wir konnten diese Antwort hier nicht speichern",
         "unavailableBody": "Antworten, die du schon gespeichert hast, bleiben erhalten. Geh zurück zu deinen Lektionen und mach dort weiter.",
         "leave": "Zurück zu meinen Lektionen",
-        "awaitingRestoredBody": "Auf diesem Gerät gespeichert. Wird jetzt geprüft."
+        "awaitingRestoredBody": "Auf diesem Gerät gespeichert. Wird jetzt geprüft.",
+        "unscoredHereLabel": "Hier nicht geprüft",
+        "unscoredHereBody": "Diese Antwort kann gerade nicht geprüft werden. Deine Arbeit bleibt erhalten."
       },
       "responseMethod": {
         "title": "Wie möchtest du antworten?",

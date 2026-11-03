@@ -10,6 +10,11 @@
  * Mirrors learning-svc's answer route, including the adaptive continuation
  * (challenge practice steps trimmed after 2 solve-togethers → replacementSteps
  * + difficulty_adjusted event) and the Free-plan usage snapshot.
+ *
+ * BH-10 (fail closed): this runtime has NO domain scorer, so a request that
+ * carries `domainResponse`, or that lands on a domain-task step, is refused
+ * with a typed 409 `domain_task_requires_learning_svc` BEFORE the lock and
+ * before any write — never graded from `body.response`, never persisted.
  */
 import {
   ANSWER_KEY_COLLISION,
@@ -38,11 +43,13 @@ import { getShellSession, saveShell, shellOf, usageSnapshotFor, withLockedShell 
 import {
   ATTEMPT_EVENT_TYPE,
   AnswerReject,
+  DOMAIN_TASK_REQUIRES_LEARNING_SVC,
   ShellEventCollision,
   answerFaultPoint,
   answerInputDigest,
   answerReceiptFor,
   findShellEvent,
+  isDomainTaskAnswer,
   legacyReplay,
   recordShellEventStrict,
   replayCommittedAttempt,
@@ -54,6 +61,42 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const DOMAIN_TASK_REFUSAL_DETAIL =
+  "This runtime does not score domain tasks; the answer was not recorded. Submit it through learning-svc.";
+
+/**
+ * BH-10: the typed, non-graded refusal of a domain-task answer. Same
+ * envelope as the route's other typed 409s (`attempt_key_collision`):
+ * `retryable: false` on the error itself, so the client never loops the
+ * same key into the same refusal; `schema` is the operator diagnostic.
+ * Nothing was scored and nothing was written.
+ */
+function domainTaskRefusal(args: { sessionId: string; stepId: string; attemptKey: string; schema: string | null }) {
+  logEvent({
+    level: "warn",
+    msg: "lesson_shell.domain_task_refused_locally",
+    sessionId: args.sessionId,
+    stepId: args.stepId,
+    attemptKey: args.attemptKey,
+    schema: args.schema,
+  });
+  return NextResponse.json(
+    {
+      status: "error",
+      error: {
+        code: DOMAIN_TASK_REQUIRES_LEARNING_SVC,
+        message: DOMAIN_TASK_REFUSAL_DETAIL,
+        ref: `AIVO-409-${DOMAIN_TASK_REQUIRES_LEARNING_SVC}`,
+        retryable: false,
+        attemptKey: args.attemptKey,
+        stepId: args.stepId,
+        schema: args.schema,
+      },
+    },
+    { status: 409 },
+  );
+}
 
 export async function POST(req: Request, { params }: { params: Promise<{ sessionId: string }> }) {
   return guard(async () => {
@@ -82,8 +125,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
     }
     const shellData = shellOf(row);
     if (!shellData) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
-    if (!shellData.lesson.steps.some((st) => st.id === body.stepId)) {
+    const requestedStep = shellData.lesson.steps.find((st) => st.id === body.stepId);
+    if (!requestedStep) {
       return fail("unknown_step", `Unknown step: ${body.stepId}`, 404);
+    }
+    // BH-10 (fail closed): no domain scorer lives here. A domain response,
+    // or any answer on a domain-task step, is refused before the lock and
+    // before any write — never graded from `body.response` (a domain
+    // surface sends `{}`), never recorded, never replayed as a verdict.
+    if (isDomainTaskAnswer(requestedStep, body)) {
+      return domainTaskRefusal({
+        sessionId,
+        stepId: requestedStep.id,
+        attemptKey: body.clientEventId,
+        schema: body.domainResponse?.schema ?? requestedStep.domainTask?.schema ?? null,
+      });
     }
 
     // C04: ONE durable commit per attempt — the same contract as learning-svc.
@@ -106,6 +162,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         const { lesson, state: prior } = current;
         const step = lesson.steps.find((st) => st.id === body.stepId);
         if (!step) throw new AnswerReject(404, "unknown_step", `Unknown step: ${body.stepId}`);
+        // BH-10: the LOCKED lesson is the one that would be scored — a step a
+        // continuation replaced under us is checked again here, so no domain
+        // task is ever scored, replayed or recorded by this runtime.
+        if (isDomainTaskAnswer(step, body)) {
+          throw new AnswerReject(409, DOMAIN_TASK_REQUIRES_LEARNING_SVC, DOMAIN_TASK_REFUSAL_DETAIL);
+        }
 
         // 1. Replay by the durable attempt row: this key already committed.
         const priorAttempt = await findShellEvent(tx, sessionId, attemptKey);
@@ -315,6 +377,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         } satisfies AnswerCommit;
       });
     } catch (err) {
+      if (err instanceof AnswerReject && err.code === DOMAIN_TASK_REQUIRES_LEARNING_SVC) {
+        // The transaction aborted before any write: the same typed envelope
+        // as the pre-lock refusal, so the client sees ONE shape.
+        return domainTaskRefusal({ sessionId, stepId: body.stepId, attemptKey, schema: body.domainResponse?.schema ?? null });
+      }
       if (err instanceof AnswerReject) return fail(err.code, err.detail, err.status);
       if (err instanceof ShellEventCollision) {
         // The attempt-key namespace was pre-empted (a `<key>:verdict|…` slot
