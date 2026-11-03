@@ -1310,6 +1310,10 @@
         {
           "file": "tests/whole-learner-policy-resolution.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "tests/whole-learner-item-bank-policy-topic.test.ts",
+          "minCases": 1
         }
       ]
     },
