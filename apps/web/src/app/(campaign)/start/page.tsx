@@ -1,3 +1,4 @@
+import styles from "@/components/auth/InnerAuthShell.module.css";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
@@ -36,12 +37,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StartPage() {
   const vm = await getFamilyPricingViewModel();
   return (
-    <>
+    <div className={styles.surface}>
       <MarketingPageView route={PATH} />
       <StartHero vm={vm} />
       <JourneyStrip />
       <FreeVsPaid vm={vm} />
       <StartBand />
-    </>
+    </div>
   );
 }

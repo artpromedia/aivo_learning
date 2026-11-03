@@ -1,3 +1,4 @@
+import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
@@ -17,7 +18,7 @@ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
  */
 function InviteGate({ children }: { children: React.ReactNode }) {
   return (
-    <div data-testid="invite-gate">
+    <div data-testid="invite-gate" className={styles.surface}>
       {/* A flow row, not an overlay: the invite branches centre their own full-height
           stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
       <div className="flex justify-end px-4 pt-4">
@@ -67,7 +68,7 @@ export default async function AcceptInvitePage({
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (
           <InviteGate>
-            <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-lg bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+            <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-panel border border-default bg-card p-8 text-start">
               <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
               <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
                 {teamAccept("wrongAccountBody", {
@@ -75,7 +76,7 @@ export default async function AcceptInvitePage({
                   current: user.email,
                 })}
               </p>
-              <a href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="mt-5 inline-flex h-12 items-center justify-center  bg-primary px-5 font-extrabold text-white">
+              <a href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?token=${token}`)}`} className="mt-5 inline-flex h-12 items-center justify-center rounded-input bg-action px-5 font-extrabold text-white">
                 {teamAccept("wrongAccountCta")}
               </a>
             </div>

@@ -33,8 +33,8 @@ function inline(text: string, key: string): React.ReactNode {
       const label = inline(m[3], `${key}-${n}l`);
       out.push(
         internal
-          ? <Link key={`${key}-${n}`} href={href} className="font-semibold text-primary hover:underline">{label}</Link>
-          : <a key={`${key}-${n}`} href={href} className="font-semibold text-primary hover:underline" target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{label}</a>,
+          ? <Link key={`${key}-${n}`} href={href} className="font-semibold text-action hover:underline">{label}</Link>
+          : <a key={`${key}-${n}`} href={href} className="font-semibold text-action hover:underline" target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{label}</a>,
       );
     } else if (m[5] !== undefined) out.push(<em key={`${key}-${n}`} className="italic">{inline(m[5], `${key}-${n}i`)}</em>);
     last = re.lastIndex;
@@ -56,7 +56,7 @@ export interface ParsedLegal {
 }
 
 /** Parse a hand-off legal markdown doc into a title, meta line, section TOC, and styled body. */
-export function parseLegalMarkdown(md: string): ParsedLegal {
+export function parseLegalMarkdown(md: string, options: { tableRegionLabel?: string } = {}): ParsedLegal {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   let title = "";
   let meta = "";
@@ -108,7 +108,13 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
       const rows: string[][] = [];
       while (i < body.length && body[i].trim().startsWith("|")) { rows.push(splitRow(body[i].trim())); i++; }
       nodes.push(
-        <div key={k++} className="my-5 overflow-x-auto rounded-lg border border-[#EAE4F7]">
+        <div
+          key={k++}
+          tabIndex={0}
+          role={options.tableRegionLabel ? "region" : undefined}
+          aria-label={options.tableRegionLabel}
+          className="my-5 overflow-x-auto rounded-lg border border-[#EAE4F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--action-bg)]"
+        >
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="bg-[#F4F1FB]">
@@ -133,7 +139,7 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
       const quote: string[] = [];
       while (i < body.length && /^>\s?/.test(body[i].trim())) { quote.push(body[i].trim().replace(/^>\s?/, "")); i++; }
       nodes.push(
-        <div key={k++} className="my-5 rounded-r-lg border-l-[3px] border-primary bg-primary/[0.05] px-4 py-3 text-sm leading-relaxed text-[#3A3553]">
+        <div key={k++} className="my-5 rounded-r-lg border-l-[3px] border-action bg-[color-mix(in_srgb,var(--action-bg)_5%,transparent)] px-4 py-3 text-sm leading-relaxed text-[#3A3553]">
           {inline(quote.join(" "), `bq-${k}`)}
         </div>,
       );

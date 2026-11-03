@@ -9824,6 +9824,7 @@
       "versions": "{count} retained version(s) on file"
     },
     "accept": {
+      "guardianWelcomeTitle": "Welcome to Aivo Learning",
       "secure": "Secure invitation",
       "backToDashboard": "Back to dashboard",
       "invitedAs": "You’re invited as {role}",
@@ -27826,6 +27827,7 @@
       "whatChanged": "What changed in this version →",
       "allVersions": "All previous versions →",
       "onThisPage": "On this page",
+      "tableRegionLabel": "Scrollable table",
       "changesTitle": "Changes in version {version} · {date}"
     },
     "privacy": {

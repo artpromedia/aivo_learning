@@ -15085,6 +15085,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "欢迎使用 Aivo Learning",
       "actionError": "我们无法完成该操作。请重试。",
       "acceptCta": "接受并加入团队",
       "acceptedBody": "欢迎——您现在以 {role} 的身份支持 {learner}。已通知 {inviter}。",
@@ -27828,6 +27829,7 @@
       "whatChanged": "此版本的变更 →",
       "allVersions": "所有历史版本 →",
       "onThisPage": "本页目录",
+      "tableRegionLabel": "可滚动表格",
       "changesTitle": "版本 {version} 变更 · {date}"
     },
     "privacy": {

@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { authProviderMode } from "@/lib/auth/provider-mode";
-import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
+import { AuthAside } from "@/components/auth/AuthShell";
+import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
 import { ResetPasswordView } from "@/components/auth/ResetPasswordView";
 
 export default async function ResetPasswordPage({

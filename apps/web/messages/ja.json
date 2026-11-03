@@ -15085,6 +15085,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Aivo Learningへようこそ",
       "actionError": "完了できませんでした。もう一度お試しください。",
       "acceptCta": "承認してチームに参加",
       "acceptedBody": "ようこそ — あなたは{role}として{learner}を支援しています。{inviter}に通知されました。",
@@ -27828,6 +27829,7 @@
       "whatChanged": "このバージョンでの変更点 →",
       "allVersions": "すべての過去バージョン →",
       "onThisPage": "このページの内容",
+      "tableRegionLabel": "スクロール可能な表",
       "changesTitle": "バージョン {version} の変更点 · {date}"
     },
     "privacy": {

@@ -1,10 +1,11 @@
+import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AcceptInviteView } from "@/components/invite/AcceptInviteView";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
 import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { InviteAccept } from "@/components/auth/clerk/InviteAccept";
 
 export default async function AcceptInvitePage({
@@ -34,7 +35,7 @@ export default async function AcceptInvitePage({
     // the identity match server-side; mismatch offers sign-out/switch-account
     // and NEVER mutates the invitation.
     return (
-      <main className="auth-stage min-h-screen px-4 py-6 sm:py-10">
+      <main className={`${styles.surface} auth-stage min-h-screen px-4 py-6 sm:py-10`}>
         {/* This route lives OUTSIDE the (auth) group, so it mounts the auth-zone language
             control itself. A change re-renders in place; the invitation token in the path
             and the session both survive. */}
@@ -52,7 +53,7 @@ export default async function AcceptInvitePage({
   }
 
   return (
-    <div>
+    <div className={styles.surface}>
       {/* Flow row, not an overlay — same rationale as accept-invite's InviteGate. */}
       <div className="flex justify-end px-4 pt-4">
         <AuthLanguageControl />

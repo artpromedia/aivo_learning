@@ -15085,6 +15085,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Aivo Learning에 오신 것을 환영합니다",
       "actionError": "완료할 수 없습니다. 다시 시도하세요.",
       "acceptCta": "수락하고 팀에 참여하기",
       "acceptedBody": "환영합니다 — 이제 {role}(으)로 {learner}을(를) 지원하게 되었습니다. {inviter}님에게 알림이 전송되었습니다.",
@@ -27828,6 +27829,7 @@
       "whatChanged": "이 버전에서 달라진 점 →",
       "allVersions": "모든 이전 버전 →",
       "onThisPage": "이 페이지의 목차",
+      "tableRegionLabel": "스크롤 가능한 표",
       "changesTitle": "버전 {version} 변경 사항 · {date}"
     },
     "privacy": {

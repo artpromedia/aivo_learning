@@ -15085,6 +15085,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Bienvenue sur Aivo Learning",
       "actionError": "Nous n'avons pas pu finaliser cette action. Veuillez réessayer.",
       "acceptCta": "Accepter et rejoindre l'équipe",
       "acceptedBody": "Bienvenue — vous soutenez désormais {learner} en tant que {role}. {inviter} a été informé.",
@@ -27828,6 +27829,7 @@
       "whatChanged": "Ce qui a changé dans cette version →",
       "allVersions": "Toutes les versions précédentes →",
       "onThisPage": "Sur cette page",
+      "tableRegionLabel": "Tableau défilant",
       "changesTitle": "Modifications de la version {version} · {date}"
     },
     "privacy": {

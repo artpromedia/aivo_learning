@@ -15085,6 +15085,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "مرحبًا بك في Aivo Learning",
       "actionError": "تعذّر علينا إتمام ذلك. يرجى المحاولة مرة أخرى.",
       "acceptCta": "القبول والانضمام إلى الفريق",
       "acceptedBody": "مرحبًا — أنت الآن تدعم {learner} بصفتك {role}. تم إشعار {inviter}.",
@@ -27828,6 +27829,7 @@
       "whatChanged": "ما الذي تغيّر في هذا الإصدار ←",
       "allVersions": "جميع الإصدارات السابقة ←",
       "onThisPage": "في هذه الصفحة",
+      "tableRegionLabel": "جدول قابل للتمرير",
       "changesTitle": "التغييرات في الإصدار {version} · {date}"
     },
     "privacy": {

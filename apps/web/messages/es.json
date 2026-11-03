@@ -15085,6 +15085,7 @@
   },
   "team": {
     "accept": {
+      "guardianWelcomeTitle": "Te damos la bienvenida a Aivo Learning",
       "actionError": "No pudimos completar eso. Inténtalo de nuevo.",
       "acceptCta": "Aceptar y unirme al equipo",
       "acceptedBody": "Te damos la bienvenida: ahora apoyas a {learner} como {role}. Se ha notificado a {inviter}.",
@@ -27828,6 +27829,7 @@
       "whatChanged": "Qué cambió en esta versión →",
       "allVersions": "Todas las versiones anteriores →",
       "onThisPage": "En esta página",
+      "tableRegionLabel": "Tabla desplazable",
       "changesTitle": "Cambios en la versión {version} · {date}"
     },
     "privacy": {

@@ -16,7 +16,7 @@ import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="auth-stage min-h-screen px-4 py-6 sm:py-10">
+    <div className="theme-warm auth-stage min-h-screen px-4 py-6 sm:py-10">
       <div className="mx-auto flex w-full max-w-[1040px] justify-end pb-4">
         <AuthLanguageControl />
       </div>
