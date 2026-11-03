@@ -5,17 +5,30 @@ import { cleanup,fireEvent,render,screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { createP3Scene, P3_MODES } from "@aivo/content-pack";
 import { MathWorkbench } from "./MathWorkbench";
-import { P3_CATALOGS } from "./P3Messages";
+import ar from "../../../../../messages/ar.json";
 import en from "../../../../../messages/en.json";
 import de from "../../../../../messages/de.json";
+import es from "../../../../../messages/es.json";
+import fr from "../../../../../messages/fr.json";
+import hi from "../../../../../messages/hi.json";
+import ja from "../../../../../messages/ja.json";
+import ko from "../../../../../messages/ko.json";
+import pt from "../../../../../messages/pt.json";
+import zh from "../../../../../messages/zh.json";
+
+const CANONICAL_CATALOGS = { ar, de, en, es, fr, hi, ja, ko, pt, zh };
 
 afterEach(cleanup);
 function mount(mode:typeof P3_MODES[number],locale="en",locked=false){
   const scene=createP3Scene(mode,"9-12",key=>key);
   if(scene.bandActivity?.kind!=="mathlab") throw new Error("fixture");
   const submit=vi.fn();
-  const kit = locale === "de" ? de.learner.lesson.stage.kit : en.learner.lesson.stage.kit;
-  render(<NextIntlClientProvider locale={locale} messages={{learner:{lesson:{stage:{kit}}}}}><MathWorkbench activity={scene.bandActivity} register="g912" prompt={scene.prompt} locked={locked} onSubmit={submit}/></NextIntlClientProvider>);
+  const catalog = locale === "de" ? de : en;
+  const messages = {
+    learner: { lesson: { stage: { kit: catalog.learner.lesson.stage.kit } } },
+    learningPatterns: { p3: catalog.learningPatterns.p3 },
+  };
+  render(<NextIntlClientProvider locale={locale} messages={messages}><MathWorkbench activity={scene.bandActivity} register="g912" prompt={scene.prompt} locked={locked} onSubmit={submit}/></NextIntlClientProvider>);
   return submit;
 }
 describe("P3 workbench interactions",()=>{
@@ -57,9 +70,9 @@ describe("P3 workbench interactions",()=>{
     fireEvent.click(screen.getByRole("button",{name:"Send for checking"}));
     expect(submit).not.toHaveBeenCalled();
   });
-  it("ships all P3 keys in ten locale fragments without English fallbacks",()=>{
-    const keys=Object.keys(P3_CATALOGS.en.learningPatterns.p3);
-    expect(Object.keys(P3_CATALOGS)).toHaveLength(10);
-    for(const catalog of Object.values(P3_CATALOGS)) expect(Object.keys(catalog.learningPatterns.p3)).toEqual(keys);
+  it("keeps canonical P3 catalog keys aligned across ten locales",()=>{
+    const keys=Object.keys(CANONICAL_CATALOGS.en.learningPatterns.p3);
+    expect(Object.keys(CANONICAL_CATALOGS)).toHaveLength(10);
+    for(const catalog of Object.values(CANONICAL_CATALOGS)) expect(Object.keys(catalog.learningPatterns.p3)).toEqual(keys);
   });
 });

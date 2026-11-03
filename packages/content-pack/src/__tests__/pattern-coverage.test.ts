@@ -18,8 +18,8 @@ const generatedCatalogue = JSON.parse(
 
 describe("subject screen pattern coverage", () => {
   it("defines unique P-* records with the required coverage contract", () => {
-    expect(PATTERN_COVERAGE.length).toBe(102);
-    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(102);
+    expect(PATTERN_COVERAGE.length).toBe(111);
+    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(111);
     for (const pattern of PATTERN_COVERAGE) {
       expect(pattern.id).toMatch(/^P-[A-Z]+(?:-[A-Z]+)*$/);
       expect(pattern.name.length).toBeGreaterThan(0);
