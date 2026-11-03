@@ -1,8 +1,8 @@
-# AIVO Cookie Policy
+# Aivo Cookie Policy
 
-**Version:** 3.1 · **Last updated:** September 18, 2026
+**Version:** 3.2 · **Last updated:** November 2, 2026
 
-This Cookie Policy explains how **Aivo AI Learning Technologies Inc.** ("**AIVO**," "**we**," "**us**") uses cookies and similar technologies on aivolearning.com, app.aivolearning.com, help.aivolearning.com, and our mobile and tablet applications (together, the "**Services**"). It lists the technologies we actually use today, and it describes the choice you can make about optional measurement of our adult marketing pages. If our use changes, this policy changes first, and any technology that requires consent will not be set or activated until you have made that choice.
+This Cookie Policy explains how **Aivo AI Learning Technologies Inc.** ("**Aivo**," "**we**," "**us**") uses cookies and similar technologies on aivolearning.com, app.aivolearning.com, help.aivolearning.com, and our mobile and tablet applications (together, the "**Services**"). It lists the technologies we actually use today, and it describes the choice you can make about optional measurement of our adult marketing pages. If our use changes, this policy changes first, and any technology that requires consent will not be set or activated until you have made that choice.
 
 Read this together with our **[Privacy Policy](/privacy-policy)** and **[COPPA Compliance Notice](/coppa-compliance)**, which describes how we treat children's information differently.
 
@@ -11,7 +11,7 @@ Read this together with our **[Privacy Policy](/privacy-policy)** and **[COPPA C
 <a id="1"></a>
 ## 1. What These Technologies Are
 
-Where this policy uses the word "**cookie**," we mean any technology that stores or reads information on your device, including **HTTP cookies** (small text files), **HTML5 local and session storage**, and app **local storage** on mobile devices. Cookies may be **session** (deleted when you close your browser) or **persistent** (they remain until they expire or you delete them). Every cookie we set today is **first-party**, set by AIVO itself.
+Where this policy uses the word "**cookie**," we mean any technology that stores or reads information on your device, including **HTTP cookies** (small text files), **HTML5 local and session storage**, and app **local storage** on mobile devices. Cookies may be **session** (deleted when you close your browser) or **persistent** (they remain until they expire or you delete them). Every cookie we set today is **first-party**, set by Aivo itself.
 
 ---
 
@@ -28,7 +28,7 @@ We never use advertising, targeting, or third-party tracking technologies on any
 <a id="3"></a>
 ## 3. The Cookies We Set
 
-This is the complete list of cookies AIVO sets today. If we add a cookie, we update this list first.
+This is the complete list of cookies Aivo sets today. If we add a cookie, we update this list first.
 
 | Name | Type | Category | Data | Purpose | Duration | Surfaces |
 |---|---|---|---|---|---|---|

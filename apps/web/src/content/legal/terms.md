@@ -1,8 +1,8 @@
-# AIVO Terms of Service
+# Aivo Terms of Service
 
-**Version:** 2.2 · **Last updated:** September 18, 2026 · **Effective date:** September 18, 2026
+**Version:** 2.3 · **Last updated:** November 2, 2026 · **Effective date:** November 2, 2026
 
-These Terms of Service (the "**Terms**") are a binding agreement between you and **Aivo AI Learning Technologies Inc.**, a Delaware corporation ("**AIVO**," "**we**," "**us**," or "**our**") governing your access to and use of the AIVO website at aivolearning.com, the learning application at app.aivolearning.com, our mobile and tablet applications, any AIVO hardware we make available, and the related features, content, and services we provide (collectively, the "**Services**").
+These Terms of Service (the "**Terms**") are a binding agreement between you and **Aivo AI Learning Technologies Inc.**, a Delaware corporation ("**Aivo**," "**we**," "**us**," or "**our**") governing your access to and use of the Aivo website at aivolearning.com, the learning application at app.aivolearning.com, our mobile and tablet applications, any Aivo hardware we make available, and the related features, content, and services we provide (collectively, the "**Services**").
 
 > **READ CAREFULLY.** Section 18 contains a binding **arbitration agreement and class‑action waiver** (with a 30‑day opt‑out) that affect how disputes are resolved. Sections 15–16 contain important **warranty disclaimers** and **limitations of liability**.
 
@@ -36,7 +36,7 @@ By creating an account, clicking "I agree," or accessing or using the Services, 
 | **Subscription** | A paid plan billed on a recurring basis. |
 | **User Content** | Content you submit, upload, or generate through the Services, including questionnaire responses, messages to AI tutors, uploaded materials, and learner inputs. |
 | **AI‑Enabled Features** | Features relying on machine‑learning models, including the Virtual Brain and AI tutors. |
-| **AIVO Content** | Content, curricula, lessons, software, models, and materials provided by AIVO. |
+| **Aivo Content** | Content, curricula, lessons, software, models, and materials provided by Aivo. |
 
 ---
 
@@ -79,7 +79,7 @@ If your Account includes a Learner, you are responsible for supervising use, con
 
 When the Services are provided to Learners through a school/district:
 
-- the **school/district is the controller** of student education records under FERPA, and AIVO acts as its service provider and "school official" under the school's direction (see the **[FERPA Notice](/ferpa-compliance)**);
+- the **school/district is the controller** of student education records under FERPA, and Aivo acts as its service provider and "school official" under the school's direction (see the **[FERPA Notice](/ferpa-compliance)**);
 - the applicable **District Agreement/DPA** governs the institution's use, data handling, security, support, fees, and term, and **controls over these Terms** for that institution and its students' data;
 - the school/district is responsible for providing required parental notices and obtaining any consents required by law before enabling student use; and
 - School Personnel must use the Services only for legitimate educational purposes and in accordance with institutional policy.
@@ -93,7 +93,7 @@ Individual Parents and Learners on a School Account remain subject to these Term
 
 ### 6.1 Plans and pricing
 
-AIVO offers a **Free** plan and paid consumer plans, plus institutional plans under a District Agreement. Consumer plans are priced **per learner**. The **Free** plan costs **$0**, requires **no payment method**, is **not** a time‑limited trial, and does **not** convert to a paid plan on its own; you choose it during subscription selection and can stay on it. Paid consumer plans are billed per learner on a recurring basis; a **household with more than one paid learner** earns an automatic graduated multi‑learner discount that reduces price only and never changes a learner's included features. Optional **add‑ons** (for example, Aivo Focus) are selected separately and billed independently of the base plan. Current features, plan inclusions, seat counts, any trial length, and prices are shown on our pricing page and at checkout, and any household discount is shown as a server‑calculated amount at checkout. **Plans, features, and prices may change; the price and features in effect at your purchase or renewal apply.** We do not restate specific prices here, so this section never contradicts the live catalog.
+Aivo offers a **Free** plan and paid consumer plans, plus institutional plans under a District Agreement. Consumer plans are priced **per learner**. The **Free** plan costs **$0**, requires **no payment method**, is **not** a time‑limited trial, and does **not** convert to a paid plan on its own; you choose it during subscription selection and can stay on it. Paid consumer plans are billed per learner on a recurring basis; a **household with more than one paid learner** earns an automatic graduated multi‑learner discount that reduces price only and never changes a learner's included features. Optional **add‑ons** (for example, Aivo Focus) are selected separately and billed independently of the base plan. Current features, plan inclusions, seat counts, any trial length, and prices are shown on our pricing page and at checkout, and any household discount is shown as a server‑calculated amount at checkout. **Plans, features, and prices may change; the price and features in effect at your purchase or renewal apply.** We do not restate specific prices here, so this section never contradicts the live catalog.
 
 ### 6.2 Billing cycle and authorization
 
@@ -113,7 +113,7 @@ If you initiate a chargeback or payment dispute, we may suspend the Account pend
 
 ### 6.6 Cancellation
 
-You may cancel any time. **Cancel through the same channel you purchased from:** a web/app‑web Subscription through Account settings (or by contacting us); an App Store purchase through your Apple subscription settings; a Google Play purchase through your Google Play subscriptions. We route you to the correct place in‑product. **Cancellation stops future renewals and takes effect at the end of the current billing period;** you retain access until then. Because a store‑billed Subscription can only be cancelled through that store, deleting your AIVO account does not by itself stop an App Store or Google Play charge (see Section 20.1).
+You may cancel any time. **Cancel through the same channel you purchased from:** a web/app‑web Subscription through Account settings (or by contacting us); an App Store purchase through your Apple subscription settings; a Google Play purchase through your Google Play subscriptions. We route you to the correct place in‑product. **Cancellation stops future renewals and takes effect at the end of the current billing period;** you retain access until then. Because a store‑billed Subscription can only be cancelled through that store, deleting your Aivo account does not by itself stop an App Store or Google Play charge (see Section 20.1).
 
 ### 6.7 Refunds
 
@@ -133,7 +133,7 @@ Promotions, discounts, and referral credits are subject to additional posted ter
 
 ### 6.11 Add‑ons and feature availability
 
-Optional add‑ons (for example, **Aivo Focus**) are selected and billed separately from your base plan, and can be cancelled independently of it through the channel you purchased them from. A feature's availability can depend on the device and platform: where a feature such as Focus is offered on the web, it operates within the AIVO experience and is not a device‑level lock over the rest of the device. We describe each feature's actual scope where you enable it and do not promise capabilities a given device or platform does not support.
+Optional add‑ons (for example, **Aivo Focus**) are selected and billed separately from your base plan, and can be cancelled independently of it through the channel you purchased them from. A feature's availability can depend on the device and platform: where a feature such as Focus is offered on the web, it operates within the Aivo experience and is not a device‑level lock over the rest of the device. We describe each feature's actual scope where you enable it and do not promise capabilities a given device or platform does not support.
 
 ---
 
@@ -145,16 +145,16 @@ A paid plan may offer a free trial; the trial length in effect for a plan is sho
 ---
 
 <a id="8"></a>
-## 8. Hardware (AIVO Pad and Devices)
+## 8. Hardware (Aivo Pad and Devices)
 
-If AIVO provides hardware (such as a learning tablet/"AIVO Pad") under a separate order form or District Agreement, that order governs pricing, warranty, shipping, returns, repair, replacement, and return‑on‑termination. Unless the order says otherwise: hardware is provided "as is" except for any limited manufacturer or AIVO warranty expressly stated; title and risk of loss pass as set out in the order; and you must not modify, jailbreak, resell, or repurpose AIVO‑managed devices except as permitted. AIVO‑managed devices may receive remote updates and configuration necessary to operate and secure them.
+If Aivo provides hardware (such as a learning tablet/"Aivo Pad") under a separate order form or District Agreement, that order governs pricing, warranty, shipping, returns, repair, replacement, and return‑on‑termination. Unless the order says otherwise: hardware is provided "as is" except for any limited manufacturer or Aivo warranty expressly stated; title and risk of loss pass as set out in the order; and you must not modify, jailbreak, resell, or repurpose Aivo‑managed devices except as permitted. Aivo‑managed devices may receive remote updates and configuration necessary to operate and secure them.
 
 ---
 
 <a id="9"></a>
 ## 9. License to Use the Services
 
-Subject to these Terms and payment of applicable fees, AIVO grants you a limited, non‑exclusive, non‑transferable, non‑sublicensable, revocable license to access and use the Services and Documentation for your own personal, family, or institutional educational use. This license is for use, not ownership, and is subject to the restrictions in Section 10. All rights not expressly granted are reserved.
+Subject to these Terms and payment of applicable fees, Aivo grants you a limited, non‑exclusive, non‑transferable, non‑sublicensable, revocable license to access and use the Services and Documentation for your own personal, family, or institutional educational use. This license is for use, not ownership, and is subject to the restrictions in Section 10. All rights not expressly granted are reserved.
 
 ---
 
@@ -175,7 +175,7 @@ You agree **not** to, and not to permit any Authorized User or other person to:
 10. probe, scan, or test vulnerability except under our responsible‑disclosure process (see the **[Security page](/security)**);
 11. misuse AI‑Enabled Features, including attempting to elicit harmful or disallowed content, jailbreak or bypass safeguards, extract another user's data, or generate content that violates these Terms;
 12. use outputs of AI‑Enabled Features in any way that is deceptive, that misrepresents AI‑generated content as human, or that is otherwise prohibited by law; or
-13. remove, obscure, or alter proprietary notices, or misrepresent your affiliation with AIVO.
+13. remove, obscure, or alter proprietary notices, or misrepresent your affiliation with Aivo.
 
 We may investigate suspected violations and, using reasonable judgment and (where appropriate and consistent with child‑safety obligations) with notice, may remove content or suspend or terminate access. We may report unlawful activity, including suspected child sexual abuse material, to authorities as required by law.
 
@@ -186,11 +186,11 @@ We may investigate suspected violations and, using reasonable judgment and (wher
 
 ### 11.1 Ownership
 
-As between you and AIVO, **you (or your school) retain ownership of your User Content.** AIVO does not claim ownership of questionnaire responses, messages, uploads, or learner inputs.
+As between you and Aivo, **you (or your school) retain ownership of your User Content.** Aivo does not claim ownership of questionnaire responses, messages, uploads, or learner inputs.
 
 ### 11.2 License to operate the Services
 
-You grant AIVO a worldwide, non‑exclusive, royalty‑free, sublicensable‑only‑to‑our‑sub‑processors license to host, store, reproduce, process, adapt, and display User Content **solely to provide, secure, maintain, and support the Services for you** — including to generate and update the relevant Learner's Virtual Brain and to deliver AI‑tutor responses. This license **does not** permit AIVO to sell User Content, or to use User Content or Learner Information — or content derived from either, whether or not names or identifiers have been removed — to train, fine‑tune, or evaluate shared models or systems (AIVO's or any third party's), to build another Learner's experience, or for unrelated research or advertising. Uploaded materials confer only the limited rights needed to provide the authorized service to your Learner, never a shared‑training license, and a consent flag collected under an earlier version of the Services does not reinstate any excluded use. Our processing of personal information is governed by the **[Privacy Policy](/privacy-policy)**, **[COPPA Notice](/coppa-compliance)**, and **[FERPA Notice](/ferpa-compliance)**.
+You grant Aivo a worldwide, non‑exclusive, royalty‑free, sublicensable‑only‑to‑our‑sub‑processors license to host, store, reproduce, process, adapt, and display User Content **solely to provide, secure, maintain, and support the Services for you** — including to generate and update the relevant Learner's Virtual Brain and to deliver AI‑tutor responses. This license **does not** permit Aivo to sell User Content, or to use User Content or Learner Information — or content derived from either, whether or not names or identifiers have been removed — to train, fine‑tune, or evaluate shared models or systems (Aivo's or any third party's), to build another Learner's experience, or for unrelated research or advertising. Uploaded materials confer only the limited rights needed to provide the authorized service to your Learner, never a shared‑training license, and a consent flag collected under an earlier version of the Services does not reinstate any excluded use. Our processing of personal information is governed by the **[Privacy Policy](/privacy-policy)**, **[COPPA Notice](/coppa-compliance)**, and **[FERPA Notice](/ferpa-compliance)**.
 
 ### 11.3 Your responsibilities and warranties
 
@@ -198,7 +198,7 @@ You represent that you have the rights necessary to submit your User Content and
 
 ### 11.4 De‑identified and aggregated data
 
-AIVO may create and use **aggregated or de‑identified** data (that does not reasonably identify an individual) only to operate, secure, and report on the Services, consistent with the Privacy Policy and applicable student‑privacy law. De‑identification is not an exemption from Section 11.2: aggregated or de‑identified data is never a route into shared model training, another Learner's personalization, or external research, and the aggregate measures we use exclude Learner content, responses, and profiles. We do not attempt to re‑identify de‑identified data except to test our de‑identification.
+Aivo may create and use **aggregated or de‑identified** data (that does not reasonably identify an individual) only to operate, secure, and report on the Services, consistent with the Privacy Policy and applicable student‑privacy law. De‑identification is not an exemption from Section 11.2: aggregated or de‑identified data is never a route into shared model training, another Learner's personalization, or external research, and the aggregate measures we use exclude Learner content, responses, and profiles. We do not attempt to re‑identify de‑identified data except to test our de‑identification.
 
 ### 11.5 Backups and retention
 
@@ -213,7 +213,7 @@ You understand and agree that:
 
 - **AI outputs may be imperfect.** AI tutors and the Virtual Brain generate responses and recommendations that may sometimes be inaccurate, incomplete, outdated, or unsuitable for a particular learner. Adult supervision and professional judgment remain essential.
 - **No guaranteed outcomes.** We do not guarantee any particular educational result, score, skill gain, focus metric, or developmental outcome. Statistics, case studies, or testimonials describe past or representative experiences, not promised results.
-- **Not medical, clinical, diagnostic, or therapeutic services.** AIVO is an **educational tool**, not a medical device, and does **not** provide medical, psychological, diagnostic, behavioral‑health, special‑education evaluation, or therapeutic services or advice. Features that support IEP goals or adapt to a learner's profile are aids for parents and educators, not a substitute for evaluation, diagnosis, or treatment by qualified professionals. Always consult appropriate professionals regarding a learner's health, development, or special‑education needs, and do not disregard professional advice because of the Services.
+- **Not medical, clinical, diagnostic, or therapeutic services.** Aivo is an **educational tool**, not a medical device, and does **not** provide medical, psychological, diagnostic, behavioral‑health, special‑education evaluation, or therapeutic services or advice. Features that support IEP goals or adapt to a learner's profile are aids for parents and educators, not a substitute for evaluation, diagnosis, or treatment by qualified professionals. Always consult appropriate professionals regarding a learner's health, development, or special‑education needs, and do not disregard professional advice because of the Services.
 - **Human oversight.** AI‑Enabled Features support — they do not replace — the judgment of parents, teachers, and therapists, who retain control over a learner's program.
 - **How adaptation works.** The Aivo Adaptive Learning Engine adapts instruction using the individual Learner's current learning profile. Authorized syllabus and weekly lesson‑plan materials align topics with the Learner's classwork — through an optional supported LMS connection or a direct authorized upload, including for homeschooled, out‑of‑school, and non‑LMS learners. Teachers and parents do not need to approve each individual activity the engine serves; oversight is at the program level, alongside the statutory IEP, consent, and profile‑correction responsibilities described in our policies.
 
@@ -226,13 +226,13 @@ We may offer Beta Features "as is," without warranty, and may modify or disconti
 <a id="13"></a>
 ## 13. Intellectual Property
 
-### 13.1 AIVO's rights
+### 13.1 Aivo's rights
 
-The Services and all AIVO Content — software, models, curricula, lessons, text, graphics, logos, designs, and the "AIVO," "Virtual Brain," and related marks — are owned by AIVO or its licensors and protected by intellectual‑property laws. Except for the limited license in Section 9, no rights are granted to you.
+The Services and all Aivo Content — software, models, curricula, lessons, text, graphics, logos, designs, and the "AIVO," "Virtual Brain," and related marks — are owned by Aivo or its licensors and protected by intellectual‑property laws. Except for the limited license in Section 9, no rights are granted to you.
 
 ### 13.2 Feedback
 
-If you send suggestions or feedback, you grant AIVO a perpetual, irrevocable, worldwide, royalty‑free license to use it without restriction or obligation to you.
+If you send suggestions or feedback, you grant Aivo a perpetual, irrevocable, worldwide, royalty‑free license to use it without restriction or obligation to you.
 
 ### 13.3 Copyright complaints (DMCA)
 
@@ -243,14 +243,14 @@ If you believe content on the Services infringes your copyright, send a notice t
 <a id="14"></a>
 ## 14. Third‑Party and Integrated Services
 
-The Services may integrate with or link to third‑party services (e.g., Google, Clever, ClassLink, payment processors). Your use of those services is governed by their own terms and privacy policies; AIVO is not responsible for and does not endorse them. We may modify or discontinue integrations at any time.
+The Services may integrate with or link to third‑party services (e.g., Google, Clever, ClassLink, payment processors). Your use of those services is governed by their own terms and privacy policies; Aivo is not responsible for and does not endorse them. We may modify or discontinue integrations at any time.
 
 ---
 
 <a id="15"></a>
 ## 15. Disclaimers of Warranties
 
-EXCEPT AS EXPRESSLY STATED IN A SEPARATE SIGNED AGREEMENT, THE SERVICES AND ALL CONTENT ARE PROVIDED **"AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND**, EXPRESS, IMPLIED, OR STATUTORY. TO THE FULLEST EXTENT PERMITTED BY LAW, AIVO DISCLAIMS ALL IMPLIED WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON‑INFRINGEMENT, AND WARRANTIES ARISING FROM COURSE OF DEALING OR USAGE OF TRADE. AIVO DOES NOT WARRANT THAT THE SERVICES WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR‑FREE, OR FREE OF HARMFUL COMPONENTS, OR THAT AI OUTPUTS WILL BE ACCURATE OR SUITABLE FOR ANY PURPOSE.
+EXCEPT AS EXPRESSLY STATED IN A SEPARATE SIGNED AGREEMENT, THE SERVICES AND ALL CONTENT ARE PROVIDED **"AS IS" AND "AS AVAILABLE," WITHOUT WARRANTIES OF ANY KIND**, EXPRESS, IMPLIED, OR STATUTORY. TO THE FULLEST EXTENT PERMITTED BY LAW, Aivo DISCLAIMS ALL IMPLIED WARRANTIES, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON‑INFRINGEMENT, AND WARRANTIES ARISING FROM COURSE OF DEALING OR USAGE OF TRADE. Aivo DOES NOT WARRANT THAT THE SERVICES WILL BE UNINTERRUPTED, TIMELY, SECURE, ERROR‑FREE, OR FREE OF HARMFUL COMPONENTS, OR THAT AI OUTPUTS WILL BE ACCURATE OR SUITABLE FOR ANY PURPOSE.
 
 Some jurisdictions do not allow certain warranty exclusions, so parts of the above may not apply to you, and you may have additional non‑waivable rights under local law.
 
@@ -261,8 +261,8 @@ Some jurisdictions do not allow certain warranty exclusions, so parts of the abo
 
 TO THE FULLEST EXTENT PERMITTED BY LAW:
 
-- **No indirect damages.** AIVO AND ITS OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, AND SUPPLIERS WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR LOSS OF PROFITS, REVENUE, DATA, GOODWILL, OR EDUCATIONAL OUTCOMES, ARISING OUT OF OR RELATING TO THE SERVICES, EVEN IF ADVISED OF THE POSSIBILITY.
-- **Liability cap.** AIVO'S TOTAL CUMULATIVE LIABILITY ARISING OUT OF OR RELATING TO THE SERVICES WILL NOT EXCEED THE GREATER OF (A) THE AMOUNTS YOU PAID AIVO FOR THE SERVICES IN THE **TWELVE (12) MONTHS** BEFORE THE EVENT GIVING RISE TO THE CLAIM, OR (B) **ONE HUNDRED U.S. DOLLARS ($100)**.
+- **No indirect damages.** Aivo AND ITS OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, AND SUPPLIERS WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR LOSS OF PROFITS, REVENUE, DATA, GOODWILL, OR EDUCATIONAL OUTCOMES, ARISING OUT OF OR RELATING TO THE SERVICES, EVEN IF ADVISED OF THE POSSIBILITY.
+- **Liability cap.** Aivo'S TOTAL CUMULATIVE LIABILITY ARISING OUT OF OR RELATING TO THE SERVICES WILL NOT EXCEED THE GREATER OF (A) THE AMOUNTS YOU PAID Aivo FOR THE SERVICES IN THE **TWELVE (12) MONTHS** BEFORE THE EVENT GIVING RISE TO THE CLAIM, OR (B) **ONE HUNDRED U.S. DOLLARS ($100)**.
 
 These limitations apply regardless of the theory of liability and even if a remedy fails of its essential purpose. **They do not limit liability that cannot be limited under applicable law** (for example, certain non‑waivable consumer rights, or liability for gross negligence, fraud, or willful misconduct, where applicable). For institutional customers, the limitation and indemnity terms of the **District Agreement control**.
 
@@ -271,7 +271,7 @@ These limitations apply regardless of the theory of liability and even if a reme
 <a id="17"></a>
 ## 17. Indemnification
 
-To the extent permitted by law, you will indemnify and hold harmless AIVO and its officers, directors, employees, and agents from third‑party claims, damages, liabilities, and reasonable expenses (including attorneys' fees) arising out of (a) your misuse of the Services, (b) your violation of these Terms or applicable law, or (c) User Content you submit in violation of these Terms or the rights of others. This Section does not apply to claims arising from AIVO's own breach, or to the extent prohibited by law (including limits on indemnification by public institutions, whose obligations are governed by the District Agreement).
+To the extent permitted by law, you will indemnify and hold harmless Aivo and its officers, directors, employees, and agents from third‑party claims, damages, liabilities, and reasonable expenses (including attorneys' fees) arising out of (a) your misuse of the Services, (b) your violation of these Terms or applicable law, or (c) User Content you submit in violation of these Terms or the rights of others. This Section does not apply to claims arising from Aivo's own breach, or to the extent prohibited by law (including limits on indemnification by public institutions, whose obligations are governed by the District Agreement).
 
 ---
 
@@ -286,15 +286,15 @@ Before filing a claim, contact **legal@aivolearning.com** with a description of 
 
 ### 18.2 Agreement to arbitrate
 
-If unresolved, you and AIVO agree that any dispute arising out of or relating to these Terms or the Services will be resolved by **binding individual arbitration** administered by a recognized arbitration provider (for example, the American Arbitration Association) under its consumer arbitration rules, rather than in court, except as provided below. The **Federal Arbitration Act** governs interpretation and enforcement of this Section. The arbitrator decides all issues except that a court decides the enforceability of the class‑action waiver in Section 18.4.
+If unresolved, you and Aivo agree that any dispute arising out of or relating to these Terms or the Services will be resolved by **binding individual arbitration** administered by a recognized arbitration provider (for example, the American Arbitration Association) under its consumer arbitration rules, rather than in court, except as provided below. The **Federal Arbitration Act** governs interpretation and enforcement of this Section. The arbitrator decides all issues except that a court decides the enforceability of the class‑action waiver in Section 18.4.
 
 ### 18.3 Arbitration procedure and fees
 
-Arbitration will be conducted by a neutral arbitrator; the seat/location will be **New Castle County, Delaware**, or, at your election, your home county for in‑person hearings, or by video/telephone where the rules allow. AIVO will pay arbitration filing and arbitrator fees for claims under the threshold set by the provider's consumer rules, except where your claim is determined to be frivolous. Each party otherwise bears its own attorneys' fees unless a statute or the arbitrator provides otherwise.
+Arbitration will be conducted by a neutral arbitrator; the seat/location will be **New Castle County, Delaware**, or, at your election, your home county for in‑person hearings, or by video/telephone where the rules allow. Aivo will pay arbitration filing and arbitrator fees for claims under the threshold set by the provider's consumer rules, except where your claim is determined to be frivolous. Each party otherwise bears its own attorneys' fees unless a statute or the arbitrator provides otherwise.
 
 ### 18.4 Class‑action and jury‑trial waiver
 
-To the extent permitted by law, disputes will be resolved only on an **individual basis**, and **you and AIVO waive the right to a jury trial and to participate in any class, collective, consolidated, or representative action.** The arbitrator may not consolidate claims or preside over a class proceeding.
+To the extent permitted by law, disputes will be resolved only on an **individual basis**, and **you and Aivo waive the right to a jury trial and to participate in any class, collective, consolidated, or representative action.** The arbitrator may not consolidate claims or preside over a class proceeding.
 
 ### 18.5 Exceptions
 
@@ -322,11 +322,11 @@ These Terms are governed by the laws of the **State of Delaware**, without regar
 
 ### 20.1 By you
 
-You may stop using the Services and delete your Account at any time through Account settings or by contacting us, subject to our retention obligations in the Privacy Policy. **Deleting your Account is not the same as cancelling a paid Subscription.** If you bought a Subscription through the App Store or Google Play, you must cancel it in that store (Section 6.6); otherwise the store may keep charging you even after your AIVO data is deleted. We tell you this in the deletion flow and link you to the right cancellation route for your purchase.
+You may stop using the Services and delete your Account at any time through Account settings or by contacting us, subject to our retention obligations in the Privacy Policy. **Deleting your Account is not the same as cancelling a paid Subscription.** If you bought a Subscription through the App Store or Google Play, you must cancel it in that store (Section 6.6); otherwise the store may keep charging you even after your Aivo data is deleted. We tell you this in the deletion flow and link you to the right cancellation route for your purchase.
 
-### 20.2 By AIVO
+### 20.2 By Aivo
 
-We may suspend or terminate access, with or without notice, if (a) you breach these Terms, (b) your use poses a risk to other users or to AIVO, (c) required by law or to address fraud/security, or (d) we discontinue the Services. Where feasible and consistent with child‑safety obligations, we will give notice and an opportunity to cure. If we terminate a paid plan **without cause**, we will provide a **pro‑rata refund of prepaid, unused fees**.
+We may suspend or terminate access, with or without notice, if (a) you breach these Terms, (b) your use poses a risk to other users or to Aivo, (c) required by law or to address fraud/security, or (d) we discontinue the Services. Where feasible and consistent with child‑safety obligations, we will give notice and an opportunity to cure. If we terminate a paid plan **without cause**, we will provide a **pro‑rata refund of prepaid, unused fees**.
 
 ### 20.3 Effect of termination
 
@@ -392,8 +392,8 @@ Minneapolis, MN 55413, USA
 | **Payment fails** | We retry the charge over a bounded recovery window, notify you at the address on the Account, and may suspend or downgrade access until payment succeeds. Nothing is silently escalated: you can always see and fix the payment state in billing settings. |
 | **Card expired** | We may use account‑updater services to obtain new card details where available; otherwise we notify you to update payment. |
 | **Annual plan, early cancellation** | Access continues to the end of the prepaid annual term; no partial refund except where required or stated. |
-| **Termination by AIVO without cause** | Pro‑rata refund of prepaid, unused fees. |
-| **Termination by AIVO for your breach** | No refund, to the extent permitted by law. |
+| **Termination by Aivo without cause** | Pro‑rata refund of prepaid, unused fees. |
+| **Termination by Aivo for your breach** | No refund, to the extent permitted by law. |
 | **Price increase** | Communicated before your next renewal; applies only after the notice period; cancel before it takes effect to avoid it. |
 | **Tax changes** | Applicable taxes are added based on your billing location and may change with law. |
 | **Chargeback initiated** | Account may be suspended pending resolution; please contact us first to resolve. |
@@ -420,7 +420,7 @@ This Annex supplements Section 18 and applies if **25 or more** demands for arbi
 | **Account sharing** | Sharing one Account's credentials across unrelated families | A parent managing multiple linked Learners in one family Account |
 | **Age gating** | Helping a child under 13 create an Account without parental consent | A parent creating and supervising a child's Account |
 | **AI features** | Attempting to jailbreak safeguards, extract another user's data, or generate disallowed content | Using AI tutors for the learner's own educational support |
-| **Automated access** | Scraping content or running bots against the Services | Using documented, AIVO‑approved integrations |
+| **Automated access** | Scraping content or running bots against the Services | Using documented, Aivo‑approved integrations |
 | **Security testing** | Unsanctioned scanning or exploitation | Reporting a vulnerability via the responsible‑disclosure process |
 | **Content** | Uploading unlawful, harassing, or infringing material | Uploading learning materials you have the right to use |
 | **Competitive use** | Using the Services to build or train a competing product/model | Internal evaluation of fit for your family or school |

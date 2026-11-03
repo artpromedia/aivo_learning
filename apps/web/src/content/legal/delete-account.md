@@ -1,8 +1,8 @@
-# Delete Your AIVO Account and Data
+# Delete Your Aivo Account and Data
 
-**Version:** 1.1 · **Last updated:** August 15, 2026
+**Version:** 1.2 · **Last updated:** November 2, 2026
 
-This page explains how to request deletion of your **AIVO** account and the data associated with it. AIVO is the AI‑powered adaptive learning platform operated by **Aivo AI Learning Technologies Inc.** ("AIVO," "we," "us"), published on Google Play and the App Store as **AIVO Learning**. These steps apply to accounts created in the AIVO mobile apps and at aivolearning.com.
+This page explains how to request deletion of your **Aivo** account and the data associated with it. Aivo is the AI‑powered adaptive learning platform operated by **Aivo AI Learning Technologies Inc.** ("Aivo," "we," "us"), published on Google Play and the App Store as **Aivo Learning**. These steps apply to accounts created in the Aivo mobile apps and at aivolearning.com.
 
 If your account was created for you by a school or district, some records may be controlled by that organization — see [School- and district-managed accounts](#4) below.
 
@@ -13,12 +13,12 @@ If your account was created for you by a school or district, some records may be
 
 The fastest way to request deletion is from inside the app or website where you are signed in:
 
-1. Sign in to AIVO as the parent or account owner.
+1. Sign in to Aivo as the parent or account owner.
 2. Open **Settings → Account**.
 3. Select **Delete account** and type the confirmation word shown.
 4. Submit the request. It is queued immediately, you see its status on the same screen (with the option to cancel while it is still pending), and the erasure of your account and the learner profiles you manage is carried out under our verified deletion workflow and completed within **30 days** (see [Retention period](#12)).
 
-The same flow is available in the AIVO Learning mobile app under **Settings → Delete account**. If you want only a specific learner profile removed — not the whole account — email us as described in Section 2, or ask your school or district administrator for school-managed learners (Section 5).
+The same flow is available in the Aivo Learning mobile app under **Settings → Delete account**. If you want only a specific learner profile removed — not the whole account — email us as described in Section 2, or ask your school or district administrator for school-managed learners (Section 5).
 
 Teachers, therapists, and caregivers can request deletion of their own professional account the same way, from the mobile app's **Settings → Delete account** (parents can also use the website's Settings). Deleting a professional account removes that person's access and their profile; it does not delete a learner's records, which belong to the learner's family or school.
 
@@ -60,7 +60,7 @@ Deleting your account is **permanent** and is separate from cancelling a subscri
 <a id="4"></a>
 ## 5. School- and district-managed accounts
 
-If a learner's account is provided and managed by a school or district, that organization is the controller of the education records. In that case, submit the deletion request to your school or district administrator, who can action it in the AIVO admin console or ask us to. We will assist the organization and will confirm completion.
+If a learner's account is provided and managed by a school or district, that organization is the controller of the education records. In that case, submit the deletion request to your school or district administrator, who can action it in the Aivo admin console or ask us to. We will assist the organization and will confirm completion.
 
 <a id="5"></a>
 ## 6. Contact
