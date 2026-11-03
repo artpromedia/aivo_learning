@@ -93,7 +93,7 @@ const SCENE_SERVER_HELD_ANSWER_FIELDS: Record<SceneAnswer["kind"], readonly stri
   placement: [],
   echo: [],
   range: ["tolerance"],
-  values: ["expected"],
+  values: ["expected", "proofGraph"],
   goal: [],
   none: [],
 };
