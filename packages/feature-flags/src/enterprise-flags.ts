@@ -134,6 +134,14 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Default OFF. Disabling stops new bindings only; already-bound sessions
   // keep scoring, drafts and receipts (work is preserved).
   taskSupportBinding: "AIVO_FEATURE_TASK_SUPPORT_BINDING",
+  // P8 whole-learner HEALTH and SEL content (Harmony HAR-* and Vigor VIG-*
+  // families) — the release gate. Default OFF everywhere: learning-svc
+  // serves no health/SEL task to any tenant, whatever the district's
+  // approval says, and records any answer to one neutrally. ON only after
+  // the content is signed off; the sensitive subset (VIG-LIT sensitivity !=
+  // general, the feelings check-ins) additionally needs the district's
+  // approval in district_settings.feature_overrides.
+  wholeLearnerHealthSel: "AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -396,6 +404,7 @@ export function resolveEnterpriseFlags(
     offlineLearningPackages: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.offlineLearningPackages, false),
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
+    wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
@@ -1063,6 +1072,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "learning-svc lesson-shell prepare (task-support@v1). ON: one APPROVED domain item (NOVA-WP / LANG-SENT / LANG-TENSE) whose alignment matches the lesson's own skill code, subject, grade band and reviewed target language is bound into the lesson, scored per dimension. OFF (default): nothing new is bound; sessions already bound keep their drafts, supports and receipts. Unapproved (in_review) items never bind regardless of this flag.",
     surface: "ux",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  wholeLearnerHealthSel: {
+    key: "wholeLearnerHealthSel",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel,
+    label: "P8 whole-learner health & SEL content (release gate)",
+    description:
+      "learning-svc lesson-shell serve + answer gate for the P8 Harmony (HAR-*) and Vigor (VIG-*) families. OFF (default): no health/SEL task is serialized to any client for any tenant, whatever the district's approval says — a stored step is served as a neutral placeholder and an answer to it is recorded neutrally (never scored, work kept). ON: the families serve; the sensitive subset (VIG-LIT sensitivity != general, the feelings check-ins) still requires the district's approval in district_settings.feature_overrides.wholeLearnerSensitiveContent — content-asserted payload.districtApproved is never trusted. Flip only after the health/SEL content is signed off.",
+    surface: "ux",
+    riskBand: "high",
     defaultValue: false,
   },
 };

@@ -123,7 +123,11 @@ export type LessonRunAuditEventType =
   // (drain worker; those two append through @aivo/db directly).
   | "WHOLE_LEARNER_SHARE_REQUESTED"
   | "WHOLE_LEARNER_SHARE_DELIVERED"
-  | "WHOLE_LEARNER_SHARE_FAILED";
+  | "WHOLE_LEARNER_SHARE_FAILED"
+  // BH-09: an answer reached a P8 task the trusted policy withholds now
+  // (release flag OFF, or the district's approval revoked mid-task) —
+  // recorded neutrally, never scored, never re-served.
+  | "WHOLE_LEARNER_TASK_WITHHELD";
 
 export interface EmitLessonAuditInput {
   db: any;

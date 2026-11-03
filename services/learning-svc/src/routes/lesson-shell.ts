@@ -187,6 +187,12 @@ import {
 } from "../services/whole-learner-safety.js";
 import { requestWholeLearnerShare } from "../services/whole-learner-share.js";
 import {
+  wholeLearnerServePolicy,
+  wholeLearnerStepGate,
+  withholdWholeLearnerStepList,
+  withholdWholeLearnerSteps,
+} from "../services/whole-learner-policy.js";
+import {
   resolveInstructionalLanguageState,
   type InstructionalLanguageState,
 } from "../services/instructional-locale.js";
@@ -1461,7 +1467,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(await hydrate(replaySession.shell.lesson), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await wholeLearnerServePolicy(db, tenantId)), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           entry: replaySession.shell.entry ?? null,
@@ -1594,7 +1600,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(await hydrate(existingShell.lesson), existingShell.renderProfile),
+            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await wholeLearnerServePolicy(db, tenantId)), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
             stepIndex: existingShell.state.stepIndex ?? 0,
@@ -1970,7 +1976,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const resumedQuarantine = (await activeQuarantinesFor(db, { contentVersion: resumedContentVersion }))[0] ?? null;
         return state("ready", {
           sessionId: row.id,
-          lesson: projectLessonForClient(await hydrate(resumed.lesson), resumed.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await wholeLearnerServePolicy(db, tenantId)), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -4110,7 +4116,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(await hydrate(composed.lesson), adaptation.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await wholeLearnerServePolicy(db, tenantId)), adaptation.renderProfile),
       stepIndex: 0,
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
@@ -4320,6 +4326,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // mastery/stars delta, no hint reveal. It advances like a non-graded
         // (accepted) step.
         const domainUnscored = body.domainResponse != null && !taskAttempt;
+        // BH-09 (P8 district approval + release flag, answer time): the same
+        // trusted policy that decides what the wire serves decides what an
+        // answer may score. A step the policy withholds NOW — the release
+        // flag OFF, or the district's approval of a sensitive task revoked
+        // mid-task — is recorded neutrally: the learner's work is kept on the
+        // attempt row, nothing is scored or shared, the step is applied so
+        // it is never re-served. Safety screening (below) still runs on any
+        // text that reached the server.
+        const servePolicy = await wholeLearnerServePolicy(tx, scope.tenantId);
+        const withheld = wholeLearnerStepGate(step, servePolicy);
+        if (withheld) {
+          request.log.info(
+            { event: "whole_learner.task_withheld", sessionId, stepId: step.id, schema: step.domainTask?.schema ?? null, reason: withheld.reason, policySource: servePolicy.source },
+            "whole-learner task withheld at answer time: recorded neutrally, never scored",
+          );
+          await emitLessonAudit({
+            db: tx,
+            request,
+            eventType: "WHOLE_LEARNER_TASK_WITHHELD",
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            details: { stepId: step.id, attemptKey, schema: step.domainTask?.schema ?? null, reason: withheld.reason, policySource: servePolicy.source, policyVersion: servePolicy.version },
+          });
+        }
         // abc-design §A: a domain response carrying an approved banked
         // itemRef goes through the scorer registry; only correct/incorrect
         // feed mastery (via the same evidence path graded steps use —
@@ -4391,7 +4422,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
         let bankedScore: DomainScoreOutcome | null = null;
-        if (domainUnscored && step.domainTask?.itemRef && submittedDomainResponse) {
+        if (!withheld && domainUnscored && step.domainTask?.itemRef && submittedDomainResponse) {
           // The scorer reads the bare value; the envelope's declared schema
           // (and the step's) must match the item's before anything is
           // scored. The full envelope is what the response row keeps.
@@ -4427,7 +4458,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             priorNotYet: Math.max(0, notYetCount - 1),
           });
         }
-        const outcome = taskAttempt
+        const outcome = withheld
+          // BH-09: neutral — no verdict, no deltas, no hint; applied so the
+          // withheld task is never re-served.
+          ? { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          : taskAttempt
           ? taskAttempt.outcome
           : domainUnscored
           ? bankedScore?.feedsMastery
@@ -4532,6 +4567,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // BH-03: the attempt row names the withheld paths and the policy
             // version — the text at those paths is already gone above.
             ...(safetyRouted ? { safetyRoute: { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } } : {}),
+            // BH-09: the work is kept here, with why it was never scored.
+            ...(withheld ? { wholeLearner: { withheld: withheld.reason, policySource: servePolicy.source, policyVersion: servePolicy.version } } : {}),
             // P12/P13: the revisions this attempt was rendered under — an old
             // offline attempt stays attributable to them and never rewrites
             // the newer plan.
@@ -4612,7 +4649,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // worker — after confirming each adult's read authority — moves it
         // to delivered. The summary is the persisted (safety-redacted) copy.
         const wholeLearnerShare =
-          wholeLearnerScreen?.screen.shareWithAdult && submittedDomainResponse
+          !withheld && wholeLearnerScreen?.screen.shareWithAdult && submittedDomainResponse
             ? await requestWholeLearnerShare(tx, {
                 tenantId: scope.tenantId,
                 learnerId: scope.learnerId,
@@ -4642,7 +4679,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A banked-scored result reports its real validity (valid for
         // correct/incorrect; the scorer's result code otherwise); only an
         // unbanked/recorded response keeps scorer_pending.
-        const domainValidity = taskAttempt
+        const domainValidity = withheld
+          ? { validity: "unscored" as const, reasonCode: withheld.reason, countsTowardMastery: false }
+          : taskAttempt
           ? taskAttempt.validity
           : domainUnscored && bankedScore
             ? bankedScore.feedsMastery
@@ -4679,7 +4718,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
-            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps, current.renderProfile) : null,
+            replacementSteps: replacementSteps ? projectStepsForClient(withholdWholeLearnerStepList(replacementSteps, servePolicy), current.renderProfile) : null,
             usage: null,
             receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
             replayed: false,
@@ -4954,7 +4993,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? projectStepsForClient(shellData.lesson.steps.slice(startIdx), shellData.renderProfile)
+                  ? projectStepsForClient(withholdWholeLearnerStepList(shellData.lesson.steps.slice(startIdx), await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile)
                   : null,
               learnerMessage: decision.learnerMessage,
               planVersion: ledger.planVersion,
@@ -5049,7 +5088,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           replayed: false,
           revision: revisionBody(revisionRow),
           support: supportText ? { kind: decision.action, text: supportText } : null,
-          replacementSteps: remaining ? projectStepsForClient(remaining, shellData.renderProfile) : null,
+          replacementSteps: remaining ? projectStepsForClient(withholdWholeLearnerStepList(remaining, await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile) : null,
           learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
           // What the client may offer next (honest, from the decision).
           nextActions:
@@ -6511,7 +6550,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: projectLessonForClient(shellData.lesson, shellData.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(shellData.lesson, await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),
@@ -6933,7 +6972,7 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectStepsForClient(lesson.steps.slice(stepIndex + 1), current.renderProfile)
+      ? projectStepsForClient(withholdWholeLearnerStepList(lesson.steps.slice(stepIndex + 1), await wholeLearnerServePolicy(tx, scope.tenantId)), current.renderProfile)
       : null;
   return {
     fresh: false,
