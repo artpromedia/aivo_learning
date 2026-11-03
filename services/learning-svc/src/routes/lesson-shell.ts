@@ -68,6 +68,7 @@ import {
   classifyPracticeEvidence,
   composeLesson,
   deriveAdaptationProfile,
+  subjectAggregateMastery,
   detectHomeworkTutor,
   effectiveScaffolds,
   endBreak,
@@ -275,6 +276,7 @@ import {
 import type { ConceptContentBundle } from "../services/concepts/types.js";
 import {
   deriveSkillEvidenceState,
+  generationCurrentMastery,
   masteredSkillIdsFrom,
   snapshotScoresFrom,
 } from "../services/skill-evidence-state.js";
@@ -2899,9 +2901,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 tenant_id: tenantId,
                 access_plan: adaptivePlan.accessPlan,
               },
-              currentMastery: adaptation.masteryBySkill[nextSkill.skillId] != null
-                ? adaptation.masteryBySkill[nextSkill.skillId]! / 100
-                : undefined,
+              // D-B: masteryBySkill is family-keyed (never a skill id); read
+              // it, and the skill's own evidence, through the one helper.
+              currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: nextSkill.skillId }),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, request.log);
             const generatedEmpty = certifiedEmpty
@@ -3077,9 +3079,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               tenant_id: tenantId,
               access_plan: adaptivePlan.accessPlan,
             },
-            currentMastery: adaptation.masteryBySkill[skillCode] != null
-              ? adaptation.masteryBySkill[skillCode]! / 100
-              : undefined,
+            // D-B: masteryBySkill is family-keyed (never a skill id); read
+            // it, and the skill's own evidence, through the one helper.
+            currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
@@ -3647,8 +3649,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : null;
     const servedSkillPrior =
       servedPriorKey !== null ? servedSkillEvidence?.get(servedPriorKey)?.latestScore ?? null : null;
-    const subjectAggregate =
-      adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? null;
+    const subjectAggregate = subjectAggregateMastery(adaptation);
     const masteryStart = servedSkillPrior ?? subjectAggregate ?? 50;
     // IX04: which of the three the start is, persisted beside the state so
     // the LMS passback posts a fold only from the skill's own evidence —

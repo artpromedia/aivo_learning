@@ -137,6 +137,21 @@ export function subjectFamilyKey(subject: string): string {
   return s.replace(/[^a-z]+/g, "_");
 }
 
+/**
+ * The subject-aggregate mastery (0–100) a profile carries, read in the key
+ * space its producers write: `masteryBySkill` is keyed by the SUBJECT FAMILY
+ * key (`subjectFamilyKey(profile.subject)` here and in brain-svc's
+ * adaptation_profile.py), never by a skill-graph id — neither producer knows
+ * skills. Null when the brain carried no subject mastery. Consumers read it
+ * through this one helper instead of indexing the map by a skill id (D-B).
+ */
+export function subjectAggregateMastery(
+  profile: Pick<TutorAdaptationProfile, "subject" | "masteryBySkill">,
+): number | null {
+  const v = profile.masteryBySkill[subjectFamilyKey(profile.subject)];
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
 export function bandFromMastery(mastery: number | null, theta?: number | null): DifficultyBand {
   // NOTE (four-area Discovery P04, N-B — enrollment-relative band DEFERRED for
   // review): this band feeds lesson-shell TEMPLATE selection (the generated
