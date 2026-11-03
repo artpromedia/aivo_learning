@@ -20,6 +20,15 @@ export const BAND_ACTIVITY_KINDS = [
   "orbit",
   "punnett",
   "observe",
+  "compose",
+  "organizer",
+  "trace",
+  "soundbox",
+  "reader",
+  "annotate",
+  "listen",
+  "rehearse",
+  "converse",
 ] as const;
 
 export type BandActivityKind = (typeof BAND_ACTIVITY_KINDS)[number];

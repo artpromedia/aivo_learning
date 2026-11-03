@@ -261,6 +261,24 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
       solution: z.unknown().optional(),
     })
     .strict(),
+  /** Place an exact accepted sequence of authored item ids. */
+  z
+    .object({
+      kind: z.literal("sequence"),
+      accept: z.array(z.array(z.string().min(1)).min(1)).min(1),
+    })
+    .strict(),
+  /** Assign each authored dimension to one of its accepted values. */
+  z
+    .object({
+      kind: z.literal("assignments"),
+      accept: z.record(z.string(), z.array(z.string().min(1)).min(1)).refine(
+        (accept) => Object.keys(accept).length > 0,
+        "assignments answer needs at least one key",
+      ),
+      allowExtra: z.boolean().optional(),
+    })
+    .strict(),
   /** Deterministic simulation of the learner's plan reaches the goal. */
   z.object({ kind: z.literal("goal") }).strict(),
   /** Unscored: every answer advances (checkin, ink, open speak). */
@@ -326,6 +344,14 @@ export const sceneCardSchema = z
   })
   .strict();
 export type SceneCard = z.infer<typeof sceneCardSchema>;
+
+const literacyActivityFields = {
+  lang: bcp47Schema.optional(),
+  describe: z.string().optional(),
+};
+
+const literacyTokenSchema = z.object({ id: z.string().min(1), text: z.string().min(1) }).strict();
+const literacyOptionSchema = z.object({ id: z.string().min(1), text: z.string().min(1) }).strict();
 
 /**
  * Flagship band-interface payloads (Session 3 §3; the Curriculum design
@@ -518,6 +544,209 @@ export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
     }).strict()).min(1),
     labels: z.array(z.string().min(1)).min(2).max(16),
   }).strict(),
+  z
+    .object({
+      kind: z.literal("compose"),
+      ...literacyActivityFields,
+      mode: z.enum(["sentence", "expand", "revise", "dictate"]),
+      tokens: z.array(literacyTokenSchema).optional(),
+      base: z.string().optional(),
+      draft: z.array(literacyTokenSchema).optional(),
+      dimensions: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              feedback: z.string().min(1),
+              sentenceId: z.string().min(1),
+              options: z.array(literacyOptionSchema).min(1),
+            })
+            .strict(),
+        )
+        .optional(),
+      board: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              glyph: z.string().optional(),
+            })
+            .strict(),
+        )
+        .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("organizer"),
+      ...literacyActivityFields,
+      template: z.enum([
+        "story-map",
+        "main-idea",
+        "structure",
+        "venn",
+        "summary",
+        "synthesis",
+        "credibility",
+        "research",
+        "timeline",
+        "categories",
+        "paragraph",
+        "opinion",
+        "story-plan",
+        "essay",
+        "argument",
+        "citation",
+      ]),
+      layout: z.enum(["columns", "line", "venn", "grid", "outline"]),
+      passages: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              title: z.string().optional(),
+              source: z.string().optional(),
+              text: z.string().min(1),
+            })
+            .strict(),
+        )
+        .optional(),
+      slots: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              capacity: z.number().int().min(1).optional(),
+              kind: z.enum(["card", "text"]).optional(),
+            })
+            .strict(),
+        )
+        .min(1),
+      cards: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              text: z.string().min(1),
+              glyph: z.string().optional(),
+            })
+            .strict(),
+        ),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("trace"),
+      ...literacyActivityFields,
+      glyph: z.string().min(1),
+      script: z.enum(["latin", "cjk", "arabic"]),
+      direction: z.enum(["ltr", "rtl"]),
+      strokes: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              label: z.string().min(1),
+              path: z
+                .array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]))
+                .min(2),
+            })
+            .strict(),
+        )
+        .min(1),
+      showOrder: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("soundbox"),
+      ...literacyActivityFields,
+      mode: z.enum(["segment", "blend", "syllables", "onset-rime", "chain"]),
+      word: z.string().optional(),
+      picture: z.string().optional(),
+      boxes: z.number().int().min(1).max(8),
+      tiles: z.array(z.object({ id: z.string().min(1), text: z.string().min(1), say: z.string().optional() }).strict()),
+      chain: z.array(z.string().min(1)).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("reader"),
+      ...literacyActivityFields,
+      mode: z.enum(["print", "decodable", "hfw", "fluency", "pacing", "culture"]),
+      title: z.string().optional(),
+      lines: z.array(z.array(literacyTokenSchema)),
+      notes: z.array(z.object({ id: z.string().min(1), title: z.string().min(1), body: z.string().min(1) }).strict()).optional(),
+      rereads: z.number().int().min(0).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("annotate"),
+      ...literacyActivityFields,
+      mode: z.enum(["main-idea", "context-clue", "text-features", "theme", "figurative", "claim", "rhetoric", "literary", "evidence"]),
+      passages: z
+        .array(
+          z
+            .object({
+              id: z.string().min(1),
+              title: z.string().optional(),
+              source: z.string().optional(),
+              sentences: z
+                .array(
+                  z
+                    .object({
+                      id: z.string().min(1),
+                      text: z.string().min(1),
+                      feature: z.enum(["title", "heading", "caption", "label", "body"]).optional(),
+                    })
+                    .strict(),
+                )
+                .min(1),
+            })
+            .strict(),
+        )
+        .min(1)
+        .max(3),
+      tags: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()).min(1).max(6),
+      layers: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("listen"),
+      ...literacyActivityFields,
+      mode: z.enum(["pick", "minimal-pair", "directions", "match"]),
+      say: z.string().min(1),
+      options: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), glyph: z.string().optional() }).strict()).min(1),
+      speeds: z.boolean().optional(),
+      left: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), glyph: z.string().optional() }).strict()).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("rehearse"),
+      ...literacyActivityFields,
+      mode: z.enum(["mirror", "retell", "present", "interview"]),
+      model: z.object({ text: z.string().min(1), sound: z.string().optional(), cue: z.string().optional() }).strict().optional(),
+      pictures: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), glyph: z.string().optional() }).strict()).optional(),
+      cards: z.array(literacyTokenSchema).optional(),
+      checklist: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) }).strict()),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("converse"),
+      ...literacyActivityFields,
+      mode: z.enum(["conversation", "turns"]),
+      partner: z.object({ name: z.string().min(1) }).strict(),
+      goal: z.string().optional(),
+      turns: z.array(z.object({ id: z.string().min(1), line: z.string().min(1), options: z.array(literacyOptionSchema).min(1) }).strict()).min(1),
+    })
+    .strict(),
 ]);
 export type SceneBandActivity = z.infer<typeof sceneBandActivitySchema>;
 

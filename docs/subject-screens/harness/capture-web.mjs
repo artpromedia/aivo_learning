@@ -63,6 +63,7 @@ const groups = {
   stage: ["stage-register"],
   domain: cardIds.filter((id) => id.startsWith("domain-")),
   science: cardIds.filter((id) => id.startsWith("sci-")),
+  literacy: cardIds.filter((id) => id.startsWith("literacy-")),
 };
 const patterns =
   args.patterns === "all"

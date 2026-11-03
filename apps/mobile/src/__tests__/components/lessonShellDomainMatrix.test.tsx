@@ -78,6 +78,37 @@ it("renders prek2 audio-first decoding tiles, hides a listed target, and disclos
   });
 });
 
+it("keeps one audio-first Listen and at most one typing toggle for every listed prek2 schema", () => {
+  const samples: Array<[string, unknown]> = [
+    ["SAGE-DEC@v1", { target: "cat", words: ["cat", "sun"] }],
+    ["SAGE-FLU@v1", { passage: "A short sentence." }],
+    ["SAGE-COMP@v1", { questions: [{ q: "Q1", choices: ["yes", "no"] }] }],
+    ["SAGE-WRI@v1", { prompt: "Write a sentence." }],
+    ["ECHO-COMM@v1", { prompt: "Ask", aacBoard: ["want"] }],
+    ["LING-L@v1", { prompt: "Listen", targetUtterance: "hola" }],
+    ["LING-R@v1", { prompt: "Read this" }],
+    ["LING-S@v1", { prompt: "Say hola" }],
+    ["LING-W@v1", { prompt: "Write hola" }],
+    ["LANG-SENT@v1", {}],
+    ["LANG-TENSE@v1", {}],
+  ];
+  for (const [schema, payload] of samples) {
+    const screen = panel(schema, payload as Record<string, unknown>, "prek2", "LOW_VERBAL");
+    const listeningControls = [
+      "domain-audio-first",
+      "sage-hear-word",
+      "sage-hear-sentence-0",
+      "echo-hear-message",
+      "lingua-hear",
+    ].reduce((total, testID) => total + screen.queryAllByTestId(testID).length, 0);
+    if (schema === "ECHO-COMM@v1") fireEvent.press(screen.getByText("want"));
+    const audioFirst = ["SAGE-DEC@v1", "SAGE-FLU@v1", "ECHO-COMM@v1", "LING-L@v1"].includes(schema);
+    expect(listeningControls).toBe(audioFirst ? 1 : 0);
+    expect(screen.queryAllByTestId("domain-type-instead").length + screen.queryAllByTestId("domain-typing-toggle").length).toBeLessThanOrEqual(1);
+    screen.unmount();
+  }
+});
+
 it("shows static word chips and an immediately available textarea for readers", () => {
   const screen = panel("SAGE-DEC@v1", { target: "cat", words: ["cat", "sun"] }, "g35", "SUPPORTED");
   expect(screen.getAllByText("cat").length).toBeGreaterThanOrEqual(2);

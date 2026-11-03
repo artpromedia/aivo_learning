@@ -39,13 +39,20 @@ import { Lever } from "./Lever";
 import { Orbit } from "./Orbit";
 import { Punnett } from "./Punnett";
 import { Observe } from "./Observe";
+import { Compose } from "../literacy/Compose";
+import { Organizer } from "../literacy/Organizer";
+import { Trace } from "../literacy/Trace";
+import { Annotate, Listen, Reader, Soundbox } from "../literacy/Reading";
+import { Converse, Rehearse } from "../literacy/Speech";
 import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
   /** The wire scene (no expected values / tolerance / missing corner). */
   scene: ClientSceneSpec;
   learnerAgeBand?: AgeBand | null;
+  singleSwitch?: boolean;
   prefersReducedMotion?: boolean;
+  speak?: (text: string, opts?: { lang?: string }) => void;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -72,10 +79,10 @@ export interface BandActivityProps {
   hostPending?: boolean;
 }
 
-export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
+export function BandActivity({ scene, learnerAgeBand, singleSwitch, prefersReducedMotion, speak, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
   const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
-  const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register, prefersReducedMotion };
+  const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register, prefersReducedMotion, singleSwitch, speak };
 
   const activity = (() => {
     switch (scene.bandActivity?.kind) {
@@ -121,6 +128,24 @@ export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tuto
         return <Punnett {...props} />;
       case "observe":
         return <Observe {...props} />;
+      case "compose":
+        return <Compose {...props} prefersReducedMotion={prefersReducedMotion} />;
+      case "organizer":
+        return <Organizer {...props} prefersReducedMotion={prefersReducedMotion} />;
+      case "trace":
+        return <Trace {...props} prefersReducedMotion={prefersReducedMotion} />;
+      case "soundbox":
+        return <Soundbox {...props} />;
+      case "reader":
+        return <Reader {...props} />;
+      case "annotate":
+        return <Annotate {...props} />;
+      case "listen":
+        return <Listen {...props} />;
+      case "rehearse":
+        return <Rehearse {...props} />;
+      case "converse":
+        return <Converse {...props} />;
       default:
         return null;
     }

@@ -60,6 +60,8 @@ function DomainVariantFrame({
 }: DomainTaskCtx & { t: (key: string) => string; children: React.ReactNode }) {
   const computedVariant = useDomainVariant(props);
   const variant = props.variant ?? computedVariant;
+  const schema = props.step.domainTask?.schema;
+  const surfaceHasAudioControl = ["SAGE-DEC@v1", "ECHO-COMM@v1", "LING-L@v1"].includes(schema ?? "");
   const payload = props.step.domainTask?.payload as Record<string, unknown> | undefined;
   const problem = payload?.problem as { text?: unknown } | undefined;
   const listedTarget =
@@ -88,6 +90,14 @@ function DomainVariantFrame({
       shortPrompt={shortPrompt}
       testID="domain-variant-frame"
     >
+      {variant.audioFirst && !surfaceHasAudioControl && props.readAloud && prompt ? (
+        <HearButton
+          readAloud={props.readAloud}
+          text={prompt}
+          label={props.t("learningPatterns.domain.listen")}
+          testID="domain-audio-first"
+        />
+      ) : null}
       {props.children}
     </DomainFrame>
   );

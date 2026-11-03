@@ -75,6 +75,8 @@ export type ClientSceneAnswer =
   | { kind: "echo"; pattern: number[] }
   | { kind: "range"; target: number }
   | { kind: "values" }
+  | { kind: "sequence" }
+  | { kind: "assignments" }
   | { kind: "goal" }
   | { kind: "none" };
 
@@ -119,6 +121,10 @@ export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProj
       return { kind: "range", target: answer.target };
     case "values":
       return { kind: "values" };
+    case "sequence":
+      return { kind: "sequence" };
+    case "assignments":
+      return { kind: "assignments" };
     case "goal":
       return { kind: "goal" };
     case "none":
@@ -165,6 +171,8 @@ export const SCENE_SERVER_HELD_ANSWER_FIELDS: Readonly<Record<SceneAnswer["kind"
   echo: [],
   range: ["tolerance"],
   values: ["expected", "proofGraph", "solution"],
+  sequence: ["accept"],
+  assignments: ["accept", "allowExtra"],
   goal: [],
   none: [],
 };
@@ -177,6 +185,8 @@ export const SCENE_VISIBLE_TARGETS: Readonly<Record<SceneAnswer["kind"], readonl
   echo: ["pattern"],
   range: ["target"],
   values: [],
+  sequence: [],
+  assignments: [],
   goal: [],
   none: [],
 };

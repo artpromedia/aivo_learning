@@ -175,7 +175,7 @@ function canRenderBandActivity(scene: ClientSceneSpec): boolean {
       activity.sentences.every((sentence) => typeof sentence === "string" && sentence.length > 0)
     );
   }
-  return BAND_ACTIVITY_KINDS.includes(activity.kind);
+  return (BAND_ACTIVITY_KINDS as readonly string[]).includes(activity.kind);
 }
 
 export function StepActivity(rawProps: StepActivityProps) {
@@ -257,6 +257,7 @@ export function StepActivity(rawProps: StepActivityProps) {
             key={step.id}
             scene={step.scene}
             learnerAgeBand={props.learnerAgeBand}
+            singleSwitch={Boolean(props.renderProfile?.switchScan)}
             tutor={props.tutor}
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}

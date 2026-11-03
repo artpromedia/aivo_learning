@@ -69,7 +69,7 @@ Engineering,Forge,Systems,3 to 5,NGSS 3-5-ETS1-2,0,scene,yes (scene.band),yes (B
 Engineering,Forge,Systems,6 to 8,NGSS MS-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-systems-g68-water-filter-system-model-ms-ets1-2,P-DIAGRAM
 Engineering,Forge,Systems,9 to 12,NGSS HS-ETS1-2,0,scene,yes (scene.band),yes (BandActivityNative),n/a,n/a,p4-forge-systems-g912-sensor-controlled-truss-system-hs-ets1-2,P-DIAGRAM
 Reading,Sage,Print concepts,Pre-K to 2,CCSS-ELA RF.K-1.1,2,none,no,no,n/a,n/a,none,P-CHOICE
-Reading,Sage,Phonological awareness,Pre-K to 2,CCSS-ELA RF.K-1.2,1,scene,sage-rhyme-time,yes (StageSceneNative),no (scene.band),no axe test found,sage-rhyme-time,P-CHOICE
+Reading,Sage,Phonological awareness,Pre-K to 2,CCSS-ELA RF.K-1.2,2,band activity,yes (Soundbox),yes (SoundboxNative),yes (register tokens),partial (interaction tests),literacy-soundbox-segment-k5,P-CHOICE;P-LIT-SOUNDBOX
 Reading,Sage,Phonics and word recognition,Pre-K to 2,CCSS-ELA RF.K-5.3,2,scene,sage-build-a-word; SAGE-DEC (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,sage-build-a-word,P-CHOICE
 Reading,Sage,Phonics and word recognition,3 to 5,CCSS-ELA RF.K-5.3,0,none,domain-task SAGE-DEC@v1,domain-task SAGE-DEC@v1,no (band-blind),no axe test found,none,P-CHOICE
 Reading,Sage,Fluency,Pre-K to 2,CCSS-ELA RF.K-5.4,1,none,domain-task SAGE-FLU@v1,domain-task SAGE-FLU@v1,no (band-blind),no axe test found,none,P-REC
@@ -79,7 +79,7 @@ Reading,Sage,Vocabulary,3 to 5,CCSS-ELA L.4-6,1,none,no,no,n/a,n/a,none,P-CHOICE
 Reading,Sage,Vocabulary,6 to 8,CCSS-ELA L.4-6,0,none,no,no,n/a,n/a,none,P-CHOICE; P-SORT
 Reading,Sage,Vocabulary,9 to 12,CCSS-ELA L.4-6,2,none,no,no,n/a,n/a,none,P-CHOICE; P-SORT
 Reading,Sage,Literature,Pre-K to 2,CCSS-ELA RL,2,scene,sage-story-order; SAGE-COMP (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,sage-story-order,P-SEQ
-Reading,Sage,Literature,3 to 5,CCSS-ELA RL,3,none,domain-task SAGE-COMP@v1,domain-task SAGE-COMP@v1,no (band-blind),no axe test found,none,P-TEXT
+Reading,Sage,Literature,3 to 5,CCSS-ELA RL,3,band activity,yes (Reader/Annotate),yes (ReaderNative/AnnotateNative),yes (register tokens),partial (interaction tests),literacy-reader-culture-912;literacy-annotate-theme-68,P-TEXT;P-LIT-READER;P-LIT-ANNOTATE
 Reading,Sage,Literature,6 to 8,CCSS-ELA RL,2,none,domain-task SAGE-COMP@v1,domain-task SAGE-COMP@v1,no (band-blind),no axe test found,none,P-TEXT
 Reading,Sage,Literature,9 to 12,CCSS-ELA RL,5,none,domain-task SAGE-COMP@v1,domain-task SAGE-COMP@v1,no (band-blind),no axe test found,none,P-TEXT
 Reading,Sage,Informational text,Pre-K to 2,CCSS-ELA RI,1,none,no,no,n/a,n/a,none,P-TEXT
@@ -87,13 +87,13 @@ Reading,Sage,Informational text,3 to 5,CCSS-ELA RI,2,none,no,no,n/a,n/a,none,P-T
 Reading,Sage,Informational text,6 to 8,CCSS-ELA RI,3,flagship,band-evidence; band-evidence-octopus,NO (BandActivityNative has no evidence case),no (scene.band),no axe test found,band-evidence,P-TEXT
 Reading,Sage,Informational text,9 to 12,CCSS-ELA RI,4,none,no,no,n/a,n/a,none,P-TEXT
 Reading,Sage,Argument and rhetoric,9 to 12,CCSS-ELA RI.9-12.6/8 (to confirm),0,mock (sage912),no,no,n/a,n/a,none,P-TEXT
-Reading,Sage,Speaking and listening (catalogue only),Pre-K to 2,CCSS-ELA SL,0,none,no,no,n/a,n/a,none,P-REC
+Reading,Sage,Speaking and listening (catalogue only),Pre-K to 2,CCSS-ELA SL,2,band activity,yes (Listen),yes (ListenNative),yes (register tokens),partial (interaction tests),literacy-listen-pick-k5;literacy-listen-match-es-k5,P-REC;P-LIT-LISTEN
 Reading,Sage,Speaking and listening (catalogue only),3 to 5,CCSS-ELA SL,0,none,no,no,n/a,n/a,none,P-REC
 Reading,Sage,Speaking and listening (catalogue only),6 to 8,CCSS-ELA SL,1,none,no,no,n/a,n/a,none,P-REC
 Reading,Sage,Speaking and listening (catalogue only),9 to 12,CCSS-ELA SL,2,none,no,no,n/a,n/a,none,P-REC
-Writing,Sage,Handwriting and transcription,Pre-K to 2,not in CCSS (to confirm); L.K-1.1a letter formation,2,none,scratch-pad template only,scratch-pad template only,scratch-pad ageTiers,no axe test found,none,P-CANVAS
+Writing,Sage,Handwriting and transcription,Pre-K to 2,not in CCSS (to confirm); L.K-1.1a letter formation,2,band activity,yes (Trace),yes (TraceNative),yes (register tokens),partial (interaction tests),literacy-trace-latin-k5,P-CANVAS;P-LIT-TRACE
 Writing,Sage,Handwriting and transcription,3 to 5,not in CCSS (to confirm); L.K-1.1a letter formation,0,none,no,no,n/a,n/a,none,P-CANVAS
-Writing,Sage,Sentence construction,Pre-K to 2,CCSS-ELA L.1 (conventions),1,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Sentence construction,Pre-K to 2,CCSS-ELA L.1 (conventions),1,band activity,yes (Compose/Organizer),yes (ComposeNative/OrganizerNative),yes (register tokens),partial (interaction tests),literacy-compose-sentence-k5;literacy-organizer-story-k5,P-WRITE;P-LIT-COMPOSE;P-LIT-ORGANIZER
 Writing,Sage,Sentence construction,3 to 5,CCSS-ELA L.1 (conventions),0,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
 Writing,Sage,Sentence construction,6 to 8,CCSS-ELA L.1 (conventions),0,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
 Writing,Sage,Sentence construction,9 to 12,CCSS-ELA L.1 (conventions),1,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
@@ -125,10 +125,10 @@ Speech,Echo,Receptive language,Pre-K to 2,ASHA practice areas (not a standards f
 Speech,Echo,Receptive language,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Receptive language,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Receptive language,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
-Speech,Echo,Expressive language,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Expressive language,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),3,scene,yes (Rehearse),yes (RehearseNative),yes (register tokens),partial (interaction tests),literacy-rehearse-mirror-k5;literacy-rehearse-retell-k5,P-REC;P-LIT-REHEARSE-MIRROR;P-LIT-REHEARSE-RETELL
 Speech,Echo,Expressive language,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Expressive language,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
-Speech,Echo,Expressive language,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,mock (echo912),no,no,n/a,n/a,none,P-REC
+Speech,Echo,Expressive language,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),2,scene,yes (Rehearse),yes (RehearseNative),yes (register tokens),partial (interaction tests),literacy-rehearse-present-912;literacy-rehearse-interview-912,P-REC;P-LIT-REHEARSE-PRESENT;P-LIT-REHEARSE-INTERVIEW
 Speech,Echo,Fluency,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Fluency,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Fluency,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),0,mock (echo68),no,no,n/a,n/a,none,P-REC
@@ -139,13 +139,13 @@ Speech,Echo,Voice,6 to 8,ASHA practice areas (not a standards framework; codes t
 Speech,Echo,Voice,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Pragmatics and social communication,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,Pragmatics and social communication,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
-Speech,Echo,Pragmatics and social communication,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),3,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Pragmatics and social communication,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),4,scene,yes (Converse),yes (ConverseNative),yes (register tokens),partial (interaction tests),literacy-converse-turns-68,P-REC;P-LIT-CONVERSE-TURNS
 Speech,Echo,Pragmatics and social communication,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),4,none,no,no,n/a,n/a,none,P-REC
 Speech,Echo,AAC,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),1,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
 Speech,Echo,AAC,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),1,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
 Speech,Echo,AAC,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),1,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
 Speech,Echo,AAC,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
-World languages,Lingua,Interpretive listening,Pre-K to 2,ACTFL Communication: Interpretive,0,scene,lingua-first-spanish-words; lingua-count-in-spanish; LING-L (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,lingua-first-spanish-words,P-CHOICE
+World languages,Lingua,Interpretive listening,Pre-K to 2,ACTFL Communication: Interpretive,1,scene,yes (Listen),yes (ReadingNative),yes (register tokens),partial (interaction tests),literacy-listen-match-es-k5,P-CHOICE;P-LIT-LISTEN-MATCH-WL
 World languages,Lingua,Interpretive listening,3 to 5,ACTFL Communication: Interpretive,0,none,domain-task LING-L@v1,domain-task LING-L@v1,no (band-blind),no axe test found,none,P-CHOICE
 World languages,Lingua,Interpretive listening,6 to 8,ACTFL Communication: Interpretive,3,none,domain-task LING-L@v1,domain-task LING-L@v1,no (band-blind),no axe test found,none,P-CHOICE
 World languages,Lingua,Interpretive listening,9 to 12,ACTFL Communication: Interpretive,2,none,domain-task LING-L@v1,domain-task LING-L@v1,no (band-blind),no axe test found,none,P-CHOICE
@@ -155,7 +155,7 @@ World languages,Lingua,Interpretive reading,6 to 8,ACTFL Communication: Interpre
 World languages,Lingua,Interpretive reading,9 to 12,ACTFL Communication: Interpretive (counted under listening),0,none,domain-task LING-R@v1,domain-task LING-R@v1,no (band-blind),no axe test found,none,P-TEXT
 World languages,Lingua,Interpersonal communication,Pre-K to 2,ACTFL Communication: Interpersonal,4,none,no,no,n/a,n/a,none,P-BRANCH
 World languages,Lingua,Interpersonal communication,3 to 5,ACTFL Communication: Interpersonal,3,none,no,no,n/a,n/a,none,P-BRANCH
-World languages,Lingua,Interpersonal communication,6 to 8,ACTFL Communication: Interpersonal,4,none,no,no,n/a,n/a,none,P-BRANCH
+World languages,Lingua,Interpersonal communication,6 to 8,ACTFL Communication: Interpersonal,5,scene,yes (Converse),yes (ConverseNative),yes (register tokens),partial (interaction tests),literacy-converse-conversation-fr-68,P-BRANCH;P-LIT-CONVERSE-CONVERSATION
 World languages,Lingua,Interpersonal communication,9 to 12,ACTFL Communication: Interpersonal,3,mock (lingua912),no,no,n/a,n/a,none,P-BRANCH
 World languages,Lingua,Presentational speaking,Pre-K to 2,ACTFL Communication: Presentational,0,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
 World languages,Lingua,Presentational speaking,3 to 5,ACTFL Communication: Presentational,0,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
@@ -163,8 +163,8 @@ World languages,Lingua,Presentational speaking,6 to 8,ACTFL Communication: Prese
 World languages,Lingua,Presentational speaking,9 to 12,ACTFL Communication: Presentational,2,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
 World languages,Lingua,Presentational writing,Pre-K to 2,ACTFL Communication: Presentational (counted under speaking),0,scene,lingua-cat-drinks-milk,yes (StageSceneNative),no (scene.band),no axe test found,lingua-cat-drinks-milk,P-SEQ
 World languages,Lingua,Presentational writing,3 to 5,ACTFL Communication: Presentational (counted under speaking),0,none,domain-task LING-W@v1,domain-task LING-W@v1,no (band-blind),no axe test found,none,P-WRITE
-World languages,Lingua,Presentational writing,6 to 8,ACTFL Communication: Presentational (counted under speaking),0,mock (lingua68),domain-task LING-W@v1,domain-task LING-W@v1,no (band-blind),no axe test found,none,P-WRITE
-World languages,Lingua,Presentational writing,9 to 12,ACTFL Communication: Presentational (counted under speaking),0,none,domain-task LING-W@v1,domain-task LING-W@v1,no (band-blind),no axe test found,none,P-WRITE
+World languages,Lingua,Presentational writing,6 to 8,ACTFL Communication: Presentational (counted under speaking),1,scene,yes (Organizer),yes (OrganizerNative),yes (register tokens),partial (interaction tests),literacy-organizer-timeline-tense-68,P-WRITE;P-LIT-ORGANIZER-TIMELINE-WL
+World languages,Lingua,Presentational writing,9 to 12,ACTFL Communication: Presentational (counted under speaking),1,scene,yes (Compose),yes (ComposeNative),yes (register tokens),partial (interaction tests),literacy-compose-sentence-es-912,P-WRITE;P-LIT-COMPOSE-WL
 World languages,Lingua,Culture,Pre-K to 2,ACTFL Cultures,0,none,no,no,n/a,n/a,none,P-TEXT
 World languages,Lingua,Culture,3 to 5,ACTFL Cultures,0,none,no,no,n/a,n/a,none,P-TEXT
 World languages,Lingua,Culture,6 to 8,ACTFL Cultures,1,none,no,no,n/a,n/a,none,P-TEXT

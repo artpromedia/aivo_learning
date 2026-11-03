@@ -287,7 +287,9 @@ export function StepActivity({
         return (
           <BandActivity
             scene={step.scene}
+            speak={speak}
             learnerAgeBand={learnerAgeBand}
+            singleSwitch={Boolean(renderProfile?.switchScan)}
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}

@@ -13,9 +13,9 @@ function step(schema: string, payload: unknown, scored = true): Step {
   } as unknown as Step;
 }
 
-function panel(schema: string, payload: unknown, scored = true) {
+function panel(schema: string, payload: unknown, scored = true, readAloud?: (text: string, opts?: { lang?: string }) => void) {
   const onRespond = jest.fn();
-  const r = render(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} t={t} />);
+  const r = render(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} readAloud={readAloud} t={t} />);
   return { ...r, onRespond };
 }
 
@@ -28,7 +28,11 @@ describe("D03 mobile domain surfaces", () => {
   });
 
   it("EchoComm AAC board sends joined message", () => {
-    const { getByText, onRespond } = panel("ECHO-COMM@v1", { aacBoard: ["want"] });
+    const { getByText, onRespond } = panel("ECHO-COMM@v1", { aacBoard: ["want"] }, true, jest.fn());
+    const boardLegend = getByText("domain.echo.boardAria");
+    expect(boardLegend.props.style).toEqual(expect.arrayContaining([
+      expect.objectContaining({ position: "absolute", width: 1, height: 1, opacity: 0 }),
+    ]));
     fireEvent.press(getByText("want"));
     fireEvent.press(getByText("domain.send"));
     expect(onRespond).toHaveBeenCalledWith({ message: "want" });

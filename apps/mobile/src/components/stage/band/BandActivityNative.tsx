@@ -34,10 +34,16 @@ const P4_NATIVE_KINDS = new Set([
   "fairtest", "particles", "atoms", "forces", "wave", "circuit", "linkdiagram",
   "labeldiagram", "design", "lever", "orbit", "punnett", "observe",
 ]);
+import { ComposeNative } from "../literacy/ComposeNative";
+import { OrganizerNative } from "../literacy/OrganizerNative";
+import { TraceNative } from "../literacy/TraceNative";
+import { AnnotateNative, ListenNative, ReaderNative, SoundboxNative } from "../literacy/ReadingNative";
+import { ConverseNative, RehearseNative } from "../literacy/SpeechNative";
 
 export interface BandActivityNativeProps {
   scene: ClientSceneSpec;
   learnerAgeBand?: AgeBand | null;
+  singleSwitch?: boolean;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   onAnswer: (
@@ -58,7 +64,7 @@ export interface BandActivityNativeProps {
 const silentSound = { cue: () => undefined };
 
 export function BandActivityNative(props: BandActivityNativeProps) {
-  const { scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending, prefersReducedMotion } = props;
+  const { scene, learnerAgeBand, singleSwitch, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending, prefersReducedMotion } = props;
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
@@ -84,6 +90,7 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     sound: silentSound,
     register: reg.register ?? "g35",
     prefersReducedMotion,
+    singleSwitch,
   };
 
   let activity: React.ReactNode = null;
@@ -125,6 +132,33 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     case "orbit": activity = <OrbitNative {...shared} />; break;
     case "punnett": activity = <PunnettNative {...shared} />; break;
     case "observe": activity = <ObserveNative {...shared} />; break;
+    case "compose":
+      activity = <ComposeNative {...shared} />;
+      break;
+    case "organizer":
+      activity = <OrganizerNative {...shared} />;
+      break;
+    case "trace":
+      activity = <TraceNative {...shared} />;
+      break;
+    case "soundbox":
+      activity = <SoundboxNative {...shared} />;
+      break;
+    case "reader":
+      activity = <ReaderNative {...shared} />;
+      break;
+    case "annotate":
+      activity = <AnnotateNative {...shared} />;
+      break;
+    case "listen":
+      activity = <ListenNative {...shared} />;
+      break;
+    case "rehearse":
+      activity = <RehearseNative {...shared} />;
+      break;
+    case "converse":
+      activity = <ConverseNative {...shared} />;
+      break;
     default:
       return null;
   }

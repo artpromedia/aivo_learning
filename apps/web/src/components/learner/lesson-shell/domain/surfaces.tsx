@@ -270,6 +270,7 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
         <ChoiceTiles
           variant={variant}
           legend={t("echo.boardAria")}
+          visuallyHiddenLegend
           options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
           value={[]}
           multiple
@@ -281,7 +282,7 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
         </p>
         <HearButton
           readAloud={ctx.readAloud}
-          text={picked.join(" ")}
+          text={picked.join(" ") || p.prompt || ctx.step.prompt || ""}
           label={td("hearMessage")}
           register={variant.register}
           testId="echo-hear-message"

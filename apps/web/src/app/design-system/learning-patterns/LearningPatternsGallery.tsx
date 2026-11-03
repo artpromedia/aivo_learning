@@ -12,6 +12,8 @@ import {
   P4_PATTERN_GALLERY_FIXTURES,
   SCIENCE_GALLERY_FIXTURES,
   P5_SCIENCE_SCENES,
+  LITERACY_GALLERY_FIXTURES,
+  LITERACY_SCENES,
   PATTERN_COVERAGE,
   projectSceneForClient,
   type ClientSceneSpec,
@@ -88,6 +90,7 @@ const sciencePatternByCard: Record<string, string> = {
   "sci-vectors": "P-VECTORS",
   "sci-datasets": "P-DATASETS",
 };
+const literacyCards = LITERACY_GALLERY_FIXTURES.map(({ cardId }) => cardId);
 const cardGroups = {
   kit: kitCards,
   band: bandCards,
@@ -95,6 +98,7 @@ const cardGroups = {
   stage: stageCards,
   domain: domainCards,
   science: scienceCards,
+  literacy: literacyCards,
 } as const;
 const cardPaths: Record<string, string[]> = {
   "kit-frame": ["WorkbenchFrame.tsx", "Stepper.tsx", "LocaleNumberInput.tsx"],
@@ -113,6 +117,10 @@ const cardPaths: Record<string, string[]> = {
   "band-evidence": ["EvidenceHighlighter.tsx"],
   "band-funcgraph": ["FunctionGrapher.tsx"],
   ...Object.fromEntries(P4_PATTERN_GALLERY_FIXTURES.map(({ cardId, kind }) => [cardId, [`${kind}.tsx`]])),
+  ...Object.fromEntries(LITERACY_GALLERY_FIXTURES.map(({ cardId, sceneId }) => {
+    const scene = LITERACY_SCENES.find((item) => item.sceneId === sceneId);
+    return [cardId, [scene?.bandActivity?.kind === "compose" ? "literacy/Compose.tsx" : scene?.bandActivity?.kind === "organizer" ? "literacy/Organizer.tsx" : scene?.bandActivity?.kind === "trace" ? "literacy/Trace.tsx" : "literacy/Reading.tsx"]];
+  })),
   "stage-register": ["StageScene.tsx"],
   ...Object.fromEntries(
     DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId, schema }) => [
@@ -299,7 +307,7 @@ function LearningPatternsGalleryInner({
   const nonVerbal = state.level === "NON_VERBAL";
   const optionCount = state.level === "SUPPORTED" ? 3 : preSymbolic ? 1 : 6;
   const selectedCards = state.pattern === "all"
-    ? [...kitCards, ...bandCards, ...p4Cards, ...stageCards, ...domainCards, ...scienceCards]
+    ? [...kitCards, ...bandCards, ...p4Cards, ...stageCards, ...domainCards, ...scienceCards, ...literacyCards]
     : state.pattern in cardGroups
       ? [...cardGroups[state.pattern as keyof typeof cardGroups]]
       : [state.pattern];
@@ -376,6 +384,20 @@ function LearningPatternsGalleryInner({
       return coverage ? [coverage.id] : [];
     }
     if (sciencePatternByCard[cardId]) return [sciencePatternByCard[cardId]!];
+    const literacyFixture = LITERACY_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    const literacyScene = literacyFixture && LITERACY_SCENES.find((entry) => entry.sceneId === literacyFixture.sceneId);
+    if (literacyScene?.bandActivity) {
+      const { kind } = literacyScene.bandActivity;
+      if (kind === "compose") return [literacyScene.tutor === "lingua" ? "P-LIT-COMPOSE-WL" : "P-LIT-COMPOSE"];
+      if (kind === "organizer") return [literacyScene.tutor === "lingua" ? "P-LIT-ORGANIZER-TIMELINE-WL" : "P-LIT-ORGANIZER"];
+      if (kind === "trace") return ["P-LIT-TRACE"];
+      if (kind === "reader") return ["P-LIT-READER"];
+      if (kind === "soundbox") return ["P-LIT-SOUNDBOX"];
+      if (kind === "annotate") return ["P-LIT-ANNOTATE"];
+      if (kind === "listen") return [literacyScene.tutor === "lingua" ? "P-LIT-LISTEN-MATCH-WL" : "P-LIT-LISTEN"];
+      if (kind === "rehearse") return [`P-LIT-REHEARSE-${literacyScene.bandActivity.mode.toUpperCase()}`];
+      if (kind === "converse") return [`P-LIT-CONVERSE-${literacyScene.bandActivity.mode === "conversation" ? "CONVERSATION" : "TURNS"}`];
+    }
     const paths = cardPaths[cardId] ?? [];
     return PATTERN_COVERAGE.filter(
       ({ web }) =>
@@ -393,25 +415,35 @@ function LearningPatternsGalleryInner({
     const selectedScilabScene = cardId === "sci-scilab"
       ? P5_SCIENCE_SCENES.find((scene) => scene.scienceActivity?.kind === "scilab" && scene.scienceActivity.model === scienceModel)
       : undefined;
+    const literacyFixture = LITERACY_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    const literacyScene = literacyFixture ? LITERACY_SCENES.find((entry) => entry.sceneId === literacyFixture.sceneId) : undefined;
     const title = domainFixture
       ? t(`domain.schemaTitles.${cardId}`)
       : p4Fixture
         ? t(`p4.kinds.${p4Fixture.kind}.title`)
-        : cardId.startsWith("sci-")
-          ? t(`science.gallery.cards.${cardId}`)
-          : t(`cards.${cardId}`);
+        : literacyFixture
+          ? t(`literacy.cards.${cardId}`)
+          : cardId.startsWith("sci-")
+            ? t(`science.gallery.cards.${cardId}`)
+            : t(`cards.${cardId}`);
     const answerRule = domainFixture
       ? t("domain.answerRule")
       : p4Fixture
         ? t("p4.answerRule")
-        : t(`rules.${cardId}`);
-    const skillIds = p4Scene ? [p4Scene.code] : domainFixture
-      ? [domainFixture.schema]
-      : selectedScilabScene
-        ? [selectedScilabScene.skill]
-        : cardId === "stage-register"
-          ? ["ccss-math.K.CC.B.5"]
-          : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
+        : literacyScene
+          ? t(`literacy.rules.${literacyScene.answer.kind}`)
+          : t(`rules.${cardId}`);
+    const skillIds = p4Scene
+      ? [p4Scene.code]
+      : domainFixture
+        ? [domainFixture.schema]
+        : selectedScilabScene
+          ? [selectedScilabScene.skill]
+          : literacyScene
+            ? [literacyScene.skill]
+            : cardId === "stage-register"
+              ? ["ccss-math.K.CC.B.5"]
+              : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
     const localizedNumber = new Intl.NumberFormat(state.locale, { maximumFractionDigits: 1 }).format(0.5);
     const numberAnswer = number === "12" ? localizedNumber : number;
     const sequenceIds = ["seed", "sprout", "flower", "fruit"].slice(0, preSymbolic ? 2 : supported ? 3 : 4);
@@ -426,7 +458,7 @@ function LearningPatternsGalleryInner({
       cardId === "kit-sort" ? t("stateLabels.sortPlaced", { placed: Object.keys(sortSelection).length, total: optionCount }) :
       cardId === "band-evidence" ? t("stateLabels.evidenceSelection") :
       cardId.startsWith("band-") ? t(`bandStates.${cardId}`) :
-      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture || p4Fixture || cardId.startsWith("sci-") ? "" : t("answerRule");
+      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture || p4Fixture || literacyScene || cardId.startsWith("sci-") ? "" : t("answerRule");
     const content = (() => {
       if (cardId === "kit-frame") {
         return (
@@ -708,7 +740,7 @@ function LearningPatternsGalleryInner({
       if (cardId.startsWith("band-")) {
         const fixture = bandItems[cardId as keyof typeof bandItems];
         return <BandActivity scene={sceneFor(fixture.kind, fixture.activity, t("prompts.band"))}
-          learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
+          learnerAgeBand={register} singleSwitch={nonVerbal} prefersReducedMotion={state.rm} tutor={galleryTutor}
           awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={handleSubmission} />;
       }
       if (cardId.startsWith("p4-")) {
@@ -723,7 +755,7 @@ function LearningPatternsGalleryInner({
             </>
           )}
           <BandActivity scene={projectSceneForClient(p4Scene!.scene)}
-            learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
+            learnerAgeBand={register} singleSwitch={nonVerbal} prefersReducedMotion={state.rm} tutor={galleryTutor}
             awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={() => undefined} />
         </>;
       }
@@ -767,6 +799,18 @@ function LearningPatternsGalleryInner({
             />
           </div>
         );
+      }
+      if (literacyScene) {
+        return <BandActivity
+          scene={projectSceneForClient(literacyScene)}
+          learnerAgeBand={register}
+          singleSwitch={nonVerbal}
+          prefersReducedMotion={state.rm}
+          tutor={{ ...galleryTutor, slug: literacyScene.tutor }}
+          awaitingNext={false}
+          sound={{ cue: () => {}, count: () => {}, note: () => {} }}
+          onSubmit={() => undefined}
+        />;
       }
       if (cardId.startsWith("domain-")) {
         const fixture = DOMAIN_TASK_GALLERY_FIXTURES.find(
@@ -868,7 +912,7 @@ function LearningPatternsGalleryInner({
     return (
       <article
         key={cardId}
-        className={`${baseClass} ${domainFixture ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" || cardId.startsWith("sci-") ? "col-span-full w-full max-w-none min-w-0" : ""}`}
+        className={`${baseClass} ${domainFixture || literacyScene ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" || cardId.startsWith("sci-") ? "col-span-full w-full max-w-none min-w-0" : ""}`}
         data-pattern={cardId}
       >
         {!p4Fixture && <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>}
@@ -901,6 +945,7 @@ function LearningPatternsGalleryInner({
               {id}
             </span>
           ))}
+        </div>
         </div>
         {!p4Fixture && <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {domainFixture ? t("domain.answerRule") : cardId.startsWith("sci-") ? t("science.gallery.answerRule") : answerRule}</p>}
         {state.level !== "STANDARD" && (
@@ -1136,9 +1181,9 @@ function LearningPatternsGalleryInner({
           lowStimulation={state.ls}
         />
       )}
-      {Object.entries(cardGroups).map(([group, ids]) => {
+      {Object.entries(cardGroups).flatMap(([group, ids]) => {
         const cards = ids.filter((id) => selectedCards.includes(id));
-        if (!cards.length) return null;
+        if (!cards.length) return [];
         return (
           <section
             key={group}
@@ -1151,7 +1196,11 @@ function LearningPatternsGalleryInner({
                   ? "domain.group"
                   : group === "science"
                     ? "science.gallery.group"
-                    : `groups.${group}`,
+                    : group === "literacy"
+                      ? "literacy.group"
+                      : group === "p4"
+                        ? "p4.group"
+                        : `groups.${group}`,
               )}
             </h2>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[834px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[1440px]:grid-cols-[repeat(3,minmax(0,1fr))]">

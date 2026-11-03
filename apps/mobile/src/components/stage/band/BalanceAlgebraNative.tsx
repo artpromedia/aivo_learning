@@ -10,7 +10,7 @@ export function BalanceAlgebraNative({ scene, tutor, awaitingNext, ladder, t, so
   const startLeft = activity?.leftUnits ?? 3;
   const startRight = activity?.rightUnits ?? 7;
   const [removed, setRemoved] = React.useState(0);
-  const { status, setStatus, check, checking } = useBandStatus(scene, ladder, t);
+  const { message, setStatus, check, checking } = useBandStatus(scene, ladder, t);
   const left = startLeft - removed;
   const right = startRight - removed;
   const locked = ladder.resolved || ladder.pending || awaitingNext || checking;
@@ -26,7 +26,7 @@ export function BalanceAlgebraNative({ scene, tutor, awaitingNext, ladder, t, so
 
   return (
     <View style={styles.card}>
-      <BandStatusNative>{status}</BandStatusNative>
+      <BandStatusNative>{message}</BandStatusNative>
       <Svg width="100%" height={180} viewBox="0 0 320 180" accessibilityLabel={t("balanceReads", { left, right })}>
         <Line x1={160} y1={42} x2={160} y2={148} stroke={C.ink2} strokeWidth={8} />
         <Line x1={60} y1={84} x2={260} y2={84} stroke={C.ink2} strokeWidth={8} />

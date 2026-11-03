@@ -138,6 +138,7 @@ export function DomainTextArea({ register, label, style, ...props }: FieldProps)
 export function ChoiceTiles({
   variant,
   legend,
+  visuallyHiddenLegend = false,
   options,
   value,
   multiple = false,
@@ -146,6 +147,7 @@ export function ChoiceTiles({
 }: {
   variant?: DomainSurfaceVariant;
   legend: string;
+  visuallyHiddenLegend?: boolean;
   options: readonly { value: string; label: string }[];
   value: string | string[];
   multiple?: boolean;
@@ -168,7 +170,7 @@ export function ChoiceTiles({
   const size = NATIVE_TOKENS.register[activeVariant.register];
   return (
     <View accessibilityRole={multiple ? undefined : "radiogroup"} accessibilityLabel={legend} style={{ gap: size.gap }}>
-      <DomainText style={{ fontSize: size.typeLabel }}>{legend}</DomainText>
+      <DomainText style={visuallyHiddenLegend ? { position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" } : { fontSize: size.typeLabel }}>{legend}</DomainText>
       {options.map((option, index) => {
         const checked = selected.includes(option.value);
         return (

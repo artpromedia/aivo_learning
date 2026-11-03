@@ -31,6 +31,22 @@ Pattern IDs are used in `coverage-matrix.csv` (`pattern ID`). "Reuse" names exis
 | P-PLAN | Planner / allocator (budget, schedule, training plan) | Life skills money; EF planning; PE fitness; Economics | 6-8, 9-12 (simple PK-5 versions) | `COMP-SEQ@v1`; mocks `compass68`, `compass912`, `vigor68`, `vigor912` |
 | P-MOVE | Movement counter (learner-paced, never a timer) | PE motor skills | PK-2, 3-5 | `move` step kind; scene `vigor-5-frog-jumps` |
 | P-CHOICE | Audio-first picture/word choice (Pre-K to 2 pre-reader default) | Reading print/phonics/phonological; Speech AAC; WL vocabulary; Music listening | PK-2 primarily, all | Stage `choice` answers; `mcq` step kind; `SAGE-DEC@v1` (needs tap-to-hear tiles, P1 D), `ECHO-COMM@v1`, `LING-L@v1` |
+| P-LIT-COMPOSE | Structured writing composer | Writing: sentence construction; World languages: presentational writing | Pre-K to 2, 6 to 8, 9 to 12 | P6 Compose band activity |
+| P-LIT-ORGANIZER | Writing organizer | Writing: planning; World languages: language structures | Pre-K to 2, 6 to 8, 9 to 12 | P6 Organizer band activity |
+| P-LIT-TRACE | Trace and stroke-order practice | Writing: handwriting; World languages: scripts and writing systems | Pre-K to 2, 6 to 8, 9 to 12 | P6 Trace band activity; tracing is unscored |
+| P-LIT-SOUNDBOX | Soundbox phonological practice | Reading: phonological awareness | Pre-K to 2 | P6 Soundbox band activity |
+| P-LIT-READER | Reader with accessible settings | Reading: print, fluency, pacing, culture; World languages: interpretive reading | Pre-K to 2, 6 to 8, 9 to 12 | P6 Reader band activity with non-timed pacing |
+| P-LIT-ANNOTATE | Passage annotation | Reading: comprehension and evidence | Pre-K to 2, 6 to 8, 9 to 12 | P6 Annotate band activity |
+| P-LIT-LISTEN | Listen and respond | Reading and world languages: interpretive listening | Pre-K to 2, 6 to 8, 9 to 12 | P6 Listen band activity |
+| P-LIT-REHEARSE-MIRROR | Speech mirror practice | Speech: modeling | Pre-K to 2 | P6 Rehearse component; model playback uses Stage speech |
+| P-LIT-REHEARSE-RETELL | Speech retell rehearsal | Speech: narrative retell | Pre-K to 2 | P6 Rehearse picture-sequence activity |
+| P-LIT-REHEARSE-PRESENT | Presentation rehearsal | Speech: presentational speaking | 9 to 12 | P6 Rehearse component; participation is not scored |
+| P-LIT-REHEARSE-INTERVIEW | Interview rehearsal | Speech: interview practice | 9 to 12 | P6 Rehearse component; participation is not scored |
+| P-LIT-CONVERSE-TURNS | Conversation turns | Speech: pragmatics and social communication | 6 to 8 | P6 Converse transcript, turn cues, and assignments |
+| P-LIT-CONVERSE-CONVERSATION | World-language conversation | World languages: interpersonal communication | 6 to 8 | P6 Converse with French politeness goal |
+| P-LIT-LISTEN-MATCH-WL | Spanish listening match | World languages: interpretive listening | Pre-K to 2 | P6 Listen match (`es-ES`) |
+| P-LIT-ORGANIZER-TIMELINE-WL | Spanish tense timeline | World languages: language structures | 6 to 8 | P6 Organizer timeline (`es-ES`) |
+| P-LIT-COMPOSE-WL | Spanish sentence composition | World languages: presentational writing | 9 to 12 | P6 Compose sentence (`es-ES`) |
 
 ## Notes
 - The six flagship band interfaces are instances of P-NUMLINE, P-MEASURE, P-EQN, P-GRAPH (two) and P-TEXT; P1 should lift their shared parts (support rail `BandSupportRail.tsx`, support ladder `useSupportLadder.ts`) into the workbench kit rather than copy them.

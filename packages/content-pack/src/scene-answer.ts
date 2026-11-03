@@ -48,6 +48,12 @@ export interface SceneResponse {
   proofSteps?: string[];
   /** P4 band activities are re-derived by the server from this raw config. */
   bandConfig?: unknown;
+  /** sequence: the authored item ids the learner ordered. */
+  sequence?: string[];
+  /** assignments: one selected value per authored dimension. */
+  assignments?: Record<string, string>;
+  /** Ungraded drafts retained with the response snapshot. */
+  drafts?: Record<string, string>;
 }
 
 /** Board geometry for a code scene: [col,row], origin top-left. */
@@ -182,7 +188,41 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
         ? "correct"
         : "incorrect";
     }
+    case "sequence": {
+      const got = response.sequence ?? [];
+      return answer.accept.some(
+        (accepted) => accepted.length === got.length && accepted.every((item, i) => item === got[i]),
+      )
+        ? "correct"
+        : "incorrect";
+    }
+    case "assignments": {
+      const got = response.assignments;
+      if (!got) return "incorrect";
+      const keys = Object.keys(answer.accept);
+      if (!keys.every(
+        (key) =>
+          Object.hasOwn(answer.accept, key) &&
+          Object.hasOwn(got, key) &&
+          answer.accept[key]!.includes(got[key]!),
+      )) return "incorrect";
+      if (!answer.allowExtra && Object.keys(got).some((key) => !Object.hasOwn(answer.accept, key))) return "incorrect";
+      return "correct";
+    }
   }
+}
+
+/** Per-dimension assignment evidence; drafts and extra dimensions are not graded here. */
+export function evaluateAssignmentsByKey(
+  accept: Record<string, string[]>,
+  assignments: Record<string, string>,
+): Record<string, boolean> {
+  return Object.fromEntries(
+    Object.entries(accept).map(([key, values]) => [
+      key,
+      Object.prototype.hasOwnProperty.call(assignments, key) && values.includes(assignments[key]!),
+    ]),
+  );
 }
 
 /**

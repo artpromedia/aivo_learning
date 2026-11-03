@@ -77,6 +77,14 @@ export function correctSceneResponse(scene: SceneSpec): SceneResponse {
             values: { ...answer.expected },
             ...(answer.proofGraph ? { proofSteps: canonicalProofOrder(answer.proofGraph) } : {}),
           };
+    case "sequence":
+      return { sequence: [...(answer.accept?.[0] ?? [])] };
+    case "assignments":
+      return {
+        assignments: Object.fromEntries(
+          Object.entries(answer.accept ?? {}).map(([key, values]) => [key, values[0]!]),
+        ),
+      };
     default: {
       const exhaustive: never = answer;
       throw new Error(

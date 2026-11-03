@@ -251,6 +251,44 @@ describe("domain presentation matrix", () => {
     view.unmount();
   });
 
+  it("keeps one audio-first Listen and at most one typing toggle for every listed prek2 schema", async () => {
+    const samples: Array<[string, unknown]> = [
+      ["SAGE-DEC@v1", { target: "cat", words: ["cat", "dog"] }],
+      ["SAGE-FLU@v1", { passage: "A short sentence." }],
+      ["SAGE-COMP@v1", { questions: [{ q: "Q1", choices: ["yes", "no"] }] }],
+      ["SAGE-WRI@v1", { prompt: "Write a sentence." }],
+      ["ECHO-COMM@v1", { prompt: "Ask", aacBoard: ["want"] }],
+      ["LING-L@v1", { prompt: "Listen", targetUtterance: "hola" }],
+      ["LING-R@v1", { prompt: "Read this" }],
+      ["LING-S@v1", { prompt: "Say hola" }],
+      ["LING-W@v1", { prompt: "Write hola" }],
+      ["LANG-SENT@v1", {}],
+      ["LANG-TENSE@v1", {}],
+    ];
+    for (const [schema, payload] of samples) {
+      const view = await renderWithIntl(
+        <DomainTaskPanel
+          step={clientStep(schema, payload)}
+          register="prek2"
+          presentationMode="low_verbal"
+          readAloud={vi.fn()}
+          onRespond={vi.fn()}
+        />,
+      );
+      if (schema === "ECHO-COMM@v1") {
+        const symbol = [...view.container.querySelectorAll("button")].find((button) => button.textContent?.trim() === "want");
+        expect(symbol).toBeTruthy();
+        await click(symbol!);
+      }
+      const controls = view.container.querySelectorAll(
+        "[data-testid=domain-audio-first], [data-testid=sage-hear-word], [data-testid=sage-hear-sentence-0], [data-testid=echo-hear-message], [data-testid=lingua-hear]",
+      );
+      expect(controls.length, schema).toBe(domainSurfaceVariant(schema, "prek2", "LOW_VERBAL").audioFirst ? 1 : 0);
+      expect(view.container.querySelectorAll("[data-testid=domain-type-instead], [data-testid=domain-typing-toggle]").length, schema).toBeLessThanOrEqual(1);
+      view.unmount();
+    }
+  });
+
   it("does not visually present a target word as the prompt in audio-first decoding", async () => {
     const view = await renderWithIntl(
       <DomainTaskPanel

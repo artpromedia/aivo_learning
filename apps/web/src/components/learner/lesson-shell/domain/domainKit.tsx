@@ -146,6 +146,7 @@ export function ScanControls({
 export function ChoiceTiles({
   variant,
   legend,
+  visuallyHiddenLegend = false,
   options,
   value,
   multiple = false,
@@ -156,6 +157,7 @@ export function ChoiceTiles({
 }: {
   variant: DomainSurfaceVariant;
   legend: string;
+  visuallyHiddenLegend?: boolean;
   options: { value: string; label: string }[];
   value: string | string[];
   multiple?: boolean;
@@ -188,7 +190,26 @@ export function ChoiceTiles({
   };
   return (
     <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-      <legend style={{ fontSize: `var(--register-${variant.register}-type-label)` }}>{legend}</legend>
+      <legend
+        style={{
+          fontSize: `var(--register-${variant.register}-type-label)`,
+          ...(visuallyHiddenLegend
+            ? {
+                position: "absolute",
+                width: 1,
+                height: 1,
+                padding: 0,
+                margin: -1,
+                overflow: "hidden",
+                clip: "rect(0, 0, 0, 0)",
+                whiteSpace: "nowrap",
+                border: 0,
+              }
+            : {}),
+        }}
+      >
+        {legend}
+      </legend>
       <div
         role={multiple ? "group" : "radiogroup"}
         aria-label={legend}
