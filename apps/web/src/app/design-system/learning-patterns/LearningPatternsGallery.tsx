@@ -259,26 +259,38 @@ const scienceTutor: TutorShellIdentity = {
 
 export default function LearningPatternsGallery({
   initialState,
+  p7Scenes = [],
 }: {
   initialState?: Record<string, string>;
+  p7Scenes?: ClientSceneSpec[];
 }) {
   return (
     <P3Messages>
-      <LearningPatternsGalleryInner initialState={initialState} />
+      <LearningPatternsGalleryInner initialState={initialState} p7Scenes={p7Scenes} />
     </P3Messages>
   );
 }
 
 function LearningPatternsGalleryInner({
   initialState,
+  p7Scenes = [],
 }: {
   initialState?: Record<string, string>;
+  p7Scenes?: ClientSceneSpec[];
 }) {
   const t = useTranslations("learningPatterns");
   const p3 = useTranslations("learningPatterns.p3");
+  const p7t = useTranslations("learner.lesson.stage.band.p7");
   const kitText = useTranslations("learner.lesson.stage.kit");
   const groupLabel = (group: string) =>
-    group === "domain" ? t("domain.group") : group === "p4" ? t("p4.group") : group === "science" ? t("science.gallery.group") : t(`groups.${group}`);
+  const groupLabel = (group: string): string =>
+    group === "domain" ? t("domain.group") :
+    group === "science" ? t("science.gallery.group") :
+    group === "literacy" ? t("literacy.group") :
+    group === "p4" ? t("p4.group") :
+    group === "p7" ? p7t("gallery") : t(`groups.${group}`);
+  const p7Cards = p7Scenes.map((scene) => scene.sceneId);
+  const groups = { ...cardGroups, p7: p7Cards };
   const [state, setState] = React.useState(() => readInitialState(initialState));
   const [submissions, setSubmissions] = React.useState<Record<string, unknown>>({});
   const [step, setStep] = React.useState(0);
@@ -307,9 +319,7 @@ function LearningPatternsGalleryInner({
   const nonVerbal = state.level === "NON_VERBAL";
   const optionCount = state.level === "SUPPORTED" ? 3 : preSymbolic ? 1 : 6;
   const selectedCards = state.pattern === "all"
-    ? [...kitCards, ...bandCards, ...p4Cards, ...stageCards, ...domainCards, ...scienceCards, ...literacyCards]
-    : state.pattern in cardGroups
-      ? [...cardGroups[state.pattern as keyof typeof cardGroups]]
+    ? [...kitCards, ...bandCards, ...p4Cards, ...stageCards, ...domainCards, ...scienceCards, ...literacyCards, ...p7Cards]
       : [state.pattern];
 
   React.useEffect(() => {
@@ -409,6 +419,7 @@ function LearningPatternsGalleryInner({
     const baseClass = "grid min-w-0 max-w-full content-start gap-3 rounded-xl border border-border-default bg-card p-4";
     const handleSubmission = (response: unknown) => setSubmissions((current) => ({ ...current, [cardId]: response }));
     const domainFixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    const p7Scene = p7Scenes.find((scene) => scene.sceneId === cardId);
     const p4Fixture = P4_PATTERN_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
     const p4Selection = p4Fixture ? p4SceneForRegister(p4Fixture, state.register) : null;
     const p4Scene = p4Selection?.scene ?? null;
@@ -417,23 +428,41 @@ function LearningPatternsGalleryInner({
       : undefined;
     const literacyFixture = LITERACY_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
     const literacyScene = literacyFixture ? LITERACY_SCENES.find((entry) => entry.sceneId === literacyFixture.sceneId) : undefined;
-    const title = domainFixture
-      ? t(`domain.schemaTitles.${cardId}`)
-      : p4Fixture
-        ? t(`p4.kinds.${p4Fixture.kind}.title`)
-        : literacyFixture
-          ? t(`literacy.cards.${cardId}`)
-          : cardId.startsWith("sci-")
-            ? t(`science.gallery.cards.${cardId}`)
-            : t(`cards.${cardId}`);
-    const answerRule = domainFixture
-      ? t("domain.answerRule")
-      : p4Fixture
-        ? t("p4.answerRule")
-        : literacyScene
-          ? t(`literacy.rules.${literacyScene.answer.kind}`)
-          : t(`rules.${cardId}`);
-    const skillIds = p4Scene
+    const title = p7Scene
+      ? p7Scene.title ?? p7Scene.prompt
+      : domainFixture
+        ? t(`domain.schemaTitles.${cardId}`)
+        : p4Fixture
+          ? t(`p4.kinds.${p4Fixture.kind}.title`)
+          : literacyFixture
+            ? t(`literacy.cards.${cardId}`)
+            : cardId.startsWith("sci-")
+              ? t(`science.gallery.cards.${cardId}`)
+              : t(`cards.${cardId}`);
+    const answerRule = p7Scene
+      ? p7t("previewOnly")
+      : domainFixture
+        ? t("domain.answerRule")
+        : p4Fixture
+          ? t("p4.answerRule")
+          : literacyScene
+            ? t(`literacy.rules.${literacyScene.answer.kind}`)
+            : cardId.startsWith("sci-")
+              ? t("science.gallery.answerRule")
+              : t(`rules.${cardId}`);
+    const skillIds = p7Scene
+      ? [p7Scene.skill]
+      : p4Scene
+        ? [p4Scene.code]
+        : domainFixture
+          ? [domainFixture.schema]
+          : selectedScilabScene
+            ? [selectedScilabScene.skill]
+            : literacyScene
+              ? [literacyScene.skill]
+              : cardId === "stage-register"
+                ? ["ccss-math.K.CC.B.5"]
+                : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
       ? [p4Scene.code]
       : domainFixture
         ? [domainFixture.schema]
@@ -458,8 +487,9 @@ function LearningPatternsGalleryInner({
       cardId === "kit-sort" ? t("stateLabels.sortPlaced", { placed: Object.keys(sortSelection).length, total: optionCount }) :
       cardId === "band-evidence" ? t("stateLabels.evidenceSelection") :
       cardId.startsWith("band-") ? t(`bandStates.${cardId}`) :
-      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture || p4Fixture || literacyScene || cardId.startsWith("sci-") ? "" : t("answerRule");
+      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture || p4Fixture || literacyScene || p7Scene || cardId.startsWith("sci-") ? "" : t("answerRule");
     const content = (() => {
+      if (p7Scene) return <BandActivity key={`${cardId}-${register}-${state.level}-${state.locale}`} scene={p7Scene} learnerAgeBand={register} level={state.level} prefersReducedMotion={state.rm} tutor={{ ...galleryTutor, slug: p7Scene.tutor }} awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={() => undefined} />;
       if (cardId === "kit-frame") {
         return (
           <WorkbenchFrame register={register}>
@@ -912,10 +942,10 @@ function LearningPatternsGalleryInner({
     return (
       <article
         key={cardId}
-        className={`${baseClass} ${domainFixture || literacyScene ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" || cardId.startsWith("sci-") ? "col-span-full w-full max-w-none min-w-0" : ""}`}
+        className={`${baseClass} ${domainFixture || literacyScene || p4Fixture || p7Scene ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" || cardId.startsWith("sci-") ? "col-span-full w-full max-w-none min-w-0" : ""}`}
         data-pattern={cardId}
       >
-        {!p4Fixture && <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>}
+        {!p4Fixture && (!p7Scene || p7Scene.title !== p7Scene.prompt) && <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>}
         {badges.length > 0 && (
           <div
             className="flex min-w-0 max-w-full flex-wrap gap-2"
@@ -966,7 +996,7 @@ function LearningPatternsGalleryInner({
             {t("partnerNote")}: {t("levelGuidance.partnerNote")}
           </p>
         )}
-        {stateText ? (
+        {!p7Scene && stateText ? (
           <output className="min-w-0 max-w-full" aria-live="polite">
             {stateText}
           </output>
@@ -985,11 +1015,7 @@ function LearningPatternsGalleryInner({
   };
 
   return (
-    <main
-      className="mx-auto grid min-w-0 max-w-7xl grid-cols-1 gap-5 p-4"
-      style={{ overflowWrap: "anywhere" }}
-      data-sensory={state.ls ? "calm" : "standard"}
-    >
+    <main className={`mx-auto grid min-w-0 max-w-7xl grid-cols-1 gap-5 p-4${selectedCards.some((id) => p7Cards.includes(id)) ? " p7-gallery" : ""}`} style={{ overflowWrap: "anywhere" }} data-sensory={state.ls ? "calm" : "standard"}>
       <header className="grid gap-2">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p>{t("description")}</p>
@@ -1033,7 +1059,7 @@ function LearningPatternsGalleryInner({
                 Nova · {p3(mode + "Title")}
               </option>
             ))}
-            {Object.entries(cardGroups).map(([group, ids]) => (
+            {Object.entries(groups).map(([group, ids]) => (
               <optgroup
                 key={group}
                 label={
@@ -1181,7 +1207,7 @@ function LearningPatternsGalleryInner({
           lowStimulation={state.ls}
         />
       )}
-      {Object.entries(cardGroups).flatMap(([group, ids]) => {
+      {Object.entries(groups).flatMap(([group, ids]) => {
         const cards = ids.filter((id) => selectedCards.includes(id));
         if (!cards.length) return [];
         return (
@@ -1191,17 +1217,7 @@ function LearningPatternsGalleryInner({
             aria-labelledby={`group-${group}`}
           >
             <h2 id={`group-${group}`} className="text-xl font-semibold">
-              {t(
-                group === "domain"
-                  ? "domain.group"
-                  : group === "science"
-                    ? "science.gallery.group"
-                    : group === "literacy"
-                      ? "literacy.group"
-                      : group === "p4"
-                        ? "p4.group"
-                        : `groups.${group}`,
-              )}
+              {groupLabel(group)}
             </h2>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[834px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[1440px]:grid-cols-[repeat(3,minmax(0,1fr))]">
               {cards.map(renderCard)}
