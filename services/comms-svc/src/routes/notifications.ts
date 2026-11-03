@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { validNotificationPreferences } from "../lib/notification-preferences.js";
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
+import { verifyJWT, matchesInternalServiceToken, resolveServiceIdentity } from "@aivo/security";
 import { sendEmail, sendTemplateEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
 // Route-level availability is provider-agnostic: any configured provider
 // (Postmark and/or SendGrid) keeps the email endpoints in service.
@@ -1145,8 +1145,22 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
   // approval panel. Digest suppression lives HERE, against the durable
   // in-app table: at most one notification per learner per 24h — additional
   // pending recommendations fold into the one the parent already has.
+  //
+  // Auth: the shared x-internal-key, OR the canonical internal service
+  // envelope (x-service-token + service name, audience comms-svc) that
+  // recommendation-svc's callInternalService sends — without the latter
+  // every recommendation-svc delivery (and every retry) was a 401.
+  //
+  // Retry safety: recommendation-svc retries failed deliveries only within
+  // a window strictly shorter than the 24h digest below, so a retry whose
+  // earlier attempt actually landed here is answered "suppressed", never a
+  // second in-app row or email.
   app.post("/api/comms/internal/recommendation-pending", async (request, reply) => {
-    if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+    const internalKeyOk = matchesInternalServiceToken(request.headers["x-internal-key"]);
+    const serviceOk =
+      !internalKeyOk &&
+      resolveServiceIdentity(request.headers, { audience: "comms-svc" }).kind === "service";
+    if (!internalKeyOk && !serviceOk) {
       return reply.status(401).send({ error: "Unauthorized" });
     }
     const { parentId, parentEmail, learnerId, learnerName, count, topTitle } =
