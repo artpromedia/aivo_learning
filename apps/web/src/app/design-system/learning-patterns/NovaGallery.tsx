@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import { NOVA_EXEMPLARS, novaExemplarScene, evaluateSceneAnswer } from "@aivo/content-pack";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { NovaMathWorkbench } from "@/components/learner/stage/band/NovaMathWorkbench";
@@ -33,7 +34,7 @@ export default function NovaGallery({initialState}:{initialState:Record<string,s
       <label style={labelStyle}>{t("level")}<select value={level} style={selectStyle} onChange={event=>setLevel(event.target.value as typeof level)}>{["STANDARD","SUPPORTED","LOW_VERBAL","NON_VERBAL","PRE_SYMBOLIC"].map(value=><option key={value} value={value}>{t(`levels.${value}`)}</option>)}</select></label>
       <label style={labelStyle}>{t("phase")}<select value={phase} style={selectStyle} onChange={event=>setPhase(event.target.value as typeof phase)}>{phases.map(value=><option key={value} value={value}>{t(`phases.${value}`)}</option>)}</select></label>
       <label style={labelStyle}>{t("stateLabel")}<select value={state} style={selectStyle} onChange={event=>setState(event.target.value as typeof state)}>{states.map(value=><option key={value} value={value}>{t(`states.${value}`)}</option>)}</select></label>
-      <label style={labelStyle}>{t("locale")}<select value={initialState.locale||"en"} style={selectStyle} onChange={event=>{const query=new URLSearchParams({nova:id,locale:event.target.value,register,rm:rm?"1":"0",ls:ls?"1":"0"});window.location.assign(`?${query}`);}}>{["en","de","es","fr","hi","ja","ko","pt","zh","ar"].map(locale=><option key={locale} value={locale}>{new Intl.DisplayNames([initialState.locale||"en"],{type:"language"}).of(locale)}</option>)}</select></label>
+      <label style={labelStyle}>{t("locale")}<select value={initialState.locale||"en"} style={selectStyle} onChange={event=>{const query=new URLSearchParams({nova:id,locale:event.target.value,register,rm:rm?"1":"0",ls:ls?"1":"0"});window.location.assign(`?${query}`);}}>{SUPPORTED_LOCALES.map(locale=><option key={locale} value={locale}>{new Intl.DisplayNames([initialState.locale||"en"],{type:"language"}).of(locale)}</option>)}</select></label>
       <label style={{...labelStyle,minHeight:"var(--register-g35-target)",display:"flex",alignItems:"center"}}><input type="checkbox" checked={rm} onChange={event=>setRm(event.target.checked)}/>{t("reducedMotion")}</label>
       <label><input type="checkbox" checked={ls} onChange={event=>setLs(event.target.checked)}/>{t("lowStimulation")}</label>
     </div>

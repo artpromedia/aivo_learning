@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AudioLines, Lightbulb, ScanLine, UsersRound } from "lucide-react";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
+import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import {
   GALLERY_CARD_SKILL_IDS,
   DOMAIN_TASK_GALLERY_FIXTURES,
@@ -34,7 +35,7 @@ import { P3Messages } from "@/components/learner/stage/band/P3Messages";
 
 const registers = ["prek2", "g35", "g68", "g912"] as const;
 const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
-const localeOptions = ["en", "de", "es", "fr", "hi", "ja", "ko", "pt", "zh", "ar"] as const;
+const localeOptions = SUPPORTED_LOCALES;
 const kitCards = [
   "kit-frame", "kit-canvas", "kit-slider", "kit-stepper", "kit-number",
   "kit-data", "kit-sim", "kit-sort", "kit-sequence",
@@ -228,7 +229,7 @@ function LearningPatternsGalleryInner({
       : cardId === "stage-register"
       ? ["ccss-math.K.CC.B.5"]
       : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
-    const localizedNumber = state.locale === "ar" ? "٠٫٥" : ["de", "fr", "es", "pt"].includes(state.locale) ? "0,5" : "0.5";
+    const localizedNumber = new Intl.NumberFormat(state.locale, { maximumFractionDigits: 1 }).format(0.5);
     const numberAnswer = number === "12" ? localizedNumber : number;
     const sequenceIds = ["seed", "sprout", "flower", "fruit"].slice(0, preSymbolic ? 2 : supported ? 3 : 4);
     const stateText = cardId === "kit-frame" ? frameChecked ? frameCorrect ? t("feedback.correct") : t("feedback.retry") : t("stateLabels.frameAnswer", { value: number }) :
@@ -336,7 +337,7 @@ function LearningPatternsGalleryInner({
             step={domainStep}
           register={register}
           presentationMode={presentationMode}
-          onRespond={() => undefined}
+          onRespond={handleSubmission}
           readAloud={() => undefined}
           task={{
             planVersion: 1,
