@@ -46,7 +46,6 @@ from brain_svc.services.master_brain import (
     propagate_upgrade,
     seed_master_brain,
 )
-from brain_svc.services.regression import assess_skill_regression
 
 logger = logging.getLogger("brain-svc.routes.brain")
 
@@ -66,91 +65,6 @@ def _utcnow() -> datetime:
     """Naive UTC now — drop-in for the deprecated ``datetime.utcnow()``."""
     return datetime.now(UTC).replace(tzinfo=None)
 
-
-def _profile_recommendations_v2_enabled() -> bool:
-    """V2 recommendation loop flag. Default ON when unset — the TS emitters
-    default ON, and the historic OFF default here silently severed the
-    regression path in any environment that didn't set the flag."""
-    raw = os.environ.get("AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2", "")
-    if not raw.strip():
-        return True
-    return raw.strip().lower() not in {"0", "false", "no", "off"}
-
-
-def build_regression_signals(regressions: list[dict]) -> list[dict]:
-    """Map regression-evaluator output to recommendation-svc signals.
-
-    The evaluator emits ``drop`` / ``previousMastery`` / ``currentMastery`` /
-    ``skillId`` / ``confidence`` (plus ``nObs``/``trend`` when the model path
-    ran). The historic emitter read ``delta``/``previous``/``current`` —
-    keys that never existed — so every signal was value 0.0 with a
-    "None -> None" summary. This mapping is pinned by
-    tests/test_regression_signal_mapping.py.
-    """
-    signals: list[dict] = []
-    for reg in regressions:
-        drop = float(reg.get("drop") or 0.0)
-        previous = reg.get("previousMastery")
-        current = reg.get("currentMastery")
-        domain = reg.get("domain", "domain")
-        signals.append(
-            {
-                "source": "regression_check",
-                "metric": "mastery_signal",
-                # Negative: a regression signal proposes a DOWNWARD review.
-                "value": -abs(drop),
-                "summary": (
-                    f"Sustained regression in {domain}: "
-                    f"{previous} -> {current} (drop {drop:.3f})"
-                ),
-                "metadata": {
-                    "subjectKey": domain,
-                    "skillId": reg.get("skillId"),
-                    "drop": drop,
-                    "previousMastery": previous,
-                    "currentMastery": current,
-                    "nObs": reg.get("nObs"),
-                    "trend": reg.get("trend", "declining"),
-                    "confidence": reg.get("confidence"),
-                    "analysisId": reg.get("analysisId"),
-                },
-            }
-        )
-    return signals
-
-
-def _maybe_emit_regression_candidates(
-    db, learner_id: str, tenant_id: str | None, regressions: list[dict]
-) -> None:
-    """Durable regression-signal emission (ADR 0011): enqueue ONE outbox row
-    in the caller's transaction; the drain loop delivers with service auth,
-    response inspection, and bounded retry. Never fire-and-forget HTTP."""
-    if not _profile_recommendations_v2_enabled():
-        return
-    if not regressions:
-        return
-    from brain_svc.services.outbox import enqueue_adaptive_event
-
-    analysis_ids = ",".join(
-        str(reg.get("analysisId") or reg.get("skillId") or i)
-        for i, reg in enumerate(regressions)
-    )
-    enqueue_adaptive_event(
-        db,
-        event_type="brain.regression_signals",
-        payload={
-            "learnerId": learner_id,
-            "tenantId": tenant_id,
-            "signals": build_regression_signals(regressions),
-            "currentProfile": {},
-        },
-        audience="recommendation-svc",
-        target_path="/api/recommendations/candidates",
-        idempotency_key=f"regression-signals:{learner_id}:{analysis_ids}",
-        tenant_id=tenant_id,
-        learner_id=learner_id,
-        aggregate_type="regression_check",
-    )
 
 # Roles that, when reading a child's profile, constitute a FERPA cross-role
 # disclosure (ADR 0042 §5). A parent reading their own child, or a trusted
@@ -1403,86 +1317,6 @@ async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth
     }
 
 
-MASTERY_SVC_URL = os.environ.get("MASTERY_SVC_URL", "http://localhost:3067")
-
-
-def _mastery_model_enabled() -> bool:
-    return os.environ.get("AIVO_MASTERY_MODEL_ENABLED", "").strip().lower() in (
-        "1", "true", "yes", "on", "enabled",
-    )
-
-
-def _detect_regressions_via_model(db: Session, learner_id: str) -> list[dict] | None:
-    """P2 — per-skill, confidence-aware regression from the local model's series. Inserts a
-    causal_analyses row per flagged skill and returns the list (uncommitted). Returns None when the
-    model is unreachable / has no data, so the caller falls back to the legacy per-subject path."""
-    token = _internal_service_token()
-    try:
-        resp = httpx.get(
-            f"{MASTERY_SVC_URL}/api/mastery/{learner_id}",
-            headers={"x-internal-service": "brain-svc", "x-service-token": token},
-            timeout=5.0,
-        )
-        if resp.status_code != 200:
-            return None
-        skills = resp.json()
-    except Exception:
-        return None
-    if not skills:
-        return None
-
-    regressions: list[dict] = []
-    for skill_id, st in skills.items():
-        current = float(st.get("p", 0) or 0)
-        assessment = assess_skill_regression(
-            p=current,
-            trend=st.get("trend", "stable"),
-            n_obs=int(st.get("n_obs", 0) or 0),
-            recent_p=st.get("recent_p") or [],
-        )
-        if not assessment.flag:
-            continue
-        previous = round(current + assessment.drop, 4)
-        analysis_id = str(uuid.uuid4())
-        domain = st.get("subject") or skill_id
-        hypothesis = (
-            f"Sustained decline in {skill_id}: mastery fell {assessment.rel:.0%} from "
-            f"{previous:.2f} to {current:.2f} over {st.get('n_obs')} observations."
-        )
-        db.execute(
-            text(
-                """INSERT INTO causal_analyses
-                    (id, learner_id, domain, mastery_drop, previous_mastery, current_mastery,
-                     correlated_factors, hypothesis, confidence, status, created_at)
-                    VALUES (:id, :lid, :domain, :drop, :prev, :curr, :factors, :hyp, :conf, 'DETECTED', :now)"""
-            ),
-            {
-                "id": analysis_id,
-                "lid": learner_id,
-                "domain": domain,
-                "drop": assessment.drop,
-                "prev": previous,
-                "curr": current,
-                "factors": json.dumps([]),
-                "hyp": hypothesis,
-                "conf": assessment.confidence,
-                "now": _utcnow(),
-            },
-        )
-        regressions.append({
-            "skillId": skill_id,
-            "domain": domain,
-            "drop": assessment.drop,
-            "previousMastery": previous,
-            "currentMastery": current,
-            "confidence": assessment.confidence,
-            "correlatedFactors": [],
-            "hypothesis": hypothesis,
-            "analysisId": analysis_id,
-        })
-    return regressions
-
-
 # ── Master brain (P3) ────────────────────────────────────────────────────────
 @router.post("/master/seed")
 async def master_seed(db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
@@ -1518,147 +1352,33 @@ async def master_apply(
     return apply_master_upgrade(db, recommendation_id)
 
 
-def _legacy_snapshot_regressions(db: Session, learner_id: str, mastery: dict) -> list[dict]:
-    """Legacy per-subject regression scan: diff current mastery against the most
-    recent snapshot and insert a causal_analyses row (uncommitted) per >=15% drop."""
-    snapshots = db.execute(
-        text("""SELECT snapshot FROM brain_state_snapshots
-                WHERE learner_id = :lid
-                ORDER BY created_at DESC LIMIT 5"""),
-        {"lid": learner_id}
-    ).mappings().all()
-
-    regressions: list[dict] = []
-    if not snapshots:
-        return regressions
-
-    prev_snap = snapshots[0]["snapshot"]
-    if isinstance(prev_snap, str):
-        prev_snap = json.loads(prev_snap)
-    prev_mastery = prev_snap.get("mastery_levels", {})
-
-    for domain, current_val in mastery.items():
-        if isinstance(current_val, dict):
-            current_score = current_val.get("score", 0)
-        else:
-            current_score = float(current_val) if current_val else 0
-
-        prev_val = prev_mastery.get(domain)
-        if prev_val is None:
-            continue
-        if isinstance(prev_val, dict):
-            prev_score = prev_val.get("score", 0)
-        else:
-            prev_score = float(prev_val) if prev_val else 0
-
-        if prev_score > 0 and (prev_score - current_score) / prev_score >= 0.15:
-            drop = prev_score - current_score
-
-            events = db.execute(
-                text("""SELECT * FROM parent_reported_events
-                        WHERE learner_id = :lid
-                        ORDER BY occurred_at DESC LIMIT 5"""),
-                {"lid": learner_id}
-            ).mappings().all()
-
-            factors = []
-            for ev in events:
-                factors.append({
-                    "type": "parent_reported_event",
-                    "eventType": ev["event_type"],
-                    "description": ev.get("description"),
-                    "occurredAt": ev["occurred_at"].isoformat() if ev.get("occurred_at") else None,
-                })
-
-            analysis_id = str(uuid.uuid4())
-            hypothesis = f"Mastery in {domain} dropped by {drop:.1%} (from {prev_score:.2f} to {current_score:.2f})."
-            if factors:
-                hypothesis += f" {len(factors)} recent parent-reported event(s) may be correlated."
-
-            db.execute(
-                text("""INSERT INTO causal_analyses
-                    (id, learner_id, domain, mastery_drop, previous_mastery, current_mastery,
-                     correlated_factors, hypothesis, confidence, status, created_at)
-                    VALUES (:id, :lid, :domain, :drop, :prev, :curr, :factors, :hyp, :conf, 'DETECTED', :now)"""),
-                {
-                    "id": analysis_id,
-                    "lid": learner_id,
-                    "domain": domain,
-                    "drop": drop,
-                    "prev": prev_score,
-                    "curr": current_score,
-                    "factors": json.dumps(factors),
-                    "hyp": hypothesis,
-                    "conf": 0.6 if factors else 0.3,
-                    "now": _utcnow(),
-                }
-            )
-
-            regressions.append({
-                "domain": domain,
-                "drop": round(drop, 4),
-                "previousMastery": round(prev_score, 4),
-                "currentMastery": round(current_score, 4),
-                "correlatedFactors": factors,
-                "hypothesis": hypothesis,
-                "analysisId": analysis_id,
-            })
-
-    return regressions
-
-
 @router.post("/{learner_id}/regression-check")
 async def check_regression(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    """RETIRED (E3a) — 410 Gone.
+
+    This on-demand detector emitted ``regression_check`` signals to
+    recommendation-svc, but nothing in the repo or infra ever called it, so
+    it never ran. Regression is detected continuously by recommendation-svc's
+    Main Brain monitor (event-driven after every lesson's evidence plus an
+    hourly fleet-safe sweep) from ``adaptive_mastery_evidence``, with
+    multi-session rules a single session cannot trip (ADR 0011 Decision 4).
+    Keeping a second, uncalled detector with its own snapshot-diff threshold
+    would be a competing authority, so the route answers 410 and writes
+    nothing (no causal_analyses row, no outbox signal). Learner scope is
+    still checked first so an unrelated caller keeps its 403.
+    """
     verify_learner_access(db, auth, learner_id)
-
-    # P2 — when the local model is on, assess regression on the per-skill SERIES (confidence-aware:
-    # needs enough observations + a sustained declining trend), which stops a single noisy session
-    # from false-firing. Falls back to the legacy per-subject snapshot diff when the model is off or
-    # has no data for this learner.
-    learner_row = db.execute(
-        text("SELECT tenant_id FROM learners WHERE id = :lid"), {"lid": learner_id}
-    ).mappings().first()
-    tenant_id = str(learner_row["tenant_id"]) if learner_row else None
-
-    if _mastery_model_enabled():
-        model_regressions = _detect_regressions_via_model(db, learner_id)
-        if model_regressions is not None:
-            if model_regressions:
-                # Outbox row commits WITH the causal-analysis rows — one tx.
-                _maybe_emit_regression_candidates(
-                    db, learner_id, tenant_id, model_regressions
-                )
-                db.commit()
-            return {
-                "learnerId": learner_id,
-                "regressionsDetected": len(model_regressions),
-                "regressions": model_regressions,
-            }
-
-    brain = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
-        {"lid": learner_id}
-    ).mappings().first()
-    if not brain:
-        raise HTTPException(status_code=404, detail="Brain state not found")
-
-    mastery = brain.get("mastery_levels", {})
-    if isinstance(mastery, str):
-        mastery = json.loads(mastery)
-
-    regressions = _legacy_snapshot_regressions(db, learner_id, mastery)
-
-    if regressions:
-        # Durable emission: the outbox row commits atomically with the
-        # regression analysis rows.
-        _maybe_emit_regression_candidates(db, learner_id, tenant_id, regressions)
-        db.commit()
-
-    return {
-        "learnerId": learner_id,
-        "regressionsDetected": len(regressions),
-        "regressions": regressions,
-    }
+    raise HTTPException(
+        status_code=410,
+        detail={
+            "error": "regression_check_retired",
+            "detail": (
+                "Regression is detected by the Main Brain monitor in "
+                "recommendation-svc from lesson evidence; read open findings via "
+                "GET /api/findings/learner/{learnerId}."
+            ),
+        },
+    )
 
 
 # Sprint C-13 — domain → warm parent label + a constructive, non-alarmist next
