@@ -24,7 +24,7 @@ Today: `apps/web/src/app/admin/evidence/page.tsx` and `GET /api/evidence` (web) 
 - Query: `days` (1–400, default 42), optional `tenantId` (omit = all tenants), optional cohort filters `ageBand|profile|inputMethod|locale|deviceClass|context`.
 - Response: the existing `EvidenceDashboardVM` shape unchanged (aggregates only, k-threshold suppression already applied, `releaseSha`/`buildNumber`, source-read time distinct from `generatedAt`). No event rows, learner ids or cohort keys.
 - Errors: 403 `platform.forbidden`; 503 `temporarily_unavailable` when the event store can't be read.
-- Frontend plan: district nav link removed now (no backend needed); PA page `/platform/learning/evidence` reads this route through the PA BFF (allowlist entry added by frontend), fail-closed until it ships. The web `/admin/evidence` route is then restricted to platform staff or removed — tell us which once B1 lands.
+- Frontend plan: district nav link kept until B1 ships, then removed; PA page `/platform/learning/evidence` reads this route through the PA BFF (allowlist entry added by frontend), fail-closed until it ships. The web `/admin/evidence` route is then restricted to platform staff or removed — tell us which once B1 lands.
 
 ### B2 — `GET /admin/receipts`
 Today admin-svc has only `GET /admin/receipts/:operationId` and `POST …/:operationId/retry` (`services/admin-svc/src/routes/receipts.ts`). No list, so the customer console can't show an index.
