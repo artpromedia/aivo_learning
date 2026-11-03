@@ -22,6 +22,7 @@ import { DrizzleRecommendationStore } from "./services/drizzle-recommendation-st
 import { ProfileStore, type RecommendationStore } from "./services/recommendation-store.js";
 import { createObservationConsumer } from "./services/observation-consumer.js";
 import { dedupeAgainstPending } from "./services/progression-candidates.js";
+import { notifyCareTeamOfPending } from "./services/recommendation-notifier.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
 import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
@@ -142,12 +143,28 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       const existing = await effectiveStore.listByLearner(learnerId);
       const fresh = dedupeAgainstPending(recommendations, existing);
       for (const rec of fresh) {
+        let created;
         try {
-          await effectiveStore.create(rec);
+          created = await effectiveStore.create(rec);
         } catch (err) {
           // Unique-index races across replicas surface here — that IS the
-          // dedup working; anything else is logged for the retry sweep.
+          // dedup working (the replica that won the insert notifies);
+          // anything else is logged for the retry sweep.
           app.log.warn({ err }, "failed to persist observation-derived recommendation");
+          continue;
+        }
+        // Same care-team fan-out as every other creation path (monitor,
+        // /candidates, /propose, rebaseline): durable notification_tasks
+        // rows deduped per recipient × recommendation × kind, parent
+        // delivery via comms-svc (which owns the 24h digest). Only the
+        // replica that persisted the row notifies, and a redelivered
+        // observation is filtered by dedupeAgainstPending above, so
+        // redelivery never double-notifies. Never throws.
+        if (db) {
+          await notifyCareTeamOfPending(db, app.log, {
+            learnerId,
+            recommendations: [created],
+          });
         }
       }
     },
