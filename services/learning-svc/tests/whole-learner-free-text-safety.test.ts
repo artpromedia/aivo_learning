@@ -22,6 +22,9 @@ import { screenWholeLearnerFreeText, wholeLearnerFreeText, WHOLE_LEARNER_REDACTE
 import {
   WHOLE_LEARNER_SAFETY_AUDIENCE,
   WHOLE_LEARNER_SAFETY_EVENT_TYPE,
+  WHOLE_LEARNER_SAFETY_SUBJECT,
+  screenWholeLearnerAttempt,
+  wholeLearnerSafetyEventPayload,
   wholeLearnerSafetyIdempotencyKey,
 } from "../src/services/whole-learner-safety.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
@@ -44,6 +47,83 @@ test("BH-03: flagged SEL text routes to safety and names only the path, never th
 test("BH-03: an ordinary private reflection continues", () => {
   const screen = screenWholeLearnerFreeText("MUSE-CRIT@v1", { describe: "lines", analyze: "balance", interpret: "calm", judge: "I like it", provenance: [], shareWithAdult: true });
   assert.deepEqual(screen, { route: "continue", flaggedPaths: [], shareWithAdult: true, version: screen.version });
+});
+
+test("BH-03 bridge: the escalation rides the web event spine — the canonical SAFETY_CRISIS_DETECTED on the subject the web safety owner binds, in the web envelope, never the text", async () => {
+  // The contract both sides pin (apps/web/src/server/services/safety/__tests__/
+  // service-safety-bridge.test.ts consumes exactly this frame): one subject
+  // rule (@aivo/events subjectFor), one event type, one envelope.
+  assert.equal(WHOLE_LEARNER_SAFETY_EVENT_TYPE, "safety.crisis.detected");
+  assert.equal(WHOLE_LEARNER_SAFETY_SUBJECT, "aivo.events.safety.crisis.detected");
+  assert.equal(WHOLE_LEARNER_SAFETY_AUDIENCE, "jetstream:aivo.events.safety.crisis.detected");
+
+  const tenantId = "00000000-0000-0000-0000-0000000000b3";
+  const learnerId = "00000000-0000-0000-0000-0000000000a1";
+  const sessionId = "00000000-0000-0000-0000-0000000000c1";
+  const screened = screenWholeLearnerAttempt({ domainTask: { schema: "MUSE-CRIT@v1" } }, { schema: "MUSE-CRIT@v1", value: flaggedCritique });
+  assert.ok(screened && screened.screen.route === "safety_route");
+  const payload = wholeLearnerSafetyEventPayload({ tenantId, learnerId, sessionId, stepId: "step-1", attemptKey: "attempt-1", inputMode: "type", screened });
+  // The canonical SafetyCrisisDetectedPayload the web notifier reads, plus ids/paths/policy. No review (the web opens it), no words.
+  assert.equal(payload.learnerId, learnerId);
+  assert.equal(payload.reason, "whole_learner_safety_route");
+  assert.equal(payload.kind, "crisis");
+  assert.equal(payload.channel, "whole_learner");
+  assert.deepEqual(payload.flaggedPaths, ["interpret", "judge"]);
+  assert.equal(typeof payload.policyVersion, "string");
+  assert.equal("reviewId" in payload, false);
+  assert.deepEqual(leaks(payload), []);
+
+  // The drain publishes the row as the web spine's envelope (events/transport.ts
+  // decodeEvent): id = the outbox ROW id (the web's claim key, stable across
+  // every redelivery), subjectId = the learner, source, occurredAt — with a
+  // persisted PubAck bound to the row's idempotency key.
+  const { deliverLearningOutboxRow } = await import("../src/services/mastery-signal-emitter.js");
+  const row = {
+    id: "00000000-0000-0000-0000-0000000000d1",
+    tenantId,
+    learnerId,
+    eventType: WHOLE_LEARNER_SAFETY_EVENT_TYPE,
+    payload,
+    audience: WHOLE_LEARNER_SAFETY_AUDIENCE,
+    targetPath: null,
+    correlationId: null,
+    causationId: null,
+    idempotencyKey: wholeLearnerSafetyIdempotencyKey(sessionId, "step-1", "attempt-1"),
+    attempts: 0,
+  };
+  const published: Array<{ subject: string; msgID?: string; body: Record<string, unknown> }> = [];
+  const connect = (async () => ({
+    jetstream: () => ({
+      publish: async (subject: string, data: Uint8Array, opts?: { msgID?: string }) => {
+        published.push({ subject, msgID: opts?.msgID, body: JSON.parse(new TextDecoder().decode(data)) });
+        return { stream: "AIVO_EVENTS", seq: 1 };
+      },
+    }),
+    close: async () => {},
+  })) as unknown as typeof import("nats").connect;
+  const prev = process.env.NATS_URL;
+  process.env.NATS_URL = "nats://broker.test:4222";
+  try {
+    assert.deepEqual(await deliverLearningOutboxRow(row, { connect }), { ok: true });
+  } finally {
+    if (prev === undefined) delete process.env.NATS_URL;
+    else process.env.NATS_URL = prev;
+  }
+  assert.equal(published.length, 1);
+  assert.equal(published[0]!.subject, "aivo.events.safety.crisis.detected");
+  assert.equal(published[0]!.msgID, row.idempotencyKey);
+  const frame = published[0]!.body;
+  assert.equal(frame.id, row.id);
+  assert.equal(frame.type, "safety.crisis.detected");
+  assert.equal(frame.tenantId, tenantId);
+  assert.equal(frame.subjectId, learnerId);
+  assert.equal(frame.learnerId, learnerId);
+  assert.equal(frame.source, "learning-svc");
+  assert.equal(frame.idempotencyKey, row.idempotencyKey);
+  assert.match(String(frame.occurredAt), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  assert.equal(frame.at, frame.occurredAt);
+  assert.deepEqual(frame.payload, payload);
+  assert.deepEqual(leaks(frame), [], "the wire frame never carries the learner's words");
 });
 
 // ---------------------------------------------------------------------------
@@ -264,15 +344,25 @@ test("BH-03 route: a flagged reflection is persisted withheld (flagged paths red
   const outbox = await escalationRows(sessionId);
   assert.equal(outbox.length, 1);
   assert.equal(outbox[0].idempotencyKey, wholeLearnerSafetyIdempotencyKey(sessionId, step.id, key));
+  // The canonical event on the web spine's subject — what the web safety
+  // owner's durable consumer binds (apps/web events/transport.ts subjectFor).
+  assert.equal(outbox[0].eventType, "safety.crisis.detected");
+  assert.equal(outbox[0].audience, "jetstream:aivo.events.safety.crisis.detected");
   assert.equal(outbox[0].audience, WHOLE_LEARNER_SAFETY_AUDIENCE);
   assert.equal(outbox[0].sourceService, "learning-svc");
   assert.equal(outbox[0].status, "pending");
   const payload = outbox[0].payload as Record<string, unknown>;
   assert.equal(payload.reason, "whole_learner_safety_route");
+  assert.equal(payload.kind, "crisis");
+  assert.equal(payload.channel, "whole_learner");
   assert.equal(payload.learnerId, fam.learnerId);
+  assert.equal(payload.tenantId, fam.tenantId);
+  assert.equal(payload.sessionId, sessionId);
   assert.equal(payload.stepId, step.id);
+  assert.equal(payload.attemptKey, key);
   assert.deepEqual(payload.flaggedPaths, ["interpret", "judge"]);
   assert.equal(payload.schema, "MUSE-CRIT@v1");
+  assert.equal("reviewId" in payload, false, "the web owner opens the review; the service never names one");
   assert.deepEqual(leaks(outbox), []);
 
   // The audit trail records the escalation request (paths + policy only).

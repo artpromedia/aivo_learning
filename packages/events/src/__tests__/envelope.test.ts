@@ -14,6 +14,13 @@ import {
   validateEnvelope,
 } from "../index.js";
 
+describe("spine subjects backend services publish on for the web safety owner", () => {
+  it("SAFETY_CRISIS_DETECTED rides aivo.events.safety.crisis.detected — the subject the web BFF's durable safety-notifier binds; learning-svc's P8 whole-learner route publishes on it", () => {
+    expect(EVENTS.SAFETY_CRISIS_DETECTED).toBe("safety.crisis.detected");
+    expect(subjectFor(EVENTS.SAFETY_CRISIS_DETECTED)).toBe("aivo.events.safety.crisis.detected");
+  });
+});
+
 describe("versioned event envelope", () => {
   const good = makeEnvelope({
     id: "evt_1",

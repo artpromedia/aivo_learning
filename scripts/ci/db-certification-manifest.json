@@ -977,7 +977,7 @@
         },
         {
           "file": "tests/whole-learner-free-text-safety.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "tests/whole-learner-share-delivery.test.ts",

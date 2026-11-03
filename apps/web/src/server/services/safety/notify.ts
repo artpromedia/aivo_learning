@@ -36,6 +36,7 @@ import { appendAudit } from "../../core/audit";
 import { subscribeDurable } from "../../events/durable";
 import { EVENTS } from "../../events/types";
 import { listCurrentResponsibleAdults, type ResponsibleAdult } from "./authority";
+import { isServiceSafetyEvent, recordServiceSafetyEscalation, recordServiceSafetyEvent } from "./service-safety-route";
 
 export type { ResponsibleAdult } from "./authority";
 
@@ -307,6 +308,12 @@ let registered = false;
  * per review, per event when no review is linked), and a transient failure is
  * retried then dead-lettered rather than silently lost. Enqueue only —
  * delivery is the drainer's job.
+ *
+ * A frame a BACKEND SERVICE published on the spine (learning-svc's P8
+ * whole-learner route — see service-safety-route.ts, "the spine bridge")
+ * carries no web review: the case is opened here first, on the same claim
+ * transaction as the intents, so it is keyed on a real review like a
+ * tutor-chat escalation and a redelivery of the event id reopens nothing.
  */
 export function registerSafetyNotifier(): void {
   if (registered) return;
@@ -314,12 +321,14 @@ export function registerSafetyNotifier(): void {
   subscribeDurable(EVENTS.SAFETY_CRISIS_DETECTED, "safety-notifier", async (db, event) => {
     const payload = (event.payload ?? {}) as { reason?: string; reviewId?: string };
     const reason = String(payload.reason ?? "crisis language detected");
-    await notifyCrisis(db, {
+    const bridged = isServiceSafetyEvent(event) ? await recordServiceSafetyEvent(db, event) : null;
+    const rows = await notifyCrisis(db, {
       tenantId: event.tenantId,
       learnerId: event.subjectId,
       reason,
-      reviewId: payload.reviewId,
+      reviewId: bridged?.reviewId ?? payload.reviewId,
       eventKey: event.id,
     });
+    if (bridged) await recordServiceSafetyEscalation(db, event, bridged, { recorded: rows.length });
   });
 }

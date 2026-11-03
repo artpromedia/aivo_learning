@@ -115,3 +115,41 @@ Each instance publishes to and bridges from NATS; downstream consumers subscribe
   bind_failed | disconnected | connection_error | lame_duck`) is paired with every `lastError`;
   the readiness problem string says `reason=<code>` and the unauthenticated response exposes
   `eventTransportStatus.errorCode` only. The free-text `lastError` is logged server-side.
+
+## Backend-service frames on the spine — the P8 safety bridge
+
+A backend service that screens learner text itself (learning-svc's P8 whole-learner free-text
+route, `services/learning-svc/src/services/whole-learner-safety.ts`) has no HTTP path to the web
+safety owner (`services/safety/notify.ts`, `service-safety-route.ts`). It reaches it over the
+spine instead, with **no new escalation system**:
+
+- **Subject** — `subjectFor(EVENTS.SAFETY_CRISIS_DETECTED)` = `aivo.events.safety.crisis.detected`,
+  from the ONE subject rule in `@aivo/events` (GL-X-2). It is the subject `bridgeFromTransport()`
+  already binds a durable JetStream consumer on (`aivo-web_aivo_events_safety_crisis_detected`,
+  `filter_subject` exact), captured by the `AIVO_EVENTS` stream (`aivo.events.>`).
+- **Frame** — the producer publishes THIS transport's envelope (`decodeEvent` / `durable.ts
+  fromEnvelope`): `id`, `type`, `tenantId`, `subjectId` (= learnerId), `source` (= the service),
+  `payload`, `occurredAt`, plus its own fields. `id` is the producer's outbox ROW id — stable across
+  every redelivery of that row — so the durable claim on (consumer, event id) makes the effect happen
+  once, exactly as for a web-published event. The event has no `event_log` row: recovery of a lost
+  lease runs from the stored claim envelope; `reconcileUnclaimedEvents` (spine-driven) does not see
+  it, and a `claim_persist_failed` delivery relies on the broker's nak/redelivery (JetStream mode).
+- **Payload** — the canonical `SafetyCrisisDetectedPayload` (`learnerId`, `reason`, `kind`) plus
+  ids, flagged PATHS and the policy version. Never the learner's words, and no `reviewId`.
+- **Consumer** — the notifier recognises a frame from a known service source with no review
+  (`isServiceSafetyEvent`) and, inside its claim transaction, opens the crisis case through the
+  shared helper the chat route uses (`services/safety/crisis-review.ts`: guardrail event + open
+  review + GUARDRAIL_TRIGGERED), enqueues one intent per CURRENT responsible adult keyed on that
+  review, then writes the honest `crisis_escalation` audit line and the safety counters
+  (`recordServiceSafetyEvent` / `recordServiceSafetyEscalation`). The bridged event is neither
+  re-persisted nor re-published, so there is exactly one notifier pass and no loop. Only
+  allow-listed payload fields are ever copied into a web row.
+- **Deployment** — the producer publishes with its own `NATS_URL`; the web's `AIVO_EVENTS` stream
+  must exist on that broker (the web ensures it on connect) and the producer's credentials must be
+  allowed to publish on `aivo.events.safety.crisis.detected`. A missing stream/ack keeps the
+  producer's outbox row retryable (learning-svc requires a PubAck). The learning stream
+  (`services/learning-svc/scripts/provision-durable-events.ts`) must NOT capture that subject.
+- Tests: `services/safety/__tests__/service-safety-bridge.test.ts` (this side — consumes the
+  producer's exact frame through the in-memory transport + bridge + notifier on PGlite) and
+  `services/learning-svc/tests/whole-learner-free-text-safety.test.ts` (producer side — the outbox
+  row and the drain's frame on the spine subject).

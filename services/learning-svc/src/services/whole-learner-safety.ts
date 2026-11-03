@@ -10,20 +10,44 @@
  * construction — plus the durable escalation the route enqueues in the same
  * transaction, exactly once per attempt key.
  *
- * Escalation path. Today the web safety owner (apps/web/src/server/services/
- * safety/service-safety-route.ts → recordChatSafetyEscalation) is reached
- * only from the web BFF, which screens tutor-svc chat and homework bodies on
- * their way through; no backend service reaches it directly, and the web
- * bus consumes only frames its own publisher wrote (event_log ids). So this
- * module shapes the transactional-outbox event (learning-svc's existing
- * durable path: adaptive_event_outbox → drain → JetStream PubAck, exactly
- * like lesson.source_served) under the platform's SAFETY_CRISIS_DETECTED
- * vocabulary on a learning-svc subject. The payload names the attempt, the
- * flagged PATHS and the policy version — never the learner's words.
+ * Escalation path — the bridge to the platform safety owner. The web BFF
+ * (apps/web/src/server/services/safety) is the ONE safety owner: its durable
+ * "safety-notifier" consumer binds SAFETY_CRISIS_DETECTED on the event
+ * spine, opens the case and records one delivery intent per responsible
+ * adult, deduplicated on the event id. The spine is NATS JetStream: the web
+ * ensures the AIVO_EVENTS stream (subjects `aivo.events.>`) and a durable
+ * consumer per event type on `subjectFor(type)` = `aivo.events.<type>`, and
+ * decodes its own envelope (id, type, tenantId, subjectId, source, payload,
+ * occurredAt). No backend service reaches that owner over HTTP, so this
+ * module shapes learning-svc's existing durable path (adaptive_event_outbox
+ * → drain → JetStream PubAck, exactly like lesson.source_served) to land ON
+ * that spine:
+ *
+ *   - event type  : EVENTS.SAFETY_CRISIS_DETECTED ("safety.crisis.detected")
+ *   - subject     : subjectFor(EVENTS.SAFETY_CRISIS_DETECTED)
+ *                   = "aivo.events.safety.crisis.detected" (@aivo/events —
+ *                   the one subject rule; the web's consumer filters on it)
+ *   - frame       : durable-events.ts durableEventFrame — the web envelope;
+ *                   `id` is the outbox row id, `subjectId` the learner
+ *   - payload     : the canonical SafetyCrisisDetectedPayload (learnerId,
+ *                   reason, kind) plus the attempt's identity, the flagged
+ *                   PATHS and the policy version — never the learner's words.
+ *                   It names no reviewId: the web owner opens the crisis
+ *                   review itself (service-safety-route.ts
+ *                   recordServiceSafetyEvent) in the notifier's transaction,
+ *                   so the outcome equals a tutor-chat escalation (review +
+ *                   per-recipient intents + audit), once per event id.
+ *
+ * Deployment: the drain publishes with learning-svc's NATS_URL; the subject
+ * is captured by the web's AIVO_EVENTS stream (NOT by the learning stream
+ * scripts/provision-durable-events.ts provisions — JetStream allows one
+ * stream per subject), so the web app must have ensured that stream on the
+ * same broker and learning-svc's credentials must be allowed to publish on
+ * `aivo.events.safety.crisis.detected`. Until then the row retries honestly.
  *
  * Health and SEL content stays OFF; this enables nothing.
  */
-import { EVENTS } from "@aivo/events";
+import { EVENTS, subjectFor, type SafetyCrisisDetectedPayload } from "@aivo/events";
 import { WHOLE_LEARNER_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell";
 import {
   redactWholeLearnerFreeText,
@@ -38,11 +62,17 @@ export function wholeLearnerSchemaOf(schema: unknown): WholeLearnerSchema | null
   return typeof schema === "string" && WHOLE_LEARNER.has(schema) ? (schema as WholeLearnerSchema) : null;
 }
 
-/** JetStream subject the drain publishes whole-learner safety escalations to. */
-export const WHOLE_LEARNER_SAFETY_SUBJECT = "learning.safety.crisis_detected";
-export const WHOLE_LEARNER_SAFETY_AUDIENCE = `jetstream:${WHOLE_LEARNER_SAFETY_SUBJECT}`;
 export const WHOLE_LEARNER_SAFETY_EVENT_TYPE = EVENTS.SAFETY_CRISIS_DETECTED;
+/**
+ * JetStream subject the drain publishes whole-learner safety escalations to:
+ * the web event spine's subject for SAFETY_CRISIS_DETECTED, derived from the
+ * ONE subject rule in @aivo/events (GL-X-2) — never a local string.
+ */
+export const WHOLE_LEARNER_SAFETY_SUBJECT = subjectFor(WHOLE_LEARNER_SAFETY_EVENT_TYPE);
+export const WHOLE_LEARNER_SAFETY_AUDIENCE = `jetstream:${WHOLE_LEARNER_SAFETY_SUBJECT}`;
 export const WHOLE_LEARNER_SAFETY_REASON = "whole_learner_safety_route";
+/** Channel the web safety owner records the case under (its chat route uses "tutor_chat" / "homework_helper"). */
+export const WHOLE_LEARNER_SAFETY_CHANNEL = "whole_learner";
 
 /** One escalation per attempt key: a replay, a partner-entered retry or a duplicate receipt never enqueues a second row. */
 export function wholeLearnerSafetyIdempotencyKey(sessionId: string, stepId: string, attemptKey: string): string {
@@ -79,6 +109,27 @@ export function screenWholeLearnerAttempt(
   };
 }
 
+/**
+ * The escalation payload on the wire: the canonical SAFETY_CRISIS_DETECTED
+ * payload (@aivo/events — what the web safety owner reads) extended with the
+ * attempt's identity, the flagged paths and the policy version. A compile
+ * error here means the platform contract moved. No `reviewId`: the web owner
+ * opens the review. No text, ever.
+ */
+export type WholeLearnerSafetyEventPayload = SafetyCrisisDetectedPayload & {
+  reason: typeof WHOLE_LEARNER_SAFETY_REASON;
+  kind: "crisis";
+  channel: typeof WHOLE_LEARNER_SAFETY_CHANNEL;
+  tenantId: string;
+  sessionId: string;
+  stepId: string;
+  attemptKey: string;
+  inputMode: string;
+  schema: WholeLearnerSchema;
+  flaggedPaths: string[];
+  policyVersion: string;
+};
+
 /** The durable escalation payload: attempt identity, paths and policy — no text. */
 export function wholeLearnerSafetyEventPayload(input: {
   tenantId: string;
@@ -91,7 +142,8 @@ export function wholeLearnerSafetyEventPayload(input: {
 }): Record<string, unknown> {
   return {
     reason: WHOLE_LEARNER_SAFETY_REASON,
-    channel: "whole_learner",
+    kind: "crisis",
+    channel: WHOLE_LEARNER_SAFETY_CHANNEL,
     tenantId: input.tenantId,
     learnerId: input.learnerId,
     sessionId: input.sessionId,
@@ -101,5 +153,5 @@ export function wholeLearnerSafetyEventPayload(input: {
     schema: input.screened.schema,
     flaggedPaths: [...input.screened.screen.flaggedPaths],
     policyVersion: input.screened.screen.version,
-  };
+  } satisfies WholeLearnerSafetyEventPayload;
 }

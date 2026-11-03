@@ -1,4 +1,4 @@
-import { publishDurableEvent } from "./durable-events.js";
+import { durableEventFrame, publishDurableEvent, type DurableEventConnect } from "./durable-events.js";
 /**
  * Mastery-signal emission to recommendation-svc + mastery-svc (ADR 0011
  * Phase 1/8 — durable, authenticated, never fire-and-forget).
@@ -331,30 +331,27 @@ export async function deliverLessonCompletedNow(
  * Drain-worker delivery for learning-svc outbox rows: authenticated
  * internal call with response inspection. 5xx/429/network → retryable;
  * other non-2xx → dead-letter (visible in the backlog metric, never
- * swallowed).
+ * swallowed). `opts.connect` injects the broker connection for tests.
  */
 export async function deliverLearningOutboxRow(
   row: OutboxDeliveryRow,
+  opts: { connect?: DurableEventConnect } = {},
 ): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
   // Bus-only rows (audience "jetstream:<subject>", e.g. the mandatory
-  // lesson.source_served provenance events — ADR 0014 Decision 6): require
-  // a persisted JetStream PubAck. Missing streams/brokers/acks retry through
-  // the existing outbox; a realtime fan-out is not durable delivery.
+  // lesson.source_served provenance events — ADR 0014 Decision 6, and the
+  // P8 whole-learner safety escalation on the web spine's own subject —
+  // whole-learner-safety.ts): require a persisted JetStream PubAck. Missing
+  // streams/brokers/acks retry through the existing outbox; a realtime
+  // fan-out is not durable delivery. The frame is the web spine's envelope
+  // (durableEventFrame) so a row on an `aivo.events.<type>` subject is
+  // consumed by the web BFF's durable consumers as is.
   if (row.audience.startsWith("jetstream:")) {
     const subject = row.audience.slice("jetstream:".length);
     if (!subject) {
       return { ok: false, error: "jetstream audience without a subject", retryable: false };
     }
     try {
-      await publishDurableEvent(subject, {
-        type: row.eventType,
-        tenantId: row.tenantId,
-        learnerId: row.learnerId,
-        payload: row.payload,
-        idempotencyKey: row.idempotencyKey,
-        correlationId: row.correlationId,
-        at: new Date().toISOString(),
-      }, row.idempotencyKey);
+      await publishDurableEvent(subject, durableEventFrame(row), row.idempotencyKey, opts.connect);
       return { ok: true };
     } catch (err) {
       return {
