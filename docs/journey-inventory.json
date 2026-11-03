@@ -2,11 +2,11 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 370,
+    "routes": 371,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
-      "district_admin": 40,
+      "district_admin": 41,
       "internal": 3,
       "learner": 30,
       "org_admin": 10,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 370,
+        "routes": 371,
         "apis": 283,
         "controls": 725
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 466,
+      "routes": 467,
       "apis": 308,
       "screens": 107,
       "controls": 1741
@@ -999,6 +999,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/whole-learner-content",
+      "file": "apps/web/src/app/admin/district/whole-learner-content/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/evidence",

@@ -5300,6 +5300,39 @@
         "loading": "Einwilligungsstatus wird geprüft…",
         "unavailable": "Einwilligungsstatus nicht verfügbar",
         "actionCompleted": "Aktion abgeschlossen."
+      },
+      "wholeLearner": {
+        "title": "Gesundheits- und Wohlbefindensthemen",
+        "intro": "Einige Lektionen behandeln sensible Themen. Sie entscheiden, ob {name} sie sieht.",
+        "loading": "Themen werden geladen…",
+        "notLive": "Diese Auswahl ist noch nicht verfügbar. Bis dahin bleiben sensible Themen für {name} aus.",
+        "error": "Themen konnten nicht geladen werden.",
+        "retry": "Erneut versuchen",
+        "noneOffered": "Die Schule von {name} bietet keine sensiblen Themen an.",
+        "notOffered": "Von der Schule von {name} nicht angeboten: {topics}.",
+        "materials": "Ansehen, was {name} sehen wird",
+        "allow": "Erlauben",
+        "withdraw": "Widerrufen",
+        "optOut": "Widersprechen",
+        "optBackIn": "Wieder einschließen",
+        "saved": "Gespeichert.",
+        "saveFailed": "Ihre Auswahl wurde nicht gespeichert. Versuchen Sie es erneut.",
+        "state": {
+          "granted": "Erlaubt",
+          "not_granted": "Aus, bis Sie es erlauben",
+          "included_unless_opted_out": "Enthalten, sofern Sie nicht widersprechen",
+          "opted_out": "Widersprochen",
+          "rights_transferred": "{name} trifft diese Entscheidung jetzt",
+          "unknown": "Status nicht verfügbar"
+        },
+        "topic": {
+          "feelings_checkin": "Gefühls-Check-ins",
+          "mental_health_literacy": "Psychische Gesundheit",
+          "human_growth_puberty": "Wachstum und Pubertät",
+          "relationships_sexual_health": "Beziehungen und sexuelle Gesundheit",
+          "substance_use": "Alkohol, Tabak und Drogen",
+          "personal_safety_abuse_prevention": "Persönliche Sicherheit"
+        }
       }
     },
     "recommendations": {
@@ -16943,7 +16976,8 @@
       "corrections": "Korrekturen",
       "supportCases": "Supportfälle",
       "continuity": "Kontinuitätsanfragen",
-      "complianceHub": "Regelkonformität"
+      "complianceHub": "Regelkonformität",
+      "wholeLearnerContent": "Gesundheits- und SEL-Inhalte"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -18935,6 +18969,137 @@
       "retry": "Erneut versuchen",
       "unavailableBody": "Der Dienst hat nicht geantwortet. Das ist keine leere Liste.",
       "unavailableTitle": "Diese Daten konnten nicht geladen werden."
+    },
+    "wholeLearner": {
+      "title": "Sensible Gesundheits- und SEL-Inhalte",
+      "subtitle": "Wählen Sie, welche sensiblen Gesundheits- und sozial-emotionalen Themen Ihre Lernenden sehen dürfen und wie Eltern zustimmen.",
+      "counselNote": "Die hier gezeigten rechtlichen Regeln stammen aus dem geprüften Richtlinienpaket Ihrer Region. Sie sind keine Rechtsberatung: Der Rechtsbeistand Ihres Bezirks entscheidet, was gilt.",
+      "loading": "Richtlinie Ihres Bezirks wird geladen…",
+      "errorBody": "Die Richtlinie Ihres Bezirks konnte nicht geladen werden. Für Lernende hat sich nichts geändert.",
+      "notLive": {
+        "title": "Noch nicht verfügbar",
+        "body": "Sensible Gesundheits- und SEL-Themen können noch nicht eingerichtet werden. Bis dahin bleiben diese Themen für alle Lernenden aus."
+      },
+      "noJurisdiction": {
+        "title": "Der Standort Ihres Bezirks ist nicht hinterlegt",
+        "body": "Die rechtlichen Regeln hängen davon ab, wo Ihr Bezirk liegt. Bis er hinterlegt ist, bleiben diese Themen für alle Lernenden aus.",
+        "action": "Bezirkseinstellungen öffnen"
+      },
+      "jurisdiction": {
+        "title": "Woher Ihre Regeln stammen",
+        "region": "Gebiet",
+        "pack": "Richtlinienpaket",
+        "packActive": "Geprüft und aktiv",
+        "packNotActive": "Noch nicht aktiv",
+        "noPack": "Noch kein Richtlinienpaket für diese Region",
+        "reviewed": "Rechtliche Prüfung",
+        "reviewedBy": "Geprüft von {name} am {date}",
+        "notReviewed": "Noch nicht geprüft"
+      },
+      "packPending": {
+        "title": "Die Regeln Ihrer Region sind noch nicht rechtlich geprüft",
+        "body": "Aivo kann diese Themen in {region} erst anbieten, wenn das Richtlinienpaket geprüft und aktiv ist. Bis dahin bleiben sie für alle Lernenden aus."
+      },
+      "status": {
+        "title": "Freigabe durch den Bezirk",
+        "active": "Version {version} ist seit {date} aktiv, freigegeben von {name}.",
+        "none": "Keine Version ist aktiv. Diese Themen sind für alle Lernenden aus."
+      },
+      "approval": {
+        "pending": "Version {version} wurde von {name} am {date} vorgeschlagen und braucht eine zweite Freigabe.",
+        "ownProposal": "Sie haben diese Version vorgeschlagen, daher muss eine andere Person sie prüfen.",
+        "twoPerson": "Zum Einschalten von Themen sind zwei Personen nötig. Geben Sie zur Freigabe Ihren vollständigen Namen ein.",
+        "nameLabel": "Ihr vollständiger Name",
+        "approve": "Freigeben und einschalten",
+        "reject": "Ablehnen",
+        "approved": "Freigegeben. Eltern erhalten die Mitteilung, bevor etwas angezeigt wird.",
+        "rejected": "Abgelehnt. Für Lernende hat sich nichts geändert."
+      },
+      "revoke": {
+        "open": "Alle Themen ausschalten",
+        "title": "Alle sensiblen Themen ausschalten?",
+        "body": "Alle sensiblen Themen enden für alle Lernenden bei ihrer nächsten Aktivität. Sie können später eine neue Version vorschlagen.",
+        "confirm": "Ausschalten",
+        "done": "Alle sensiblen Themen sind aus."
+      },
+      "topics": {
+        "title": "Themen",
+        "topic": "Thema",
+        "floor": "Was Ihr Richtlinienpaket verlangt",
+        "district": "Ihr Bezirk",
+        "on": "Ein · {mode} · {grades}",
+        "off": "Aus"
+      },
+      "floor": {
+        "label": "Erforderlich",
+        "notAllowed": "In Ihrer Region nicht erlaubt",
+        "summary": "{mode} · {grades} · Mitteilung {days, plural, one {# Tag} other {# Tage}} vorher"
+      },
+      "proposal": {
+        "open": "Änderungen vorschlagen",
+        "title": "Änderungen vorschlagen",
+        "help": "Sie können nur Regeln wählen, die so streng oder strenger sind als von Ihrem Richtlinienpaket verlangt.",
+        "offer": "Dieses Thema anbieten",
+        "consentMode": "Zustimmung der Eltern",
+        "grades": "Klassenstufen",
+        "noticeDays": "Mitteilung an Eltern (Tage vorher)",
+        "boardPolicy": "Verweis auf die Schulratsrichtlinie",
+        "titleIv": "Dieses Programm wird aus Title-IV-Mitteln finanziert",
+        "dpia": "Eine Datenschutz-Folgenabschätzung liegt vor",
+        "attest": "Ich bin berechtigt, dies im Namen meines Bezirks vorzuschlagen.",
+        "secondApprover": "Eine zweite Person muss freigeben, bevor sich für Lernende etwas ändert.",
+        "submit": "Zur Freigabe senden",
+        "cancel": "Abbrechen",
+        "submitted": "Zur Freigabe gesendet. Nichts ändert sich, bis eine zweite Person freigibt."
+      },
+      "crisis": {
+        "title": "Krisenprotokoll",
+        "help": "Erforderlich, bevor Gefühls-Check-ins angeboten werden. Aivo ist keine meldepflichtige Stelle; es sendet Sicherheitssignale an diese Personen.",
+        "responderRole": "Wer reagiert (Rolle)",
+        "hours": "Abgedeckte Zeiten",
+        "afterHoursFallback": "Außerhalb der Zeiten"
+      },
+      "history": {
+        "title": "Versionsverlauf",
+        "empty": "Noch keine Versionen.",
+        "version": "Fassung {version}",
+        "by": "vorgeschlagen von {proposer} am {date}",
+        "decided": "entschieden von {name} am {date}"
+      },
+      "versionState": {
+        "proposed": "Wartet auf Freigabe",
+        "active": "Aktiv",
+        "superseded": "Ersetzt",
+        "revoked": "Ausgeschaltet",
+        "rejected": "Abgelehnt"
+      },
+      "consentMode": {
+        "notice_opt_out": "Mitteilung, Eltern können widersprechen",
+        "parent_opt_in_written": "Schriftliche Einwilligung der Eltern",
+        "parent_opt_in_separate": "Gesonderte Einwilligung der Eltern",
+        "not_permitted": "Nicht erlaubt"
+      },
+      "gradeBand": {
+        "k2": "K bis 2",
+        "g35": "3 bis 5",
+        "g68": "6 bis 8",
+        "g912": "9 bis 12"
+      },
+      "topic": {
+        "feelings_checkin": "Gefühls-Check-ins",
+        "mental_health_literacy": "Psychische Gesundheit",
+        "human_growth_puberty": "Wachstum und Pubertät",
+        "relationships_sexual_health": "Beziehungen und sexuelle Gesundheit",
+        "substance_use": "Alkohol, Tabak und Drogen",
+        "personal_safety_abuse_prevention": "Persönliche Sicherheit"
+      },
+      "errors": {
+        "looser_than_floor": "Eine Auswahl ist weniger streng, als Ihr Richtlinienpaket verlangt. Prüfen Sie die erforderlichen Regeln des Themas.",
+        "same_approver": "Sie haben diese Version vorgeschlagen, daher muss eine andere Person sie prüfen.",
+        "crisis_protocol_required": "Fügen Sie ein Krisenprotokoll hinzu, bevor Sie Gefühls-Check-ins anbieten.",
+        "dpia_required": "Ihre Region verlangt eine vorliegende Datenschutz-Folgenabschätzung.",
+        "version_conflict": "Jemand hat die Richtlinie inzwischen geändert. Laden Sie neu und versuchen Sie es erneut."
+      }
     }
   },
   "mobile": {

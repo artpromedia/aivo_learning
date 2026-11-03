@@ -92,6 +92,8 @@ export type {
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
+// Sensitive health & SEL district policy + parent topic consent (whole-learner-district-policy.md).
+export * from "./whole-learner-policy";
 export { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "./quiz-review";
 export type {
   MeasurementDenominators,
