@@ -10,6 +10,8 @@
  *      same persisted outcome (no double credit);
  *   2. the item must be `approved` — draft/in_review/retired items stay
  *      recorded-unscored (zero mastery/stars);
+ *   2b. the submitted envelope's schema (and the serving step's) must equal
+ *      the item's schema — a mismatch is recorded `malformed`, never scored;
  *   3. `scoring_mode = 'auto'` runs the schema scorer and feeds mastery on
  *      correct/incorrect; `adult_review` records the response + enqueues a
  *      pending review row; `unscored` records only.
@@ -140,7 +142,27 @@ export async function scoreBankedDomainResponse(
     stepId: string;
     itemKey: string;
     itemVersion: number;
+    /**
+     * The bare value the schema scorer reads — `domainResponse.value`,
+     * NEVER the `{ schema, value }` envelope (CHR-SEQ reads `value.order`).
+     */
     response: unknown;
+    /**
+     * The schema the submitted envelope declares (`domainResponse.schema`).
+     * When given, it must equal the item's schema before any scorer runs.
+     * The answer route always passes it.
+     */
+    responseSchema?: string;
+    /**
+     * The serving step's `domainTask.schema`. When given, it must equal the
+     * item's schema too (a step bound to another schema is never scored).
+     */
+    stepSchema?: string;
+    /**
+     * What `domain_item_responses.response` keeps for audit. The answer
+     * route passes the full submitted envelope; defaults to `response`.
+     */
+    persistedResponse?: unknown;
     idempotencyKey: string;
   },
 ): Promise<DomainScoreOutcome> {
@@ -183,7 +205,7 @@ export async function scoreBankedDomainResponse(
         itemId: item?.id ?? null,
         itemVersion: input.itemVersion,
         scorerVersion,
-        response: input.response ?? {},
+        response: (input.persistedResponse !== undefined ? input.persistedResponse : input.response) ?? {},
         result,
         scoredAt,
         idempotencyKey: input.idempotencyKey,
@@ -196,6 +218,19 @@ export async function scoreBankedDomainResponse(
   if (!item || item.status !== "approved" || item.scoringMode === "unscored") {
     const responseId = await record("recorded", null, null);
     return { itemId: item?.id ?? null, itemVersion: input.itemVersion, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
+  }
+
+  // A response declared under another schema than the item's (or served by
+  // a step bound to another schema) is not an answer to this item: it is
+  // never scored, never queued for review and never credited — recorded as
+  // `malformed`, with no calibration update. Schema ids are compared
+  // exactly, version included ("CHR-SEQ@v1").
+  const schemaMismatch =
+    (input.responseSchema !== undefined && input.responseSchema !== item.schema) ||
+    (input.stepSchema !== undefined && input.stepSchema !== item.schema);
+  if (schemaMismatch) {
+    const responseId = await record("malformed", SCORER_VERSION, new Date());
+    return { itemId: item.id, itemVersion: item.version, scorerVersion: SCORER_VERSION, result: "malformed", feedsMastery: false, correct: null, replayed: false, responseId };
   }
 
   if (item.scoringMode === "adult_review") {
