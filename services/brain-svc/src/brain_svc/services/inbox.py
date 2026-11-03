@@ -415,6 +415,8 @@ def _validate_recommendation_effects(payload: dict[str, Any]) -> list[dict[str, 
                 raise CommandRejected("INVALID_PAYLOAD", "merge patch must be a non-empty object")
             if not all(isinstance(k, str) and k for k in patch):
                 raise CommandRejected("INVALID_PAYLOAD", "merge patch keys must be strings")
+            if field == "functioningLevelProfile":
+                patch = _canonical_functioning_level_patch(patch)
             cleaned.append({"kind": "merge", "field": field, "patch": patch})
         else:  # mastery_nudge
             # A human-approved nudge stays a NUDGE: only mastery_adjustment may
@@ -432,6 +434,28 @@ def _validate_recommendation_effects(payload: dict[str, Any]) -> list[dict[str, 
                 )
             cleaned.append({"kind": "mastery_nudge", "subjectKey": subject, "delta": float(delta)})
     return cleaned
+
+
+# Pre-fix recommendation-svc producers sent the approved functioning level
+# under ``functioningLevel``; every reader (lesson-shell, adaptation_profile,
+# master_brain, routes/curriculum) takes ``functioning_level_profile.level``.
+_LEGACY_FUNCTIONING_LEVEL_KEY = "functioningLevel"
+_FUNCTIONING_LEVEL_KEY = "level"
+
+
+def _canonical_functioning_level_patch(patch: dict[str, Any]) -> dict[str, Any]:
+    """Map the legacy ``functioningLevel`` key onto ``level`` (D-E).
+
+    A command enqueued before the producer fix (still in the outbox, or
+    replayed from the ledger) would otherwise land the approved level on a
+    key nothing reads. When both are present the canonical ``level`` wins
+    and the alias is dropped.
+    """
+    if _LEGACY_FUNCTIONING_LEVEL_KEY not in patch:
+        return patch
+    out = {k: v for k, v in patch.items() if k != _LEGACY_FUNCTIONING_LEVEL_KEY}
+    out.setdefault(_FUNCTIONING_LEVEL_KEY, patch[_LEGACY_FUNCTIONING_LEVEL_KEY])
+    return out
 
 
 def _deep_merge(base: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:

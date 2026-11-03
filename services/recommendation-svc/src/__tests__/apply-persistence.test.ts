@@ -386,7 +386,9 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       { kind: "list_remove", field: "activeAccommodations", token: "extra_time" },
     ]);
     expect(effectsFor("functioning_level_change")).toEqual([
-      { kind: "merge", field: "functioningLevelProfile", patch: { functioningLevel: "SUPPORTED" } },
+      // D-E: every brain reader takes functioning_level_profile.level (lesson-shell,
+      // adaptation_profile.py, master_brain.py, curriculum.py) — never `functioningLevel`.
+      { kind: "merge", field: "functioningLevelProfile", patch: { level: "SUPPORTED" } },
     ]);
     expect(effectsFor("preferred_surface_change")).toEqual([
       { kind: "list_add", field: "functioningLevelProfile", path: "preferredSurfaces", token: "scratchpad" },

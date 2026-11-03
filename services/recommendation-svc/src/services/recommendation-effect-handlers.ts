@@ -2,7 +2,8 @@ import type { BrainSnapshot, ProfileRecommendation } from "./types.js";
 
 export interface BrainProfile {
   activeAccommodations?: string[];
-  functioningLevelProfile?: { deliveryLevel?: string; functioningLevel?: string };
+  /** Mirrors brain_states.functioning_level_profile: the functioning level lives on `level`. */
+  functioningLevelProfile?: { deliveryLevel?: string; level?: string };
   masteryLevels?: Record<string, number>;
   processProfile?: { preferredInteractionModes?: string[] };
   tutorStrategyProfile?: Record<string, unknown>;
@@ -60,7 +61,7 @@ export function applyRecommendation(
       case "functioning_level_change": {
         profile.functioningLevelProfile = {
           ...(profile.functioningLevelProfile ?? {}),
-          functioningLevel: String(proposed),
+          level: String(proposed),
         };
         break;
       }

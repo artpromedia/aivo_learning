@@ -440,10 +440,14 @@ export async function persistAppliedRecommendation(
           const level = asStringToken(proposed);
           if (!level) return { ok: false, reason: "functioning_level_missing" };
           governed.cognitiveProfile = { functioningLevel: level };
+          // Every brain reader takes functioning_level_profile.LEVEL
+          // (learning-svc lesson-shell/adaptive/sessions, brain-svc
+          // adaptation_profile/master_brain/routes/curriculum, ai-svc
+          // homework_adapter); nothing reads a `functioningLevel` key there.
           brainEffects.push({
             kind: "merge",
             field: "functioningLevelProfile",
-            patch: { functioningLevel: level },
+            patch: { level },
           });
           details.functioningLevel = level;
           break;

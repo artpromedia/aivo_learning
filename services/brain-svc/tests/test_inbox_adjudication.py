@@ -439,6 +439,50 @@ def test_two_effects_approved_against_the_same_stale_row_both_land():
     }
 
 
+def test_functioning_level_change_lands_on_the_level_key_every_reader_uses():
+    """D-E: lesson-shell, adaptation_profile.py, master_brain.py and
+    routes/curriculum.py read ``functioning_level_profile.level``. The fixed
+    producer sends ``{"level": ...}``; a command enqueued by the pre-fix
+    producer (``{"functioningLevel": ...}``, still in the outbox or replayed
+    from the ledger) is normalized onto ``level`` at adjudication, so an
+    approved change can never land on a key nothing reads."""
+    current = {"functioning_level_profile": {"level": "STANDARD", "deliveryLevel": "3"}}
+    for patch in ({"level": "SUPPORTED"}, {"functioningLevel": "SUPPORTED"}):
+        cleaned = _validate_recommendation_effects(
+            {
+                "recommendationType": "functioning_level_change",
+                "effects": [{"kind": "merge", "field": "functioningLevelProfile", "patch": patch}],
+            }
+        )
+        assert cleaned == [
+            {"kind": "merge", "field": "functioningLevelProfile", "patch": {"level": "SUPPORTED"}}
+        ]
+        after = apply_recommendation_effects(current, cleaned)
+        assert after["functioningLevelProfile"] == {"level": "SUPPORTED", "deliveryLevel": "3"}
+    # The alias is mapped only for the functioning-level profile; a patch that
+    # names both keys keeps the canonical `level` (the alias is dropped).
+    both = _validate_recommendation_effects(
+        {
+            "recommendationType": "functioning_level_change",
+            "effects": [
+                {
+                    "kind": "merge",
+                    "field": "functioningLevelProfile",
+                    "patch": {"level": "EMERGING", "functioningLevel": "SUPPORTED"},
+                }
+            ],
+        }
+    )
+    assert both[0]["patch"] == {"level": "EMERGING"}
+    sensory = _validate_recommendation_effects(
+        {
+            "recommendationType": "sensory_setting_change",
+            "effects": [{"kind": "merge", "field": "sensoryProfile", "patch": {"functioningLevel": "x"}}],
+        }
+    )
+    assert sensory[0]["patch"] == {"functioningLevel": "x"}
+
+
 def test_mastery_nudge_applies_in_the_stored_leafs_scale():
     assert nudge_mastery_leaf(0.55, -0.1) == pytest.approx(0.45)
     assert nudge_mastery_leaf(55.0, -0.1) == 45.0
