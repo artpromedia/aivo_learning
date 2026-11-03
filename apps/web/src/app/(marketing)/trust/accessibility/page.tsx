@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
+import { STATUS_CHIP_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { AssuranceChip } from "@/components/marketing/primitives/StatusChip";
 import { flag } from "@/lib/marketing/flags";
+
+const STATUS_OVERRIDES =
+  STATUS_CHIP_OVERRIDES;
 
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("trustAccessibility", "/trust/accessibility");
@@ -11,16 +16,16 @@ export const generateMetadata = (): Promise<Metadata> =>
 async function AcrRow() {
   const t = await getTranslations("marketing.gtm.trustAccessibility");
   return (
-    <section className="@container bg-surface">
+    <section className={`@container bg-surface ${STATUS_OVERRIDES}`}>
       <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
-        <div className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-subtle bg-card p-5 shadow-card">
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-default bg-card p-5">
           <div className="min-w-0 max-w-[520px]">
             <h2 className="font-body text-base font-extrabold text-ink">{t("wcagTitle")}</h2>
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{t("wcagBody")}</p>
           </div>
           <AssuranceChip status="internally_tested" />
         </div>
-        <div className="mt-3 flex flex-wrap items-start justify-between gap-3 rounded-card border border-subtle bg-card p-5 shadow-card">
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-3 rounded-card border border-default bg-card p-5">
           <div className="min-w-0 max-w-[520px]">
             <h2 className="font-body text-base font-extrabold text-ink">{t("acrTitle")}</h2>
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{t("acrBody")}</p>
@@ -34,8 +39,8 @@ async function AcrRow() {
 
 export default function TrustAccessibilityPage() {
   return (
-    <GtmSubPage ns="trustAccessibility" path="/trust/accessibility" audience="trust" surface="dark">
+    <InnerPage ns="trustAccessibility" path="/trust/accessibility" audience="trust" surface="dark">
       <AcrRow />
-    </GtmSubPage>
+    </InnerPage>
   );
 }

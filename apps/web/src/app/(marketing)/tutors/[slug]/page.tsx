@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
-import { Sparkles, ArrowRight, Check } from "lucide-react";
+import { Sparkles, Check, ChevronRight } from "lucide-react";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { TutorCard } from "@/components/marketing/TutorCard";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { InnerCta } from "@/components/marketing/inner/InnerCta";
+import { TUTOR_CARD_OVERRIDES as SHARED_TUTOR_CARD_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { TUTORS, TUTOR_COUNT } from "@/lib/tutors";
 import { localizedTutor, localizedTutors } from "@/lib/tutors-i18n";
 import { hreflang } from "@/i18n/config";
@@ -16,6 +18,11 @@ import {
   localizedAlternates, marketingOpenGraph,
 } from "@/lib/seo";
 import { PLAN_CATALOG, isTutorKey } from "@aivo/billing-entitlements";
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+const TUTOR_CARD_OVERRIDES =
+  SHARED_TUTOR_CARD_OVERRIDES;
 
 export function generateStaticParams() {
   return TUTORS.map((t) => ({ slug: t.slug }));
@@ -48,7 +55,6 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
   const locale = await getLocale();
   const path = `/tutors/${tutor.slug}`;
   const others = (await localizedTutors()).filter((x) => x.slug !== tutor.slug);
-  const wash = `radial-gradient(ellipse 60% 75% at 85% 0%, ${tutor.bg} 0%, transparent 60%)`;
 
   const graph = [
     organizationSchema(),
@@ -90,55 +96,55 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       <JsonLd graph={graph} />
 
       {/* HERO */}
-      <section className="relative overflow-hidden" style={{ backgroundImage: wash }}>
-        <div className="mx-auto max-w-[1200px] px-6 pb-16 pt-10 lg:pb-20">
-          <nav aria-label="Breadcrumb" className="mb-7 text-xs font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-ink">{tc("home")}</Link>
-            <span className="px-1.5">/</span>
-            <Link href="/tutors" className="hover:text-ink">{t("breadcrumbRoot")}</Link>
-            <span className="px-1.5">/</span>
-            <span className="text-muted">{tutor.name}</span>
+      <section className="bg-canvas">
+        <div className="mx-auto max-w-[1200px] px-6 py-10 lg:py-16">
+          <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-sm text-muted-strong">
+            <Link href="/" className={`rounded-sm hover:text-ink ${FOCUS}`}>{tc("home")}</Link>
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+            <Link href="/tutors" className={`rounded-sm hover:text-ink ${FOCUS}`}>{t("breadcrumbRoot")}</Link>
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+            <span aria-current="page" className="font-semibold text-ink">{tutor.name}</span>
           </nav>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <div className="flex items-center gap-4">
-                <span className="grid size-[72px] shrink-0 place-items-center rounded-lg shadow-card" style={{ background: tutor.bg }}><TutorAvatar slug={tutor.slug} size={68} /></span>
-                <span className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-extrabold" style={{ background: tutor.bg, color: tutor.color }}>
+                <span className="grid size-[72px] shrink-0 place-items-center rounded-card" style={{ background: tutor.bg }}><TutorAvatar slug={tutor.slug} size={68} /></span>
+                <span className="inline-flex items-center gap-1.5 rounded-chip border border-default bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2">
                   <Sparkles className="size-3.5" aria-hidden /> {t("subjectTutor", { subject: tutor.subject })}
                 </span>
               </div>
-              <h1 className="mt-5 font-heading text-4xl font-bold leading-[1.05] tracking-[-0.5px] text-ink sm:text-6xl">{tutor.name}</h1>
-              <p className="mt-3 font-heading text-lg font-bold" style={{ color: tutor.color }}>{tutor.tagline}</p>
-              <p className="mt-4 max-w-xl text-base leading-[1.75] text-muted">{tutor.summary}</p>
+              <h1 className="mt-5 font-heading text-page-h1 font-bold leading-tight text-ink">{tutor.name}</h1>
+              <p className="mt-3 font-heading text-lg font-bold text-ink-2">{tutor.tagline}</p>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-strong">{tutor.summary}</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {tutor.focus.map((f) => (
-                  <span key={f} className="rounded-pill border px-3 py-1.5 text-xs font-bold" style={{ borderColor: `${tutor.color}33`, color: tutor.color, background: tutor.bg }}>{f}</span>
+                  <span key={f} className="rounded-chip border border-default bg-surface px-3 py-1.5 text-xs font-semibold text-ink-2">{f}</span>
                 ))}
               </div>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Link href={t("ctaPrimaryHref")} className="inline-flex items-center gap-2 rounded-pill bg-ink px-6 py-3.5 font-heading text-base font-semibold text-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">{t("ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
-                <Link href={t("ctaSecondaryHref")} className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-default bg-white px-6 py-3.5 font-heading text-base font-semibold text-ink hover:bg-surface-hover">{t("ctaSecondary")}</Link>
+                <InnerCta href={t("ctaPrimaryHref")} size="hero" arrow>{t("ctaPrimary")}</InnerCta>
+                <InnerCta href={t("ctaSecondaryHref")} variant="secondary" size="hero">{t("ctaSecondary")}</InnerCta>
               </div>
             </div>
 
             {/* Example session card */}
             <div>
-              <div className="rounded-lg border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.34)] backdrop-blur sm:p-7">
-                <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{t("exampleTitle")}</p>
+              <div className="rounded-panel border border-default bg-card p-5 sm:p-6">
+                <p className="mb-4 text-xs font-semibold tracking-wide text-muted-strong">{t("exampleTitle")}</p>
                 <div className="flex flex-col gap-3">
                   {/* learner */}
                   <div className="flex items-start justify-end gap-2.5">
-                    <div className="max-w-[78%] rounded-lg rounded-br-sm bg-[#F1EEF8] px-4 py-2.5 text-sm leading-snug text-[#3A3553]">{tutor.example.prompt}</div>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E7E2F3] text-xs font-bold text-[#6B6383]" aria-hidden>{t("exampleChild").slice(0, 1)}</span>
+                    <div className="max-w-[78%] rounded-card bg-slate-100 px-4 py-2.5 text-sm leading-snug text-ink-2">{tutor.example.prompt}</div>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-xs font-bold text-muted-strong" aria-hidden>{t("exampleChild").slice(0, 1)}</span>
                   </div>
                   {/* tutor */}
                   <div className="flex items-start gap-2.5">
                     <span className="grid size-8 shrink-0 place-items-center rounded-full" style={{ background: tutor.bg }} aria-hidden><TutorAvatar slug={tutor.slug} size={28} /></span>
-                    <div className="max-w-[82%] rounded-lg rounded-bl-sm px-4 py-2.5 text-sm leading-snug text-white" style={{ background: tutor.color }}>{tutor.example.reply}</div>
+                    <div className="max-w-[82%] rounded-card border border-default bg-action px-4 py-2.5 text-sm leading-snug text-action-fg">{tutor.example.reply}</div>
                   </div>
                 </div>
-                <p className="mt-4 border-t border-[#F0ECF8] pt-3 text-xs text-[#A8A2BC]">{t("exampleSub")}</p>
+                <p className="mt-4 border-t border-subtle pt-3 text-xs text-muted-strong">{t("exampleSub")}</p>
               </div>
             </div>
           </div>
@@ -146,14 +152,14 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       </section>
 
       {/* HOW THIS TUTOR ADAPTS */}
-      <section aria-labelledby="adapts-h" className="bg-white">
-        <div className="mx-auto max-w-[900px] px-6 py-16">
+      <section aria-labelledby="adapts-h" className="bg-card">
+        <div className="mx-auto max-w-[900px] px-6 py-14 sm:py-16">
           <h2 id="adapts-h" className="text-center font-heading text-2xl font-bold text-ink sm:text-3xl">{t("adaptsTitle", { name: tutor.name })}</h2>
-          <ul className="mx-auto mt-9 flex max-w-[760px] flex-col gap-4">
+          <ul className="mx-auto mt-8 flex max-w-[760px] flex-col gap-4">
             {tutor.adapts.map((a) => (
-              <li key={a} className="flex items-start gap-4 rounded-lg border border-[#EFEAF8] bg-[#FBFAFE] p-5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: tutor.bg }}><Check className="size-5" strokeWidth={2.6} style={{ color: tutor.color }} aria-hidden /></span>
-                <p className="mt-1 text-base leading-[1.6] text-[#3A3553]">{a}</p>
+              <li key={a} className="flex items-start gap-4 rounded-card border border-default bg-canvas p-5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface"><Check className="size-5 text-action" strokeWidth={2.6} aria-hidden /></span>
+                <p className="mt-1 text-base leading-relaxed text-ink-2">{a}</p>
               </li>
             ))}
           </ul>
@@ -161,11 +167,11 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       </section>
 
       {/* REST OF THE TEAM */}
-      <section aria-labelledby="team-h" className="bg-[#F4F1FB]">
-        <div className="mx-auto max-w-[1200px] px-6 py-16">
+      <section aria-labelledby="team-h" className="bg-canvas">
+        <div className={`mx-auto max-w-[1200px] px-6 py-14 sm:py-16 ${TUTOR_CARD_OVERRIDES}`}>
           <div className="text-center">
             <h2 id="team-h" className="font-heading text-2xl font-bold text-ink sm:text-3xl">{t("teamTitle")}</h2>
-            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted">{t("teamSub", { count: TUTOR_COUNT })}</p>
+            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted-strong">{t("teamSub", { count: TUTOR_COUNT })}</p>
           </div>
           <div className="mt-10 grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {others.map((tu) => <TutorCard key={tu.slug} tutor={tu} />)}
@@ -174,13 +180,15 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       </section>
 
       {/* CTA */}
-      <section className="bg-ink">
-        <div className="mx-auto max-w-[900px] px-6 py-16 text-center text-white">
-          <h2 className="font-heading text-3xl font-bold leading-tight text-white">{t("ctaTitle", { name: tutor.name })}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-lg leading-relaxed text-white/85">{t("ctaBody")}</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href={t("ctaPrimaryHref")} className="inline-flex items-center gap-2 rounded-pill bg-white px-7 py-3.5 font-heading text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink">{t("ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
-            <Link href="/tutors" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-lg font-semibold text-white hover:bg-white/10">{tc("allTutors")}</Link>
+      <section className="bg-canvas">
+        <div className="mx-auto max-w-[900px] px-6 py-12 sm:py-16">
+          <div className="rounded-panel border border-default bg-slate-100 p-6 text-center sm:p-8">
+            <h2 className="font-heading text-2xl font-bold leading-tight text-ink sm:text-3xl">{t("ctaTitle", { name: tutor.name })}</h2>
+            <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-muted-strong">{t("ctaBody")}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <InnerCta href={t("ctaPrimaryHref")} size="hero" arrow>{t("ctaPrimary")}</InnerCta>
+              <InnerCta href="/tutors" variant="secondary" size="hero">{tc("allTutors")}</InnerCta>
+            </div>
           </div>
         </div>
       </section>

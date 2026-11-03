@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * /platform/tour rendered as the REAL page tree (GtmSubPage scaffold + the
+ * /platform/tour rendered as the REAL page tree (InnerPage scaffold + the
  * server tour section + the client island), resolved to static HTML with a
  * STRICT translator in every shipped locale:
  *   • one h1 (the hero title), the structured sections and FAQ, and the tour
@@ -180,7 +180,7 @@ describe("/platform/tour composition (rendered tree)", () => {
     expect(familiesPage.querySelector('a[href="/families/pricing"]')).not.toBeNull();
   });
 
-  it("has exactly one h1 — the hero title — and keeps the GtmSubPage scaffold around the tour", async () => {
+  it("has exactly one h1 — the hero title — and keeps the InnerPage scaffold around the tour", async () => {
     const doc = dom(await html(<TourPage />));
     const h1s = doc.querySelectorAll("h1");
     expect(h1s.length).toBe(1);

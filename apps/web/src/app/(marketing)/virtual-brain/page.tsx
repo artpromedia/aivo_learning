@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { PlatformPage, platformMetadata } from "@/components/marketing/PlatformPage";
+import { platformMetadata } from "@/components/marketing/PlatformPage";
+import { PlatformFeaturePage } from "@/components/marketing/inner/PlatformFeaturePage";
 
 export const generateMetadata = (): Promise<Metadata> => platformMetadata("virtualBrain", "/virtual-brain");
 
 export default function VirtualBrainPage() {
-  return <PlatformPage ns="virtualBrain" path="/virtual-brain" />;
+  return <PlatformFeaturePage ns="virtualBrain" path="/virtual-brain" />;
 }
