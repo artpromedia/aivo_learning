@@ -1,7 +1,8 @@
 import { P4_ACTIVITY_KINDS } from "./science-engine.js";
 import { P4_SCENE_GALLERY_INPUTS } from "./scenes/p4-science.js";
 import { P4_SCIENCE_SCENES } from "./scenes/index.js";
-
+import { projectSceneForClient } from "./scene-client.js";
+import { P5_SCIENCE_SCENES } from "./scenes/index.js";
 export const GALLERY_CARD_SKILL_IDS = {
   "kit-frame": ["ccss-math.3.OA.A.1"],
   "kit-canvas": ["ccss-math.5.G.A.1"],
@@ -32,6 +33,22 @@ export const GALLERY_CARD_SKILL_IDS = {
   "p4-punnett": [],
   "p4-observe": [],
   "stage-register": ["ccss-math.K.CC.B.5"],
+  "sci-scilab": ["ngss.HS-PS1-1"],
+  "sci-atom": ["ngss.HS-PS1-1"],
+  "sci-periodic": ["ngss.HS-PS1-1"],
+  "sci-bonding": ["ngss.HS-PS1-1"],
+  "sci-balance-eq": ["ngss.HS-PS1-7"],
+  "sci-stoich": ["ngss.HS-PS1-7"],
+  "sci-genetics": ["ngss.HS-LS3-2"],
+  "sci-genetics-punnett": ["ngss.HS-LS3-2"],
+  "sci-genetics-punnett-dihybrid": ["ngss.HS-LS3-2"],
+  "sci-genetics-pedigree": ["ngss.HS-LS3-2"],
+  "sci-genetics-codon": ["ngss.HS-LS3-2"],
+  "sci-vectors": ["ngss.HS-PS2-1"],
+  "sci-datasets": ["ngss.HS-ESS3-5"],
+  "sci-scilab-ideal-gas": ["ngss.HS-PS1-1"],
+  "sci-scilab-logistic-population": ["ngss.HS-LS2-4"],
+  "sci-scilab-plate-spreading": ["ngss.HS-ESS2-4"],
   "domain-nova-ratio": [],
   "domain-sage-dec": [],
   "domain-sage-flu": [],
@@ -96,34 +113,127 @@ function domainFixture(
 }
 
 export const DOMAIN_TASK_GALLERY_FIXTURES = [
-  domainFixture("domain-nova-ratio", "NOVA-RATIO@v1", "ratio", { rows: [{ cells: [2, 4, null] }], prompt: "Complete the table." }),
-  domainFixture("domain-sage-dec", "SAGE-DEC@v1", "decoding", { words: ["sun", "map"], target: "Read each word." }),
-  domainFixture("domain-sage-flu", "SAGE-FLU@v1", "fluency", { passage: "A small bird rests in a tree.", wordCount: 7 }),
-  domainFixture("domain-sage-comp", "SAGE-COMP@v1", "comprehension", { passage: "Rain fills the pond.", questions: [{ q: "What fills the pond?", choices: ["Rain", "Sand"] }] }),
-  domainFixture("domain-sage-wri", "SAGE-WRI@v1", "writing", { prompt: "Write one sentence about a garden.", minWords: 3 }),
-  domainFixture("domain-echo-comm", "ECHO-COMM@v1", "communication", { prompt: "Choose a message.", choices: ["hello", "help"], aacBoard: ["hello", "help"] }),
-  domainFixture("domain-pixel-code", "PIXEL-CODE@v1", "coding", { program: "move right", goal: "Reach the star.", execution: { status: "ok", stdout: "Reached the star." } }),
-  domainFixture("domain-muse-proc", "MUSE-PROC@v1", "process", { medium: "Drawing", prompt: "Show one way to make a pattern.", unscoredReflection: true }),
-  domainFixture("domain-spark-poe", "SPARK-POE@v1", "prediction", { prediction: "The plant will grow.", observationRows: [{ day: "1", height: 2 }], explanation: "It has light and water." }),
-  domainFixture("domain-chr-seq", "CHR-SEQ@v1", "sequence", { events: ["Plant a seed", "Water the soil", "See a sprout"] }),
-  domainFixture("domain-chr-src", "CHR-SRC@v1", "source-analysis", { sources: [{ id: "source-a", title: "Garden notes", snippet: "The seed was planted on Monday." }] }),
-  domainFixture("domain-atl-map", "ATL-MAP@v1", "mapping", { routeNodes: [{ id: "start", label: "Start" }, { id: "finish", label: "Finish" }], textSteps: ["Start", "Finish"] }),
-  domainFixture("domain-cad-beat", "CAD-BEAT@v1", "rhythm", { beats: 4, bpm: 80 }),
-  domainFixture("domain-cad-note", "CAD-NOTE@v1", "notation", { notes: ["C", "D", "E"] }),
-  domainFixture("domain-vig-hlth", "VIG-HLTH@v1", "wellbeing", { topic: "Taking a break", choices: ["Stretch", "Breathe"], unscoredParticipation: true }),
-  domainFixture("domain-ling-l", "LING-L@v1", "listening", { audioScript: "The blue kite is high.", prompt: "Listen to the sentence." }),
-  domainFixture("domain-ling-r", "LING-R@v1", "reading", { passage: "A red boat floats.", readAloudOff: true }),
-  domainFixture("domain-ling-s", "LING-S@v1", "speaking", { prompt: "Say hello.", targetUtterance: "Hello." }),
-  domainFixture("domain-ling-w", "LING-W@v1", "writing", { prompt: "Write a greeting." }),
-  domainFixture("domain-frg-out", "FRG-OUT@v1", "output", { sections: ["Plan", "Create", "Reflect"] }),
-  domainFixture("domain-frg-proc", "FRG-PROC@v1", "process", { steps: ["Choose materials", "Make a model", "Share the result"] }),
-  domainFixture("domain-comp-seq", "COMP-SEQ@v1", "sequence", { steps: ["Put on socks", "Put on shoes"] }),
-  domainFixture("domain-har-id", "HAR-ID@v1", "feelings", { items: [{ id: "calm", label: "Calm" }, { id: "curious", label: "Curious" }], multiAnswer: true, shareSkippable: true }),
+  domainFixture("domain-nova-ratio", "NOVA-RATIO@v1", "ratio", {
+    rows: [{ cells: [2, 4, null] }],
+    prompt: "Complete the table.",
+  }),
+  domainFixture("domain-sage-dec", "SAGE-DEC@v1", "decoding", {
+    words: ["sun", "map"],
+    target: "Read each word.",
+  }),
+  domainFixture("domain-sage-flu", "SAGE-FLU@v1", "fluency", {
+    passage: "A small bird rests in a tree.",
+    wordCount: 7,
+  }),
+  domainFixture("domain-sage-comp", "SAGE-COMP@v1", "comprehension", {
+    passage: "Rain fills the pond.",
+    questions: [{ q: "What fills the pond?", choices: ["Rain", "Sand"] }],
+  }),
+  domainFixture("domain-sage-wri", "SAGE-WRI@v1", "writing", {
+    prompt: "Write one sentence about a garden.",
+    minWords: 3,
+  }),
+  domainFixture("domain-echo-comm", "ECHO-COMM@v1", "communication", {
+    prompt: "Choose a message.",
+    choices: ["hello", "help"],
+    aacBoard: ["hello", "help"],
+  }),
+  domainFixture("domain-pixel-code", "PIXEL-CODE@v1", "coding", {
+    program: "move right",
+    goal: "Reach the star.",
+    execution: { status: "ok", stdout: "Reached the star." },
+  }),
+  domainFixture("domain-muse-proc", "MUSE-PROC@v1", "process", {
+    medium: "Drawing",
+    prompt: "Show one way to make a pattern.",
+    unscoredReflection: true,
+  }),
+  domainFixture("domain-spark-poe", "SPARK-POE@v1", "prediction", {
+    prediction: "The plant will grow.",
+    observationRows: [{ day: "1", height: 2 }],
+    explanation: "It has light and water.",
+  }),
+  domainFixture("domain-chr-seq", "CHR-SEQ@v1", "sequence", {
+    events: ["Plant a seed", "Water the soil", "See a sprout"],
+  }),
+  domainFixture("domain-chr-src", "CHR-SRC@v1", "source-analysis", {
+    sources: [
+      {
+        id: "source-a",
+        title: "Garden notes",
+        snippet: "The seed was planted on Monday.",
+      },
+    ],
+  }),
+  domainFixture("domain-atl-map", "ATL-MAP@v1", "mapping", {
+    routeNodes: [
+      { id: "start", label: "Start" },
+      { id: "finish", label: "Finish" },
+    ],
+    textSteps: ["Start", "Finish"],
+  }),
+  domainFixture("domain-cad-beat", "CAD-BEAT@v1", "rhythm", {
+    beats: 4,
+    bpm: 80,
+  }),
+  domainFixture("domain-cad-note", "CAD-NOTE@v1", "notation", {
+    notes: ["C", "D", "E"],
+  }),
+  domainFixture("domain-vig-hlth", "VIG-HLTH@v1", "wellbeing", {
+    topic: "Taking a break",
+    choices: ["Stretch", "Breathe"],
+    unscoredParticipation: true,
+  }),
+  domainFixture("domain-ling-l", "LING-L@v1", "listening", {
+    audioScript: "The blue kite is high.",
+    prompt: "Listen to the sentence.",
+  }),
+  domainFixture("domain-ling-r", "LING-R@v1", "reading", {
+    passage: "A red boat floats.",
+    readAloudOff: true,
+  }),
+  domainFixture("domain-ling-s", "LING-S@v1", "speaking", {
+    prompt: "Say hello.",
+    targetUtterance: "Hello.",
+  }),
+  domainFixture("domain-ling-w", "LING-W@v1", "writing", {
+    prompt: "Write a greeting.",
+  }),
+  domainFixture("domain-frg-out", "FRG-OUT@v1", "output", {
+    sections: ["Plan", "Create", "Reflect"],
+  }),
+  domainFixture("domain-frg-proc", "FRG-PROC@v1", "process", {
+    steps: ["Choose materials", "Make a model", "Share the result"],
+  }),
+  domainFixture("domain-comp-seq", "COMP-SEQ@v1", "sequence", {
+    steps: ["Put on socks", "Put on shoes"],
+  }),
+  domainFixture("domain-har-id", "HAR-ID@v1", "feelings", {
+    items: [
+      { id: "calm", label: "Calm" },
+      { id: "curious", label: "Curious" },
+    ],
+    multiAnswer: true,
+    shareSkippable: true,
+  }),
   domainFixture("domain-nova-wp", "NOVA-WP@v1", "word-problem", {
     ...taskSupportHeader,
     family: "word_problem",
-    problem: { text: "Mina has 2 seeds and gets 1 more. How many seeds now?", segments: [{ id: "start", text: "Mina has 2 seeds" }, { id: "change", text: "gets 1 more" }, { id: "question", text: "How many seeds now?" }] },
-    presentations: [{ id: "original", kind: "original", text: "Mina has 2 seeds and gets 1 more. How many seeds now?" }],
+    problem: {
+      text: "Mina has 2 seeds and gets 1 more. How many seeds now?",
+      segments: [
+        { id: "start", text: "Mina has 2 seeds" },
+        { id: "change", text: "gets 1 more" },
+        { id: "question", text: "How many seeds now?" },
+      ],
+    },
+    presentations: [
+      {
+        id: "original",
+        kind: "original",
+        text: "Mina has 2 seeds and gets 1 more. How many seeds now?",
+      },
+    ],
     stages: ["understand", "facts", "represent", "solve", "check"],
     representations: ["equation", "objects"],
     units: ["seeds"],
@@ -135,7 +245,11 @@ export const DOMAIN_TASK_GALLERY_FIXTURES = [
     prompt: "Build a sentence about a bird.",
     stimulus: { kind: "idea", text: "A bird sings." },
     progression: "idea",
-    tokens: [{ id: "a", text: "A" }, { id: "bird", text: "bird" }, { id: "sings", text: "sings" }],
+    tokens: [
+      { id: "a", text: "A" },
+      { id: "bird", text: "bird" },
+      { id: "sings", text: "sings" },
+    ],
   }),
   domainFixture("domain-lang-tense", "LANG-TENSE@v1", "tense", {
     ...taskSupportHeader,
@@ -147,7 +261,6 @@ export const DOMAIN_TASK_GALLERY_FIXTURES = [
     time: { cue: "Yesterday" },
   }),
 ] as const;
-
 const p4SceneById = new Map(P4_SCIENCE_SCENES.map((scene) => [scene.sceneId, scene]));
 
 export const P4_PATTERN_GALLERY_FIXTURES = P4_ACTIVITY_KINDS.flatMap((kind) => {
@@ -156,6 +269,46 @@ export const P4_PATTERN_GALLERY_FIXTURES = P4_ACTIVITY_KINDS.flatMap((kind) => {
     .flatMap(({ density, code, scene }) => {
       const seededScene = p4SceneById.get(scene.sceneId);
       return seededScene ? [{ density, code, scene: seededScene }] : [];
-    });
+  });
   return scenes.length ? [{ cardId: `p4-${kind}`, kind, scenes }] : [];
 });
+
+function scienceFixture(
+  cardId: keyof typeof GALLERY_CARD_SKILL_IDS,
+  sceneId: string,
+) {
+  const scene = P5_SCIENCE_SCENES.find(
+    (candidate) => candidate.sceneId === sceneId,
+  );
+  if (!scene)
+    throw new Error(`science gallery fixture scene "${sceneId}" is missing`);
+  return { cardId, scene: projectSceneForClient(scene) };
+}
+
+export const SCIENCE_GALLERY_FIXTURES = [
+  scienceFixture("sci-scilab", "p5-chemistry-gas-law"),
+  scienceFixture("sci-atom", "p5-chemistry-atom-isotope"),
+  scienceFixture("sci-periodic", "p5-chemistry-periodic-trend"),
+  scienceFixture("sci-bonding", "p5-chemistry-vsepr-shape"),
+  scienceFixture("sci-balance-eq", "p5-chemistry-balance-equation"),
+  scienceFixture("sci-stoich", "p5-chemistry-stoichiometry-molarity"),
+  scienceFixture("sci-genetics", "p5-biology-punnett"),
+  scienceFixture("sci-genetics-punnett", "p5-biology-punnett"),
+  scienceFixture(
+    "sci-genetics-punnett-dihybrid",
+    "p5-biology-punnett-dihybrid",
+  ),
+  scienceFixture("sci-genetics-pedigree", "p5-biology-pedigree"),
+  scienceFixture("sci-genetics-codon", "p5-biology-codon-chain"),
+  scienceFixture("sci-vectors", "p5-physics-free-body"),
+  scienceFixture("sci-datasets", "p5-earth-hr-diagram"),
+  scienceFixture("sci-scilab-ideal-gas", "p5-chemistry-gas-law"),
+  scienceFixture(
+    "sci-scilab-logistic-population",
+    "p5-biology-population-capacity",
+  ),
+  scienceFixture(
+    "sci-scilab-plate-spreading",
+    "p5-earth-plate-spreading-model",
+  ),
+] as const;

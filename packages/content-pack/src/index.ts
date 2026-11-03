@@ -122,11 +122,13 @@ export {
   SCENE_TUTORS,
   sceneAnswerSchema,
   sceneBandActivitySchema,
+  sceneScienceActivitySchema,
   sceneSpecSchema,
   validateSceneSpec,
   type SceneAnswer,
   type SceneBand,
   type SceneBandActivity,
+  type SceneScienceActivity,
   type SceneCard,
   type SceneCode,
   type ScenePad,
@@ -145,6 +147,7 @@ export {
 export {
   ALL_TUTORS_SCENES,
   BAND_SCENES,
+  P5_SCIENCE_SCENES,
   SEED_SCENES,
   findFallbackScene,
   getSeedScene,
@@ -244,4 +247,6 @@ export {
   DOMAIN_TASK_GALLERY_FIXTURES,
   GALLERY_CARD_SKILL_IDS,
   P4_PATTERN_GALLERY_FIXTURES,
+  SCIENCE_GALLERY_FIXTURES,
 } from "./pattern-gallery-fixtures.js";
+export { P5_SCIENCE_SKILL_GAPS } from "./scenes/science912.js";

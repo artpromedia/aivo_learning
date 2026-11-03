@@ -34,6 +34,7 @@ import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { BandActivityNative } from "@mobile/components/stage/band/BandActivityNative";
+import { ScienceActivityNative } from "@mobile/components/stage/band/science/ScienceActivityNative";
 import { BAND_ACTIVITY_KINDS } from "@mobile/components/stage/band/bandActivityKinds";
 import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
@@ -228,6 +229,25 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "move":
       return <MoveCard {...props} />;
     case "manipulate":
+      if (step.scene?.scienceActivity) {
+        return (
+          <ScienceActivityNative
+            key={step.id}
+            scene={step.scene}
+            learnerAgeBand={props.learnerAgeBand}
+            tutor={props.tutor}
+            awaitingNext={props.awaitingNext}
+            onAnswer={props.onAnswer}
+            onLearnerEvent={props.onLearnerEvent}
+            onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            hostUnavailable={props.hostUnavailable}
+            hostPending={props.hostPending}
+            onDiscardUnverified={props.onDiscardUnverified}
+          />
+        );
+      }
       if (
         step.scene?.bandActivity &&
         canRenderBandActivity(step.scene)
@@ -252,7 +272,7 @@ export function StepActivity(rawProps: StepActivityProps) {
       }
       // The real Expo Stage: same pure scene engine as web. Band-interface
       // scenes without a native band renderer keep the honest fallback card.
-      if (step.scene && !step.scene.bandActivity) {
+      if (step.scene && !step.scene.bandActivity && !step.scene.scienceActivity) {
         return (
           <StageSceneNative
             step={step}

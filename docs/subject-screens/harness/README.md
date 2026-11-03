@@ -26,10 +26,29 @@ are placed in locale subdirectories. Axe runs at 375px and 1440px with WCAG
 2.0/2.1/2.2 A/AA tags and writes one JSON result per state plus
 `summary.json`. Repeated runs into the same output directory merge their
 state summaries, so a capture matrix can be assembled with several commands.
+Pass `--overwrite` to recapture existing screenshots and axe results for the
+selected states.
 The script uses Playwright and axe-core already installed under
 `e2e/node_modules`.
 
+`--wait-until` selects the navigation readiness event (`load`,
+`domcontentloaded`, or `networkidle`; default `networkidle`). For local
+development-server matrices, `domcontentloaded` avoids waiting on background
+development traffic; the harness still waits for the requested card to become
+visible and for fonts/layout to settle before capture.
+
+`--summary <filename>` chooses the summary JSON filename within the output
+directory, allowing independent viewport batches to write summaries without
+overwriting each other.
+
 The capture harness injects `nextjs-portal{display:none!important}` before
-capturing so local development chrome cannot appear in screenshots. It waits
-for the learner stage to enter its `working` phase before capturing the
-stage-register card, advancing past the instruction screen when needed.
+capturing so local development chrome cannot appear in screenshots. Navigation
+waits for the requested card to become visible, and fonts and layout are
+settled before capture. It waits for the learner stage to enter its `working`
+phase before capturing the stage-register card, advancing past the instruction
+screen when needed.
+
+For the `sci-scilab` gallery card, pass `--models all` to capture every
+registered science model after selecting it in the model switch. A
+comma-separated model list can be supplied instead. This requires completed
+`packages/content-pack` and `packages/lesson-shell` builds.

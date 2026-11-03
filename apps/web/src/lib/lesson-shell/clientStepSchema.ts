@@ -20,6 +20,9 @@ const clientAnswer = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("program") }).strict(),
 ]);
 const coordplot = z.object({ kind: z.literal("coordplot"), given: z.array(z.tuple([z.number(), z.number()])).min(3) }).strict();
+// P5 science scenes carry `scienceActivity` (stimulus only) in place of a band
+// activity; it is inherited from sceneSpecSchema and counts as the authored
+// interaction, matching the canonical superRefine.
 // Every canonical band activity (P4 / P6 / P7 and later) except coordplot,
 // whose `missing` corner is server-held and replaced by the keyless shape above.
 const [firstBandActivity, ...restBandActivities] = sceneBandActivitySchema.options.filter((option) => option.shape.kind.value !== "coordplot");
@@ -31,7 +34,7 @@ const clientScene = sceneSpecSchema.innerType().omit({ win: true, nudge: true, a
   const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
   const hero = (scene.manipulatives?.length ?? 0) > 0 && !!scene.container;
   const explicit = (scene.sources?.length ?? 0) > 0 && (scene.zones?.length ?? 0) > 0;
-  if ((scene.primitive === "manipulate" || scene.primitive === "order") && !scene.bandActivity) {
+  if ((scene.primitive === "manipulate" || scene.primitive === "order") && !scene.bandActivity && !scene.scienceActivity) {
     if (!hero && !explicit) issue("scene needs manipulatives and container, sources and zones, or a band activity");
     if (hero && scene.container && (scene.manipulatives ?? []).reduce((sum, group) => sum + group.count, 0) > scene.container.slots) issue("container capacity exceeded");
     if (explicit && scene.zones) {

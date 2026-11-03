@@ -34,11 +34,11 @@ Science,Spark,Earth and space science,6 to 8,NGSS MS-ESS1-1; MS-ESS2-1,1,scene,y
 Science,Spark,Science practices,Pre-K to 2,NGSS K-PS3-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-spark-practices-prek2-sun-and-shade-thermometer-k-ps3-1,P-SIM; P-LAB
 Science,Spark,Science practices,3 to 5,NGSS 4-PS3-3,0,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-spark-practices-g35-collision-speed-and-distance-4-ps3-3,P-SIM; P-LAB
 Science,Spark,Science practices,6 to 8,NGSS MS-PS3-4,0,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-spark-practices-g68-three-variable-controlled-lab-ms-ps3-4,P-SIM; P-LAB
-Science,Spark,Biology,9 to 12,NGSS HS-LS1-LS4,5,mock (spark912),no,no,n/a,n/a,none,P-SIM
-Science,Spark,Chemistry,9 to 12,"NGSS HS-PS1 (+HS-PS3 bonding energy, to confirm)",2,none,no,no,n/a,n/a,none,P-NOTATE; P-DIAGRAM; P-SIM
-Science,Spark,Physics,9 to 12,NGSS HS-PS2/PS3/PS4,3,none,no,no,n/a,n/a,none,P-SIM; P-GRAPH; P-DIAGRAM
-Science,Spark,Earth and space science (HS),9 to 12,NGSS HS-ESS1/ESS2,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA; P-MAP
-Science,Spark,Environmental science,9 to 12,"NGSS HS-ESS3 (+HS-LS2, to confirm)",1,none,no,no,n/a,n/a,none,P-DATA; P-MAP
+Science,Spark,Biology,9 to 12,NGSS HS-LS1-LS4,5,P5 exemplars (science912.ts),partial (science dispatcher; tests added),partial (native dispatcher; Jest added),yes (resolveRegister),partial (labels/live region; axe pending),P5 science912 scenes,P-SCILAB; P-GENETICS; P-DATASETS
+Science,Spark,Chemistry,9 to 12,"NGSS HS-PS1 (+HS-PS3 bonding energy, to confirm)",2,P5 exemplars (science912.ts),partial (science dispatcher; tests added),partial (native dispatcher; Jest added),yes (resolveRegister),partial (labels/live region; axe pending),P5 science912 scenes,P-SCILAB; P-ATOM; P-PERIODIC; P-BONDING; P-BALANCEEQ; P-STOICH
+Science,Spark,Physics,9 to 12,NGSS HS-PS2/PS3/PS4,3,P5 exemplars (science912.ts),partial (science dispatcher; tests added),partial (native dispatcher; Jest added),yes (resolveRegister),partial (labels/live region; axe pending),P5 science912 scenes,P-SCILAB; P-VECTORS
+Science,Spark,Earth and space science (HS),9 to 12,NGSS HS-ESS1/ESS2,2,P5 exemplars (science912.ts),partial (science dispatcher; tests added),partial (native dispatcher; Jest added),yes (resolveRegister),partial (labels/live region; axe pending),P5 science912 scenes,P-SCILAB; P-DATASETS
+Science,Spark,Environmental science,9 to 12,"NGSS HS-ESS3 (+HS-LS2, to confirm)",1,P5 exemplars (science912.ts),partial (science dispatcher; tests added),partial (native dispatcher; Jest added),yes (resolveRegister),partial (labels/live region; axe pending),P5 science912 scenes,P-DATASETS; P-SCILAB
 Science,Spark,Engineering in science (HS-ETS1),9 to 12,NGSS HS-ETS1,3,none,no,no,n/a,n/a,none,P-SIM
 Engineering,Forge,Defining problems,Pre-K to 2,NGSS K-2-ETS1-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-defining-problems-prek2-magnet-bridge-picture-choices-k-2-ets1-1,P-WRITE; P-DESIGN
 Engineering,Forge,Defining problems,3 to 5,NGSS 3-5-ETS1-1,1,scene,yes (scene.band),yes (BandActivityNative),no (band-blind),no axe test found,p4-forge-defining-problems-g35-carrier-criteria-and-constraints-3-5-ets1-1,P-WRITE; P-DESIGN

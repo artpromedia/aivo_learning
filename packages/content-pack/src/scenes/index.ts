@@ -11,6 +11,7 @@ import { ALL_TUTORS_SCENE_INPUTS } from "./all-tutors.js";
 import { BAND_SCENE_INPUTS } from "./band.js";
 import { PHASE5_WORKBENCH_B_SCENE_INPUTS } from "./phase5-workbenches-b.js";
 import { P4_SCENE_INPUTS } from "./p4-science.js";
+import { P5_SCIENCE_SCENE_INPUTS } from "./science912.js";
 
 function seed(candidate: unknown, name: string): SceneSpec {
   const result = validateSceneSpec(candidate);
@@ -40,6 +41,11 @@ export const P4_SCIENCE_SCENES: readonly SceneSpec[] = P4_SCENE_INPUTS.map((inpu
   seed(input, (input as { sceneId?: string }).sceneId ?? "p4-science"),
 );
 
+/** P5 Spark science exemplars for grades 9-12. */
+export const P5_SCIENCE_SCENES: readonly SceneSpec[] = P5_SCIENCE_SCENE_INPUTS.map(
+  (input) => seed(input, (input as { sceneId?: string }).sceneId ?? "p5-science"),
+);
+
 export const SEED_SCENES: readonly SceneSpec[] = [
   seed(ADD_WITHIN_5_SPACE_01, "add-within-5-space-01"),
   seed(ADD_WITHIN_5_SPACE_02, "add-within-5-space-02"),
@@ -47,6 +53,7 @@ export const SEED_SCENES: readonly SceneSpec[] = [
   ...BAND_SCENES,
   ...PHASE5_WORKBENCH_B_SCENES,
   ...P4_SCIENCE_SCENES,
+  ...P5_SCIENCE_SCENES,
 ];
 
 export function getSeedScene(sceneId: string): SceneSpec | null {

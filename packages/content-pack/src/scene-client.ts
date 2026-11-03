@@ -49,7 +49,7 @@
  * COMPILE error, not a runtime `undefined`. A stored `SceneSpec` is
  * assignable to `ClientSceneSpec` (it has more), never the other way round.
  */
-import type { SceneAnswer, SceneBandActivity, SceneSpec } from "./scene-spec.js";
+import type { SceneAnswer, SceneBandActivity, SceneScienceActivity, SceneSpec } from "./scene-spec.js";
 
 /** Per-learner projection switches (from the session's render profile). */
 export interface SceneProjectionOptions {
@@ -96,9 +96,10 @@ export type ClientBandActivity =
 export const SCENE_SERVER_HELD_COPY_FIELDS = ["win", "nudge", "another"] as const;
 export type SceneServerHeldCopyField = (typeof SCENE_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | SceneServerHeldCopyField> & {
+export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | "scienceActivity" | SceneServerHeldCopyField> & {
   answer: ClientSceneAnswer;
   bandActivity?: ClientBandActivity;
+  scienceActivity?: SceneScienceActivity;
 };
 
 /** The stripped scene answer (pure; the stored answer is never mutated). */
@@ -144,9 +145,10 @@ function projectBandActivityForClient(activity: SceneBandActivity): ClientBandAc
  * projection does, for every scene-backed step); grade from the stored spec.
  */
 export function projectSceneForClient(scene: SceneSpec, opts: SceneProjectionOptions = {}): ClientSceneSpec {
-  const { answer, bandActivity, win: _win, nudge: _nudge, another: _another, ...rest } = scene;
+  const { answer, bandActivity, scienceActivity, win: _win, nudge: _nudge, another: _another, ...rest } = scene;
   const projected: ClientSceneSpec = { ...rest, answer: projectSceneAnswerForClient(answer, opts) };
   if (bandActivity) projected.bandActivity = projectBandActivityForClient(bandActivity);
+  if (scienceActivity) projected.scienceActivity = scienceActivity;
   return projected;
 }
 
