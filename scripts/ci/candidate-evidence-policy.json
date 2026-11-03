@@ -419,7 +419,8 @@
                 "tests/ix03-learner-payload-levels.test.ts": 7,
                 "tests/p2-served-surface-projection.test.ts": 1,
                 "tests/p3-engagement-events.test.ts": 2,
-                "tests/p4-representations.test.ts": 3
+                "tests/p4-representations.test.ts": 3,
+                "tests/whole-learner-policy-resolution.test.ts": 7
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,
