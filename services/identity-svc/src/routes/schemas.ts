@@ -617,12 +617,35 @@ export const getDistrictSettingsSchema = {
   response: { 200: passthroughObject },
 } as const;
 
+/**
+ * `{ error: <string> }` (the service's flat shape) OR `{ error: { code, … } }`
+ * (the nested envelope typed `policy.*` errors use, plan §5). `error` stays
+ * required either way; `errorResponse` alone would serialise a nested error
+ * to "[object Object]".
+ */
+const flatOrNestedErrorResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: {
+    error: { anyOf: [{ type: "string" }, { type: "object", additionalProperties: true }] },
+  },
+} as const;
+
 export const updateDistrictSettingsSchema = {
   tags: ["Identity"],
   operationId: "updateDistrictSettings",
   summary: "PUT /api/district/settings",
   body: passthroughObject,
-  response: { 200: passthroughObject, 400: errorResponse },
+  // 400/422 carry the nested `policy.invalid_jurisdiction` /
+  // `policy.jurisdiction_mismatch` envelope for the jurisdiction section;
+  // 403 is the flat `platform_governed_flag` / STEP_UP_REQUIRED shape.
+  response: {
+    200: passthroughObject,
+    400: flatOrNestedErrorResponse,
+    403: flatOrNestedErrorResponse,
+    422: flatOrNestedErrorResponse,
+  },
 } as const;
 
 export const getDistrictSsoSchema = {
