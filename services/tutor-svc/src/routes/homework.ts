@@ -19,6 +19,11 @@ import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
+import {
+  completeHomeworkProblemSession,
+  problemSessionLedgerEnabled,
+  recordHomeworkProblemSession,
+} from "../lib/problem-session-ledger.js";
 import { supportReasonFrom } from "../lib/scope.js";
 import {
   VALIDATOR_VERSION,
@@ -104,43 +109,9 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
-// Flag-gated, fire-and-forget. Records a homework-source problem session per
-// extracted homework session start. Errors are swallowed.
-const PROBLEM_SESSION_SVC_URL = process.env.PROBLEM_SESSION_SVC_URL ?? "http://localhost:3061";
-
-function problemSessionLedgerEnabled(): boolean {
-  const raw = process.env.AIVO_FEATURE_PROBLEM_SESSION_LEDGER;
-  if (!raw) return false;
-  const v = String(raw).trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes" || v === "on";
-}
-
-async function recordHomeworkProblemSession(input: {
-  tenantId: string;
-  learnerId: string;
-  sessionId: string;
-  subject: string;
-  tutorSku?: string;
-}): Promise<void> {
-  if (!problemSessionLedgerEnabled()) return;
-  try {
-    await fetch(`${PROBLEM_SESSION_SVC_URL}/api/problem-sessions`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        tenantId: input.tenantId,
-        learnerId: input.learnerId,
-        subject: input.subject,
-        source: "homework",
-        sourceSessionId: input.sessionId,
-        tutorSku: input.tutorSku,
-        metadata: { sourceService: "tutor-svc" },
-      }),
-    });
-  } catch {
-    // Swallow — ledger failures must never break the homework flow.
-  }
-}
+// Flag-gated, best-effort, service-authenticated: a homework-source problem
+// session is created at session START and completed at session END (E3b) —
+// see ../lib/problem-session-ledger.ts.
 
 // ---- Sprint 04 adapter: math + science recognizers ---------------------
 const MATH_RECOGNIZER_SVC_URL = process.env.MATH_RECOGNIZER_SVC_URL ?? "http://localhost:3062";
@@ -2058,6 +2029,22 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         });
       } catch (err) {
         logger.error("Homework usage completion failed (non-blocking)", { err: String(err) });
+      }
+
+      // E3b: the homework session has ENDED (committed above) — complete its
+      // problem session so problem-session-svc's completion hook can turn
+      // scratchpad / frustration / eraser evidence into recommendation
+      // signals. Service-authenticated, idempotent, flag-gated, bounded and
+      // best-effort: it never fails the homework completion.
+      if (hwCompleteTenant?.tenantId) {
+        const ledger = await completeHomeworkProblemSession({
+          tenantId: hwCompleteTenant.tenantId,
+          learnerId: session.learnerId,
+          homeworkSessionId: session.id,
+        });
+        if (ledger === "failed" || ledger === "not_found") {
+          logger.warn("homework problem session not completed", { sessionId, outcome: ledger });
+        }
       }
 
       // HW-04: no mastery writeback — see the note where writeMasteryUpdate

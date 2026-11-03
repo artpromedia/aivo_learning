@@ -23,13 +23,20 @@
  *   3. Errors carry a STABLE CODE, never English prose as their only representation — the
  *      client renders the message from its own catalog, so a Spanish parent does not read an
  *      English sentence explaining why their Spanish did not save.
+ *
+ * The durable record of every write is its audit row (ids, scope names and base codes only).
+ * No outbox row is enqueued: a language change sends no notification, and nothing consumes a
+ * `user.language_preferences.updated` / `organization.language_policy.updated` delivery —
+ * comms-svc has no handler for them (it reads no language preference), and the identity
+ * outbox drain dead-lettered every such row on its first tick ("no handler for event type").
+ * A consumer that needs the change wires a real target (audience + targetPath + drain
+ * handler) before anything is enqueued here again.
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, inArray } from "drizzle-orm";
 import {
   appendAudit,
   auditEvents,
-  enqueueAdaptiveEvent,
   learnerAccessGrants,
   learnerParents,
   learners,
@@ -39,7 +46,7 @@ import {
   users,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { EVENTS, type LanguageScopeChange } from "@aivo/events";
+import type { LanguageScopeChange } from "@aivo/events";
 import {
   DEFAULT_LOCALE,
   LOCALE_NATIVE_NAMES,
@@ -462,29 +469,7 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
         ipAddress: clientIpOf(req),
         userAgent: (req.headers["user-agent"] as string) || null,
       });
-
-      if (changes.length > 0) {
-        await enqueueAdaptiveEvent(db, {
-          tenantId: isUuid(userRow.tenantId) ? userRow.tenantId : null,
-          eventType: EVENTS.USER_LANGUAGE_PREFERENCES_UPDATED,
-          aggregateType: "user",
-          aggregateId: user.sub,
-          payload: {
-            userId: user.sub,
-            tenantId: isUuid(userRow.tenantId) ? userRow.tenantId : null,
-            changes,
-            source,
-            explicit,
-            actorId: user.sub,
-            occurredAt: now.toISOString(),
-          },
-          sourceService: "identity-svc",
-          // comms-svc re-resolves a recipient's notification locale when this lands; every
-          // other consumer subscribes to the same subject.
-          audience: "comms-svc",
-          idempotencyKey: `user-language:${user.sub}:${now.toISOString()}`,
-        });
-      }
+      // No outbox row: nothing consumes one (see the module header).
 
       return preferencesResponse(user.sub, after, policy, {
         canManageFamilyLanguage: await canManageFamilyLanguage(db, user.sub),
@@ -608,26 +593,7 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
         ipAddress: clientIpOf(req),
         userAgent: (req.headers["user-agent"] as string) || null,
       });
-
-      await enqueueAdaptiveEvent(db, {
-        tenantId: organizationId,
-        eventType: EVENTS.ORGANIZATION_LANGUAGE_POLICY_UPDATED,
-        aggregateType: "organization",
-        aggregateId: organizationId,
-        payload: {
-          organizationId,
-          defaultLocale: policy.defaultLocale,
-          allowedLocales: policy.allowedLocales,
-          fallbackLocale: policy.fallbackLocale,
-          previous: before,
-          actorId: user.sub,
-          actorRole: user.role,
-          occurredAt: now.toISOString(),
-        },
-        sourceService: "identity-svc",
-        audience: "comms-svc",
-        idempotencyKey: `org-language-policy:${organizationId}:${now.toISOString()}`,
-      });
+      // No outbox row: nothing consumes one (see the module header).
 
       const saved = await loadOrgPolicy(db, organizationId);
       return { organizationId, policy: saved, options: localeOptions(saved, DEFAULT_LOCALE) };

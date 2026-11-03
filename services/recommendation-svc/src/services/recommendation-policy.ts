@@ -2,14 +2,28 @@ import {
   canApproveProfileRecommendation,
   canMutateBrainGovernanceFields,
   DEFAULT_RECOMMENDATION_APPROVAL_POLICY,
+  explainProfileRecommendationApprovalRefusal,
 } from "@aivo/enterprise-core";
-import type { RecommendationApprovalPolicy, TenantRole } from "@aivo/enterprise-core";
+import type {
+  ProfileRecommendationApprovalRefusalCode,
+  RecommendationApprovalPolicy,
+  TenantRole,
+} from "@aivo/enterprise-core";
 import type { ProfileRecommendation, RecommendationEvidence } from "./types.js";
 
 export class RecommendationPolicyError extends Error {
   constructor(
     message: string,
+    /** Backward-compatible error token (the historic `error` body field). */
     public readonly code: string,
+    /**
+     * Typed refusal (E1) when the policy can say WHICH refusal this is —
+     * the decision routes return it as `code` alongside `error`.
+     */
+    public readonly refusal?: {
+      code: ProfileRecommendationApprovalRefusalCode;
+      reason: string;
+    },
   ) {
     super(message);
     this.name = "RecommendationPolicyError";
@@ -28,16 +42,17 @@ export function requireApprovalPermission(
   recommendation: Pick<ProfileRecommendation, "type" | "safety">,
   policy: RecommendationApprovalPolicy = DEFAULT_RECOMMENDATION_APPROVAL_POLICY,
 ): void {
-  const allowed = canApproveProfileRecommendation(role, {
+  const refusal = explainProfileRecommendationApprovalRefusal(role, {
     recType: recommendation.type,
     affectsIep: recommendation.safety?.affectsIEP ?? false,
     policy,
   });
-  if (!allowed) {
+  if (refusal) {
     throw new RecommendationPolicyError(
       `Role ${role ?? "<unknown>"} cannot approve ${recommendation.type} recommendations` +
-        ` under this tenant's approval policy`,
+        ` under this tenant's approval policy (${refusal.code})`,
       "approval_role_not_allowed",
+      refusal,
     );
   }
 }

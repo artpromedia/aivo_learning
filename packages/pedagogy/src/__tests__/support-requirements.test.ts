@@ -4,9 +4,11 @@ import {
   accessBarrierFor,
   applyRequiredSupportFloor,
   evaluateSupportReadiness,
+  normalizeSupportToken,
   requiredRenderFlags,
   resolveSupportRequirements,
   supportKeyForToken,
+  SUPPORT_CATALOG,
   type ServedTaskSupportFacts,
 } from "../adaptive/support-requirements.js";
 import {
@@ -64,6 +66,88 @@ describe("support requirements (support-requirements/1)", () => {
     expect(s.requirements.map((r) => [r.key, r.level])).toEqual([["read_aloud", "required"]]);
     expect(s.unmappedRequired).toEqual([{ token: "sign_language_interpreter", authority: "iep" }]);
     expect(s.requirements[0]!.fadeable).toBe(false);
+  });
+
+  it("D-H: free-text accommodation labels from evidence map through the one shared normalization", () => {
+    for (const label of ["Read aloud", "Text-to-speech", "read-aloud", "READ ALOUD", " text to speech "]) {
+      expect(supportKeyForToken(label)).toBe("read_aloud");
+    }
+    for (const label of ["AAC device", "Augmentative communication", "Augmentative and alternative communication", "AAC (device)"]) {
+      expect(supportKeyForToken(label)).toBe("aac");
+    }
+    expect(normalizeSupportToken("  Text-to-Speech ")).toBe("text_to_speech");
+    expect(supportKeyForToken("Seat near the window")).toBeNull();
+  });
+
+  it("D-H: the AAC labels the tutor vocabulary recognised are catalogue synonyms too (one vocabulary)", () => {
+    for (const label of ["Speech generating device", "Communication device", "Communication support", "Core board", "core-board"]) {
+      expect(supportKeyForToken(label)).toBe("aac");
+    }
+    // Exact phrases only — "communication" alone is not a support.
+    expect(supportKeyForToken("Communication")).toBeNull();
+    expect(supportKeyForToken("Communication skills")).toBeNull();
+  });
+
+  it("D-H: free-text required entries become required supports; an unknown label is reported, never dropped", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [
+        { token: "Read aloud", authority: "iep" },
+        { token: "Augmentative communication", authority: "therapist" },
+        { token: "Seat near the window", authority: "iep" },
+      ],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(s.requirements.map((r) => [r.key, r.level])).toEqual([
+      ["read_aloud", "required"],
+      ["aac", "required"],
+    ]);
+    expect(s.unmappedRequired).toEqual([{ token: "seat_near_the_window", authority: "iep" }]);
+    const r = evaluateSupportReadiness({ supports: s, served: served({ renderFlags: { readAloudAuto: true } }) });
+    expect(r.reasonCodes).toContain("required_support_unmapped");
+    expect(r.recoveryActions).toContain("request_profile_review");
+    expect(r.check.note).toContain("seat_near_the_window");
+  });
+
+  it("D-I: response_mode_flexibility (the access-barrier recommendation token) is a catalogued input support", () => {
+    expect(supportKeyForToken("response_mode_flexibility")).toBe("alternative_response");
+    expect(supportKeyForToken("Alternative response")).toBe("alternative_response");
+    const def = SUPPORT_CATALOG.alternative_response;
+    expect(def.channel).toBe("input");
+    expect(def.renderFlag).toBe("voiceSupport");
+    expect(def.label).toBe("Other ways to answer");
+
+    // As an approved brain accommodation: a recommended requirement, not silently dropped.
+    const recommended = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [],
+      activeAccommodations: ["response_mode_flexibility"],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(recommended.requirements.map((r) => [r.key, r.level, r.taskValidity])).toEqual([
+      ["alternative_response", "recommended", "valid"],
+    ]);
+    // Every offered method stays available; none is promoted or removed.
+    expect(recommended.compatibleResponseMethods).toEqual(OFFERED);
+
+    // As a required entry: its render flag must reach the renderer, and a
+    // payload that carries it is deliverable.
+    const required = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "response_mode_flexibility", authority: "parent" }],
+      measuredConstructs: ["handwriting"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(required.unmappedRequired).toEqual([]);
+    expect(required.requirements[0]).toMatchObject({ key: "alternative_response", level: "required", taskValidity: "declared_change" });
+    expect(requiredRenderFlags(required)).toEqual(["voiceSupport"]);
+    const ready = evaluateSupportReadiness({ supports: required, served: served({ renderFlags: { voiceSupport: true } }) });
+    expect(ready.status).toBe("ready");
+    const missing = evaluateSupportReadiness({ supports: required, served: served({ renderFlags: { voiceSupport: false } }) });
+    expect(missing.status).toBe("blocked_recoverable");
+    expect(missing.recoveryActions).toContain("switch_response_method");
   });
 
   it("required outranks recommended and learner-selected; a learner 'off' on a required support is a conflict, not a removal (P08)", () => {
@@ -146,6 +230,22 @@ describe("support requirements (support-requirements/1)", () => {
     });
     expect(s.compatibleResponseMethods[0]).toBe("aac");
     expect([...s.compatibleResponseMethods].sort()).toEqual([...OFFERED].sort());
+  });
+
+  it("D-G: the required-AAC floor replaces a non-AAC mode but keeps an AAC-compatible access route", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "aac", authority: "iep" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(applyRequiredSupportFloor({ ...PLAN, responseMode: "touch" }, s).responseMode).toBe("aac");
+    expect(applyRequiredSupportFloor({ ...PLAN, responseMode: "speech" }, s).responseMode).toBe("aac");
+    for (const mode of ["switch", "eye_gaze", "partner_assisted"] as const) {
+      const floored = applyRequiredSupportFloor({ ...PLAN, responseMode: mode }, s);
+      expect(floored.responseMode).toBe(mode);
+      expect(floored.languageComplexity).toBe(PLAN.languageComplexity);
+    }
   });
 });
 

@@ -24,7 +24,7 @@ import {
   appendAudit,
   adminAuditLog,
 } from "@aivo/db";
-import { Permission } from "@aivo/security";
+import { Permission, internalServiceToken } from "@aivo/security";
 import { eq, and, count, isNull, ne, inArray } from "drizzle-orm";
 import argon2 from "argon2";
 import crypto from "crypto";
@@ -132,21 +132,37 @@ async function logBoth(
   });
 }
 
-async function emailInvite(opts: {
+/**
+ * Email a district/school admin invite through comms-svc. The x-internal-key
+ * is the shared internal secret (@aivo/security internalServiceToken —
+ * INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY, both accepted by
+ * comms-svc). With no secret configured nothing is sent with an empty
+ * header: the miss is logged loudly and reported as not sent (the invite row
+ * is persisted; the admin can resend once the secret is set). Returns
+ * whether comms-svc accepted the email. Exported for tests.
+ */
+export async function emailInvite(opts: {
   to: string;
   name: string;
   districtName?: string;
   schoolName?: string;
   inviteUrl: string;
   role: "DISTRICT_ADMIN" | "SCHOOL_ADMIN";
-}) {
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || "";
+}): Promise<boolean> {
   const path =
     opts.role === "SCHOOL_ADMIN"
       ? "/api/comms/internal/school-admin-invite"
       : "/api/comms/internal/district-admin-invite";
+  const internalKey = internalServiceToken();
+  if (!internalKey) {
+    logger.error("invite email not sent: INTERNAL_SERVICE_TOKEN / INTERNAL_SERVICE_KEY unset", {
+      role: opts.role,
+      path,
+    });
+    return false;
+  }
   try {
-    await fetch(`${COMMS_SVC_URL}${path}`, {
+    const r = await fetch(`${COMMS_SVC_URL}${path}`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": internalKey },
       body: JSON.stringify({
@@ -157,10 +173,16 @@ async function emailInvite(opts: {
         inviteUrl: opts.inviteUrl,
       }),
     });
+    const ok = !!r && r.ok;
+    if (!ok) {
+      logger.warn("invite email rejected by comms-svc", { status: r?.status, role: opts.role });
+    }
+    return ok;
   } catch (err) {
     // Fail-soft: invite row is already persisted, the admin can resend
     // if email delivery hiccups.
     logger.warn("invite email enqueue failed", { err: String(err) });
+    return false;
   }
 }
 

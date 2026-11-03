@@ -218,6 +218,10 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/comms/notifications/:id/read",
   // Internal consent-verify probe + per-subject feedback token-bucket route.
   "/api/family/internal/speech-buddy/consent/verify",
+  // Same probe for the voice-capable tutors: reads the latest
+  // child_data_collection row from the consent ledger and writes nothing.
+  // The grant and withdrawal themselves are audited by data-governance-svc.
+  "/api/family/internal/tutor/consent/verify",
   // Internal outbox receiver for holiday.item.completed (service-key auth,
   // acknowledge-only: persists nothing — the durable progress event + the
   // HOLIDAY_PLAN_ITEM_MARKED / parent-mark audits are written where the mark

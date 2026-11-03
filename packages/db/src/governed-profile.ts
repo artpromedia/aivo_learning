@@ -231,15 +231,91 @@ export type GoverningProfileStatus = GoverningProfileLookup["status"];
 
 const AUTHORITIES: ReadonlySet<string> = new Set(["iep", "therapist", "parent", "teacher", "baseline", "system"]);
 
+// ---------------------------------------------------------------------------
+// Governed accommodation entries — tolerant reads (D-D)
+//
+// The canonical entry is @aivo/pedagogy's AccommodationEntry
+// `{ source, accommodation, required, confidence }`. Before the D-D fix,
+// recommendation-svc's apply wrote approved additions as
+// `{ token, source: "parent_approved_recommendation", required: false,
+// recommendationId }`. learner_adaptive_profiles is APPEND-ONLY VERSIONED
+// (schema/adaptive.ts): a revision's content is evidence a past lesson's
+// instructional-context fingerprint committed to, so those rows are NOT
+// rewritten in place. Every reader takes an entry's name through
+// `accommodationNameOf` (canonical `accommodation`, else the legacy `token`),
+// and the next revision a writer builds normalizes it forward
+// (`canonicalAccommodationEntry`).
+// ---------------------------------------------------------------------------
+
+/** Confidence recorded for a legacy `{ token }` entry normalized forward (it carried none). */
+export const LEGACY_ACCOMMODATION_ENTRY_CONFIDENCE = 0.5;
+
+/**
+ * Sources whose entries an approved recommendation may never remove: the
+ * IEP and the school / clinical care team. Their accommodations change only
+ * through their own channel (IEP amendment, care-team edit).
+ */
+export const PROFESSIONAL_ACCOMMODATION_SOURCES: ReadonlySet<string> = new Set(["iep", "teacher", "therapist"]);
+
+/** The accommodation an entry names: canonical `accommodation`, else the legacy `token`; null when neither. */
+export function accommodationNameOf(entry: unknown): string | null {
+  if (!entry || typeof entry !== "object") return null;
+  const e = entry as { accommodation?: unknown; token?: unknown };
+  const name = typeof e.accommodation === "string" ? e.accommodation : typeof e.token === "string" ? e.token : null;
+  return name && name.trim().length > 0 ? name : null;
+}
+
+/**
+ * Matching key for an accommodation name: case-, spacing-, `_`/`-`
+ * insensitive ("Read Aloud" ≡ "read_aloud"). The synthesizer writes adult
+ * labels, recommendations carry snake_case tokens — both name one support.
+ */
+export function accommodationKey(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "_");
+}
+
+/** True when an entry is a never-remove contract: required, or IEP / school / clinical sourced. */
+export function isProtectedAccommodationEntry(entry: unknown): boolean {
+  if (!entry || typeof entry !== "object") return false;
+  const e = entry as { required?: unknown; source?: unknown };
+  return e.required === true || (typeof e.source === "string" && PROFESSIONAL_ACCOMMODATION_SOURCES.has(e.source));
+}
+
+/**
+ * The canonical shape of a stored entry: a legacy `{ token }` row becomes
+ * `{ source, accommodation, required, confidence }` (its other fields, e.g.
+ * recommendationId, kept). A canonical entry is returned unchanged. Used by
+ * writers building a NEW revision — never to rewrite a stored one.
+ */
+export function canonicalAccommodationEntry(entry: unknown): Record<string, unknown> | null {
+  const name = accommodationNameOf(entry);
+  if (name === null) return null;
+  const e = entry as Record<string, unknown>;
+  if (typeof e.accommodation === "string" && !("token" in e)) return e;
+  const { token: _legacyToken, ...rest } = e;
+  return {
+    ...rest,
+    // Unknown provenance is recorded as "system", the same fallback the
+    // required-accommodation reader reports; never claimed as a person.
+    source: typeof rest.source === "string" ? rest.source : "system",
+    accommodation: name,
+    required: rest.required === true,
+    confidence: typeof rest.confidence === "number" ? rest.confidence : LEGACY_ACCOMMODATION_ENTRY_CONFIDENCE,
+  };
+}
+
 /** Required (never-fade) accommodations recorded on a revision, with their authority. */
 export function requiredAccommodationSourcesOf(revision: { accommodations?: unknown } | null): RequiredAccommodationSource[] {
   const entries = Array.isArray(revision?.accommodations)
     ? (revision!.accommodations as Array<{ accommodation?: unknown; required?: unknown; source?: unknown }>)
     : [];
   return entries
-    .filter((a) => a && a.required === true && typeof a.accommodation === "string")
+    .filter((a) => a && a.required === true && accommodationNameOf(a) !== null)
     .map((a) => ({
-      accommodation: a.accommodation as string,
+      accommodation: accommodationNameOf(a) as string,
       // An unrecognised source is recorded as "system" authority rather than
       // dropped: the requirement still governs, its provenance is reported.
       authority: (typeof a.source === "string" && AUTHORITIES.has(a.source) ? a.source : "system") as RequiredAccommodationAuthority,

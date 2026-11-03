@@ -2,8 +2,13 @@
  * Upward progression + re-baseline candidate rules (adaptive-learning E2E
  * Sprint 4).
  *
- * The static CANDIDATES table only ever adapts DOWNWARD (more support,
- * lower delivery level). These dynamic builders close the loop upward:
+ * The static CANDIDATES table adds supports. These dynamic builders move
+ * the delivery band in BOTH directions:
+ *
+ *   - DOWNWARD delivery_level_change (E2): sustained low INDEPENDENT
+ *     success on recorded lesson evidence -> lower one subject's band one
+ *     step, under the versioned DOWNWARD_DELIVERY_POLICY (see there). Built
+ *     by the Main Brain monitor, which holds the per-session evidence.
  *
  *   - UPWARD delivery_level_change: >= UPWARD_MIN_SKILLS distinct skills in
  *     one subject sustained at on-grade level (score >= 0.65, confidence
@@ -31,6 +36,7 @@ import {
   type GradeBand,
 } from "@aivo/scoring";
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
+import type { SubjectSessionEvidence } from "./lesson-evidence-window.js";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
 import type { GenerateCandidatesInput } from "./recommendation-generator.js";
 import {
@@ -81,6 +87,81 @@ export const REBASELINE_LEVEL_SHIFT_SKILLS = 5;
 export const REBASELINE_STALL_SIGNALS = 10;
 export const REBASELINE_STALL_DELTA = 0.05;
 
+/**
+ * DOWNWARD delivery-level policy (E2). The historic "Lower delivery level"
+ * rule keyed on `long_text_abandon_rate`, a metric no producer emits, so a
+ * downward proposal could never be generated. The rebuilt rule reads the
+ * evidence production always records — `adaptive_mastery_evidence`, one row
+ * per lesson session x skill with per-response `attempted` / `correct`
+ * counts — summarised per subject session (lesson-evidence-window
+ * summarizeSubjectSessions).
+ *
+ * Propose lowering ONE subject's delivery band by ONE band when:
+ *   - in EACH of the learner's last `sessionsConsidered` sessions in that
+ *     subject, independent success (correct ÷ independently scored
+ *     responses) is below `maxIndependentSuccess` — every session, so one
+ *     bad session can never trigger it (no single-session regression; a
+ *     pooled rate over three sessions could be dragged under the bar by
+ *     one session alone);
+ *   - each of those sessions has ≥ `minIndependentResponsesPerSession`
+ *     independently scored RESPONSES (`countingUnit`: per-response counts
+ *     ARE available in the evidence, so the response-level bar applies —
+ *     not the ≥ 4-skill-outcome fallback);
+ *   - none of those sessions carries an access_barrier row, and no
+ *     access_barrier finding is open for the subject (a barrier is never
+ *     low ability);
+ *   - the subject's current band is above the lowest band;
+ *   - no delivery-level change for the subject (or a global one) is
+ *     pending, or was applied / decided within `cooldownDays`.
+ * Supported responses (scaffold rung > 1, hints, mastered_with_support)
+ * never count, in either direction.
+ *
+ * GOVERNANCE: thresholds delegated by the owner for this build; NOT yet
+ * signed off — `approval.status` says so. Changing a number is a policy
+ * change: bump DOWNWARD_DELIVERY_POLICY_VERSION (registered in
+ * @aivo/aivo-intelligence-contracts POLICY_VERSION_REGISTRY, stamped on
+ * every row this rule creates) and record the approver.
+ */
+export const DOWNWARD_DELIVERY_POLICY_VERSION = "downward-delivery-policy/1" as const;
+
+export interface DownwardDeliveryPolicy {
+  version: typeof DOWNWARD_DELIVERY_POLICY_VERSION;
+  /** Independent success must be BELOW this in every considered session. */
+  maxIndependentSuccess: number;
+  /** The learner's last N sessions in the subject. */
+  sessionsConsidered: number;
+  /** Independently scored responses each considered session must contain. */
+  minIndependentResponsesPerSession: number;
+  /** What the per-session minimum counts. */
+  countingUnit: "independent_responses";
+  /** No delivery-level change applied / pending within this many days. */
+  cooldownDays: number;
+  /** Bands a single proposal lowers. */
+  bandsPerProposal: number;
+  approval: {
+    status: "pending_owner_approval" | "approved";
+    requiredApprovers: readonly string[];
+    approvedBy: string | null;
+    approvedAt: string | null;
+  };
+}
+
+export const DOWNWARD_DELIVERY_POLICY: DownwardDeliveryPolicy = Object.freeze({
+  version: DOWNWARD_DELIVERY_POLICY_VERSION,
+  maxIndependentSuccess: 0.55,
+  sessionsConsidered: 3,
+  minIndependentResponsesPerSession: 8,
+  countingUnit: "independent_responses" as const,
+  cooldownDays: 14,
+  bandsPerProposal: 1,
+  approval: Object.freeze({
+    status: "pending_owner_approval" as const,
+    requiredApprovers: Object.freeze(["educational_measurement_owner", "product_owner"]),
+    approvedBy: null,
+    approvedAt: null,
+  }),
+});
+
 const ON_GRADE_LEVELS = new Set(["on_grade_level", "stretching"]);
 
 interface MasterySignalMeta {
@@ -110,11 +191,16 @@ function masterySignals(signals: LearnerSignal[]): Array<LearnerSignal & { meta:
 }
 
 function newRecommendation(
-  input: GenerateCandidatesInput,
+  input: Pick<GenerateCandidatesInput, "learnerId">,
   fields: Pick<
     ProfileRecommendation,
     "type" | "title" | "parentSummary" | "currentValue" | "proposedValue" | "evidence"
-  > & { affectsInstructionalAccess?: boolean; dedupScope?: string | null },
+  > & {
+    affectsInstructionalAccess?: boolean;
+    dedupScope?: string | null;
+    /** Registered policy id for the row (defaults to CANDIDATE_POLICY_VERSION). */
+    policyVersion?: string;
+  },
 ): ProfileRecommendation {
   const now = new Date().toISOString();
   return {
@@ -147,7 +233,7 @@ function newRecommendation(
     // shared helper adds caregiver+therapist INFORM audiences only for
     // regulation/communication support types (see CARE_TEAM_INFORM_TYPES).
     requiredRecipients: defaultRequiredRecipients(fields.type),
-    policyVersion: CANDIDATE_POLICY_VERSION,
+    policyVersion: fields.policyVersion ?? CANDIDATE_POLICY_VERSION,
     createdAt: now,
     updatedAt: now,
   };
@@ -411,4 +497,148 @@ export function dedupeAgainstPending(
     );
     return !cooled;
   });
+}
+
+// ── DOWNWARD delivery level (E2) ──────────────────────────────────────────
+
+export interface DownwardDeliveryInput {
+  learnerId: string;
+  /** Per-subject sessions, oldest → newest (summarizeSubjectSessions). */
+  sessionsBySubject: ReadonlyMap<string, readonly SubjectSessionEvidence[]>;
+  currentProfile: {
+    deliveryLevel?: string;
+    deliveryLevels?: Record<string, string>;
+    gradeBand?: string;
+  };
+  /** Subjects with an OPEN access_barrier finding. */
+  openAccessBarrierSubjects: ReadonlySet<string>;
+  /** The learner's existing recommendations (cooldown + pending checks). */
+  existing: readonly ProfileRecommendation[];
+}
+
+/** The subject a delivery_level_change row targets; null = global band. */
+function deliverySubjectOf(rec: ProfileRecommendation): string | null {
+  const v = rec.proposedValue;
+  if (v && typeof v === "object") {
+    const o = v as { subjectKey?: unknown; subjectId?: unknown };
+    if (typeof o.subjectKey === "string" && o.subjectKey) return o.subjectKey;
+    if (typeof o.subjectId === "string" && o.subjectId) return o.subjectId;
+  }
+  return null;
+}
+
+/**
+ * A delivery-level change for this subject (or a global one, which moves
+ * every subject's fallback band) that blocks a downward proposal: any OPEN
+ * proposal regardless of age, or any proposal applied / decided / created
+ * within the cooldown. Declines inside the window block too — a parent who
+ * just said no is not re-asked by the next hourly sweep.
+ */
+function deliveryChangeBlocks(
+  subjectKey: string,
+  existing: readonly ProfileRecommendation[],
+  now: Date,
+): boolean {
+  const since = now.getTime() - DOWNWARD_DELIVERY_POLICY.cooldownDays * 86_400_000;
+  return existing.some((r) => {
+    if (r.type !== "delivery_level_change") return false;
+    const target = deliverySubjectOf(r);
+    if (target !== null && target !== subjectKey) return false;
+    if (OPEN_STATUSES.has(r.status)) return true;
+    const stamps = [r.appliedAt, r.decidedAt, r.createdAt]
+      .filter((x): x is string => typeof x === "string")
+      .map((x) => Date.parse(x))
+      .filter((t) => Number.isFinite(t));
+    return stamps.some((t) => t >= since);
+  });
+}
+
+/**
+ * DOWNWARD delivery-level candidates, at most one per subject, under
+ * DOWNWARD_DELIVERY_POLICY. Pure. Lowers the DELIVERY band only: the
+ * proposal carries { subjectKey, from, to } exactly like the upward one,
+ * and the apply path writes `delivery_levels[subjectKey]` — the curriculum
+ * target (grade_band / enrolled grade / targetCurriculumGrade) is never
+ * part of the proposal.
+ */
+export function buildDownwardDeliveryCandidates(
+  input: DownwardDeliveryInput,
+  now: Date = new Date(),
+): ProfileRecommendation[] {
+  const policy = DOWNWARD_DELIVERY_POLICY;
+  const globalBand = normalizeGradeBand(input.currentProfile.deliveryLevel);
+  const out: ProfileRecommendation[] = [];
+  for (const [subjectKey, sessions] of input.sessionsBySubject) {
+    if (sessions.length < policy.sessionsConsidered) continue;
+    const window = sessions.slice(-policy.sessionsConsidered);
+    const qualifies = window.every(
+      (s) =>
+        s.independentResponses >= policy.minIndependentResponsesPerSession &&
+        s.accessBarrierRows === 0 &&
+        s.independentCorrect / s.independentResponses < policy.maxIndependentSuccess,
+    );
+    if (!qualifies) continue;
+    if (input.openAccessBarrierSubjects.has(subjectKey)) continue;
+
+    const subjectBand = normalizeGradeBand(input.currentProfile.deliveryLevels?.[subjectKey]);
+    const band = subjectBand ?? globalBand;
+    if (!band) continue;
+    const idx = gradeBandIndex(band);
+    if (idx <= 0) continue; // already the lowest band
+    if (deliveryChangeBlocks(subjectKey, input.existing, now)) continue;
+    const lower = GRADE_BANDS[Math.max(0, idx - policy.bandsPerProposal)] as GradeBand;
+
+    const responses = window.reduce((a, s) => a + s.independentResponses, 0);
+    const correct = window.reduce((a, s) => a + s.independentCorrect, 0);
+    const signals: LearnerSignal[] = window.map((s) => ({
+      source: "lesson",
+      metric: "independent_success_rate",
+      value: Math.round((s.independentCorrect / s.independentResponses) * 10_000) / 10_000,
+      summary:
+        `${s.independentCorrect} of ${s.independentResponses} ${subjectKey} answers correct ` +
+        `without help in one session.`,
+      occurredAt: s.at.toISOString(),
+      metadata: {
+        sessionId: s.sessionId,
+        subjectKey,
+        independentResponses: s.independentResponses,
+        independentCorrect: s.independentCorrect,
+        supportedRows: s.supportedRows,
+        accessBarrierRows: s.accessBarrierRows,
+        evidenceIds: s.evidenceIds,
+        policyVersion: policy.version,
+      },
+    }));
+    const evidence = buildEvidenceFromSignals(signals);
+    if (!hasSufficientEvidence(evidence)) continue;
+    const pct = Math.round((correct / responses) * 100);
+    out.push(
+      newRecommendation(input, {
+        type: "delivery_level_change",
+        title: "Lower delivery level — a gentler step for now",
+        parentSummary:
+          `In the last ${window.length} ${subjectKey} sessions, your learner answered ` +
+          `${correct} of ${responses} questions correctly without help (${pct}%), and each of ` +
+          `those sessions was hard going on its own. Answers given with hints or extra support ` +
+          `were not counted against them, and none of these sessions showed a problem with how ` +
+          `answers had to be given. We recommend presenting ${subjectKey} material one level ` +
+          `lower (grade ${lower} instead of grade ${band}) for now, so lessons rebuild ` +
+          `confidence. Their grade-level goal does not change, and this is easy to reverse.`,
+        currentValue: band,
+        proposedValue: {
+          subjectId: subjectKey,
+          subjectKey,
+          from: band,
+          to: lower,
+          direction: "lower",
+          policyVersion: policy.version,
+        },
+        evidence,
+        affectsInstructionalAccess: true,
+        dedupScope: subjectKey,
+        policyVersion: policy.version,
+      }),
+    );
+  }
+  return out;
 }

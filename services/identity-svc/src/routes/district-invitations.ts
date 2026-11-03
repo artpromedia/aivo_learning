@@ -40,7 +40,7 @@ import {
 import { failClosedRead, listReadMeta } from "../lib/read-state.js";
 import { districtOperationActors } from "../lib/district-operations.js";
 import { IDENTITY_SOURCE } from "../lib/staff-invite-operations.js";
-import { Permission } from "@aivo/security";
+import { Permission, internalServiceToken } from "@aivo/security";
 import { eq, and, or, ilike, isNull, isNotNull, desc, count, inArray, gte, lt } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
@@ -110,8 +110,15 @@ function roleFamily(role: string): "admin" | "staff" | "parent" {
   return "staff";
 }
 
-/** Re-email a rotated invite through the role-appropriate comms template. */
-async function emailInviteByRole(opts: {
+/**
+ * Re-email a rotated invite through the role-appropriate comms template.
+ * The x-internal-key is the shared internal secret (@aivo/security
+ * internalServiceToken — INTERNAL_SERVICE_TOKEN or INTERNAL_SERVICE_KEY,
+ * both accepted by comms-svc). With no secret configured nothing is sent
+ * with an empty header: the miss is logged and reported as not sent, so the
+ * resend can be retried once the secret is set. Exported for tests.
+ */
+export async function emailInviteByRole(opts: {
   role: string;
   to: string;
   name: string;
@@ -128,7 +135,14 @@ async function emailInviteByRole(opts: {
       : family === "parent"
         ? "/api/comms/internal/parent-invite"
         : "/api/comms/internal/teacher-invite";
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || "";
+  const internalKey = internalServiceToken();
+  if (!internalKey) {
+    logger.error("invite email not sent: INTERNAL_SERVICE_TOKEN / INTERNAL_SERVICE_KEY unset", {
+      role: opts.role,
+      path,
+    });
+    return false;
+  }
   try {
     const r = await fetch(`${COMMS_SVC_URL}${path}`, {
       method: "POST",

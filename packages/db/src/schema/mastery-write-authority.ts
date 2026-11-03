@@ -40,6 +40,7 @@ export const BRAIN_STATE_COMMAND_TYPES = [
   "brain.scaffold.apply_evidence",
   "brain.mastery_projection.fold",
   "brain.recommendation_effect.apply",
+  "brain.enrolled_grade.set",
 ] as const;
 export type BrainStateCommandType = (typeof BRAIN_STATE_COMMAND_TYPES)[number];
 

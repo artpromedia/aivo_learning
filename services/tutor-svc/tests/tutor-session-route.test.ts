@@ -1,4 +1,4 @@
-import { describe, it, before } from "node:test";
+import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { ContentPack } from "@aivo/content-pack";
@@ -43,20 +43,40 @@ function makePack(skillId: string): ContentPack {
   };
 }
 
+// The caller's tenant scope, sent the way the real auth hook reads it.
+const ROUTE_TENANT = { "x-tenant-id": "t-route" };
+
 describe("tutor-svc generic plan route", () => {
   let app: FastifyInstance;
+  let priorDevConsents: string | undefined;
   before(async () => {
+    // Consent is verified server-side in the caller's tenant scope; the
+    // non-production dev allow-list grants it for learner l1 in t-route.
+    priorDevConsents = process.env.TUTOR_DEV_CONSENTS;
+    process.env.TUTOR_DEV_CONSENTS = "t-route:l1:c1";
     app = Fastify({ logger: false });
     // Stub auth: the route's scope helper gates on req.auth. Test uses a
-    // service-token caller so body.tenantId is passed through unchanged
-    // and existing assertions on plan output remain valid.
+    // service-token caller whose tenant scope is x-tenant-id (as in
+    // lib/tenant.ts) so existing assertions on plan output remain valid.
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
+      const tenantHeader = req.headers["x-tenant-id"];
+      (req as any).auth = {
+        sub: "service",
+        role: "service",
+        tenantId: typeof tenantHeader === "string" ? tenantHeader.trim() : "",
+        serviceName: "web-bff",
+      };
     });
     // db is unused for service-token callers (loadAuthorizedLearner is
     // skipped); pass {} so the loadAuthorizedLearner import stays unused.
     registerTutorSessionRoutes(app, {} as any);
     await app.ready();
+  });
+
+  after(async () => {
+    if (priorDevConsents === undefined) delete process.env.TUTOR_DEV_CONSENTS;
+    else process.env.TUTOR_DEV_CONSENTS = priorDevConsents;
+    await app.close();
   });
 
   it("GET /api/tutors lists every catalog tutor", async () => {
@@ -126,6 +146,7 @@ describe("tutor-svc generic plan route", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/nova/plan",
+      headers: ROUTE_TENANT,
       payload: {
         learnerId: "l1",
         consentRecordId: "c1",
@@ -154,6 +175,7 @@ describe("tutor-svc generic plan route", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/lingua/plan",
+      headers: ROUTE_TENANT,
       payload: {
         learnerId: "l1",
         consentRecordId: "c1",
@@ -192,6 +214,7 @@ describe("tutor-svc generic plan route", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/tutors/compass/plan",
+        headers: ROUTE_TENANT,
         payload: {
           learnerId: "l1",
           consentRecordId: "c1",
@@ -217,6 +240,7 @@ describe("tutor-svc generic plan route", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/tutors/compass/plan",
+        headers: ROUTE_TENANT,
         payload: {
           learnerId: "l1",
           consentRecordId: "c1",
@@ -239,6 +263,7 @@ describe("tutor-svc generic plan route", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/tutors/nova/plan",
+        headers: ROUTE_TENANT,
         payload: {
           learnerId: "l1",
           consentRecordId: "c1",
@@ -258,6 +283,7 @@ describe("tutor-svc generic plan route", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/chrono/plan",
+      headers: ROUTE_TENANT,
       payload: {
         learnerId: "l1",
         consentRecordId: "c1",

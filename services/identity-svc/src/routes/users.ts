@@ -35,6 +35,7 @@ import {
   alignmentWithEnrolledGrade,
 } from "../services/enrollment-alignment.js";
 import { setLearnerPin } from "../services/learner-pin.js";
+import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
 
 function clientIpOf(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -1010,8 +1011,22 @@ export async function registerUserRoutes(app: FastifyInstance) {
         }
       }
 
+      // D9: lessons read the BRAIN's grade_band, which brain-svc owns. A
+      // resolvable grade change is handed to brain-svc as an owner command in
+      // the SAME transaction as the learners update (no direct brain write).
+      const propagateGrade = Boolean(body.gradeLevel && updateFields.curriculumAlignment);
       if (Object.keys(updateFields).length > 0) {
-        await db.update(learners).set(updateFields).where(eq(learners.id, learnerId));
+        await db.transaction(async (tx: any) => {
+          await tx.update(learners).set(updateFields).where(eq(learners.id, learnerId));
+          if (propagateGrade) {
+            await enqueueEnrolledGradeCommand(tx, {
+              tenantId: learner.tenantId,
+              learnerId,
+              gradeLevel: body.gradeLevel!,
+              previousGradeLevel: learner.gradeLevel ?? null,
+            });
+          }
+        });
       }
 
       const changedKeys = Object.keys(body).filter((k) => (body as any)[k] !== undefined);

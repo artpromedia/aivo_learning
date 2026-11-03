@@ -28,6 +28,8 @@ lessons.** "The LLM will adapt it" is not an implementation.
 | [operator-handoff-pr1.md](./operator-handoff-pr1.md) | What is implemented / integration-tested / serving-qualified / production-authorized / outcome-measured — kept separate |
 | [ws8-design-implementation.md](./ws8-design-implementation.md) | Workstream 8: design handoff → route → component → stored read model map (web, mobile, admin), deferred items, verification run |
 | [child-profile-teaching-report-oct-2026.md](./child-profile-teaching-report-oct-2026.md) | Child-profile adaptive teaching pack (A01–A08, J1–J12): source-to-route inventory, versioned schemas, implementation and verification report |
+| [b0/b0-report.md](./b0/b0-report.md) | Nov 2026 adaptive-loop B0: verdicts on the loop review, defects D1–D17, gap matrix, loop contract, thresholds for sign-off, B1–B6 plan |
+| [b0/fix-status-2026-11-03.md](./b0/fix-status-2026-11-03.md) | Which B0 defects and review findings the first fix batch closed, with commit subjects, and what is left open |
 | [child-profile-teaching-wire-contract.md](./child-profile-teaching-wire-contract.md) | Frontend handoff: concept intake, prepare states, `/adapt`, entry checks, adult read models, agent plan/replan/outcome rendering rules |
 | [platform-promise-followup-oct-2026.md](./platform-promise-followup-oct-2026.md) | PF01–PF08 closure matrix, invariant owners, tutor plan/replan/outcome contracts and typed errors, migration 0321, historical-impact dry run, qualification statuses |
 | [tutor-objective-coverage-ledger.md](./tutor-objective-coverage-ledger.md) | Generated 14-tutor × pack × functioning-level objective-coverage ledger |

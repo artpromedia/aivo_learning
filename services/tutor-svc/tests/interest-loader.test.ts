@@ -295,13 +295,19 @@ function themeTagOf(plan: { activities: Array<{ tags?: string[] }> }): string | 
   return plan.activities[0]?.tags?.find((t) => t.startsWith("themed:"));
 }
 
+// The plan route verifies family consent server-side in the caller's tenant
+// scope; this non-production suite grants it through the dev allow-list.
+const PLAN_TENANT = "t-interest-plan";
+
 async function planWith(db: any, extraPayload: Record<string, unknown> = {}) {
   const app = Fastify({ logger: false });
   app.addHook("onRequest", async (req) => {
-    (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
+    (req as any).auth = { sub: "service", role: "service", tenantId: PLAN_TENANT, serviceName: "web-bff" };
   });
   registerTutorSessionRoutes(app, db);
   await app.ready();
+  const priorDevConsents = process.env.TUTOR_DEV_CONSENTS;
+  process.env.TUTOR_DEV_CONSENTS = `${PLAN_TENANT}:${LEARNER_ID}:c1`;
   try {
     return await app.inject({
       method: "POST",
@@ -315,6 +321,8 @@ async function planWith(db: any, extraPayload: Record<string, unknown> = {}) {
       },
     });
   } finally {
+    if (priorDevConsents === undefined) delete process.env.TUTOR_DEV_CONSENTS;
+    else process.env.TUTOR_DEV_CONSENTS = priorDevConsents;
     await app.close();
   }
 }

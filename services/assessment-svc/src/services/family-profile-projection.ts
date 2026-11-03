@@ -216,7 +216,14 @@ const ACCESS_SUPPORT_KEYS: ReadonlyArray<readonly [string, (a: Record<string, un
  * therapist-sourced accommodations are clinical records (the
  * `clinical_supports` tier); an unknown source is treated as clinical.
  */
-const NON_CLINICAL_ACCOMMODATION_SOURCES: ReadonlySet<string> = new Set(["parent", "teacher", "baseline", "system"]);
+const NON_CLINICAL_ACCOMMODATION_SOURCES: ReadonlySet<string> = new Set([
+  "parent",
+  "teacher",
+  "baseline",
+  "system",
+  // A platform recommendation a guardian approved (recommendation-svc apply).
+  "parent_approved_recommendation",
+]);
 
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
@@ -248,7 +255,9 @@ function instructionalSupports(revision: CareTeamProjectionRevision, clinical: b
   const entries = Array.isArray(revision.accommodations) ? revision.accommodations : [];
   for (const raw of entries) {
     const entry = record(raw);
-    const text = nonEmpty(entry.accommodation);
+    // Canonical `accommodation`; a pre-D-D recommendation row carries the
+    // legacy `token` instead (revisions are append-only, never rewritten).
+    const text = nonEmpty(entry.accommodation) ?? nonEmpty(entry.token);
     if (!text) continue;
     const source = typeof entry.source === "string" ? entry.source : "";
     if (NON_CLINICAL_ACCOMMODATION_SOURCES.has(source) || clinical) out.push(text);
