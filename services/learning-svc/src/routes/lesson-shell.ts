@@ -29,7 +29,6 @@ import {
   enqueueAdaptiveEvent,
   homeworkIntakes,
   districtSettings,
-  learnerAccessibilityPrefs,
   learnerAdaptiveProfiles,
   learners,
   learnerProfiles,
@@ -240,6 +239,7 @@ import {
   type ServingQualification,
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
+import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
 import type { GoverningProfileLookup } from "@aivo/db";
 import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
 import {
@@ -1677,8 +1677,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       );
       return state("missing_brain", { stateContext: { reason: profileLookup.reason } });
     }
-    const approvedRevision = profileLookup.status === "approved" ? profileLookup.revision : null;
-    const requiredAccommodations = profileLookup.status === "approved" ? profileLookup.requiredAccommodations : [];
     const governedLookup = profileLookup as Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
 
     // ---- Supports (Profile Visibility & Recap pack, B3/P06/P07) -----------
@@ -1692,30 +1690,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const clientCapabilities = capabilityParse?.success ? capabilitiesOrNull(capabilityParse.data) : null;
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
-    // supports + the described-narration variant). Best-effort: unreadable
-    // means no learner selections, never a lost REQUIRED support.
-    let accessibilityPrefs: unknown = null;
-    try {
-      const [prefsRow] = await db
-        .select({ prefs: learnerAccessibilityPrefs.prefs })
-        .from(learnerAccessibilityPrefs)
-        .where(eq(learnerAccessibilityPrefs.learnerId, learnerId));
-      accessibilityPrefs = prefsRow?.prefs ?? null;
-    } catch (err) {
-      request.log.warn({ event: "lesson_shell.accessibility_prefs_unreadable", err: String(err) }, "accessibility prefs unreadable; no learner-selected supports this serve");
-    }
+    // supports + the described-narration variant; best-effort).
+    const accessibilityPrefs = await readLearnerAccessibilityPrefs(db, learnerId, request.log);
     const brainAccommodations = ((normalizeRow(brainRow) as any).active_accommodations as string[] | undefined) ?? [];
-    // Required tokens shape the access plan alongside the brain's own: an
-    // approved requirement is never lost because the brain copy lacks it.
-    const governedAccommodations = [...new Set([...brainAccommodations, ...requiredAccommodations])];
-    const earlySupports = resolveSessionSupports({
-      lookup: governedLookup,
-      tutorSlug,
-      skillCode: null,
-      activeAccommodations: brainAccommodations,
-      accessPlan: null,
-      prefs: accessibilityPrefs,
-    }).supports;
+    // D-C: the governing profile's planning inputs (accessProfile,
+    // cognitiveProfile, brain + required accommodations, and the early
+    // supports whose required entries floor the access plan) come from ONE
+    // derivation shared with the access-plan preview route.
+    const governed = governedPlanningInputs({ lookup: governedLookup, tutorSlug, brainAccommodations, prefs: accessibilityPrefs });
+    const { approvedRevision, requiredAccommodations, earlySupports } = governed;
 
     // ---- Concept request (B3): server re-validation of a resolved concept --
     // The client may only NAME a concept the intake route resolved; the
@@ -2374,13 +2357,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-          activeAccommodations: governedAccommodations,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
-          accessProfile: (approvedRevision?.accessProfile ?? null) as never,
-          cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
-          profileRevision: approvedRevision
-            ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
-            : null,
+          // activeAccommodations (brain + required), accessProfile,
+          // cognitiveProfile, profileRevision — shared with the preview (D-C).
+          ...governed.plannerInputs,
           baseline: profileRow
             ? {
                 modalityOrder: Array.isArray(profileRow.modalityFit)
@@ -2437,15 +2417,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           alignment,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
-          activeAccommodations: governedAccommodations,
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
           scaffoldSkillCode: HOMEWORK_TEMPLATE.skillCode,
           difficultyBand: adaptation.difficultyBand,
-          accessProfile: (approvedRevision?.accessProfile ?? null) as never,
-          cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
-          profileRevision: approvedRevision
-            ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
-            : null,
+          // Same governed inputs as the lesson planner and the preview (D-C).
+          ...governed.plannerInputs,
           baseline: profileRow
             ? {
                 modalityOrder: Array.isArray(profileRow.modalityFit)

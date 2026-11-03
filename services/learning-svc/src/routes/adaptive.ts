@@ -37,7 +37,7 @@ import {
   measurementScaleArtifacts,
 } from "@aivo/db";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
-import { resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
+import { applyRequiredSupportFloor, resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
 import { extractAuth } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
@@ -69,6 +69,8 @@ import { requireLearnerAccess, requireLearnerAccessTyped } from "../lib/tenant.j
 import { buildAdaptationExplanation, learnerAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { representationExplanationFor } from "./lesson-representations.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
+import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
+import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
 import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
 
@@ -434,7 +436,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       tags: ["Adaptive"],
       operationId: "getCurrentAccessPlan",
       summary: "Resolve the learner's CURRENT access plan for a tutor via the adaptive planner",
-      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 422: LOOSE },
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
@@ -451,7 +453,8 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     // prepare runs (learner row → brain row → baseline profile → durable
     // mastered/recent evidence). Duplicated rather than factored out of
     // lesson-shell.ts so the lesson path stays untouched; if the assembly
-    // changes there, mirror it here.
+    // changes there, mirror it here. The governing profile's inputs are NOT
+    // mirrored: both routes take them from services/governed-planning-inputs.ts (D-C).
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
       .from(learners)
@@ -469,6 +472,45 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version))
       .limit(1);
+
+    // D-C: the governing profile shapes the plan exactly as it does in
+    // lesson prepare — same typed lookup, same derivation of the planner's
+    // profile inputs (accessProfile, cognitiveProfile, brain + required
+    // accommodations) and of the required-support floor
+    // (services/governed-planning-inputs.ts). The preview used to resolve
+    // from brain accommodations alone, so it could show a plan no lesson was
+    // served under. Fail closed like prepare: an unreadable profile is a
+    // typed retryable 503 (never a plan missing its required
+    // accommodations), withdrawn authority a typed 409 (no new adaptive
+    // processing) — neither resolves a plan.
+    const profileLookup = await lookupGoverningProfile(db, { tenantId: access.tenantId, learnerId });
+    if (profileLookup.status === "temporarily_unavailable") {
+      request.log.warn(
+        { event: "access_plan.profile_temporarily_unavailable", learnerId, tutorSlug, err: profileLookup.error },
+        "governing profile read failed after retry; access plan not resolved",
+      );
+      return reply.code(503).send({
+        error: "profile_temporarily_unavailable",
+        code: "profile_temporarily_unavailable",
+        retryable: true,
+      });
+    }
+    if (profileLookup.status === "authority_withdrawn") {
+      return reply.code(409).send({
+        error: "profile_authority_withdrawn",
+        code: "profile_authority_withdrawn",
+        reason: profileLookup.reason,
+      });
+    }
+    const brainAccommodations = Array.isArray(brainRow?.activeAccommodations)
+      ? (brainRow.activeAccommodations as unknown[]).filter((a): a is string => typeof a === "string")
+      : [];
+    const governed = governedPlanningInputs({
+      lookup: profileLookup,
+      tutorSlug,
+      brainAccommodations,
+      prefs: await readLearnerAccessibilityPrefs(db, learnerId, request.log),
+    });
 
     const [profileRow] = await db
       .select({
@@ -511,8 +553,10 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       learnerGradeLevel: learnerRow.gradeLevel ?? null,
       functioningLevel:
         ((brainRow?.functioningLevelProfile as { level?: string } | null)?.level as string) ?? "STANDARD",
-      activeAccommodations: (brainRow?.activeAccommodations as string[]) ?? [],
       scaffoldLevels: (brainRow?.scaffoldLevels ?? null) as ScaffoldLevels | null,
+      // activeAccommodations (brain + required), accessProfile,
+      // cognitiveProfile, profileRevision — the same inputs prepare passes.
+      ...governed.plannerInputs,
       baseline: profileRow
         ? {
             modalityOrder: Array.isArray(profileRow.modalityFit)
@@ -562,7 +606,8 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       tutorSlug,
       subject: shell.subject,
       targets: plan.targets,
-      accessPlan: plan.accessPlan,
+      // P06 (as in prepare): required supports floor the access plan.
+      accessPlan: applyRequiredSupportFloor(plan.accessPlan, governed.earlySupports),
       scaffoldRung: plan.scaffoldRung,
       prerequisiteBridge: plan.prerequisiteBridge,
       curriculumTarget: plan.curriculumTarget,
