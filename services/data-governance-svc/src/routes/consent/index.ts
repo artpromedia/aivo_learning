@@ -203,6 +203,10 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
           );
         } else {
           const rec = await revokeConsent({
+            // Stamp the learner's tenant on the revocation record too, so a
+            // tenant-scoped ledger read (family-svc's whole-learner consent
+            // view) sees the revocation beside the grant it closes.
+            tenantId: body.tenantId ?? null,
             subjectId,
             consentType,
             actorId: body.actorId ?? null,
