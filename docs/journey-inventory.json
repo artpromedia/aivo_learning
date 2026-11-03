@@ -2,12 +2,12 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 368,
+    "routes": 369,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
       "district_admin": 40,
-      "internal": 1,
+      "internal": 2,
       "learner": 30,
       "org_admin": 10,
       "parent": 82,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 368,
+        "routes": 369,
         "apis": 280,
         "controls": 720
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 464,
+      "routes": 465,
       "apis": 305,
       "screens": 105,
       "controls": 1742
@@ -2222,6 +2222,12 @@
     {
       "route": "/design-system",
       "file": "apps/web/src/app/design-system/page.tsx",
+      "persona": "internal",
+      "controls": []
+    },
+    {
+      "route": "/design-system/learning-patterns",
+      "file": "apps/web/src/app/design-system/learning-patterns/page.tsx",
       "persona": "internal",
       "controls": []
     },

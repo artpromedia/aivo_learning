@@ -6587,6 +6587,36 @@
           "unverifiedLabel": "Not checked yet",
           "retrySend": "Send it again",
           "unverifiedOnline": "Not checked yet: we couldn't sync it. Your work is still here. Send it again when you're ready."
+        },
+        "kit": {
+          "title": "Workbench",
+          "play": "Play",
+          "pause": "Pause",
+          "step": "Step",
+          "reset": "Reset",
+          "reducedMotion": "Reduced motion is on. Use Step to move one step at a time.",
+          "value": "Value",
+          "invalidNumber": "Enter a number in this format.",
+          "sortBins": "Sort the items into bins",
+          "scan": {
+            "nextChoice": "Next choice",
+            "select": "Select",
+            "choiceHighlighted": "Current choice: {label}"
+          },
+          "tapPlace": "Select an item, then select where it belongs.",
+          "check": "Check",
+          "tryAgain": "Your work is still here. You can try another answer.",
+          "sequence": "Put these steps in order",
+          "moveUp": "Move up",
+          "moveDown": "Move down",
+          "canvasPosition": "Canvas position",
+          "chartDescription": "Chart description",
+          "previous": "Previous",
+          "next": "Next",
+          "slider": "Choose a value",
+          "stepper": "Adjust value",
+          "table": "Data table",
+          "chart": "Data chart"
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
@@ -30671,6 +30701,204 @@
     },
     "teacherGradebook": {
       "noScoreYet": "No graded work has been returned for this learner yet."
+    }
+  },
+  "learningPatterns": {
+    "title": "Learning patterns",
+    "description": "Explore reusable, accessible learning interactions.",
+    "submissionReceived": "Response received — the lesson engine checks it in a real session.",
+    "backToDesignSystem": "Back to design system",
+    "openRoute": "Open the full gallery",
+    "controls": "Gallery controls",
+    "pattern": "Pattern",
+    "allPatterns": "All patterns",
+    "register": "Register",
+    "density": "Density",
+    "level": "Functioning level",
+    "reducedMotion": "Reduced motion",
+    "lowStimulation": "Low stimulation",
+    "locale": "Locale",
+    "answerRule": "Deterministic answer rule",
+    "currentState": "Current state",
+    "hint": "Hint shown",
+    "showHint": "Show a hint",
+    "audioFirst": "Picture and audio-first labels",
+    "singleSwitch": "Single-switch scan",
+    "partnerNote": "Partner-assisted note",
+    "causeEffect": "Single cause-and-effect target",
+    "levelGuidance": {
+      "STANDARD": "No additional support.",
+      "SUPPORTED": "Fewer choices and a hint are shown.",
+      "LOW_VERBAL": "Pictures and spoken labels come first.",
+      "NON_VERBAL": "Use one switch: choices light up one at a time; select when your choice is lit.",
+      "partnerNote": "A partner can point to each choice and wait for the learner's signal.",
+      "PRE_SYMBOLIC": "One large target: any touch makes something happen."
+    },
+    "stateLabels": {
+      "frameAnswer": "Your answer: {value}",
+      "canvasSelection": "Selected cell: {value}",
+      "sliderValue": "Slider value: {value}",
+      "stepperValue": "Count: {value}",
+      "parsedValue": "Parsed value: {value}",
+      "dataSummary": "Table values — Dogs: {dogs}, Cats: {cats}, Fish: {fish}, Birds: {birds}.",
+      "simulationStep": "Current state: {value}",
+      "sequence": "Current order: {value}",
+      "sortPlaced": "Placed {placed} of {total}.",
+      "evidenceSelection": "Evidence selection: choose a sentence that supports the claim.",
+      "register": "Learner register: {register}."
+    },
+    "coverageOnly": "Coverage entry only; prototype planned.",
+    "prompt": "Prompt",
+    "toolRail": "Tool rail",
+    "supportRail": "Support rail",
+    "first": "First",
+    "second": "Second",
+    "third": "Third",
+    "groups": {
+      "kit": "Workbench kit",
+      "band": "Band activities",
+      "stage": "Stage"
+    },
+    "cards": {
+      "kit-frame": "Workbench frame",
+      "kit-canvas": "Canvas",
+      "kit-slider": "Temperature slider",
+      "kit-stepper": "Group counter",
+      "kit-number": "Number input",
+      "kit-data": "Pets data",
+      "kit-sim": "Ice-melting simulation",
+      "kit-sort": "Animal sort",
+      "kit-sequence": "Plant sequence",
+      "band-fracline": "Fraction line",
+      "band-angle": "Angle tool",
+      "band-balance": "Balance",
+      "band-coordplot": "Coordinate plot",
+      "band-evidence": "Text evidence",
+      "band-funcgraph": "Function graph",
+      "stage-register": "Learner register"
+    },
+    "rules": {
+      "kit-frame": "Numeric response matches its authored target.",
+      "kit-canvas": "The selected cell is recorded; drawing is unscored.",
+      "kit-slider": "Use the stated range and step size.",
+      "kit-stepper": "Use the stated range and step size.",
+      "kit-number": "Numeric response matches its authored target.",
+      "kit-data": "The chart exactly reflects the supplied table.",
+      "kit-sim": "Each step deterministically advances the state.",
+      "kit-sort": "Every item must match an accepted bin or order.",
+      "kit-sequence": "Every item must match an accepted bin or order.",
+      "band-fracline": "Use the stated range and step size.",
+      "band-angle": "Use the stated range and step size.",
+      "band-balance": "Numeric response matches its authored target.",
+      "band-coordplot": "Position or graph values must match the authored target.",
+      "band-evidence": "The selected sentence must directly support the claim.",
+      "band-funcgraph": "Position or graph values must match the authored target.",
+      "stage-register": "Select the option that matches the authored answer."
+    },
+    "prompts": {
+      "frame": "Sam has 3 bags with 4 apples each. How many apples?",
+      "canvas": "Move to the star at row {row}, column {column}. This is unscored.",
+      "slider": "Estimate the temperature (°C).",
+      "stepper": "Count groups from 0 to 10.",
+      "number": "Enter one half.",
+      "data": "Dogs 6, Cats 4, Fish 2, Birds 3.",
+      "sim": "Step through melting ice.",
+      "sort": "Sort six animals into land, water, or air.",
+      "sequence": "Put plant growth stages in order.",
+      "band": "Use the activity to answer.",
+      "register": "Use the same K–5 scene under this register.",
+      "stageQuestion": "How many stars?"
+    },
+    "stageHints": {
+      "nudge": "Count the stars.",
+      "strategy": "Touch one star at a time as you count.",
+      "showMe": "There are three stars."
+    },
+    "evidence": {
+      "claim": "The plant grew.",
+      "one": "The plant grew three leaves.",
+      "two": "The pot is blue.",
+      "three": "The plant is in a sunny place."
+    },
+    "pets": {
+      "dogs": "Dogs",
+      "cats": "Cats",
+      "fish": "Fish",
+      "birds": "Birds"
+    },
+    "bins": {
+      "land": "Lives on land",
+      "water": "Lives in water",
+      "air": "Flies"
+    },
+    "sequence": {
+      "seed": "Seed",
+      "sprout": "Sprout",
+      "flower": "Flower",
+      "fruit": "Fruit"
+    },
+    "simulationSteps": {
+      "1": "Ice",
+      "2": "Slush",
+      "3": "Water",
+      "4": "Warm water"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Pre-K–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "Pre-K–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "Four apples in group {group}",
+    "canvasPosition": "Row {row}, column {column}",
+    "feedback": {
+      "correct": "That works: 12 apples.",
+      "retry": "Not yet — your work is saved. Try a hint.",
+      "numberCorrect": "Correct."
+    },
+    "hints": {
+      "1": "Count one bag, then add bags.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "Served patterns",
+    "skill": "Skill",
+    "response": "Response",
+    "levels": {
+      "STANDARD": "Standard",
+      "SUPPORTED": "Supported",
+      "LOW_VERBAL": "Low verbal",
+      "NON_VERBAL": "Nonverbal",
+      "PRE_SYMBOLIC": "Pre-symbolic"
+    },
+    "sortAnimals": {
+      "dog": "Dog",
+      "fish": "Fish",
+      "eagle": "Eagle",
+      "frog": "Frog",
+      "cat": "Cat",
+      "shark": "Shark"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Pre-K–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "Learner register",
+    "contentBand": "Content band",
+    "bandStates": {
+      "band-fracline": "Selected fraction: 2/4.",
+      "band-angle": "Angle target: 90°.",
+      "band-balance": "Balance target: x = 3.",
+      "band-coordplot": "Point: (4, 3).",
+      "band-evidence": "Evidence target: plant growth.",
+      "band-funcgraph": "Line: y = 2x + 1."
     }
   }
 }

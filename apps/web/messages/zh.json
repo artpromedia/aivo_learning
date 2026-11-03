@@ -3082,6 +3082,36 @@
           "unverifiedLabel": "尚未检查",
           "retrySend": "再发送一次",
           "unverifiedOnline": "尚未检查：我们无法同步。你的作答还在这里。准备好后再发送一次。"
+        },
+        "kit": {
+          "title": "工作区",
+          "play": "播放",
+          "pause": "暂停",
+          "step": "逐步",
+          "reset": "重置",
+          "reducedMotion": "已启用减少动态效果。请使用“逐步”一次前进一步。",
+          "value": "数值",
+          "invalidNumber": "请按此格式输入数字。",
+          "sortBins": "将项目分类放入各栏",
+          "scan": {
+            "nextChoice": "下一个选项",
+            "select": "选择",
+            "choiceHighlighted": "当前选项：{label}"
+          },
+          "tapPlace": "先选择一个项目，再选择它应放置的位置。",
+          "check": "检查",
+          "tryAgain": "你的作答仍保留在这里。可以尝试其他答案。",
+          "sequence": "按顺序排列这些步骤",
+          "moveUp": "上移",
+          "moveDown": "下移",
+          "canvasPosition": "画布位置",
+          "chartDescription": "图表说明",
+          "previous": "上一个",
+          "next": "下一个",
+          "slider": "选择数值",
+          "stepper": "调整数值",
+          "table": "数据表",
+          "chart": "数据图表"
         }
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
@@ -30673,6 +30703,204 @@
     },
     "teacherGradebook": {
       "noScoreYet": "该学生目前还没有已评分的作业结果。"
+    }
+  },
+  "learningPatterns": {
+    "title": "学习模式",
+    "description": "浏览可重复使用且易于访问的学习互动。",
+    "submissionReceived": "已收到回答 — 课程引擎会在真实课程中检查。",
+    "backToDesignSystem": "返回设计系统",
+    "openRoute": "打开完整图库",
+    "controls": "图库控件",
+    "pattern": "模式",
+    "allPatterns": "所有模式",
+    "register": "年龄呈现",
+    "density": "密度",
+    "level": "功能水平",
+    "reducedMotion": "减少动态效果",
+    "lowStimulation": "低刺激显示",
+    "locale": "语言",
+    "answerRule": "确定性答案规则",
+    "currentState": "当前状态",
+    "hint": "显示提示",
+    "showHint": "显示提示",
+    "audioFirst": "图片与音频优先标签",
+    "singleSwitch": "单开关扫描",
+    "partnerNote": "同伴协助备注",
+    "causeEffect": "单一因果目标",
+    "levelGuidance": {
+      "STANDARD": "不提供额外支持。",
+      "SUPPORTED": "显示更少的选项和一个提示。",
+      "LOW_VERBAL": "优先显示图片和语音标签。",
+      "NON_VERBAL": "使用一个开关：选项会逐个亮起；当你的选项亮起时选择。",
+      "partnerNote": "伙伴可以逐个指向选项并等待学习者的信号。",
+      "PRE_SYMBOLIC": "一个大目标：任何触碰都会触发反应。"
+    },
+    "stateLabels": {
+      "frameAnswer": "你的答案：{value}",
+      "canvasSelection": "已选单元格：{value}",
+      "sliderValue": "滑块数值：{value}",
+      "stepperValue": "计数：{value}",
+      "parsedValue": "解析后的数值：{value}",
+      "dataSummary": "表格数值 — 狗：{dogs}，猫：{cats}，鱼：{fish}，鸟：{birds}。",
+      "simulationStep": "当前状态：{value}",
+      "sequence": "当前顺序：{value}",
+      "sortPlaced": "已放置 {placed} 项，共 {total} 项。",
+      "evidenceSelection": "证据选择：选择一个支持该主张的句子。",
+      "register": "学习者注册：{register}。"
+    },
+    "coverageOnly": "仅覆盖记录；原型计划中。",
+    "prompt": "提示",
+    "toolRail": "工具栏",
+    "supportRail": "支持栏",
+    "first": "第一",
+    "second": "第二",
+    "third": "第三",
+    "groups": {
+      "kit": "工作台工具包",
+      "band": "分段活动",
+      "stage": "学习阶段"
+    },
+    "cards": {
+      "kit-frame": "工作台框架",
+      "kit-canvas": "画布",
+      "kit-slider": "温度滑块",
+      "kit-stepper": "分组计数器",
+      "kit-number": "数字输入",
+      "kit-data": "宠物数据",
+      "kit-sim": "冰融化模拟",
+      "kit-sort": "动物分类",
+      "kit-sequence": "植物顺序",
+      "band-fracline": "数轴",
+      "band-angle": "角度工具",
+      "band-balance": "天平",
+      "band-coordplot": "坐标图",
+      "band-evidence": "文本证据",
+      "band-funcgraph": "函数图",
+      "stage-register": "学习阶段"
+    },
+    "rules": {
+      "kit-frame": "数字答案必须符合设定目标。",
+      "kit-canvas": "记录所选单元格；绘图不计分。",
+      "kit-slider": "使用指定范围和步长。",
+      "kit-stepper": "使用指定范围和步长。",
+      "kit-number": "数字答案必须符合设定目标。",
+      "kit-data": "图表准确呈现表格数据。",
+      "kit-sim": "每一步都按确定规则推进状态。",
+      "kit-sort": "每个项目都要符合接受的类别或顺序。",
+      "kit-sequence": "每个项目都要符合接受的类别或顺序。",
+      "band-fracline": "使用指定范围和步长。",
+      "band-angle": "使用指定范围和步长。",
+      "band-balance": "数字答案必须符合设定目标。",
+      "band-coordplot": "位置或图表数值必须符合设定目标。",
+      "band-evidence": "所选句子必须直接支持该观点。",
+      "band-funcgraph": "位置或图表数值必须符合设定目标。",
+      "stage-register": "请选择与设定答案相符的选项。"
+    },
+    "prompts": {
+      "frame": "Sam有3个袋子，每袋有4个苹果。一共有多少个？",
+      "canvas": "移动到第{row}行第{column}列的星星处。不计分。",
+      "slider": "估算温度（°C）。",
+      "stepper": "数一数0到10组。",
+      "number": "输入二分之一。",
+      "data": "狗6、猫4、鱼2、鸟3。",
+      "sim": "逐步观察冰融化。",
+      "sort": "将6种动物分到陆地、水中或空中。",
+      "sequence": "按顺序排列植物的生长阶段。",
+      "band": "使用活动完成回答。",
+      "register": "使用此阶段查看同一个K–5场景。",
+      "stageQuestion": "有几颗星星？"
+    },
+    "stageHints": {
+      "nudge": "数一数星星。",
+      "strategy": "数数时每次触摸一颗星星。",
+      "showMe": "这里有三颗星星。"
+    },
+    "evidence": {
+      "claim": "植物长大了。",
+      "one": "植物长出了三片叶子。",
+      "two": "花盆是蓝色的。",
+      "three": "植物在阳光充足的地方。"
+    },
+    "pets": {
+      "dogs": "狗",
+      "cats": "猫",
+      "fish": "鱼",
+      "birds": "鸟"
+    },
+    "bins": {
+      "land": "生活在陆地",
+      "water": "生活在水中",
+      "air": "会飞"
+    },
+    "sequence": {
+      "seed": "种子",
+      "sprout": "幼芽",
+      "flower": "花",
+      "fruit": "果实"
+    },
+    "simulationSteps": {
+      "1": "冰",
+      "2": "半融冰",
+      "3": "水",
+      "4": "温水"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "学前–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "学前–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "第{group}组有四个苹果",
+    "canvasPosition": "第{row}行，第{column}列",
+    "feedback": {
+      "correct": "正确：12个苹果。",
+      "retry": "还不对——你的内容已保存。试试提示。",
+      "numberCorrect": "正确。"
+    },
+    "hints": {
+      "1": "数一个袋子，再把袋子数相加。",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "覆盖模式",
+    "skill": "技能",
+    "response": "回答",
+    "levels": {
+      "STANDARD": "标准",
+      "SUPPORTED": "支持型",
+      "LOW_VERBAL": "少言语",
+      "NON_VERBAL": "非语言",
+      "PRE_SYMBOLIC": "前符号阶段"
+    },
+    "sortAnimals": {
+      "dog": "狗",
+      "fish": "鱼",
+      "eagle": "鹰",
+      "frog": "青蛙",
+      "cat": "猫",
+      "shark": "鲨鱼"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "学前–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "学习阶段",
+    "contentBand": "内容年级段",
+    "bandStates": {
+      "band-fracline": "所选分数：2/4。",
+      "band-angle": "角度目标：90°。",
+      "band-balance": "天平目标：x = 3。",
+      "band-coordplot": "点：(4, 3)。",
+      "band-evidence": "证据目标：植物生长。",
+      "band-funcgraph": "直线：y = 2x + 1。"
     }
   }
 }

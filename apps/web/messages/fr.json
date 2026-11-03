@@ -3082,6 +3082,36 @@
           "unverifiedLabel": "Pas encore vérifié",
           "retrySend": "Renvoyer",
           "unverifiedOnline": "Pas encore vérifié : nous n'avons pas pu le synchroniser. Ton travail est toujours là. Renvoie-le quand tu veux."
+        },
+        "kit": {
+          "title": "Espace de travail",
+          "play": "Lire",
+          "pause": "Mettre en pause",
+          "step": "Étape",
+          "reset": "Réinitialiser",
+          "reducedMotion": "Le mode de mouvement réduit est activé. Utilisez Étape pour avancer progressivement.",
+          "value": "Valeur",
+          "invalidNumber": "Saisissez un nombre dans ce format.",
+          "sortBins": "Classez les éléments dans les catégories",
+          "scan": {
+            "nextChoice": "Choix suivant",
+            "select": "Sélectionner",
+            "choiceHighlighted": "Choix actuel : {label}"
+          },
+          "tapPlace": "Choisissez un élément, puis son emplacement.",
+          "check": "Vérifier",
+          "tryAgain": "Votre travail est conservé. Vous pouvez essayer une autre réponse.",
+          "sequence": "Remettez ces étapes dans l’ordre",
+          "moveUp": "Monter",
+          "moveDown": "Descendre",
+          "canvasPosition": "Position du canevas",
+          "chartDescription": "Description du graphique",
+          "previous": "Précédent",
+          "next": "Suivant",
+          "slider": "Choisir une valeur",
+          "stepper": "Ajuster la valeur",
+          "table": "Tableau de données",
+          "chart": "Graphique de données"
         }
       },
       "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie.",
@@ -30673,6 +30703,204 @@
     },
     "teacherGradebook": {
       "noScoreYet": "Aucun travail noté n’a encore été retourné pour cet élève."
+    }
+  },
+  "learningPatterns": {
+    "title": "Modèles d’apprentissage",
+    "description": "Découvrez des interactions d’apprentissage accessibles et réutilisables.",
+    "submissionReceived": "Réponse reçue — le moteur de leçon la vérifie dans une session réelle.",
+    "backToDesignSystem": "Retour au système de design",
+    "openRoute": "Ouvrir la galerie complète",
+    "controls": "Commandes de la galerie",
+    "pattern": "Modèle",
+    "allPatterns": "Tous les modèles",
+    "register": "Registre",
+    "density": "Densité",
+    "level": "Niveau de fonctionnement",
+    "reducedMotion": "Réduire les animations",
+    "lowStimulation": "Faible stimulation",
+    "locale": "Langue",
+    "answerRule": "Règle de réponse déterministe",
+    "currentState": "État actuel",
+    "hint": "Indice affiché",
+    "showHint": "Afficher un indice",
+    "audioFirst": "Libellés avec image et audio en premier",
+    "singleSwitch": "Balayage avec un seul contacteur",
+    "partnerNote": "Note avec l’aide d’un partenaire",
+    "causeEffect": "Une cible cause à effet",
+    "levelGuidance": {
+      "STANDARD": "Aide supplémentaire non affichée.",
+      "SUPPORTED": "Moins de choix et un indice sont affichés.",
+      "LOW_VERBAL": "Les images et les libellés parlés passent en premier.",
+      "NON_VERBAL": "Utilisez un seul contacteur : les choix s’allument un à un ; sélectionnez lorsque votre choix est allumé.",
+      "partnerNote": "Un partenaire peut montrer chaque choix et attendre le signal de l’apprenant.",
+      "PRE_SYMBOLIC": "Une grande cible : tout toucher déclenche quelque chose."
+    },
+    "stateLabels": {
+      "frameAnswer": "Votre réponse : {value}",
+      "canvasSelection": "Cellule sélectionnée : {value}",
+      "sliderValue": "Valeur du curseur : {value}",
+      "stepperValue": "Décompte : {value}",
+      "parsedValue": "Valeur interprétée : {value}",
+      "dataSummary": "Valeurs du tableau — Chiens : {dogs}, Chats : {cats}, Poissons : {fish}, Oiseaux : {birds}.",
+      "simulationStep": "État actuel : {value}",
+      "sequence": "Ordre actuel : {value}",
+      "sortPlaced": "{placed} sur {total} placés.",
+      "evidenceSelection": "Sélection de preuve : choisissez une phrase qui étaye l’affirmation.",
+      "register": "Registre de l’apprenant : {register}."
+    },
+    "coverageOnly": "Entrée de couverture uniquement ; prototype prévu.",
+    "prompt": "Consigne",
+    "toolRail": "Barre d’outils",
+    "supportRail": "Barre d’aide",
+    "first": "Premier",
+    "second": "Deuxième",
+    "third": "Troisième",
+    "groups": {
+      "kit": "Kit d’atelier",
+      "band": "Activités par niveau",
+      "stage": "Registre de l’élève"
+    },
+    "cards": {
+      "kit-frame": "Cadre de travail",
+      "kit-canvas": "Toile",
+      "kit-slider": "Curseur de température",
+      "kit-stepper": "Compteur de groupes",
+      "kit-number": "Saisie numérique",
+      "kit-data": "Données des animaux",
+      "kit-sim": "Simulation de la fonte",
+      "kit-sort": "Tri des animaux",
+      "kit-sequence": "Suite de la plante",
+      "band-fracline": "Droite numérique",
+      "band-angle": "Outil d’angle",
+      "band-balance": "Équilibre algébrique",
+      "band-coordplot": "Plan de coordonnées",
+      "band-evidence": "Preuve dans le texte",
+      "band-funcgraph": "Graphe de fonction",
+      "stage-register": "Registre de l’élève"
+    },
+    "rules": {
+      "kit-frame": "La réponse numérique doit correspondre à la cible.",
+      "kit-canvas": "La cellule choisie est enregistrée; le dessin n’est pas noté.",
+      "kit-slider": "Utilise la plage et le pas indiqués.",
+      "kit-stepper": "Utilise la plage et le pas indiqués.",
+      "kit-number": "La réponse numérique doit correspondre à la cible.",
+      "kit-data": "Le graphique reprend exactement le tableau.",
+      "kit-sim": "Chaque étape fait évoluer l’état de façon déterministe.",
+      "kit-sort": "Chaque élément doit rejoindre un bac ou un ordre accepté.",
+      "kit-sequence": "Chaque élément doit rejoindre un bac ou un ordre accepté.",
+      "band-fracline": "Utilise la plage et le pas indiqués.",
+      "band-angle": "Utilise la plage et le pas indiqués.",
+      "band-balance": "La réponse numérique doit correspondre à la cible.",
+      "band-coordplot": "La position ou les valeurs du graphe doivent correspondre à la cible.",
+      "band-evidence": "La phrase choisie doit étayer directement l’affirmation.",
+      "band-funcgraph": "La position ou les valeurs du graphe doivent correspondre à la cible.",
+      "stage-register": "Choisis l’option qui correspond à la réponse attendue."
+    },
+    "prompts": {
+      "frame": "Sam a 3 sacs de 4 pommes chacun. Combien de pommes ?",
+      "canvas": "Va vers l’étoile ligne {row}, colonne {column}. Sans note.",
+      "slider": "Estime la température (°C).",
+      "stepper": "Compte les groupes de 0 à 10.",
+      "number": "Saisis un demi.",
+      "data": "Chiens 6, chats 4, poissons 2, oiseaux 3.",
+      "sim": "Fais avancer la fonte de la glace.",
+      "sort": "Trie six animaux entre terre, eau et air.",
+      "sequence": "Remets les étapes de croissance de la plante dans l’ordre.",
+      "band": "Réponds avec l’activité.",
+      "register": "Utilise la même scène K–5 avec ce registre.",
+      "stageQuestion": "Combien y a-t-il d’étoiles ?"
+    },
+    "stageHints": {
+      "nudge": "Compte les étoiles.",
+      "strategy": "Touche une étoile à la fois en comptant.",
+      "showMe": "Il y a trois étoiles."
+    },
+    "evidence": {
+      "claim": "La plante a grandi.",
+      "one": "La plante a poussé trois feuilles.",
+      "two": "Le pot est bleu.",
+      "three": "La plante est dans un endroit ensoleillé."
+    },
+    "pets": {
+      "dogs": "Chiens",
+      "cats": "Chats",
+      "fish": "Poissons",
+      "birds": "Oiseaux"
+    },
+    "bins": {
+      "land": "Vit sur terre",
+      "water": "Vit dans l’eau",
+      "air": "Vole"
+    },
+    "sequence": {
+      "seed": "Graine",
+      "sprout": "Pousse",
+      "flower": "Fleur",
+      "fruit": "Le fruit"
+    },
+    "simulationSteps": {
+      "1": "Glace",
+      "2": "Neige fondue",
+      "3": "Eau",
+      "4": "Eau tiède"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Maternelle–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "Maternelle–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "Quatre pommes dans le groupe {group}",
+    "canvasPosition": "Ligne {row}, colonne {column}",
+    "feedback": {
+      "correct": "C’est ça : 12 pommes.",
+      "retry": "Pas encore : ton travail est enregistré. Essaie un indice.",
+      "numberCorrect": "Correct."
+    },
+    "hints": {
+      "1": "Compte un sac, puis additionne les sacs.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "Motifs pris en charge",
+    "skill": "Compétence",
+    "response": "Réponse",
+    "levels": {
+      "STANDARD": "Standard",
+      "SUPPORTED": "Accompagné",
+      "LOW_VERBAL": "Faible verbalisation",
+      "NON_VERBAL": "Non verbal",
+      "PRE_SYMBOLIC": "Pré-symbolique"
+    },
+    "sortAnimals": {
+      "dog": "Chien",
+      "fish": "Poisson",
+      "eagle": "Aigle",
+      "frog": "Grenouille",
+      "cat": "Chat",
+      "shark": "Requin"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "Maternelle–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "Registre de l’élève",
+    "contentBand": "Bande de contenu",
+    "bandStates": {
+      "band-fracline": "Fraction sélectionnée : 2/4.",
+      "band-angle": "Angle cible : 90°.",
+      "band-balance": "Cible de la balance : x = 3.",
+      "band-coordplot": "Point : (4, 3).",
+      "band-evidence": "Preuve cible : croissance de la plante.",
+      "band-funcgraph": "Droite : y = 2x + 1."
     }
   }
 }

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 368 | 280 | 720 |
+| apps/web | 369 | 280 | 720 |
 | apps/platform-admin | 81 | 15 | 656 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 105 (105 registered) | — | 296 |
-| **Repo** | **464 + 105 screens** | **305** | **1742** |
+| **Repo** | **465 + 105 screens** | **305** | **1742** |
 
 ## apps/web
 
@@ -121,6 +121,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/coppa` | public | — |
 | `/delete-account` | public | — |
 | `/design-system` | internal | — |
+| `/design-system/learning-patterns` | internal | — |
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |

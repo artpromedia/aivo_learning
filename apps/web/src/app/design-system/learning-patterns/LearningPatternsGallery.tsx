@@ -1,0 +1,384 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { AudioLines, Lightbulb, ScanLine, UsersRound } from "lucide-react";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
+import {
+  GALLERY_CARD_SKILL_IDS,
+  PATTERN_COVERAGE,
+  projectSceneForClient,
+  type ClientSceneSpec,
+  type SceneSpec,
+} from "@aivo/content-pack";
+import { numericAnswerCorrect, type Step, type TutorShellIdentity } from "@aivo/lesson-shell";
+import {
+  WorkbenchFrame,
+  InteractiveCanvas,
+  ScanSlider,
+  Stepper,
+  LocaleNumberInput,
+  DataTableChart,
+  SimControls,
+  SortBins,
+  Sequencer,
+} from "@/components/learner/stage/kit";
+import { BandActivity } from "@/components/learner/stage/band";
+import { StageScene } from "@/components/learner/stage/StageScene";
+import { applySensory } from "@/lib/sensory";
+
+const registers = ["prek2", "g35", "g68", "g912"] as const;
+const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+const localeOptions = ["en", "de", "es", "fr", "hi", "ja", "ko", "pt", "zh", "ar"] as const;
+const kitCards = [
+  "kit-frame", "kit-canvas", "kit-slider", "kit-stepper", "kit-number",
+  "kit-data", "kit-sim", "kit-sort", "kit-sequence",
+] as const;
+const bandCards = [
+  "band-fracline", "band-angle", "band-balance", "band-coordplot", "band-evidence", "band-funcgraph",
+] as const;
+const stageCards = ["stage-register"] as const;
+const cardGroups = { kit: kitCards, band: bandCards, stage: stageCards } as const;
+const cardPaths: Record<string, string[]> = {
+  "kit-frame": ["WorkbenchFrame.tsx", "Stepper.tsx", "LocaleNumberInput.tsx"],
+  "kit-canvas": ["InteractiveCanvas.tsx"],
+  "kit-slider": ["ScanSlider.tsx"],
+  "kit-stepper": ["Stepper.tsx"],
+  "kit-number": ["LocaleNumberInput.tsx"],
+  "kit-data": ["DataTableChart.tsx"],
+  "kit-sim": ["SimControls.tsx"],
+  "kit-sort": ["SortBins.tsx"],
+  "kit-sequence": ["Sequencer.tsx"],
+  "band-fracline": ["FractionLine.tsx"],
+  "band-angle": ["AngleTool.tsx"],
+  "band-balance": ["BalanceAlgebra.tsx"],
+  "band-coordplot": ["CoordinatePlane.tsx"],
+  "band-evidence": ["EvidenceHighlighter.tsx"],
+  "band-funcgraph": ["FunctionGrapher.tsx"],
+  "stage-register": ["StageScene.tsx"],
+};
+
+type GalleryState = {
+  pattern: string;
+  register: (typeof registers)[number];
+  level: (typeof levels)[number];
+  rm: boolean;
+  ls: boolean;
+  locale: (typeof localeOptions)[number];
+};
+
+function readInitialState(initial: Record<string, string> = {}): GalleryState {
+  return {
+    pattern: initial.pattern ?? "all",
+    register: registers.includes(initial.register as AgeBand) ? initial.register as GalleryState["register"] : "g35",
+    level: levels.includes(initial.level as GalleryState["level"]) ? initial.level as GalleryState["level"] : "STANDARD",
+    rm: initial.rm === "1",
+    ls: initial.ls === "1",
+    locale: localeOptions.includes(initial.locale as GalleryState["locale"]) ? initial.locale as GalleryState["locale"] : "en",
+  };
+}
+
+function sceneFor(kind: string, activity: unknown, prompt: string): ClientSceneSpec {
+  const answer = kind === "fracline"
+    ? { kind: "range", target: 0.5, tolerance: 0.05 }
+    : kind === "angle"
+      ? { kind: "range", target: 90, tolerance: 2 }
+      : kind === "balance"
+        ? { kind: "values", expected: { x: 3 } }
+        : kind === "coordplot"
+          ? { kind: "values", expected: { x: 4, y: 3, area: 12 } }
+          : kind === "funcgraph"
+            ? { kind: "values", expected: { slope: 2, intercept: 1 } }
+            : { kind: "none" };
+  return projectSceneForClient({
+    sceneId: `gallery-${kind}`,
+    tutor: "nova",
+    band: "k5",
+    theme: "nova-world",
+    skill: GALLERY_CARD_SKILL_IDS[`band-${kind}` as keyof typeof GALLERY_CARD_SKILL_IDS][0],
+    primitive: "manipulate",
+    variant: "tile",
+    prompt,
+    greet: prompt,
+    sources: [],
+    zones: [],
+    answer,
+    scaffolds: [],
+    bandActivity: activity,
+  } as unknown as SceneSpec);
+}
+
+const galleryTutor: TutorShellIdentity = {
+  slug: "nova",
+  name: "Nova",
+  emoji: "N",
+  subject: "Math",
+  color: "var(--brand-600)",
+  tint: "var(--brand-wash)",
+  border: "var(--border-default)",
+  promise: "",
+  shell: "default",
+};
+
+export default function LearningPatternsGallery({
+  initialState,
+}: {
+  initialState?: Record<string, string>;
+}) {
+  const t = useTranslations("learningPatterns");
+  const kitText = useTranslations("learner.lesson.stage.kit");
+  const [state, setState] = React.useState(() => readInitialState(initialState));
+  const [submissions, setSubmissions] = React.useState<Record<string, unknown>>({});
+  const [step, setStep] = React.useState(0);
+  const [sliderValue, setSliderValue] = React.useState(15);
+  const [stepperValue, setStepperValue] = React.useState(3);
+  const [number, setNumber] = React.useState("12");
+  const [numberChecked, setNumberChecked] = React.useState(false);
+  const [hint, setHint] = React.useState(0);
+  const [frameCorrect, setFrameCorrect] = React.useState(false);
+  const [frameChecked, setFrameChecked] = React.useState(false);
+  const [sortSelection, setSortSelection] = React.useState<Record<string, string>>({});
+  const [sequence, setSequence] = React.useState(["flower", "sprout", "seed", "fruit"]);
+  const [canvasSelection, setCanvasSelection] = React.useState("");
+  const register = state.register;
+  const preSymbolic = state.level === "PRE_SYMBOLIC";
+  const supported = state.level === "SUPPORTED";
+  const lowVerbal = state.level === "LOW_VERBAL";
+  const nonVerbal = state.level === "NON_VERBAL";
+  const optionCount = state.level === "SUPPORTED" ? 3 : preSymbolic ? 1 : 6;
+  const selectedCards = state.pattern === "all"
+    ? [...kitCards, ...bandCards, ...stageCards]
+    : state.pattern in cardGroups
+      ? [...cardGroups[state.pattern as keyof typeof cardGroups]]
+      : [state.pattern];
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries({
+      pattern: state.pattern,
+      register: state.register,
+      level: state.level,
+      rm: state.rm ? "1" : "0",
+      ls: state.ls ? "1" : "0",
+      locale: state.locale,
+    })) params.set(key, value);
+    window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    applySensory(state.ls ? "calm" : "standard");
+  }, [state]);
+
+  const bandItems = {
+    "band-fracline": { kind: "fracline", activity: { kind: "fracline", denominator: 4, numerator: 2 } },
+    "band-angle": { kind: "angle", activity: { kind: "angle", start: 0 } },
+    "band-balance": { kind: "balance", activity: { kind: "balance", leftUnits: 2, rightUnits: 5 } },
+    "band-coordplot": { kind: "coordplot", activity: { kind: "coordplot", given: [[0, 0], [4, 0], [0, 3]], missing: [4, 3] } },
+    "band-evidence": {
+      kind: "evidence",
+      activity: {
+        kind: "evidence",
+        claim: t("evidence.claim"),
+        sentences: [t("evidence.one"), t("evidence.two"), t("evidence.three")],
+      },
+    },
+    "band-funcgraph": { kind: "funcgraph", activity: { kind: "funcgraph", points: [[0, 1], [2, 5]] } },
+  } as const;
+
+  const patternBadges = (cardId: string) => {
+    const paths = cardPaths[cardId] ?? [];
+    return PATTERN_COVERAGE.filter(({ web }) => web?.some((path) => paths.some((name) => path.endsWith(name))) ?? false)
+      .map(({ id }) => id);
+  };
+
+  const renderCard = (cardId: string) => {
+    const baseClass = "grid min-w-0 max-w-full content-start gap-3 rounded-xl border border-border-default bg-card p-4";
+    const handleSubmission = (response: unknown) => setSubmissions((current) => ({ ...current, [cardId]: response }));
+    const title = t(`cards.${cardId}`);
+    const skillIds = cardId === "stage-register"
+      ? ["ccss-math.K.CC.B.5"]
+      : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
+    const localizedNumber = state.locale === "ar" ? "٠٫٥" : ["de", "fr", "es", "pt"].includes(state.locale) ? "0,5" : "0.5";
+    const numberAnswer = number === "12" ? localizedNumber : number;
+    const sequenceIds = ["seed", "sprout", "flower", "fruit"].slice(0, preSymbolic ? 2 : supported ? 3 : 4);
+    const stateText = cardId === "kit-frame" ? frameChecked ? frameCorrect ? t("feedback.correct") : t("feedback.retry") : t("stateLabels.frameAnswer", { value: number }) :
+      cardId === "kit-canvas" ? t("stateLabels.canvasSelection", { value: canvasSelection || t("canvasPosition", { row: 1, column: 1 }) }) :
+      cardId === "kit-slider" ? t("stateLabels.sliderValue", { value: `${new Intl.NumberFormat(state.locale).format(sliderValue)}°` }) :
+      cardId === "kit-stepper" ? t("stateLabels.stepperValue", { value: stepperValue }) :
+      cardId === "kit-number" ? numberChecked ? numericAnswerCorrect(numberAnswer, { accepted: [0.5], locale: state.locale }) ? t("feedback.numberCorrect") : t("feedback.retry") : t("stateLabels.parsedValue", { value: numberAnswer }) :
+      cardId === "kit-data" ? t("stateLabels.dataSummary", { dogs: 6, cats: 4, fish: 2, birds: 3 }) :
+      cardId === "kit-sim" ? t("stateLabels.simulationStep", { value: t(`simulationSteps.${Math.min(step + 1, 4)}`) }) :
+      cardId === "kit-sequence" ? t("stateLabels.sequence", { value: sequence.filter((item) => sequenceIds.includes(item)).map((item) => t(`sequence.${item}`)).join(" → ") }) :
+      cardId === "kit-sort" ? t("stateLabels.sortPlaced", { placed: Object.keys(sortSelection).length, total: optionCount }) :
+      cardId === "band-evidence" ? t("stateLabels.evidenceSelection") :
+      cardId.startsWith("band-") ? t(`bandStates.${cardId}`) :
+      cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : t("answerRule");
+    const content = (() => {
+      if (cardId === "kit-frame") {
+        return (
+          <WorkbenchFrame register={register}>
+            <p>{t("prompts.frame")}</p>
+            <section aria-label={t("toolRail")}>
+              <Stepper register={register} value={stepperValue} min={0} max={10} onChange={setStepperValue} />
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t("prompts.frame")}>
+                {Array.from({ length: Math.min(stepperValue, 10) }, (_, group) => (
+                  <div key={group} className="grid gap-1 rounded-lg border border-border-default p-2" role="group" aria-label={t("groupedApples", { group: group + 1 })}>
+                    {Array.from({ length: 4 }, (_, apple) => <span key={apple} aria-hidden>●</span>)}
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section aria-label={t("response")}>
+              <LocaleNumberInput register={register} locale={state.locale} value={number} onChange={(next) => { setNumber(next); setFrameChecked(false); }} />
+            </section>
+            <button className="min-h-11 rounded-lg border border-border-default px-3" onClick={() => { setFrameCorrect(numericAnswerCorrect(number, { accepted: [12], locale: state.locale })); setFrameChecked(true); }}>
+              {kitText("check")}
+            </button>
+            {frameChecked && <p role="status">{frameCorrect ? t("feedback.correct") : t("feedback.retry")}</p>}
+            <section aria-label={t("supportRail")}>
+              <button className="min-h-11 rounded-lg border border-border-default px-3" onClick={() => setHint((current) => Math.min(2, current + 1))}>
+                {t("hint")}
+              </button>
+              {hint > 0 && <p role="status">{t(`hints.${hint}`)}</p>}
+            </section>
+          </WorkbenchFrame>
+        );
+      }
+      if (cardId === "kit-canvas") {
+        const size = preSymbolic ? 1 : supported ? 3 : 5;
+        const target = { row: size === 1 ? 1 : 2, column: size === 5 ? 4 : size === 3 ? 3 : 1 };
+        return <><p>{t("prompts.canvas", target)}</p><InteractiveCanvas register={register} rows={size} columns={size}
+          targetCell={{ ...target, glyph: "★", label: t("prompts.canvas", target) }}
+          onCellSelect={(row, column) => setCanvasSelection(t("canvasPosition", { row: row + 1, column: column + 1 }))}
+          describeState={(row, column) => t("canvasPosition", { row: row + 1, column: column + 1 })} /></>;
+      }
+      if (cardId === "kit-slider") return <><p>{t("prompts.slider")}</p><ScanSlider register={register} value={sliderValue} min={0} max={100} step={5} label={t("prompts.slider")} locale={state.locale} onChange={setSliderValue} /></>;
+      if (cardId === "kit-stepper") return <><p>{t("prompts.stepper")}</p><Stepper register={register} value={stepperValue} min={0} max={10} onChange={setStepperValue} /></>;
+      if (cardId === "kit-number") {
+        return <><p>{t("prompts.number")}</p><LocaleNumberInput register={register} locale={state.locale} value={numberAnswer} onChange={(next) => { setNumber(next); setNumberChecked(false); }} /><button className="min-h-11 rounded-lg border border-border-default px-3" onClick={() => setNumberChecked(true)}>{kitText("check")}</button></>;
+      }
+      if (cardId === "kit-data") return <><p>{t("prompts.data")}</p><DataTableChart register={register} rows={[
+        { label: t("pets.dogs"), value: 6 }, { label: t("pets.cats"), value: 4 },
+        { label: t("pets.fish"), value: 2 }, { label: t("pets.birds"), value: 3 },
+      ]} /></>;
+      if (cardId === "kit-sim") return <><p>{t("prompts.sim")}</p><SimControls register={register} totalSteps={4} reducedMotion={state.rm} onStep={setStep} /></>;
+      if (cardId === "kit-sort") {
+        const animals = [
+          { id: "dog", label: t("sortAnimals.dog"), glyph: lowVerbal ? "●" : undefined },
+          { id: "fish", label: t("sortAnimals.fish"), glyph: lowVerbal ? "■" : undefined },
+          { id: "eagle", label: t("sortAnimals.eagle"), glyph: lowVerbal ? "▲" : undefined },
+          { id: "frog", label: t("sortAnimals.frog"), glyph: lowVerbal ? "◆" : undefined },
+          { id: "cat", label: t("sortAnimals.cat"), glyph: lowVerbal ? "●" : undefined },
+          { id: "shark", label: t("sortAnimals.shark"), glyph: lowVerbal ? "■" : undefined },
+        ];
+        const choices = supported ? animals.filter(({ id }) => id !== "eagle").slice(0, 3) : animals.slice(0, optionCount);
+        return <><p>{t("prompts.sort")}</p><SortBins register={register} items={choices} bins={[
+          { id: "land", label: t("bins.land") }, { id: "water", label: t("bins.water") }, { id: "air", label: t("bins.air") },
+        ].slice(0, preSymbolic ? 1 : supported ? 2 : 3)} singleSwitch={nonVerbal}
+          onCheck={(_correct, assignments) => setSortSelection(assignments)}
+          acceptedAssignments={[Object.fromEntries(choices.map(({ id }) => [id, id === "dog" || id === "cat" || id === "frog" ? "land" : id === "fish" || id === "shark" ? "water" : "air"]))]} />
+          {lowVerbal && <p><span aria-hidden="true">●</span> {t("audioFirst")}</p>}
+        </>;
+      }
+      if (cardId === "kit-sequence") {
+        const items = sequenceIds.map((id) => ({ id, label: t(`sequence.${id}`) }));
+        const currentOrder = sequence.filter((id) => items.some((item) => item.id === id));
+        return <><p>{t("prompts.sequence")}</p><Sequencer register={register} items={items} order={currentOrder} acceptedOrders={[items.map(({ id }) => id)]} onOrderChange={setSequence} /></>;
+      }
+      if (cardId.startsWith("band-")) {
+        const fixture = bandItems[cardId as keyof typeof bandItems];
+        return <BandActivity scene={sceneFor(fixture.kind, fixture.activity, t("prompts.band"))}
+          learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
+          awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={handleSubmission} />;
+      }
+      const stagePrompt = t("prompts.stageQuestion");
+      const stageScene = projectSceneForClient({
+        sceneId: "gallery-k5-register", tutor: "nova", band: "k5", theme: "nova-world",
+        skill: "ccss-math.K.CC.B.5", primitive: "manipulate", variant: "tile",
+        prompt: stagePrompt, greet: stagePrompt,
+        sources: [{ label: "★", category: "counter" }, { label: "★", category: "counter" }, { label: "★", category: "counter" }],
+        zones: [{ accepts: "*" }, { accepts: "*" }, { accepts: "*" }],
+        answer: { kind: "choice", options: [2, 3, 4], correct: 3, question: stagePrompt, reduced: [1] },
+        scaffolds: [t("stageHints.nudge"), t("stageHints.strategy"), t("stageHints.showMe")],
+      } as unknown as SceneSpec, { reducedChoices: state.level !== "STANDARD" });
+      return <div className="w-full min-w-0 overflow-hidden">
+        <StageScene step={{ id: "gallery-practice", stage: "practice", kind: "manipulate", prompt: stagePrompt, hints: [t("stageHints.nudge"), t("stageHints.strategy"), t("stageHints.showMe")] } as Step}
+          scene={stageScene} learnerAgeBand={register} prefersReducedMotion={state.rm} tutor={galleryTutor}
+          awaitingNext={false} sound={{ cue: () => {}, count: () => {} }} onSubmit={handleSubmission}
+          reducedChoices={state.level !== "STANDARD"} />
+      </div>;
+    })();
+    const badges = patternBadges(cardId);
+    const scrollableSurface = cardId === "stage-register" || cardId === "kit-canvas";
+    return (
+      <article key={cardId} className={`${baseClass} ${cardId === "stage-register" ? "col-span-full" : ""}`} data-pattern={cardId}>
+        <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>
+        {badges.length > 0 && <div className="flex min-w-0 max-w-full flex-wrap gap-2" role="group" aria-label={t("servedPatterns")}>
+          {badges.map((id) => <span key={id} className="max-w-full rounded-full border border-border-default px-2 py-1 [overflow-wrap:anywhere]">{id}</span>)}
+        </div>}
+        <div className="flex min-w-0 max-w-full flex-wrap gap-2" role="group" aria-label={t("skill")}>
+          {skillIds.map((id) => <span key={id} className="max-w-full rounded-full border border-border-default px-2 py-1 [overflow-wrap:anywhere]">{id}</span>)}
+        </div>
+        <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {t(`rules.${cardId}`)}</p>
+        {state.level !== "STANDARD" && (
+          <p className="flex items-center gap-2">
+            {supported && <Lightbulb aria-hidden="true" size={16} />}
+            {lowVerbal && <AudioLines aria-hidden="true" size={16} />}
+            {nonVerbal && <><ScanLine aria-hidden="true" size={16} /><UsersRound aria-hidden="true" size={16} /></>}
+            {t(`levelGuidance.${state.level}`)}
+          </p>
+        )}
+        {nonVerbal && <p>{t("partnerNote")}: {t("levelGuidance.partnerNote")}</p>}
+        <output className="min-w-0 max-w-full" aria-live="polite">{stateText}</output>
+        <div
+          className={`min-w-0 max-w-full ${scrollableSurface ? "overflow-x-auto" : ""} ${cardId.startsWith("band-") ? "[contain:paint]" : ""}`}
+          role={scrollableSurface ? "region" : undefined}
+          tabIndex={scrollableSurface ? 0 : undefined}
+          aria-label={scrollableSurface ? title : undefined}
+        >
+          {content}
+        </div>
+        {cardId in submissions ? <p role="status" className="text-sm text-muted">{t("submissionReceived")}</p> : null}
+      </article>
+    );
+  };
+
+  return (
+    <main className="mx-auto grid max-w-7xl gap-5 p-4" data-sensory={state.ls ? "calm" : "standard"}>
+      <header className="grid gap-2">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p>{t("description")}</p>
+        <Link className="text-link underline" href="/design-system">{t("backToDesignSystem")}</Link>
+      </header>
+      <section className="flex flex-wrap items-end gap-3" aria-label={t("controls")}>
+        <label className="grid gap-1">{t("pattern")}<select className="min-h-11" value={state.pattern} onChange={(event) => setState({ ...state, pattern: event.target.value })}>
+          <option value="all">{t("allPatterns")}</option>
+          {Object.entries(cardGroups).map(([group, ids]) => <optgroup key={group} label={t(`groups.${group}`)}>
+            <option value={group}>{t(`groups.${group}`)}</option>
+            {ids.map((id) => <option key={id} value={id}>{t(`cards.${id}`)}</option>)}
+          </optgroup>)}
+        </select></label>
+        <label className="grid gap-1">{t("register")}<select className="min-h-11" value={state.register === "prek2" || state.register === "g35" ? "k5" : state.register} onChange={(event) => setState({ ...state, register: event.target.value === "k5" ? "g35" : event.target.value as GalleryState["register"] })}>
+          <option value="k5">{t("registers.k5")}</option><option value="g68">{t("registers.g68")}</option><option value="g912">{t("registers.g912")}</option>
+        </select></label>
+        {(state.register === "prek2" || state.register === "g35") && <label className="grid gap-1">{t("density")}<select className="min-h-11" value={state.register} onChange={(event) => setState({ ...state, register: event.target.value as GalleryState["register"] })}>
+          <option value="prek2">{t("densityNames.prek2")}</option><option value="g35">{t("densityNames.g35")}</option>
+        </select></label>}
+        <label className="grid gap-1">{t("level")}<select className="min-h-11" value={state.level} onChange={(event) => setState({ ...state, level: event.target.value as GalleryState["level"] })}>{levels.map((level) => <option key={level} value={level}>{t(`levels.${level}`)}</option>)}</select></label>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={state.rm} onChange={(event) => setState({ ...state, rm: event.target.checked })} />{t("reducedMotion")}</label>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={state.ls} onChange={(event) => setState({ ...state, ls: event.target.checked })} />{t("lowStimulation")}</label>
+        <label className="grid gap-1">{t("locale")}<select className="min-h-11" value={state.locale} onChange={(event) => {
+          const params = new URLSearchParams(window.location.search);
+          params.set("locale", event.target.value);
+          window.location.assign(`/design-system/learning-patterns?${params.toString()}`);
+        }}>{localeOptions.map((locale) => <option key={locale}>{locale}</option>)}</select></label>
+      </section>
+      {Object.entries(cardGroups).map(([group, ids]) => {
+        const cards = ids.filter((id) => selectedCards.includes(id));
+        if (!cards.length) return null;
+        return <section key={group} className="grid gap-4" aria-labelledby={`group-${group}`}>
+          <h2 id={`group-${group}`} className="text-xl font-semibold">{t(`groups.${group}`)}</h2>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 min-[834px]:grid-cols-[repeat(2,minmax(0,1fr))] min-[1440px]:grid-cols-[repeat(3,minmax(0,1fr))]">{cards.map(renderCard)}</div>
+        </section>;
+      })}
+    </main>
+  );
+}

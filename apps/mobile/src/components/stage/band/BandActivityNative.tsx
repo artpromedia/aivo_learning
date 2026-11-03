@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
+import { resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import type { AnswerRequest, AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { useSupportLadderCore, type StuckSupport, type UseSupportLadderCoreInput } from "@/components/learner/stage/band/useSupportLadderCore";
@@ -11,9 +12,11 @@ import { BandSupportRailNative } from "./BandSupportRailNative";
 import { CoordinatePlaneNative } from "./CoordinatePlaneNative";
 import { FractionLineNative } from "./FractionLineNative";
 import { FunctionGrapherNative } from "./FunctionGrapherNative";
+import { EvidenceHighlighterNative } from "./EvidenceHighlighterNative";
 
 export interface BandActivityNativeProps {
   scene: ClientSceneSpec;
+  learnerAgeBand?: AgeBand | null;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   onAnswer: (
@@ -33,7 +36,8 @@ export interface BandActivityNativeProps {
 const silentSound = { cue: () => undefined };
 
 export function BandActivityNative(props: BandActivityNativeProps) {
-  const { scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending } = props;
+  const { scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending } = props;
+  const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
   const ladder = useSupportLadderCore({
@@ -56,6 +60,7 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     ladder,
     t,
     sound: silentSound,
+    register: reg.register ?? "g35",
   };
 
   let activity: React.ReactNode = null;
@@ -71,6 +76,9 @@ export function BandActivityNative(props: BandActivityNativeProps) {
       break;
     case "coordplot":
       activity = <CoordinatePlaneNative {...shared} />;
+      break;
+    case "evidence":
+      activity = <EvidenceHighlighterNative {...shared} />;
       break;
     case "funcgraph":
       activity = <FunctionGrapherNative {...shared} />;

@@ -1098,6 +1098,7 @@ export function LessonShellClient({
           <StepActivity
             key={step.id}
             step={step}
+            learnerAgeBand={presentationHandle.ageBand}
             lesson={lesson}
             renderProfile={rp}
             tutor={tutor}

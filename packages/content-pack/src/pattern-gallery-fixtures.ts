@@ -1,0 +1,18 @@
+export const GALLERY_CARD_SKILL_IDS = {
+  "kit-frame": ["ccss-math.3.OA.A.1"],
+  "kit-canvas": ["ccss-math.5.G.A.1"],
+  "kit-slider": [],
+  "kit-stepper": ["ccss-math.K.CC.A.1"],
+  "kit-number": ["ccss-math.3.NF.A.1"],
+  "kit-data": ["ccss-math.6.SP.B.5"],
+  "kit-sim": ["ngss.2-PS1-4"],
+  "kit-sort": [],
+  "kit-sequence": ["ngss.3-LS1-1"],
+  "band-fracline": ["ccss-math.3.NF.A.1"],
+  "band-angle": ["ccss-math.8.G.B.7"],
+  "band-balance": ["ccss-math.6.EE.B.5"],
+  "band-coordplot": ["ccss-math.5.G.A.1"],
+  "band-evidence": ["ccss-ela.4.RI.2"],
+  "band-funcgraph": ["ccss-math.8.F.A.1"],
+  "stage-register": ["ccss-math.K.CC.B.5"],
+} as const;

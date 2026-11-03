@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { Plus, MessageSquare, Sparkles, Mail, Bell } from "lucide-react";
 import { AppShell } from "@/components/shell/AppShell";
 import {
@@ -32,6 +33,7 @@ import {
   PaymentFailed,
   SessionExpired,
 } from "@/components/states";
+import LearningPatternsGallery from "./learning-patterns/LearningPatternsGallery";
 
 const BRAND_SWATCHES = [
   { name: "primary", cls: "bg-primary" },
@@ -74,6 +76,8 @@ export default function DesignSystemView() {
   const t = useTranslations("demo");
   const tc = useTranslations("common");
   const tp = useTranslations("parent");
+  const tPatterns = useTranslations("learningPatterns");
+  const locale = useLocale();
   const { toast } = useToast();
 
   const [tab, setTab] = React.useState("all");
@@ -159,9 +163,9 @@ export default function DesignSystemView() {
       {/* ========================== PRIMITIVES ========================== */}
       <section className="mb-14">
         <SectionHeading>{t("primitivesTitle")}</SectionHeading>
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
           {/* Buttons */}
-          <Card>
+          <Card className="min-w-0">
             <PanelLabel>{t("card.buttons")}</PanelLabel>
             <div className="flex flex-wrap items-center gap-2.5">
               <Button leftIcon={<Plus className="size-[18px]" aria-hidden />}>
@@ -181,7 +185,7 @@ export default function DesignSystemView() {
           </Card>
 
           {/* Inputs */}
-          <Card>
+          <Card className="min-w-0">
             <PanelLabel>{t("card.inputs")}</PanelLabel>
             <Label htmlFor="ds-email">{t("card.emailLabel")}</Label>
             <Input
@@ -201,7 +205,7 @@ export default function DesignSystemView() {
           </Card>
 
           {/* Badges */}
-          <Card>
+          <Card className="min-w-0">
             <PanelLabel>{t("card.badges")}</PanelLabel>
             <div className="flex flex-wrap gap-2">
               <Badge tone="primary" dot>
@@ -217,7 +221,7 @@ export default function DesignSystemView() {
           </Card>
 
           {/* Eyebrow + Avatars + Tabs + Toast + Modal */}
-          <Card>
+          <Card className="min-w-0">
             <PanelLabel>{t("card.avatars")}</PanelLabel>
             <div className="mb-4 flex items-center gap-3">
               <Avatar src="/assets/avatar-maya.png" alt="Maya" size="lg" />
@@ -385,6 +389,16 @@ export default function DesignSystemView() {
             <SavedBanner>{tc("states.savedToast")}</SavedBanner>
           </div>
         </div>
+      </section>
+
+      <section id="learning-patterns" className="mb-8">
+        <SectionHeading>{tPatterns("title")}</SectionHeading>
+        <p className="mb-4">
+          <Link href="/design-system/learning-patterns" className="text-link underline">
+            {tPatterns("openRoute")}
+          </Link>
+        </p>
+        <LearningPatternsGallery initialState={{ locale }} />
       </section>
 
       {/* Interactive overlays */}

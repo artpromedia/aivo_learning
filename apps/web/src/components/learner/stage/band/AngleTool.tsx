@@ -22,6 +22,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
@@ -29,6 +30,7 @@ import type { SupportLadder } from "./useSupportLadder";
 
 export interface AngleToolProps {
   scene: ClientSceneSpec;
+  register?: AgeBand;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -47,7 +49,7 @@ const ARC = 70; // gold angle-arc radius
 
 const clampDeg = (value: number) => Math.min(180, Math.max(0, Math.round(value)));
 
-export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleToolProps) {
+export function AngleTool({ scene, register, tutor, awaitingNext, sound, ladder }: AngleToolProps) {
   const t = useTranslations("learner.lesson.stage.band");
 
   // Deterministic config: start angle from the band payload, success rule
@@ -58,7 +60,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
   // close counts (the tolerance) is the SERVER's rule and never on the
   // wire: the "on the dot" beat below is exact-match presentation only.
   const target = scene.answer.kind === "range" ? scene.answer.target : 90;
-  const quiet = scene.band === "9-12"; // studio register: no idle bob, subdued sizes
+  const quiet = REGISTER_PROFILES[register ?? registerFallbackForContentBand(scene.band)].quietMotion;
 
   const [degrees, setDegrees] = React.useState(startDeg);
   const [coach, setCoach] = React.useState(scene.greet ?? scene.prompt);

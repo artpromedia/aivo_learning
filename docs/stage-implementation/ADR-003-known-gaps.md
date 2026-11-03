@@ -26,11 +26,11 @@
    `manipulate` scenes (`StageSceneNative`, driven by the same pure scene
    engine as web: both dialects, tap-tap primary + drag, zones, theme
    worlds, number pad, scaffold, help ladder, phases), plus native rhythm
-   pads and the code grid. Still web-only: the full-stage ink layer
-   (native ink scenes fall back to the unscored acknowledge card), the
-   six band interfaces (native plays their deterministic answer through
-   the fallback card), and sound cues (no native audio dependency — the
-   lights carry the beat, per the every-cue-optional contract).
+   pads and the code grid. The six deterministic band interfaces are now
+   native as well. Still web-only: the full-stage ink layer (native ink
+   scenes fall back to the unscored acknowledge card) and sound cues (no
+   native audio dependency — the lights carry the beat, per the
+   every-cue-optional contract).
 
 4. **Functioning-level variants are not yet designed.** The five
    functioning levels (incl. pre-symbolic) have no Stage designs yet. The

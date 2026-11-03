@@ -1015,6 +1015,7 @@ export function TutorStage() {
       <StepActivity
         key={step.id}
         step={step}
+        learnerAgeBand={resolution.ageBand}
         hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
         lesson={session.lesson}
         renderProfile={session.renderProfile}

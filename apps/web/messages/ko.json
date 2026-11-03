@@ -3082,6 +3082,36 @@
           "unverifiedLabel": "아직 확인 안 됨",
           "retrySend": "다시 보내기",
           "unverifiedOnline": "아직 확인하지 못했어요: 동기화할 수 없었어요. 네 작업은 그대로 여기 있어요. 준비되면 한 번 더 보내 주세요."
+        },
+        "kit": {
+          "title": "작업 공간",
+          "play": "재생",
+          "pause": "일시 정지",
+          "step": "한 단계",
+          "reset": "초기화",
+          "reducedMotion": "동작 줄이기가 켜져 있습니다. 한 단계씩 진행하려면 한 단계를 선택하세요.",
+          "value": "값",
+          "invalidNumber": "이 형식으로 숫자를 입력하세요.",
+          "sortBins": "항목을 칸에 분류하세요",
+          "scan": {
+            "nextChoice": "다음 선택지",
+            "select": "선택",
+            "choiceHighlighted": "현재 선택지: {label}"
+          },
+          "tapPlace": "항목을 선택한 다음 놓을 위치를 선택하세요.",
+          "check": "확인",
+          "tryAgain": "작성한 내용은 그대로 남아 있습니다. 다른 답을 시도할 수 있어요.",
+          "sequence": "단계를 순서대로 놓으세요",
+          "moveUp": "위로 이동",
+          "moveDown": "아래로 이동",
+          "canvasPosition": "캔버스 위치",
+          "chartDescription": "차트 설명",
+          "previous": "이전",
+          "next": "다음",
+          "slider": "값 선택",
+          "stepper": "값 조정",
+          "table": "데이터 표",
+          "chart": "데이터 차트"
         }
       },
       "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요.",
@@ -30673,6 +30703,204 @@
     },
     "teacherGradebook": {
       "noScoreYet": "이 학습자에게는 아직 채점된 과제가 반환되지 않았습니다."
+    }
+  },
+  "learningPatterns": {
+    "title": "학습 패턴",
+    "description": "재사용할 수 있고 접근성이 높은 학습 상호작용을 살펴보세요.",
+    "submissionReceived": "응답을 받았습니다. 실제 수업에서 학습 엔진이 확인합니다.",
+    "backToDesignSystem": "디자인 시스템으로 돌아가기",
+    "openRoute": "전체 갤러리 열기",
+    "controls": "갤러리 제어",
+    "pattern": "패턴",
+    "allPatterns": "모든 패턴",
+    "register": "레지스터",
+    "density": "밀도",
+    "level": "기능 수준",
+    "reducedMotion": "움직임 줄이기",
+    "lowStimulation": "자극 낮추기",
+    "locale": "언어",
+    "answerRule": "결정적 응답 규칙",
+    "currentState": "현재 상태",
+    "hint": "힌트 표시",
+    "showHint": "힌트 보기",
+    "audioFirst": "그림 및 오디오 우선 레이블",
+    "singleSwitch": "단일 스위치 스캔",
+    "partnerNote": "파트너 지원 메모",
+    "causeEffect": "하나의 원인과 결과 대상",
+    "levelGuidance": {
+      "STANDARD": "추가 지원이 없습니다.",
+      "SUPPORTED": "더 적은 선택지와 힌트가 표시됩니다.",
+      "LOW_VERBAL": "그림과 음성 레이블을 먼저 제공합니다.",
+      "NON_VERBAL": "스위치 하나를 사용하세요. 선택지가 하나씩 밝아지고, 원하는 선택지가 밝아지면 선택합니다.",
+      "partnerNote": "파트너는 각 선택지를 가리키고 학습자의 신호를 기다릴 수 있습니다.",
+      "PRE_SYMBOLIC": "큰 목표 하나: 어떤 터치든 반응이 나타납니다."
+    },
+    "stateLabels": {
+      "frameAnswer": "내 답: {value}",
+      "canvasSelection": "선택한 셀: {value}",
+      "sliderValue": "슬라이더 값: {value}",
+      "stepperValue": "개수: {value}",
+      "parsedValue": "해석된 값: {value}",
+      "dataSummary": "표의 값 — 개: {dogs}, 고양이: {cats}, 물고기: {fish}, 새: {birds}.",
+      "simulationStep": "현재 상태: {value}",
+      "sequence": "현재 순서: {value}",
+      "sortPlaced": "{total}개 중 {placed}개 배치됨.",
+      "evidenceSelection": "근거 선택: 주장을 뒷받침하는 문장을 고르세요.",
+      "register": "학습자 레지스터: {register}."
+    },
+    "coverageOnly": "커버리지 항목만 있습니다. 프로토타입은 계획 중입니다.",
+    "prompt": "안내",
+    "toolRail": "도구 영역",
+    "supportRail": "지원 영역",
+    "first": "첫째",
+    "second": "둘째",
+    "third": "셋째",
+    "groups": {
+      "kit": "워크벤치 키트",
+      "band": "수준별 활동",
+      "stage": "학습 레지스터"
+    },
+    "cards": {
+      "kit-frame": "워크벤치 틀",
+      "kit-canvas": "캔버스",
+      "kit-slider": "온도 슬라이더",
+      "kit-stepper": "그룹 세기",
+      "kit-number": "숫자 입력",
+      "kit-data": "반려동물 데이터",
+      "kit-sim": "얼음 녹기 시뮬레이션",
+      "kit-sort": "동물 분류",
+      "kit-sequence": "식물 순서",
+      "band-fracline": "수직선",
+      "band-angle": "각도 도구",
+      "band-balance": "저울",
+      "band-coordplot": "좌표 그래프",
+      "band-evidence": "문장 근거",
+      "band-funcgraph": "함수 그래프",
+      "stage-register": "학습 레지스터"
+    },
+    "rules": {
+      "kit-frame": "숫자 답이 설정된 목표와 일치해야 합니다.",
+      "kit-canvas": "선택한 칸을 기록합니다. 그림은 채점하지 않습니다.",
+      "kit-slider": "지정된 범위와 간격을 사용하세요.",
+      "kit-stepper": "지정된 범위와 간격을 사용하세요.",
+      "kit-number": "숫자 답이 설정된 목표와 일치해야 합니다.",
+      "kit-data": "그래프는 표의 값을 정확히 나타냅니다.",
+      "kit-sim": "각 단계가 상태를 결정적으로 진행합니다.",
+      "kit-sort": "각 항목을 허용된 분류나 순서에 맞춥니다.",
+      "kit-sequence": "각 항목을 허용된 분류나 순서에 맞춥니다.",
+      "band-fracline": "지정된 범위와 간격을 사용하세요.",
+      "band-angle": "지정된 범위와 간격을 사용하세요.",
+      "band-balance": "숫자 답이 설정된 목표와 일치해야 합니다.",
+      "band-coordplot": "위치나 그래프 값이 목표와 일치해야 합니다.",
+      "band-evidence": "선택한 문장이 주장을 직접 뒷받침해야 합니다.",
+      "band-funcgraph": "위치나 그래프 값이 목표와 일치해야 합니다.",
+      "stage-register": "정해진 답과 일치하는 선택지를 고르세요."
+    },
+    "prompts": {
+      "frame": "샘에게 봉지 3개가 있고 각 봉지에 사과 4개가 있습니다. 모두 몇 개인가요?",
+      "canvas": "{row}행 {column}열의 별로 이동하세요. 채점되지 않습니다.",
+      "slider": "온도를 어림하세요(°C).",
+      "stepper": "0부터 10까지 그룹을 세세요.",
+      "number": "1/2을 입력하세요.",
+      "data": "개 6, 고양이 4, 물고기 2, 새 3.",
+      "sim": "얼음이 녹는 단계를 진행하세요.",
+      "sort": "동물 6마리를 땅, 물, 하늘로 분류하세요.",
+      "sequence": "식물의 성장 단계를 순서대로 놓으세요.",
+      "band": "활동을 사용해 답하세요.",
+      "register": "이 레지스터로 같은 K–5 장면을 사용하세요.",
+      "stageQuestion": "별은 몇 개 있나요?"
+    },
+    "stageHints": {
+      "nudge": "별을 세어 보세요.",
+      "strategy": "셀 때 별을 하나씩 누르세요.",
+      "showMe": "별은 세 개입니다."
+    },
+    "evidence": {
+      "claim": "식물이 자랐습니다.",
+      "one": "식물에 잎이 세 장 자랐습니다.",
+      "two": "화분은 파란색입니다.",
+      "three": "식물은 햇빛이 드는 곳에 있습니다."
+    },
+    "pets": {
+      "dogs": "개",
+      "cats": "고양이",
+      "fish": "물고기",
+      "birds": "새"
+    },
+    "bins": {
+      "land": "땅에 살아요",
+      "water": "물에 살아요",
+      "air": "날아요"
+    },
+    "sequence": {
+      "seed": "씨앗",
+      "sprout": "싹",
+      "flower": "꽃",
+      "fruit": "열매"
+    },
+    "simulationSteps": {
+      "1": "얼음",
+      "2": "녹은 얼음",
+      "3": "물",
+      "4": "따뜻한 물"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "유치원–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "유치원–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "그룹 {group}의 사과 네 개",
+    "canvasPosition": "{row}행 {column}열",
+    "feedback": {
+      "correct": "맞습니다: 사과 12개입니다.",
+      "retry": "아직 아닙니다. 작업은 저장되었습니다. 힌트를 사용해 보세요.",
+      "numberCorrect": "정답입니다."
+    },
+    "hints": {
+      "1": "봉지 하나를 세고 봉지 수를 더하세요.",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "지원 패턴",
+    "skill": "기술",
+    "response": "응답",
+    "levels": {
+      "STANDARD": "표준",
+      "SUPPORTED": "지원",
+      "LOW_VERBAL": "낮은 언어적",
+      "NON_VERBAL": "비언어적",
+      "PRE_SYMBOLIC": "전상징 단계"
+    },
+    "sortAnimals": {
+      "dog": "개",
+      "fish": "물고기",
+      "eagle": "독수리",
+      "frog": "개구리",
+      "cat": "고양이",
+      "shark": "상어"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "유치원–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "학습 레지스터",
+    "contentBand": "콘텐츠 학년대",
+    "bandStates": {
+      "band-fracline": "선택한 분수: 2/4.",
+      "band-angle": "각도 목표: 90°.",
+      "band-balance": "저울 목표: x = 3.",
+      "band-coordplot": "점: (4, 3).",
+      "band-evidence": "식물 성장 근거를 선택하세요.",
+      "band-funcgraph": "직선: y = 2x + 1."
     }
   }
 }

@@ -19,12 +19,14 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface BalanceAlgebraProps {
   scene: ClientSceneSpec;
+  register?: AgeBand;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -35,7 +37,7 @@ export interface BalanceAlgebraProps {
   ladder: SupportLadder;
 }
 
-export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: BalanceAlgebraProps) {
+export function BalanceAlgebra({ scene, register, tutor, awaitingNext, sound, ladder }: BalanceAlgebraProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "balance" ? scene.bandActivity : null;
   const startLeft = activity?.leftUnits ?? 3;
@@ -55,7 +57,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
   const left = startLeft - removed;
   const right = startRight - removed;
   const xAlone = left === 0;
-  const quiet = scene.band === "9-12";
+  const quiet = REGISTER_PROFILES[register ?? registerFallbackForContentBand(scene.band)].quietMotion;
   const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const removeOne = () => {

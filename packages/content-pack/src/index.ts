@@ -208,3 +208,6 @@ export {
   scienceKFall2026,
   codingK2Fall2026,
 } from "./seeds/index.js";
+
+export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+export { GALLERY_CARD_SKILL_IDS } from "./pattern-gallery-fixtures.js";

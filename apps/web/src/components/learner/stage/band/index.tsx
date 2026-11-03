@@ -15,6 +15,7 @@
 import * as React from "react";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { AngleTool } from "./AngleTool";
 import { BalanceAlgebra } from "./BalanceAlgebra";
@@ -28,6 +29,8 @@ import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./us
 export interface BandActivityProps {
   /** The wire scene (no expected values / tolerance / missing corner). */
   scene: ClientSceneSpec;
+  learnerAgeBand?: AgeBand | null;
+  prefersReducedMotion?: boolean;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -54,9 +57,10 @@ export interface BandActivityProps {
   hostPending?: boolean;
 }
 
-export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
+export function BandActivity({ scene, learnerAgeBand, prefersReducedMotion, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
   const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
-  const props = { scene, tutor, awaitingNext, sound, ladder };
+  const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
+  const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register };
 
   const activity = (() => {
     switch (scene.bandActivity?.kind) {
@@ -80,7 +84,7 @@ export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLe
   if (!activity) return null;
 
   return (
-    <div>
+    <div data-register={reg.register} data-content-band={scene.band} data-prefers-reduced-motion={prefersReducedMotion}>
       {activity}
       <BandSupportRail ladder={ladder} tutor={tutor} online={online} />
     </div>

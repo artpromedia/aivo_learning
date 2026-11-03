@@ -181,11 +181,166 @@ for (const file of webSourceFiles.filter((f) => f.endsWith(".tsx"))) {
   }
 }
 
+// ── 9. learner surfaces use register-aware, token-based styling ────────────
+const learnerSurfaceRoots = [
+  "apps/web/src/components/learner/stage",
+  "apps/web/src/components/learner/lesson-shell",
+  "apps/web/src/app/design-system/learning-patterns",
+  "apps/mobile/src/components/stage",
+];
+const learnerSurfaceFiles = learnerSurfaceRoots.flatMap((relative) => {
+  const absolute = path.join(root, relative);
+  return fs.existsSync(absolute) ? walk(absolute, [".ts", ".tsx"]) : [];
+});
+learnerSurfaceFiles.push(
+  ...walk(path.join(root, "apps/mobile/src/components"), [".tsx"]).filter((file) =>
+    /^lessonShell.*\.tsx$/.test(path.basename(file)),
+  ),
+);
+const learnerFiles = [...new Set(learnerSurfaceFiles)].filter((file) => {
+  const relative = path.relative(root, file).replaceAll(path.sep, "/");
+  return (
+    !/(^|\/)(?:__tests__|tests?)(?:\/|$)/.test(relative) &&
+    !/\.(?:test|spec)\.(?:ts|tsx)$/.test(relative) &&
+    !relative.endsWith("/packages/learner-ui/src/presentation/safeUnknown.ts")
+  );
+});
+const LEARNER_PALETTE =
+  /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-(?:50|100|200|300|400|500|600|700|800|900|950|white|black))?(?:\/\d+)?\b/g;
+const LEARNER_HEX = /#[0-9a-fA-F]{3,8}\b/g;
+const LEARNER_FIXED_FONT =
+  /\btext-\[\d+(?:\.\d+)?px\]|\bfontSize\s*:\s*["'`]\d+(?:\.\d+)?px["'`]|\bfontSize\s*:\s*\d+(?:\.\d+)?(?=\s*[,}])/g;
+const LEARNER_BAND_FALLBACK = /(?:===|!==)\s*["']9-12["']|\?\?\s*["']g35["']/g;
+const legacyLearnerWaiverFiles = `
+apps/web/src/components/learner/stage/CodeGrid.tsx
+apps/web/src/components/learner/stage/InkLayer.tsx
+apps/web/src/components/learner/stage/InkPanel.tsx
+apps/web/src/components/learner/stage/RhythmPads.tsx
+apps/web/src/components/learner/stage/StageScene.tsx
+apps/web/src/components/learner/stage/band/AngleTool.tsx
+apps/web/src/components/learner/stage/band/BalanceAlgebra.tsx
+apps/web/src/components/learner/stage/band/BandSupportRail.tsx
+apps/web/src/components/learner/stage/band/CoordinatePlane.tsx
+apps/web/src/components/learner/stage/band/EvidenceHighlighter.tsx
+apps/web/src/components/learner/stage/band/FractionLine.tsx
+apps/web/src/components/learner/stage/band/FunctionGrapher.tsx
+apps/web/src/components/learner/stage/worlds.tsx
+apps/web/src/components/learner/lesson-shell/AssignmentChangedBanner.tsx
+apps/web/src/components/learner/lesson-shell/AssignmentProgress.tsx
+apps/web/src/components/learner/lesson-shell/AttemptSyncStatus.tsx
+apps/web/src/components/learner/lesson-shell/BreakOfferDialog.tsx
+apps/web/src/components/learner/lesson-shell/BreakOverlay.tsx
+apps/web/src/components/learner/lesson-shell/ChatDrawer.tsx
+apps/web/src/components/learner/lesson-shell/ChoiceGrid.tsx
+apps/web/src/components/learner/lesson-shell/CompleteOverlay.tsx
+apps/web/src/components/learner/lesson-shell/ContractSidecar.tsx
+apps/web/src/components/learner/lesson-shell/DomainSurfaceSlot.tsx
+apps/web/src/components/learner/lesson-shell/EndEarlyDialog.tsx
+apps/web/src/components/learner/lesson-shell/FeedbackBanner.tsx
+apps/web/src/components/learner/lesson-shell/GoalCard.tsx
+apps/web/src/components/learner/lesson-shell/HintPanel.tsx
+apps/web/src/components/learner/lesson-shell/IntakePanel.tsx
+apps/web/src/components/learner/lesson-shell/LessonHeader.tsx
+apps/web/src/components/learner/lesson-shell/LessonRoadmap.tsx
+apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx
+apps/web/src/components/learner/lesson-shell/MadeForYouCard.tsx
+apps/web/src/components/learner/lesson-shell/MasteryMeter.tsx
+apps/web/src/components/learner/lesson-shell/MovePanel.tsx
+apps/web/src/components/learner/lesson-shell/OrderList.tsx
+apps/web/src/components/learner/lesson-shell/PreSymbolicLesson.tsx
+apps/web/src/components/learner/lesson-shell/RepresentationControls.tsx
+apps/web/src/components/learner/lesson-shell/RequiredSupportsStrip.tsx
+apps/web/src/components/learner/lesson-shell/ResponseMethodSwitcher.tsx
+apps/web/src/components/learner/lesson-shell/ScratchpadOverlay.tsx
+apps/web/src/components/learner/lesson-shell/SessionReviewClient.tsx
+apps/web/src/components/learner/lesson-shell/SpeakPanel.tsx
+apps/web/src/components/learner/lesson-shell/StepVisualView.tsx
+apps/web/src/components/learner/lesson-shell/SupportTray.tsx
+apps/web/src/components/learner/lesson-shell/TalkBar.tsx
+apps/web/src/components/learner/lesson-shell/TeachPanel.tsx
+apps/web/src/components/learner/lesson-shell/TeachingPlanChip.tsx
+apps/web/src/components/learner/lesson-shell/TutorPromptBubble.tsx
+apps/web/src/components/learner/lesson-shell/WelcomeCard.tsx
+apps/web/src/components/learner/lesson-shell/WhyLessonChip.tsx
+apps/web/src/components/learner/lesson-shell/WhyLessonPanel.tsx
+apps/web/src/components/learner/lesson-shell/WhyThisChip.tsx
+apps/web/src/components/learner/lesson-shell/domain/comprehension.tsx
+apps/web/src/components/learner/lesson-shell/domain/honesty.tsx
+apps/web/src/components/learner/lesson-shell/domain/index.tsx
+apps/web/src/components/learner/lesson-shell/domain/surfaces.tsx
+apps/web/src/components/learner/lesson-shell/explainer/ExpandedExplanation.tsx
+apps/web/src/components/learner/lesson-shell/explainer/ExplainerCard.tsx
+apps/web/src/components/learner/lesson-shell/explainer/ExplainerPlayer.tsx
+apps/web/src/components/learner/lesson-shell/explainer/ExplainerSceneView.tsx
+apps/web/src/components/learner/lesson-shell/identity.ts
+apps/mobile/src/components/stage/CodeGridNative.tsx
+apps/mobile/src/components/stage/InkCanvasNative.tsx
+apps/mobile/src/components/stage/RhythmPadsNative.tsx
+apps/mobile/src/components/stage/StageSceneNative.tsx
+apps/mobile/src/components/stage/band/AngleToolNative.tsx
+apps/mobile/src/components/stage/band/BalanceAlgebraNative.tsx
+apps/mobile/src/components/stage/band/BandSupportRailNative.tsx
+apps/mobile/src/components/stage/band/CoordinatePlaneNative.tsx
+apps/mobile/src/components/stage/band/FractionLineNative.tsx
+apps/mobile/src/components/stage/band/bandNativeUi.tsx
+apps/mobile/src/components/lessonShell.tsx
+apps/mobile/src/components/lessonShellComprehension.tsx
+apps/mobile/src/components/lessonShellDomain.tsx
+apps/mobile/src/components/lessonShellDomainSurfaces.tsx
+apps/mobile/src/components/lessonShellW2.tsx
+`.trim().split(/\s+/);
+const LEARNER_WAIVERS = new Map(
+  legacyLearnerWaiverFiles.map((relative) => [
+    relative,
+    relative.includes("/lesson-shell/domain/")
+      ? "Pre-existing domain subject surface; the planned P1 Part D rebuild owns the token and type-scale migration."
+      : "Pre-existing learner surface predates the Phase F token/register rule; broad visual redesign is outside this Phase 3 scope.",
+  ]),
+);
+LEARNER_WAIVERS.set(
+  "apps/mobile/src/components/stage/band/BandActivityNative.tsx",
+  "Pre-existing fallback remains paired with the legacy scene band contract; replacing it is part of the separate stage parity migration.",
+);
+const learnerRuleCounts = new Map([
+  ["hex literals", 0],
+  ["raw Tailwind palette classes", 0],
+  ["fixed-pixel font sizes", 0],
+  ["band mapping anti-patterns", 0],
+]);
+let learnerWaiverCount = 0;
+const usedLearnerWaivers = [];
+for (const file of learnerFiles) {
+  const relative = path.relative(root, file).replaceAll(path.sep, "/");
+  const source = fs.readFileSync(file, "utf8");
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const violations = [
+    ["hex literals", code.match(LEARNER_HEX) ?? []],
+    ["raw Tailwind palette classes", code.match(LEARNER_PALETTE) ?? []],
+    ["fixed-pixel font sizes", code.match(LEARNER_FIXED_FONT) ?? []],
+    ["band mapping anti-patterns", code.match(LEARNER_BAND_FALLBACK) ?? []],
+  ].filter(([, matches]) => matches.length);
+  if (!violations.length) continue;
+  const waiver = LEARNER_WAIVERS.get(relative);
+  if (waiver) {
+    learnerWaiverCount++;
+    usedLearnerWaivers.push([relative, waiver]);
+    continue;
+  }
+  for (const [rule, matches] of violations) {
+    learnerRuleCounts.set(rule, learnerRuleCounts.get(rule) + matches.length);
+    failures.push(`${relative} violates learner-surface rule "${rule}" (${matches.length} occurrence(s)).`);
+  }
+}
+
 if (failures.length > 0) {
   console.error("✗ design-system checks failed:\n");
   for (const failure of failures) console.error(`  · ${failure}\n`);
   process.exit(1);
 }
+console.log(
+  `✓ learner-surface rules: ${[...learnerRuleCounts.keys()].join(", ")}; ${learnerWaiverCount} file waiver(s)`,
+);
+for (const [file, reason] of usedLearnerWaivers) console.log(`  waiver: ${file} — ${reason}`);
 console.log(
   "✓ design-system checks passed (tokens single-sourced, identity authenticated, type/radius scales enforced, no tutor emoji avatars, no role-home emoji icons)",
 );

@@ -63,6 +63,204 @@ export const LEARNER_AGE_BANDS = ["prek2", "g35", "g68", "g912"] as const;
 
 export type LearnerPresentationAgeBand = (typeof LEARNER_AGE_BANDS)[number];
 
+/* ------------------------------------------------------------------ */
+/* Canonical band / register model                                     */
+/* ------------------------------------------------------------------ */
+
+export type AgeBand = LearnerPresentationAgeBand;
+export type ContentBand = "k5" | "6-8" | "9-12";
+export type CatalogueBand = "K-2" | "3-5" | "6-8" | "9-12";
+export type ScratchPadTier = "K_2" | "3_5" | "6_8" | "9_12";
+export type SkillGrade =
+  | "PRE_K"
+  | "K"
+  | "1"
+  | "2"
+  | "3"
+  | "4"
+  | "5"
+  | "6"
+  | "7"
+  | "8"
+  | "9"
+  | "10"
+  | "11"
+  | "12"
+  | "ADULT";
+
+export function ageBandFromGrade(grade: string | number | null | undefined): AgeBand | null {
+  const normalized = typeof grade === "number" ? String(grade) : (grade ?? "").toUpperCase();
+  switch (normalized) {
+    case "PRE_K":
+    case "K":
+    case "1":
+    case "2":
+      return "prek2";
+    case "3":
+    case "4":
+    case "5":
+      return "g35";
+    case "6":
+    case "7":
+    case "8":
+      return "g68";
+    case "9":
+    case "10":
+    case "11":
+    case "12":
+    case "ADULT":
+      return "g912";
+    default:
+      return null;
+  }
+}
+
+export function ageBandFromCatalogue(band: string | null | undefined): AgeBand | null {
+  switch (band) {
+    case "K-2":
+      return "prek2";
+    case "3-5":
+      return "g35";
+    case "6-8":
+      return "g68";
+    case "9-12":
+      return "g912";
+    default:
+      return null;
+  }
+}
+
+export { ageBandFromCatalogue as learnerAgeBandFromGradeBand };
+
+export function contentBandForAgeBand(ageBand: AgeBand): ContentBand {
+  switch (ageBand) {
+    case "prek2":
+    case "g35":
+      return "k5";
+    case "g68":
+      return "6-8";
+    case "g912":
+      return "9-12";
+  }
+}
+
+export function contentBandFromGrade(grade: string | number | null | undefined): ContentBand | null {
+  const ageBand = ageBandFromGrade(grade);
+  return ageBand === null ? null : contentBandForAgeBand(ageBand);
+}
+
+export function catalogueBandForAgeBand(ageBand: AgeBand): CatalogueBand {
+  switch (ageBand) {
+    case "prek2":
+      return "K-2";
+    case "g35":
+      return "3-5";
+    case "g68":
+      return "6-8";
+    case "g912":
+      return "9-12";
+  }
+}
+
+export function scratchPadTierForAgeBand(ageBand: AgeBand): ScratchPadTier {
+  switch (ageBand) {
+    case "prek2":
+      return "K_2";
+    case "g35":
+      return "3_5";
+    case "g68":
+      return "6_8";
+    case "g912":
+      return "9_12";
+  }
+}
+
+export function scratchPadTierFromGrade(
+  grade: string | number | null | undefined,
+): ScratchPadTier {
+  const ageBand = ageBandFromGrade(grade);
+  return scratchPadTierForAgeBand(ageBand ?? "g35");
+}
+
+export function registerFallbackForContentBand(content: ContentBand): AgeBand {
+  switch (content) {
+    case "k5":
+      return "g35";
+    case "6-8":
+      return "g68";
+    case "9-12":
+      return "g912";
+  }
+}
+
+export interface RegisterResolution {
+  register: AgeBand;
+  content: ContentBand;
+  source: "learner_age" | "content_fallback";
+}
+
+export function resolveRegister(input: {
+  learnerAge: AgeBand | null;
+  contentBand: ContentBand;
+}): RegisterResolution {
+  const register = input.learnerAge ?? registerFallbackForContentBand(input.contentBand);
+  return {
+    register,
+    content: input.contentBand,
+    source: input.learnerAge === null ? "content_fallback" : "learner_age",
+  };
+}
+
+export interface RegisterProfile {
+  register: "concrete" | "structured" | "studio";
+  density: AgeBand;
+  quietMotion: boolean;
+  coachPx: 96 | 58;
+  minTargetPx: 72 | 64 | 48 | 44;
+  audioFirst: boolean;
+  maxChoices: 4 | 6 | 8 | 10;
+}
+
+export const REGISTER_PROFILES: Readonly<Record<AgeBand, Readonly<RegisterProfile>>> =
+  Object.freeze({
+    prek2: Object.freeze({
+      register: "concrete",
+      density: "prek2",
+      quietMotion: false,
+      coachPx: 96,
+      minTargetPx: 72,
+      audioFirst: true,
+      maxChoices: 4,
+    }),
+    g35: Object.freeze({
+      register: "concrete",
+      density: "g35",
+      quietMotion: false,
+      coachPx: 96,
+      minTargetPx: 64,
+      audioFirst: false,
+      maxChoices: 6,
+    }),
+    g68: Object.freeze({
+      register: "structured",
+      density: "g68",
+      quietMotion: false,
+      coachPx: 96,
+      minTargetPx: 48,
+      audioFirst: false,
+      maxChoices: 8,
+    }),
+    g912: Object.freeze({
+      register: "studio",
+      density: "g912",
+      quietMotion: true,
+      coachPx: 58,
+      minTargetPx: 44,
+      audioFirst: false,
+      maxChoices: 10,
+    }),
+  });
+
 /**
  * Resolution states:
  * - known: a successful read gave us a profile.
@@ -348,29 +546,6 @@ function profileForLevel(level: number | null | undefined): LearnerPresentationP
   return profile ?? null;
 }
 
-/**
- * Adult facing grade band string ("K-2" · "3-5" · "6-8" · "9-12") to age
- * register. Returns null for anything unrecognized rather than guessing:
- * render sites apply their own default (the web contract's
- * ageBandFromGradeBand keeps its "g35" display default).
- */
-export function learnerAgeBandFromGradeBand(
-  gradeBand: string | null | undefined,
-): LearnerPresentationAgeBand | null {
-  switch (gradeBand) {
-    case "K-2":
-      return "prek2";
-    case "3-5":
-      return "g35";
-    case "6-8":
-      return "g68";
-    case "9-12":
-      return "g912";
-    default:
-      return null;
-  }
-}
-
 export interface ResolveLearnerPresentationInput {
   readState: "loading" | "error" | "success";
   /** From the learner DTO. Absent, null or unrecognized means "not known". */
@@ -409,7 +584,7 @@ export function resolveLearnerPresentation(
   const nowMs = typeof input.nowMs === "number" ? input.nowMs : Date.now();
   const maxAgeMs =
     typeof input.maxAgeMs === "number" ? input.maxAgeMs : LEARNER_PRESENTATION_ENVELOPE_MAX_AGE_MS;
-  const readAgeBand = learnerAgeBandFromGradeBand(input.gradeBand);
+  const readAgeBand = ageBandFromCatalogue(input.gradeBand);
   const liveProfile = input.readState === "success" ? profileForLevel(input.functioningLevel) : null;
 
   if (liveProfile !== null) {

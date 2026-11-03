@@ -3082,6 +3082,36 @@
           "unverifiedLabel": "まだチェックしていません",
           "retrySend": "もう一度送る",
           "unverifiedOnline": "まだチェックしていません：同期できませんでした。きみの作業はここに残っています。準備ができたら、もう一度送ってね。"
+        },
+        "kit": {
+          "title": "ワークベンチ",
+          "play": "再生",
+          "pause": "一時停止",
+          "step": "1段階進む",
+          "reset": "リセット",
+          "reducedMotion": "視覚効果を減らす設定が有効です。「1段階進む」で少しずつ進めます。",
+          "value": "値",
+          "invalidNumber": "この形式で数値を入力してください。",
+          "sortBins": "項目を分類先に分けます",
+          "scan": {
+            "nextChoice": "次の選択肢",
+            "select": "選択",
+            "choiceHighlighted": "現在の選択肢: {label}"
+          },
+          "tapPlace": "項目を選び、次に置く場所を選んでください。",
+          "check": "確認",
+          "tryAgain": "入力した内容はそのままです。別の答えを試せます。",
+          "sequence": "手順を順番に並べます",
+          "moveUp": "上へ移動",
+          "moveDown": "下へ移動",
+          "canvasPosition": "キャンバスの位置",
+          "chartDescription": "グラフの説明",
+          "previous": "前へ",
+          "next": "次へ",
+          "slider": "値を選択",
+          "stepper": "値を調整",
+          "table": "データ表",
+          "chart": "データグラフ"
         }
       },
       "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",
@@ -30673,6 +30703,204 @@
     },
     "teacherGradebook": {
       "noScoreYet": "この学習者には、まだ採点済みの課題結果がありません。"
+    }
+  },
+  "learningPatterns": {
+    "title": "学習パターン",
+    "description": "再利用でき、誰もが使いやすい学習体験を紹介します。",
+    "submissionReceived": "回答を受け取りました。実際のレッスンで学習エンジンが確認します。",
+    "backToDesignSystem": "デザインシステムに戻る",
+    "openRoute": "ギャラリー全体を開く",
+    "controls": "ギャラリーの操作",
+    "pattern": "パターン",
+    "allPatterns": "すべてのパターン",
+    "register": "レジスター",
+    "density": "表示密度",
+    "level": "機能レベル",
+    "reducedMotion": "動きを減らす",
+    "lowStimulation": "刺激を抑える",
+    "locale": "言語",
+    "answerRule": "決定的な回答ルール",
+    "currentState": "現在の状態",
+    "hint": "ヒントを表示",
+    "showHint": "ヒントを表示",
+    "audioFirst": "画像と音声を優先するラベル",
+    "singleSwitch": "単一スイッチで走査",
+    "partnerNote": "パートナー支援のメモ",
+    "causeEffect": "単一の因果関係ターゲット",
+    "levelGuidance": {
+      "STANDARD": "追加の支援はありません。",
+      "SUPPORTED": "選択肢を減らし、ヒントを表示します。",
+      "LOW_VERBAL": "画像と音声ラベルを優先します。",
+      "NON_VERBAL": "1つのスイッチを使います。選択肢が1つずつ点灯し、自分の選択肢が点灯したら選択します。",
+      "partnerNote": "パートナーは各選択肢を指さし、学習者の合図を待つことができます。",
+      "PRE_SYMBOLIC": "大きなターゲットを1つ用意し、触れると何かが起こります。"
+    },
+    "stateLabels": {
+      "frameAnswer": "あなたの答え: {value}",
+      "canvasSelection": "選択したセル: {value}",
+      "sliderValue": "スライダーの値: {value}",
+      "stepperValue": "カウント: {value}",
+      "parsedValue": "解析された値: {value}",
+      "dataSummary": "表の値 — 犬: {dogs}、猫: {cats}、魚: {fish}、鳥: {birds}。",
+      "simulationStep": "現在の状態: {value}",
+      "sequence": "現在の順序: {value}",
+      "sortPlaced": "{total} 個中 {placed} 個を配置。",
+      "evidenceSelection": "根拠の選択: 主張を裏付ける文を選びます。",
+      "register": "学習者レジスター: {register}。"
+    },
+    "coverageOnly": "カバレッジ情報のみ。プロトタイプは計画中です。",
+    "prompt": "課題",
+    "toolRail": "ツール欄",
+    "supportRail": "サポート欄",
+    "first": "1番目",
+    "second": "2番目",
+    "third": "3番目",
+    "groups": {
+      "kit": "ワークベンチキット",
+      "band": "バンド活動",
+      "stage": "学習レジスター"
+    },
+    "cards": {
+      "kit-frame": "ワークベンチ枠",
+      "kit-canvas": "キャンバス",
+      "kit-slider": "温度スライダー",
+      "kit-stepper": "グループカウンター",
+      "kit-number": "数値入力",
+      "kit-data": "ペットのデータ",
+      "kit-sim": "氷が溶けるシミュレーション",
+      "kit-sort": "動物の分類",
+      "kit-sequence": "植物の順序",
+      "band-fracline": "数直線",
+      "band-angle": "角度ツール",
+      "band-balance": "てんびん",
+      "band-coordplot": "座標プロット",
+      "band-evidence": "文章の根拠",
+      "band-funcgraph": "関数グラフ",
+      "stage-register": "学習レジスター"
+    },
+    "rules": {
+      "kit-frame": "数値の答えが設定された目標と一致すること。",
+      "kit-canvas": "選択したセルを記録します。描画は採点しません。",
+      "kit-slider": "指定された範囲と刻み幅を使います。",
+      "kit-stepper": "指定された範囲と刻み幅を使います。",
+      "kit-number": "数値の答えが設定された目標と一致すること。",
+      "kit-data": "グラフは表の値を正確に示します。",
+      "kit-sim": "各ステップで状態が決定的に進みます。",
+      "kit-sort": "各項目を正しい分類先または順序にします。",
+      "kit-sequence": "各項目を正しい分類先または順序にします。",
+      "band-fracline": "指定された範囲と刻み幅を使います。",
+      "band-angle": "指定された範囲と刻み幅を使います。",
+      "band-balance": "数値の答えが設定された目標と一致すること。",
+      "band-coordplot": "位置またはグラフ値が目標と一致すること。",
+      "band-evidence": "選んだ文が主張を直接裏付けること。",
+      "band-funcgraph": "位置またはグラフ値が目標と一致すること。",
+      "stage-register": "決められた答えに合う選択肢を選びます。"
+    },
+    "prompts": {
+      "frame": "サムの袋は3つで各4個のリンゴがあります。全部で何個？",
+      "canvas": "{row}行{column}列の星へ移動します。採点対象外です。",
+      "slider": "温度を予想します（°C）。",
+      "stepper": "0から10までグループを数えます。",
+      "number": "2分の1を入力します。",
+      "data": "犬6、猫4、魚2、鳥3。",
+      "sim": "氷が溶ける段階を進めます。",
+      "sort": "6匹の動物を陸・水・空に分類します。",
+      "sequence": "植物の成長段階を順番に並べます。",
+      "band": "活動を使って答えます。",
+      "register": "このレジスターで同じK–5場面を使います。",
+      "stageQuestion": "星はいくつありますか？"
+    },
+    "stageHints": {
+      "nudge": "星を数えましょう。",
+      "strategy": "数えながら星を1つずつ触ります。",
+      "showMe": "星は3つあります。"
+    },
+    "evidence": {
+      "claim": "植物が育ちました。",
+      "one": "植物に葉が3枚できました。",
+      "two": "鉢は青色です。",
+      "three": "植物は日当たりのよい場所にあります。"
+    },
+    "pets": {
+      "dogs": "犬",
+      "cats": "猫",
+      "fish": "魚",
+      "birds": "鳥"
+    },
+    "bins": {
+      "land": "陸に住む",
+      "water": "水に住む",
+      "air": "飛ぶ"
+    },
+    "sequence": {
+      "seed": "種",
+      "sprout": "芽",
+      "flower": "花",
+      "fruit": "果実"
+    },
+    "simulationSteps": {
+      "1": "氷",
+      "2": "溶けかけ",
+      "3": "水",
+      "4": "温水"
+    },
+    "registerNames": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "就学前–2",
+      "g35": "3–5"
+    },
+    "densityNames": {
+      "prek2": "就学前–2",
+      "g35": "3–5"
+    },
+    "groupedApples": "グループ{group}のリンゴ4個",
+    "canvasPosition": "{row}行{column}列",
+    "feedback": {
+      "correct": "正解：リンゴは12個です。",
+      "retry": "まだです。入力は保存されています。ヒントを試しましょう。",
+      "numberCorrect": "正解。"
+    },
+    "hints": {
+      "1": "袋を1つ数え、袋の数を足します。",
+      "2": "4 + 4 + 4"
+    },
+    "servedPatterns": "対応パターン",
+    "skill": "スキル",
+    "response": "回答",
+    "levels": {
+      "STANDARD": "標準",
+      "SUPPORTED": "支援あり",
+      "LOW_VERBAL": "発話が少ない",
+      "NON_VERBAL": "非言語",
+      "PRE_SYMBOLIC": "前記号段階"
+    },
+    "sortAnimals": {
+      "dog": "犬",
+      "fish": "魚",
+      "eagle": "ワシ",
+      "frog": "カエル",
+      "cat": "猫",
+      "shark": "サメ"
+    },
+    "registers": {
+      "k5": "K–5",
+      "g68": "6–8",
+      "g912": "9–12",
+      "prek2": "就学前–2",
+      "g35": "3–5"
+    },
+    "learnerRegister": "学習レジスター",
+    "contentBand": "内容の学年帯",
+    "bandStates": {
+      "band-fracline": "選択した分数：2/4。",
+      "band-angle": "角度の目標：90°。",
+      "band-balance": "てんびんの目標：x = 3。",
+      "band-coordplot": "点：(4, 3)。",
+      "band-evidence": "植物の成長を示す文を選びます。",
+      "band-funcgraph": "直線：y = 2x + 1。"
     }
   }
 }

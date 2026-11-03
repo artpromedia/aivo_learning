@@ -8,6 +8,7 @@ const kinds = [
   ["angle", { kind: "angle", start: 20 }],
   ["balance", { kind: "balance", leftUnits: 2, rightUnits: 4 }],
   ["coordplot", { kind: "coordplot", given: [[1, 1], [3, 1], [3, 4]] }],
+  ["evidence", { kind: "evidence", claim: "The trail is wet.", sentences: ["It rained overnight.", "The path is beside a pond."] }],
   ["funcgraph", { kind: "funcgraph", points: [[1, 1], [2, 2]] }],
 ] as const;
 
@@ -35,12 +36,16 @@ it.each(kinds)("%s uses its native renderer rather than SceneFallbackCard", (kin
   expect(queryByTestId("lesson-scene-choice-0")).toBeNull();
 });
 
-it("keeps evidence activities on SceneFallbackCard", () => {
-  const scene = bandScene("evidence", { kind: "evidence" });
-  scene.answer = { kind: "choice", question: "Choose", options: ["A", "B"] } as never;
+it("routes evidence activities through the lesson shell to the native evidence interface", () => {
+  const scene = bandScene("evidence", {
+    kind: "evidence",
+    claim: "The trail is wet.",
+    sentences: ["It rained overnight.", "The path is beside a pond."],
+  });
   const { getByTestId, queryByTestId } = renderManipulate(scene);
-  expect(getByTestId("lesson-scene-choice-0")).toBeTruthy();
-  expect(queryByTestId("band-check")).toBeNull();
+  expect(getByTestId("band-evidence-option-0")).toBeTruthy();
+  expect(getByTestId("band-check")).toBeTruthy();
+  expect(queryByTestId("lesson-scene-choice-0")).toBeNull();
 });
 
 it("does not treat an AnswerNotSent refusal as a win", () => {

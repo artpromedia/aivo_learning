@@ -18,6 +18,7 @@
     "coverage:gate": "bash scripts/ci/coverage-gate.sh",
     "ci:validate": "bash scripts/ci/validate-workflows.sh",
     "ci:design-system": "node scripts/ci/check-design-system.mjs",
+    "subject:coverage": "node scripts/check-subject-screen-coverage.mjs",
     "ci:workflow-lint": "actionlint",
     "ci:db-certification": "node scripts/ci/db-certification.mjs",
     "ci:db-certification:selftest": "node --test scripts/ci/__tests__/db-certification.test.mjs",

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations, type TFn } from "@mobile/i18n";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
@@ -10,6 +11,7 @@ import type { SupportLadder } from "@/components/learner/stage/band/useSupportLa
 
 export interface BandRendererNativeProps {
   scene: ClientSceneSpec;
+  register?: AgeBand;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   ladder: SupportLadder;
