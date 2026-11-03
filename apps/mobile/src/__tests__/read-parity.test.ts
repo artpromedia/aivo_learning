@@ -44,7 +44,6 @@ const REQUIRED_READS: Record<string, string[]> = {
   "ParentCalendar.tsx": ["api.listCalendarEvents", "api.listSessions"],
   "ParentReports.tsx": ["api.listReports", "api.getMasteryMap", "api.getIEPForLearner", "api.listLessonRuns"],
   "ParentNotifications.tsx": [
-    "api.listRecommendations",
     "api.listNotifications",
     "api.listParentTasks",
     "api.getMasteryMap",
@@ -124,6 +123,16 @@ for (const [file, reads] of Object.entries(REQUIRED_READS)) {
     }
   });
 }
+
+test("parent notifications render recommendation-svc suggestions, not legacy family recommendations", () => {
+  const notifications = screen("ParentNotifications.tsx");
+  assert.match(notifications, /<PendingSuggestionEntries learnerId=\{learnerId\}/);
+  assert.doesNotMatch(notifications, /api\.(?:listRecommendations|respondToRecommendation)\s*\(/);
+  assert.match(screen("ParentSuggestions.tsx"), /usePendingSuggestions\(learnerId, connection.offline\)/);
+  const pending = read("apps/mobile/src/lib/parentSuggestions.ts");
+  assert.match(pending, /from "@\/lib\/api\/recommendation-approvals"/);
+  assert.match(pending, /listPendingProfileRecommendations\(learnerId\)/);
+});
 
 test("mobile screens feed the reads into rendered UI (no dead fetches)", () => {
   // Spot-check that new context reads are surfaced, not fetched-and-dropped.

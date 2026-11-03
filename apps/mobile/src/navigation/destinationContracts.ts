@@ -29,6 +29,22 @@ export interface DestinationContract {
 
 export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
+    component: "ParentSuggestionDetail",
+    consumes: ["learnerId"],
+    optionalQuery: ["recommendation"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(\"parent-suggestion-detail\")", "intent?.params.learnerId", "intent?.query.recommendation", "row.id === learnerId"],
+  },
+  {
+    component: "ParentSuggestions",
+    consumes: [],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useGuardianLearners(", "PendingSuggestionEntries"],
+  },
+  {
     component: "CaregiverAccess",
     consumes: [],
     optionalQuery: ["grant"],

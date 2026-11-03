@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
@@ -7,7 +7,7 @@ import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { resolveNotificationRouting } from "@mobile/notificationDestination";
 import { routeIntentKey } from "@mobile/routeParity";
 import { useTranslations } from "@mobile/i18n";
-import { useErrorText } from "@mobile/lib/useErrorText";
+import { PendingSuggestionEntries, SuggestionButton, suggestionStyles } from "./ParentSuggestions";
 import { useData, present } from "@mobile/useData";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 
@@ -15,9 +15,6 @@ import { MobileCard } from "@mobile/components/mobile-foundation";
 import { StatusBadge, ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { PriorityInbox } from "@mobile/components/home/HomeKit";
 import type { HomeTask } from "@/components/home/contract";
-import type { Recommendation } from "@/lib/contracts/types";
-
-type Mode = "open" | "amend" | "context" | "decline" | "done";
 
 const relative = (iso: string) => {
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -30,6 +27,7 @@ const relative = (iso: string) => {
 export function ParentNotifications() {
   const { navigate, role } = useApp();
   const t = useTranslations("mobile.pages.parentNotifications");
+  const suggestionsT = useTranslations("mobile.pages.parentSuggestions");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
@@ -44,8 +42,6 @@ export function ParentNotifications() {
   const canGoals = can("caregiver.goals.view");
   const canSchedule = can("caregiver.schedule.view");
   const canReports = can("caregiver.reports.view");
-  const canRespond = scope !== "caregiver";
-  const recs = useData<Recommendation[]>(() => (learner && canRecommendations ? api.listRecommendations(learner.id) : present<Recommendation[]>([])), [learner?.id, canRecommendations], []);
   // G1 aggregate — this screen is the home's "All tasks" destination; the
   // same server-composed task list the web notifications page consumes.
   // Parents only: the aggregate route is guardian-scoped and a narrowed
@@ -142,13 +138,12 @@ export function ParentNotifications() {
           <AllTasksList aggregate={aggregate} learnerId={learnerId} />
         </View>
       ) : null}
-      {canRecommendations ? (
-        <>
-          <Text style={s.section}>{t("recommendations")}</Text>
-          <ResultState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
-            {(list) => <View style={{ gap: SPACE.md }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} learnerName={learner?.firstName ?? ""} />)}</View>}
-          </ResultState>
-        </>
+      {scope === "parent" && canRecommendations && learnerId ? (
+        <View style={{ gap: 12, marginBottom: 14 }}>
+          <Text style={suggestionStyles.heading}>{suggestionsT("title")}</Text>
+          <SuggestionButton id="notif-suggestions-open" label={suggestionsT("title")} onPress={() => navigate("parent-suggestions")} />
+          <PendingSuggestionEntries learnerId={learnerId} />
+        </View>
       ) : null}
       <View style={s.sectionRow}>
         <Text style={[s.section, { marginTop: 18 }]}>{t("otherUpdates")}</Text>
@@ -189,6 +184,8 @@ export function ParentNotifications() {
         {(list) => (
           <View style={{ gap: 10 }}>
             {list.map((n) => {
+              const destination = resolveNotificationRouting(role, n.destination, "internal_link");
+              const isSuggestion = destination.status === "match" && destination.intent.screen === "parent-suggestion-detail";
               const navigable = n.destination?.kind !== "none" && !!n.destination?.path;
               const busy = rowBusy === n.id;
               const failed = rowFailed.has(n.id);
@@ -197,6 +194,7 @@ export function ParentNotifications() {
                 <MobileCard testID={`notif-row-${n.id}`}>
                   <View style={s.notifRow}>
                     <View style={{ flex: 1 }}>
+                      {isSuggestion ? <Text testID={`notif-row-${n.id}-suggestion`} style={s.rowSub}>{suggestionsT("newSuggestion")}</Text> : null}
                       <Text style={s.rowTitle}>{n.text}</Text>
                       <Text style={s.rowSub}>{relative(n.at)}</Text>
                       {!navigable ? (
@@ -283,137 +281,6 @@ export function ParentNotifications() {
   );
 }
 
-function RecCard({ rec, canRespond, learnerName }: { rec: Recommendation; canRespond: boolean; learnerName: string }) {
-  const t = useTranslations("mobile.pages.parentNotifications");
-  // The shared parent vocabulary for what a row stores and how it was decided — the same
-  // keys the web inbox renders, so a row reads the same on both surfaces.
-  const tp = useTranslations("parent.notifications");
-  const errorText = useErrorText();
-  // A card starts in the state its ROW is in (Recommendation.status ← brain_recommendations
-  // .status): a row the server already decided renders as decided, never as an open card
-  // whose actions the respond route would answer with 409. Only a pending row opens.
-  const [mode, setMode] = React.useState<Mode>(rec.status === "pending" ? "open" : "done");
-  // proposedChange is null when the row stores no before/after; only a row with a proposed
-  // value (`to`) can be amended — there is nothing to edit otherwise.
-  const proposedTo = rec.proposedChange?.to ?? null;
-  const proposedFrom = rec.proposedChange?.from ?? null;
-  const [value, setValue] = React.useState(proposedTo ?? "");
-  const [context, setContext] = React.useState("");
-  const [status, setStatus] = React.useState<string | null>(null);
-  // How a row that arrived decided was decided (Recommendation.status / amendedValue).
-  const decidedLabel =
-    rec.status === "applied" ? tp("appliedLabel", { learner: learnerName })
-      : rec.status === "amended" && rec.amendedValue !== null ? tp("amendedLabel", { learner: learnerName, value: rec.amendedValue })
-        : rec.status === "amended" ? tp("amendedLabelNoValue", { learner: learnerName })
-          : rec.status === "context_added" ? tp("contextAddedLabel", { learner: learnerName })
-            : rec.status === "declined" ? tp("declinedLabel")
-              : null;
-  // F26: actions disable while a response is in flight, and a failure keeps
-  // the chosen mode with an explicit Try again + accessibility announcement.
-  const [busy, setBusy] = React.useState(false);
-  const [lastAttempt, setLastAttempt] = React.useState<{
-    decision: "applied" | "amended" | "context_added" | "declined";
-    amended?: string;
-  } | null>(null);
-
-  const respond = async (decision: "applied" | "amended" | "context_added" | "declined", amended?: string) => {
-    if (busy) return;
-    setBusy(true);
-    setLastAttempt(null);
-    const res = await api.respondToRecommendation(rec.learnerId, rec.id, decision, amended, rec.type);
-    setBusy(false);
-    if (res.status === "success") {
-      setStatus(decision.replace("_", " "));
-      setMode("done");
-      AccessibilityInfo.announceForAccessibility(t("announceRespSaved"));
-    } else {
-      setStatus(errorText(res.error, t("saveRespFailed")));
-      setLastAttempt({ decision, amended });
-      AccessibilityInfo.announceForAccessibility(t("saveRespFailed"));
-    }
-  };
-
-  return (
-    <MobileCard>
-      <View style={s.recHead}>
-        <StatusBadge label={rec.category} tone="info" />
-        {/* evidence ← source_signals / evidence jsonb; null = nothing recorded. */}
-        <Text style={s.evidence}>{rec.evidence ?? tp("noEvidence")}</Text>
-      </View>
-      <Text style={s.cardTitle}>{rec.title}</Text>
-      <Text style={s.body}>{rec.summary}</Text>
-      <View style={s.change}>
-        <Text style={s.changeLabel}>{t("change")}</Text>
-        {/* Only what the row stores: both sides, one side, or an honest "none" — never an
-            invented pair. */}
-        <Text style={s.changeText}>
-          {proposedFrom !== null && proposedTo !== null
-            ? tp("change", { from: proposedFrom, to: proposedTo })
-            : proposedTo !== null
-              ? tp("changeTo", { to: proposedTo })
-              : proposedFrom !== null
-                ? tp("changeFrom", { from: proposedFrom })
-                : tp("noProposedChange")}
-        </Text>
-      </View>
-
-      {/* Responding to a recommendation edits the learner's plan — a parent /
-          guardian authority action. Caregivers (canRespond=false) get the same
-          recommendation VISIBILITY but no plan-editing controls. */}
-      {!canRespond ? (
-        <Text style={s.readOnly}>{t("readOnlyNotice")}</Text>
-      ) : null}
-
-      {canRespond && mode === "open" ? (
-        <View style={s.actions}>
-          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("applied")} style={[s.action, s.primary, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("accept")}</Text></Pressable>
-          {proposedTo !== null ? (
-            <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("amend")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("amend")}</Text></Pressable>
-          ) : null}
-          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("context")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("context")}</Text></Pressable>
-          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("decline")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("decline")}</Text></Pressable>
-        </View>
-      ) : null}
-
-      {canRespond && mode === "amend" ? (
-        <View style={{ marginTop: SPACE.md }}>
-          <TextInput value={value} onChangeText={setValue} editable={!busy} style={s.input} />
-          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("saveAmendment")}</Text></Pressable>
-        </View>
-      ) : null}
-
-      {canRespond && mode === "context" ? (
-        <View style={{ marginTop: SPACE.md }}>
-          <TextInput value={context} onChangeText={setContext} editable={!busy} style={[s.input, s.multiline]} multiline placeholder={t("addContext")} placeholderTextColor={C.slateMutedLight} />
-          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("sendContext")}</Text></Pressable>
-        </View>
-      ) : null}
-
-      {canRespond && mode === "decline" ? (
-        <View style={s.actions}>
-          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("declined")} style={[s.action, s.danger, busy && s.busyAction]}><Text style={s.dangerText}>{busy ? t("saving") : t("confirmDecline")}</Text></Pressable>
-          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("open")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("cancel")}</Text></Pressable>
-        </View>
-      ) : null}
-
-      {status ? <Text style={mode === "done" ? s.saved : s.error}>{mode === "done" ? t("savedStatus", { status }) : status}</Text> : null}
-      {/* A row decided before this session: the recorded decision, no actions. */}
-      {mode === "done" && status === null && decidedLabel ? <Text style={s.saved}>{decidedLabel}</Text> : null}
-      {/* Failure keeps the chosen mode; Try again re-sends the SAME decision (F26). */}
-      {canRespond && lastAttempt && mode !== "done" ? (
-        <Pressable
-          disabled={busy}
-          onPress={() => void respond(lastAttempt.decision, lastAttempt.amended)}
-          accessibilityRole="button"
-          accessibilityLabel={t("tryAgain")}
-          style={[s.action, { marginTop: SPACE.sm, alignSelf: "flex-start" }, busy && s.busyAction]}
-        >
-          <Text style={s.actionText}>{busy ? t("saving") : t("tryAgain")}</Text>
-        </Pressable>
-      ) : null}
-    </MobileCard>
-  );
-}
 
 const s = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },

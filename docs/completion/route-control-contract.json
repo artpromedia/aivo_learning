@@ -2243,6 +2243,12 @@
           "controls": []
         },
         {
+          "route": "/design-system/adaptive-approvals",
+          "file": "apps/web/src/app/design-system/adaptive-approvals/page.tsx",
+          "persona": "internal",
+          "controls": []
+        },
+        {
           "route": "/design-system/learning-patterns",
           "file": "apps/web/src/app/design-system/learning-patterns/page.tsx",
           "persona": "internal",
@@ -17160,12 +17166,6 @@
               "path": "/api/parent/tasks?learnerId=${encodeURIComponent(learnerId)}"
             },
             {
-              "name": "listRecommendations",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/recommendations/${encodeURIComponent(id)}"
-            },
-            {
               "name": "listReports",
               "wire": "service",
               "store": "services/family-svc",
@@ -17182,12 +17182,6 @@
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/in-app-notifications/mark-read"
-            },
-            {
-              "name": "respondToRecommendation",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/family/recommendations/${encodeURIComponent(learnerId)}/${encodeURIComponent(rid)}/respond"
             }
           ]
         },
@@ -17282,6 +17276,18 @@
               "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
             }
           ]
+        },
+        {
+          "screen": "ParentSuggestionDetail",
+          "file": "apps/mobile/src/screens/ParentSuggestionDetail.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "ParentSuggestions",
+          "file": "apps/mobile/src/screens/ParentSuggestions.tsx",
+          "registered": true,
+          "controls": []
         },
         {
           "screen": "ParentSupportRequests",
