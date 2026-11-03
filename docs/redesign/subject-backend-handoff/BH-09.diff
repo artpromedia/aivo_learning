@@ -1,0 +1,11 @@
+diff --git a/services/learning-svc/tests/whole-learner-district-approval.test.ts b/services/learning-svc/tests/whole-learner-district-approval.test.ts
+new file mode 100644
+index 000000000..7d2f7e033
+--- /dev/null
++++ b/services/learning-svc/tests/whole-learner-district-approval.test.ts
+@@ -0,0 +1,5 @@
++/** P8 health/SEL content: district approval from trusted tenant policy at serve AND answer time (BH-09). Gated OFF until user sign-off. */
++import { test } from "node:test";
++test.todo("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivity!=general, Harmony check-ins) for a tenant without approval; payload.districtApproved is never trusted");
++test.todo("BH-09: an answer for a sensitive P8 task after approval is revoked mid-task is recorded neutrally (no score, work kept) and is not re-served");
++test.todo("BH-09: with the release flag OFF (default), no P8 health/SEL task is served for any tenant");

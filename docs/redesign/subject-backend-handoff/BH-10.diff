@@ -1,0 +1,12 @@
+diff --git a/apps/web/src/server/__tests__/lesson-shell-domain-response-parity.test.ts b/apps/web/src/server/__tests__/lesson-shell-domain-response-parity.test.ts
+new file mode 100644
+index 000000000..fd4ef7126
+--- /dev/null
++++ b/apps/web/src/server/__tests__/lesson-shell-domain-response-parity.test.ts
+@@ -0,0 +1,6 @@
++/** BH-10: the web-local fallback answer route must handle a P8 domainResponse like learning-svc (or refuse it). */
++import { describe, it } from "vitest";
++describe("web fallback answer route: domainResponse parity (P8)", () => {
++  it.todo("a domainResponse step is persisted and scored/recorded exactly as services/learning-svc/src/routes/lesson-shell.ts does, never graded from body.response");
++  it.todo("or: the fallback route answers 409/501 for domain tasks so it can never silently diverge from the deployed endpoint");
++});

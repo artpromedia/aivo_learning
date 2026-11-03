@@ -1,0 +1,40 @@
+diff --git a/packages/pedagogy/src/adaptive/subject-access-policy.ts b/packages/pedagogy/src/adaptive/subject-access-policy.ts
+index 06e75214b..a9a7c31e1 100644
+--- a/packages/pedagogy/src/adaptive/subject-access-policy.ts
++++ b/packages/pedagogy/src/adaptive/subject-access-policy.ts
+@@ -240,7 +240,7 @@ export const SUBJECT_ACCESS_POLICY: readonly SubjectAccessPolicyRow[] = [
+       meaningful: ["tap", "move", "voice", "switch", "partner", "aac"],
+       neverEvidences: { musical_performance: ["type"] },
+     },
+-    scoring: { mode: "graded", scorers: [STEP_SCORER, "CAD-BEAT@v1", "CAD-NOTE@v1"], unscoredConstructs: [] },
++    scoring: { mode: "graded", scorers: [STEP_SCORER, "CAD-BEAT@v1", "CAD-NOTE@v1", "CAD-SORT@v1", "CAD-STAFF@v1", "CAD-CHORD@v1", "CAD-LISTEN@v1"], unscoredConstructs: [] },
+     inapplicableSupports: ["calculator"],
+     rules: ["A tapped, moved or switched beat is valid rhythm evidence; a typed description of a rhythm is not a performance."],
+   },
+@@ -256,7 +256,7 @@ export const SUBJECT_ACCESS_POLICY: readonly SubjectAccessPolicyRow[] = [
+       meaningful: ["move", "tap", "voice", "aac", "switch", "partner"],
+       neverEvidences: { motor_performance: ["type", "voice", "aac", "tap", "look"] },
+     },
+-    scoring: { mode: "gentle", scorers: [STEP_SCORER], unscoredConstructs: ["motor_performance"] },
++    scoring: { mode: "gentle", scorers: [STEP_SCORER, "VIG-BODY@v1", "VIG-SORT@v1", "VIG-PLAN@v1", "VIG-LIT@v1"], unscoredConstructs: ["motor_performance"] },
+     inapplicableSupports: ["calculator"],
+     rules: [
+       "Movement is never timed and never failed; approved movement alternatives are equal routes.",
+@@ -288,7 +288,7 @@ export const SUBJECT_ACCESS_POLICY: readonly SubjectAccessPolicyRow[] = [
+     constructs: ["planning_sequencing", "self_management"],
+     defaultTaskConstructs: ["planning_sequencing"],
+     responseMethods: { meaningful: ["tap", "type", "voice", "aac", "switch", "partner", "look"] },
+-    scoring: { mode: "graded", scorers: [STEP_SCORER], unscoredConstructs: [] },
++    scoring: { mode: "graded", scorers: [STEP_SCORER, "COMP-TIME@v1", "COMP-SORT@v1"], unscoredConstructs: [] },
+     inapplicableSupports: ["calculator"],
+     rules: ["Persistent step lists are access for every task except one that measures planning itself, where they are declared."],
+   },
+@@ -301,7 +301,7 @@ export const SUBJECT_ACCESS_POLICY: readonly SubjectAccessPolicyRow[] = [
+     constructs: ["daily_living_skills", "planning_sequencing", "quantitative_reasoning"],
+     defaultTaskConstructs: ["daily_living_skills"],
+     responseMethods: { meaningful: ["tap", "type", "voice", "aac", "switch", "partner", "look", "move"] },
+-    scoring: { mode: "graded", scorers: [STEP_SCORER], unscoredConstructs: [] },
++    scoring: { mode: "graded", scorers: [STEP_SCORER, "COMP-ROUT@v1", "COMP-PLAN@v1", "COMP-CHANGE@v1", "COMP-SAFE@v1"], unscoredConstructs: [] },
+     inapplicableSupports: [],
+     rules: ["A visual schedule or picture support is access for routines; the routine's steps stay the learner's own."],
+   },
