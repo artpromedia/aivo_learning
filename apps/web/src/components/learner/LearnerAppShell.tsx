@@ -141,8 +141,14 @@ export function LearnerAppShell({
             {/* Icon-only so the header holds at 320px; the accessible name carries the current
                 language. Hidden during a lesson/homework session: a locale change re-renders
                 the route, and mid-assessment answers must never ride on that, the same
-                contract that hides app navigation in-session. Settings keeps the full picker. */}
-            {!inSession && !bottomNavVisible ? <LanguageSwitcher variant="light" compact /> : null}
+                contract that hides app navigation in-session. Setup keeps the full picker.
+
+                It does NOT depend on the nav placement. The bottom bar is not a width signal:
+                safe_unknown (every learner before the profile read lands) gets the bottom bar
+                at EVERY width, so gating the trigger on it left desktop learners with no
+                picker at all, and phones with one only behind the avatar menu. One picker,
+                in the header, at every width, like every other role shell. */}
+            {!inSession ? <LanguageSwitcher variant="light" compact /> : null}
             <Popover
               buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[479px]:pr-1"
               buttonAriaLabel={displayName}
@@ -160,11 +166,6 @@ export function LearnerAppShell({
               }
               className="w-[180px]"
             >
-              {!inSession && (
-                <div className="mb-2 border-b border-subtle pb-2 min-[1100px]:hidden">
-                  <LanguageSwitcher variant="light" />
-                </div>
-              )}
               <Link
                 href="/learner/settings"
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-primary hover:bg-surface"
