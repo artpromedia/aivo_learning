@@ -148,6 +148,7 @@ export {
   ALL_TUTORS_SCENES,
   BAND_SCENES,
   P5_SCIENCE_SCENES,
+  P7_SCENES,
   LITERACY_SCENES,
   SEED_SCENES,
   findFallbackScene,
@@ -206,6 +207,7 @@ export {
   punnettCells,
   waveValues,
   type P4ActivityKind,
+  type P4BandConfig,
 } from "./science-engine.js";
 
 export { P4_SCIENCE_SCENES } from "./scenes/index.js";
@@ -253,3 +255,6 @@ export {
   LITERACY_GALLERY_FIXTURES,
 } from "./pattern-gallery-fixtures.js";
 export { P5_SCIENCE_SKILL_GAPS } from "./scenes/science912.js";
+export * from "./p7-activities.js";
+export * from "./whole-learner-exemplars.js";
+export * from "./whole-learner-coverage.js";

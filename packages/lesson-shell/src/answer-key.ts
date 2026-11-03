@@ -50,6 +50,42 @@ function correctPlacementsFor(scene: SceneSpec): number[] {
 export function correctSceneResponse(scene: SceneSpec): SceneResponse {
   const answer = scene.answer;
   switch (answer.kind) {
+    case "assign":
+      return {
+        assigned: answer.accepted
+          ? Object.fromEntries(Object.entries(answer.accepted).map(([key, values]) => [key, values[0]]))
+          : {},
+      };
+    case "path": {
+      const activity = scene.bandActivity;
+      if (activity?.kind !== "flow") throw new Error("path answer needs flow activity");
+      if (typeof answer.from !== "string" || typeof answer.to !== "string") return { path: [] };
+      if (![answer.from, answer.to].every(id => activity.nodes.some(node => node.id === id))) throw new Error("path answer needs valid flow endpoints");
+      const required = answer.mustVisit ?? [];
+      const advance = (node: string, index: number) => {
+        while (index < required.length && required[index] === node) index++;
+        return index;
+      };
+      const queue = [{ path: [answer.from], visited: advance(answer.from, 0) }];
+      const seen = new Set<string>();
+      for (let i = 0; i < queue.length; i++) {
+        const { path, visited } = queue[i];
+        const end = path[path.length - 1];
+        const state = JSON.stringify([end, visited]);
+        if (seen.has(state)) continue;
+        seen.add(state);
+        if (end === answer.to && visited === required.length) return { path };
+        if (path.length - 1 >= (answer.maxSteps ?? 2000)) continue;
+        for (const edge of activity.edges) {
+          const next = edge.from === end ? edge.to : !edge.directed && edge.to === end ? edge.from : undefined;
+          if (next !== undefined) queue.push({ path: [...path, next], visited: advance(next, visited) });
+        }
+      }
+      throw new Error("path answer has no valid route");
+    }
+    case "program":
+      if (!answer.solution) return { program: [] };
+      return { program: structuredClone(answer.solution) };
     case "none":
       return {}; // unscored — every response is accepted
     case "choice":

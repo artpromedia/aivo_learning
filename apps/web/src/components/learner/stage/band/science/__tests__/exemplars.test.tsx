@@ -127,7 +127,6 @@ afterEach(() => {
 
 type DriverId =
   | "scilab-values"
-  | "scilab-range"
   | "atom"
   | "periodic"
   | "bonding"
@@ -164,7 +163,7 @@ const setStepper = async (label: string, target: number) => {
   ) {
     const direction = Number(output.textContent) < target ? "next" : "previous";
     const button = group.querySelector<HTMLButtonElement>(
-      `button[aria-label="${translate("learner.lesson.stage.kit", direction)}"]`,
+      `button[aria-label="${translate("learner.lesson.stage.kit", direction)} ${label}"]`,
     );
     if (!button || button.disabled) {
       throw new Error(`Cannot reach ${target} with "${label}"`);
@@ -222,7 +221,6 @@ export const drivers: Record<DriverId, Driver> = {
       throw new Error("Locked model input is not target-reachable");
     }
   },
-  "scilab-range": async (_scene, target) => setQuantity(Number(target.value)),
   atom: async (_scene, target) => {
     for (const key of ["p", "n", "e"] as const) {
       await setStepper(t(`particle.${key}`), Number(target.values?.[key]));
@@ -273,7 +271,7 @@ export const drivers: Record<DriverId, Driver> = {
     act(() => factorButton.click());
     setInput(t("finalQuantity"), Number(target.values?.quantity ?? 0) * 1000);
     const select = container.querySelector<HTMLSelectElement>(
-      `select[aria-label="${scene.scienceActivity.targetUnit} ${t("finalQuantity")}"]`,
+      `select[aria-label="${scene.scienceActivity.targetUnit} ${t("finalUnit")}"]`,
     );
     if (select)
       act(() => {
@@ -357,8 +355,7 @@ export const drivers: Record<DriverId, Driver> = {
 
 const driverFor = (scene: SceneSpec): DriverId => {
   const activity = scene.scienceActivity!;
-  if (activity.kind === "scilab")
-    return scene.answer.kind === "range" ? "scilab-range" : "scilab-values";
+  if (activity.kind === "scilab") return "scilab-values";
   if (activity.kind === "genetics") return activity.mode;
   return activity.kind;
 };
@@ -369,9 +366,6 @@ const wrongTargetFor = (
 ): SceneResponse => {
   if (kind === "stoich") {
     return { values: { quantity: 0 } };
-  }
-  if (kind === "scilab-range") {
-    return { value: Number(target.value) + 1 };
   }
   const values = { ...(target.values ?? {}) };
   switch (kind) {
@@ -475,10 +469,9 @@ function performSingleDescriptionAction(kind: DriverId, scene: SceneSpec) {
     act(() => button.click());
   };
   const firstStepperIncrement = () =>
-    click(`[aria-label="${translate("learner.lesson.stage.kit", "next")}"]`);
+    click(`[aria-label^="${translate("learner.lesson.stage.kit", "next")} "]`);
   switch (kind) {
     case "scilab-values":
-    case "scilab-range":
       clickText(translate("learner.lesson.stage.kit", "step"));
       return "";
     case "atom":
@@ -576,17 +569,14 @@ describe("science exemplar UI scoring", () => {
       });
       const response = submittedResponse(submit);
       expect(evaluateSceneAnswer(scene, response!)).toBe("incorrect");
-      if (kind === "scilab-range" || kind === "stoich") {
-        const label =
-          kind === "scilab-range" ? t("quantity") : t("finalQuantity");
+      if (kind === "stoich") {
+        const label = t("finalQuantity");
         const input = Array.from(
           container.querySelectorAll<HTMLInputElement>("input"),
         ).find((item) => item.getAttribute("aria-label") === label);
         expect(input?.value).toBe(
           String(
-            kind === "stoich"
-              ? Number(target.values?.quantity ?? 0) * 1000
-              : target.value,
+            Number(target.values?.quantity ?? 0) * 1000,
           ),
         );
       } else if (kind === "codon") {

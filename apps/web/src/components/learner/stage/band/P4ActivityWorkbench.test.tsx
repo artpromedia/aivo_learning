@@ -56,7 +56,7 @@ describe("P4 band activities", () => {
           : "nodes" in activity ? activity.nodes[0]?.label
             : "parts" in activity ? activity.parts[0]?.hint ?? activity.parts[0]?.id
               : "choices" in activity ? activity.choices[0]?.label
-              : "labels" in activity ? (Array.isArray(activity.labels) ? activity.labels[0] as string : undefined)
+              : "labels" in activity ? (Array.isArray(activity.labels) ? activity.labels.map((label) => typeof label === "string" ? label : label.text).find(Boolean) : undefined)
                   : "parentA" in activity ? activity.parentA[0]
                     : "palette" in activity ? activity.palette[0]
                       : "reactants" in activity ? Object.keys(activity.reactants[0]?.atoms ?? {})[0]

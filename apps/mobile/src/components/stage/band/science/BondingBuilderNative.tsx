@@ -1,6 +1,6 @@
 import { useScienceTranslations } from "../mathMessagesNative";
 import * as React from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import Svg, { Circle, Line, Text as SvgText } from "react-native-svg";
 import {
   NativeScienceCheck,

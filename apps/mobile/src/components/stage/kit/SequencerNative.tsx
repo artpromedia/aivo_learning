@@ -16,6 +16,7 @@ export function SequencerNative({
   singleSwitch = false,
   showCheck = true,
   initiallySelected = false,
+  visibleIds,
 }: {
   register: AgeBand;
   items: readonly { id: string; label: string }[];
@@ -26,11 +27,13 @@ export function SequencerNative({
   singleSwitch?: boolean;
   showCheck?: boolean;
   initiallySelected?: boolean;
+  visibleIds?: readonly string[];
 }) {
   const t = useKitTranslations();
   const [selectedId, setSelectedId] = React.useState<string | null>(() => (initiallySelected ? order[0] ?? null : null));
   const [status, setStatus] = React.useState("");
   const size = NATIVE_TOKENS.register[register];
+  const shownOrder = visibleIds ? order.filter((id) => visibleIds.includes(id)) : order;
   const itemById = React.useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const place = (itemId: string, targetId: string) => {
     const index = order.indexOf(targetId);
@@ -60,18 +63,18 @@ export function SequencerNative({
   return (
     <View style={{ gap: size.gap }} accessibilityLabel={t("sequence")}>
       <Text>{t("tapPlace")}</Text>
-      {order.map((id, index) => {
+      {shownOrder.map((id) => {
         const item = itemById.get(id);
         if (!item) return null;
         return (
-          <KitNativeButton key={id} register={register} label={item.label} accessibilityLabel={`${index + 1}. ${item.label}`} testID={`workbench-sequence-item-${id}`} selected={selectedId === id} onPress={() => select(id)} />
+          <KitNativeButton key={id} register={register} label={item.label} accessibilityLabel={`${order.indexOf(id) + 1}. ${item.label}`} testID={`workbench-sequence-item-${id}`} selected={selectedId === id} onPress={() => select(id)} />
         );
       })}
       {singleSwitch ? (
         <ScanControls
-          labels={order.map((id) => itemById.get(id)?.label ?? id)}
+          labels={shownOrder.map((id) => itemById.get(id)?.label ?? id)}
           onSelect={(index) => {
-            const id = order[index];
+            const id = shownOrder[index];
             if (id) select(id);
           }}
           register={register}

@@ -50,6 +50,7 @@
  * assignable to `ClientSceneSpec` (it has more), never the other way round.
  */
 import type { SceneAnswer, SceneBandActivity, SceneScienceActivity, SceneSpec } from "./scene-spec.js";
+export * from "./p7-activities.js";
 
 /** Per-learner projection switches (from the session's render profile). */
 export interface SceneProjectionOptions {
@@ -63,6 +64,9 @@ export interface SceneProjectionOptions {
 
 /** The scene answer as a learner client sees it: shape + stimulus, no key. */
 export type ClientSceneAnswer =
+  | { kind: "assign" }
+  | { kind: "path" }
+  | { kind: "program" }
   | {
       kind: "choice";
       options: Array<number | string>;
@@ -107,6 +111,9 @@ export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | "scien
 /** The stripped scene answer (pure; the stored answer is never mutated). */
 export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProjectionOptions = {}): ClientSceneAnswer {
   switch (answer.kind) {
+    case "assign": return { kind: "assign" };
+    case "path": return { kind: "path" };
+    case "program": return { kind: "program" };
     case "choice": {
       const { correct: _correct, reduced, ...rest } = answer;
       return opts.reducedChoices && reduced ? { ...rest, reduced: [...reduced] } : rest;
@@ -165,6 +172,9 @@ export function projectSceneForClient(scene: SceneSpec, opts: SceneProjectionOpt
  * them, and MUST still carry the stimulus listed in `SCENE_VISIBLE_TARGETS`.
  */
 export const SCENE_SERVER_HELD_ANSWER_FIELDS: Readonly<Record<SceneAnswer["kind"], readonly string[]>> = {
+  assign: ["accepted"],
+  path: ["from", "to", "maxSteps", "mustVisit"],
+  program: ["hiddenTests", "solution"],
   choice: ["correct"],
   count: ["target"],
   placement: [],
@@ -179,6 +189,9 @@ export const SCENE_SERVER_HELD_ANSWER_FIELDS: Readonly<Record<SceneAnswer["kind"
 
 /** Answer fields that stay on the wire ON PURPOSE (visible teaching targets). */
 export const SCENE_VISIBLE_TARGETS: Readonly<Record<SceneAnswer["kind"], readonly string[]>> = {
+  assign: [],
+  path: [],
+  program: [],
   choice: ["options"],
   count: [],
   placement: [],

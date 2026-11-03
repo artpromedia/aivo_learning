@@ -3,7 +3,10 @@ import { P4_SCENE_GALLERY_INPUTS } from "./scenes/p4-science.js";
 import { P4_SCIENCE_SCENES } from "./scenes/index.js";
 import { projectSceneForClient } from "./scene-client.js";
 import { P5_SCIENCE_SCENES } from "./scenes/index.js";
+import { WHOLE_LEARNER_GALLERY_SKILL_IDS } from "./whole-learner-exemplars.js";
+
 export const GALLERY_CARD_SKILL_IDS = {
+  ...WHOLE_LEARNER_GALLERY_SKILL_IDS,
   "kit-frame": ["ccss-math.3.OA.A.1"],
   "kit-canvas": ["ccss-math.5.G.A.1"],
   "kit-slider": [],

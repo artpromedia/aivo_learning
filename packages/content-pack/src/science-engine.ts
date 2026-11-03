@@ -82,6 +82,34 @@ export type OrbitConfig = z.infer<(typeof p4ConfigSchemas)["orbit"]>;
 export type PunnettConfig = z.infer<(typeof p4ConfigSchemas)["punnett"]>;
 export type ObserveConfig = z.infer<(typeof p4ConfigSchemas)["observe"]>;
 
+export interface P4BandConfig {
+  trials?: Array<Record<string, number>>;
+  claim?: number;
+  trialChoice?: Record<string, number>;
+  temp?: number;
+  coefs?: number[];
+  left?: number;
+  right?: number;
+  amplitude?: number;
+  wavelength?: number;
+  parts?: Array<"battery" | "bulb" | "switch" | "wire" | "gap" | "buzzer"> | {
+    main: Array<"battery" | "bulb" | "switch" | "wire" | "gap" | "buzzer">;
+    a: Array<"battery" | "bulb" | "switch" | "wire" | "gap" | "buzzer">;
+    b: Array<"battery" | "bulb" | "switch" | "wire" | "gap" | "buzzer">;
+  };
+  switchesClosed?: boolean;
+  links?: Array<{ from: string; to: string }>;
+  labels?: Record<string, number>;
+  tests?: number[][];
+  choiceValues?: number[];
+  pos?: number;
+  weight?: number;
+  position?: number;
+  aligned?: boolean;
+  cells?: string[];
+  zoom?: number;
+}
+
 export interface FairtestState {
   fair: number;
   claim: number;
@@ -459,7 +487,7 @@ export function isP4ActivityKind(kind: string): kind is P4ActivityKind {
   return (P4_ACTIVITY_KINDS as readonly string[]).includes(kind);
 }
 
-export function initialBandConfig(activity: SceneBandActivity): unknown {
+export function initialBandConfig(activity: SceneBandActivity): P4BandConfig {
   switch (activity.kind) {
     case "fairtest":
       return { trials: [], claim: 0 };
@@ -472,12 +500,14 @@ export function initialBandConfig(activity: SceneBandActivity): unknown {
     case "wave":
       return { amplitude: 1, wavelength: 1 };
     case "circuit": {
-      const parts = activity.layout === "series"
+      type CircuitPart = "battery" | "bulb" | "switch" | "wire" | "gap" | "buzzer";
+      const emptyParts = (): CircuitPart[] => Array.from({ length: activity.slots }, () => "gap");
+      const parts: P4BandConfig["parts"] = activity.layout === "series"
         ? Array.from({ length: activity.slots }, (_, index) => activity.fixed?.[String(index)] ?? "gap")
         : {
-            main: Array.from({ length: activity.slots }, () => "gap"),
-            a: Array.from({ length: activity.slots }, () => "gap"),
-            b: Array.from({ length: activity.slots }, () => "gap"),
+            main: emptyParts(),
+            a: emptyParts(),
+            b: emptyParts(),
           };
       return { parts, switchesClosed: false };
     }

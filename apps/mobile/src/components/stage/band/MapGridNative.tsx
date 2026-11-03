@@ -5,7 +5,6 @@ import { describeMap } from "@aivo/content-pack/scene-client";
 import {
   Button,
   Label,
-  Options,
   Questions,
   Surface,
   patterns,

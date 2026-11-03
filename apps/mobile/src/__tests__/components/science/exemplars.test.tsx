@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import {
   evaluateSceneAnswer,
   P5_SCIENCE_SCENES,
@@ -25,7 +26,6 @@ const t = (key: string, values: Record<string, string | number> = {}) => {
     String(values[name] ?? `{${name}}`),
   );
 };
-const kit = (key: string) => messages.learner.lesson.stage.kit[key] as string;
 const aminoAcids = [
   "Alanine",
   "Arginine",
@@ -247,7 +247,6 @@ export const drivers: Record<DriverId, Driver> = {
     fireEvent.press(ui.getByTestId(`evidence-${evidence}`));
     const activity = scene.scienceActivity;
     if (activity?.kind !== "datasets") throw new Error("Invalid dataset scene");
-    const label = activity.claims[claim]!;
     fireEvent.press(ui.getByTestId(`claim-${claim}`));
   },
 };
@@ -610,7 +609,7 @@ describe("science exemplar UI scoring", () => {
     expect(ui.getAllByTestId(/^punnett-row-header-/)).toHaveLength(4);
     expect(ui.getAllByTestId(/^punnett-grid-row-/)).toHaveLength(4);
     expect(ui.getAllByTestId(/^punnett-cell-/)).toHaveLength(16);
-    expect(ui.getByTestId("punnett-cell-0").props.style).toEqual(
+    expect(StyleSheet.flatten(ui.getByTestId("punnett-cell-0").props.style)).toEqual(
       expect.objectContaining({ minHeight: 44, minWidth: 44 }),
     );
     expect(JSON.stringify(ui.toJSON())).toContain(

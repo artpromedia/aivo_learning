@@ -13,6 +13,7 @@ import { PHASE5_WORKBENCH_B_SCENE_INPUTS } from "./phase5-workbenches-b.js";
 import { P4_SCENE_INPUTS } from "./p4-science.js";
 import { P5_SCIENCE_SCENE_INPUTS } from "./science912.js";
 import { LITERACY_SCENE_INPUTS } from "./literacy.js";
+import { P7_SCENE_INPUTS } from "./p7.js";
 
 function seed(candidate: unknown, name: string): SceneSpec {
   const result = validateSceneSpec(candidate);
@@ -49,6 +50,10 @@ export const P5_SCIENCE_SCENES: readonly SceneSpec[] = P5_SCIENCE_SCENE_INPUTS.m
 
 export const LITERACY_SCENES: readonly SceneSpec[] = LITERACY_SCENE_INPUTS.map((input) =>
   seed(input, (input as { sceneId?: string }).sceneId ?? "literacy"),
+);
+
+export const P7_SCENES: readonly SceneSpec[] = P7_SCENE_INPUTS.map((input) => seed(input, input.sceneId));
+
 export const SEED_SCENES: readonly SceneSpec[] = [
   seed(ADD_WITHIN_5_SPACE_01, "add-within-5-space-01"),
   seed(ADD_WITHIN_5_SPACE_02, "add-within-5-space-02"),
@@ -58,6 +63,7 @@ export const SEED_SCENES: readonly SceneSpec[] = [
   ...P4_SCIENCE_SCENES,
   ...P5_SCIENCE_SCENES,
   ...LITERACY_SCENES,
+  ...P7_SCENES,
 ];
 
 export function getSeedScene(sceneId: string): SceneSpec | null {

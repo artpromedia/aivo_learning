@@ -1,3 +1,5 @@
+import { WHOLE_LEARNER_PATTERN_COVERAGE } from "./whole-learner-coverage.js";
+
 const BASE_PATTERN_COVERAGE = [
   { id: "P-NUMLINE", name: "Number line", subjects: ["Math", "Science"], subDomains: ["fractions", "scales"], bands: ["prek2", "g35", "g68", "g912"], status: "band-activity", web: ["apps/web/src/components/learner/stage/band/FractionLine.tsx"], native: ["apps/mobile/src/components/stage/band/FractionLineNative.tsx"], answerRule: "Exact rational position on the authored number line.", tests: ["apps/web/src/components/learner/stage/StageScene.choice.test.tsx"], exemplars: ["ccss-math.3.NF.A.1"], owningSession: "P1a" },
   { id: "P-TRAY", name: "Manipulative tray", subjects: ["Math", "Science"], subDomains: ["counting", "place value", "sorting"], bands: ["prek2", "g35", "g68"], status: "kit", web: ["apps/web/src/components/learner/stage/StageScene.tsx"], native: ["apps/mobile/src/components/stage/StageSceneNative.tsx"], answerRule: "Server grades the submitted choice against the scene answer.", tests: ["apps/web/src/components/learner/stage/StageScene.choice.test.tsx"], exemplars: ["ccss-math.K.CC.A.1","ccss-math.K.CC.B.5"], owningSession: "P1a" },
@@ -101,11 +103,6 @@ const P4_PATTERN_COVERAGE = [
   { id: "P-OBSERVE", name: "Observe and magnify card", subjects: ["Science"], subDomains: ["observation", "structures"], bands: ["prek2", "g68"], status: "band-activity", web: ["apps/web/src/components/learner/stage/band/Observe.tsx"], native: ["apps/mobile/src/components/stage/band/ObserveNative.tsx"], answerRule: "Server grades authored-part labels; zoom remains a validated model setting.", tests: ["apps/web/src/components/learner/stage/band/P4Activity.test.tsx", "apps/mobile/src/__tests__/components/P4NativeWorkbench.test.tsx"], exemplars: [], owningSession: "P4" },
 ] as const;
 
-  ...BASE_PATTERN_COVERAGE.filter((entry) => entry.id !== "P-DIAGRAM"),
-  ...domainTaskCoverage,
-  ...P4_PATTERN_COVERAGE,
-  ...P5_SCIENCE_PATTERN_COVERAGE,
-] as const;
 const P6_SPEECH_COVERAGE = [
   { id: "P-LIT-COMPOSE", name: "Structured writing composer", subjects: ["Writing", "World languages"], subDomains: ["sentence construction", "presentational writing"], bands: ["prek2", "g68", "g912"], status: "band-activity", web: ["apps/web/src/components/learner/stage/literacy/Compose.tsx"], native: ["apps/mobile/src/components/stage/literacy/ComposeNative.tsx"], answerRule: "Server grades selected assignments, drafts, and word sequences by scene answer kind.", tests: ["apps/web/src/components/learner/stage/literacy/LiteracyInteractions.test.tsx", "apps/mobile/src/__tests__/components/LiteracyNativeInteractions.test.tsx"], exemplars: ["ccss.writing.11.w.5"], owningSession: "P6" },
   { id: "P-LIT-ORGANIZER", name: "Writing organizer", subjects: ["Writing", "World languages"], subDomains: ["planning", "language structures"], bands: ["prek2", "g68", "g912"], status: "band-activity", web: ["apps/web/src/components/learner/stage/literacy/Organizer.tsx"], native: ["apps/mobile/src/components/stage/literacy/OrganizerNative.tsx"], answerRule: "Server grades card assignments and retains text-slot drafts.", tests: ["apps/web/src/components/learner/stage/literacy/LiteracyInteractions.test.tsx", "apps/mobile/src/__tests__/components/LiteracyNativeInteractions.test.tsx"], exemplars: ["actfl.nl.com.ask"], owningSession: "P6" },
@@ -123,8 +120,9 @@ const P6_SPEECH_COVERAGE = [
   { id: "P-LIT-LISTEN-MATCH-WL", name: "Spanish listening match", subjects: ["World languages"], subDomains: ["interpretive listening"], bands: ["prek2"], status: "band-activity", web: ["apps/web/src/components/learner/stage/literacy/Reading.tsx"], native: ["apps/mobile/src/components/stage/literacy/ReadingNative.tsx"], answerRule: "Server grades word-to-picture assignments.", tests: ["apps/web/src/components/learner/stage/literacy/LiteracyInteractions.test.tsx", "apps/mobile/src/__tests__/components/LiteracyNativeInteractions.test.tsx"], exemplars: ["actfl.nl.interp.menu"], owningSession: "P6" },
   { id: "P-LIT-ORGANIZER-TIMELINE-WL", name: "Spanish tense timeline", subjects: ["World languages"], subDomains: ["language structures"], bands: ["g68"], status: "band-activity", web: ["apps/web/src/components/learner/stage/literacy/Organizer.tsx"], native: ["apps/mobile/src/components/stage/literacy/OrganizerNative.tsx"], answerRule: "Server grades tense phrase assignments to their time slots.", tests: ["apps/web/src/components/learner/stage/literacy/LiteracyInteractions.test.tsx", "apps/mobile/src/__tests__/components/LiteracyNativeInteractions.test.tsx"], exemplars: ["actfl.nl.com.ask"], owningSession: "P6" },
   { id: "P-LIT-COMPOSE-WL", name: "Spanish sentence composition", subjects: ["World languages"], subDomains: ["presentational writing"], bands: ["g912"], status: "band-activity", web: ["apps/web/src/components/learner/stage/literacy/Compose.tsx"], native: ["apps/mobile/src/components/stage/literacy/ComposeNative.tsx"], answerRule: "Server grades the submitted word sequence.", tests: ["apps/web/src/components/learner/stage/literacy/LiteracyInteractions.test.tsx", "apps/mobile/src/__tests__/components/LiteracyNativeInteractions.test.tsx"], exemplars: ["actfl.il.present.10"], owningSession: "P6" },
+  ...WHOLE_LEARNER_PATTERN_COVERAGE,
 ] as const;
 
-export const PATTERN_COVERAGE = [...BASE_PATTERN_COVERAGE, ...domainTaskCoverage, ...P4_PATTERN_COVERAGE, ...P5_SCIENCE_PATTERN_COVERAGE, ...P6_SPEECH_COVERAGE] as const;
+export const PATTERN_COVERAGE = [...BASE_PATTERN_COVERAGE.filter((entry) => entry.id !== "P-DIAGRAM"), ...domainTaskCoverage, ...P4_PATTERN_COVERAGE, ...P5_SCIENCE_PATTERN_COVERAGE, ...P6_SPEECH_COVERAGE] as const;
 
 export type PatternCoverageEntry = (typeof PATTERN_COVERAGE)[number];

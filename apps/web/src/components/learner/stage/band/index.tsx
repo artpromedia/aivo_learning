@@ -44,12 +44,21 @@ import { Organizer } from "../literacy/Organizer";
 import { Trace } from "../literacy/Trace";
 import { Annotate, Listen, Reader, Soundbox } from "../literacy/Reading";
 import { Converse, Rehearse } from "../literacy/Speech";
+import { Timeline } from "./Timeline";
+import { Casefile } from "./Casefile";
+import { Classify } from "./Classify";
+import { MapGrid } from "./MapGrid";
+import { DataChartTask } from "./DataChartTask";
+import { FlowDiagram } from "./FlowDiagram";
+import { PixelProgram } from "./PixelProgram";
+import { AlgoViz } from "./AlgoViz";
 import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
   /** The wire scene (no expected values / tolerance / missing corner). */
   scene: ClientSceneSpec;
   learnerAgeBand?: AgeBand | null;
+  level?: "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
   singleSwitch?: boolean;
   prefersReducedMotion?: boolean;
   speak?: (text: string, opts?: { lang?: string }) => void;
@@ -79,7 +88,7 @@ export interface BandActivityProps {
   hostPending?: boolean;
 }
 
-export function BandActivity({ scene, learnerAgeBand, singleSwitch, prefersReducedMotion, speak, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
+export function BandActivity({ scene, learnerAgeBand, level = "STANDARD", singleSwitch, prefersReducedMotion, speak, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
   const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const props = { scene, tutor, awaitingNext, sound, ladder, register: reg.register, prefersReducedMotion, singleSwitch, speak };
@@ -102,6 +111,22 @@ export function BandActivity({ scene, learnerAgeBand, singleSwitch, prefersReduc
         return <EvidenceHighlighter {...props} />;
       case "funcgraph":
         return <FunctionGrapher {...props} />;
+      case "timeline":
+        return <Timeline {...props} level={level} />;
+      case "casefile":
+        return <Casefile {...props} level={level} />;
+      case "classify":
+        return <Classify {...props} level={level} />;
+      case "mapgrid":
+        return <MapGrid {...props} level={level} />;
+      case "datachart":
+        return <DataChartTask {...props} level={level} />;
+      case "flow":
+        return <FlowDiagram {...props} level={level} />;
+      case "program":
+        return <PixelProgram {...props} level={level} />;
+      case "algoviz":
+        return <AlgoViz {...props} level={level} />;
       case "fairtest":
         return <FairTestLab {...props} />;
       case "particles":

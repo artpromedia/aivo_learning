@@ -10,6 +10,7 @@ export interface SimControlsProps {
   register: AgeBand;
   totalSteps: number;
   reducedMotion: boolean;
+  currentStep?: number;
   disabled?: boolean;
   onStep?: (step: number) => void;
   onPlay?: () => void;
@@ -21,6 +22,7 @@ export function SimControls({
   register,
   totalSteps,
   reducedMotion,
+  currentStep,
   disabled = false,
   onStep,
   onPlay,
@@ -50,7 +52,7 @@ export function SimControls({
       </button>
       <button type="button" style={buttonStyle} disabled={disabled} onClick={() => {
         dispatch({ type: "step" });
-        onStep?.(Math.min(totalSteps, state.step + 1));
+        onStep?.(Math.min(totalSteps, (currentStep ?? state.step) + 1));
       }}>
         {t("step")}
       </button>
@@ -58,7 +60,7 @@ export function SimControls({
         {t("reset")}
       </button>
       <p aria-live="polite" role="status" style={{ flexBasis: "100%" }}>
-        {reducedMotion ? t("reducedMotion") : describeSimState(state, t("step"))}
+        {reducedMotion ? t("reducedMotion") : describeSimState(currentStep === undefined ? state : { ...state, step: currentStep }, t("step"))}
       </p>
     </div>
   );

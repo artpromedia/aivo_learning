@@ -31,6 +31,7 @@ import {
   proofGraphSchema,
   validProofGraph,
 } from "./math-workbench.js";
+import { p7ActivitySchemas, pixelProgramSchema, pixelProgramPasses, pixelTestCaseSchema, validateP7Activity } from "./p7-activities.js";
 
 /**
  * Canonical tutor slugs — mirrors `TutorKey` in
@@ -208,6 +209,9 @@ export const numericGrammarSchema = z
   .strict();
 
 export const sceneAnswerSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("assign"), accepted: z.record(z.string().min(1).max(64), z.array(z.union([z.string().max(160), z.number().finite()])).min(1).max(100)).refine(v => Object.keys(v).length > 0 && Object.keys(v).length <= 40) }).strict(),
+  z.object({ kind: z.literal("path"), from: z.string().min(1).max(64), to: z.string().min(1).max(64), maxSteps: z.number().int().min(0).max(2000).optional(), mustVisit: z.array(z.string().min(1).max(64)).max(12).optional() }).strict(),
+  z.object({ kind: z.literal("program"), solution: pixelProgramSchema.optional(), hiddenTests: z.array(pixelTestCaseSchema).max(20).optional() }).strict(),
   /** Pick the correct option (number pad or choice chips). */
   z
     .object({
@@ -747,6 +751,7 @@ export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
       turns: z.array(z.object({ id: z.string().min(1), line: z.string().min(1), options: z.array(literacyOptionSchema).min(1) }).strict()).min(1),
     })
     .strict(),
+  ...p7ActivitySchemas,
 ]);
 export type SceneBandActivity = z.infer<typeof sceneBandActivitySchema>;
 
@@ -1096,6 +1101,20 @@ export const sceneSpecSchema = z
   })
   .strict()
   .superRefine((scene, ctx) => {
+    const activity = scene.bandActivity;
+    if (activity && ["timeline", "casefile", "classify", "mapgrid", "datachart", "flow", "program", "algoviz"].includes(activity.kind)) {
+      validateP7Activity(activity as import("./p7-activities.js").P7Activity, message => ctx.addIssue({ code: z.ZodIssueCode.custom, message, path: ["bandActivity"] }));
+    }
+    if (scene.answer.kind === "program" && (activity?.kind !== "program" || (!activity.world && !activity.tests?.length && !scene.answer.hiddenTests?.length))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "program answer needs a program activity with world or tests" });
+    if (scene.answer.kind === "program" && (!scene.answer.solution || activity?.kind !== "program" || !pixelProgramPasses(activity, scene.answer.solution, scene.answer.hiddenTests))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "program answer needs a solution that passes every test and world goal", path: ["answer", "solution"] });
+    if (scene.answer.kind === "path") {
+      const rule = scene.answer;
+      if (activity?.kind !== "flow" || ![rule.from, rule.to, ...(rule.mustVisit ?? [])].every(id => activity.nodes.some(n => n.id === id))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "path answer requires flow nodes" });
+    }
+    if (scene.answer.kind === "assign") {
+      const keys = activity?.kind === "timeline" ? [...activity.events.map(e => e.id), ...(activity.links ? activity.events.slice(1).map((_, i) => `link:${i}`) : [])] : activity?.kind === "classify" ? activity.items.map(i => i.id) : activity?.kind === "flow" && activity.task !== "path" ? ["pick"] : activity && "questions" in activity ? activity.questions?.map(q => q.id) ?? [] : [];
+      if (!Object.keys(scene.answer.accepted).every(k => keys.includes(k))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "assign keys must reference activity ids" });
+    }
     const issue = (message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, message });
 

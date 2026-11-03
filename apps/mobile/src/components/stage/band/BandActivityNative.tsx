@@ -39,6 +39,14 @@ import { OrganizerNative } from "../literacy/OrganizerNative";
 import { TraceNative } from "../literacy/TraceNative";
 import { AnnotateNative, ListenNative, ReaderNative, SoundboxNative } from "../literacy/ReadingNative";
 import { ConverseNative, RehearseNative } from "../literacy/SpeechNative";
+import { TimelineNative } from "./TimelineNative";
+import { CasefileNative } from "./CasefileNative";
+import { ClassifyNative } from "./ClassifyNative";
+import { MapGridNative } from "./MapGridNative";
+import { DataChartTaskNative } from "./DataChartTaskNative";
+import { FlowDiagramNative } from "./FlowDiagramNative";
+import { PixelProgramNative } from "./PixelProgramNative";
+import { AlgoVizNative } from "./AlgoVizNative";
 
 export interface BandActivityNativeProps {
   scene: ClientSceneSpec;
@@ -59,12 +67,13 @@ export interface BandActivityNativeProps {
   hostPending?: boolean;
   onDiscardUnverified?: () => void;
   prefersReducedMotion?: boolean;
+  level?: "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
 }
 
 const silentSound = { cue: () => undefined };
 
 export function BandActivityNative(props: BandActivityNativeProps) {
-  const { scene, learnerAgeBand, singleSwitch, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending, prefersReducedMotion } = props;
+  const { scene, learnerAgeBand, singleSwitch, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending, prefersReducedMotion, level = "STANDARD" } = props;
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
@@ -91,6 +100,7 @@ export function BandActivityNative(props: BandActivityNativeProps) {
     register: reg.register ?? "g35",
     prefersReducedMotion,
     singleSwitch,
+    level,
   };
 
   let activity: React.ReactNode = null;
@@ -118,6 +128,30 @@ export function BandActivityNative(props: BandActivityNativeProps) {
       break;
     case "funcgraph":
       activity = <FunctionGrapherNative {...shared} />;
+      break;
+    case "timeline":
+      activity = <TimelineNative {...shared} />;
+      break;
+    case "casefile":
+      activity = <CasefileNative {...shared} />;
+      break;
+    case "classify":
+      activity = <ClassifyNative {...shared} />;
+      break;
+    case "mapgrid":
+      activity = <MapGridNative {...shared} />;
+      break;
+    case "datachart":
+      activity = <DataChartTaskNative {...shared} />;
+      break;
+    case "flow":
+      activity = <FlowDiagramNative {...shared} />;
+      break;
+    case "program":
+      activity = <PixelProgramNative {...shared} />;
+      break;
+    case "algoviz":
+      activity = <AlgoVizNative {...shared} />;
       break;
     case "fairtest": activity = <FairTestLabNative {...shared} />; break;
     case "particles": activity = <ParticlesNative {...shared} />; break;

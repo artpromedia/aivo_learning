@@ -169,6 +169,7 @@ export function KitNativeButton({
   minimumTarget,
   accessibilityActions,
   onAccessibilityAction,
+  content,
 }: {
   register: AgeBand;
   label: string;
@@ -182,6 +183,7 @@ export function KitNativeButton({
   onAccessibilityAction?: (event: {
     nativeEvent: { actionName: string };
   }) => void;
+  content?: React.ReactNode;
 }) {
   const variant = React.useContext(NativeVariantContext);
   const isScanned =
@@ -222,6 +224,8 @@ export function KitNativeButton({
         style={{
           minHeight: minimumTarget ?? size.target,
           minWidth: minimumTarget ?? size.target,
+          maxWidth: "100%",
+          flexShrink: 1,
           alignItems: "center",
           justifyContent: "center",
           paddingHorizontal: minimumTarget ? 2 : size.pad,
@@ -235,6 +239,7 @@ export function KitNativeButton({
         <Text style={{ color: theme.ink, fontSize: size.typeBody }}>
           {label}
         </Text>
+        {content}
       </Pressable>
     </ScanTarget>
   );

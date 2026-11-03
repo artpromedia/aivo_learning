@@ -31,6 +31,7 @@ export const AUDIO_FIRST_SCHEMAS: readonly DomainTaskSchema[] = [
   "SAGE-DEC@v1",
   "SAGE-FLU@v1",
   "ECHO-COMM@v1",
+  "HAR-CHECK@v1",
   "LING-L@v1",
   "CAD-NOTE@v1",
   "HAR-ID@v1",

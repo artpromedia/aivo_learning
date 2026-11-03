@@ -11,7 +11,7 @@ import type { NativeScienceProps } from "./types";
 
 export function PeriodicTableNative({
   scene,
-  activity,
+  activity: _activity,
   register,
   locked,
   onSubmit,

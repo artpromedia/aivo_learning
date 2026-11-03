@@ -120,13 +120,9 @@ export function AtomBuilder({
         · {t("chargeState", { state: charge === 0 ? t("neutral") : t("ion") })}
       </p>
       {activity.modelNote && (
-        <QuantityInput
-          register={register}
-          label={t("mass")}
-          unit="u"
-          value={parts.p + parts.n}
-          onChange={() => undefined}
-        />
+        <p>
+          {t("mass")}: {parts.p + parts.n} u
+        </p>
       )}
       <ScienceCheck
         disabled={locked}

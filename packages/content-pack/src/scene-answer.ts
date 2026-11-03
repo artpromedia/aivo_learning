@@ -7,6 +7,7 @@
  * in a component (GROUNDRULES; Session 4 §3).
  */
 import type { SceneSpec } from "./scene-spec.js";
+import { assignCorrect, isValidFlowPath, parsePixelText, pixelProgramPasses, type PixelProgram } from "./p7-activities.js";
 import { interpretNumeric } from "./numeric-interpretation.js";
 import { novaFractionCorrect, novaRepresentationCorrect } from "./nova-math.js";
 import { validProofOrder } from "./math-workbench.js";
@@ -24,6 +25,9 @@ export type CodeDirection = "u" | "d" | "l" | "r";
  * evaluates the snapshot against the stored scene rule (C03).
  */
 export interface SceneResponse {
+  assigned?: Record<string, string | number>;
+  path?: string[];
+  program?: PixelProgram | string;
   /** choice: the picked option value. count/range: the entered number. */
   value?: number | string;
   /** placement: zone index each source landed in (-1 = not placed). */
@@ -137,6 +141,15 @@ export type SceneVerdict = "correct" | "incorrect" | "accepted";
 export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): SceneVerdict {
   const answer = scene.answer;
   switch (answer.kind) {
+    case "assign": return assignCorrect(answer.accepted, response.assigned) ? "correct" : "incorrect";
+    case "path": return scene.bandActivity?.kind === "flow" && isValidFlowPath(scene.bandActivity, answer, response.path) ? "correct" : "incorrect";
+    case "program": {
+      const a = scene.bandActivity;
+      if (a?.kind !== "program" || response.program === undefined) return "incorrect";
+      const parsed = typeof response.program === "string" ? parsePixelText(response.program) : { ok: true as const, program: response.program };
+      if (!parsed.ok) return "incorrect";
+      return pixelProgramPasses(a, parsed.program, answer.hiddenTests) ? "correct" : "incorrect";
+    }
     case "none":
       return "accepted";
     case "choice": {

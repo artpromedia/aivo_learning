@@ -45,7 +45,7 @@ it("ComposeNative starts with an empty tray and submits the tapped token snapsho
     kind: "compose", mode: "sentence", lang: "en",
     tokens: [{ id: "subject", text: "Birds" }, { id: "verb", text: "fly." }],
   });
-  const { getAllByText, getByTestId, getByText } = render(
+  const { getByTestId, getByText } = render(
     <ComposeNative scene={scene} tutor={tutor} awaitingNext={false} ladder={state as never} register="prek2" />,
   );
   await act(async () => { fireEvent.press(getByText("Birds")); });

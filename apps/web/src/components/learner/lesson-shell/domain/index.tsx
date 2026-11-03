@@ -34,6 +34,7 @@ import { controlStyle, registerSurface, targetStyle } from "../../stage/kit/kitS
 import { LocaleNumberInput } from "../../stage/kit/LocaleNumberInput";
 import { useLocale } from "next-intl";
 import { DomainFrame, DomainTextField, HearButton, useDomainVariant } from "./domainKit";
+import { WHOLE_LEARNER_SURFACES } from "./wholeLearner";
 
 export { useDomainVariant };
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
@@ -328,7 +329,10 @@ export function DomainTaskPanel(props: DomainTaskCtx) {
 function CanonicalDomainTask(props: DomainTaskCtx) {
   const variant = useDomainVariant(props);
   const variantProps = { ...props, variant };
-  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask!.schema];
+  const WholeLearner = WHOLE_LEARNER_SURFACES[
+    props.step.domainTask!.schema as keyof typeof WHOLE_LEARNER_SURFACES
+  ];
+  const Surface = WholeLearner ?? DOMAIN_SURFACE_REGISTRY[props.step.domainTask!.schema];
   const Renderer = Surface ?? GenericDomainTask;
   const taskIdentity = JSON.stringify([
     props.step.id,
@@ -347,13 +351,14 @@ function CanonicalDomainTask(props: DomainTaskCtx) {
       </DomainVariantFrame>
     );
   }
-  return <DomainSubmitPanel key={taskIdentity} {...variantProps} Renderer={Renderer} />;
+  return <DomainSubmitPanel key={taskIdentity} {...variantProps} Renderer={Renderer} omitVariantFrame={Boolean(WholeLearner)} />;
 }
 
 function DomainSubmitPanel({
   Renderer,
+  omitVariantFrame = false,
   ...props
-}: DomainTaskCtx & { Renderer: React.ComponentType<DomainTaskCtx> }) {
+}: DomainTaskCtx & { Renderer: React.ComponentType<DomainTaskCtx>; omitVariantFrame?: boolean }) {
   const contextVariant = useDomainVariant(props);
   const variant = props.variant ?? contextVariant;
   const t = useTranslations("redteamD02");
@@ -365,10 +370,9 @@ function DomainSubmitPanel({
   ]);
   const submission = useDomainSubmit(props.onRespond, identity);
   const schema = props.step.domainTask!.schema;
-  return (
-    <DomainVariantFrame variant={variant} step={props.step} readAloud={props.readAloud}>
+  const surface = (
     <div data-testid="domain-submit-surface">
-      <fieldset disabled={submission.pending} className="m-0 min-w-0 border-0 p-0">
+      <fieldset disabled={submission.pending && !omitVariantFrame} className="m-0 min-w-0 border-0 p-0">
         <Renderer {...props} onRespond={submission.submit} />
       </fieldset>
       <DomainCapabilityNote schema={schema} register={variant.register} />
@@ -384,6 +388,8 @@ function DomainSubmitPanel({
       ) : null}
       <DomainEvidenceLine response={submission.response} register={variant.register} />
     </div>
-    </DomainVariantFrame>
   );
+  return omitVariantFrame
+    ? surface
+    : <DomainVariantFrame variant={variant} step={props.step} readAloud={props.readAloud}>{surface}</DomainVariantFrame>;
 }

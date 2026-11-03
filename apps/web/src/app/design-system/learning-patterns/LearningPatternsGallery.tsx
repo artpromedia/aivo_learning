@@ -9,6 +9,7 @@ import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import {
   GALLERY_CARD_SKILL_IDS,
   DOMAIN_TASK_GALLERY_FIXTURES,
+  WHOLE_LEARNER_GALLERY_FIXTURES,
   P4_PATTERN_GALLERY_FIXTURES,
   SCIENCE_GALLERY_FIXTURES,
   P5_SCIENCE_SCENES,
@@ -19,13 +20,7 @@ import {
   type ClientSceneSpec,
   type SceneSpec,
 } from "@aivo/content-pack";
-import {
-  numericAnswerCorrect,
-  SCIENCE_MODEL_IDS,
-  type ClientStep,
-  type Step,
-  type TutorShellIdentity,
-} from "@aivo/lesson-shell";
+import { numericAnswerCorrect, SCIENCE_MODEL_IDS, WHOLE_LEARNER_SCHEMAS, type ClientStep, type Step, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { DomainTaskPanel } from "@/components/learner/lesson-shell/domain";
 import {
   WorkbenchFrame,
@@ -68,28 +63,11 @@ const bandCards = [
   "band-funcgraph",
 ] as const;
 const p4Cards = P4_PATTERN_GALLERY_FIXTURES.map(({ cardId }) => cardId);
+const scienceCards = SCIENCE_GALLERY_FIXTURES.map(({ cardId }) => cardId);
 const p4DensityOrder = ["prek2", "g35", "g68", "g912"] as const;
 const stageCards = ["stage-register"] as const;
-const domainCards = DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId }) => cardId);
-const scienceCards = SCIENCE_GALLERY_FIXTURES.map(({ cardId }) => cardId);
-const sciencePatternByCard: Record<string, string> = {
-  "sci-scilab": "P-SCILAB",
-  "sci-scilab-ideal-gas": "P-SCILAB",
-  "sci-scilab-logistic-population": "P-SCILAB",
-  "sci-scilab-plate-spreading": "P-SCILAB",
-  "sci-atom": "P-ATOM",
-  "sci-periodic": "P-PERIODIC",
-  "sci-bonding": "P-BONDING",
-  "sci-balance-eq": "P-BALANCEEQ",
-  "sci-stoich": "P-STOICH",
-  "sci-genetics": "P-GENETICS",
-  "sci-genetics-punnett": "P-GENETICS",
-  "sci-genetics-punnett-dihybrid": "P-GENETICS",
-  "sci-genetics-pedigree": "P-GENETICS",
-  "sci-genetics-codon": "P-GENETICS",
-  "sci-vectors": "P-VECTORS",
-  "sci-datasets": "P-DATASETS",
-};
+const domainFixtures = [...DOMAIN_TASK_GALLERY_FIXTURES, ...WHOLE_LEARNER_GALLERY_FIXTURES];
+const domainCards = domainFixtures.map(({ cardId }) => cardId);
 const literacyCards = LITERACY_GALLERY_FIXTURES.map(({ cardId }) => cardId);
 const cardGroups = {
   kit: kitCards,
@@ -123,13 +101,9 @@ const cardPaths: Record<string, string[]> = {
   })),
   "stage-register": ["StageScene.tsx"],
   ...Object.fromEntries(
-    DOMAIN_TASK_GALLERY_FIXTURES.map(({ cardId, schema }) => [
+    domainFixtures.map(({ cardId, schema }) => [
       cardId,
-      [
-        schema.startsWith("LANG-") || schema === "NOVA-WP@v1"
-          ? "domain/comprehension.tsx"
-          : "domain/surfaces.tsx",
-      ],
+      [(WHOLE_LEARNER_SCHEMAS as readonly string[]).includes(schema) ? "domain/wholeLearner/index.tsx" : schema.startsWith("LANG-") || schema === "NOVA-WP@v1" ? "domain/comprehension.tsx" : "domain/surfaces.tsx"],
     ]),
   ),
   "sci-scilab": ["band/science/ScilabActivity.tsx"],
@@ -281,8 +255,8 @@ function LearningPatternsGalleryInner({
   const t = useTranslations("learningPatterns");
   const p3 = useTranslations("learningPatterns.p3");
   const p7t = useTranslations("learner.lesson.stage.band.p7");
+  const wholeText = useTranslations("domain.wholeLearner");
   const kitText = useTranslations("learner.lesson.stage.kit");
-  const groupLabel = (group: string) =>
   const groupLabel = (group: string): string =>
     group === "domain" ? t("domain.group") :
     group === "science" ? t("science.gallery.group") :
@@ -320,6 +294,8 @@ function LearningPatternsGalleryInner({
   const optionCount = state.level === "SUPPORTED" ? 3 : preSymbolic ? 1 : 6;
   const selectedCards = state.pattern === "all"
     ? [...kitCards, ...bandCards, ...p4Cards, ...stageCards, ...domainCards, ...scienceCards, ...literacyCards, ...p7Cards]
+    : state.pattern in groups
+      ? [...groups[state.pattern as keyof typeof groups]]
       : [state.pattern];
 
   React.useEffect(() => {
@@ -383,10 +359,27 @@ function LearningPatternsGalleryInner({
     },
   } as const;
 
+  const sciencePatternByCard: Record<string, string> = {
+    "sci-scilab": "P-SCILAB",
+    "sci-scilab-ideal-gas": "P-SCILAB",
+    "sci-scilab-logistic-population": "P-SCILAB",
+    "sci-scilab-plate-spreading": "P-SCILAB",
+    "sci-atom": "P-ATOM",
+    "sci-periodic": "P-PERIODIC",
+    "sci-bonding": "P-BONDING",
+    "sci-balance-eq": "P-BALANCEEQ",
+    "sci-stoich": "P-STOICH",
+    "sci-genetics": "P-GENETICS",
+    "sci-genetics-punnett": "P-GENETICS",
+    "sci-genetics-punnett-dihybrid": "P-GENETICS",
+    "sci-genetics-pedigree": "P-GENETICS",
+    "sci-genetics-codon": "P-GENETICS",
+    "sci-vectors": "P-VECTORS",
+    "sci-datasets": "P-DATASETS",
+  };
+
   const patternBadges = (cardId: string) => {
-    const domainFixture = DOMAIN_TASK_GALLERY_FIXTURES.find(
-      (entry) => entry.cardId === cardId,
-    );
+    const domainFixture = domainFixtures.find((entry) => entry.cardId === cardId);
     if (domainFixture) {
       const coverage = PATTERN_COVERAGE.find((entry) =>
         (entry.subDomains as readonly string[]).includes(domainFixture.schema),
@@ -418,7 +411,8 @@ function LearningPatternsGalleryInner({
   const renderCard = (cardId: string) => {
     const baseClass = "grid min-w-0 max-w-full content-start gap-3 rounded-xl border border-border-default bg-card p-4";
     const handleSubmission = (response: unknown) => setSubmissions((current) => ({ ...current, [cardId]: response }));
-    const domainFixture = DOMAIN_TASK_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
+    const domainFixture = domainFixtures.find((entry) => entry.cardId === cardId);
+    const wholeLearner = domainFixture && (WHOLE_LEARNER_SCHEMAS as readonly string[]).includes(domainFixture.schema);
     const p7Scene = p7Scenes.find((scene) => scene.sceneId === cardId);
     const p4Fixture = P4_PATTERN_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
     const p4Selection = p4Fixture ? p4SceneForRegister(p4Fixture, state.register) : null;
@@ -428,51 +422,30 @@ function LearningPatternsGalleryInner({
       : undefined;
     const literacyFixture = LITERACY_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
     const literacyScene = literacyFixture ? LITERACY_SCENES.find((entry) => entry.sceneId === literacyFixture.sceneId) : undefined;
-    const title = p7Scene
-      ? p7Scene.title ?? p7Scene.prompt
-      : domainFixture
-        ? t(`domain.schemaTitles.${cardId}`)
-        : p4Fixture
-          ? t(`p4.kinds.${p4Fixture.kind}.title`)
-          : literacyFixture
-            ? t(`literacy.cards.${cardId}`)
-            : cardId.startsWith("sci-")
-              ? t(`science.gallery.cards.${cardId}`)
-              : t(`cards.${cardId}`);
-    const answerRule = p7Scene
-      ? p7t("previewOnly")
-      : domainFixture
-        ? t("domain.answerRule")
-        : p4Fixture
-          ? t("p4.answerRule")
-          : literacyScene
-            ? t(`literacy.rules.${literacyScene.answer.kind}`)
-            : cardId.startsWith("sci-")
-              ? t("science.gallery.answerRule")
-              : t(`rules.${cardId}`);
+    const title = (() => {
+      if (p7Scene) return p7Scene.title ?? p7Scene.prompt;
+      if (wholeLearner) return wholeText(`titles.${domainFixture.schema.split("@")[0]}`);
+      if (domainFixture) return t(`domain.schemaTitles.${cardId}`);
+      if (p4Fixture) return t(`p4.kinds.${p4Fixture.kind}.title`);
+      if (literacyFixture) return t(`literacy.cards.${cardId}`);
+      return cardId.startsWith("sci-")
+        ? t(`science.gallery.cards.${cardId}`)
+        : t(`cards.${cardId}`);
+    })();
+    const answerRule = p7Scene ? p7t("previewOnly") : domainFixture ? t("domain.answerRule") : p4Fixture ? t("p4.answerRule") : literacyScene ? t(`literacy.rules.${literacyScene.answer.kind}`) : cardId.startsWith("sci-") ? t("science.gallery.answerRule") : t(`rules.${cardId}`);
     const skillIds = p7Scene
       ? [p7Scene.skill]
       : p4Scene
-        ? [p4Scene.code]
-        : domainFixture
-          ? [domainFixture.schema]
-          : selectedScilabScene
-            ? [selectedScilabScene.skill]
-            : literacyScene
-              ? [literacyScene.skill]
-              : cardId === "stage-register"
-                ? ["ccss-math.K.CC.B.5"]
-                : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
-      ? [p4Scene.code]
-      : domainFixture
-        ? [domainFixture.schema]
-        : selectedScilabScene
-          ? [selectedScilabScene.skill]
-          : literacyScene
-            ? [literacyScene.skill]
-            : cardId === "stage-register"
-              ? ["ccss-math.K.CC.B.5"]
-              : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
+              ? [p4Scene.code]
+              : domainFixture
+                ? [domainFixture.schema]
+                : selectedScilabScene
+                  ? [selectedScilabScene.skill]
+                  : literacyScene
+                    ? [literacyScene.skill]
+                    : cardId === "stage-register"
+                      ? ["ccss-math.K.CC.B.5"]
+                      : GALLERY_CARD_SKILL_IDS[cardId as keyof typeof GALLERY_CARD_SKILL_IDS];
     const localizedNumber = new Intl.NumberFormat(state.locale, { maximumFractionDigits: 1 }).format(0.5);
     const numberAnswer = number === "12" ? localizedNumber : number;
     const sequenceIds = ["seed", "sprout", "flower", "fruit"].slice(0, preSymbolic ? 2 : supported ? 3 : 4);
@@ -489,7 +462,7 @@ function LearningPatternsGalleryInner({
       cardId.startsWith("band-") ? t(`bandStates.${cardId}`) :
       cardId === "stage-register" ? t("stateLabels.register", { register: t(`registers.${register}`) }) : domainFixture || p4Fixture || literacyScene || p7Scene || cardId.startsWith("sci-") ? "" : t("answerRule");
     const content = (() => {
-      if (p7Scene) return <BandActivity key={`${cardId}-${register}-${state.level}-${state.locale}`} scene={p7Scene} learnerAgeBand={register} level={state.level} prefersReducedMotion={state.rm} tutor={{ ...galleryTutor, slug: p7Scene.tutor }} awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={() => undefined} />;
+      if (p7Scene) return <BandActivity key={`${cardId}-${register}-${state.level}-${state.locale}`} scene={p7Scene} learnerAgeBand={register} level={state.level} prefersReducedMotion={state.rm} tutor={{ ...galleryTutor, slug: p7Scene.tutor }} awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={handleSubmission} />;
       if (cardId === "kit-frame") {
         return (
           <WorkbenchFrame register={register}>
@@ -786,7 +759,7 @@ function LearningPatternsGalleryInner({
           )}
           <BandActivity scene={projectSceneForClient(p4Scene!.scene)}
             learnerAgeBand={register} singleSwitch={nonVerbal} prefersReducedMotion={state.rm} tutor={galleryTutor}
-            awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={() => undefined} />
+            awaitingNext={false} sound={{ cue: () => {}, count: () => {}, note: () => {} }} onSubmit={handleSubmission} />
         </>;
       }
       if (cardId.startsWith("sci-")) {
@@ -825,7 +798,7 @@ function LearningPatternsGalleryInner({
               tutor={scienceTutor}
               awaitingNext={false}
               sound={{ cue: () => {}, count: () => {}, note: () => {} }}
-              onSubmit={() => undefined}
+              onSubmit={handleSubmission}
             />
           </div>
         );
@@ -839,13 +812,11 @@ function LearningPatternsGalleryInner({
           tutor={{ ...galleryTutor, slug: literacyScene.tutor }}
           awaitingNext={false}
           sound={{ cue: () => {}, count: () => {}, note: () => {} }}
-          onSubmit={() => undefined}
+          onSubmit={handleSubmission}
         />;
       }
       if (cardId.startsWith("domain-")) {
-        const fixture = DOMAIN_TASK_GALLERY_FIXTURES.find(
-          (entry) => entry.cardId === cardId,
-        )!;
+        const fixture = domainFixtures.find((entry) => entry.cardId === cardId)!;
         const domainStep = fixture.step as unknown as ClientStep;
         const presentationMode = {
           STANDARD: "standard",
@@ -861,9 +832,10 @@ function LearningPatternsGalleryInner({
           | "pre_symbolic";
         return (
           <DomainTaskPanel
-            step={domainStep}
+          step={domainStep}
           register={register}
           presentationMode={presentationMode}
+          reducedMotion={state.rm}
           onRespond={handleSubmission}
           readAloud={() => undefined}
           task={{
@@ -930,7 +902,7 @@ function LearningPatternsGalleryInner({
             tutor={galleryTutor}
             awaitingNext={false}
             sound={{ cue: () => {}, count: () => {} }}
-            onSubmit={() => undefined}
+            onSubmit={handleSubmission}
             reducedChoices={state.level !== "STANDARD"}
           />
         </div>
@@ -940,11 +912,7 @@ function LearningPatternsGalleryInner({
     const scrollableSurface =
       cardId === "stage-register" || cardId === "kit-canvas";
     return (
-      <article
-        key={cardId}
-        className={`${baseClass} ${domainFixture || literacyScene || p4Fixture || p7Scene ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" || cardId.startsWith("sci-") ? "col-span-full w-full max-w-none min-w-0" : ""}`}
-        data-pattern={cardId}
-      >
+      <article key={cardId} className={`${baseClass} ${domainFixture || literacyScene || p4Fixture || p7Scene ? "col-span-full w-full max-w-3xl min-w-0 justify-self-start" : cardId === "stage-register" || cardId.startsWith("sci-") ? "col-span-full w-full max-w-none min-w-0" : ""}`} data-pattern={cardId} data-source-paths={cardPaths[cardId]?.join(",")}>
         {!p4Fixture && (!p7Scene || p7Scene.title !== p7Scene.prompt) && <h3 className="min-w-0 max-w-full text-lg font-semibold">{title}</h3>}
         {badges.length > 0 && (
           <div
@@ -975,7 +943,6 @@ function LearningPatternsGalleryInner({
               {id}
             </span>
           ))}
-        </div>
         </div>
         {!p4Fixture && <p className="min-w-0 max-w-full"><strong>{t("answerRule")}:</strong> {domainFixture ? t("domain.answerRule") : cardId.startsWith("sci-") ? t("science.gallery.answerRule") : answerRule}</p>}
         {state.level !== "STANDARD" && (
@@ -1062,25 +1029,9 @@ function LearningPatternsGalleryInner({
             {Object.entries(groups).map(([group, ids]) => (
               <optgroup
                 key={group}
-                label={
-                  group === "domain"
-                    ? t("domain.group")
-                    : group === "p4"
-                      ? t("p4.group")
-                      : group === "science"
-                      ? t("science.gallery.group")
-                      : t(`groups.${group}`)
-                }
+                label={groupLabel(group)}
               >
-                <option value={group}>
-                  {group === "domain"
-                    ? t("domain.group")
-                    : group === "p4"
-                      ? t("p4.group")
-                      : group === "science"
-                      ? t("science.gallery.group")
-                      : t(`groups.${group}`)}
-                </option>
+                <option value={group}>{groupLabel(group)}</option>
                 {ids.map((id) => {
                   const key = id.startsWith("sci-")
                     ? `science.gallery.cards.${id}`
