@@ -10,16 +10,28 @@ import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
 
+// The caller's tenant scope, sent the way the real auth hook reads it.
+const DEV_TENANT = { "x-tenant-id": "t-dev" };
+
 describe("tutor-svc plan route — Phase 5 specialisations", () => {
   let app: FastifyInstance;
   const envSnapshot: Record<string, string | undefined> = {};
 
   before(async () => {
     envSnapshot.TUTOR_DEV_CONSENTS = process.env.TUTOR_DEV_CONSENTS;
-    process.env.TUTOR_DEV_CONSENTS = "t-dev:l-dev:dev-consent";
+    // Consent is verified server-side in the caller's tenant scope; the
+    // non-production dev allow-list grants it for these fixtures.
+    process.env.TUTOR_DEV_CONSENTS = "t-dev:l-dev:dev-consent,t-dev:l1:c-existing";
     app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
-      (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
+      // Mirrors lib/tenant.ts: a service caller's tenant scope is x-tenant-id.
+      const tenantHeader = req.headers["x-tenant-id"];
+      (req as any).auth = {
+        sub: "service",
+        role: "service",
+        tenantId: typeof tenantHeader === "string" ? tenantHeader.trim() : "",
+        serviceName: "web-bff",
+      };
     });
     registerTutorSessionRoutes(app, {} as any);
     await app.ready();
@@ -35,6 +47,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/nova/plan",
+      headers: DEV_TENANT,
       payload: { learnerId: "l1", consentRecordId: "c-existing" },
     });
     assert.equal(res.statusCode, 200);
@@ -54,6 +67,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/echo/plan",
+      headers: DEV_TENANT,
       payload: { learnerId: "l1", consentRecordId: "c-existing" },
     });
     assert.equal(res.statusCode, 200);
@@ -69,6 +83,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/nova/plan",
+      headers: DEV_TENANT,
       payload: { learnerId: "l1", consentRecordId: "c-existing" },
     });
     const plan = res.json() as { delegate?: unknown };
@@ -85,6 +100,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/vigor/plan",
+      headers: DEV_TENANT,
       payload: {
         learnerId: "l1",
         consentRecordId: "c-existing",
@@ -100,6 +116,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/nova/plan",
+      headers: DEV_TENANT,
       payload: {
         learnerId: "l1",
         consentRecordId: "c-existing",
@@ -114,6 +131,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/tutors/harmony/plan",
+      headers: DEV_TENANT,
       payload: {
         learnerId: "l-dev",
         tenantId: "t-dev",
@@ -146,6 +164,7 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/tutors/harmony/plan",
+        headers: { "x-tenant-id": "t-withdrawn" },
         payload: { learnerId: "l-withdrawn", tenantId: "t-withdrawn" },
       });
       assert.match(calledUrl, /\/api\/family\/internal\/tutor\/consent\/verify$/);

@@ -13,7 +13,9 @@
  * Backed by the `speech_buddy_consents` table. The legacy
  * `SPEECH_BUDDY_DEV_CONSENTS` env allow-list is kept ONLY as a dev/test
  * fallback for the internal verify path (so tutor-svc's offline tests keep
- * working); a real DB grant always takes precedence.
+ * working); a real DB grant always takes precedence. It is NEVER honoured
+ * when NODE_ENV=production — an env allow-list is not a guardian's
+ * decision — and a production pod that carries it logs a warning once.
  *
  *   SPEECH_BUDDY_DEV_CONSENTS=tenant1:learner1:c1,tenantA:learnerB:cAB
  */
@@ -21,6 +23,7 @@
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { speechBuddyConsents } from "@aivo/db";
+import { createLogger } from "@aivo/observability";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
@@ -33,7 +36,26 @@ import {
 const AGE_BANDS = ["3-5", "6-9", "10-12", "13-15"];
 const SCOPE = "speech_buddy";
 
+const logger = createLogger("family-svc.speech-buddy-consent");
+let devConsentsProductionWarned = false;
+
+/** True in production, where the dev allow-list is ignored (warned once). */
+function devConsentsDisabled(): boolean {
+  if (process.env.NODE_ENV !== "production") return false;
+  if (!devConsentsProductionWarned && (process.env.SPEECH_BUDDY_DEV_CONSENTS ?? "").trim()) {
+    devConsentsProductionWarned = true;
+    logger.warn("SPEECH_BUDDY_DEV_CONSENTS is set in production and is ignored", {
+      event: "family.dev_consents_ignored_in_production",
+      envs: ["SPEECH_BUDDY_DEV_CONSENTS"],
+    });
+  }
+  return true;
+}
+// Boot-time check: a production pod carrying the allow-list says so at load.
+devConsentsDisabled();
+
 function devLookup(tenantId: string, learnerId: string): string | null {
+  if (devConsentsDisabled()) return null;
   const raw = process.env.SPEECH_BUDDY_DEV_CONSENTS || "";
   if (!raw) return null;
   for (const entry of raw.split(",")) {

@@ -8,7 +8,8 @@
  *       learnerId: string,
  *       functioningLevel?: string,
  *       learnerAgeYears?: number,
- *       consentRecordId?: string,
+ *       consentRecordId?: string,   // hint only: must equal the record
+ *                                   // family-svc verifies, else 403
  *       contentPack: ContentPack,
  *       masteryRecords?: MasteryRecord[],
  *       recentOutcomes?: AnswerOutcome[],
@@ -203,21 +204,41 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       }
 
       // Scope gate: service-token callers (BFF, ai-svc) are pre-authorized
-      // upstream and pass through with their declared body.tenantId, but
-      // must be attributable — a named x-internal-service — for the
-      // learner they act for. Human callers must own the learner; we
-      // ignore body.tenantId in their case and use the learner's own
-      // tenantId so a caller cannot smuggle a foreign tenant into
-      // verifyTutorConsent below.
+      // upstream but must be attributable — a named x-internal-service — for
+      // the learner they act for. Human callers must own the learner.
+      //
+      // The tenant the consent check runs in never comes from the body: a
+      // human caller's is the authorized learner's own tenant, a service
+      // caller's is the scope it declared on the canonical x-tenant-id
+      // header (mirrored onto auth.tenantId by the auth hook). A body
+      // tenantId may only restate it — a different one is refused, so a
+      // caller cannot smuggle a foreign tenant into verifyTutorConsent.
       const service = isServiceCaller(req);
+      const bodyTenantId =
+        typeof body.tenantId === "string" && body.tenantId.trim() ? body.tenantId.trim() : null;
       let authedLearner: Awaited<ReturnType<typeof loadAuthorizedLearner>> = null;
+      let tenantId: string | null;
       if (service) {
         if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
+        const authTenant = (req as { auth?: { tenantId?: unknown } }).auth?.tenantId;
+        tenantId = typeof authTenant === "string" && authTenant.trim() ? authTenant.trim() : null;
       } else {
         authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
-        body.tenantId = authedLearner.tenantId;
-
+        tenantId = authedLearner.tenantId ?? null;
+      }
+      if (bodyTenantId && tenantId && bodyTenantId !== tenantId) {
+        req.log?.warn?.(
+          { learnerId: body.learnerId, tutorKey, service },
+          "tutor.plan refused a body tenantId that differs from the caller's tenant scope",
+        );
+        return reply.code(403).send({
+          error: "tenantId does not match the caller's tenant scope",
+          code: "tenant_scope_mismatch",
+        });
+      }
+      body.tenantId = tenantId ?? undefined;
+      if (!service && authedLearner) {
         // Server-side entitlement enforcement: planning a session for a
         // locked tutor must be denied even though the client may hide it.
         // Per-learner: resolves the effective plan (assignment → tenant
@@ -272,29 +293,49 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       }
 
       // Phase 5: generic family-consent gate. When the tutor's policy
-      // demands consent and the caller hasn't already shipped a record
-      // id, attempt to verify with family-svc (with a dev short-circuit
-      // for tests). Tutor-specific consent flows (Speech Buddy live
-      // voice) still own their own verifier; this gate covers the
-      // text-and-image-first tutors (Harmony, Compass, Pixel, Vigor, …).
-      let consentRecordId = body.consentRecordId;
-      if (def.policy.requiresConsent && !consentRecordId && body.tenantId) {
-        try {
-          consentRecordId = await verifyTutorConsent({
-            tenantId: body.tenantId,
-            learnerId: body.learnerId,
-            tutorKey,
-            ageBand: body.consentAgeBand,
-          });
-        } catch (err) {
-          if (err instanceof ConsentError) {
-            return reply.code(err.status).send({
-              error: err.message,
-              code: "consent_check_failed",
-              ...(err.reason ? { reason: err.reason } : {}),
+      // demands consent it is ALWAYS verified server-side with family-svc
+      // (dev short-circuit outside production only), in the tenant resolved
+      // above. A body `consentRecordId` is never trusted: it is at most a
+      // hint that must name the verified record, and a mismatch is refused.
+      // With no tenant to verify in, nothing is verified and checkPolicy
+      // below refuses (consent_missing) — fail closed. Tutor-specific
+      // consent flows (Speech Buddy live voice) still own their own
+      // verifier; this gate covers every catalog tutor's plan.
+      let consentRecordId: string | undefined;
+      if (def.policy.requiresConsent) {
+        if (!tenantId) {
+          req.log?.warn?.(
+            { learnerId: body.learnerId, tutorKey, service },
+            "tutor.plan has no authenticated tenant scope to verify consent in; refusing",
+          );
+        } else {
+          try {
+            consentRecordId = await verifyTutorConsent({
+              tenantId,
+              learnerId: body.learnerId,
+              tutorKey,
+              ageBand: body.consentAgeBand,
+            });
+          } catch (err) {
+            if (err instanceof ConsentError) {
+              return reply.code(err.status).send({
+                error: err.message,
+                code: "consent_check_failed",
+                ...(err.reason ? { reason: err.reason } : {}),
+              });
+            }
+            throw err;
+          }
+          if (body.consentRecordId !== undefined && body.consentRecordId !== consentRecordId) {
+            req.log?.warn?.(
+              { learnerId: body.learnerId, tutorKey, service },
+              "tutor.plan refused a consentRecordId that is not the verified consent record",
+            );
+            return reply.code(403).send({
+              error: "consentRecordId does not match the verified consent record",
+              code: "consent_record_mismatch",
             });
           }
-          throw err;
         }
       }
 
