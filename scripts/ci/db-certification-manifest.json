@@ -512,6 +512,10 @@
         {
           "file": "test/ws5-mobile.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/tutor-consent-verify.test.ts",
+          "minCases": 7
         }
       ]
     },
@@ -1266,6 +1270,18 @@
         {
           "file": "tests/ws5-mobile-read-states.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "tests/d10-plan-brain-state-seq-pin.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/generation-current-mastery.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
+          "minCases": 1
         }
       ]
     },
