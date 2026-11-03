@@ -9,6 +9,7 @@ import * as api from "@/lib/api";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { useToast } from "@/components/primitives/Toast";
 import { AiProcessingConsentControl } from "@/components/parent/privacy/AiProcessingConsentControl";
+import { WholeLearnerConsentSection } from "@/components/parent/privacy/WholeLearnerConsentSection";
 
 export default function PrivacyConsentPage() {
   const t = useTranslations("parent.privacy");
@@ -74,6 +75,7 @@ export default function PrivacyConsentPage() {
                 learnerName={name}
                 onError={() => toast(tc("states.errorTitle"), { tone: "error" })}
               />
+              <WholeLearnerConsentSection learnerId={l.id} learnerName={name} />
             </li>
           );
         })}

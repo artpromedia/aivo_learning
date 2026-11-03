@@ -5302,6 +5302,39 @@
         "loading": "正在检查同意状态…",
         "unavailable": "无法获取同意状态",
         "actionCompleted": "操作已完成。"
+      },
+      "wholeLearner": {
+        "title": "健康与身心福祉主题",
+        "intro": "部分课程涉及敏感主题。由您决定 {name} 是否可以看到。",
+        "loading": "正在加载主题…",
+        "notLive": "这些选项暂不可用。在此之前，敏感主题对 {name} 保持关闭。",
+        "error": "无法加载主题。",
+        "retry": "重试",
+        "noneOffered": "{name} 的学校不提供任何敏感主题。",
+        "notOffered": "{name} 的学校未提供：{topics}。",
+        "materials": "查看 {name} 将看到的内容",
+        "allow": "允许",
+        "withdraw": "撤回",
+        "optOut": "退出",
+        "optBackIn": "重新加入",
+        "saved": "已保存。",
+        "saveFailed": "您的选择未保存。请重试。",
+        "state": {
+          "granted": "已允许",
+          "not_granted": "在您允许之前保持关闭",
+          "included_unless_opted_out": "除非您退出，否则包含",
+          "opted_out": "已退出",
+          "rights_transferred": "现在由 {name} 自己做此选择",
+          "unknown": "状态不可用"
+        },
+        "topic": {
+          "feelings_checkin": "情绪签到",
+          "mental_health_literacy": "心理健康",
+          "human_growth_puberty": "成长与青春期",
+          "relationships_sexual_health": "人际关系与性健康",
+          "substance_use": "酒精、烟草和毒品",
+          "personal_safety_abuse_prevention": "人身安全"
+        }
       }
     },
     "recommendations": {
@@ -16945,7 +16978,8 @@
       "corrections": "更正",
       "supportCases": "支持案例",
       "continuity": "连续性请求",
-      "complianceHub": "合规"
+      "complianceHub": "合规",
+      "wholeLearnerContent": "健康与 SEL 内容"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -18937,6 +18971,137 @@
       "retry": "重试",
       "unavailableBody": "服务未响应。这不是空列表。",
       "unavailableTitle": "无法加载此数据。"
+    },
+    "wholeLearner": {
+      "title": "敏感健康与 SEL 内容",
+      "subtitle": "选择学习者可以看到哪些敏感的健康和社会情感主题，以及家长如何表示同意。",
+      "counselNote": "此处显示的法律规则来自您所在地区经过审核的政策包。这些不是法律建议：适用哪些规则由您学区的法律顾问决定。",
+      "loading": "正在加载您学区的政策…",
+      "errorBody": "无法加载您学区的政策。学习者这边没有任何变化。",
+      "notLive": {
+        "title": "尚不可用",
+        "body": "敏感健康与 SEL 主题暂时还无法设置。在此之前，这些主题对所有学习者保持关闭。"
+      },
+      "noJurisdiction": {
+        "title": "未记录您学区的所在地",
+        "body": "法律规则取决于学区所在地。记录之前，这些主题对所有学习者保持关闭。",
+        "action": "打开学区设置"
+      },
+      "jurisdiction": {
+        "title": "规则来源",
+        "region": "地区",
+        "pack": "政策包",
+        "packActive": "已审核并生效",
+        "packNotActive": "尚未生效",
+        "noPack": "该地区暂无政策包",
+        "reviewed": "法律审核",
+        "reviewedBy": "{name} 于 {date} 审核",
+        "notReviewed": "尚未审核"
+      },
+      "packPending": {
+        "title": "您所在地区的规则尚未完成法律审核",
+        "body": "在 {region} 的政策包审核并生效之前，Aivo 无法提供这些主题。在此之前，它们对所有学习者保持关闭。"
+      },
+      "status": {
+        "title": "学区审批",
+        "active": "版本 {version} 自 {date} 起生效，由 {name} 批准。",
+        "none": "没有生效的版本。这些主题对所有学习者关闭。"
+      },
+      "approval": {
+        "pending": "版本 {version} 由 {name} 于 {date} 提出，需要第二位审批人。",
+        "ownProposal": "此版本由您提出，因此必须由另一位审批人审核。",
+        "twoPerson": "开启主题需要两个人。请输入您的全名以批准。",
+        "nameLabel": "您的全名",
+        "approve": "批准并开启",
+        "reject": "拒绝",
+        "approved": "已批准。在显示任何内容之前，家长会先收到通知。",
+        "rejected": "已拒绝。学习者这边没有任何变化。"
+      },
+      "revoke": {
+        "open": "关闭所有主题",
+        "title": "关闭所有敏感主题？",
+        "body": "所有敏感主题将在每位学习者的下一个活动时停止。您之后可以提出新版本。",
+        "confirm": "关闭",
+        "done": "所有敏感主题已关闭。"
+      },
+      "topics": {
+        "title": "主题",
+        "topic": "主题",
+        "floor": "您的政策包要求",
+        "district": "您的学区",
+        "on": "开启 · {mode} · {grades}",
+        "off": "关闭"
+      },
+      "floor": {
+        "label": "必需",
+        "notAllowed": "您所在地区不允许",
+        "summary": "{mode} · {grades} · 提前 {days, plural, other {# 天}}通知"
+      },
+      "proposal": {
+        "open": "提出更改",
+        "title": "提出更改",
+        "help": "您只能选择与政策包要求同样严格或更严格的规则。",
+        "offer": "提供此主题",
+        "consentMode": "家长同意",
+        "grades": "年级",
+        "noticeDays": "通知家长（提前天数）",
+        "boardPolicy": "教育委员会政策参考",
+        "titleIv": "本项目使用 Title IV 资金",
+        "dpia": "已存档数据保护影响评估",
+        "attest": "我有权代表我的学区提出此项。",
+        "secondApprover": "在学习者看到任何变化之前，必须由第二位审批人批准。",
+        "submit": "提交审批",
+        "cancel": "取消",
+        "submitted": "已提交审批。第二位审批人批准之前不会有任何变化。"
+      },
+      "crisis": {
+        "title": "危机处理规程",
+        "help": "提供情绪签到之前必须设置。Aivo 不是法定报告人；它会将安全信号发送给这些人员。",
+        "responderRole": "响应人（角色）",
+        "hours": "覆盖时段",
+        "afterHoursFallback": "非工作时间"
+      },
+      "history": {
+        "title": "版本历史",
+        "empty": "暂无版本。",
+        "version": "版本 {version}",
+        "by": "由 {proposer} 于 {date} 提出",
+        "decided": "由 {name} 于 {date} 决定"
+      },
+      "versionState": {
+        "proposed": "等待审批",
+        "active": "生效中",
+        "superseded": "已替换",
+        "revoked": "已关闭",
+        "rejected": "已拒绝"
+      },
+      "consentMode": {
+        "notice_opt_out": "通知，家长可选择退出",
+        "parent_opt_in_written": "家长书面同意",
+        "parent_opt_in_separate": "家长单独同意",
+        "not_permitted": "不允许"
+      },
+      "gradeBand": {
+        "k2": "K–2 年级",
+        "g35": "3–5 年级",
+        "g68": "6–8 年级",
+        "g912": "9–12 年级"
+      },
+      "topic": {
+        "feelings_checkin": "情绪签到",
+        "mental_health_literacy": "心理健康",
+        "human_growth_puberty": "成长与青春期",
+        "relationships_sexual_health": "人际关系与性健康",
+        "substance_use": "酒精、烟草和毒品",
+        "personal_safety_abuse_prevention": "人身安全"
+      },
+      "errors": {
+        "looser_than_floor": "有一项选择比政策包要求更宽松。请查看该主题的必需规则。",
+        "same_approver": "此版本由您提出，因此必须由另一位审批人审核。",
+        "crisis_protocol_required": "提供情绪签到之前，请先添加危机处理规程。",
+        "dpia_required": "您所在地区要求存档数据保护影响评估。",
+        "version_conflict": "在此期间有人更改了政策。请重新加载后重试。"
+      }
     }
   },
   "mobile": {

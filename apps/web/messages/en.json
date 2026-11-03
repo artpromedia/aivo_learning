@@ -4063,6 +4063,39 @@
         "loading": "Checking consent status…",
         "unavailable": "Consent status unavailable",
         "actionCompleted": "Action completed."
+      },
+      "wholeLearner": {
+        "title": "Health and wellbeing topics",
+        "intro": "Some lessons cover sensitive topics. You choose whether {name} sees them.",
+        "loading": "Loading topics…",
+        "notLive": "These choices aren't available yet. Until they are, sensitive topics stay off for {name}.",
+        "error": "Topics couldn't be loaded.",
+        "retry": "Try again",
+        "noneOffered": "{name}'s school doesn't offer any sensitive topics.",
+        "notOffered": "Not offered by {name}'s school: {topics}.",
+        "materials": "See what {name} will see",
+        "allow": "Allow",
+        "withdraw": "Withdraw",
+        "optOut": "Opt out",
+        "optBackIn": "Opt back in",
+        "saved": "Saved.",
+        "saveFailed": "Your choice wasn't saved. Try again.",
+        "state": {
+          "granted": "Allowed",
+          "not_granted": "Off until you allow it",
+          "included_unless_opted_out": "Included unless you opt out",
+          "opted_out": "Opted out",
+          "rights_transferred": "{name} makes this choice now",
+          "unknown": "Status not available"
+        },
+        "topic": {
+          "feelings_checkin": "Feelings check-ins",
+          "mental_health_literacy": "Mental health",
+          "human_growth_puberty": "Growth and puberty",
+          "relationships_sexual_health": "Relationships and sexual health",
+          "substance_use": "Alcohol, tobacco and drugs",
+          "personal_safety_abuse_prevention": "Personal safety"
+        }
       }
     },
     "notifications": {
@@ -10521,7 +10554,8 @@
       "corrections": "Corrections",
       "supportCases": "Support cases",
       "continuity": "Continuity requests",
-      "complianceHub": "Compliance"
+      "complianceHub": "Compliance",
+      "wholeLearnerContent": "Health & SEL content"
     },
     "residency": {
       "title": "Data residency",
@@ -13715,6 +13749,137 @@
       "retry": "Retry",
       "unavailableBody": "The service didn't answer. This is not an empty list.",
       "unavailableTitle": "This data could not be loaded."
+    },
+    "wholeLearner": {
+      "title": "Sensitive health & SEL content",
+      "subtitle": "Choose which sensitive health and social-emotional topics your learners can see, and how parents agree to them.",
+      "counselNote": "The legal rules shown here come from your region's reviewed policy pack. They aren't legal advice: your district's counsel decides what applies.",
+      "loading": "Loading your district's policy…",
+      "errorBody": "Your district's policy couldn't be loaded. Nothing has changed for learners.",
+      "notLive": {
+        "title": "Not available yet",
+        "body": "Sensitive health and SEL topics can't be set up yet. Until they can, these topics stay off for every learner."
+      },
+      "noJurisdiction": {
+        "title": "Your district's location isn't on record",
+        "body": "The legal rules depend on where your district is. Until it's recorded, these topics stay off for every learner.",
+        "action": "Open district settings"
+      },
+      "jurisdiction": {
+        "title": "Where your rules come from",
+        "region": "Region",
+        "pack": "Policy pack",
+        "packActive": "Reviewed and active",
+        "packNotActive": "Not active yet",
+        "noPack": "No policy pack for this region yet",
+        "reviewed": "Legal review",
+        "reviewedBy": "Reviewed by {name} on {date}",
+        "notReviewed": "Not reviewed yet"
+      },
+      "packPending": {
+        "title": "Your region's rules haven't finished legal review",
+        "body": "Aivo can't offer these topics in {region} until its policy pack is reviewed and active. Until then, they stay off for every learner."
+      },
+      "status": {
+        "title": "District approval",
+        "active": "Version {version} is active since {date}, approved by {name}.",
+        "none": "No version is active. These topics are off for every learner."
+      },
+      "approval": {
+        "pending": "Version {version} was proposed by {name} on {date} and needs a second approver.",
+        "ownProposal": "You proposed this version, so another approver must review it.",
+        "twoPerson": "Turning topics on takes two people. Type your full name to approve.",
+        "nameLabel": "Your full name",
+        "approve": "Approve and turn on",
+        "reject": "Reject",
+        "approved": "Approved. Parents get the notice before anything is shown.",
+        "rejected": "Rejected. Nothing changed for learners."
+      },
+      "revoke": {
+        "open": "Turn all topics off",
+        "title": "Turn all sensitive topics off?",
+        "body": "Every sensitive topic stops for every learner at their next activity. You can propose a new version later.",
+        "confirm": "Turn off",
+        "done": "All sensitive topics are off."
+      },
+      "topics": {
+        "title": "Topics",
+        "topic": "Topic",
+        "floor": "What your policy pack requires",
+        "district": "Your district",
+        "on": "On · {mode} · {grades}",
+        "off": "Off"
+      },
+      "floor": {
+        "label": "Required",
+        "notAllowed": "Not allowed in your region",
+        "summary": "{mode} · {grades} · notice {days, plural, one {# day} other {# days}} ahead"
+      },
+      "proposal": {
+        "open": "Propose changes",
+        "title": "Propose changes",
+        "help": "You can only choose rules as strict as, or stricter than, your policy pack requires.",
+        "offer": "Offer this topic",
+        "consentMode": "Parent agreement",
+        "grades": "Grades",
+        "noticeDays": "Notice to parents (days ahead)",
+        "boardPolicy": "Board policy reference",
+        "titleIv": "This program is paid for with Title IV funds",
+        "dpia": "A data protection impact assessment is on file",
+        "attest": "I'm authorized to propose this on behalf of my district.",
+        "secondApprover": "A second approver must approve before anything changes for learners.",
+        "submit": "Send for approval",
+        "cancel": "Cancel",
+        "submitted": "Sent for approval. Nothing changes until a second approver approves."
+      },
+      "crisis": {
+        "title": "Crisis protocol",
+        "help": "Needed before check-ins can be offered. Aivo isn't a mandated reporter; it sends safety signals to these people.",
+        "responderRole": "Who responds (role)",
+        "hours": "Hours covered",
+        "afterHoursFallback": "After hours"
+      },
+      "history": {
+        "title": "Version history",
+        "empty": "No versions yet.",
+        "version": "Version {version}",
+        "by": "proposed by {proposer} on {date}",
+        "decided": "decided by {name} on {date}"
+      },
+      "versionState": {
+        "proposed": "Awaiting approval",
+        "active": "Active",
+        "superseded": "Replaced",
+        "revoked": "Turned off",
+        "rejected": "Rejected"
+      },
+      "consentMode": {
+        "notice_opt_out": "Notice, parents can opt out",
+        "parent_opt_in_written": "Written parent opt-in",
+        "parent_opt_in_separate": "Separate parent opt-in",
+        "not_permitted": "Not permitted"
+      },
+      "gradeBand": {
+        "k2": "K–2",
+        "g35": "3–5",
+        "g68": "6–8",
+        "g912": "9–12"
+      },
+      "topic": {
+        "feelings_checkin": "Feelings check-ins",
+        "mental_health_literacy": "Mental health",
+        "human_growth_puberty": "Growth and puberty",
+        "relationships_sexual_health": "Relationships and sexual health",
+        "substance_use": "Alcohol, tobacco and drugs",
+        "personal_safety_abuse_prevention": "Personal safety"
+      },
+      "errors": {
+        "looser_than_floor": "One choice is less strict than your policy pack requires. Check the topic's required rules.",
+        "same_approver": "You proposed this version, so another approver must review it.",
+        "crisis_protocol_required": "Add a crisis protocol before offering check-ins.",
+        "dpia_required": "Your region needs a data protection impact assessment on file.",
+        "version_conflict": "Someone changed the policy meanwhile. Reload and try again."
+      }
     }
   },
   "marketing": {

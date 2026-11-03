@@ -5302,6 +5302,39 @@
         "loading": "同意の状態を確認中…",
         "unavailable": "同意の状態を確認できません",
         "actionCompleted": "操作が完了しました。"
+      },
+      "wholeLearner": {
+        "title": "健康とウェルビーイングのテーマ",
+        "intro": "一部のレッスンではセンシティブなテーマを扱います。{name} さんが見るかどうかはあなたが選びます。",
+        "loading": "テーマを読み込んでいます…",
+        "notLive": "この選択はまだ利用できません。それまでは、{name} さんのセンシティブなテーマはオフのままです。",
+        "error": "テーマを読み込めませんでした。",
+        "retry": "再試行",
+        "noneOffered": "{name} さんの学校はセンシティブなテーマを提供していません。",
+        "notOffered": "{name} さんの学校では提供されていません：{topics}。",
+        "materials": "{name} さんが見る内容を確認",
+        "allow": "許可する",
+        "withdraw": "取り消す",
+        "optOut": "拒否する",
+        "optBackIn": "再び含める",
+        "saved": "保存しました。",
+        "saveFailed": "選択は保存されませんでした。もう一度お試しください。",
+        "state": {
+          "granted": "許可済み",
+          "not_granted": "許可するまでオフ",
+          "included_unless_opted_out": "拒否しない限り含まれます",
+          "opted_out": "拒否済み",
+          "rights_transferred": "現在は {name} さんが選択します",
+          "unknown": "状態を取得できません"
+        },
+        "topic": {
+          "feelings_checkin": "気持ちのチェックイン",
+          "mental_health_literacy": "メンタルヘルス",
+          "human_growth_puberty": "成長と思春期",
+          "relationships_sexual_health": "人間関係と性の健康",
+          "substance_use": "アルコール・たばこ・薬物",
+          "personal_safety_abuse_prevention": "身の安全"
+        }
       }
     },
     "recommendations": {
@@ -16945,7 +16978,8 @@
       "corrections": "修正",
       "supportCases": "サポートケース",
       "continuity": "継続リクエスト",
-      "complianceHub": "コンプライアンス"
+      "complianceHub": "コンプライアンス",
+      "wholeLearnerContent": "健康・SEL コンテンツ"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -18937,6 +18971,137 @@
       "retry": "再試行",
       "unavailableBody": "サービスから応答がありませんでした。空のリストではありません。",
       "unavailableTitle": "このデータを読み込めませんでした。"
+    },
+    "wholeLearner": {
+      "title": "センシティブな健康・SEL コンテンツ",
+      "subtitle": "学習者が見られるセンシティブな健康・社会情動的テーマと、保護者の同意方法を選びます。",
+      "counselNote": "ここに表示される法的ルールは、お住まいの地域のレビュー済みポリシーパックに基づきます。法的助言ではありません。何が適用されるかは学区の法律顧問が判断します。",
+      "loading": "学区のポリシーを読み込んでいます…",
+      "errorBody": "学区のポリシーを読み込めませんでした。学習者への影響はありません。",
+      "notLive": {
+        "title": "まだ利用できません",
+        "body": "センシティブな健康・SEL テーマはまだ設定できません。それまでは、すべての学習者に対してこれらのテーマはオフのままです。"
+      },
+      "noJurisdiction": {
+        "title": "学区の所在地が登録されていません",
+        "body": "法的ルールは学区の所在地によって異なります。登録されるまで、すべての学習者に対してこれらのテーマはオフのままです。",
+        "action": "学区の設定を開く"
+      },
+      "jurisdiction": {
+        "title": "ルールの出典",
+        "region": "地域",
+        "pack": "ポリシーパック",
+        "packActive": "レビュー済み・有効",
+        "packNotActive": "まだ有効ではありません",
+        "noPack": "この地域のポリシーパックはまだありません",
+        "reviewed": "法的レビュー",
+        "reviewedBy": "{date} に {name} がレビュー",
+        "notReviewed": "まだレビューされていません"
+      },
+      "packPending": {
+        "title": "地域のルールの法的レビューが完了していません",
+        "body": "{region} のポリシーパックがレビューされ有効になるまで、Aivo はこれらのテーマを提供できません。それまでは、すべての学習者に対してオフのままです。"
+      },
+      "status": {
+        "title": "学区の承認",
+        "active": "バージョン {version} は {date} から有効です（承認者：{name}）。",
+        "none": "有効なバージョンはありません。これらのテーマはすべての学習者に対してオフです。"
+      },
+      "approval": {
+        "pending": "バージョン {version} は {date} に {name} が提案しました。2 人目の承認が必要です。",
+        "ownProposal": "このバージョンはあなたが提案したため、別の承認者のレビューが必要です。",
+        "twoPerson": "テーマをオンにするには 2 人が必要です。承認するにはフルネームを入力してください。",
+        "nameLabel": "あなたのフルネーム",
+        "approve": "承認してオンにする",
+        "reject": "却下",
+        "approved": "承認されました。表示される前に保護者に通知が届きます。",
+        "rejected": "却下されました。学習者への影響はありません。"
+      },
+      "revoke": {
+        "open": "すべてのテーマをオフにする",
+        "title": "すべてのセンシティブなテーマをオフにしますか？",
+        "body": "すべてのセンシティブなテーマは、すべての学習者の次のアクティビティから停止します。新しいバージョンは後で提案できます。",
+        "confirm": "オフにする",
+        "done": "すべてのセンシティブなテーマはオフです。"
+      },
+      "topics": {
+        "title": "テーマ",
+        "topic": "テーマ",
+        "floor": "ポリシーパックの要件",
+        "district": "あなたの学区",
+        "on": "オン · {mode} · {grades}",
+        "off": "オフ"
+      },
+      "floor": {
+        "label": "必須",
+        "notAllowed": "お住まいの地域では許可されていません",
+        "summary": "{mode} · {grades} · {days, plural, other {# 日}}前に通知"
+      },
+      "proposal": {
+        "open": "変更を提案",
+        "title": "変更を提案",
+        "help": "ポリシーパックの要件と同等以上に厳しいルールのみ選択できます。",
+        "offer": "このテーマを提供する",
+        "consentMode": "保護者の同意",
+        "grades": "学年",
+        "noticeDays": "保護者への通知（何日前）",
+        "boardPolicy": "教育委員会ポリシーの参照",
+        "titleIv": "このプログラムは Title IV の資金で運営されています",
+        "dpia": "データ保護影響評価を保管済みです",
+        "attest": "私は学区を代表してこれを提案する権限があります。",
+        "secondApprover": "学習者への変更の前に、2 人目の承認が必要です。",
+        "submit": "承認を依頼",
+        "cancel": "キャンセル",
+        "submitted": "承認を依頼しました。2 人目が承認するまで何も変わりません。"
+      },
+      "crisis": {
+        "title": "危機対応プロトコル",
+        "help": "気持ちのチェックインを提供する前に必要です。Aivo は通報義務者ではなく、安全シグナルをこれらの担当者に送ります。",
+        "responderRole": "対応者（役割）",
+        "hours": "対応時間",
+        "afterHoursFallback": "時間外"
+      },
+      "history": {
+        "title": "バージョン履歴",
+        "empty": "まだバージョンはありません。",
+        "version": "バージョン {version}",
+        "by": "{date} に {proposer} が提案",
+        "decided": "{date} に {name} が決定"
+      },
+      "versionState": {
+        "proposed": "承認待ち",
+        "active": "有効",
+        "superseded": "置き換え済み",
+        "revoked": "オフ",
+        "rejected": "却下"
+      },
+      "consentMode": {
+        "notice_opt_out": "通知（保護者は拒否可能）",
+        "parent_opt_in_written": "保護者の書面による同意",
+        "parent_opt_in_separate": "保護者の個別の同意",
+        "not_permitted": "許可されていません"
+      },
+      "gradeBand": {
+        "k2": "K–2年",
+        "g35": "3–5年",
+        "g68": "6–8年",
+        "g912": "9–12年"
+      },
+      "topic": {
+        "feelings_checkin": "気持ちのチェックイン",
+        "mental_health_literacy": "メンタルヘルス",
+        "human_growth_puberty": "成長と思春期",
+        "relationships_sexual_health": "人間関係と性の健康",
+        "substance_use": "アルコール・たばこ・薬物",
+        "personal_safety_abuse_prevention": "身の安全"
+      },
+      "errors": {
+        "looser_than_floor": "いずれかの選択がポリシーパックの要件より緩くなっています。テーマの必須ルールを確認してください。",
+        "same_approver": "このバージョンはあなたが提案したため、別の承認者のレビューが必要です。",
+        "crisis_protocol_required": "気持ちのチェックインを提供する前に危機対応プロトコルを追加してください。",
+        "dpia_required": "お住まいの地域では、データ保護影響評価の保管が必要です。",
+        "version_conflict": "その間に誰かがポリシーを変更しました。再読み込みしてもう一度お試しください。"
+      }
     }
   },
   "mobile": {

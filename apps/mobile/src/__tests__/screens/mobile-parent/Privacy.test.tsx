@@ -17,6 +17,12 @@ jest.mock("@mobile/shared", () => ({
     revokeConsent: jest.fn(),
     exportLearnerData: jest.fn(),
     setAiProcessingConsent: jest.fn(),
+    // Whole-learner topic consent isn't live yet: the shared client resolves
+    // the typed not-live error, which the section renders as "stays off".
+    getWholeLearnerConsents: async () => ({ status: "error", error: { code: "WHOLE_LEARNER_POLICY_NOT_LIVE" } }),
+    isWholeLearnerPolicyNotLive: (r: { status: string; error?: { code?: string } }) =>
+      r.status === "error" && r.error?.code === "WHOLE_LEARNER_POLICY_NOT_LIVE",
+    setWholeLearnerConsent: jest.fn(),
   },
 }));
 jest.mock("@mobile/AppContext", () => ({
@@ -193,4 +199,17 @@ test("Privacy renders learner consent actions after a successful roster read", a
   expect(await screen.findByTestId("privacy-ai-allow-learner-1")).toBeTruthy();
   expect(screen.queryByTestId("privacy-ai-revoke-learner-1")).toBeNull();
   expect(screen.getByRole("button", { name: "Revoke: Ada Lovelace" })).toBeTruthy();
+});
+
+test("Privacy says sensitive topics stay off while topic consent isn't live, with no topic controls", async () => {
+  mockLearnerRead = {
+    status: "success",
+    data: [{ id: "learner-1", firstName: "Ada", lastName: "Lovelace", gradeBand: "g35" }],
+    reload: jest.fn(),
+  };
+  mockSessionRead = { status: "success", data: [], reload: jest.fn() };
+  render(<Privacy />);
+  expect(await screen.findByTestId("wl-not-live-learner-1")).toBeTruthy();
+  expect(screen.getByText(/sensitive topics stay off for Ada Lovelace/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Allow: / })).toBeNull();
 });

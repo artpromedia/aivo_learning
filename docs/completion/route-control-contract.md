@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 370 | 283 | 725 |
+| apps/web | 371 | 283 | 725 |
 | apps/platform-admin | 81 | 15 | 656 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 107 (107 registered) | — | 290 |
-| **Repo** | **466 + 107 screens** | **308** | **1741** |
+| **Repo** | **467 + 107 screens** | **308** | **1741** |
 
 ## apps/web
 
@@ -70,6 +70,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/staff/[id]` | district_admin | deactivateDistrictStaff (service → services/identity-svc)<br>deactivateSchoolTeacher (service → services/identity-svc)<br>getDistrictStaffMember (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc) |
 | `/admin/district/teachers/import` | district_admin | — |
 | `/admin/district/usage` | district_admin | getDistrictUsage (service → services/identity-svc)<br>listSeatRequests (service → services/identity-svc)<br>requestSeats (service → services/identity-svc) |
+| `/admin/district/whole-learner-content` | district_admin | — |
 | `/admin/evidence` | org_admin | — |
 | `/admin/receipts/[operationId]` | org_admin | — |
 | `/admin/safety` | org_admin | getTrustSafety (next-local → web-bff)<br>resolveSafetyReview (next-local → web-bff) |

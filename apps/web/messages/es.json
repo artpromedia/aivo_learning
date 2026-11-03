@@ -5302,6 +5302,39 @@
         "loading": "Comprobando el consentimiento…",
         "unavailable": "Estado del consentimiento no disponible",
         "actionCompleted": "Acción completada."
+      },
+      "wholeLearner": {
+        "title": "Temas de salud y bienestar",
+        "intro": "Algunas lecciones tratan temas sensibles. Tú eliges si {name} los ve.",
+        "loading": "Cargando temas…",
+        "notLive": "Estas opciones aún no están disponibles. Hasta entonces, los temas sensibles permanecen desactivados para {name}.",
+        "error": "No se pudieron cargar los temas.",
+        "retry": "Intentar de nuevo",
+        "noneOffered": "La escuela de {name} no ofrece temas sensibles.",
+        "notOffered": "No los ofrece la escuela de {name}: {topics}.",
+        "materials": "Ver lo que verá {name}",
+        "allow": "Permitir",
+        "withdraw": "Retirar",
+        "optOut": "Excluir",
+        "optBackIn": "Volver a incluir",
+        "saved": "Guardado.",
+        "saveFailed": "Tu elección no se guardó. Inténtalo de nuevo.",
+        "state": {
+          "granted": "Permitido",
+          "not_granted": "Desactivado hasta que lo permitas",
+          "included_unless_opted_out": "Incluido salvo que lo excluyas",
+          "opted_out": "Excluido",
+          "rights_transferred": "{name} toma esta decisión ahora",
+          "unknown": "Estado no disponible"
+        },
+        "topic": {
+          "feelings_checkin": "Registros de emociones",
+          "mental_health_literacy": "Salud mental",
+          "human_growth_puberty": "Crecimiento y pubertad",
+          "relationships_sexual_health": "Relaciones y salud sexual",
+          "substance_use": "Alcohol, tabaco y drogas",
+          "personal_safety_abuse_prevention": "Seguridad personal"
+        }
       }
     },
     "recommendations": {
@@ -16945,7 +16978,8 @@
       "corrections": "Correcciones",
       "supportCases": "Casos de apoyo",
       "continuity": "Continuidad",
-      "complianceHub": "Cumplimiento normativo"
+      "complianceHub": "Cumplimiento normativo",
+      "wholeLearnerContent": "Contenido de salud y SEL"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -18937,6 +18971,137 @@
       "retry": "Reintentar",
       "unavailableBody": "El servicio no respondió. Esto no es una lista vacía.",
       "unavailableTitle": "No se pudieron cargar estos datos."
+    },
+    "wholeLearner": {
+      "title": "Contenido sensible de salud y SEL",
+      "subtitle": "Elige qué temas sensibles de salud y socioemocionales pueden ver tus estudiantes y cómo los aceptan las familias.",
+      "counselNote": "Las reglas legales que se muestran aquí provienen del paquete de políticas revisado de tu región. No son asesoría legal: el asesor jurídico de tu distrito decide qué aplica.",
+      "loading": "Cargando la política de tu distrito…",
+      "errorBody": "No se pudo cargar la política de tu distrito. Nada ha cambiado para los estudiantes.",
+      "notLive": {
+        "title": "Aún no disponible",
+        "body": "Los temas sensibles de salud y SEL aún no se pueden configurar. Hasta entonces, estos temas permanecen desactivados para todos los estudiantes."
+      },
+      "noJurisdiction": {
+        "title": "La ubicación de tu distrito no está registrada",
+        "body": "Las reglas legales dependen de dónde está tu distrito. Hasta que se registre, estos temas permanecen desactivados para todos los estudiantes.",
+        "action": "Abrir la configuración del distrito"
+      },
+      "jurisdiction": {
+        "title": "De dónde vienen tus reglas",
+        "region": "Región",
+        "pack": "Paquete de políticas",
+        "packActive": "Revisado y activo",
+        "packNotActive": "Aún no activo",
+        "noPack": "Todavía no hay paquete de políticas para esta región",
+        "reviewed": "Revisión legal",
+        "reviewedBy": "Revisado por {name} el {date}",
+        "notReviewed": "Aún no revisado"
+      },
+      "packPending": {
+        "title": "Las reglas de tu región no han terminado la revisión legal",
+        "body": "Aivo no puede ofrecer estos temas en {region} hasta que su paquete de políticas esté revisado y activo. Hasta entonces, permanecen desactivados para todos los estudiantes."
+      },
+      "status": {
+        "title": "Aprobación del distrito",
+        "active": "La versión {version} está activa desde el {date}, aprobada por {name}.",
+        "none": "No hay ninguna versión activa. Estos temas están desactivados para todos los estudiantes."
+      },
+      "approval": {
+        "pending": "{name} propuso la versión {version} el {date} y necesita una segunda aprobación.",
+        "ownProposal": "Tú propusiste esta versión, así que otra persona debe revisarla.",
+        "twoPerson": "Activar temas requiere dos personas. Escribe tu nombre completo para aprobar.",
+        "nameLabel": "Tu nombre completo",
+        "approve": "Aprobar y activar",
+        "reject": "Rechazar",
+        "approved": "Aprobada. Las familias reciben el aviso antes de que se muestre algo.",
+        "rejected": "Rechazada. Nada cambió para los estudiantes."
+      },
+      "revoke": {
+        "open": "Desactivar todos los temas",
+        "title": "¿Desactivar todos los temas sensibles?",
+        "body": "Todos los temas sensibles se detienen para todos los estudiantes en su próxima actividad. Puedes proponer una nueva versión más adelante.",
+        "confirm": "Desactivar",
+        "done": "Todos los temas sensibles están desactivados."
+      },
+      "topics": {
+        "title": "Temas",
+        "topic": "Tema",
+        "floor": "Lo que exige tu paquete de políticas",
+        "district": "Tu distrito",
+        "on": "Activado · {mode} · {grades}",
+        "off": "Desactivado"
+      },
+      "floor": {
+        "label": "Obligatorio",
+        "notAllowed": "No permitido en tu región",
+        "summary": "{mode} · {grades} · aviso con {days, plural, one {# día} other {# días}} de antelación"
+      },
+      "proposal": {
+        "open": "Proponer cambios",
+        "title": "Proponer cambios",
+        "help": "Solo puedes elegir reglas tan estrictas o más estrictas que las que exige tu paquete de políticas.",
+        "offer": "Ofrecer este tema",
+        "consentMode": "Acuerdo de la familia",
+        "grades": "Grados",
+        "noticeDays": "Aviso a las familias (días de antelación)",
+        "boardPolicy": "Referencia de la política de la junta",
+        "titleIv": "Este programa se financia con fondos del Título IV",
+        "dpia": "Hay una evaluación de impacto de protección de datos archivada",
+        "attest": "Estoy autorizado para proponer esto en nombre de mi distrito.",
+        "secondApprover": "Una segunda persona debe aprobar antes de que algo cambie para los estudiantes.",
+        "submit": "Enviar para aprobación",
+        "cancel": "Cancelar",
+        "submitted": "Enviado para aprobación. Nada cambia hasta que una segunda persona lo apruebe."
+      },
+      "crisis": {
+        "title": "Protocolo de crisis",
+        "help": "Se necesita antes de ofrecer los registros de emociones. Aivo no es un denunciante obligado; envía las señales de seguridad a estas personas.",
+        "responderRole": "Quién responde (función)",
+        "hours": "Horario cubierto",
+        "afterHoursFallback": "Fuera de horario"
+      },
+      "history": {
+        "title": "Historial de versiones",
+        "empty": "Aún no hay versiones.",
+        "version": "Versión {version}",
+        "by": "propuesta por {proposer} el {date}",
+        "decided": "decidida por {name} el {date}"
+      },
+      "versionState": {
+        "proposed": "Pendiente de aprobación",
+        "active": "Activa",
+        "superseded": "Reemplazada",
+        "revoked": "Desactivada",
+        "rejected": "Rechazada"
+      },
+      "consentMode": {
+        "notice_opt_out": "Aviso, las familias pueden excluirse",
+        "parent_opt_in_written": "Consentimiento escrito de la familia",
+        "parent_opt_in_separate": "Consentimiento separado de la familia",
+        "not_permitted": "No permitido"
+      },
+      "gradeBand": {
+        "k2": "K a 2.º",
+        "g35": "3.º a 5.º",
+        "g68": "6.º a 8.º",
+        "g912": "9.º a 12.º"
+      },
+      "topic": {
+        "feelings_checkin": "Registros de emociones",
+        "mental_health_literacy": "Salud mental",
+        "human_growth_puberty": "Crecimiento y pubertad",
+        "relationships_sexual_health": "Relaciones y salud sexual",
+        "substance_use": "Alcohol, tabaco y drogas",
+        "personal_safety_abuse_prevention": "Seguridad personal"
+      },
+      "errors": {
+        "looser_than_floor": "Una opción es menos estricta de lo que exige tu paquete de políticas. Revisa las reglas obligatorias del tema.",
+        "same_approver": "Tú propusiste esta versión, así que otra persona debe revisarla.",
+        "crisis_protocol_required": "Agrega un protocolo de crisis antes de ofrecer los registros de emociones.",
+        "dpia_required": "Tu región exige tener archivada una evaluación de impacto de protección de datos.",
+        "version_conflict": "Alguien cambió la política mientras tanto. Vuelve a cargar e inténtalo de nuevo."
+      }
     }
   },
   "mobile": {
