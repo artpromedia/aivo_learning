@@ -841,3 +841,78 @@ test(
     }
   },
 );
+
+test(
+  "language writes are audited per learner and enqueue no undeliverable outbox row",
+  { skip: SKIP },
+  async () => {
+    const { app, db, signJWT } = await bootstrap();
+    try {
+      const fx = await seed(db);
+      const tok = await token(signJWT, fx.parentSub, fx.tenantId);
+
+      // A per-learner axis write and a family cascade: the two paths that used to
+      // enqueue `learner.language_context.updated` with audience "tutor-svc".
+      const patch = await app.inject({
+        method: "PATCH",
+        url: `/api/family/learners/${fx.b}/language`,
+        headers: bearer(tok),
+        payload: { instructionalLocale: "fr" },
+      });
+      assert.equal(patch.statusCode, 200, patch.body);
+      const cascade = await app.inject({
+        method: "POST",
+        url: "/api/family/language-profile/cascade",
+        headers: bearer(tok),
+        payload: { locale: "es", idempotencyKey: idem() },
+      });
+      assert.equal(cascade.statusCode, 200, cascade.body);
+      const updated: string[] = cascade
+        .json()
+        .learners.filter((l: any) => l.status === "updated")
+        .map((l: any) => l.learnerId);
+      assert.ok(updated.length > 0, "the cascade changed at least one learner");
+
+      const { auditEvents, adaptiveEventOutbox } = await import("@aivo/db");
+      const { and, eq, inArray } = await import("drizzle-orm");
+
+      // The audit row is the durable record: one per learner actually changed,
+      // carrying ids, scope names and base codes only.
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.tenantId, fx.tenantId),
+            eq(auditEvents.eventType, "LANGUAGE_PROFILE_UPDATED"),
+          ),
+        );
+      const perLearner = audits.filter((a: any) => a.details?.mode === "per_learner");
+      const perCascade = audits.filter((a: any) => a.details?.mode === "cascade");
+      assert.deepEqual(
+        perLearner.map((a: any) => a.details.learnerId),
+        [fx.b],
+        "the per-learner write leaves one audit row",
+      );
+      assert.deepEqual(
+        perCascade.map((a: any) => a.details.learnerId).sort(),
+        [...updated].sort(),
+        "the cascade leaves one audit row per learner it changed",
+      );
+      for (const a of audits) {
+        assert.ok(!JSON.stringify(a.details).includes("lpc-"), "audit details carry no learner name");
+      }
+
+      // Nothing consumes `learner.language_context.updated`: the family outbox
+      // drain dead-lettered every such row (unroutable_audience:tutor-svc) and
+      // tutor-svc has no route for it. Nothing undeliverable is enqueued any more.
+      const rows = await db
+        .select()
+        .from(adaptiveEventOutbox)
+        .where(inArray(adaptiveEventOutbox.aggregateId, [fx.a, fx.b, fx.locked, fx.other]));
+      assert.deepEqual(rows, [], "a language write must not enqueue an undeliverable outbox row");
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);

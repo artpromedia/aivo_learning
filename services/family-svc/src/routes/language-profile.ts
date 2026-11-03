@@ -1,3 +1,17 @@
+/**
+ * Learner language profile, per-learner language axes, and the family language
+ * cascade (preview / apply / undo).
+ *
+ * The durable record of every axis write is its LANGUAGE_PROFILE_UPDATED audit row
+ * (ids, scope names and base codes only: one per learner actually changed). No outbox
+ * row is enqueued. Nothing consumes a `learner.language_context.updated` delivery:
+ * tutor-svc has no route or handler for it, no other service or drain reads it,
+ * and the family outbox drain (lib/relationship-outbox.ts) routes only the
+ * assessment-svc and brain-svc audiences. It dead-lettered every such row
+ * (audience "tutor-svc") on its first tick with `unroutable_audience:tutor-svc`.
+ * A consumer that needs the change must wire a real target (audience + targetPath +
+ * drain route) before anything is enqueued here again.
+ */
 import { FastifyInstance } from "fastify";
 import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership, isUuid } from "../auth.js";
 import { CLINICAL_PROFILE_READ, LEARNER_DETAIL_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
@@ -7,10 +21,8 @@ import {
   aacSyncState,
   familySettings,
   learners,
-  enqueueAdaptiveEvent,
 } from "@aivo/db";
 import { and, eq } from "drizzle-orm";
-import { EVENTS } from "@aivo/events";
 import {
   ASSESSMENT_READY_READINESS,
   LEARNER_LANGUAGE_SCOPES,
@@ -384,27 +396,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           learnerId,
           details: { mode: "per_learner", changes },
         });
-        await enqueueAdaptiveEvent(db, {
-          tenantId: claims.tenantId ?? null,
-          learnerId,
-          eventType: EVENTS.LEARNER_LANGUAGE_CONTEXT_UPDATED,
-          aggregateType: "learner",
-          aggregateId: learnerId,
-          payload: {
-            learnerId,
-            tenantId: claims.tenantId ?? null,
-            changes,
-            source: "self",
-            batchId: null,
-            overrodeExistingChoice: changes.some((c) => c.from !== null),
-            actorId: actor.actorId,
-            actorRole: actor.actorRole,
-            occurredAt: new Date().toISOString(),
-          },
-          sourceService: "family-svc",
-          audience: "tutor-svc",
-          idempotencyKey: `learner-language:${learnerId}:${Date.now()}`,
-        });
+        // No outbox row: nothing consumes one (see the module header).
       }
 
       return {
@@ -604,9 +596,9 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
         idempotencyKey: body.idempotencyKey,
       });
 
-      // One audit row and one event per learner ACTUALLY changed. A cascade that
-      // preserved two of three children must not look like three changes in the
-      // audit trail, or a consumer counting events counts decisions nobody made.
+      // One audit row per learner ACTUALLY changed. A cascade that preserved two
+      // of three children must not look like three changes in the audit trail.
+      // No outbox row: nothing consumes one (see the module header).
       for (const learner of result.learners) {
         if (learner.status !== "updated") continue;
         const changes = learner.appliedScopes.map((scope) => ({
@@ -621,28 +613,6 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           tenantId: claims.tenantId || null,
           learnerId: learner.learnerId,
           details: { mode: "cascade", batchId: result.batchId, changes },
-        });
-        await enqueueAdaptiveEvent(db, {
-          tenantId: claims.tenantId ?? null,
-          learnerId: learner.learnerId,
-          eventType: EVENTS.LEARNER_LANGUAGE_CONTEXT_UPDATED,
-          aggregateType: "learner",
-          aggregateId: learner.learnerId,
-          payload: {
-            learnerId: learner.learnerId,
-            tenantId: claims.tenantId ?? null,
-            changes,
-            source: "cascade",
-            batchId: result.batchId,
-            overrodeExistingChoice: (body.overrideLearnerIds ?? []).includes(learner.learnerId),
-            actorId: actor.actorId,
-            actorRole: actor.actorRole,
-            occurredAt: new Date().toISOString(),
-          },
-          sourceService: "family-svc",
-          // tutor-svc re-binds all 14 tutors at the next session boundary.
-          audience: "tutor-svc",
-          idempotencyKey: `learner-language:${result.batchId}:${learner.learnerId}`,
         });
       }
 
