@@ -7758,7 +7758,8 @@
       "gradebook": "Diário de classe",
       "quizzes": "Questionários",
       "classroomSync": "Sincronização de turma",
-      "reviewQueue": "Fila de revisão"
+      "reviewQueue": "Fila de revisão",
+      "messagesSubtitle": "Envie mensagens às famílias dos alunos da sua turma."
     },
     "assignments": {
       "addCategory": "Adicionar categoria",
@@ -7768,6 +7769,7 @@
       "enterScores": "Inserir notas",
       "gradesTitle": "Notas",
       "maxPoints": "Pontos máximos",
+      "pointsValue": "{points} pontos",
       "newAssignment": "Nova tarefa",
       "noAssignments": "Ainda não há tarefas — crie uma para começar a avaliar.",
       "noGrades": "Insira algumas notas para ver as notas calculadas.",
@@ -7907,6 +7909,11 @@
       "copyFailed": "Não foi possível copiar o link — você pode selecioná-lo e copiá-lo manualmente"
     },
     "calendar": {
+      "previousMonth": "Mês anterior",
+      "nextMonth": "Próximo mês",
+      "upcoming": "Próximos eventos",
+      "empty": "Nenhum evento agendado",
+      "emptyBody": "As revisões do PEI, as aulas e os prazos dos convites aparecerão aqui.",
       "events": [
         {
           "kind": "lições",
@@ -8154,9 +8161,21 @@
       "school": "Escola",
       "schoolValue": "Primária Lincoln",
       "subtitle": "Seu perfil e preferências da turma.",
-      "title": "Configurações"
+      "title": "Configurações",
+      "email": "E-mail",
+      "notConfigured": "Não configurado",
+      "notAssigned": "Não atribuído"
     },
     "students": {
+      "addLearner": "Adicionar estudante",
+      "goals": "Metas",
+      "enrollment": "Matrícula",
+      "parent": "Responsável",
+      "sources": {
+        "classroom": "Distrito escolar",
+        "parent_invite": "Convite do responsável",
+        "both": "Distrito + responsável"
+      },
       "colActive": "Última atividade",
       "colIep": "IEP",
       "colMastery": "Domínio",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "Abrir",
       "subtitle": "Sua lista do 2º ano · {count} alunos",
-      "title": "Alunos"
+      "title": "Alunos",
+      "provision": {
+        "back": "Alunos",
+        "title": "Adicionar um aluno",
+        "description": "Cadastre um aluno e convide o responsável para concluir a configuração inicial. O aluno é adicionado automaticamente à sua lista de acompanhamento."
+      }
     },
     "syllabus": {
       "aligned": "Alinhado",

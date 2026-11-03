@@ -11,6 +11,7 @@
  * applied.
  */
 import * as React from "react";
+import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStatePanel, TeacherSkeleton, TEACHER_SECONDARY_BUTTON, TEACHER_TEXT_LINK, TEACHER_ROW } from "@/components/teacher/ui/TeacherPage";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -18,6 +19,7 @@ import { listDomainReviews, decideDomainReview, type DomainReviewQueueItem } fro
 
 export default function TeacherReviewQueuePage() {
   const t = useTranslations("teacher.reviewQueue");
+  const tc = useTranslations("common");
   const router = useRouter();
   const search = useSearchParams();
   const rawLearnerId = search.get("learner");
@@ -82,37 +84,35 @@ export default function TeacherReviewQueuePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <h1 className="mb-1 text-2xl font-bold">{t("title")}</h1>
-      <p className="mb-6 text-sm text-slate-500">{t("subtitle")}</p>
+    <TeacherPage width="narrow">
+      <TeacherPageHeader title={t("title")} description={t("subtitle")} />
 
       {filterParts.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-default px-3 py-2 text-sm dark:border-slate-700">
           <span>{t("activeFilters", { filters: filterParts.join(" · ") })}</span>
           <button
             type="button"
             onClick={() => router.replace("/teacher/review-queue")}
-            className="font-semibold underline"
+            className={TEACHER_TEXT_LINK}
           >
             {t("clearFilters")}
           </button>
         </div>
       )}
       {hasUnsupportedReviewFilter && (
-        <p role="note" className="mb-4 text-sm text-muted">{t("pendingOnlyNotice")}</p>
+        <p role="note" className="mb-4 text-sm text-ink-2">{t("pendingOnlyNotice")}</p>
       )}
-      {notice && <div className="mb-4 rounded-lg bg-slate-100 px-3 py-2 text-sm dark:bg-slate-800">{notice}</div>}
-      {loading && <div className="py-8 text-center text-sm text-slate-500">…</div>}
-      {status === "unavailable" && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm dark:border-amber-700 dark:bg-amber-950">{t("unavailable")}</div>}
-      {status === "empty" && <div className="rounded-lg border border-slate-200 p-4 text-sm text-slate-500 dark:border-slate-700">{t("empty")}</div>}
+      {notice && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-sm ">{notice}</div>}
+      {loading && <TeacherSkeleton label={tc("states.loading")} />}
+      {status === "unavailable" && <TeacherStatePanel kind="unavailable" title={t("unavailable")} />}
+      {status === "empty" && <TeacherStatePanel kind="empty" title={t("empty")} />}
 
       {[...byLearner.entries()].map(([learnerName, group]) => (
-        <section key={learnerName} className="mb-8">
-          <h2 className="mb-3 border-b border-slate-200 pb-2 text-lg font-semibold dark:border-slate-700">{learnerName}</h2>
+        <TeacherSection key={learnerName} title={learnerName}>
           <ul className="grid gap-3">
             {group.map((it) => (
-              <li key={it.reviewId} className="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
-                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <li key={it.reviewId} className={TEACHER_ROW}>
+                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-2">
                   <span>{t("pending")}</span>
                   <span>·</span>
                   <span>{new Date(it.createdAt).toLocaleString()}</span>
@@ -123,11 +123,11 @@ export default function TeacherReviewQueuePage() {
                     </>
                   )}
                 </div>
-                <pre className="mb-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-900">
+                <pre className="mb-3 max-h-40 overflow-auto break-words whitespace-pre-wrap rounded-md bg-surface p-3 text-sm ">
                   {typeof it.response === "string" ? it.response : JSON.stringify(it.response, null, 2)}
                 </pre>
                 {it.aiSuggestion != null && (
-                  <p className="mb-3 rounded-lg bg-slate-100 px-3 py-2 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                  <p className="mb-3 rounded-lg bg-surface px-3 py-2 text-xs text-ink-2  dark:text-ink-2">
                     {t("aiSuggestion")}: {JSON.stringify(it.aiSuggestion)}
                   </p>
                 )}
@@ -135,21 +135,21 @@ export default function TeacherReviewQueuePage() {
                   <button
                     disabled={busy === it.responseId}
                     onClick={() => void decide(it.responseId, "confirmed", true)}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                    className={TEACHER_SECONDARY_BUTTON}
                   >
                     {t("confirm")}
                   </button>
                   <button
                     disabled={busy === it.responseId}
                     onClick={() => void decide(it.responseId, "confirmed", false)}
-                    className="rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                    className={TEACHER_SECONDARY_BUTTON}
                   >
                     {t("confirmIncorrect")}
                   </button>
                   <button
                     disabled={busy === it.responseId}
                     onClick={() => void decide(it.responseId, "rejected")}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-600 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300"
+                    className={TEACHER_SECONDARY_BUTTON}
                   >
                     {t("reject")}
                   </button>
@@ -157,8 +157,8 @@ export default function TeacherReviewQueuePage() {
               </li>
             ))}
           </ul>
-        </section>
+        </TeacherSection>
       ))}
-    </main>
+    </TeacherPage>
   );
 }

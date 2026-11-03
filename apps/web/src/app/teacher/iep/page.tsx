@@ -1,15 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TEACHER_PRIMARY_BUTTON, TEACHER_SECONDARY_BUTTON, TEACHER_COMPACT_BUTTON, TEACHER_ROW } from "@/components/teacher/ui/TeacherPage";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronRight, FileText, Upload, Plus, PenLine } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { RosterStudent } from "@/lib/contracts/types";
-import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import { IepCreateWizard } from "@/components/iep/IepCreateWizard";
 
 export default function TeacherIepCaseloadPage() {
@@ -20,38 +19,32 @@ export default function TeacherIepCaseloadPage() {
   const [authoring, setAuthoring] = React.useState(false);
 
   if (authoring) {
-    return <IepCreateWizard backHref="/teacher/iep" />;
+    return <TeacherPage><TeacherSection><TeacherStateFrame className="[&_.bg-primary]:bg-action [&_.bg-primary\/10]:bg-surface [&_.border-violet-200]:border-default [&_.rounded-pill]:rounded-sm [&_.bg-gradient-primary]:bg-none [&_.bg-gradient-primary]:bg-action [&_.shadow-purple]:shadow-none [&_.text-primary]:text-ink [&_.text-muted]:text-ink-2 [&_.text-muted-faint]:text-ink-2"><IepCreateWizard backHref="/teacher/iep" /></TeacherStateFrame></TeacherSection></TeacherPage>;
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/teacher/implementation" className="inline-flex items-center gap-1.5 rounded-md border border-default bg-card px-4 py-2.5 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            {t("implementationCta")}
-          </Link>
-          <button type="button" onClick={() => setAuthoring(true)} className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-            <Plus className="size-[15px]" aria-hidden /> {tcreate("cta")}
+    <TeacherPage>
+      <TeacherPageHeader title={t("title")} description={t("subtitle")} actions={
+        <>
+          <Link href="/teacher/implementation" className={TEACHER_SECONDARY_BUTTON}>{t("implementationCta")}</Link>
+          <button type="button" onClick={() => setAuthoring(true)} className={TEACHER_PRIMARY_BUTTON}>
+            <Plus className="size-4" aria-hidden /> {tcreate("cta")}
           </button>
-        </div>
-      </div>
+        </>
+      } />
 
-      <div className="mt-5">
-        {r.status === "loading" && <Loading label={tc("states.loading")} />}
-        {r.status === "error" && <ErrorState title={tc("states.errorTitle")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} />}
+      <TeacherSection aria-label={t("title")}>
+        {r.status === "loading" && <TeacherSkeleton label={tc("states.loading")} />}
+        {r.status === "error" && <TeacherStateFrame><ErrorState title={tc("states.errorTitle")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} /></TeacherStateFrame>}
         {r.status === "success" && (r.data!.length === 0 ? (
-          <EmptyState title={t("empty")} />
+          <TeacherStatePanel kind="empty" title={t("empty")} />
         ) : (
           <div className="flex flex-col gap-2.5">
             {r.data!.map((s) => <CaseRow key={s.id} s={s} />)}
           </div>
         ))}
-      </div>
-    </div>
+      </TeacherSection>
+    </TeacherPage>
   );
 }
 
@@ -59,28 +52,28 @@ function CaseRow({ s }: { s: RosterStudent }) {
   const t = useTranslations("iep.caseload");
   const tcreate = useTranslations("iep.create");
   const avatar = (
-    <span className="grid size-11 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: s.avatarColor }}>{s.initials}</span>
+    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-sm font-bold text-ink">{s.initials}</span>
   );
   const meta = (
-    <div className="flex-1">
-      <div className="text-base font-extrabold text-ink">{s.name}</div>
-      <div className="text-sm text-muted">{s.focus}</div>
+    <div className="min-w-0 flex-1 basis-32">
+      <div className="text-base font-bold text-ink">{s.name}</div>
+      <div className="text-sm text-ink-2">{s.focus}</div>
     </div>
   );
 
   if (!s.hasIep) {
     return (
-      <div className="flex flex-wrap items-center gap-3.5 rounded-lg border border-default bg-card px-4 py-3.5">
+      <div className={TEACHER_ROW + " flex flex-wrap items-center gap-3"}>
         {avatar}{meta}
         <Link
           href={`/learners/${s.id}/iep/create`}
-          className="inline-flex items-center gap-1.5 rounded-pill bg-primary/10 px-3 py-1.5 text-xs font-extrabold text-primary-dark transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className={TEACHER_COMPACT_BUTTON}
         >
           <PenLine className="size-3.5" aria-hidden /> {tcreate("authorCta")}
         </Link>
         <Link
           href={`/learners/${s.id}/iep/ingestion`}
-          className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-3 py-1.5 text-xs font-extrabold text-muted-faint transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className={TEACHER_COMPACT_BUTTON}
         >
           <Upload className="size-3.5" aria-hidden /> {t("importIep")}
         </Link>
@@ -90,13 +83,13 @@ function CaseRow({ s }: { s: RosterStudent }) {
   return (
     <Link
       href={`/learners/${s.id}/iep`}
-      className="flex items-center gap-3.5 rounded-lg border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="flex flex-wrap items-center gap-3 rounded-md border border-default bg-card px-4 py-3.5 transition-colors hover:border-default hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
     >
       {avatar}{meta}
-      <span className="inline-flex items-center gap-1.5 rounded-pill bg-primary/10 px-3 py-1.5 text-xs font-extrabold text-primary-dark">
+      <span className={TEACHER_COMPACT_BUTTON}>
         <FileText className="size-3.5" aria-hidden /> {t("openIep")}
       </span>
-      <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+      <ChevronRight className="size-4 text-ink-2" aria-hidden />
     </Link>
   );
 }

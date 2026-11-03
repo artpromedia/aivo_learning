@@ -7758,7 +7758,8 @@
       "gradebook": "成績簿",
       "quizzes": "クイズ",
       "classroomSync": "クラス同期",
-      "reviewQueue": "レビューキュー"
+      "reviewQueue": "レビューキュー",
+      "messagesSubtitle": "クラスの生徒のご家族にメッセージを送ります。"
     },
     "assignments": {
       "addCategory": "カテゴリを追加",
@@ -7768,6 +7769,7 @@
       "enterScores": "スコアを入力",
       "gradesTitle": "成績",
       "maxPoints": "最大点数",
+      "pointsValue": "{points} 点",
       "newAssignment": "新しい課題",
       "noAssignments": "まだ課題がありません — 採点を始めるには課題を作成してください。",
       "noGrades": "スコアを入力すると、計算された成績が表示されます。",
@@ -7907,6 +7909,11 @@
       "copyFailed": "リンクをコピーできませんでした — 手動で選択してコピーできます"
     },
     "calendar": {
+      "previousMonth": "前の月",
+      "nextMonth": "次の月",
+      "upcoming": "今後の予定",
+      "empty": "予定はありません",
+      "emptyBody": "個別教育計画の見直し、授業、招待の期限がここに表示されます。",
       "events": [
         {
           "kind": "lessons",
@@ -8154,9 +8161,21 @@
       "school": "学校",
       "schoolValue": "リンカーン小学校",
       "subtitle": "プロフィールと教室の設定。",
-      "title": "設定"
+      "title": "設定",
+      "email": "メール",
+      "notConfigured": "未設定",
+      "notAssigned": "未割り当て"
     },
     "students": {
+      "addLearner": "学習者を追加",
+      "goals": "目標",
+      "enrollment": "登録情報",
+      "parent": "保護者",
+      "sources": {
+        "classroom": "学区",
+        "parent_invite": "保護者からの招待",
+        "both": "学区と保護者"
+      },
       "colActive": "最終アクティブ",
       "colIep": "IEP",
       "colMastery": "習熟度",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "開く",
       "subtitle": "2年生の名簿 · {count}人の学習者",
-      "title": "生徒"
+      "title": "生徒",
+      "provision": {
+        "back": "生徒",
+        "title": "学習者を追加",
+        "description": "学習者を登録し、保護者を招待して初期設定を完了してもらいます。学習者は担当一覧に自動的に追加されます。"
+      }
     },
     "syllabus": {
       "aligned": "整合済み",

@@ -35,6 +35,7 @@ export function WeeklyPlanUpload({
   const [file, setFile] = React.useState<File | null>(null);
   const [state, setState] = React.useState<SaveState>({ kind: "idle" });
   const fileRef = React.useRef<HTMLInputElement>(null);
+  const fileInputId = React.useId();
 
   const objectives = objectivesText
     .split(/\r?\n/)
@@ -127,8 +128,12 @@ export function WeeklyPlanUpload({
         />
       </label>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <label htmlFor={fileInputId} className="mt-3 block text-xs font-bold text-muted-strong">
+        {t("attachFile")}
+      </label>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
         <input
+          id={fileInputId}
           ref={fileRef}
           type="file"
           accept=".pdf,.doc,.docx,image/*"

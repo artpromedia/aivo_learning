@@ -7758,7 +7758,8 @@
       "gradebook": "성적부",
       "quizzes": "퀴즈",
       "classroomSync": "클래스 동기화",
-      "reviewQueue": "검토 대기열"
+      "reviewQueue": "검토 대기열",
+      "messagesSubtitle": "우리 반 학생의 가족에게 메시지를 보내세요."
     },
     "assignments": {
       "addCategory": "카테고리 추가",
@@ -7768,6 +7769,7 @@
       "enterScores": "점수 입력",
       "gradesTitle": "성적",
       "maxPoints": "최대 점수",
+      "pointsValue": "{points}점",
       "newAssignment": "새 과제",
       "noAssignments": "아직 과제가 없습니다 — 채점을 시작하려면 하나 만드세요.",
       "noGrades": "산출된 성적을 보려면 점수를 입력하세요.",
@@ -7907,6 +7909,11 @@
       "copyFailed": "링크를 복사하지 못했습니다 — 직접 선택하여 복사할 수 있습니다"
     },
     "calendar": {
+      "previousMonth": "이전 달",
+      "nextMonth": "다음 달",
+      "upcoming": "다가오는 일정",
+      "empty": "예정된 일정이 없습니다",
+      "emptyBody": "개별화 교육 계획 검토, 수업 및 초대 마감일이 여기에 표시됩니다.",
       "events": [
         {
           "kind": "lessons",
@@ -8154,9 +8161,21 @@
       "school": "학교",
       "schoolValue": "링컨 초등학교",
       "subtitle": "프로필과 교실 환경설정.",
-      "title": "설정"
+      "title": "설정",
+      "email": "이메일",
+      "notConfigured": "설정되지 않음",
+      "notAssigned": "배정되지 않음"
     },
     "students": {
+      "addLearner": "학습자 추가",
+      "goals": "목표",
+      "enrollment": "등록 정보",
+      "parent": "보호자",
+      "sources": {
+        "classroom": "학군",
+        "parent_invite": "보호자 초대",
+        "both": "학군 및 보호자"
+      },
       "colActive": "마지막 활동",
       "colIep": "IEP",
       "colMastery": "숙달도",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "열기",
       "subtitle": "2학년 명단 · 학습자 {count}명",
-      "title": "학생"
+      "title": "학생",
+      "provision": {
+        "back": "학생",
+        "title": "학습자 추가",
+        "description": "학습자를 등록하고 보호자를 초대하여 초기 설정을 완료하세요. 학습자는 담당 명단에 자동으로 추가됩니다."
+      }
     },
     "syllabus": {
       "aligned": "정렬됨",

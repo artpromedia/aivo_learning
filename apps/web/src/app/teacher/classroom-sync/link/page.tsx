@@ -1,5 +1,8 @@
 "use client";
 
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+
+
 import { Suspense } from "react";
 import { SyllabusLinkFlow } from "@/components/teacher/classroom-sync/SyllabusLinkFlow";
 
@@ -7,7 +10,7 @@ import { SyllabusLinkFlow } from "@/components/teacher/classroom-sync/SyllabusLi
 export default function SyllabusLinkPage() {
   return (
     <Suspense fallback={null}>
-      <SyllabusLinkFlow />
+      <TeacherSurface><SyllabusLinkFlow /></TeacherSurface>
     </Suspense>
   );
 }

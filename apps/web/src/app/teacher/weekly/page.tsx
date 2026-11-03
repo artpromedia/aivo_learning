@@ -1,5 +1,7 @@
 "use client";
 
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+import { TeacherPageHeader, TeacherSection, TeacherStateFrame } from "@/components/teacher/ui/TeacherPage";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
@@ -39,40 +41,37 @@ export default function TeacherWeeklyPage() {
     [active?.id],
   );
 
-  if (contexts.status === "loading") return <Loading label={t("title")} />;
+  if (contexts.status === "loading") return <TeacherSurface><TeacherPageHeader title={t("title")} description={t("lead")} /><TeacherStateFrame><Loading label={t("title")} /></TeacherStateFrame></TeacherSurface>;
   if (contexts.status === "error") {
     return (
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <TeacherSurface>
+        <TeacherPageHeader title={t("title")} description={t("lead")} />
         <div className="mt-6 max-w-xl">
           <ErrorState onRetry={contexts.reload} />
         </div>
-      </div>
+      </TeacherSurface>
     );
   }
   if (list.length === 0) {
     return (
-      <div className="mx-auto max-w-xl py-8">
-        <EmptyState title={t("noContextsTitle")} body={t("noContextsBody")} />
-      </div>
+      <TeacherSurface className="max-w-3xl space-y-5 py-6"><TeacherPageHeader title={t("title")} description={t("lead")} />
+        <EmptyState title={t("noContextsTitle")} body={t("noContextsBody")} variant="compact" />
+      </TeacherSurface>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <header>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-sm leading-5 text-muted-strong">{t("lead")}</p>
-      </header>
+    <TeacherSurface className="space-y-5">
+      <TeacherPageHeader title={t("title")} description={t("lead")} />
 
-      <LearningContextPicker contexts={list} selectedId={active?.id ?? null} onSelect={setSelected} />
+      <TeacherSection><LearningContextPicker contexts={list} selectedId={active?.id ?? null} onSelect={setSelected} /></TeacherSection>
 
       {active && (
         <>
           {/* key= remounts on context switch: drafts NEVER carry across children. */}
           <WeeklyPlanUpload key={active.id} context={active} onSaved={() => plans.reload()} />
 
-          <section aria-labelledby="weekly-list-title" className="space-y-2">
+          <section aria-labelledby="weekly-list-title" className="space-y-3 rounded-md border border-default bg-card p-4 sm:p-5">
             <h2 id="weekly-list-title" className="text-base font-bold text-ink">
               {t("listTitle")}
             </h2>
@@ -104,6 +103,6 @@ export default function TeacherWeeklyPage() {
             })()}
         </>
       )}
-    </div>
+    </TeacherSurface>
   );
 }

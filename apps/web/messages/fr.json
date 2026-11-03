@@ -7758,7 +7758,8 @@
       "gradebook": "Carnet de notes",
       "quizzes": "Quiz",
       "classroomSync": "Synchro classe",
-      "reviewQueue": "File de révision"
+      "reviewQueue": "File de révision",
+      "messagesSubtitle": "Échangez avec les familles des élèves de votre classe."
     },
     "assignments": {
       "addCategory": "Ajouter une catégorie",
@@ -7768,6 +7769,7 @@
       "enterScores": "Saisir les notes",
       "gradesTitle": "Notes",
       "maxPoints": "Points max",
+      "pointsValue": "{points} points attribués",
       "newAssignment": "Nouveau devoir",
       "noAssignments": "Aucun devoir pour l'instant — créez-en un pour commencer à noter.",
       "noGrades": "Saisissez des notes pour voir les notes calculées.",
@@ -7907,6 +7909,11 @@
       "copyFailed": "Impossible de copier le lien — vous pouvez le sélectionner et le copier manuellement"
     },
     "calendar": {
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "upcoming": "À venir",
+      "empty": "Aucun événement prévu",
+      "emptyBody": "Les révisions du PEI, les leçons et les échéances des invitations apparaîtront ici.",
       "events": [
         {
           "kind": "leçons",
@@ -8154,9 +8161,21 @@
       "school": "École",
       "schoolValue": "École élémentaire Lincoln",
       "subtitle": "Votre profil et vos préférences de classe.",
-      "title": "Paramètres"
+      "title": "Paramètres",
+      "email": "E-mail",
+      "notConfigured": "Non configuré",
+      "notAssigned": "Non attribué"
     },
     "students": {
+      "addLearner": "Ajouter un élève",
+      "goals": "Objectifs",
+      "enrollment": "Inscription",
+      "parent": "Parent ou responsable",
+      "sources": {
+        "classroom": "District scolaire",
+        "parent_invite": "Invitation parentale",
+        "both": "District + parent"
+      },
       "colActive": "Dernière activité",
       "colIep": "IEP",
       "colMastery": "Maîtrise",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "Ouvrir",
       "subtitle": "Votre liste de CE1 · {count} apprenants",
-      "title": "Élèves"
+      "title": "Élèves",
+      "provision": {
+        "back": "Élèves",
+        "title": "Ajouter un élève",
+        "description": "Créez un élève et invitez son responsable légal à terminer l’inscription. L’élève rejoint automatiquement les élèves dont vous assurez le suivi."
+      }
     },
     "syllabus": {
       "aligned": "Aligné",

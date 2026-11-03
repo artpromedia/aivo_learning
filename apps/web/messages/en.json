@@ -8114,7 +8114,8 @@
       "reports": "Reports",
       "settings": "Settings",
       "classroomSync": "Classroom Sync",
-      "reviewQueue": "Review queue"
+      "reviewQueue": "Review queue",
+      "messagesSubtitle": "Message the families of students in your class."
     },
     "assignments": {
       "title": "Assignments & grades",
@@ -8128,6 +8129,7 @@
       "gradesTitle": "Grades",
       "noGrades": "Enter some scores to see computed grades.",
       "maxPoints": "Max points",
+      "pointsValue": "{points} points",
       "dueDate": "Due date",
       "category": "Category",
       "saveScores": "Save scores",
@@ -8372,6 +8374,15 @@
       "openStudents": "Open students"
     },
     "students": {
+      "addLearner": "Add learner",
+      "goals": "Goals",
+      "enrollment": "Enrollment",
+      "parent": "Parent",
+      "sources": {
+        "classroom": "District",
+        "parent_invite": "Parent invite",
+        "both": "District + Parent"
+      },
       "title": "Students",
       "subtitle": "Your Grade 2 roster · {count} learners",
       "colStudent": "Student",
@@ -8383,7 +8394,12 @@
       "open": "Open",
       "empty": "No students yet",
       "emptyBody": "Students appear here once they’re enrolled in your class.",
-      "errorTitle": "We couldn’t load your roster"
+      "errorTitle": "We couldn’t load your roster",
+      "provision": {
+        "back": "Students",
+        "title": "Add a learner",
+        "description": "Provision a learner and invite their guardian to complete onboarding. The learner joins your caseload automatically."
+      }
     },
     "iep": {
       "title": "Develop IEP · {name}",
@@ -8478,6 +8494,11 @@
       "errorTitle": "We couldn’t load reports"
     },
     "calendar": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "upcoming": "Upcoming",
+      "empty": "Nothing scheduled",
+      "emptyBody": "IEP reviews, lessons, and invite deadlines will appear here.",
       "title": "Calendar",
       "subtitle": "Lessons, IEP meetings, and key school dates.",
       "weekdays": [
@@ -8540,7 +8561,10 @@
       "iepReminderTitle": "IEP review reminders",
       "iepReminderBody": "Alert me 7 days before a review is due.",
       "billingTitle": "Billing",
-      "billingBody": "Your Aivo seats are funded by Lincoln District. There’s no billing to manage from your account — reach your district admin for licensing questions."
+      "billingBody": "Your Aivo seats are funded by Lincoln District. There’s no billing to manage from your account — reach your district admin for licensing questions.",
+      "email": "Email",
+      "notConfigured": "Not configured",
+      "notAssigned": "Not assigned"
     },
     "invite": {
       "title": "Invite a parent",

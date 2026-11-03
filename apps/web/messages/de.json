@@ -7758,7 +7758,8 @@
       "gradebook": "Notenbuch",
       "quizzes": "Quizze",
       "classroomSync": "Klassen-Sync",
-      "reviewQueue": "Review-Warteschlange"
+      "reviewQueue": "Review-Warteschlange",
+      "messagesSubtitle": "Schreiben Sie den Familien der Schülerinnen und Schüler Ihrer Klasse."
     },
     "assignments": {
       "addCategory": "Kategorie hinzufügen",
@@ -7768,6 +7769,7 @@
       "enterScores": "Punkte eingeben",
       "gradesTitle": "Noten",
       "maxPoints": "Maximale Punktzahl",
+      "pointsValue": "{points} Punkte",
       "newAssignment": "Neue Aufgabe",
       "noAssignments": "Noch keine Aufgaben – erstellen Sie eine, um mit der Benotung zu beginnen.",
       "noGrades": "Geben Sie Punkte ein, um berechnete Noten zu sehen.",
@@ -7907,6 +7909,11 @@
       "copyFailed": "Der Link konnte nicht kopiert werden — Sie können ihn markieren und manuell kopieren"
     },
     "calendar": {
+      "previousMonth": "Vorheriger Monat",
+      "nextMonth": "Nächster Monat",
+      "upcoming": "Demnächst",
+      "empty": "Keine Termine geplant",
+      "emptyBody": "Hier erscheinen Förderplanbesprechungen, Unterrichtsstunden und Einladungsfristen.",
       "events": [
         {
           "kind": "lessons",
@@ -8154,9 +8161,21 @@
       "school": "Schule",
       "schoolValue": "Lincoln-Grundschule",
       "subtitle": "Ihr Profil und Ihre Klasseneinstellungen.",
-      "title": "Einstellungen"
+      "title": "Einstellungen",
+      "email": "E-Mail",
+      "notConfigured": "Nicht konfiguriert",
+      "notAssigned": "Nicht zugewiesen"
     },
     "students": {
+      "addLearner": "Lernende hinzufügen",
+      "goals": "Ziele",
+      "enrollment": "Einschreibung",
+      "parent": "Elternteil",
+      "sources": {
+        "classroom": "Schulbezirk",
+        "parent_invite": "Einladung der Eltern",
+        "both": "Schulbezirk + Eltern"
+      },
       "colActive": "Zuletzt aktiv",
       "colIep": "IEP",
       "colMastery": "Beherrschung",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "Öffnen",
       "subtitle": "Ihre Klassenliste für Klasse 2 · {count} Lernende",
-      "title": "Schüler"
+      "title": "Schüler",
+      "provision": {
+        "back": "Schüler",
+        "title": "Einen Lernenden hinzufügen",
+        "description": "Legen Sie einen Lernenden an und laden Sie dessen Sorgeberechtigten ein, die Einrichtung abzuschließen. Der Lernende wird automatisch Ihrer Betreuungsliste hinzugefügt."
+      }
     },
     "syllabus": {
       "aligned": "Ausgerichtet",

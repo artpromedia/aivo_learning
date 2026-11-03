@@ -1,3 +1,4 @@
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { TeacherImplementationInbox } from "@/components/staff-iep/implement/TeacherImplementationInbox";
 
 /**
@@ -8,5 +9,5 @@ import { TeacherImplementationInbox } from "@/components/staff-iep/implement/Tea
  * page never shows a learner the teacher no longer teaches.
  */
 export default function TeacherImplementationPage() {
-  return <TeacherImplementationInbox />;
+  return <TeacherSurface><TeacherImplementationInbox /></TeacherSurface>;
 }

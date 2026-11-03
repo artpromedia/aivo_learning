@@ -7758,7 +7758,8 @@
       "gradebook": "Libro de calificaciones",
       "quizzes": "Cuestionarios",
       "classroomSync": "Sincronización de aula",
-      "reviewQueue": "Cola de revisión"
+      "reviewQueue": "Cola de revisión",
+      "messagesSubtitle": "Envía mensajes a las familias de los estudiantes de tu clase."
     },
     "assignments": {
       "addCategory": "Agregar categoría",
@@ -7768,6 +7769,7 @@
       "enterScores": "Ingresar puntuaciones",
       "gradesTitle": "Calificaciones",
       "maxPoints": "Puntos máximos",
+      "pointsValue": "{points} puntos",
       "newAssignment": "Nueva tarea",
       "noAssignments": "Aún no hay tareas: crea una para empezar a calificar.",
       "noGrades": "Ingresa algunas puntuaciones para ver las calificaciones calculadas.",
@@ -7907,6 +7909,11 @@
       "copyFailed": "No se pudo copiar el enlace: puedes seleccionarlo y copiarlo manualmente"
     },
     "calendar": {
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "upcoming": "Próximos eventos",
+      "empty": "No hay eventos programados",
+      "emptyBody": "Aquí aparecerán las revisiones del PEI, las lecciones y los plazos de las invitaciones.",
       "events": [
         {
           "kind": "lecciones",
@@ -8154,9 +8161,21 @@
       "school": "Escuela",
       "schoolValue": "Primaria Lincoln",
       "subtitle": "Tu perfil y las preferencias del aula.",
-      "title": "Configuración"
+      "title": "Configuración",
+      "email": "Correo electrónico",
+      "notConfigured": "Sin configurar",
+      "notAssigned": "Sin asignar"
     },
     "students": {
+      "addLearner": "Añadir estudiante",
+      "goals": "Objetivos",
+      "enrollment": "Inscripción",
+      "parent": "Madre o padre",
+      "sources": {
+        "classroom": "Distrito",
+        "parent_invite": "Invitación familiar",
+        "both": "Distrito + familia"
+      },
       "colActive": "Última actividad",
       "colIep": "IEP",
       "colMastery": "Dominio",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "Abrir",
       "subtitle": "Tu lista de 2.º grado · {count} estudiantes",
-      "title": "Estudiantes"
+      "title": "Estudiantes",
+      "provision": {
+        "back": "Estudiantes",
+        "title": "Añadir un estudiante",
+        "description": "Da de alta a un estudiante e invita a su tutor a completar la incorporación. El estudiante se añade automáticamente a tu lista de alumnos."
+      }
     },
     "syllabus": {
       "aligned": "Alineado",

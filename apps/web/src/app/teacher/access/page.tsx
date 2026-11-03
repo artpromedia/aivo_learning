@@ -1,4 +1,5 @@
-import { EmptyState } from "@/components/states/EmptyState";
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+import { TeacherPageHeader, TeacherStatePanel, TEACHER_SECONDARY_BUTTON } from "@/components/teacher/ui/TeacherPage";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
@@ -11,12 +12,13 @@ export default async function TeacherAccessPage({
   const t = await getTranslations("d1Routes.teacherAccess");
   const common = await getTranslations("common");
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <EmptyState
+    <TeacherSurface className="max-w-3xl space-y-5 py-6">
+      <TeacherPageHeader title={common("states.deniedTitle")} />
+      <TeacherStatePanel kind="denied"
         title={common("states.deniedTitle")}
         body={t("body", { learner: params.learner ?? common("aLearner"), grant: params.grant ?? common("aLearner") })}
+        action={<Link href="/teacher/students" className={TEACHER_SECONDARY_BUTTON}>{t("recovery")}</Link>}
       />
-      <Link href="/teacher/students" className="font-bold text-primary">{t("recovery")}</Link>
-    </div>
+    </TeacherSurface>
   );
 }

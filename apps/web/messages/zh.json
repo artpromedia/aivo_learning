@@ -7758,7 +7758,8 @@
       "gradebook": "成绩册",
       "quizzes": "测验",
       "classroomSync": "课堂同步",
-      "reviewQueue": "审阅队列"
+      "reviewQueue": "审阅队列",
+      "messagesSubtitle": "向班级学生的家人发送消息。"
     },
     "assignments": {
       "addCategory": "添加类别",
@@ -7768,6 +7769,7 @@
       "enterScores": "输入分数",
       "gradesTitle": "成绩",
       "maxPoints": "满分",
+      "pointsValue": "{points} 分",
       "newAssignment": "新建作业",
       "noAssignments": "暂无作业——创建一个以开始评分。",
       "noGrades": "输入一些分数以查看计算出的成绩。",
@@ -7907,6 +7909,11 @@
       "copyFailed": "无法复制链接——您可以手动选中并复制"
     },
     "calendar": {
+      "previousMonth": "上个月",
+      "nextMonth": "下个月",
+      "upcoming": "即将到来",
+      "empty": "暂无安排",
+      "emptyBody": "个别化教育计划评审、课程和邀请截止日期将在此处显示。",
       "events": [
         {
           "kind": "lessons",
@@ -8154,9 +8161,21 @@
       "school": "学校",
       "schoolValue": "林肯小学",
       "subtitle": "您的个人资料和班级偏好设置。",
-      "title": "设置"
+      "title": "设置",
+      "email": "电子邮件",
+      "notConfigured": "未配置",
+      "notAssigned": "未分配"
     },
     "students": {
+      "addLearner": "添加学生",
+      "goals": "目标",
+      "enrollment": "入学信息",
+      "parent": "家长",
+      "sources": {
+        "classroom": "学区",
+        "parent_invite": "家长邀请",
+        "both": "学区及家长"
+      },
       "colActive": "最近活跃",
       "colIep": "IEP",
       "colMastery": "掌握程度",
@@ -8168,7 +8187,12 @@
       "iepYes": "IEP",
       "open": "打开",
       "subtitle": "您的二年级花名册 · {count} 名学习者",
-      "title": "学生"
+      "title": "学生",
+      "provision": {
+        "back": "学生",
+        "title": "添加一名学生",
+        "description": "为学生开通账户，并邀请其监护人完成初始设置。学生会自动加入您负责的学生名单。"
+      }
     },
     "syllabus": {
       "aligned": "已对齐",

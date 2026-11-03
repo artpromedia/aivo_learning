@@ -1,3 +1,4 @@
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { TeacherLearnerImplementation } from "@/components/staff-iep/implement/TeacherLearnerImplementation";
 
 /**
@@ -10,5 +11,5 @@ import { TeacherLearnerImplementation } from "@/components/staff-iep/implement/T
  */
 export default async function TeacherLearnerImplementationPage({ params }: { params: Promise<{ learnerId: string }> }) {
   const { learnerId } = await params;
-  return <TeacherLearnerImplementation learnerId={learnerId} />;
+  return <TeacherSurface><TeacherLearnerImplementation learnerId={learnerId} /></TeacherSurface>;
 }
