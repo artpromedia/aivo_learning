@@ -23,6 +23,7 @@ import {
   campusKeyFilter,
   enqueueAdaptiveEvent,
   tenantCampusFilter,
+  campusLearnerFilter,
 } from "@aivo/db";
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, notExists, or, sql } from "drizzle-orm";
 import { createCounter } from "@aivo/observability";
@@ -266,7 +267,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               createdAt: learners.createdAt,
             })
             .from(learners)
-            .where(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId)),
+            .where(campusLearnerFilter(ctx)),
         ),
         attempt(() =>
           db
@@ -301,36 +302,27 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               startedAt: lessonSessions.startedAt,
             })
             .from(lessonSessions);
-          // Sessions are tenant-keyed; a multi-campus tenant narrows them to
-          // this campus through learner membership.
-          return ctx.singleCampusTenant
-            ? base.where(
-                and(eq(lessonSessions.tenantId, ctx.tenantId), gte(lessonSessions.startedAt, termSince)),
-              )
-            : base
-                .innerJoin(learners, eq(lessonSessions.learnerId, learners.id))
-                .where(
-                  and(
-                    eq(lessonSessions.tenantId, ctx.tenantId),
-                    gte(lessonSessions.startedAt, termSince),
-                    campusKeyFilter(ctx, learners.schoolId),
-                  ),
-                );
+          // Sessions are tenant-keyed; they are narrowed to the campus's
+          // learners through learner membership — always, so a learner
+          // released from the district (round 2 / R) never counts, even on
+          // a single-campus tenant.
+          return base
+            .innerJoin(learners, eq(lessonSessions.learnerId, learners.id))
+            .where(
+              and(
+                eq(lessonSessions.tenantId, ctx.tenantId),
+                gte(lessonSessions.startedAt, termSince),
+                campusLearnerFilter(ctx),
+              ),
+            );
         }),
         attempt(() => {
           const base = db
             .select({ learnerId: gradebookEntries.learnerId, masteryScore: gradebookEntries.masteryScore })
             .from(gradebookEntries);
-          return ctx.singleCampusTenant
-            ? base.where(eq(gradebookEntries.tenantId, ctx.tenantId))
-            : base
-                .innerJoin(learners, eq(gradebookEntries.learnerId, learners.id))
-                .where(
-                  and(
-                    eq(gradebookEntries.tenantId, ctx.tenantId),
-                    campusKeyFilter(ctx, learners.schoolId),
-                  ),
-                );
+          return base
+            .innerJoin(learners, eq(gradebookEntries.learnerId, learners.id))
+            .where(and(eq(gradebookEntries.tenantId, ctx.tenantId), campusLearnerFilter(ctx)));
         }),
         // IEP read model: learners-with-IEPs + active goal count + the
         // upcoming review deadlines + REAL window counts (redesign Phase 8:
@@ -352,12 +344,12 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .select({ learnerId: iepProfiles.learnerId })
               .from(iepProfiles)
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
-              .where(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId)),
+              .where(campusLearnerFilter(ctx)),
             db
               .select({ count: count() })
               .from(iepGoals)
               .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
-              .where(and(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId), eq(iepGoals.status, "active"))),
+              .where(and(campusLearnerFilter(ctx), eq(iepGoals.status, "active"))),
             db
               .select({
                 learnerId: iepProfiles.learnerId,
@@ -369,7 +361,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
@@ -385,7 +377,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   eq(iepProfiles.lifecycleState, "finalised"),
                 ),
               ),
@@ -396,7 +388,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
@@ -410,7 +402,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, now),
@@ -424,7 +416,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, now),
@@ -438,7 +430,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, now),
@@ -507,7 +499,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
                   eq(caseloadAssignments.tenantId, ctx.tenantId),
                   eq(caseloadAssignments.status, "active"),
                   isNull(users.deactivatedAt),
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                 ),
               )
               .orderBy(asc(users.name), asc(learners.name))
@@ -542,7 +534,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(interventions.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   eq(interventions.status, "active"),
                 ),
               )
@@ -554,7 +546,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(interventions.learnerId, learners.id))
               .where(
                 and(
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                   eq(interventions.status, "active"),
                 ),
               ),
@@ -569,7 +561,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           // Reused twice below: once counted (unbounded), once previewed
           // (bounded list the resend-consent action needs REAL ids from).
           const consentGapWhere = and(
-            tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+            campusLearnerFilter(ctx),
             eq(iepProfiles.lifecycleState, "finalised"),
             isNotNull(learners.userId),
             notExists(
@@ -599,7 +591,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .from(consentRecords)
               .innerJoin(users, eq(consentRecords.childId, users.id))
               .innerJoin(learners, eq(learners.userId, users.id))
-              .where(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId))
+              .where(campusLearnerFilter(ctx))
               .orderBy(desc(consentRecords.grantedAt))
               .limit(CONSENT_ROW_LIMIT),
             // Consent GAPS (redesign follow-up): real unbounded COUNT of
@@ -1411,7 +1403,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         eq(caseloadAssignments.tenantId, ctx.tenantId),
         eq(caseloadAssignments.therapistUserId, therapistId),
         eq(caseloadAssignments.status, "active"),
-        tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+        campusLearnerFilter(ctx),
       );
       const [totalRow] = await db
         .select({ count: count() })

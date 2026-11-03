@@ -1,7 +1,8 @@
 import { RoleTaskInputError } from "../lib/role-task-page.js";
 import { FastifyInstance, FastifyRequest } from "fastify";
 import { asc, eq, and, gte, inArray, lt, desc, sql } from "drizzle-orm";
-import { learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
+import { learners, brainStates, iepGoals, learnerTherapists, therapyGoals, therapySessionNoteEntries, therapySessions } from "@aivo/db";
+import { readIdempotencyKey, runReceipted, sendReceipted, ReceiptedConflict } from "../lib/mobile-receipt.js";
 import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
 import {
   authorizeLearnerRead,
@@ -12,6 +13,7 @@ import {
   PROGRESS_READ,
   THERAPIST_CASELOAD_READ,
   THERAPY_GOALS_READ,
+  THERAPY_GOAL_CONTRIBUTE,
   THERAPY_SESSIONS_READ,
 } from "../lib/learner-read-access.js";
 import {
@@ -21,6 +23,8 @@ import {
   getTherapistSessionNotesSchema,
   getTherapistTodaySchema,
   postTherapistSessionNoteSchema,
+  postTherapistGoalSchema,
+  patchTherapistGoalSchema,
 } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { insufficientEvidence, measureMastery } from "../lib/mastery.js";
@@ -600,6 +604,204 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     });
   });
 
+  // ── C8 TherapistGoals: goal create / update (receipted, idempotency-keyed) ──
+  //
+  // Authority is the canonical care-team write policy THERAPY_GOAL_CONTRIBUTE
+  // (`therapist.goals.write`, clinical sensitivity, teachers excluded) — the
+  // same decision POST /api/family/therapy-goals uses — denied with its typed
+  // reason code. Tenant and actor come from the session only. Every write
+  // needs an Idempotency-Key and answers an OperationReceipt; an update needs
+  // the goal's `expectedUpdatedAt` and a stale one is 409
+  // `goal_version_conflict` carrying the current goal (never applied over a
+  // newer version). Nothing invents progress: a new goal's progress is null.
+  const GOAL_STATUSES = new Set(["active", "completed"]);
+  const GOAL_TEXT_MAX = 2000;
+  const GOAL_FIELD_MAX = 255;
+
+  function therapyGoalView(row: typeof therapyGoals.$inferSelect) {
+    return {
+      id: row.id,
+      learnerId: row.learnerId,
+      title: row.goalText,
+      area: row.domain ?? null,
+      baseline: row.baseline ?? null,
+      targetCriteria: row.targetCriteria ?? null,
+      currentProgress: row.currentProgress ?? null,
+      status: row.status ?? "active",
+      createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : null,
+      updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null,
+    };
+  }
+
+  type GoalFields = { goalText?: string; domain?: string | null; baseline?: string | null; targetCriteria?: string | null; currentProgress?: string | null; status?: string };
+
+  /** Closed-shape body validation; returns the parsed fields or a 422 body. */
+  function parseGoalFields(body: Record<string, unknown>, opts: { create: boolean }): { ok: true; fields: GoalFields } | { ok: false; error: Record<string, unknown> } {
+    const allowed = new Set(["goalText", "domain", "baseline", "targetCriteria", "currentProgress", "status", "expectedUpdatedAt", "operationId", "requestId"]);
+    for (const k of Object.keys(body)) {
+      if (!allowed.has(k)) return { ok: false, error: { error: "validation", code: "unknown_field", field: k } };
+    }
+    const fields: GoalFields = {};
+    if (body.goalText !== undefined || opts.create) {
+      const text = typeof body.goalText === "string" ? body.goalText.trim() : "";
+      if (!text || text.length > GOAL_TEXT_MAX) return { ok: false, error: { error: "validation", code: "invalid_goal_text", max: GOAL_TEXT_MAX } };
+      fields.goalText = text;
+    }
+    for (const k of ["domain", "baseline", "targetCriteria", "currentProgress"] as const) {
+      const v = body[k];
+      if (v === undefined) continue;
+      if (v !== null && (typeof v !== "string" || v.length > GOAL_FIELD_MAX)) {
+        return { ok: false, error: { error: "validation", code: `invalid_${k}`, max: GOAL_FIELD_MAX } };
+      }
+      fields[k] = typeof v === "string" && v.trim() ? v.trim() : null;
+    }
+    if (body.status !== undefined) {
+      if (typeof body.status !== "string" || !GOAL_STATUSES.has(body.status)) {
+        return { ok: false, error: { error: "validation", code: "invalid_status", allowed: [...GOAL_STATUSES] } };
+      }
+      fields.status = body.status;
+    }
+    if (opts.create && fields.status === undefined) fields.status = "active";
+    return { ok: true, fields };
+  }
+
+  async function authorizeGoalWrite(claims: AuthUser, learnerId: string, reply: any): Promise<boolean> {
+    if (!isUuid(learnerId)) {
+      reply.code(404).send({ error: "learner_not_found", code: "learner_not_found" });
+      return false;
+    }
+    let decision: Awaited<ReturnType<typeof authorizeLearnerRead>>;
+    try {
+      decision = await authorizeLearnerRead(db, claims, learnerId, THERAPY_GOAL_CONTRIBUTE);
+    } catch {
+      reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+      return false;
+    }
+    if (!decision.allow) {
+      sendLearnerReadDenied(reply, decision);
+      return false;
+    }
+    return true;
+  }
+
+  app.post("/api/family/therapist/goals/:learnerId", { schema: postTherapistGoalSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    reply.header("cache-control", "private, no-store");
+    const { learnerId } = request.params as { learnerId: string };
+    const key = readIdempotencyKey(request, reply, { required: true });
+    if (key === undefined) return;
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    if (typeof body !== "object" || Array.isArray(body)) return reply.code(422).send({ error: "validation", code: "invalid_body" });
+    const parsed = parseGoalFields(body, { create: true });
+    if (!parsed.ok) return reply.code(422).send(parsed.error);
+    if (!(await authorizeGoalWrite(claims, learnerId, reply))) return;
+    const fields = parsed.fields;
+    return sendReceipted(request, reply, () =>
+      runReceipted({
+        db,
+        request,
+        claims,
+        route: "POST /api/family/therapist/goals/:learnerId",
+        idempotencyKey: key,
+        requestFacts: { learnerId, fields },
+        capability: "therapist.goal.create",
+        resourceType: "therapy_goal",
+        learnerId,
+        auditEventType: "THERAPY_GOAL_CREATED",
+        auditDetails: () => ({ fields: Object.keys(fields).sort() }),
+        actionLabel: "Therapy goal created",
+        resourceIdOf: (row: typeof therapyGoals.$inferSelect) => row.id,
+        successStatus: 201,
+        mutate: async (tx) => {
+          const [link] = await tx
+            .select({ id: learnerTherapists.id })
+            .from(learnerTherapists)
+            .where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.therapistUserId, claims.sub), eq(learnerTherapists.status, "ACCEPTED")))
+            .limit(1);
+          const now = new Date();
+          const [row] = await tx
+            .insert(therapyGoals)
+            .values({
+              tenantId: claims.tenantId,
+              learnerId,
+              therapistId: link?.id ?? null,
+              goalText: fields.goalText!,
+              domain: fields.domain ?? null,
+              baseline: fields.baseline ?? null,
+              targetCriteria: fields.targetCriteria ?? null,
+              currentProgress: fields.currentProgress ?? null,
+              status: fields.status ?? "active",
+              createdAt: now,
+              updatedAt: now,
+            })
+            .returning();
+          return row;
+        },
+        respond: (row, receipt) => ({ goal: therapyGoalView(row), receipt }),
+      }),
+    );
+  });
+
+  app.patch("/api/family/therapist/goals/:learnerId/:goalId", { schema: patchTherapistGoalSchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    reply.header("cache-control", "private, no-store");
+    const { learnerId, goalId } = request.params as { learnerId: string; goalId: string };
+    const key = readIdempotencyKey(request, reply, { required: true });
+    if (key === undefined) return;
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    if (typeof body !== "object" || Array.isArray(body)) return reply.code(422).send({ error: "validation", code: "invalid_body" });
+    const expected = typeof body.expectedUpdatedAt === "string" ? new Date(body.expectedUpdatedAt) : null;
+    if (!expected || !Number.isFinite(expected.getTime())) {
+      return reply.code(422).send({ error: "validation", code: "expected_updated_at_required" });
+    }
+    const parsed = parseGoalFields(body, { create: false });
+    if (!parsed.ok) return reply.code(422).send(parsed.error);
+    if (Object.keys(parsed.fields).length === 0) return reply.code(422).send({ error: "validation", code: "no_changes" });
+    if (!(await authorizeGoalWrite(claims, learnerId, reply))) return;
+    if (!isUuid(goalId)) return reply.code(404).send({ error: "goal_not_found", code: "goal_not_found" });
+    const fields = parsed.fields;
+    return sendReceipted(request, reply, () =>
+      runReceipted({
+        db,
+        request,
+        claims,
+        route: "PATCH /api/family/therapist/goals/:learnerId/:goalId",
+        idempotencyKey: key,
+        requestFacts: { learnerId, goalId, expectedUpdatedAt: expected.toISOString(), fields },
+        capability: "therapist.goal.update",
+        resourceType: "therapy_goal",
+        learnerId,
+        auditEventType: "THERAPY_GOAL_UPDATED",
+        auditDetails: () => ({ fields: Object.keys(fields).sort() }),
+        actionLabel: "Therapy goal updated",
+        resourceIdOf: (row: typeof therapyGoals.$inferSelect) => row.id,
+        successStatus: 200,
+        mutate: async (tx) => {
+          const scope = and(eq(therapyGoals.id, goalId), eq(therapyGoals.learnerId, learnerId), eq(therapyGoals.tenantId, claims.tenantId));
+          const [current] = await tx.select().from(therapyGoals).where(scope).limit(1);
+          if (!current) throw new ReceiptedConflict(404, { error: "goal_not_found", code: "goal_not_found" });
+          const [row] = await tx
+            .update(therapyGoals)
+            .set({ ...fields, updatedAt: new Date() })
+            .where(and(scope, sql`date_trunc('milliseconds', ${therapyGoals.updatedAt}) = ${expected.toISOString()}::timestamp`))
+            .returning();
+          if (!row) {
+            throw new ReceiptedConflict(409, {
+              error: "goal_version_conflict",
+              code: "goal_version_conflict",
+              retryable: false,
+              current: therapyGoalView(current),
+            });
+          }
+          return row;
+        },
+        respond: (row, receipt) => ({ goal: therapyGoalView(row), receipt }),
+      }),
+    );
+  });
+
   // Therapy sessions across the caseload → frontend Session[] (listTherapySessions).
   app.get("/api/family/therapist/sessions", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
@@ -630,7 +832,29 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     // focused on "Speech & Language", whatever the record said. An OT's
     // session was presented to a clinician as speech therapy.
     const projected = await projectSessions(rows, claims.tenantId ?? null);
+    // C8 TherapistSessions (additive): the note-of-record revision per
+    // session, so an offline composer can send it back as `baseVersion` and
+    // get a typed 409 `version_conflict` instead of amending over a newer
+    // note. null = no filed note yet (the first final needs no baseVersion).
+    const noteVersionBySession = new Map<string, number>();
+    if (projected.length > 0) {
+      const versions = await db
+        .select({
+          sessionId: therapySessionNoteEntries.sessionId,
+          version: sql<number>`max(${therapySessionNoteEntries.version})::int`,
+        })
+        .from(therapySessionNoteEntries)
+        .where(
+          and(
+            inArray(therapySessionNoteEntries.sessionId, projected.map((p) => p.id)),
+            sql`${therapySessionNoteEntries.state} in ('final', 'amended')`,
+          ),
+        )
+        .groupBy(therapySessionNoteEntries.sessionId);
+      for (const v of versions) noteVersionBySession.set(v.sessionId, Number(v.version));
+    }
     return projected.map((p) => ({
+      noteVersion: noteVersionBySession.get(p.id) ?? null,
       id: p.id,
       learnerId: p.learnerId,
       title: p.discipline ? `${p.discipline} session` : "Therapy session",
@@ -688,7 +912,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     if (!body.sessionId) return reply.code(400).send({ error: "sessionId is required" });
     // A malformed id names no session. Answered like an unknown one, rather
     // than letting the uuid cast fail inside the query as a 500.
-    if (!isUuid(body.sessionId)) return reply.code(404).send({ error: "session_not_found" });
+    if (!isUuid(body.sessionId)) return reply.code(404).send({ error: "session_not_found", code: "session_not_found" });
     if (typeof body.body !== "string" || !body.body.trim()) {
       return reply.code(400).send({ error: "body is required" });
     }
@@ -741,13 +965,15 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
 
     if (!result.ok) {
       if (result.code === "session_not_found") {
-        return reply.code(404).send({ error: "session_not_found" });
+        return reply.code(404).send({ error: "session_not_found", code: "session_not_found" });
       }
       if (result.code === "learner_mismatch") {
         // The editor's context changed after the text was typed. Say which
         // learner the session actually belongs to so the client can ask.
         return reply.code(409).send({
           error: "learner_mismatch",
+          code: "learner_mismatch",
+          retryable: false,
           detail:
             "this note was submitted for a different learner than the session belongs to",
           sessionLearnerId: result.sessionLearnerId,
@@ -756,6 +982,8 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       if (result.code === "version_conflict") {
         return reply.code(409).send({
           error: "version_conflict",
+          code: "version_conflict",
+          retryable: false,
           currentVersion: result.currentVersion,
           currentBody: result.currentBody,
         });
@@ -765,6 +993,8 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
         // client must re-submit this text under a fresh key.
         return reply.code(409).send({
           error: "idempotency_key_conflict",
+          code: "idempotency_key_conflict",
+          retryable: false,
           detail: "this request id was already used for a different note write; nothing was saved",
         });
       }
@@ -776,7 +1006,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
         // can never be stored. Nothing of the note is echoed.
         return reply.code(400).send({ error: "body_contains_unstorable_characters" });
       }
-      return reply.code(403).send({ error: "not_authorized" });
+      return reply.code(403).send({ error: "not_authorized", code: "not_authorized" });
     }
 
     await emitFamilyAudit({

@@ -34,7 +34,11 @@ import {
   recordServiceResponse,
   slaStatusFor,
   computeKpis,
+  pageDsarQueue,
+  summarizeDsarQueue,
   type CreateDsarInput,
+  type DsarEvent,
+  type DsarRequest,
   type DsarStatus,
   type DsarType,
 } from "../../services/dsar-store.js";
@@ -63,7 +67,67 @@ const DSAR_TYPES = new Set<DsarType>([
   "objection",
 ]);
 
-export function registerDsarRoutes(app: FastifyInstance): void {
+const DSAR_STATUSES = new Set<DsarStatus>([
+  "intake",
+  "identity_verification",
+  "assigned",
+  "approved",
+  "fulfilling",
+  "fulfilled",
+  "rejected",
+]);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Queue page cap; also the default page size. */
+export const DSAR_QUEUE_MAX_LIMIT = 200;
+
+function encodeQueueCursor(c: { t: string; i: string; s: string }): string {
+  return Buffer.from(JSON.stringify(c), "utf8").toString("base64url");
+}
+function decodeQueueCursor(raw: string): { t: string; i: string; s: string } | null {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > 400) return null;
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    const iso = (x: unknown) => typeof x === "string" && x.length <= 40 && !Number.isNaN(new Date(x).getTime());
+    if (!v || !iso(v.t) || !iso(v.s) || typeof v.i !== "string" || !UUID_RE.test(v.i)) return null;
+    return { t: new Date(v.t).toISOString(), i: v.i, s: new Date(v.s).toISOString() };
+  } catch {
+    return null;
+  }
+}
+
+/** One operator read to record before a cross-tenant body leaves. */
+export interface DsarReadAudit {
+  actorId: string | null;
+  tenantId: string | null;
+  eventType: string;
+  resourceId: string;
+  details: Record<string, unknown>;
+}
+
+export interface DsarRouteOptions {
+  /**
+   * Durable audit sink for operator reads. Production wires the hash-chained
+   * audit_events append (server.ts); a throw refuses the read with 503.
+   * Without a database (local/test only — the DSAR store itself refuses to
+   * run without one in production) reads are logged, not persisted.
+   */
+  auditRead?: (row: DsarReadAudit) => Promise<void>;
+}
+
+export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptions = {}): void {
+  const auditRead =
+    options.auditRead ??
+    (async (row: DsarReadAudit) => {
+      app.log?.info?.({ event: "dsar_operator_read", ...row }, "DSAR operator read (no durable audit sink)");
+    });
+  const unavailable = (reply: any, reason?: string) =>
+    reply.code(503).send({
+      error: "temporarily_unavailable",
+      code: "temporarily_unavailable",
+      retryable: true,
+      ...(reason ? { reason } : {}),
+    });
+
   // ── Intake ─────────────────────────────────────────────────────────────────
   app.post<{ Body: Partial<CreateDsarInput> & { type?: string } }>(
     "/dsar",
@@ -110,26 +174,136 @@ export function registerDsarRoutes(app: FastifyInstance): void {
   );
 
   // ── Admin queue ──────────────────────────────────────────────────────────────
-  app.get<{ Querystring: { status?: string } }>("/dsar", async (request, reply) => {
+  // C6 (WS3): search + cursor + KPI summary, additive over the legacy
+  // `{ requests, kpis }` body (both unchanged in meaning: `kpis` still
+  // covers the status-filtered scope). Added: `summary` (the whole scope),
+  // `nextCursor`, `total` (matches at the snapshot), `readAt`, `sourceAsOf`.
+  // Without `limit` the page size is 200. A platform admin's read spans
+  // tenants and is audited before the body leaves; a store or audit
+  // failure is 503 temporarily_unavailable, never an empty queue.
+  app.get<{
+    Querystring: { status?: string; type?: string; q?: string; cursor?: string; limit?: string };
+  }>("/dsar", async (request, reply) => {
     const actor = requireDsarProcessor(request, reply);
     if (!actor) return;
-    const status = request.query.status as DsarStatus | undefined;
-    const list = await listDsars({ status, tenantScope: tenantScopeFor(actor) });
+    const query = request.query ?? {};
+    const invalid = (code: string) => reply.code(422).send({ error: code, code });
+    if (query.status !== undefined && !DSAR_STATUSES.has(query.status as DsarStatus)) {
+      return invalid("invalid_status");
+    }
+    if (query.type !== undefined && !DSAR_TYPES.has(query.type as DsarType)) {
+      return invalid("invalid_type");
+    }
+    if (query.q !== undefined && query.q.length > 200) return invalid("invalid_query");
+    let limit = DSAR_QUEUE_MAX_LIMIT;
+    if (query.limit !== undefined) {
+      const n = Number(query.limit);
+      if (!Number.isInteger(n) || n < 1 || n > DSAR_QUEUE_MAX_LIMIT) return invalid("invalid_limit");
+      limit = n;
+    }
     const now = new Date();
-    return {
-      requests: list.map((r) => ({ ...r, sla: slaStatusFor(r, now) })),
-      kpis: computeKpis(list, now),
-    };
+    let snapshotAt = now.toISOString();
+    let after: { createdAt: string; id: string } | undefined;
+    if (query.cursor !== undefined) {
+      const decoded = decodeQueueCursor(query.cursor);
+      if (!decoded) return invalid("invalid_cursor");
+      snapshotAt = decoded.s;
+      after = { createdAt: decoded.t, id: decoded.i };
+    }
+    const status = query.status as DsarStatus | undefined;
+    let body: Record<string, unknown>;
+    try {
+      const scope = tenantScopeFor(actor);
+      const scoped = await listDsars({ tenantScope: scope });
+      const filtered = status ? scoped.filter((r) => r.status === status) : scoped;
+      const page = pageDsarQueue(filtered, {
+        q: query.q,
+        type: query.type as DsarType | undefined,
+        limit,
+        snapshotAt,
+        after,
+      });
+      const summary = summarizeDsarQueue(scoped, now);
+      const last = page.items[page.items.length - 1];
+      body = {
+        requests: page.items.map((r) => ({ ...r, sla: slaStatusFor(r, now) })),
+        kpis: computeKpis(filtered, now),
+        summary,
+        nextCursor:
+          page.hasMore && last ? encodeQueueCursor({ t: last.createdAt, i: last.id, s: snapshotAt }) : null,
+        total: page.total,
+        readAt: now.toISOString(),
+        sourceAsOf: summary.sourceAsOf,
+      };
+    } catch {
+      request.log?.error?.({ event: "dsar_queue_unavailable" }, "DSAR queue read failed");
+      return unavailable(reply);
+    }
+    if (isPlatformAdmin(actor)) {
+      try {
+        await auditRead({
+          actorId: actor.actorId,
+          tenantId: null,
+          eventType: "privacy.request.queue_read",
+          resourceId: "all_tenants",
+          details: {
+            statusFilter: status ?? null,
+            typeFilter: query.type ?? null,
+            searched: Boolean(query.q),
+            returned: (body.requests as unknown[]).length,
+          },
+        });
+      } catch {
+        return unavailable(reply, "audit_unavailable");
+      }
+    }
+    return body;
   });
 
   // ── Detail + timeline + evidence ─────────────────────────────────────────────
+  // C6 (WS3): typed outcomes. An unknown or malformed id is
+  // 404 { code: "privacy_request_not_found" }; a store failure is
+  // 503 { code: "temporarily_unavailable" } — the console can tell "this
+  // request does not exist" from "we could not look". Out-of-scope stays a
+  // 403, now typed. readAt is added; a platform admin's read is audited.
   app.get<{ Params: { id: string } }>("/dsar/:id", async (request, reply) => {
     const actor = requireDsarProcessor(request, reply);
     if (!actor) return;
-    const record = await getDsar(request.params.id);
-    if (!record) return reply.code(404).send({ error: "Not found" });
-    if (!canAccess(actor, record.tenantId)) return reply.code(403).send({ error: "Out of scope" });
-    return { request: record, timeline: await getTimeline(record.id), sla: slaStatusFor(record) };
+    const notFound = () =>
+      reply.code(404).send({ error: "Not found", code: "privacy_request_not_found" });
+    if (!UUID_RE.test(request.params.id)) return notFound();
+    let record: DsarRequest | undefined;
+    let timeline: DsarEvent[] = [];
+    try {
+      record = await getDsar(request.params.id);
+      if (record && canAccess(actor, record.tenantId)) timeline = await getTimeline(record.id);
+    } catch {
+      request.log?.error?.({ event: "dsar_detail_unavailable" }, "DSAR detail read failed");
+      return unavailable(reply);
+    }
+    if (!record) return notFound();
+    if (!canAccess(actor, record.tenantId)) {
+      return reply.code(403).send({ error: "Out of scope", code: "privacy_request_out_of_scope" });
+    }
+    if (isPlatformAdmin(actor)) {
+      try {
+        await auditRead({
+          actorId: actor.actorId,
+          tenantId: record.tenantId,
+          eventType: "privacy.request.detail_read",
+          resourceId: record.id,
+          details: { type: record.type, status: record.status },
+        });
+      } catch {
+        return unavailable(reply, "audit_unavailable");
+      }
+    }
+    return {
+      request: record,
+      timeline,
+      sla: slaStatusFor(record),
+      readAt: new Date().toISOString(),
+    };
   });
 
   app.post<{ Params: { id: string }; Body: { method?: string } }>(

@@ -33,7 +33,13 @@ import {
   appendAudit,
   adminAuditLog,
   districtActivityLog,
+  runAdminOperation,
+  resolvePrincipalDisplayNames,
+  toOperationReceiptWire,
 } from "@aivo/db";
+import { failClosedRead, listReadMeta } from "../lib/read-state.js";
+import { districtOperationActors } from "../lib/district-operations.js";
+import { IDENTITY_SOURCE } from "../lib/staff-invite-operations.js";
 import { Permission } from "@aivo/security";
 import { eq, and, or, ilike, isNull, isNotNull, desc, count, inArray, gte, lt } from "drizzle-orm";
 import crypto from "crypto";
@@ -163,45 +169,8 @@ async function ensureDistrictPermission(
   ) {
     return true;
   }
-  reply.status(403).send({ error: "Forbidden" });
+  reply.status(403).send({ error: "Forbidden", code: "permission_denied" });
   return false;
-}
-
-async function logBoth(
-  db: any,
-  opts: {
-    tenantId: string;
-    action: string;
-    actor: any;
-    resourceId: string;
-    details?: any;
-    ip?: string;
-    ua?: string;
-  },
-) {
-  await appendAudit(db, "district_activity_log", districtActivityLog, {
-    tenantId: opts.tenantId,
-    action: opts.action,
-    actorId: opts.actor.sub,
-    actorName: opts.actor.name || opts.actor.email,
-    onBehalfOfId: null,
-    resourceType: "district_admin_invite",
-    resourceId: opts.resourceId,
-    details: opts.details ?? null,
-  });
-  await appendAudit(db, "admin_audit_log", adminAuditLog, {
-    tenantId: opts.tenantId,
-    action: opts.action,
-    actorId: opts.actor.sub,
-    actorEmail: opts.actor.email,
-    actorRole: opts.actor.role,
-    onBehalfOfId: null,
-    resourceType: "district_admin_invite",
-    resourceId: opts.resourceId,
-    details: opts.details ?? null,
-    ipAddress: opts.ip ?? null,
-    userAgent: opts.ua ?? null,
-  });
 }
 
 export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
@@ -211,9 +180,10 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
   app.get(
     "/api/district/invitations",
     { schema: getDistrictInvitationsSchema },
-    async (req: any, reply: any) => {
+    failClosedRead("district.invitations", async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.DistrictRead))) return;
       const tid = req.tenantId;
+      const readAt = new Date();
       const {
         status: statusFilter,
         role: roleFilter,
@@ -361,12 +331,24 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         total,
         page,
         pageSize,
+        // C1: `counts` is always computed from the tenant's rows (never a
+        // defaulted 0); `countsScope` says it ignores the page/filters.
         counts,
+        countsScope: "tenant",
+        ...listReadMeta(total, {
+          filtered: Boolean(statusFilter || roleFilter || search),
+          readAt,
+        }),
+        sourceAsOf: readAt.toISOString(),
       };
-    },
+    }),
   );
 
   // --- RESEND ------------------------------------------------------
+  // C2: the token rotation, its hash-chained audit row and the operation
+  // receipt commit together. The email is still sent in-request after the
+  // commit and reported in `emailed` (not an outbox delivery, so the
+  // receipt's deliveryStatus is "none").
   app.post(
     "/api/district/invitations/:id/resend",
     { schema: districtInvitationsResendSchema },
@@ -380,11 +362,16 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         .from(districtAdminInvites)
         .where(and(eq(districtAdminInvites.id, id), eq(districtAdminInvites.tenantId, tid)))
         .limit(1);
-      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (!invite) return reply.status(404).send({ error: "Invite not found", code: "invite_not_found" });
       if (invite.acceptedAt)
-        return reply.status(400).send({ error: "This invitation was already accepted." });
+        return reply
+          .status(400)
+          .send({ error: "This invitation was already accepted.", code: "invite_already_accepted" });
       if (invite.revokedAt)
-        return reply.status(400).send({ error: "This invitation was revoked. Issue a new one instead." });
+        return reply.status(400).send({
+          error: "This invitation was revoked. Issue a new one instead.",
+          code: "invite_revoked",
+        });
 
       // Durable per-inviter throttle (create + resend share the buckets) —
       // checked BEFORE any side effect so a limited request neither rotates
@@ -394,10 +381,32 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
       // Rotate the token so the previous email link is dead, and extend the TTL.
       const { rawToken, tokenHash } = mintInviteToken();
       const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
-      await db
-        .update(districtAdminInvites)
-        .set({ tokenHash, expiresAt })
-        .where(eq(districtAdminInvites.id, id));
+      const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+      const op = await runAdminOperation<null>(db, {
+        ...districtOperationActors(req.user),
+        tenantId: tid,
+        schoolId: invite.schoolId ?? null,
+        capability: "district.invitation.resend",
+        resourceType: "district_admin_invite",
+        resourceId: id,
+        resourceNameOf: () => invite.email,
+        sourceService: IDENTITY_SOURCE,
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+        mutate: async (tx: any) => {
+          await tx
+            .update(districtAdminInvites)
+            .set({ tokenHash, expiresAt })
+            .where(eq(districtAdminInvites.id, id));
+          return null;
+        },
+        audit: {
+          action: "district.invitation_resent",
+          details: { email: invite.email, role: invite.role },
+        },
+        receipt: () => ({ actionLabel: "Resend invitation" }),
+      });
+      if (op.replayed) return reply.status(op.status).send(op.body);
 
       const [tenant] = await db
         .select({ name: tenants.name })
@@ -424,17 +433,21 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         inviteUrl,
       });
 
-      await logBoth(db, {
+      await logActivityRow(db, {
         tenantId: tid,
         action: "district.invitation_resent",
         actor: req.user,
         resourceId: id,
-        details: { email: invite.email, role: invite.role, emailed },
-        ip: req.ip,
-        ua: req.headers["user-agent"],
+        details: { email: invite.email, role: invite.role, emailed, operationId: op.operation.operationId },
       });
 
-      return { success: true, expiresAt, emailed };
+      return {
+        success: true,
+        expiresAt,
+        emailed,
+        operation: op.operation,
+        receipt: toOperationReceiptWire(op.receipt, names),
+      };
     },
   );
 
@@ -452,27 +465,68 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         .from(districtAdminInvites)
         .where(and(eq(districtAdminInvites.id, id), eq(districtAdminInvites.tenantId, tid)))
         .limit(1);
-      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (!invite) return reply.status(404).send({ error: "Invite not found", code: "invite_not_found" });
       if (invite.acceptedAt)
-        return reply.status(400).send({ error: "Cannot revoke an accepted invitation." });
+        return reply
+          .status(400)
+          .send({ error: "Cannot revoke an accepted invitation.", code: "invite_already_accepted" });
+      // Already revoked: idempotent success, no second receipt.
       if (invite.revokedAt) return { success: true, alreadyRevoked: true };
 
-      await db
-        .update(districtAdminInvites)
-        .set({ revokedAt: new Date() })
-        .where(eq(districtAdminInvites.id, id));
+      const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+      const op = await runAdminOperation<null>(db, {
+        ...districtOperationActors(req.user),
+        tenantId: tid,
+        schoolId: invite.schoolId ?? null,
+        capability: "district.invitation.revoke",
+        resourceType: "district_admin_invite",
+        resourceId: id,
+        resourceNameOf: () => invite.email,
+        sourceService: IDENTITY_SOURCE,
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+        mutate: async (tx: any) => {
+          await tx
+            .update(districtAdminInvites)
+            .set({ revokedAt: new Date() })
+            .where(eq(districtAdminInvites.id, id));
+          return null;
+        },
+        audit: {
+          action: "district.invitation_revoked",
+          details: { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
+        },
+        receipt: () => ({ actionLabel: "Revoke invitation" }),
+      });
+      if (op.replayed) return reply.status(op.status).send(op.body);
 
-      await logBoth(db, {
+      await logActivityRow(db, {
         tenantId: tid,
         action: "district.invitation_revoked",
         actor: req.user,
         resourceId: id,
         details: { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
-        ip: req.ip,
-        ua: req.headers["user-agent"],
       });
 
-      return { success: true };
+      return { success: true, operation: op.operation, receipt: toOperationReceiptWire(op.receipt, names) };
     },
   );
+}
+
+/** The cosmetic district_activity_log row (the compliance audit row is
+ *  written transactionally by runAdminOperation). */
+async function logActivityRow(
+  db: any,
+  opts: { tenantId: string; action: string; actor: any; resourceId: string; details?: any },
+) {
+  await appendAudit(db, "district_activity_log", districtActivityLog, {
+    tenantId: opts.tenantId,
+    action: opts.action,
+    actorId: opts.actor.sub,
+    actorName: opts.actor.name || opts.actor.email,
+    onBehalfOfId: null,
+    resourceType: "district_admin_invite",
+    resourceId: opts.resourceId,
+    details: opts.details ?? null,
+  });
 }

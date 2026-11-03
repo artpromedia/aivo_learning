@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { C, FONT, TARGET, useSizeClass } from "@mobile/theme";
-import { api } from "@mobile/shared";
+import { api, useResult } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
@@ -48,9 +48,14 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
 
   const run = async (label: string, fn: () => Promise<{ status: string }>) => {
     setBusy(label); setFeedback(null);
-    const r = await fn();
-    setBusy(null);
-    setFeedback(r.status === "success" ? label : tc("states.errorTitle"));
+    try {
+      const r = await fn();
+      setFeedback(r.status === "success" ? t("consentState.actionCompleted") : tc("states.errorTitle"));
+      return r.status === "success";
+    } catch {
+      setFeedback(tc("states.errorTitle"));
+      return false;
+    } finally { setBusy(null); }
   };
   // M06: an authenticated parent tapping Grant is an in-app attestation — the
   // method is recorded as what it is, never as a signed form.
@@ -119,6 +124,7 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
           <ParentResultPanel
             kind={learnerPanelKind}
             onRetry={learnersState.onRetry}
+            testID="privacy-learners"
           />
         ) : list.length === 0 ? (
           <Text style={s.body}>{t("noLearners")}</Text>
@@ -130,41 +136,14 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
                 <View style={{ flex: 1 }}>
                   <Text style={s.rowTitle}>{name}</Text>
                 </View>
+                <ConsentControls learnerId={l.id} name={name} busy={busy}
+                  onGrant={() => onGrant(l.id)} onRevoke={() => onRevoke(l.id)}
+                  onAiProcessing={(allowed) => onAiProcessing(l.id, allowed)} />
                 <View style={s.actionRow}>
-                  <Pressable accessibilityRole="button" disabled={busy === `revoke:${l.id}`} onPress={() => void onRevoke(l.id)} style={[s.smallBtn, s.smallBtnGhost]}>
-                    <Text style={s.smallBtnGhostText}>{t("revoke")}</Text>
-                  </Pressable>
-                  <Pressable accessibilityRole="button" disabled={busy === `grant:${l.id}`} onPress={() => void onGrant(l.id)} style={[s.smallBtn, s.smallBtnPrimary]}>
-                    <Text style={s.smallBtnPrimaryText}>{t("grant")}</Text>
-                  </Pressable>
                   <Pressable accessibilityRole="button" disabled={busy === `export:${l.id}`} onPress={() => void onExport(l.id)} style={[s.smallBtn, s.smallBtnPrimary]}>
                     <Text style={s.smallBtnPrimaryText}>{busy === `export:${l.id}` ? t("exporting") : t("exportNow")}</Text>
                   </Pressable>
                 </View>
-                {activationV2Enabled() ? (
-                  <View style={s.actionRow}>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityHint={t("aiProcessingHint")}
-                      disabled={busy === `ai:${l.id}`}
-                      onPress={() => void onAiProcessing(l.id, false)}
-                      style={[s.smallBtn, s.smallBtnGhost]}
-                      testID={`privacy-ai-revoke-${l.id}`}
-                    >
-                      <Text style={s.smallBtnGhostText}>{t("aiProcessingRevoke")}</Text>
-                    </Pressable>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityHint={t("aiProcessingHint")}
-                      disabled={busy === `ai:${l.id}`}
-                      onPress={() => void onAiProcessing(l.id, true)}
-                      style={[s.smallBtn, s.smallBtnGhost]}
-                      testID={`privacy-ai-allow-${l.id}`}
-                    >
-                      <Text style={s.smallBtnGhostText}>{t("aiProcessingAllow")}</Text>
-                    </Pressable>
-                  </View>
-                ) : null}
               </View>
             );
           })
@@ -219,6 +198,52 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
       </View>
     </ParentPage>
   );
+}
+
+function ConsentControls({ learnerId, name, busy, onGrant, onRevoke, onAiProcessing }: {
+  learnerId: string; name: string; busy: string | null;
+  onGrant: () => Promise<boolean>; onRevoke: () => Promise<boolean>;
+  onAiProcessing: (allowed: boolean) => Promise<boolean>;
+}) {
+  const t = useTranslations("parent.privacy");
+  const consent = useResult(() => api.getConsentStatus(learnerId), [learnerId]);
+  const [changing, setChanging] = React.useState(false);
+  const change = async (action: () => Promise<boolean>) => {
+    if (changing) return;
+    setChanging(true);
+    try { if (await action()) consent.reload(); }
+    finally { setChanging(false); }
+  };
+  // Never infer consent from a pending or failed read: render the redesign's
+  // state panel (loading / unavailable + Retry) instead of any consent action.
+  if (consent.status === "loading" || consent.isFetching) {
+    return <ParentResultPanel kind="loading" title={t("consentState.loading")} testID={`privacy-consent-${learnerId}`} />;
+  }
+  if (consent.status !== "success" || !consent.data) {
+    return <ParentResultPanel kind="unavailable" title={t("consentState.unavailable")} onRetry={consent.reload} testID={`privacy-consent-${learnerId}`} />;
+  }
+  const { active, thirdPartyAi } = consent.data;
+  const disabled = changing || busy !== null;
+  const actionLabel = t(active ? "revoke" : "grant");
+  const aiLabel = t(thirdPartyAi ? "aiProcessingRevoke" : "aiProcessingAllow");
+  return <View accessibilityLiveRegion="polite" testID={`privacy-consent-${learnerId}`}>
+    <View style={s.actionRow}>
+      <Text style={s.rowSub}>{t(active ? "consentState.active" : "consentState.notGiven")}</Text>
+      <Text style={s.rowSub}>{t(thirdPartyAi ? "consentState.aiOn" : "consentState.aiOff")}</Text>
+    </View>
+    <View style={s.actionRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${actionLabel}: ${name}`} disabled={disabled}
+        onPress={() => void change(active ? onRevoke : onGrant)} style={[s.smallBtn, active ? s.smallBtnGhost : s.smallBtnPrimary]}>
+        <Text style={active ? s.smallBtnGhostText : s.smallBtnPrimaryText}>{actionLabel}</Text>
+      </Pressable>
+      {activationV2Enabled() && active ? <Pressable accessibilityRole="button" accessibilityLabel={`${aiLabel}: ${name}`}
+        accessibilityHint={t("aiProcessingHint")} disabled={disabled}
+        onPress={() => void change(() => onAiProcessing(!thirdPartyAi))} style={[s.smallBtn, s.smallBtnGhost]}
+        testID={`privacy-ai-${thirdPartyAi ? "revoke" : "allow"}-${learnerId}`}>
+        <Text style={s.smallBtnGhostText}>{aiLabel}</Text>
+      </Pressable> : null}
+    </View>
+  </View>;
 }
 
 const s = StyleSheet.create({

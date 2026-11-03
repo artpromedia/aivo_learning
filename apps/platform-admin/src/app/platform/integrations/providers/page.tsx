@@ -1,4 +1,4 @@
-import { requireConsole } from "@/lib/auth/console";
+import { requireConsole, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ProviderCatalog } from "./ProviderCatalog";
 import { getTranslations } from "next-intl/server";
@@ -9,7 +9,7 @@ import { getTranslations } from "next-intl/server";
  * integration-svc; this console is a client of that single authority.
  */
 export default async function PlatformProvidersPage() {
-  await requireConsole("integrations");
+  const session = await requireConsole("integrations");
   const t = await getTranslations("platformB.providerCatalog");
   return (
     <>
@@ -17,7 +17,7 @@ export default async function PlatformProvidersPage() {
         title={t("title")}
         subtitle={t("subtitle")}
       />
-      <ProviderCatalog />
+      <ProviderCatalog operator={operatorOf(session)} />
     </>
   );
 }

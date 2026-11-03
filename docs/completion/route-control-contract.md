@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 369 | 280 | 720 |
+| apps/web | 369 | 283 | 725 |
 | apps/platform-admin | 81 | 15 | 656 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 105 (105 registered) | — | 296 |
-| **Repo** | **465 + 105 screens** | **305** | **1742** |
+| apps/mobile | 105 (105 registered) | — | 292 |
+| **Repo** | **465 + 105 screens** | **308** | **1743** |
 
 ## apps/web
 
@@ -67,7 +67,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/sped` | district_admin | — |
 | `/admin/district/sso` | district_admin | — |
 | `/admin/district/staff` | district_admin | inviteDistrictStaff (service → services/identity-svc)<br>listDistrictSchools (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc) |
-| `/admin/district/staff/[id]` | district_admin | getDistrictStaffMember (service → services/identity-svc) |
+| `/admin/district/staff/[id]` | district_admin | deactivateDistrictStaff (service → services/identity-svc)<br>deactivateSchoolTeacher (service → services/identity-svc)<br>getDistrictStaffMember (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc) |
 | `/admin/district/teachers/import` | district_admin | — |
 | `/admin/district/usage` | district_admin | getDistrictUsage (service → services/identity-svc)<br>listSeatRequests (service → services/identity-svc)<br>requestSeats (service → services/identity-svc) |
 | `/admin/evidence` | org_admin | — |
@@ -87,7 +87,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/sped/caseload` | school_admin | — |
 | `/admin/school/sped/interventions` | school_admin | — |
 | `/admin/school/sped/reviews` | school_admin | — |
-| `/admin/school/staff` | school_admin | createSchoolTeacherInviteLink (service → services/identity-svc)<br>deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>inviteSchoolTeacher (service → services/identity-svc)<br>resendSchoolTeacherInvite (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
+| `/admin/school/staff` | school_admin | createSchoolTeacherInviteLink (service → services/identity-svc)<br>deactivateDistrictStaff (service → services/identity-svc)<br>deactivateSchoolTeacher (service → services/identity-svc)<br>deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>inviteSchoolTeacher (service → services/identity-svc)<br>resendSchoolTeacherInvite (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
 | `/admin/school/support-cases` | school_admin | — |
 | `/admin/school/support-cases/[caseId]` | school_admin | — |
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
@@ -600,7 +600,7 @@ this contract — drift means an unreviewed surface shipped.
 | Path | yes | getLearnerLevels (service → services/engagement-svc) |
 | PinGate | yes | — |
 | Play | yes | getEngagementState (service → services/engagement-svc)<br>getLeaderboard (service → services/engagement-svc)<br>listChallenges (service → services/engagement-svc)<br>listQuestProgress (service → services/engagement-svc)<br>listQuestWorlds (service → services/engagement-svc)<br>listShopItems (service → services/engagement-svc)<br>purchaseShopItem (service → services/engagement-svc) |
-| Privacy | yes | exportLearnerData (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listAccountSessions (service → services/identity-svc)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff)<br>setAiProcessingConsent (next-local → web-bff) |
+| Privacy | yes | — |
 | ProvisionLearner | yes | previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | Quizzes | yes | getQuizForTaking (service → services/family-svc)<br>listQuizzesForLearner (service → services/family-svc)<br>submitQuiz (service → services/family-svc) |
 | ResourceDetail | yes | getResourceLibrary (next-local → web-bff)<br>setResourceSaved (next-local → web-bff) |
@@ -633,5 +633,5 @@ this contract — drift means an unreviewed surface shipped.
 | TutorPreview | yes | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | TutorStage | yes | getLearner (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | Tutors | yes | getLearner (service → services/family-svc)<br>getLearnerLevels (service → services/engagement-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
-| WebHandoff | yes | — |
+| WebHandoff | yes | createWebHandoff (next-local → web-bff)<br>getWebHandoff (next-local → web-bff) |
 | WelcomeAccept | yes | — |

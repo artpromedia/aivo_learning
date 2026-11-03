@@ -378,7 +378,10 @@ test(
       assert.equal(body.accepted.filter((a: any) => a.role === "teacher_parent").length, 0);
 
       const { teacherParentInvites } = await import("@aivo/db");
-      const rows = await db.select().from(teacherParentInvites);
+      const { eq } = await import("drizzle-orm");
+      // Scoped to this fixture's tenant: the table is shared with every
+      // other suite, so an unscoped count fails on their leftovers.
+      const rows = await db.select().from(teacherParentInvites).where(eq(teacherParentInvites.tenantId, f.tenantId));
       assert.equal(rows.length, 1);
       assert.equal(rows[0].status, "PENDING");
     } finally {

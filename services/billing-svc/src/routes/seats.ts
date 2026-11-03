@@ -31,6 +31,7 @@ import {
   resolveSchoolRecord,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
+import { SEAT_LIST_RATE_CENTS } from "@aivo/billing-entitlements";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   StripeNotConfiguredError,
@@ -58,20 +59,13 @@ import {
 
 const log = createLogger("billing-svc.seats");
 
-/** Per-seat list price (cents/month) by plan, for MRR/ARR rollups. */
-const PLAN_SEAT_RATE_CENTS: Record<string, number> = {
-  // Family: $39.99/mo per child.
-  family: 3999,
-  // Enterprise contracts are negotiated; default to a list rate but allow a
-  // per-pool override via `seat_pools.metadata.perSeatCents`.
-  enterprise: 1000,
-  // Legacy plan slugs kept so historical rows still roll up sensibly.
-  single: 2499,
-  district: 1000,
-  school: 1000,
-  free: 0,
-};
-
+/**
+ * Per-seat list price (cents/month) by plan, for MRR/ARR rollups. The table
+ * lives in @aivo/billing-entitlements (seat-rates.ts) so the sales workflow
+ * prices quotes from the same number; a pool may override it via
+ * `seat_pools.metadata.perSeatCents`.
+ */
+const PLAN_SEAT_RATE_CENTS: Readonly<Record<string, number>> = SEAT_LIST_RATE_CENTS;
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;

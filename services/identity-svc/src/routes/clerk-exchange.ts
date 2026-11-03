@@ -67,6 +67,10 @@ import {
 } from "../lib/clerk-observability.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
 import { supportRefFromRequestId } from "../lib/support-ref.js";
+import {
+  decideTenantSessionAccess,
+  tenantSessionRefusalBody,
+} from "../lib/released-family.js";
 
 /** Generic enumeration-safe bodies. */
 const UNAUTHORIZED = { error: "unauthorized" };
@@ -186,15 +190,13 @@ type TenantRow = typeof tenants.$inferSelect;
  * global AUTH_PROVIDER mode; B2B tenants additionally require their own
  * tenants.auth_provider to be `dual` or `clerk` (existing district tenants
  * default to `legacy` and keep their SSO/password doors until explicitly
- * migrated). Suspension is enforced here regardless of Clerk account state.
+ * migrated). Suspension is decided BEFORE this gate by the shared
+ * `decideTenantSessionAccess` (the same answer every session door gives).
  */
 function tenantGate(tenant: TenantRow | null):
   | { ok: true }
   | { ok: false; status: number; error: string; reason: ExchangeFailureReason } {
   if (!tenant) return { ok: true };
-  if (tenant.status === "suspended") {
-    return { ok: false, status: 403, error: "tenant_suspended", reason: "tenant_suspended" };
-  }
   const isB2B = typeof tenant.type === "string" && tenant.type.startsWith("B2B");
   if (isB2B && tenant.authProvider === "legacy") {
     return { ok: false, status: 403, error: "tenant_legacy_only", reason: "tenant_legacy_only" };
@@ -378,6 +380,13 @@ export async function registerClerkExchangeRoutes(
           "platform_surface_required",
         );
       }
+      // Suspension: the shared decision every session door uses (a family
+      // the district fully released is exempt; the other tenant gates below
+      // still apply).
+      const tenantAccess = await decideTenantSessionAccess(db, user);
+      if (!tenantAccess.allowed) {
+        return refuse(reply, tenantAccess.status, tenantSessionRefusalBody(), tenantAccess.code);
+      }
       const tenant = await loadTenant(db, user.tenantId);
       const gate = tenantGate(tenant);
       if (!gate.ok) {
@@ -538,6 +547,26 @@ export async function registerClerkExchangeRoutes(
           ),
         )
         .limit(1);
+
+      // Suspension (shared decision): acceptance mints a session in the
+      // inviting tenant, so a suspended inviting workspace refuses BEFORE
+      // the invitation is claimed or any account is moved or created. The
+      // linked account (when there is one) is the subject, so a released
+      // family gets the same answer as on every other door.
+      const inviteTenantAccess = await decideTenantSessionAccess(db, {
+        id: link?.userId ?? null,
+        role: invite.role,
+        tenantId: invite.tenantId,
+      });
+      if (!inviteTenantAccess.allowed) {
+        recordInvitationAcceptance("invalid");
+        return refuse(
+          reply,
+          inviteTenantAccess.status,
+          tenantSessionRefusalBody(),
+          inviteTenantAccess.code,
+        );
+      }
 
       const accepted = await db.transaction(async (tx: any) => {
         const claimed = await tx

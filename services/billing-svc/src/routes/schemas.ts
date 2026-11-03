@@ -689,6 +689,9 @@ export const deactivateCouponSchema = {
     },
     401: errorResponse,
     403: errorResponse,
+    // Round-2 S2: codes owned by a price campaign are revoked from the
+    // campaign console (coupon.managed_by_price_campaign).
+    409: errorResponse,
   },
 } as const;
 

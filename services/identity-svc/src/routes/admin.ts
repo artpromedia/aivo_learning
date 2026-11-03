@@ -36,6 +36,7 @@ import argon2 from "argon2";
 import crypto from "crypto";
 import { requireStepUp } from "./step-up.js";
 import { deprecateRoute } from "../lib/deprecation.js";
+import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
   recordDistrictInviteCreated,
   recordDistrictInviteRevoked,
@@ -811,6 +812,14 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
       if (!targetUser) {
         return reply.status(404).send({ error: "User not found" });
+      }
+
+      // Round 2 suspension enforcement (shared decision): the impersonation
+      // token acts AS the customer user in the customer's tenant, so a
+      // suspended workspace refuses it like that user's own sign-in.
+      const tenantAccess = await decideTenantSessionAccess(db, targetUser);
+      if (!tenantAccess.allowed) {
+        return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
       }
 
       // School-scope canonicalization: the impersonation token must carry

@@ -87,6 +87,9 @@ export interface LearnerAccessDecision {
     | "cross_tenant_denied"
     | "no_active_relationship"
     | "admin_requires_reason"
+    /** The learner was released from the district (left / graduated): the
+     *  school's and district's authority over them has ended. */
+    | "learner_released"
     | "invalid_input";
   learner?: {
     id: string;
@@ -95,8 +98,20 @@ export interface LearnerAccessDecision {
     districtId: string | null;
     parentId: string;
     userId: string;
+    /** ISO time of the district release, or null while the district's. */
+    districtReleasedAt?: string | null;
   };
 }
+
+/** Roles whose authority over a learner comes from the school or district
+ *  (not from a family relationship). A district release ends all of it. */
+const SCHOOL_OR_DISTRICT_AUTHORITY_ROLES = new Set([
+  "school_admin",
+  "sped_lead",
+  "district_admin",
+  "nonprofit_admin",
+  "foundation_admin",
+]);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -128,6 +143,7 @@ export async function resolveLearnerAccess(
       districtId: learners.districtId,
       parentId: learners.parentId,
       userId: learners.userId,
+      districtReleasedAt: learners.districtReleasedAt,
     })
     .from(learners)
     .where(eq(learners.id, learnerId))
@@ -135,6 +151,9 @@ export async function resolveLearnerAccess(
   if (!learner) {
     return { allow: false, relationships: [], reason: "learner_not_found" };
   }
+  const releasedAt = learner.districtReleasedAt
+    ? new Date(learner.districtReleasedAt as unknown as string).toISOString()
+    : null;
   const learnerOut = {
     id: learner.id,
     tenantId: learner.tenantId,
@@ -142,7 +161,13 @@ export async function resolveLearnerAccess(
     districtId: learner.districtId ?? null,
     parentId: learner.parentId,
     userId: learner.userId,
+    districtReleasedAt: releasedAt,
   };
+  // A released learner is no longer the district's: school-scoped and
+  // district authority are never granted over them (decision 2,
+  // 2026-11-02). Family relationships (guardian, co-parent seats,
+  // parent-issued grants) are unaffected.
+  const released = releasedAt !== null;
 
   // Platform support: allowed with an explicit audited reason ONLY.
   if (actorRole === "platform_admin") {
@@ -288,7 +313,7 @@ export async function resolveLearnerAccess(
   }
 
   // School-scoped administrative authority over the learner's school.
-  if (learner.schoolId && (actorRole === "school_admin" || actorRole === "sped_lead")) {
+  if (!released && learner.schoolId && (actorRole === "school_admin" || actorRole === "sped_lead")) {
     const rows = await db
       .select({ role: schoolAdminAssignments.role })
       .from(schoolAdminAssignments)
@@ -308,7 +333,7 @@ export async function resolveLearnerAccess(
 
   // District/sponsor authority: child-level access needs an explicit,
   // audited need-to-know reason — otherwise the admin stays aggregate-only.
-  if (actorRole && DISTRICT_AUTHORITY_ROLES.has(actorRole)) {
+  if (actorRole && DISTRICT_AUTHORITY_ROLES.has(actorRole) && !released) {
     if (input.supportReason && input.supportReason.trim().length > 0) {
       relationships.push(
         actorRole === "district_admin" ? "district_admin" : "sponsor_admin",
@@ -327,7 +352,10 @@ export async function resolveLearnerAccess(
     return {
       allow: false,
       relationships: [],
-      reason: "no_active_relationship",
+      reason:
+        released && actorRole && SCHOOL_OR_DISTRICT_AUTHORITY_ROLES.has(actorRole)
+          ? "learner_released"
+          : "no_active_relationship",
       learner: learnerOut,
     };
   }

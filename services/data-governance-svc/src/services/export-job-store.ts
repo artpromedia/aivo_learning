@@ -11,7 +11,7 @@
  * strips pending entries.
  */
 import { randomBytes } from "node:crypto";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import { exportJobs } from "@aivo/db";
 
 export type ExportJobRowStatus =
@@ -73,15 +73,40 @@ export interface CreateExportJobInput {
   policyFlagged?: boolean;
 }
 
+/** Wire-vocabulary statuses a list may filter on (ExportJobStatus). */
+export const EXPORT_LIST_STATUSES = [
+  "queued",
+  "generating",
+  "ready",
+  "failed",
+  "expired",
+  "cancelled",
+  "awaiting-review",
+] as const;
+export type ExportListStatus = (typeof EXPORT_LIST_STATUSES)[number];
+
+export interface ExportJobListFilter {
+  surface: "platform" | "customer";
+  tenantId?: string | null;
+  limit?: number;
+  /** Any of these WIRE statuses ("expired" includes a ready job past expiresAt). */
+  statuses?: readonly ExportListStatus[];
+  dataset?: string;
+  /** Keyset position: the last row of the previous page (newest first). */
+  after?: { createdAt: Date; id: string } | null;
+}
+
+/** The wire status a record presents (mirrors routes/export-jobs.ts jobToWire). */
+export function wireStatusOf(r: Pick<ExportJobRecord, "status" | "expiresAt">, now: Date): ExportListStatus {
+  if (r.status === "ready" && r.expiresAt !== null && new Date(r.expiresAt).getTime() < now.getTime()) return "expired";
+  return r.status === "awaiting_review" ? "awaiting-review" : (r.status as ExportListStatus);
+}
+
 export interface ExportJobStore {
   create(input: CreateExportJobInput): Promise<ExportJobRecord>;
   update(id: string, patch: Partial<ExportJobRecord>): Promise<ExportJobRecord | undefined>;
   getById(id: string): Promise<ExportJobRecord | undefined>;
-  list(filter: {
-    surface: "platform" | "customer";
-    tenantId?: string | null;
-    limit?: number;
-  }): Promise<ExportJobRecord[]>;
+  list(filter: ExportJobListFilter): Promise<ExportJobRecord[]>;
   /**
    * Atomically claim the oldest queued job (queued → generating) for the
    * generation worker. The status guard in the claim makes concurrent
@@ -150,15 +175,26 @@ class InMemoryExportJobStore implements ExportJobStore {
     return { ...oldest, downloads: [...oldest.downloads] };
   }
 
-  async list(filter: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) {
+  async list(filter: ExportJobListFilter) {
     const limit = filter.limit ?? 100;
+    const now = new Date();
+    const statuses = filter.statuses?.length ? new Set(filter.statuses) : null;
+    const after = filter.after ?? null;
     return [...this.rows.values()]
       .filter(
         (r) =>
           r.surface === filter.surface &&
-          (filter.tenantId === undefined || r.tenantId === filter.tenantId),
+          (filter.tenantId === undefined || r.tenantId === filter.tenantId) &&
+          (!statuses || statuses.has(wireStatusOf(r, now))) &&
+          (!filter.dataset || r.dataset === filter.dataset),
       )
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+      .filter(
+        (r) =>
+          !after ||
+          r.createdAt.getTime() < after.createdAt.getTime() ||
+          (r.createdAt.getTime() === after.createdAt.getTime() && r.id < after.id),
+      )
       .slice(0, limit)
       .map((r) => ({ ...r, downloads: [...r.downloads] }));
   }
@@ -233,23 +269,43 @@ class PostgresExportJobStore implements ExportJobStore {
     return undefined;
   }
 
-  async list(filter: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) {
+  async list(filter: ExportJobListFilter) {
+    // tenantId undefined ⇒ surface-wide (platform queue); null pins the
+    // NULL-tenant rows; a string pins that tenant's rows.
+    const where: SQL[] = [eq(exportJobs.surface, filter.surface)];
+    if (filter.tenantId !== undefined) {
+      where.push(filter.tenantId === null ? isNull(exportJobs.tenantId) : eq(exportJobs.tenantId, filter.tenantId));
+    }
+    if (filter.dataset) where.push(eq(exportJobs.dataset, filter.dataset));
+    if (filter.statuses?.length) {
+      // WIRE statuses: "expired" is also a ready job past expires_at, and
+      // "ready" excludes those — the same rule jobToWire applies.
+      // expires_at is `timestamp` (no zone) holding UTC wall time.
+      const nowUtc = sql`(now() AT TIME ZONE 'UTC')`;
+      const notExpired = sql`(${exportJobs.expiresAt} IS NULL OR ${exportJobs.expiresAt} >= ${nowUtc})`;
+      const parts = filter.statuses.map((st): SQL => {
+        if (st === "expired") {
+          return sql`(${exportJobs.status} = 'expired' OR (${exportJobs.status} = 'ready' AND ${exportJobs.expiresAt} < ${nowUtc}))`;
+        }
+        if (st === "ready") return sql`(${exportJobs.status} = 'ready' AND ${notExpired})`;
+        return eq(exportJobs.status, st === "awaiting-review" ? "awaiting_review" : st);
+      });
+      where.push(parts.length === 1 ? parts[0] : or(...parts)!);
+    }
+    // created_at is `timestamp` (no zone, UTC wall time). Keyset compares at
+    // MILLISECOND precision so a JS-Date cursor never skips or repeats rows.
+    const createdMs = sql`date_trunc('milliseconds', ${exportJobs.createdAt})`;
+    if (filter.after) {
+      const at = sql`(${filter.after.createdAt.toISOString()}::timestamptz AT TIME ZONE 'UTC')`;
+      where.push(
+        sql`(${createdMs} < ${at} OR (${createdMs} = ${at} AND ${exportJobs.id} < ${filter.after.id}))`,
+      );
+    }
     const rows = (await this.db
       .select()
       .from(exportJobs)
-      .where(
-        // tenantId undefined ⇒ surface-wide (platform queue); null pins the
-        // NULL-tenant rows; a string pins that tenant's rows.
-        filter.tenantId === undefined
-          ? eq(exportJobs.surface, filter.surface)
-          : and(
-              eq(exportJobs.surface, filter.surface),
-              filter.tenantId === null
-                ? isNull(exportJobs.tenantId)
-                : eq(exportJobs.tenantId, filter.tenantId),
-            ),
-      )
-      .orderBy(desc(exportJobs.createdAt))
+      .where(and(...where))
+      .orderBy(sql`${createdMs} DESC`, sql`${exportJobs.id} DESC`)
       .limit(filter.limit ?? 100)) as any[];
     return rows.map(rowToRecord);
   }
@@ -277,9 +333,16 @@ export function clearExportJobStoreForTest(): void {
 
 export const exportJobStore = {
   create: (i: CreateExportJobInput) => STORE.create(i),
+  /**
+   * True when jobs persist in Postgres (always, in production). Only then
+   * can a create share a transaction with its audit row and receipt.
+   */
+  isDurable: () => STORE instanceof PostgresExportJobStore,
+  /** Create through a caller's transaction handle (Postgres store only). */
+  createWith: (handle: unknown, i: CreateExportJobInput) =>
+    new PostgresExportJobStore(handle).create(i),
   update: (id: string, p: Partial<ExportJobRecord>) => STORE.update(id, p),
   getById: (id: string) => STORE.getById(id),
-  list: (f: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) =>
-    STORE.list(f),
+  list: (f: ExportJobListFilter) => STORE.list(f),
   claimNextQueued: () => STORE.claimNextQueued(),
 };

@@ -1,4 +1,4 @@
-import { requireConsole } from "@/lib/auth/console";
+import { requireConsole, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ProviderEditor } from "./ProviderEditor";
 import { getTranslations } from "next-intl/server";
@@ -9,7 +9,7 @@ export default async function PlatformProviderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireConsole("integrations");
+  const session = await requireConsole("integrations");
   const { id } = await params;
   const t = await getTranslations("platformB.providerDetail");
   return (
@@ -18,7 +18,7 @@ export default async function PlatformProviderDetailPage({
         title={t("pageTitle")}
         subtitle={t("pageSubtitle")}
       />
-      <ProviderEditor providerId={id} />
+      <ProviderEditor providerId={id} operator={operatorOf(session)} />
     </>
   );
 }

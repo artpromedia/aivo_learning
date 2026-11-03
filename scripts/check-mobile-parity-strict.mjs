@@ -145,6 +145,13 @@ const ALLOW_API_DIVERGENCE = new Set([
 //       import follow can't see it. Mobile calls the exact same api.* method;
 //       the "divergence" is a checker blind spot, not missing capability.
 const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
+  // Mobile polls its own handoff receipt; the destination web layouts emit
+  // completeWebHandoff instead of polling. No destination data read diverges.
+  "WebHandoff:api.getWebHandoff",
+  // (A/B) Mobile Privacy includes the consent subpage inline. Web /parent/privacy
+  // links to /parent/privacy/consent, whose AiProcessingConsentControl reads the
+  // same status; the checker neither follows that route nor the Control suffix.
+  "Privacy:api.getConsentStatus",
   // (B) The web Main Brain pages (/parent/learners/[id]/brain, /teacher/
   // students/[id]/adaptive, /therapist/clients/[id]/adaptive) perform these
   // exact reads through FindingsFeed / SkillEvidenceTable / TaskCenterCard —

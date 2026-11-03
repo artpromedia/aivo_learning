@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
 import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
@@ -140,6 +141,7 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
                             </li>
                           ))}
                         </ul>
+                        <CrossServiceRead kind="provider" id={row.providerId} />
                       </details>
                     </td>
                   </tr>

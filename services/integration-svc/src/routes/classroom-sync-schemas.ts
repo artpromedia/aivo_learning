@@ -324,10 +324,21 @@ export const learnerFeedSchema = {
     200: {
       type: "object",
       required: ["learnerId", "entries"],
-      properties: { learnerId: { type: "string" }, entries: passthroughArray },
+      // Open so the additive C8 fields (providerConnection, providers,
+      // readAt…) are never dropped by the serializer.
+      additionalProperties: true,
+      properties: {
+        learnerId: { type: "string" },
+        entries: passthroughArray,
+        providerConnection: { type: "string", enum: ["connected", "disconnected", "unknown"] },
+        providerConnectionReason: { type: ["string", "null"] },
+        providers: passthroughArray,
+        readAt: { type: "string" },
+      },
     },
     403: errorResponse,
     404: errorResponse,
+    503: errorResponse,
   },
 } as const;
 

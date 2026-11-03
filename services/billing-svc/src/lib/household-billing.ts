@@ -506,6 +506,10 @@ export interface CampaignEvaluation {
     | "expired"
     | "exhausted"
     | "customer_restricted"
+    // Round-2 S2: a console price campaign limited to other plans or to
+    // other checkout channels (codes without a campaign row never get these).
+    | "plan_not_eligible"
+    | "channel_not_eligible"
     | "household_discount_selected"
     | "household_pending_verification";
   /** The selected single offer for this quote. */
@@ -646,6 +650,7 @@ export async function createPricePreview(
   if (input.campaignCode && input.campaignCode.trim()) {
     campaignEvaluation = await evaluateCampaignForQuote(db, {
       code: input.campaignCode.trim(),
+      planId: input.planId,
       userEmail: input.userEmail ?? null,
       householdDiscountPercent: d.discountPercent,
       verificationHeld,
@@ -765,6 +770,7 @@ async function evaluateCampaignForQuote(
   db: any,
   args: {
     code: string;
+    planId: string;
     userEmail: string | null;
     householdDiscountPercent: number;
     verificationHeld: boolean;
@@ -811,6 +817,27 @@ async function evaluateCampaignForQuote(
       ...base,
       reason: "customer_restricted",
       explanation: "This code is reserved for a different account.",
+    };
+  }
+  // Round-2 S2: a console price campaign may be limited to some plans and
+  // checkout channels; this quote is the household checkout channel.
+  const { priceCampaignGate } = await import("./price-campaigns.js");
+  const gate = await priceCampaignGate(db, args.code, { planId: args.planId, channel: "household_checkout" });
+  if (gate === "inactive") {
+    return { ...base, reason: "inactive", explanation: "This code cannot be applied (inactive)." };
+  }
+  if (gate === "plan_not_eligible") {
+    return {
+      ...base,
+      reason: "plan_not_eligible",
+      explanation: "This code does not apply to the plan you chose.",
+    };
+  }
+  if (gate === "channel_not_eligible") {
+    return {
+      ...base,
+      reason: "channel_not_eligible",
+      explanation: "This code cannot be used for a household checkout.",
     };
   }
   if (args.verificationHeld) {

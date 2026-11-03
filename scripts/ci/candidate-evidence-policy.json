@@ -176,6 +176,10 @@
             "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc, iep-svc, web, learning-svc, integration-svc and assessment-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures, the transactional baseline finalize, the family view's governing revision and guardian acknowledgement, reviewed-bank serving and adequacy) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
             "services": {
               "family-svc": {
+                "test/caregiver-typed-denials.test.ts": 13,
+                "test/d2-highlights-handoffs.test.ts": 13,
+                "test/teacher-today.test.ts": 6,
+                "test/ws5-mobile.test.ts": 8,
                 "test/aac-board.test.ts": 2,
                 "test/accommodation-requests.test.ts": 7,
                 "test/badge-counters.test.ts": 2,
@@ -319,6 +323,8 @@
                 "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5
               },
               "learning-svc": {
+                "tests/d1-project-capabilities-auth.test.ts": 4,
+                "tests/ws5-mobile-read-states.test.ts": 5,
                 "tests/n5-learning-lifecycle.test.ts": 3,
                 "src/routes/__tests__/test-helpers.test.ts": 9,
                 "tests/a03-science-cells-entry-check.integration.test.ts": 4,
@@ -406,6 +412,12 @@
                 "tests/p4-representations.test.ts": 3
               },
               "integration-svc": {
+                "__tests__/ws1-provider-registry-receipts.test.ts": 5,
+                "src/__tests__/classroom-sync-caregiver-grant-read.test.ts": 6,
+                "src/__tests__/d1-sis-tenant-resolution.test.ts": 3,
+                "src/__tests__/ws3-ops-fixtures-providers.test.ts": 3,
+                "src/__tests__/ws3-platform-integrations.test.ts": 5,
+                "src/__tests__/ws5-classwork-provider-connection.test.ts": 8,
                 "__tests__/alignment-machine-states.test.ts": 7,
                 "__tests__/classroom-sync-convergence.test.ts": 8,
                 "__tests__/classroom-sync-readiness-routes.test.ts": 16,

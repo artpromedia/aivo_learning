@@ -298,7 +298,7 @@ test("session-note write moves with the note read: ended / empty therapist grant
   for (const principal of [p.therapistRevoked, p.therapistExpired, p.therapistZeroGrant]) {
     const res = await post(app, "/api/family/therapist/session-notes", principal.token, payload(principal.label));
     assert.equal(res.statusCode, 403, `${principal.label}: ${res.body}`);
-    assert.deepEqual(res.json(), { error: "not_authorized" });
+    assert.deepEqual(res.json(), { error: "not_authorized", code: "not_authorized" });
     assert.equal((await notes()).length, 0, `${principal.label}: nothing filed`);
   }
 

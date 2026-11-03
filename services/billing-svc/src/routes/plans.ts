@@ -57,6 +57,7 @@ import {
   type CheckoutDiscountArgs,
 } from "../lib/stripe.js";
 import { lookupCoupon, validateCouponRow } from "../lib/coupon-store.js";
+import { priceCampaignGate } from "../lib/price-campaigns.js";
 import {
   attachReservationToCheckout,
   reserveDiscount,
@@ -623,6 +624,19 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
               error: "Campaign code cannot be applied",
               code: "campaign.customer_restricted",
               reason: "customer_restricted",
+            });
+          }
+          // Round-2 S2: a console price campaign may be limited to some
+          // plans and checkout channels; this is the web checkout channel.
+          const gate = await priceCampaignGate(db, couponRow.code, {
+            planId: selfServePlan,
+            channel: "web_checkout",
+          });
+          if (gate) {
+            return reply.code(422).send({
+              error: "Campaign code cannot be applied",
+              code: `campaign.${gate}`,
+              reason: gate,
             });
           }
           try {

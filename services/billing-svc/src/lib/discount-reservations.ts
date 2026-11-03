@@ -31,7 +31,14 @@
  */
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { billingDiscountReservations } from "@aivo/db";
-import { asRows, claimRedemptionSlot, releaseRedemptionSlots, type Rows } from "./coupon-store.js";
+import {
+  asRows,
+  claimRedemptionSlot,
+  lookupCoupon,
+  releaseRedemptionSlots,
+  validateCouponRow,
+  type Rows,
+} from "./coupon-store.js";
 
 /** How long a bare reservation (no checkout yet) holds its slot. */
 export const RESERVATION_TTL_MINUTES = 60;
@@ -126,7 +133,8 @@ export interface ReserveDiscountArgs {
 /**
  * Reserve one redemption slot for a buyer, inside the caller's transaction.
  * Idempotent per (code, user, tenant): a live reservation is returned as-is.
- * Throws DiscountReservationError("exhausted" | "per_user_limit_reached").
+ * Throws DiscountReservationError("exhausted" | "per_user_limit_reached" |
+ * "inactive" | "not_active_yet" | "expired").
  */
 export async function reserveDiscount(
   tx: any,
@@ -134,16 +142,35 @@ export async function reserveDiscount(
 ): Promise<{ reservation: DiscountReservationRow; alreadyReserved: boolean }> {
   await releaseExpiredReservations(tx, args.code);
   const existing = await findLiveReservation(tx, args.code, args.userId, args.tenantId);
-  if (existing) return { reservation: existing, alreadyReserved: true };
+  if (existing) {
+    // A held slot is not a licence to apply a code that has since been
+    // switched off (a revoked price campaign) or whose window closed. The
+    // budget check is skipped: this reservation already holds its slot.
+    const row = await lookupCoupon(tx, args.code);
+    const check = row ? validateCouponRow({ ...row, max_redemptions: null }) : { valid: false as const, reason: "inactive" };
+    if (!check.valid) throw new DiscountReservationError(check.reason);
+    return { reservation: existing, alreadyReserved: true };
+  }
 
-  if (args.maxRedemptionsPerUser != null) {
+  // A caller that does not pass the per-user cap (the household checkout,
+  // which reserves from the signed snapshot) gets the coupon row's own cap,
+  // so a campaign's per-customer limit holds on every checkout path.
+  const perUserCap =
+    args.maxRedemptionsPerUser !== undefined
+      ? args.maxRedemptionsPerUser
+      : ((await lookupCoupon(tx, args.code))?.max_redemptions_per_user ?? null);
+  if (perUserCap != null) {
     const used = await countUserRedemptions(tx, args.code, args.userId);
-    if (used >= args.maxRedemptionsPerUser) {
+    if (used >= perUserCap) {
       throw new DiscountReservationError("per_user_limit_reached");
     }
   }
   if (!(await claimRedemptionSlot(tx, args.code))) {
-    throw new DiscountReservationError("exhausted");
+    // Name the real reason (a revoked campaign is `inactive`, a closed
+    // window `expired`), not a blanket "exhausted".
+    const row = await lookupCoupon(tx, args.code);
+    const check = row ? validateCouponRow(row) : { valid: false as const, reason: "inactive" };
+    throw new DiscountReservationError(check.valid ? "exhausted" : check.reason);
   }
   const [reservation] = await tx
     .insert(billingDiscountReservations)
@@ -195,6 +222,10 @@ export async function consumeReservationForSession(
   session: {
     id: string;
     amountDiscountCents?: number | null;
+    /** Provider-confirmed amount the customer paid for the session
+     *  (`amount_total`), recorded for the campaign console's outcome
+     *  figures. Absent on rows written before round-2 S2. */
+    amountTotalCents?: number | null;
     currency?: string | null;
     /** Fallback when the attach step crashed before stamping the session id
      *  onto the reservation — the session metadata still names it. */
@@ -242,7 +273,11 @@ export async function consumeReservationForSession(
         consumedAt: new Date(),
         amountDiscountCents: session.amountDiscountCents ?? null,
         currency: session.currency ?? null,
-        details: { ...(row.details ?? {}), ...(late ? { late_confirmation: true } : {}) },
+        details: {
+          ...(row.details ?? {}),
+          ...(late ? { late_confirmation: true } : {}),
+          ...(session.amountTotalCents != null ? { amountTotalCents: session.amountTotalCents } : {}),
+        },
       })
       .where(eq(billingDiscountReservations.id, row.id))
       .returning();
@@ -256,6 +291,7 @@ export async function consumeReservationForSession(
           checkoutSessionId: session.id,
           discountPct: row.discountPct,
           amountDiscountCents: session.amountDiscountCents ?? null,
+          amountTotalCents: session.amountTotalCents ?? null,
           currency: session.currency ?? null,
           lateConfirmation: late,
         })}::jsonb

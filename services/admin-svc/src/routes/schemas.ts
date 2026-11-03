@@ -48,7 +48,7 @@ export const getAdminSvcApiKeysSchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcApiKeys",
   summary: "GET /api/admin-svc/api-keys",
-  response: { 200: passthroughObject },
+  response: { 200: passthroughObject, 503: errorResponse },
 } as const;
 
 export const adminSvcApiKeysSchema = {
@@ -94,7 +94,18 @@ export const getAdminSvcAuditLogVerifySchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcAuditLogVerify",
   summary: "GET /api/admin-svc/audit-log/verify",
-  response: { 200: passthroughObject },
+  // Round 2 D1: bounded verification over an explicit seq range. Values
+  // are validated in the handler (typed 422s).
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      table: { type: "string" },
+      fromSeq: { type: "string" },
+      toSeq: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 422: passthroughObject, 503: passthroughObject },
 } as const;
 
 export const getAdminSvcAuditLogSchema = {
@@ -103,6 +114,19 @@ export const getAdminSvcAuditLogSchema = {
   summary: "GET /api/admin-svc/audit-log",
   querystring: { type: "object", additionalProperties: true, properties: {} },
   response: { 200: passthroughObject },
+} as const;
+
+export const getAdminSvcAuditLogReceiptSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcAuditLogReceipt",
+  summary: "GET /api/admin-svc/audit-log/receipts/:operationId",
+  params: {
+    type: "object",
+    required: ["operationId"],
+    additionalProperties: true,
+    properties: { operationId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 404: passthroughObject, 503: passthroughObject },
 } as const;
 
 export const getAdminSvcAuditLogExportSchema = {
@@ -130,6 +154,20 @@ export const getAdminSvcComplianceControlsSchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcComplianceControls",
   summary: "GET /api/admin-svc/compliance/controls",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getAdminSvcComplianceVendorRiskSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcComplianceVendorRisk",
+  summary: "GET /api/admin-svc/compliance/vendor-risk",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getAdminSvcComplianceVulnerabilitiesSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcComplianceVulnerabilities",
+  summary: "GET /api/admin-svc/compliance/vulnerabilities",
   response: { 200: passthroughObject },
 } as const;
 
@@ -241,7 +279,14 @@ export const adminSvcJobsByJobNameRunNowSchema = {
     additionalProperties: true,
     properties: { jobName: { type: "string" } },
   },
-  response: { 200: passthroughObject, 404: errorResponse, 502: errorResponse },
+  response: { 200: passthroughObject, 404: errorResponse, 502: errorResponse, 503: errorResponse },
+} as const;
+
+export const getAdminSvcJobsRunRequestsSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcJobsRunRequests",
+  summary: "GET /api/admin-svc/jobs/run-requests",
+  response: { 200: passthroughObject },
 } as const;
 
 export const getAdminSvcJobsFreshnessSchema = {
@@ -612,6 +657,8 @@ export const adminSvcPlatformConfigApplySchema = {
     400: errorResponse,
     401: errorResponse,
     404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -626,6 +673,8 @@ export const adminSvcPlatformConfigRollbackSchema = {
     400: errorResponse,
     401: errorResponse,
     404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -796,6 +845,34 @@ export const getAdminReceiptSchema = {
     properties: { operationId: { type: "string" } },
   },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
+} as const;
+
+export const listAdminReceiptsSchema = {
+  tags: ["Receipts"],
+  operationId: "listAdminReceipts",
+  summary: "GET /admin/receipts",
+  querystring: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      cursor: { type: "string" },
+      limit: { type: "string" },
+      status: { type: "string" },
+      kind: { type: "string" },
+      actorId: { type: "string" },
+      from: { type: "string" },
+      to: { type: "string" },
+      schoolId: { type: "string" },
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
 } as const;
 
 export const postAdminReceiptRetrySchema = {
@@ -1126,6 +1203,22 @@ export const getDeploymentsSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
 
+export const deploymentHistorySchema = {
+  tags: ["School deployments"],
+  operationId: "getSchoolDeploymentHistory",
+  summary: "GET /api/admin-svc/platform/deployments/:id/history",
+  params: f3IdParams,
+  response: f7Responses,
+} as const;
+
+export const deploymentDeviceSignalSchema = {
+  tags: ["School deployments"],
+  operationId: "getSchoolDeploymentDeviceSignal",
+  summary: "GET /api/admin-svc/platform/deployments/:id/device-signal",
+  params: f3IdParams,
+  response: f7Responses,
+} as const;
+
 export const deploymentIdSchema = {
   tags: ["School deployments"],
   operationId: "getSchoolDeployment",
@@ -1137,7 +1230,7 @@ export const deploymentIdSchema = {
 export const patchDeploymentSchema = {
   tags: ["School deployments"],
   operationId: "patchSchoolDeployment",
-  summary: "PATCH /api/admin-svc/platform/deployments/:id (also POST /:id/refresh-signals)",
+  summary: "PATCH /api/admin-svc/platform/deployments/:id",
   params: f3IdParams,
   body: { type: "object", additionalProperties: true, properties: { expectedVersion: { type: "number" }, status: { type: "string" }, ...f7DeploymentFields } },
   response: f7Responses,

@@ -1,5 +1,69 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0378_sales_orders_fulfillment": [
+    {
+      "table": "sales_fulfillment_steps"
+    },
+    {
+      "table": "sales_orders"
+    }
+  ],
+  "0377_sales_deals_quotes": [
+    {
+      "table": "sales_quotes"
+    },
+    {
+      "table": "sales_deals"
+    }
+  ],
+  "0374_price_campaign_console": [
+    {
+      "table": "billing_price_campaigns"
+    },
+    {
+      "table": "billing_coupons",
+      "columns": [
+        "code",
+        "active"
+      ],
+      "where": "code IN (SELECT code FROM billing_price_campaigns)"
+    }
+  ],
+  "0370_email_outbox_retry_lineage": [
+    {
+      "table": "email_outbox",
+      "columns": [
+        "id",
+        "retry_of",
+        "superseded_by",
+        "retry_reason",
+        "retry_reference",
+        "retry_operation_id",
+        "retry_requested_by"
+      ],
+      "where": "retry_of IS NOT NULL OR superseded_by IS NOT NULL"
+    }
+  ],
+  "0369_collaboration_limit_change_metadata": [
+    {
+      "table": "enterprise_contracts",
+      "columns": [
+        "id",
+        "collaboration_limits_reason",
+        "collaboration_limits_reference",
+        "collaboration_limits_effective_at",
+        "collaboration_limits_updated_by",
+        "collaboration_limits_updated_at",
+        "collaboration_limits_operation_id"
+      ],
+      "where": "collaboration_limits_operation_id IS NOT NULL"
+    }
+  ],
+  "0372_ws2_job_run_requests": [
+    {
+      "table": "job_run_requests"
+    }
+  ],
   "0348_ix04_lms_user_links": [
     {
       "table": "tenant_student_data_consent"
@@ -801,6 +865,42 @@
     },
     {
       "table": "sped_family_requests"
+    }
+  ],
+  "0375_web_handoffs": [
+    {
+      "table": "web_handoffs"
+    }
+  ],
+  "0376_role_report_exports": [
+    {
+      "table": "report_runs",
+      "columns": [
+        "id",
+        "requested_by_role",
+        "learner_id",
+        "operation_id",
+        "error_class",
+        "artifact_expires_at",
+        "download_token_hash",
+        "download_expires_at",
+        "download_count",
+        "last_downloaded_at"
+      ],
+      "where": "requested_by_role IS NOT NULL"
+    }
+  ],
+  "0379_learner_district_release": [
+    {
+      "table": "learner_district_releases"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "district_released_at"
+      ],
+      "where": "district_released_at IS NOT NULL"
     }
   ]
 }

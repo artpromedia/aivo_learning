@@ -52,6 +52,7 @@ export function useStepUp(operator: Operator) {
     operation: HighRiskOperationKey;
     actionLabel: string;
     fn: (stepUpToken?: string) => Promise<Result<unknown>>;
+    retryStarted: boolean;
   } | null>(null);
 
   const run = useCallback(
@@ -63,7 +64,10 @@ export function useStepUp(operator: Operator) {
       try {
         const res = await fn();
         if (res.status === "error" && res.error === "step_up_required") {
-          setPending({ operation, actionLabel, fn });
+          if (res.operation !== undefined && res.operation !== operation) {
+            return { status: "failed", message: t("failedFallback") } as ConfirmOutcome;
+          }
+          setPending({ operation, actionLabel, fn, retryStarted: false });
           return await new Promise<ConfirmOutcome>((resolve) => {
             settleRef.current = resolve;
           });
@@ -88,8 +92,14 @@ export function useStepUp(operator: Operator) {
       operation={pending.operation}
       actionLabel={pending.actionLabel}
       operator={operator}
-      onClose={() => settle({ status: "step_up_cancelled" })}
+      onClose={() => {
+        if (pending.retryStarted) return;
+        pending.retryStarted = true;
+        settle({ status: "step_up_cancelled" });
+      }}
       onElevated={async (stepUpToken) => {
+        if (pending.retryStarted) return;
+        pending.retryStarted = true;
         setPending(null);
         try {
           const result = await pending.fn(stepUpToken);

@@ -55,6 +55,9 @@ import { registerLearnerImportRoutes } from "./routes/learner-import.js";
 import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js";
 import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
+import { registerPlatformLearningEvidenceRoutes } from "./routes/platform-learning-evidence.js";
+import { registerPlatformReceiptRoutes } from "./routes/platform-receipts.js";
+import { registerSalesRoutes } from "./routes/sales.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
@@ -166,6 +169,16 @@ export async function buildApp(
     // F7 — school implementation, pilot review and renewal (product-success/
     // f7@1): deployment checklist + evidence ledger; billing writes proxied.
     registerSchoolDeploymentRoutes(platform, db);
+    // Redesign B1: learner-evidence board at platform scope (aggregates
+    // only, audit:read, every read audited) over the read-only web store.
+    registerPlatformLearningEvidenceRoutes(platform, db);
+    // Redesign addendum C2 (WS1): durable re-read of platform-scoped
+    // operation receipts (tenant_id NULL), the receiptPath those
+    // mutations return.
+    registerPlatformReceiptRoutes(platform, db);
+    // RT-08: lead → deal → versioned quote → order → commercial
+    // authorization → idempotent fulfillment (sales.* capabilities).
+    registerSalesRoutes(platform, db);
   });
 
   // districtEnterpriseMode (2026-08 /admin outage repair, P0-B): the

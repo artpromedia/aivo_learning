@@ -29,7 +29,17 @@ import {
   adminAuditLog,
   runAdminOperation,
   OperationConflictError,
+  sessions,
+  resolvePrincipalDisplayNames,
+  toOperationReceiptWire,
 } from "@aivo/db";
+import { requireStepUp } from "./step-up.js";
+import {
+  failClosedRead,
+  listReadMeta,
+  isDormant,
+  STAFF_DORMANT_THRESHOLD_DAYS,
+} from "../lib/read-state.js";
 import { eq, and, gt, isNull, inArray, ilike, exists, notExists, count, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
@@ -49,10 +59,21 @@ import {
 } from "../lib/staff-invite-operations.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
+import {
+  loadReleaseTarget,
+  parseReleaseBody,
+  releasedLearnerDenial,
+  runLearnerRelease,
+} from "../lib/learner-release.js";
 
 const logger = createLogger("identity-svc.school");
 
 const INVITE_TTL_HOURS = 72;
+
+/** C3: step-up scope for school-admin access revocation (invite revoke,
+ *  teacher deactivate). Registered in @aivo/security STEP_UP_SCOPES and as
+ *  HIGH_RISK_OPERATIONS["staff.access.revoke"]. */
+export const ACCESS_REVOKE_SCOPE = "access:revoke" as const;
 
 // COMMS_SVC_URL moved with the email send itself: delivery now runs in the
 // outbox drain worker (src/index.ts), not on the request path.
@@ -154,6 +175,9 @@ const inviteUrlFor = (rawToken: string) =>
 
 export async function registerSchoolRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+  /** Display names for the acting principals (receipts; never an id). */
+  const actorNames = (user: { sub: string; impersonatedBy?: string }) =>
+    resolvePrincipalDisplayNames(db, [user.sub, user.impersonatedBy]);
 
   // Resolve + verify the target school for this request. `requireSchoolAdmin`
   // already resolved and AUTHORIZED the school (schools table / legacy alias
@@ -216,10 +240,31 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
   app.get(
     "/api/school/teachers",
     { preHandler: requireSchoolAdmin },
-    async (req: any, reply: any) => {
+    failClosedRead("school.teachers", async (req: any, reply: any) => {
       if (!(await ensureSchoolPermission(req, reply, Permission.StaffRead))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
+      const readAt = new Date();
+      // C7: per-row MFA / activity / dormancy (the same rule as the
+      // district staff list, threshold echoed in `dormancy`).
+      const withStaffSignals = (r: any) => {
+        const { mfaEnabled, ...rest } = r;
+        const lastActiveAt = r.lastLoginAt ?? null;
+        return {
+          ...rest,
+          mfaEnrolled: mfaEnabled === true,
+          lastActiveAt,
+          dormant: r.deactivatedAt ? false : isDormant(lastActiveAt, r.createdAt, readAt),
+        };
+      };
+      const activeTeachers = async (where: any) => {
+        const [{ value }] = await db
+          .select({ value: count() })
+          .from(users)
+          .where(and(where, isNull(users.deactivatedAt)));
+        return Number(value);
+      };
+      const dormancy = { thresholdDays: STAFF_DORMANT_THRESHOLD_DAYS, basis: "last_sign_in_or_created" };
 
       const qp = req.query as {
         q?: string;
@@ -261,6 +306,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
               deactivatedAt: users.deactivatedAt,
               lastLoginAt: users.lastLoginAt,
               createdAt: users.createdAt,
+              mfaEnabled: users.mfaEnabled,
             })
             .from(users)
             .where(where)
@@ -316,14 +362,21 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         const totalNum = Number(total);
         return {
           school: { id: school.id, name: school.name },
-          rows,
+          rows: rows.map(withStaffSignals),
           total: totalNum,
+          // C7 (G4): `total` counts deactivated teachers too; activeTotal
+          // excludes them (same search filter).
+          activeTotal: await activeTeachers(where),
+          dormancy,
+          ...listReadMeta(totalNum, { filtered: needle.length > 0, readAt }),
           /** 0-based index of the first row (for "51–100 of N" ranges). */
           offset,
           asOf: new Date().toISOString(),
           nextCursor: offset + rows.length < totalNum ? staffEncodeCursor(offset + limit) : null,
           prevCursor: offset > 0 ? staffEncodeCursor(Math.max(0, offset - limit)) : null,
           serverSearched: true,
+          // G2: on the first page (offset 0) `pendingInvites` is ALWAYS an
+          // array — `[]` when there are none; later pages omit it.
           ...(pendingInvites !== undefined ? { pendingInvites } : {}),
         };
       }
@@ -336,6 +389,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           deactivatedAt: users.deactivatedAt,
           lastLoginAt: users.lastLoginAt,
           createdAt: users.createdAt,
+          mfaEnabled: users.mfaEnabled,
         })
         .from(users)
         .where(and(eq(users.schoolId, school.id), eq(users.role, "TEACHER")))
@@ -384,8 +438,18 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         },
       );
 
-      return { school: { id: school.id, name: school.name }, teachers, pendingInvites };
-    },
+      const legacyWhere = and(eq(users.schoolId, school.id), eq(users.role, "TEACHER"));
+      return {
+        school: { id: school.id, name: school.name },
+        teachers: teachers.map(withStaffSignals),
+        pendingInvites,
+        // No `total` here: its absence is how readers tell this legacy
+        // shape from the paged envelope.
+        activeTotal: await activeTeachers(legacyWhere),
+        dormancy,
+        ...listReadMeta(teachers.length, { readAt }),
+      };
+    }),
   );
 
   // --- INVITE a teacher --------------------------------------------
@@ -421,6 +485,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       // the invite back; a comms outage delays the EMAIL, never the record,
       // and the directory reports exactly that. The uniqueness checks run
       // INSIDE the transaction so a duplicate race resolves to one invite.
+      const names = await actorNames(req.user);
       try {
         const out = await runAdminOperation<{ id: string }>(db, {
           ...inviteActors(req.user),
@@ -502,7 +567,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             // Replays deliberately EXCLUDE inviteUrl — the raw secret is
             // handed out exactly once, in the fresh response; a later copy
             // goes through the link endpoint, which rotates the token.
-            response: (invite, operation) => ({
+            response: (invite, operation, receipt) => ({
               status: 200,
               body: {
                 invite: {
@@ -514,6 +579,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                   expiresAt,
                 },
                 operation,
+                receipt: toOperationReceiptWire(receipt, names),
               },
             }),
           },
@@ -539,6 +605,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           // Copy-link affordance: the one moment the raw URL is available.
           inviteUrl,
           operation: out.operation,
+          receipt: toOperationReceiptWire(out.receipt, names),
         };
       } catch (err) {
         if (err instanceof OperationConflictError) {
@@ -628,7 +695,12 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           receipt: () => ({ actionLabel: "Resend teacher invite" }),
         });
         if (out.replayed) return reply.status(out.status).send(out.body);
-        return { ok: true, invite: { id, expiresAt }, operation: out.operation };
+        return {
+          ok: true,
+          invite: { id, expiresAt },
+          operation: out.operation,
+          receipt: toOperationReceiptWire(out.receipt, await actorNames(req.user)),
+        };
       } catch (err) {
         if (err instanceof OperationConflictError) {
           return reply.status(409).send({ error: err.message });
@@ -703,6 +775,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           inviteUrl: inviteUrlFor(rawToken),
           expiresAt,
           operation: out.operation,
+          receipt: toOperationReceiptWire(out.receipt, await actorNames(req.user)),
         };
       } catch (err) {
         if (err instanceof OperationConflictError) {
@@ -714,9 +787,14 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
   );
 
   // --- REVOKE a pending teacher invite -----------------------------
+  // C3: revoking a pending staff invite is a school-admin access revocation
+  // and now requires a fresh step-up grant in the `access:revoke` scope
+  // (same requireStepUp machinery + ADMIN_ENTERPRISE_STEP_UP_AUTH rollout
+  // flag as every identity-svc step-up route). A refused step-up answers
+  // 403 { code: "STEP_UP_REQUIRED", scope: "access:revoke" } before any write.
   app.delete(
     "/api/school/teachers/invites/:id",
-    { preHandler: requireSchoolAdmin },
+    { preHandler: [requireSchoolAdmin, requireStepUp(ACCESS_REVOKE_SCOPE)] },
     async (req: any, reply: any) => {
       if (!(await ensureSchoolPermission(req, reply, Permission.UserManage))) return;
       const school = await resolveSchool(req, reply);
@@ -734,10 +812,13 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           ),
         )
         .limit(1);
-      if (!invite) return reply.status(404).send({ error: "Invite not found" });
+      if (!invite) return reply.status(404).send({ error: "Invite not found", code: "invite_not_found" });
       if (invite.acceptedAt) {
-        return reply.status(400).send({ error: "Cannot revoke an accepted invite" });
+        return reply
+          .status(400)
+          .send({ error: "Cannot revoke an accepted invite", code: "invite_already_accepted" });
       }
+      const names = await actorNames(req.user);
 
       // Revocation is transactional with its audit row AND it cancels any
       // not-yet-delivered invite email: a revoked invitation whose email
@@ -780,7 +861,173 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         receipt: () => ({ actionLabel: "Revoke teacher invite" }),
       });
 
-      return { success: true, operation: out.replayed ? undefined : out.operation };
+      return out.replayed
+        ? { success: true }
+        : { success: true, operation: out.operation, receipt: toOperationReceiptWire(out.receipt, names) };
+    },
+  );
+
+  // --- DEACTIVATE a teacher (C3/C7: school-admin revokes staff access) ---
+  // Campus-scoped: the teacher must be a TEACHER whose primary school is
+  // the campus requireSchoolAdmin resolved for the caller (a sibling
+  // campus's teacher is a typed 404 — not visible, not "forbidden"). Same
+  // step-up scope as the invite revoke. The deactivation, the revocation of
+  // the teacher's refresh sessions, the audit row and the operation receipt
+  // commit together.
+  app.post(
+    "/api/school/teachers/:id/deactivate",
+    { preHandler: [requireSchoolAdmin, requireStepUp(ACCESS_REVOKE_SCOPE)] },
+    async (req: any, reply: any) => {
+      if (!(await ensureSchoolPermission(req, reply, Permission.UserManage))) return;
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const { id } = req.params as { id: string };
+      const reason =
+        typeof (req.body as any)?.reason === "string" ? String((req.body as any).reason).slice(0, 500) : null;
+
+      const [teacher] = await db
+        .select({
+          id: users.id,
+          name: users.name,
+          role: users.role,
+          deactivatedAt: users.deactivatedAt,
+        })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, id),
+            eq(users.tenantId, req.tenantId),
+            eq(users.schoolId, school.id),
+            eq(users.role, "TEACHER"),
+          ),
+        )
+        .limit(1);
+      if (!teacher) {
+        return reply.status(404).send({ error: "Teacher not found at this school", code: "staff_not_found" });
+      }
+      if (teacher.id === req.user.sub) {
+        return reply.status(403).send({ error: "You cannot deactivate yourself", code: "self_action" });
+      }
+      if (teacher.deactivatedAt) {
+        return reply.status(409).send({
+          error: "Teacher is already deactivated",
+          code: "already_deactivated",
+          deactivatedAt: teacher.deactivatedAt,
+        });
+      }
+
+      const names = await actorNames(req.user);
+      const deactivatedAt = new Date();
+      try {
+        const out = await runAdminOperation<{ sessionsRevoked: number }>(db, {
+          ...inviteActors(req.user),
+          tenantId: req.tenantId,
+          schoolId: school.id,
+          capability: "school.staff.deactivate",
+          resourceType: "user",
+          resourceId: id,
+          resourceNameOf: () => teacher.name,
+          sourceService: IDENTITY_SOURCE,
+          reason,
+          requestedAt: deactivatedAt,
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+          mutate: async (tx: any) => {
+            const [row] = await tx
+              .update(users)
+              .set({ deactivatedAt, updatedAt: deactivatedAt })
+              .where(and(eq(users.id, id), isNull(users.deactivatedAt)))
+              .returning({ id: users.id });
+            if (!row) throw new OperationConflictError("Teacher is already deactivated");
+            const revoked = await tx
+              .delete(sessions)
+              .where(eq(sessions.userId, id))
+              .returning({ id: sessions.id });
+            return { sessionsRevoked: revoked.length };
+          },
+          audit: (r) => ({
+            action: "teacher.deactivated",
+            details: { name: teacher.name, reason, sessionsRevoked: r.sessionsRevoked },
+          }),
+          receipt: () => ({ actionLabel: "Deactivate teacher" }),
+          idempotency: {
+            route: "identity.school.teacher.deactivate",
+            key: idempotencyKeyFrom(req),
+            response: (r, operation, receipt) => ({
+              status: 200,
+              body: {
+                success: true,
+                user: { id, deactivatedAt: deactivatedAt.toISOString() },
+                sessionsRevoked: r.sessionsRevoked,
+                operation,
+                receipt: toOperationReceiptWire(receipt, names),
+              },
+            }),
+          },
+        });
+        if (out.replayed) {
+          const body = out.body as { operation?: Record<string, unknown> } | null;
+          return reply.status(out.status).send(
+            body && typeof body === "object"
+              ? { ...body, operation: { ...(body.operation ?? {}), replayed: true } }
+              : body,
+          );
+        }
+        return {
+          success: true,
+          user: { id, deactivatedAt: deactivatedAt.toISOString() },
+          sessionsRevoked: out.result.sessionsRevoked,
+          operation: out.operation,
+          receipt: toOperationReceiptWire(out.receipt, names),
+        };
+      } catch (err) {
+        if (err instanceof OperationConflictError) {
+          return reply.status(409).send({ error: err.message, code: "already_deactivated" });
+        }
+        throw err;
+      }
+    },
+  );
+
+  // --- RELEASE a learner (round 2 / R: left the district or graduated) ---
+  // Campus-scoped exactly like teacher deactivate: the learner must be at the
+  // campus requireSchoolAdmin resolved for the caller (a sibling campus's
+  // learner is a typed 404 — not visible). Same `access:revoke` step-up
+  // (operation key learner.district.release). One transaction ends every
+  // school/district relationship, writes the ledger, audit and receipt, and
+  // enqueues the billing (seat + coverage) and guardian-notice deliveries.
+  // See ../lib/learner-release.ts.
+  app.post(
+    "/api/school/learners/:learnerId/release",
+    { preHandler: [requireSchoolAdmin, requireStepUp(ACCESS_REVOKE_SCOPE)] },
+    async (req: any, reply: any) => {
+      if (!(await ensureSchoolPermission(req, reply, Permission.UserManage))) return;
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const parsed = parseReleaseBody(req.body);
+      if (!parsed.ok) return reply.status(422).send(parsed.body);
+      const { learnerId } = req.params as { learnerId: string };
+      const target = await loadReleaseTarget(db, { tenantId: req.tenantId, schoolId: school.id }, learnerId);
+      if (!target) {
+        return reply.status(404).send({ error: "Learner not found at this school", code: "learner_not_found" });
+      }
+      const out = await runLearnerRelease(
+        {
+          db,
+          tenantId: req.tenantId,
+          schoolId: school.id,
+          user: req.user,
+          actors: inviteActors(req.user),
+          idempotencyKey: idempotencyKeyFrom(req),
+          capability: "school.learner.release",
+          route: "identity.school.learner.release",
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        },
+        target,
+        parsed.value,
+      );
+      return reply.status(out.status).send(out.body);
     },
   );
 
@@ -858,7 +1105,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             createdAt: learners.createdAt,
           })
           .from(learners)
-          .where(and(eq(learners.schoolId, school.id), eq(learners.tenantId, req.tenantId)))
+          .where(and(eq(learners.schoolId, school.id), eq(learners.tenantId, req.tenantId), isNull(learners.districtReleasedAt)))
           .orderBy(learners.createdAt);
 
         return {
@@ -881,6 +1128,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       const conditions = [
         eq(learners.schoolId, school.id),
         eq(learners.tenantId, req.tenantId),
+        isNull(learners.districtReleasedAt),
       ];
       if (needle) {
         conditions.push(ilike(learners.name, `%${needle.replace(/[%_\\]/g, "\\$&")}%`));
@@ -998,7 +1246,12 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         )
         .limit(1);
       if (!learner) {
-        return reply.status(404).send({ error: "Learner not found in your school" });
+        // Round 2 / R: a learner released FROM this campus gets the typed
+        // denial (the school's access ended), not a bare "not found".
+        const released = await loadReleaseTarget(db, { tenantId: req.tenantId, schoolId: school.id }, learnerId);
+        const denial = releasedLearnerDenial(released);
+        if (denial) return reply.status(403).send(denial);
+        return reply.status(404).send({ error: "Learner not found in your school", code: "learner_not_found" });
       }
 
       return { school, learner };

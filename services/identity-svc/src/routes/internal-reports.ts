@@ -10,7 +10,7 @@
  * internal-roster surface in this service); 503 fail-closed when unset.
  */
 import type { FastifyInstance } from "fastify";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { learners } from "@aivo/db";
 
 async function requireServiceToken(req: any, reply: any) {
@@ -38,7 +38,9 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
       const [row] = await db
         .select({ n: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tenantId));
+        // A learner released from the district (round 2 / R) is no longer
+        // enrolled in it.
+        .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
 
       return reply.send({ tenantId, enrollment: Number(row?.n ?? 0) });
     },

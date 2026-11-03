@@ -20,13 +20,13 @@ export const REQUIRE_DISTRICT_ADMIN_FLAG = Symbol.for("aivo:requireDistrictAdmin
 export async function requireDistrictAdmin(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization" });
+    return reply.status(401).send({ error: "Missing authorization", code: "missing_bearer_token" });
   }
   let payload: any;
   try {
     payload = await verifyJWT(auth.slice(7));
   } catch {
-    return reply.status(401).send({ error: "Invalid token" });
+    return reply.status(401).send({ error: "Invalid token", code: "invalid_token" });
   }
   // Sponsor-org admins (nonprofit / foundation) are district-equivalent: they
   // provision & oversee learners through the same district console, sign in via
@@ -39,11 +39,11 @@ export async function requireDistrictAdmin(req: any, reply: any) {
   // trusted (ground rule 8).
   const DISTRICT_CONSOLE_ROLES = ["DISTRICT_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"];
   if (!DISTRICT_CONSOLE_ROLES.includes(payload.role as string)) {
-    return reply.status(403).send({ error: "District admin access required" });
+    return reply.status(403).send({ error: "District admin access required", code: "district_admin_required" });
   }
   const tid = payload.tenantId;
   if (!tid) {
-    return reply.status(400).send({ error: "No tenant context" });
+    return reply.status(400).send({ error: "No tenant context", code: "tenant_claim_required" });
   }
   req.tenantId = tid;
   req.user = payload;

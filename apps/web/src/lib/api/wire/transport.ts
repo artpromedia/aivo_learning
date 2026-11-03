@@ -160,6 +160,7 @@ export async function viaServiceWrite<W, T>(
     headers?: Record<string, string>;
     contentType?: string;
     contractErrors?: boolean;
+    accessMutation?: boolean;
     timeoutMs?: number;
     signal?: AbortSignal;
     /** B03: sent as `x-support-reason` for admin access to child-level data. */
@@ -217,6 +218,15 @@ export async function viaServiceWrite<W, T>(
       ? earlyBody
       : ((await res.json().catch(() => null)) as Record<string, unknown> | null);
     if (body && typeof body === "object") {
+      if (init.accessMutation) {
+        const marker = [body.code, body.error].some((v) => typeof v === "string" && v.toLowerCase() === "step_up_required");
+        if (marker && (res.status === 401 || res.status === 403)) {
+          return serviceError<T>(svc, res.status, "STEP_UP_REQUIRED", undefined, { ...body, httpStatus: res.status });
+        }
+        if (res.status !== 401 && typeof body.code === "string") {
+          return serviceError<T>(svc, res.status, body.code, undefined, { ...body, httpStatus: res.status });
+        }
+      }
       const contractError = init.contractErrors ? learningExperienceError(body) : null;
       if (contractError) return serviceError<T>(svc, res.status, contractError.code, undefined, contractError.details);
       // Preserve structured server codes so callers can branch:

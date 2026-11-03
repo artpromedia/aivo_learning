@@ -44,6 +44,20 @@ deny — and every denial of a privileged action emits a structured
 | `model_program.read` | ✓ | · | ✓ | · | · | · | ✓ | ✓ | ✓ |
 | `model_program.revoke` | ✓ | · | · | · | · | · | · | · | ✓ |
 | `platform.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `price_campaigns.draft` | ✓ | · | ✓ | · | · | ✓ | · | · | · |
+| `price_campaigns.publish` | ✓ | · | · | · | · | ✓ | · | · | · |
+| `price_campaigns.read` | ✓ | ✓ | ✓ | · | · | ✓ | · | · | · |
+| `price_campaigns.revoke` | ✓ | · | · | · | · | ✓ | · | · | · |
+| `sales.deal.close` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.fulfillment.request` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.fulfillment.retry` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.order.authorize` | ✓ | · | · | · | · | ✓ | · | · | · |
+| `sales.order.cancel` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.order.create` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.order.suspend` | ✓ | · | · | · | · | ✓ | · | · | · |
+| `sales.quote.create` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.quote.issue` | ✓ | ✓ | · | · | · | · | · | · | · |
+| `sales.read` | ✓ | ✓ | · | · | · | ✓ | · | · | · |
 | `security.manage` | ✓ | · | · | · | · | · | ✓ | · | ✓ |
 | `security.read` | ✓ | · | · | · | · | · | ✓ | ✓ | ✓ |
 | `settings.manage` | ✓ | · | · | · | · | · | ✓ | · | ✓ |
@@ -90,6 +104,20 @@ wildcard is role authority no bag can smuggle in.
 | `model_program.read` | read | `ai:read` | — | PLATFORM_ADMIN, MARKETING, DEVOPS, ENGINEERING, SECURITY | Model-program registry reads: sources, manifests, base models, campaigns, deployments, readiness. |
 | `model_program.revoke` | manage | `model_program:revoke` | `config:update` | PLATFORM_ADMIN, SECURITY | Revoke a training source or source card and propagate the tombstone (step-up-gated). |
 | `platform.read` | read | `platform:read` | — | PLATFORM_ADMIN, SALES, MARKETING, CUSTOMER_CARE, SUPPORT, FINANCE, DEVOPS, ENGINEERING, SECURITY | Base control-plane visibility (overview, notifications, exports queue). |
+| `price_campaigns.draft` | manage | `price_campaigns:draft` | — | PLATFORM_ADMIN, MARKETING, FINANCE | Create a price campaign draft (inactive: charges nobody until published). |
+| `price_campaigns.publish` | manage | `billing:manage` | `pricing:publish` | PLATFORM_ADMIN, FINANCE | Publish a draft so checkout applies it (step-up-gated), and push or retry its payment-provider coupon. |
+| `price_campaigns.read` | read | `price_campaigns:read` | — | PLATFORM_ADMIN, SALES, MARKETING, FINANCE | Price campaign list/detail, with reservation usage and ledger-confirmed outcomes. |
+| `price_campaigns.revoke` | manage | `billing:manage` | `pricing:publish` | PLATFORM_ADMIN, FINANCE | Revoke a published price campaign so new checkouts stop applying it (step-up-gated). |
+| `sales.deal.close` | manage | `sales:manage` | — | PLATFORM_ADMIN, SALES | Close an open deal as lost, with a reason (its open quotes are withdrawn). |
+| `sales.fulfillment.request` | manage | `sales:manage` | — | PLATFORM_ADMIN, SALES | Start fulfillment of an authorized order for a provisioned customer tenant. |
+| `sales.fulfillment.retry` | manage | `sales:manage` | — | PLATFORM_ADMIN, SALES | Retry one failed fulfillment step without re-running completed steps. |
+| `sales.order.authorize` | manage | `billing:manage` | `order:authorize` | PLATFORM_ADMIN, FINANCE | Commercially authorize an order: payment confirmed or net terms approved (step-up-gated). Nothing is provisioned before this. |
+| `sales.order.cancel` | manage | `sales:manage` | — | PLATFORM_ADMIN, SALES | Cancel an order before fulfillment starts; nothing has been provisioned for it. |
+| `sales.order.create` | manage | `sales:manage` | — | PLATFORM_ADMIN, SALES | Record the customer's acceptance of an issued quote, which opens the order (pending authorization). |
+| `sales.order.suspend` | manage | `billing:manage` | `order:suspend` | PLATFORM_ADMIN, FINANCE | Suspend or resume an active order: suspends or restores the customer's enterprise contract (step-up-gated). |
+| `sales.quote.create` | manage | `sales:manage` | — | PLATFORM_ADMIN, SALES | Open a deal from a lead and save draft quote revisions priced by the server from the plan catalog. |
+| `sales.quote.issue` | manage | `sales:manage` | `quote:issue` | PLATFORM_ADMIN, SALES | Issue a validated draft quote to the customer; it becomes immutable (step-up-gated). |
+| `sales.read` | read | `sales:read` | — | PLATFORM_ADMIN, SALES, FINANCE | Deals, quote revisions, orders and fulfillment state for a lead (counts only for partner inventory). |
 | `security.manage` | manage | `security:write` | — | PLATFORM_ADMIN, DEVOPS, SECURITY | Security policy writes, API-key create/rotate/revoke, kill switches. |
 | `security.read` | read | `security:read` | — | PLATFORM_ADMIN, DEVOPS, ENGINEERING, SECURITY | Security operations dashboards and API-key inventory. |
 | `settings.manage` | manage | `security:write` | — | PLATFORM_ADMIN, DEVOPS, SECURITY | Platform delivery settings: email outbox retry, webhook endpoints. |

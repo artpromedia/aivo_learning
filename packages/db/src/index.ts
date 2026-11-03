@@ -78,6 +78,10 @@ export * from "./holiday-learning.js";
 export * from "./tenant-context.js";
 export * from "./audit-chain-verify.js";
 export * from "./test-helpers.js";
+// C9 (WS3): local-only ops fixtures. Inert unless called, and the seed
+// asserts the local-fixture guard before touching any database handle.
+export * from "./local-fixture-guard.js";
+export * from "./seed-ops-fixtures.js";
 
 
 export * from "./learner-calendar.js";

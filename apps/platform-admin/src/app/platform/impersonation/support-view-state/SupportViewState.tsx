@@ -1,3 +1,6 @@
+"use client";
+
+import { CrossServiceRead, SupportConsentRead } from "@/components/platform-admin-b/CrossServiceRead";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ConsoleNote } from "@/components/platform-admin-b/ConsoleNote";
@@ -19,7 +22,6 @@ export function SupportSessionFacts({
   now: number;
   consent?: D05Read<SupportConsent>;
 }) {
-  const t = useTranslations("platformB.common");
   const copy = useTranslations("platformB.supportViewState");
   const state = classifySupportSession(session, now);
   return (
@@ -57,6 +59,7 @@ export function SupportSessionFacts({
             ? copy("yes")
             : copy("no")}
       </p>
+      <p className="text-sm">{copy("consentPermissionNotice")}</p>
       {session.allowWrites === true ? (
         <p role="alert">
           {copy("writesWarning")}
@@ -65,12 +68,7 @@ export function SupportSessionFacts({
       {consent ? (
         <ConsentFacts session={session} read={consent} />
       ) : (
-        <>
-          <p>
-            {t("consentUnknown")}
-          </p>
-          <p>{copy("consentDependency")}</p>
-        </>
+        <SupportConsentRead session={session} />
       )}
     </article>
   );
@@ -140,14 +138,7 @@ export function SupportViewState({
       ) : (
         <p>{t("noSessions")}</p>
       )}
-      {!consents ? (
-        <>
-          <h2>{t("revocationsUnavailable")}</h2>
-          <p>
-            {t("consentDependency")} {t("revocationReadUnavailable")}
-          </p>
-        </>
-      ) : null}
+      <CrossServiceRead kind="revocations" />
       {canAudit ? (
         <p>
           <Link href="/platform/audit">{t("auditConsole")}</Link>

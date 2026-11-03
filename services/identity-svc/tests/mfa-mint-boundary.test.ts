@@ -831,7 +831,7 @@ test(
         payload: { mfaToken, code: await totpCode(base32Secret) },
       });
       assert.equal(verify.statusCode, 403, verify.body);
-      assert.equal((verify.json() as any).error, "Workspace is not active");
+      assert.equal((verify.json() as any).error, "tenant_suspended");
       await assertNothingMinted(db, user.id, verify);
 
       await disarmHook();
@@ -844,6 +844,63 @@ test(
       assert.equal(retry.statusCode, 200, retry.body);
     } finally {
       await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "round 2 / R: a suspended district still mints for a fully released family; an enrolled family is refused",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenants, users, learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const seedFamily = async (released: boolean) => {
+      const f = await seedTotpUser(db, "PARENT", "B2B_DISTRICT");
+      const [lu] = await db
+        .insert(users)
+        .values({ tenantId: f.tenant.id, name: "Kid", role: "LEARNER" } as any)
+        .returning();
+      await db.insert(learners).values({
+        tenantId: f.tenant.id,
+        userId: lu.id,
+        parentId: f.user.id,
+        name: "Kid",
+        districtReleasedAt: released ? new Date() : null,
+      } as any);
+      await db.update(tenants).set({ status: "suspended" }).where(eq(tenants.id, f.tenant.id));
+      return f;
+    };
+    const mfaLogin = async (f: Awaited<ReturnType<typeof seedTotpUser>>) => {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: f.user.email, password: PASSWORD },
+      });
+      // Round 2 suspension enforcement: a refused family is stopped at the
+      // password step, before any challenge — return that refusal.
+      if (!(login.json() as any).mfaPending) return login;
+      const { mfaToken } = login.json() as any;
+      return app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(f.base32Secret) },
+      });
+    };
+    try {
+      const releasedFamily = await seedFamily(true);
+      const ok = await mfaLogin(releasedFamily);
+      assert.equal(ok.statusCode, 200, ok.body);
+      assert.ok((ok.json() as any).accessToken);
+
+      const enrolledFamily = await seedFamily(false);
+      const refused = await mfaLogin(enrolledFamily);
+      assert.equal(refused.statusCode, 403, refused.body);
+      assert.equal((refused.json() as any).error, "tenant_suspended");
+      assert.ok(!("mfaPending" in (refused.json() as any)), "refused at the password step: no MFA challenge is sent");
+      await assertNothingMinted(db, enrolledFamily.user.id, refused);
+    } finally {
       await teardown(app, db);
     }
   },

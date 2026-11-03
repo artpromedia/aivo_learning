@@ -20,10 +20,26 @@
  * that exist in @aivo/db; a dataset without an honest source fails the job
  * with error_class 'generator_unavailable' instead of inventing a file.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { count, eq, and, inArray } from "drizzle-orm";
-import { adminAuditLog, caseloadAssignments, learners, tenants, users } from "@aivo/db";
+import {
+  adminAuditLog,
+  caseloadAssignments,
+  exportJobs,
+  learners,
+  operationDisplayNames,
+  runAdminOperation,
+  tenants,
+  users,
+  writeAdminAudit,
+} from "@aivo/db";
+import {
+  toOperationReceiptWire,
+  type AdminOperationSummary,
+  type OperationReceipt,
+  type OperationReceiptWire,
+} from "@aivo/admin-contracts";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import { verifyJWT } from "@aivo/security";
 import {
@@ -39,7 +55,30 @@ import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context
 import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { putArtifact, readArtifact } from "../lib/export-storage.js";
 import { hashToken, mintDownloadToken, tokenMatches } from "../services/export-artifact-store.js";
-import { exportJobStore, type ExportJobRecord } from "../services/export-job-store.js";
+import {
+  EXPORT_LIST_STATUSES,
+  exportJobStore,
+  type ExportJobRecord,
+  type ExportListStatus,
+} from "../services/export-job-store.js";
+
+const LIST_DEFAULT_LIMIT = 100;
+const LIST_MAX_LIMIT = 100;
+
+function encodeExportCursor(r: ExportJobRecord): string {
+  return Buffer.from(JSON.stringify({ t: new Date(r.createdAt).toISOString(), id: r.id }), "utf8").toString("base64url");
+}
+
+function decodeExportCursor(raw: string): { createdAt: Date; id: string } | null {
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { t?: unknown; id?: unknown };
+    if (typeof v.t !== "string" || typeof v.id !== "string" || !v.id) return null;
+    const at = new Date(v.t);
+    return Number.isNaN(at.getTime()) ? null : { createdAt: at, id: v.id };
+  } catch {
+    return null;
+  }
+}
 import { startExportWorker, type ExportWorkerHandle } from "../services/export-worker.js";
 
 /** Artifacts expire 7 days after generation; re-request is the only path after. */
@@ -372,11 +411,11 @@ function requireCustomerExporter(
 ): ExporterContext | null {
   const a = actorOf(request);
   if (!a.actorId || !a.actorRole || !CUSTOMER_EXPORT_ROLES.has(a.actorRole)) {
-    reply.code(403).send({ error: "district_admin, school_admin or sped_lead required" });
+    reply.code(403).send({ error: "district_admin, school_admin or sped_lead required", code: "export_role_required" });
     return null;
   }
   if (!a.tenantId) {
-    reply.code(403).send({ error: "tenant scope required" });
+    reply.code(403).send({ error: "tenant scope required", code: "tenant_scope_required" });
     return null;
   }
   return { actor: a, policyRole: a.actorRole, tenantId: a.tenantId };
@@ -389,7 +428,7 @@ function requirePlatformExporter(
   const a = actorOf(request);
   const policyRole = platformPolicyRole(a.actorRole);
   if (!a.actorId || (!isPlatformAdmin(a) && !policyRole)) {
-    reply.code(403).send({ error: "platform_admin required" });
+    reply.code(403).send({ error: "platform_admin required", code: "platform_role_required" });
     return null;
   }
   return { actor: a, policyRole: policyRole ?? "super", tenantId: null };
@@ -402,12 +441,12 @@ function policyForRequest(
   reply: FastifyReply,
 ): ExportPolicy | null {
   if (typeof dataset !== "string" || !EXPORT_POLICIES.some((p) => p.dataset === dataset)) {
-    reply.code(400).send({ error: "unknown dataset" });
+    reply.code(400).send({ error: "unknown dataset", code: "unknown_dataset" });
     return null;
   }
   const policy = exportPolicyFor(dataset as ExportDatasetId);
   if (policy.surface !== surface || !policy.roles.includes(policyRole)) {
-    reply.code(403).send({ error: "dataset not permitted for role" });
+    reply.code(403).send({ error: "dataset not permitted for role", code: "dataset_not_permitted" });
     return null;
   }
   return policy;
@@ -428,6 +467,15 @@ async function tenantScopeSummary(db: any, tenantId: string): Promise<string> {
     }
   }
   return tenantId;
+}
+
+/** The client's Idempotency-Key header, bounded to the column width. */
+function idempotencyKeyOf(request: FastifyRequest): string | null {
+  const raw = request.headers["idempotency-key"];
+  const key = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof key !== "string") return null;
+  const trimmed = key.trim();
+  return trimmed.length > 0 && trimmed.length <= 255 ? trimmed : null;
 }
 
 interface CreateBody {
@@ -555,16 +603,72 @@ function registerSurface(
     return job;
   }
 
-  app.get(base, async (request, reply) => {
-    const ctx = guard(request, reply);
-    if (!ctx) return;
-    const jobs = await exportJobStore.list(
-      surface === "customer"
-        ? { surface, tenantId: ctx.tenantId, limit: 100 }
-        : { surface, limit: 100 },
-    );
-    return { jobs: jobs.map(jobToWire) };
-  });
+  /**
+   * Export list (addendum C6, additive): newest first, keyset `cursor`,
+   * `limit` 1–100 (default 100, the previous fixed page), `status` (one or a
+   * comma list of WIRE statuses — "expired" includes a ready job past its
+   * expiry, exactly as `jobToWire` presents it) and `dataset`. Adds
+   * `nextCursor` and `readAt`; `jobs` is unchanged. A store failure is 503,
+   * never an empty queue.
+   */
+  app.get<{ Querystring: { cursor?: string; limit?: string; status?: string; dataset?: string } }>(
+    base,
+    async (request, reply) => {
+      const ctx = guard(request, reply);
+      if (!ctx) return;
+      const q = request.query ?? {};
+      const invalid = (code: string, extra: Record<string, unknown> = {}) =>
+        reply.code(422).send({ error: "validation", code, ...extra });
+
+      let limit = LIST_DEFAULT_LIMIT;
+      if (q.limit !== undefined && q.limit !== "") {
+        const n = Number(q.limit);
+        if (!Number.isInteger(n) || n < 1 || n > LIST_MAX_LIMIT) return invalid("invalid_limit", { max: LIST_MAX_LIMIT });
+        limit = n;
+      }
+      let after: { createdAt: Date; id: string } | null = null;
+      if (q.cursor) {
+        after = decodeExportCursor(q.cursor);
+        if (!after) return invalid("invalid_cursor");
+      }
+      let statuses: ExportListStatus[] | undefined;
+      if (q.status) {
+        const parts = q.status.split(",").map((v) => v.trim()).filter(Boolean);
+        const bad = parts.filter((v) => !(EXPORT_LIST_STATUSES as readonly string[]).includes(v));
+        if (parts.length === 0 || bad.length > 0) {
+          return invalid("invalid_status", { allowed: EXPORT_LIST_STATUSES });
+        }
+        statuses = parts as ExportListStatus[];
+      }
+      let dataset: string | undefined;
+      if (q.dataset) {
+        if (!/^[a-z0-9_.-]{1,64}$/i.test(q.dataset)) return invalid("invalid_dataset");
+        dataset = q.dataset;
+      }
+
+      let rows: ExportJobRecord[];
+      try {
+        rows = await exportJobStore.list({
+          surface,
+          ...(surface === "customer" ? { tenantId: ctx.tenantId } : {}),
+          limit: limit + 1,
+          statuses,
+          dataset,
+          after,
+        });
+      } catch (err) {
+        request.log?.error({ err: (err as Error)?.message }, "export list read failed");
+        return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+      }
+      const page = rows.slice(0, limit);
+      return {
+        jobs: page.map(jobToWire),
+        nextCursor: rows.length > limit && page.length > 0 ? encodeExportCursor(page[page.length - 1]) : null,
+        filters: { status: statuses ?? null, dataset: dataset ?? null },
+        readAt: new Date().toISOString(),
+      };
+    },
+  );
 
   app.post<{ Body: CreateBody }>(base, async (request, reply) => {
     const ctx = guard(request, reply);
@@ -574,7 +678,7 @@ function registerSurface(
     if (!policy) return;
     const reason = typeof body.reason === "string" ? body.reason.trim() : "";
     if (reason.length < 5) {
-      return reply.code(400).send({ error: "reason of at least 5 characters is required" });
+      return reply.code(400).send({ error: "reason of at least 5 characters is required", code: "reason_required" });
     }
     const reference =
       typeof body.reference === "string" && body.reference.trim().length > 0
@@ -586,7 +690,13 @@ function registerSurface(
         .send({ error: `a ${policy.requiresReference} reference is required for this dataset` });
     }
     if (policy.requiresStepUp && !(await hasVerifiedStepUp(request, "data:export"))) {
-      return reply.code(401).send({ error: "step_up_required" });
+      // Refused before any write, so no Idempotency-Key is consumed.
+      return reply.code(401).send({
+        error: "step_up_required",
+        code: "step_up_required",
+        scope: "data:export",
+        operation: "data.export",
+      });
     }
     const fields = Array.isArray(body.fields)
       ? body.fields.filter((f): f is string => typeof f === "string")
@@ -610,7 +720,7 @@ function registerSurface(
       surface === "customer"
         ? await tenantScopeSummary(db, ctx.tenantId as string)
         : "Platform · all tenants";
-    const job = await exportJobStore.create({
+    const input = {
       surface,
       dataset: policy.dataset,
       tenantId: ctx.tenantId,
@@ -621,9 +731,127 @@ function registerSurface(
       filters,
       reason,
       reference,
-      status: flagged ? "awaiting_review" : "queued",
+      status: (flagged ? "awaiting_review" : "queued") as ExportJobRecord["status"],
       policyFlagged: flagged,
-    });
+    };
+
+    // Redesign addendum C2: with the durable store, the job row, the
+    // hash-chained admin_audit_log append (whose id lands in
+    // export_jobs.audit_ref) and the operation receipt commit in ONE
+    // transaction — an audit failure means no job exists and the request
+    // answers 503. The in-memory store (dev/tests only; production refuses
+    // to boot without DATABASE_URL) has no audit sink to share a
+    // transaction with, so its receipt says auditStatus "pending".
+    const actor = {
+      id: ctx.actor.actorId as string,
+      role: (ctx.actor.authRole ?? ctx.actor.actorRole ?? "unknown") as string,
+      name: null,
+      email: null,
+    };
+    let job: ExportJobRecord;
+    let operation: AdminOperationSummary | null = null;
+    let receipt: OperationReceiptWire;
+    if (exportJobStore.isDurable() && typeof db?.transaction === "function") {
+      const idemKey = idempotencyKeyOf(request);
+      const names = await operationDisplayNames(db, actor, null);
+      const bodyOf = (
+        created: ExportJobRecord,
+        op: AdminOperationSummary,
+        stored: OperationReceipt,
+      ) => ({
+        id: created.id,
+        operation: op,
+        receipt: toOperationReceiptWire(stored, {
+          actorDisplayName: names.actor,
+          receiptPath: op.receiptPath,
+        }),
+      });
+      let out;
+      try {
+        out = await runAdminOperation<ExportJobRecord>(db, {
+          actor,
+          tenantId: ctx.tenantId,
+          capability: "governance.export.create",
+          resourceType: "export_job",
+          resourceIdOf: (created) => created.id,
+          sourceService: "data-governance-svc",
+          reason,
+          reference,
+          receiptPath: (id) =>
+            surface === "customer" ? `/admin/receipts/${id}` : `/api/admin-svc/platform/receipts/${id}`,
+          mutate: (tx) => exportJobStore.createWith(tx, input),
+          audit: (created) => ({
+            action: "export_job_requested",
+            details: {
+              surface,
+              dataset: policy.dataset,
+              reason,
+              reference,
+              policyFlagged: flagged,
+              fieldCount: fields.length,
+            },
+            // The audit row and the job's audit_ref commit together.
+            write: async (tx, event) => {
+              const row = await writeAdminAudit(tx, event);
+              await (tx as any)
+                .update(exportJobs)
+                .set({ auditRef: row.id })
+                .where(eq(exportJobs.id, created.id));
+              return row;
+            },
+          }),
+          receipt: (created) => ({
+            actionLabel: "Request export",
+            resourceName: policy.dataset,
+            jobId: created.id,
+          }),
+          idempotency: {
+            route: `governance.exports.create:${surface}`,
+            key: idemKey,
+            // Actor-scoped: one operator's key never replays another's job.
+            scope: `${ctx.tenantId ?? "platform"}:${actor.id}`,
+            response: (created, op, stored) => ({ status: 201, body: bodyOf(created, op, stored) }),
+          },
+        });
+      } catch (error) {
+        request.log?.error?.({ err: String(error) }, "export job create failed");
+        return reply.code(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+          persisted: false,
+        });
+      }
+      if (out.replayed) {
+        const replay = out.body as { operation?: object };
+        return reply.code(out.status).send(
+          replay && replay.operation
+            ? { ...replay, operation: { ...replay.operation, replayed: true } }
+            : replay,
+        );
+      }
+      job = { ...out.result, auditRef: out.receipt.auditRef };
+      operation = out.operation;
+      receipt = bodyOf(job, out.operation, out.receipt).receipt;
+    } else {
+      job = await exportJobStore.create(input);
+      receipt = {
+        operationId: randomUUID(),
+        actionKey: "governance.export.create",
+        actor: { id: actor.id, displayName: null },
+        impersonator: null,
+        at: new Date().toISOString(),
+        result: "ok",
+        auditStatus: "pending",
+        auditRef: null,
+        reason,
+        reference,
+        deliveryStatus: "none",
+        resource: { type: "export_job", id: String((job as { id?: unknown }).id ?? "") },
+        scope: {},
+        receiptPath: null,
+      };
+    }
     void emitAuditEvent({
       actorId: ctx.actor.actorId ?? undefined,
       actorRole: ctx.actor.actorRole ?? "system",
@@ -637,7 +865,9 @@ function registerSurface(
     if (job.status === "queued") {
       worker.wake();
     }
-    return reply.code(201).send({ id: job.id });
+    // `id` is unchanged; `operation` (null without a durable store) and
+    // `receipt` are additive.
+    return reply.code(201).send({ id: job.id, operation, receipt });
   });
 
   app.post<{ Body: CreateBody }>(`${base}/estimate`, async (request, reply) => {

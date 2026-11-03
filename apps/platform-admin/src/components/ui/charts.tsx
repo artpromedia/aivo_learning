@@ -1,5 +1,6 @@
 import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import {
   categoryPresentation,
   formatAxisTicks,
@@ -85,23 +86,29 @@ export function ChartDataTable({
   columns,
   rows,
   emptyLabel = "—",
+  disclosureLabel,
+  headerTextClassName = "text-xs",
+  open,
 }: {
   caption: string;
   columns: string[];
-  rows: (string | number)[][];
+  rows: ReactNode[][];
   emptyLabel?: string;
+  disclosureLabel?: string;
+  headerTextClassName?: string;
+  open?: boolean;
 }) {
   const copy = useTranslations("platformB.common.charts");
   return (
-    <details className="mt-2">
+    <details className="mt-2" open={open}>
       <summary className="cursor-pointer text-xs font-extrabold text-aivo-primary-dark underline decoration-dotted underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
-        {copy("viewTable")}
+        {disclosureLabel ?? copy("viewTable")}
       </summary>
       <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-plane-100">
         <table className="w-full text-xs">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-plane-100 bg-plane-50 text-left text-xs text-slate-500">
+            <tr className={`border-b border-plane-100 bg-plane-50 text-left ${headerTextClassName} text-slate-500`}>
               {columns.map((c) => (
                 <th key={c} scope="col" className="px-3 py-2 font-extrabold">{c}</th>
               ))}

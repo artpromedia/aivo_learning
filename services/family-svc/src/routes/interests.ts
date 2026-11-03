@@ -21,7 +21,8 @@ import {
   type LearnerInterestSignal,
   type LearnerInterestProfile,
 } from "@aivo/special-interest-engine";
-import { authenticateRequest, runScoped, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import { LEARNER_DETAIL_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getInterestsByLearnerIdSchema,
@@ -68,8 +69,12 @@ export async function registerInterestRoutes(app: FastifyInstance) {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
-      const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      // READ (decision 3, workstream G): the learner's interests are part of
+      // the learner profile — LEARNER_DETAIL_READ (a caregiver grant carrying
+      // `caregiver.profile.view` or `caregiver.dashboard.view`). Adding or
+      // removing a signal stays parent-only.
+      const readDecision = await verifyLearnerAccess(db, auth, learnerId, LEARNER_DETAIL_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const rows = await db
         .select()
@@ -118,7 +123,7 @@ export async function registerInterestRoutes(app: FastifyInstance) {
       }
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const body = (req.body ?? {}) as {
         slug?: string;
@@ -201,7 +206,7 @@ export async function registerInterestRoutes(app: FastifyInstance) {
         signalId: string;
       };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const result = await db
         .delete(learnerInterestSignals)

@@ -44,6 +44,7 @@ describe("D05 visibility and read-only rendering", () => {
     expect(html).toContain("Permission-limited");
     expect(html).toContain("Unavailable");
     expect(html).toContain("Read-only evidence");
+    expect(html).toContain(messages.platformB.supportViewState.subtitle);
     expect(html).not.toContain("no active session");
     expect(html).not.toContain('href="/platform/audit"');
     expect(html).toContain('href="/platform/impersonation"');
@@ -59,7 +60,7 @@ describe("D05 visibility and read-only rendering", () => {
     const html = renderWithMessages(<SupportSessionFacts now={Date.parse(readAt)} session={{
       id: "s", actorId: "actor", subjectId: "subject", tenantId: "tenant", startedAt: "2026-10-01T11:00:00Z", endsAt: readAt, reason: "help", justificationTicketId: "ticket", consentId: "consent", consentBasis: "basis", allowWrites: true,
     }} />);
-    for (const text of ["expired-unrecorded", "server did not record an end event", "actor", "subject", "tenant", "ticket", "basis", "Unknown — not readable by operators", "absence is not established", "wire allowWrites is true"]) expect(html).toContain(text);
+    for (const text of ["expired-unrecorded", "server did not record an end event", "actor", "subject", "tenant", "ticket", "basis", "Unknown — not readable by operators", "absence is not established", "not current validity", "wire allowWrites is true", "read-only"]) expect(html).toContain(text);
   });
   it("draft never renders approved; active requires independent approval evidence", () => {
     const render = (status: string, extra = {}) => renderWithMessages(<PolicyApproval policy={{ version: "v", status, ...extra }} />);

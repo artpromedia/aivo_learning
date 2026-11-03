@@ -1,7 +1,4 @@
 {
-  "brand": {
-    "logoAlt": "Aivo Learning"
-  },
   "tutorAvailability": {
     "available": "배울 준비가 되었어요",
     "locked_by_plan": "어른에게 잠금 해제를 부탁해요",
@@ -5094,7 +5091,16 @@
       "aiProcessingStateOn": "파트너 AI가 켜져 있습니다. 언제든지 끌 수 있으며, 학습자는 Aivo 자체 모델로 계속 학습합니다.",
       "aiProcessingStateOff": "파트너 AI가 꺼져 있습니다. 이 학습자의 수업 내용은 외부 AI 제공업체로 전송되지 않습니다.",
       "aiProcessingSavedOn": "파트너 AI를 켰습니다.",
-      "aiProcessingSavedOff": "파트너 AI를 껐습니다."
+      "aiProcessingSavedOff": "파트너 AI를 껐습니다.",
+      "consentState": {
+        "active": "동의 활성화됨",
+        "notGiven": "동의하지 않음",
+        "aiOn": "외부 AI 켜짐",
+        "aiOff": "외부 AI 꺼짐",
+        "loading": "동의 상태 확인 중…",
+        "unavailable": "동의 상태를 확인할 수 없습니다",
+        "actionCompleted": "작업이 완료되었습니다."
+      }
     },
     "recommendations": {
       "accept": "수락",
@@ -21858,7 +21864,14 @@
         "learner": "학습자: {learner}",
         "unavailable": "이 페이지는 앱에서 열 수 없어요.",
         "open": "브라우저에서 열기",
-        "cancel": "취소"
+        "cancel": "취소",
+        "pending": "확인 대기 중",
+        "checkAgain": "다시 확인",
+        "checking": "확인 상태를 조회하는 중…",
+        "confirmed": "{time}에 웹에서 확인되었습니다.",
+        "expired": "이 확인은 만료되었습니다. 새 기록을 받으려면 페이지를 다시 여세요.",
+        "confirmationUnavailable": "확인 정보를 사용할 수 없습니다",
+        "confirmationRetry": "확인 재시도"
       }
     },
     "roleName": {
@@ -22811,11 +22824,11 @@
     },
     "footer": "© Aivo Learning · {learner}님을 위한 보호자 액세스",
     "goals": {
-        "empty": "표시할 목표가 없습니다",
-        "sectionTitle": "현재 목표",
-        "subtitle": "{learner}님의 학습 목표입니다. 읽기 전용 — 부모와 케어 팀만 편집할 수 있습니다.",
-        "statusUnknown": "진행 상황이 아직 보고되지 않았습니다",
-        "title": "목표"
+      "empty": "표시할 목표가 없습니다",
+      "sectionTitle": "현재 목표",
+      "subtitle": "{learner}님의 학습 목표입니다. 읽기 전용 — 부모와 케어 팀만 편집할 수 있습니다.",
+      "statusUnknown": "진행 상황이 아직 보고되지 않았습니다",
+      "title": "목표"
     },
     "home": {
       "cheers": [
@@ -30704,6 +30717,55 @@
     "teacherGradebook": {
       "noScoreYet": "이 학습자에게는 아직 채점된 과제가 반환되지 않았습니다."
     }
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "작업 기록",
+      "operationId": "작업 ID",
+      "actor": "행위자",
+      "actorUnknown": "작업자 이름이 기록되지 않음",
+      "audit": "감사 상태",
+      "delivery": "전달 상태",
+      "open": "영수증 보기",
+      "unavailable": "영수증을 확인할 수 없음",
+      "auditStates": {
+        "pending": "감사 대기",
+        "confirmed": "감사 확인됨",
+        "delayed": "감사 지연",
+        "failed": "감사 실패",
+        "unknown": "감사 상태를 확인할 수 없음"
+      },
+      "deliveryStates": {
+        "none": "전달 요청 없음",
+        "queued": "전달 대기 중",
+        "delivering": "전달 진행 중",
+        "delivered": "전달됨",
+        "partial": "일부 전달됨",
+        "failed": "전달 실패",
+        "unknown": "전달 상태를 확인할 수 없음"
+      }
+    },
+    "cancel": "취소",
+    "deactivate": "접근 비활성화",
+    "revoke": "초대 취소",
+    "deactivateBody": "이 사람의 접근을 종료하고 갱신 세션을 취소합니다. 기존 접근 토큰은 15분 이내에 만료됩니다.",
+    "revokeBody": "이 초대를 취소할까요? 더 이상 수락할 수 없게 됩니다.",
+    "reason": "사유 (선택 사항)",
+    "reasonInvalid": "사유는 500자 이하여야 합니다.",
+    "counter": "{count}/{max}자",
+    "failed": "작업을 완료할 수 없습니다. 다시 시도하세요.",
+    "working": "처리 중…",
+    "errors": {
+      "staff_not_found": "이 교직원을 귀하의 교육구 또는 학교에서 찾을 수 없습니다.",
+      "self_action": "여기에서 본인의 접근을 비활성화할 수 없습니다.",
+      "district_admin_protected": "교육구 관리자 콘솔에서 교육구 관리자를 관리하세요.",
+      "already_deactivated": "이 사람의 접근은 이미 비활성화되어 있습니다. 새로 고쳐 최신 상태를 확인하세요.",
+      "invite_not_found": "이 초대를 찾을 수 없습니다.",
+      "invite_already_accepted": "이 초대는 이미 수락되어 취소할 수 없습니다."
+    }
+  },
+  "brand": {
+    "logoAlt": "Aivo Learning"
   },
   "learningPatterns": {
     "domain": {

@@ -17,6 +17,9 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
 import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
 import { ADMIN_INPUT, ADMIN_PANEL, ADMIN_PANEL_TITLE, ADMIN_SECONDARY_BUTTON } from "@/components/admin/ui/admin-console-classes";
+import { AccessMutationDialog } from "./AccessMutationDialog";
+import { MutationReceiptPanel } from "./MutationReceiptPanel";
+import type { MutationReceipt } from "@/lib/api/mutation-receipt";
 
 const fmtDate = (s: string | null) => {
   if (!s) return "—";
@@ -83,6 +86,9 @@ export function SchoolStaff({
   const t = useTranslations("admin.school.pages");
   const tj = useTranslations("admin.schoolLearners");
   const tc = useTranslations("common");
+  const tm = useTranslations("accessMutations");
+  const [deactivateId, setDeactivateId] = React.useState<string | null>(null);
+  const [receipt, setReceipt] = React.useState<{ value: MutationReceipt | null } | null>(null);
   const ts = useTranslations("admin.schoolConsole");
   const { toast } = useToast();
 
@@ -200,6 +206,11 @@ export function SchoolStaff({
             sourceId="school-staff"
             onRetry={load}
             rowName={(u) => u.name ?? u.email ?? u.id}
+            rowActions={(u) => (
+              <Button variant="danger" size="sm" disabled={!!u.deactivatedAt} onClick={() => setDeactivateId(u.id)}>
+                {tm("deactivate")}
+              </Button>
+            )}
             emptyTitle={debouncedQ ? tj("noResultsTitle") : t("activeTeachers")}
             emptyBody={debouncedQ ? undefined : t("noTeachersYet")}
             toolbar={
@@ -282,6 +293,9 @@ export function SchoolStaff({
           </aside>
       </div>
 
+      {receipt ? <MutationReceiptPanel receipt={receipt.value} /> : null}
+      {deactivateId ? <AccessMutationDialog id={deactivateId} kind="school" schoolId={schoolId} onClose={() => setDeactivateId(null)}
+        onSuccess={(value) => { setReceipt({ value }); refresh(); }} /> : null}
       <InviteTeacherModal
         open={inviteOpen}
         onClose={(created) => {
@@ -291,17 +305,18 @@ export function SchoolStaff({
         schoolId={schoolId}
         onError={(message) => toast(message, { tone: "error" })}
       />
-      <RevokeInviteDialog
-        inviteId={revokeId}
+      {revokeId ? <AccessMutationDialog
+        id={revokeId}
+        kind="invite"
         schoolId={schoolId}
         onClose={() => setRevokeId(null)}
-        onRevoked={() => {
+        onSuccess={(value) => {
+          setReceipt({ value });
           toast(t("inviteRevoked"), { tone: "success" });
           setRevokeId(null);
           refresh();
         }}
-        onError={(message) => toast(message, { tone: "error" })}
-      />
+      /> : null}
     </div>
   );
 }
@@ -561,55 +576,6 @@ function InviteTeacherModal({
           <Input id="invite-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
       </form>
-    </Modal>
-  );
-}
-
-function RevokeInviteDialog({
-  inviteId,
-  schoolId,
-  onClose,
-  onRevoked,
-  onError,
-}: {
-  inviteId: string | null;
-  schoolId: string | null;
-  onClose: () => void;
-  onRevoked: () => void;
-  onError: (message: string) => void;
-}) {
-  const t = useTranslations("admin.school.pages");
-  const errorText = useErrorText();
-  const [busy, setBusy] = React.useState(false);
-
-  const confirm = async () => {
-    if (!inviteId) return;
-    setBusy(true);
-    const result = await api.revokeSchoolTeacherInvite(inviteId, schoolId);
-    setBusy(false);
-    if (result.status !== "success") {
-      onError(errorText(result.error, t("revokeFailed")));
-      return;
-    }
-    onRevoked();
-  };
-
-  return (
-    <Modal
-      open={!!inviteId}
-      onClose={onClose}
-      title={t("revokeTitle")}
-      description={t("revokeBody")}
-      footer={
-        <>
-          <Button variant="primary" shape="rounded" fullWidth onClick={confirm} disabled={busy}>
-            {busy ? t("revoking") : t("revoke")}
-          </Button>
-          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{t("cancel")}</Button>
-        </>
-      }
-    >
-      <div />
     </Modal>
   );
 }

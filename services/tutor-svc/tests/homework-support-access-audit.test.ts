@@ -51,9 +51,15 @@ function rowChain(get: () => unknown[]): any {
 
 function makeFakeDb(auditInserts: Record<string, unknown>[]) {
   const db: any = {
-    select(_projection?: unknown) {
+    select(projection?: Record<string, unknown>) {
       return {
         from(table: unknown) {
+          // This fake ignores WHERE clauses. Since decision 3 (workstream G)
+          // a non-owner caller falls through to the canonical read policy,
+          // whose parent-ownership probe projects `{ id }` alone; answer it
+          // with no row (no caller here owns LEARNER) so the probe cannot
+          // mistake "a learner exists" for "the caller owns it".
+          if (table === learners && projection && Object.keys(projection).join() === "id") return rowChain(() => []);
           if (table === learners) return rowChain(() => [LEARNER_ROW]);
           if (table === homeworkAssignments) return rowChain(() => []);
           return rowChain(() => []);
@@ -123,6 +129,17 @@ describe("homework admin drilldown — durable TUTOR_SUPPORT_ACCESS_READ audit (
     assert.ok("hash" in row && "prevHash" in row, "hash-chained via appendAudit");
     // Attribution only: no homework/learner content leaks into the ledger.
     assert.ok(!("assignments" in row.details));
+  });
+
+  it("a caregiver with no relationship is refused with a TYPED 403 (redesign §3)", async () => {
+    const app = makeApp([]);
+    const token = await signJWT(
+      { sub: "77777777-7777-4777-8777-777777777777", role: "CAREGIVER", tenantId: TENANT },
+      "10m",
+    );
+    const res = await drilldown(app, token);
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().code, "learner_access_denied", "clients key on the code, not the message");
   });
 
   it("without x-support-reason the drilldown stays refused and nothing is audited as granted", async () => {

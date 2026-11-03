@@ -545,6 +545,7 @@ async function handleCheckoutCompleted(
     const consumed = await consumeReservationForSession(db, {
       id: session.id,
       amountDiscountCents: session.total_details?.amount_discount ?? null,
+      amountTotalCents: session.amount_total ?? null,
       currency: session.currency ?? null,
       reservationId: session.metadata[STRIPE_METADATA_DISCOUNT_RESERVATION_KEY] ?? null,
     });

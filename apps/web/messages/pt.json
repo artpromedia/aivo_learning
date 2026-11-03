@@ -1,7 +1,4 @@
 {
-  "brand": {
-    "logoAlt": "Aivo Learning"
-  },
   "tutorAvailability": {
     "available": "Pronto para aprender",
     "locked_by_plan": "Peça a um adulto para desbloquear",
@@ -5094,7 +5091,16 @@
       "aiProcessingStateOn": "A IA parceira está ativada. Você pode desativá-la a qualquer momento; o aluno continua recebendo tutoria com os modelos próprios da Aivo.",
       "aiProcessingStateOff": "A IA parceira está desativada. Nada das aulas deste aluno é enviado a provedores de IA externos.",
       "aiProcessingSavedOn": "IA parceira ativada.",
-      "aiProcessingSavedOff": "IA parceira desativada."
+      "aiProcessingSavedOff": "IA parceira desativada.",
+      "consentState": {
+        "active": "Consentimento ativo",
+        "notGiven": "Consentimento não concedido",
+        "aiOn": "IA de terceiros ativada",
+        "aiOff": "IA de terceiros desativada",
+        "loading": "Verificando o consentimento…",
+        "unavailable": "Estado do consentimento indisponível",
+        "actionCompleted": "Ação concluída."
+      }
     },
     "recommendations": {
       "accept": "Aceitar",
@@ -21858,7 +21864,14 @@
         "learner": "Aluno: {learner}",
         "unavailable": "Esta página não pode ser aberta pelo aplicativo.",
         "open": "Abrir no navegador",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "pending": "Aguardando confirmação",
+        "checkAgain": "Verificar novamente",
+        "checking": "Verificando a confirmação…",
+        "confirmed": "Confirmado na web às {time}.",
+        "expired": "Esta confirmação expirou. Abra a página novamente para obter um novo comprovante.",
+        "confirmationUnavailable": "Confirmação indisponível",
+        "confirmationRetry": "Tentar confirmar novamente"
       }
     },
     "roleName": {
@@ -22811,11 +22824,11 @@
     },
     "footer": "© Aivo Learning · Acesso de cuidador para {learner}",
     "goals": {
-        "empty": "Nenhuma meta para exibir",
-        "sectionTitle": "Metas atuais",
-        "subtitle": "Metas de aprendizagem de {learner}. Somente leitura — apenas o responsável e a equipe de cuidado podem editar.",
-        "statusUnknown": "Progresso ainda não informado",
-        "title": "Metas"
+      "empty": "Nenhuma meta para exibir",
+      "sectionTitle": "Metas atuais",
+      "subtitle": "Metas de aprendizagem de {learner}. Somente leitura — apenas o responsável e a equipe de cuidado podem editar.",
+      "statusUnknown": "Progresso ainda não informado",
+      "title": "Metas"
     },
     "home": {
       "cheers": [
@@ -30704,6 +30717,55 @@
     "teacherGradebook": {
       "noScoreYet": "Ainda não foram devolvidos trabalhos avaliados para este estudante."
     }
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "Comprovante de operação",
+      "operationId": "ID da operação",
+      "actor": "Ator",
+      "actorUnknown": "Nome do autor não registrado",
+      "audit": "Estado da auditoria",
+      "delivery": "Estado da entrega",
+      "open": "Ver comprovante",
+      "unavailable": "Comprovante indisponível",
+      "auditStates": {
+        "pending": "Auditoria pendente",
+        "confirmed": "Auditoria confirmada",
+        "delayed": "Auditoria atrasada",
+        "failed": "Falha na auditoria",
+        "unknown": "Estado da auditoria indisponível"
+      },
+      "deliveryStates": {
+        "none": "Nenhuma entrega solicitada",
+        "queued": "Entrega na fila",
+        "delivering": "Entrega em andamento",
+        "delivered": "Entregue",
+        "partial": "Entregue parcialmente",
+        "failed": "Falha na entrega",
+        "unknown": "Estado da entrega indisponível"
+      }
+    },
+    "cancel": "Cancelar",
+    "deactivate": "Desativar acesso",
+    "revoke": "Revogar convite",
+    "deactivateBody": "Encerra o acesso desta pessoa e revoga as sessões de renovação. Os tokens de acesso existentes expiram em até 15 minutos.",
+    "revokeBody": "Revogar este convite? Ele não poderá mais ser aceito.",
+    "reason": "Motivo (opcional)",
+    "reasonInvalid": "O motivo deve ter no máximo 500 caracteres.",
+    "counter": "{count}/{max} caracteres",
+    "failed": "Não foi possível concluir a ação. Tente novamente.",
+    "working": "Processando…",
+    "errors": {
+      "staff_not_found": "Este funcionário não foi encontrado no seu distrito ou escola.",
+      "self_action": "Você não pode desativar seu próprio acesso aqui.",
+      "district_admin_protected": "Gerencie os administradores do distrito na respectiva área.",
+      "already_deactivated": "O acesso desta pessoa já está desativado. Atualize para ver o estado atual.",
+      "invite_not_found": "Este convite não foi encontrado.",
+      "invite_already_accepted": "Este convite já foi aceito e não pode ser revogado."
+    }
+  },
+  "brand": {
+    "logoAlt": "Aivo Learning"
   },
   "learningPatterns": {
     "domain": {

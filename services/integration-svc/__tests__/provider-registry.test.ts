@@ -28,6 +28,9 @@ import { buildApp } from "../src/server.js";
 import { InMemorySyncQueue } from "../src/queue/retry.js";
 
 import { dbSuiteDatabaseUrl } from "../src/__tests__/helpers/db-gate.js";
+// Redesign addendum C3 (WS1): create and publish need a fresh step-up
+// grant; the typed refusals are covered in ws1-provider-registry-receipts.
+import { startStepUpStub, stepUpGrant } from "../src/__tests__/helpers/step-up-stub.js";
 const URL = dbSuiteDatabaseUrl() ?? ""; // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const describeIf = URL ? describe : describe.skip;
 
@@ -40,7 +43,10 @@ describeIf("platform provider registry (real Postgres)", () => {
   let districtToken: string;
   const createdIds: string[] = [];
 
+  let stub: FastifyInstance;
+
   beforeAll(async () => {
+    stub = await startStepUpStub();
     db = createDb(URL);
     app = await buildApp({ skipAuth: true, db, queue: new InMemorySyncQueue() });
     await app.ready();
@@ -56,6 +62,7 @@ describeIf("platform provider registry (real Postgres)", () => {
       await db.delete(integrationProviders).where(inArray(integrationProviders.id, createdIds));
     }
     await closeDb(db);
+    await stub.close();
   });
 
   it("unauthorized operator mutations fail SERVER-side", async () => {
@@ -101,7 +108,7 @@ describeIf("platform provider registry (real Postgres)", () => {
     const created = await app.inject({
       method: "POST",
       url: "/api/platform/providers",
-      headers: { authorization: `Bearer ${platformToken}` },
+      headers: { authorization: `Bearer ${platformToken}`, "x-step-up-token": await stepUpGrant() },
       payload: {
         canonicalId: `canvas-east-${RUN}`,
         displayName: "Canvas (East District)",
@@ -164,7 +171,7 @@ describeIf("platform provider registry (real Postgres)", () => {
     const published = await app.inject({
       method: "POST",
       url: `/api/platform/providers/${provider.id}/publish`,
-      headers: { authorization: `Bearer ${platformToken}` },
+      headers: { authorization: `Bearer ${platformToken}`, "x-step-up-token": await stepUpGrant() },
     });
     expect(published.statusCode).toBe(200);
     const pub = published.json();

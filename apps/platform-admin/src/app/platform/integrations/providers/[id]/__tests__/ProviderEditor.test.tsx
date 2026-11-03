@@ -25,6 +25,8 @@ vi.mock("../../providers-api", async (importOriginal) => ({
 
 import { ProviderEditor } from "../ProviderEditor";
 
+const operator = { name: "Test Operator", email: "operator@example.test", initials: "TO" };
+
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 afterEach(() => {
@@ -57,7 +59,7 @@ describe("provider secret references", () => {
     await act(async () => {
       root!.render(
         <NextIntlClientProvider locale="en" messages={messages}>
-          <ProviderEditor providerId="provider-1" />
+          <ProviderEditor providerId="provider-1" operator={operator} />
         </NextIntlClientProvider>,
       );
       await Promise.resolve();
@@ -90,7 +92,7 @@ describe("provider localized technical labels", () => {
     await act(async () => {
       root!.render(
         <NextIntlClientProvider locale="de" timeZone="UTC" messages={scopedClientMessages(de, ["providerDetail"]) as AbstractIntlMessages}>
-          <ProviderEditor providerId="provider-1" />
+          <ProviderEditor providerId="provider-1" operator={operator} />
         </NextIntlClientProvider>,
       );
     });

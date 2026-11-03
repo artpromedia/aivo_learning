@@ -1566,12 +1566,18 @@ importers:
 
   services/admin-svc:
     dependencies:
+      '@aivo/accessibility-evidence':
+        specifier: workspace:*
+        version: link:../../packages/accessibility-evidence
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client
+      '@aivo/billing-entitlements':
+        specifier: workspace:*
+        version: link:../../packages/billing-entitlements
       '@aivo/content-pack':
         specifier: workspace:*
         version: link:../../packages/content-pack
@@ -1590,6 +1596,9 @@ importers:
       '@aivo/learner-import':
         specifier: workspace:*
         version: link:../../packages/learner-import
+      '@aivo/learning-analytics':
+        specifier: workspace:*
+        version: link:../../packages/learning-analytics
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

@@ -37,6 +37,7 @@ import { registerConsentRoutes } from "./routes/consent.js";
 import { registerCurriculumRoutes } from "./routes/curriculum.js";
 import { registerAffiliationRoutes } from "./routes/affiliation.js";
 import { registerInternalAffiliationRoutes } from "./routes/internal-affiliation.js";
+import { registerInternalSalesTenantRoutes } from "./routes/internal-sales-tenants.js";
 import { registerAdminRoutes } from "./routes/admin.js";
 import { registerPilotRoutes } from "./routes/pilots.js";
 import { registerParentRoutes } from "./routes/parents.js";
@@ -458,6 +459,8 @@ export async function buildApp() {
   await registerCurriculumRoutes(app);
   await registerAffiliationRoutes(app);
   registerInternalAffiliationRoutes(app);
+  // RT-08: service-only customer-tenant creation for sales orders (admin-svc).
+  registerInternalSalesTenantRoutes(app);
   await registerStepUpRoutes(app);
   await registerAdminRoutes(app);
   // Sprint 1 (district pilot): platform-admin "Provision pilot" orchestration.
@@ -582,6 +585,8 @@ async function start() {
       const deliver = createIdentityOutboxDeliver({
         commsBaseUrl: process.env.COMMS_SVC_URL || "http://localhost:3003",
         internalKey: process.env.INTERNAL_SERVICE_KEY || "",
+        // Round 2 / R: learner-release coverage/seat delivery.
+        billingBaseUrl: process.env.BILLING_SVC_URL || "http://localhost:3009",
         log: outboxLog,
       });
       startSafeCron({
