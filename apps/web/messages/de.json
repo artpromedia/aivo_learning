@@ -18979,8 +18979,8 @@
       "loading": "Richtlinie Ihres Bezirks wird geladen…",
       "errorBody": "Die Richtlinie Ihres Bezirks konnte nicht geladen werden. Für Lernende hat sich nichts geändert.",
       "notLive": {
-        "title": "Noch nicht verfügbar",
-        "body": "Sensible Gesundheits- und SEL-Themen können noch nicht eingerichtet werden. Bis dahin bleiben diese Themen für alle Lernenden aus."
+        "title": "Richtliniendienst nicht verbunden",
+        "body": "Sensible Gesundheits- und SEL-Themen können in dieser Umgebung nicht eingerichtet werden, weil der Richtliniendienst nicht verbunden ist. Diese Themen bleiben für alle Lernenden aus."
       },
       "noJurisdiction": {
         "title": "Der Standort Ihres Bezirks ist nicht hinterlegt",

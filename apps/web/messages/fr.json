@@ -18979,8 +18979,8 @@
       "loading": "Chargement de la politique de votre district…",
       "errorBody": "La politique de votre district n'a pas pu être chargée. Rien n'a changé pour les élèves.",
       "notLive": {
-        "title": "Pas encore disponible",
-        "body": "Les thèmes sensibles de santé et SEL ne peuvent pas encore être configurés. D'ici là, ces thèmes restent désactivés pour tous les élèves."
+        "title": "Service de politiques non connecté",
+        "body": "Les thèmes sensibles de santé et SEL ne peuvent pas être configurés dans cet environnement, car le service de politiques n'est pas connecté. Ces thèmes restent désactivés pour tous les élèves."
       },
       "noJurisdiction": {
         "title": "L'emplacement de votre district n'est pas enregistré",

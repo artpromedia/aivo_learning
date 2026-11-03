@@ -18979,8 +18979,8 @@
       "loading": "Cargando la política de tu distrito…",
       "errorBody": "No se pudo cargar la política de tu distrito. Nada ha cambiado para los estudiantes.",
       "notLive": {
-        "title": "Aún no disponible",
-        "body": "Los temas sensibles de salud y SEL aún no se pueden configurar. Hasta entonces, estos temas permanecen desactivados para todos los estudiantes."
+        "title": "Servicio de políticas no conectado",
+        "body": "Los temas sensibles de salud y SEL no se pueden configurar en este entorno porque el servicio de políticas no está conectado. Estos temas permanecen desactivados para todos los estudiantes."
       },
       "noJurisdiction": {
         "title": "La ubicación de tu distrito no está registrada",

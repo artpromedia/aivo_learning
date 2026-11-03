@@ -13757,8 +13757,8 @@
       "loading": "Loading your district's policy…",
       "errorBody": "Your district's policy couldn't be loaded. Nothing has changed for learners.",
       "notLive": {
-        "title": "Not available yet",
-        "body": "Sensitive health and SEL topics can't be set up yet. Until they can, these topics stay off for every learner."
+        "title": "Policy service not connected",
+        "body": "Sensitive health and SEL topics can't be set up in this environment because the policy service isn't connected. These topics stay off for every learner."
       },
       "noJurisdiction": {
         "title": "Your district's location isn't on record",

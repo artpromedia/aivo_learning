@@ -60,7 +60,7 @@ describe("WholeLearnerPolicyAdmin", () => {
   it("shows a truthful not-available state and no actions when the API isn't live", async () => {
     api.getWholeLearnerPolicy.mockResolvedValue(notLive);
     renderAdmin();
-    expect(await screen.findByText("Not available yet")).toBeTruthy();
+    expect(await screen.findByText("Policy service not connected")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Propose changes" })).toBeNull();
     expect(screen.queryByText("Topics")).toBeNull();
   });
