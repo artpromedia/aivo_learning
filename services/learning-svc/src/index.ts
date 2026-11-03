@@ -11,7 +11,7 @@ import {
   startSafeCron,
 } from "@aivo/scheduling";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { deliverLearningOutboxRow } from "./services/mastery-signal-emitter.js";
+import { learningOutboxDeliverer } from "./services/whole-learner-share.js";
 import {
   completionBacklog,
   reconcileCompletedSessionsOnce,
@@ -180,7 +180,9 @@ export async function buildApp() {
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: "learning-svc",
           log: app.log,
-          deliver: deliverLearningOutboxRow,
+          // BH-04: share requests resolve their adults and move state at
+          // delivery time; every other row keeps the HTTP/JetStream path.
+          deliver: learningOutboxDeliverer(db),
         });
         return {
           status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),

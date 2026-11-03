@@ -185,6 +185,7 @@ import {
   wholeLearnerSafetyEventPayload,
   wholeLearnerSafetyIdempotencyKey,
 } from "../services/whole-learner-safety.js";
+import { requestWholeLearnerShare } from "../services/whole-learner-share.js";
 import {
   resolveInstructionalLanguageState,
   type InstructionalLanguageState,
@@ -4604,6 +4605,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               : { droppedChallengeSteps: true },
           });
         }
+        // BH-04: the learner's optional "share with an adult" is recorded as
+        // ONE durable request keyed by the attempt (deduplicated on replay)
+        // plus the outbox row that delivers it, in this transaction. Intent,
+        // not delivery: the response reports state `pending`; only the drain
+        // worker — after confirming each adult's read authority — moves it
+        // to delivered. The summary is the persisted (safety-redacted) copy.
+        const wholeLearnerShare =
+          wholeLearnerScreen?.screen.shareWithAdult && submittedDomainResponse
+            ? await requestWholeLearnerShare(tx, {
+                tenantId: scope.tenantId,
+                learnerId: scope.learnerId,
+                sessionId,
+                stepId: step.id,
+                attemptKey,
+                schema: wholeLearnerScreen.schema,
+                responseId: bankedScore?.responseId ?? null,
+                summary: { schema: wholeLearnerScreen.schema, value: submittedDomainResponse.value ?? null },
+                redactedPaths: safetyRouted?.screen.flaggedPaths ?? [],
+              })
+            : null;
+        if (wholeLearnerShare?.created) {
+          await emitLessonAudit({
+            db: tx,
+            request,
+            eventType: "WHOLE_LEARNER_SHARE_REQUESTED",
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            details: { requestId: wholeLearnerShare.requestId, stepId: step.id, attemptKey, schema: wholeLearnerScreen!.schema, state: wholeLearnerShare.state },
+          });
+        }
         await answerFaultPoint("before_commit");
 
         // D02/D03 + §A: label the domain-response validity honestly.
@@ -4651,6 +4683,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             usage: null,
             receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
             replayed: false,
+            // BH-04: intent recorded, delivery pending — never a "shared" claim.
+            wholeLearnerShare: wholeLearnerShare ? { requestId: wholeLearnerShare.requestId, state: wholeLearnerShare.state } : null,
           },
         } satisfies AnswerCommit;
       });

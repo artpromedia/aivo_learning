@@ -117,7 +117,13 @@ export type LessonRunAuditEventType =
   // BH-03: a P8 whole-learner free-text attempt matched the learner safety
   // route — persisted withheld and escalated once (details: paths + policy
   // version only, never the learner's words).
-  | "WHOLE_LEARNER_SAFETY_ROUTE";
+  | "WHOLE_LEARNER_SAFETY_ROUTE"
+  // BH-04: the learner's optional "share with an adult" recorded as a
+  // durable request (route), delivered to the authorized adults or failed
+  // (drain worker; those two append through @aivo/db directly).
+  | "WHOLE_LEARNER_SHARE_REQUESTED"
+  | "WHOLE_LEARNER_SHARE_DELIVERED"
+  | "WHOLE_LEARNER_SHARE_FAILED";
 
 export interface EmitLessonAuditInput {
   db: any;

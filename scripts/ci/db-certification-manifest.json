@@ -980,6 +980,10 @@
           "minCases": 6
         },
         {
+          "file": "tests/whole-learner-share-delivery.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/completion-reconciler.test.ts",
           "minCases": 2
         },
