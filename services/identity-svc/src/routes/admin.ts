@@ -48,6 +48,7 @@ import {
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
 import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import { notifyWebSessionsIfAccessChanged, notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -325,7 +326,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       const body = req.body as any;
 
       const [existing] = await db
-        .select({ id: users.id })
+        .select({ id: users.id, role: users.role, tenantId: users.tenantId })
         .from(users)
         .where(eq(users.id, id))
         .limit(1);
@@ -349,6 +350,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         .set(allowedFields)
         .where(eq(users.id, id))
         .returning();
+      await notifyWebSessionsIfAccessChanged(id, existing, updated);
 
       await appendAudit(db, "admin_audit_log", adminAuditLog, {
         action: "user.updated",
@@ -401,6 +403,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, id))
         .returning();
+      await notifyWebSessionsRevoked(id, "deactivated");
 
       await appendAudit(db, "admin_audit_log", adminAuditLog, {
         action: "user.deactivated",
@@ -487,6 +490,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .where(eq(users.id, id));
+      await notifyWebSessionsRevoked(id, "password_reset");
 
       await appendAudit(db, "admin_audit_log", adminAuditLog, {
         action: "user.password_reset_by_admin",

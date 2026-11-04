@@ -16,6 +16,7 @@ import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permis
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { requireStepUp } from "./step-up.js";
 import { sendStaffDirectoryV1 } from "./staff-v1.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 
 // The operator role sets are the SERVER-AUTHORITATIVE contract in
 // @aivo/security (operator-provisioning.ts, B07/BR08): the directory covers
@@ -400,6 +401,7 @@ export async function registerStaffRoutes(app: FastifyInstance) {
           role: target.role,
         });
       });
+      await notifyWebSessionsRevoked(id, "password_reset");
 
       const dispatch = await sendPlatformStaffCredentials({
         to: target.email,
@@ -458,6 +460,7 @@ export async function registerStaffRoutes(app: FastifyInstance) {
           role: target.role,
         });
       });
+      await notifyWebSessionsRevoked(id, "deactivated");
       return { success: true };
     },
   );

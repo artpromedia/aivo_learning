@@ -59,6 +59,7 @@ import argon2 from "argon2";
 import QRCode from "qrcode";
 import { audited } from "@aivo/audit-client";
 import { setSurfaceCookie, clearSurfaceCookie } from "../lib/surface-cookie.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 import { loadAvailableRoles } from "../lib/available-roles.js";
 import { permissionsForCurrentRole } from "../lib/permissions.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
@@ -2250,6 +2251,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       if (user.deactivatedAt) {
         await db.delete(sessions).where(eq(sessions.userId, user.id));
+        await notifyWebSessionsRevoked(user.id, "deactivated");
         reply.clearCookie("refreshToken", { path: "/" });
         clearSurfaceCookie(reply);
         return reply.status(401).send({ error: "Account has been deactivated" });
@@ -2595,6 +2597,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .set({ usedAt: new Date() })
         .where(eq(passwordResetTokens.id, record.id));
       await db.delete(sessions).where(eq(sessions.userId, record.userId));
+      await notifyWebSessionsRevoked(record.userId, "password_reset");
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: user.tenantId || null,
@@ -3187,6 +3190,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             .status(409)
             .send({ error: "This reset link is no longer usable. Ask for a new one." });
         }
+        await notifyWebSessionsRevoked(reset.id, "password_reset");
         try {
           await appendAudit(db, "audit_events", auditEvents, {
             tenantId: reset.tenantId,
@@ -3928,6 +3932,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         )
     `);
       await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+      await notifyWebSessionsRevoked(payload.sub, "password_reset");
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: user.tenantId || null,
@@ -4204,6 +4209,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     }
     const db = (app as any).db;
     await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+    await notifyWebSessionsRevoked(payload.sub, "sessions_revoked");
 
     await appendAudit(db, "audit_events", auditEvents, {
       tenantId: payload.tenantId || null,

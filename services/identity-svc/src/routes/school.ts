@@ -59,6 +59,7 @@ import {
 } from "../lib/staff-invite-operations.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 import {
   loadReleaseTarget,
   parseReleaseBody,
@@ -973,6 +974,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
               : body,
           );
         }
+        await notifyWebSessionsRevoked(id, "deactivated");
         return {
           success: true,
           user: { id, deactivatedAt: deactivatedAt.toISOString() },

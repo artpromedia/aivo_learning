@@ -51,6 +51,7 @@ import {
   INVITE_EMAIL_EVENT,
 } from "../lib/staff-invite-operations.js";
 import { districtOperationActors, idempotencyKeyFrom, replayWithFlag } from "../lib/district-operations.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 import {
   loadReleaseTarget,
   parseReleaseBody,
@@ -1773,6 +1774,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       return reply.status(409).send({ error: op.conflict.message, code: "already_deactivated" });
     }
     if (op.replayed) return reply.status(op.status).send(replayWithFlag(op.body));
+    await notifyWebSessionsRevoked(id, "deactivated");
 
     await logActivity(
       db,

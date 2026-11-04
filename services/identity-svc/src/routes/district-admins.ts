@@ -36,6 +36,7 @@ import {
   requestPermissionForScope,
 } from "../lib/permissions.js";
 import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 import {
   recordDistrictInviteCreated,
   recordDistrictInviteRevoked,
@@ -556,6 +557,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .where(eq(users.id, id));
+      await notifyWebSessionsRevoked(id, "deactivated");
 
       await logBoth(db, {
         tenantId: tid,
@@ -661,6 +663,7 @@ export async function registerDistrictAdminRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         } as any)
         .where(eq(users.id, id));
+      await notifyWebSessionsRevoked(id, "password_reset");
 
       await logBoth(db, {
         tenantId: tid,

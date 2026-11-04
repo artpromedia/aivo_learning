@@ -15,6 +15,7 @@ import { users, userRoles, adminAuditLog, appendAudit } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import { requireStepUp } from "./step-up.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 
 const SCHOOL_AND_DISTRICT_ADMIN_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
 const PLATFORM_OPERATOR_ROLES = [
@@ -193,6 +194,7 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
         .limit(1);
       if (existing.length === 0) {
         await db.insert(userRoles).values({ userId, tenantId: user.tenantId, role });
+        await notifyWebSessionsRevoked(userId, "role_changed");
         await appendAudit(db, "admin_audit_log", adminAuditLog, {
           action: "ROLE_GRANTED",
           actorId: admin.sub,
@@ -237,6 +239,7 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       }
 
       await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
+      await notifyWebSessionsRevoked(userId, "role_changed");
       await appendAudit(db, "admin_audit_log", adminAuditLog, {
         action: "ROLE_REVOKED",
         actorId: admin.sub,

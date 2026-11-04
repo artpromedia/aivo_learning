@@ -30,6 +30,7 @@ import {
   alignmentWithEnrolledGrade,
 } from "./enrollment-alignment.js";
 import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
+import { notifyWebSessionsIfAccessChanged, notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 
 export const PROVISIONABLE_ROLES = new Set([
   "DISTRICT_ADMIN",
@@ -137,6 +138,7 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
       })
       .where(eq(users.id, existing.id))
       .returning();
+    await notifyWebSessionsIfAccessChanged(existing.id, existing, updated);
     return { ok: true, user: updated, created: false };
   }
 
@@ -205,6 +207,7 @@ export async function applyUserDeactivate(
     .set({ deactivatedAt: new Date(), updatedAt: new Date() })
     .where(eq(users.id, row.id))
     .returning();
+  await notifyWebSessionsRevoked(row.id, "deactivated");
   return { ok: true, user: updated, created: false };
 }
 

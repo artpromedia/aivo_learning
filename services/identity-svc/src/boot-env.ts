@@ -16,6 +16,11 @@ import type { BootEnvContract } from "@aivo/security";
  * senders fail closed (empty header → comms 401 → durable outbox row).
  * WEB_APP_URL is optional: link building falls back to the canonical site
  * origin in production (webOriginFor in routes/auth.ts).
+ * WEB_INTERNAL_URL is optional: the in-cluster web app base URL that
+ * lib/web-session-revocation.ts calls to revoke a user's web sessions on
+ * deactivation, role change, password reset and revoke-all. Unset, nothing is
+ * sent and production logs one warning (web sessions then end only at their
+ * own expiry or refresh).
  *
  * Also intentionally absent: AUTH_PROVIDER and the CLERK_* family (ADR 0022 —
  * CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_ISSUER, CLERK_AUTHORIZED_PARTIES,
@@ -35,5 +40,6 @@ export const bootEnvContract: BootEnvContract = {
     { name: "DATABASE_URL", kind: "postgres-url" },
     { name: "COMMS_SVC_URL", kind: "url" },
     { name: "WEB_APP_URL", kind: "url", required: false },
+    { name: "WEB_INTERNAL_URL", kind: "url", required: false },
   ],
 };
