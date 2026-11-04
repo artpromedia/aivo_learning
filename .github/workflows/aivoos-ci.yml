@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
       - name: shellcheck + bash -n (every aivoos shell script)
@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Smoke tiering self-test (fake adb)
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: No permissive SELinux can reach a -user build
@@ -104,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install hadolint (pinned, checksum-verified)
@@ -126,7 +126,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: AivoOS hardware release readiness (fail-closed status)
@@ -158,7 +158,7 @@ jobs:
           fi
           exit "$code"
       - name: Upload findings evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: aivoos-release-evidence-findings
           path: .sweep/findings-aivoos-release-evidence.json
@@ -176,7 +176,7 @@ jobs:
       contents: read
       id-token: write # required for Cosign keyless (OIDC) signing
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install Syft
@@ -189,7 +189,7 @@ jobs:
             -o spdx-json=aivoos-sbom.spdx.json \
             -o cyclonedx-json=aivoos-sbom.cdx.json
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3.7.0
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.7.0
       - name: Keyless-sign the SBOMs
         env:
           COSIGN_EXPERIMENTAL: "1"
@@ -197,7 +197,7 @@ jobs:
           cosign sign-blob --yes --output-signature aivoos-sbom.spdx.sig aivoos-sbom.spdx.json
           cosign sign-blob --yes --output-signature aivoos-sbom.cdx.sig aivoos-sbom.cdx.json
       - name: Upload SBOMs + signatures
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: aivoos-source-sbom-and-signatures
           path: |
@@ -217,7 +217,7 @@ jobs:
     runs-on: [self-hosted, aosp-build]
     timeout-minutes: 600
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Fetch + verify signed AIVO release APK (fail-closed)
@@ -285,7 +285,7 @@ jobs:
           exit "$code"
       - name: Upload structured smoke report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: aivoos-smoke-report
           path: aivoos-smoke-report.json

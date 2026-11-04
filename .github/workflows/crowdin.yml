@@ -29,7 +29,7 @@ jobs:
       # persist-credentials stays ON (checkout default): crowdin/github-action
       # commits and pushes the l10n/crowdin branch via this checkout's origin
       # remote, which needs the persisted token.
-      - uses: actions/checkout@v4 # zizmor: ignore[artipacked]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 # zizmor: ignore[artipacked]
 
       - name: Check Crowdin credentials
         id: guard
@@ -45,7 +45,7 @@ jobs:
 
       - name: Upload sources & open a translations PR
         if: steps.guard.outputs.configured == 'true'
-        uses: crowdin/github-action@v2
+        uses: crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689 # v2.17.1
         with:
           config: "crowdin.yml"
           upload_sources: true

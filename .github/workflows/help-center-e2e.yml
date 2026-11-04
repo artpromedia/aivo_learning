@@ -47,12 +47,12 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
       REDIS_URL: redis://localhost:6379
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with: { version: 10.26.1 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: pnpm }
 
       - run: pnpm install --frozen-lockfile --filter @aivo/help-center...
@@ -67,7 +67,7 @@ jobs:
       - name: Smoke + accessibility
         run: pnpm --filter @aivo/help-center exec playwright test help-center.spec.ts a11y.spec.ts --config e2e/playwright.config.ts
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: help-center-playwright-report
@@ -97,12 +97,12 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
       REDIS_URL: redis://localhost:6379
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with: { version: 10.26.1 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile --filter @aivo/help-center...
       - run: pnpm --filter @aivo/help-center exec playwright install --with-deps chromium
@@ -112,7 +112,7 @@ jobs:
           npx --yes wait-on http://localhost:3100/api/health --timeout 120000
       - name: Visual regression (update baselines)
         run: pnpm --filter @aivo/help-center exec playwright test visual.spec.ts --config e2e/playwright.config.ts --update-snapshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: help-center-visual-baselines

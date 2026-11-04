@@ -89,7 +89,7 @@ jobs:
     steps:
       # This workflow ref's checkout (no `ref`): the verifier and policy the
       # re-check below runs are the dispatched workflow's, never a candidate's.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
@@ -145,7 +145,7 @@ jobs:
 
       - name: Download release manifest artifact
         if: ${{ inputs.manifest-artifact != '' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ${{ inputs.manifest-artifact }}
           path: release-manifest
@@ -176,14 +176,14 @@ jobs:
       # environment, PHASE_PASS, no older than the policy's
       # maxVerdictAgeHours — and bind the EXACT manifest bytes resolved above.
       # Too old => nothing is touched; re-run the whole deploy-production run.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: ${{ inputs.verdict-artifact != '' }}
         with:
           node-version-file: ".nvmrc"
 
       - name: Download this run's pre-mutation verdict
         if: ${{ inputs.verdict-artifact != '' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ${{ inputs.verdict-artifact }}
           path: pre-mutation
@@ -270,7 +270,7 @@ jobs:
 
       - name: Upload the deploy report (success and failure)
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: deploy-report-${{ inputs.environment }}
           path: ${{ runner.temp }}/deploy-report/deploy-report.json

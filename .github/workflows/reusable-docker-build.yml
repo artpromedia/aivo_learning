@@ -75,7 +75,7 @@ jobs:
       image-ref: ${{ steps.refs.outputs.image-ref }}
       tag: ${{ steps.refs.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
@@ -90,10 +90,10 @@ jobs:
             *) echo "::error title=Invalid kind::'${KIND}' must be node-service | python-service | webapp"; exit 1 ;;
           esac
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.repository_owner }}
@@ -105,7 +105,7 @@ jobs:
 
       - name: Docker metadata (tags + labels)
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ inputs.image }}
           # The immutable artifact is sha-<full-sha> (type=sha,format=long) plus
@@ -141,7 +141,7 @@ jobs:
 
       - name: Build + push (with SBOM + max provenance)
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: ${{ inputs.dockerfile }}
@@ -195,7 +195,7 @@ jobs:
       - name: Upload Trivy SARIF
         if: ${{ !cancelled() }}
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@9418214df1f2c4b8128c770156c409013b07d6b9 # v3.39.3
         with:
           sarif_file: trivy-${{ inputs.component }}.sarif
           category: trivy-${{ inputs.component }}

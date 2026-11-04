@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
@@ -30,7 +30,7 @@ jobs:
         run: syft dir:. --config .syft.yaml -o spdx-json=sbom.spdx.json -o cyclonedx-json=sbom.cdx.json
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3.7.0
+        uses: sigstore/cosign-installer@dc72c7d5c4d10cd6bcb8cf6e3fd625a9e5e537da # v3.7.0
 
       - name: Keyless-sign the SBOMs
         env:
@@ -40,7 +40,7 @@ jobs:
           cosign sign-blob --yes --output-signature sbom.cdx.sig sbom.cdx.json
 
       - name: Upload SBOMs + signatures
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sbom-and-signatures
           path: |
