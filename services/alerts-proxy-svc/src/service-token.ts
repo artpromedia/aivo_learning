@@ -7,6 +7,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { createLogger } from "@aivo/observability";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 
 const logger = createLogger("alerts-proxy-svc");
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -23,11 +24,7 @@ export const EXPECTED_SERVICE_TOKEN =
 
 export function requireServiceToken(req: FastifyRequest): boolean {
   const presented = req.headers["x-service-token"];
-  if (
-    EXPECTED_SERVICE_TOKEN &&
-    typeof presented === "string" &&
-    presented === EXPECTED_SERVICE_TOKEN
-  ) {
+  if (matchesLegacyInternalSecret(presented, EXPECTED_SERVICE_TOKEN)) {
     return true;
   }
   logger.warn("ops_alert.proxy.auth_rejected", {

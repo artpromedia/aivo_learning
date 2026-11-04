@@ -28,6 +28,7 @@
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import {
   enqueueAdaptiveEvent,
   holidayLearningPlanItems,
@@ -1945,8 +1946,12 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     "/api/family/internal/holiday-progress",
     { schema: holidaySchema("internalHolidayProgress", "POST /api/family/internal/holiday-progress", { body: passthroughObject }) },
     async (request, reply) => {
-      const token = request.headers["x-service-token"];
-      if (!token || token !== INTERNAL_SERVICE_TOKEN) {
+      // Constant-time compare; the public dev fallback is never a credential
+      // in production (SEC-2).
+      const expected =
+        process.env.INTERNAL_SERVICE_TOKEN ||
+        (process.env.NODE_ENV === "production" ? "" : INTERNAL_SERVICE_TOKEN);
+      if (!matchesLegacyInternalSecret(request.headers["x-service-token"], expected)) {
         return reply.code(401).send({ error: "Service token required" });
       }
       const body = (request.body ?? {}) as { eventType?: unknown; idempotencyKey?: unknown };

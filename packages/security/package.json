@@ -41,6 +41,10 @@
     "./service-token": {
       "types": "./dist/service-token.d.ts",
       "import": "./dist/service-token.js"
+    },
+    "./internal-service-token": {
+      "types": "./dist/internal-service-token.d.ts",
+      "import": "./dist/internal-service-token.js"
     }
   },
   "scripts": {

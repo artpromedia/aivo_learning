@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { therapistAssessments, learners, learnerTherapists , recordSubmissionInsertVersion } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   announceCanonicalCompletion,
@@ -49,7 +49,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
   // additionalResponses for the audit trail.
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = req.headers["x-service-token"];
-  if (internalToken && typeof presented === "string" && presented === internalToken) {
+  if (matchesLegacyInternalSecret(presented, internalToken)) {
     return {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",

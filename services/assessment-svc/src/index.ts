@@ -10,7 +10,7 @@ import {
   createDrizzleLedger,
   startSafeCron,
 } from "@aivo/scheduling";
-import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions, registerActiveRoleHook, matchesLegacyInternalSecret } from "@aivo/security";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { deliverAssessmentOutboxRow } from "./services/outbox-delivery.js";
 import { bootEnvContract } from "./boot-env.js";
@@ -169,7 +169,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   // surface — requires the service token when one is configured.
   app.get("/internal/outbox-backlog", async (req: any, reply: any) => {
     const token = process.env.INTERNAL_SERVICE_TOKEN;
-    if (token && req.headers["x-service-token"] !== token) {
+    if (token && !matchesLegacyInternalSecret(req.headers["x-service-token"], token)) {
       return reply.status(401).send({ error: "service token required" });
     }
     const [outbox, unfinalized] = await Promise.all([

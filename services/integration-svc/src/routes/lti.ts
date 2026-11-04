@@ -26,7 +26,7 @@ import {
 import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
 import { unassignableActivityReason } from "../lti/activity-catalog.js";
 import { requireFeature } from "../lib/feature-gate.js";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
 import { idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
@@ -198,7 +198,7 @@ async function requireAgsScoreAccess(
 ): Promise<{ sub: string; role: string; tenantId: string } | null> {
   const expected = process.env.INTERNAL_SERVICE_TOKEN ?? "";
   const presented = req.headers["x-service-token"];
-  if (expected && typeof presented === "string" && presented === expected) {
+  if (matchesLegacyInternalSecret(presented, expected)) {
     return { sub: "internal-service", role: "service", tenantId: "" };
   }
   const auth = req.headers["authorization"];

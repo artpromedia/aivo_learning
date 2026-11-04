@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import crypto from "node:crypto";
 import {
   learnerParents,
@@ -759,8 +760,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     "/api/family/collaboration/invites/:kind/:id/contribution-opt-out",
     { schema: collaborationContributionOptOutSchema },
     async (request, reply) => {
-      const internalKey = request.headers["x-internal-key"];
-      if (!internalKey || !INTERNAL_KEY || internalKey !== INTERNAL_KEY) {
+      if (!matchesLegacyInternalSecret(request.headers["x-internal-key"], INTERNAL_KEY)) {
         return reply.code(401).send({ error: "Unauthorized" });
       }
       const { kind, id } = request.params as { kind: string; id: string };

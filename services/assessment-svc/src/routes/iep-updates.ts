@@ -17,7 +17,7 @@ import {
   learners,
   users,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { and, eq, desc, asc, inArray, sql } from "drizzle-orm";
@@ -1226,7 +1226,7 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
     { schema: getIepInternalUnreadParentUpdatesSchema },
     async (req, reply) => {
       const internalKey = req.headers["x-internal-key"];
-      if (!internalKey || internalKey !== INTERNAL_KEY) {
+      if (!matchesLegacyInternalSecret(internalKey, INTERNAL_KEY)) {
         return reply.code(401).send({ error: "Unauthorized" });
       }
       const tenantId = (req.query as any)?.tenantId;
@@ -1283,7 +1283,7 @@ export async function registerIepUpdatesRoutes(app: FastifyInstance) {
     { schema: iepInternalRunReviewRemindersSchema },
     async (req, reply) => {
       const internalKey = req.headers["x-internal-key"];
-      if (!internalKey || internalKey !== INTERNAL_KEY) {
+      if (!matchesLegacyInternalSecret(internalKey, INTERNAL_KEY)) {
         return reply.code(401).send({ error: "Unauthorized" });
       }
       const fired = await checkReviewReminders(db);

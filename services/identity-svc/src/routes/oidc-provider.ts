@@ -39,8 +39,8 @@
  */
 import type { FastifyInstance } from "fastify";
 import { eq, desc } from "drizzle-orm";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { verifyJWT } from "@aivo/security";
+import { createHash, randomBytes } from "node:crypto";
+import { matchesLegacyInternalSecret, verifyJWT } from "@aivo/security";
 import * as jose from "jose";
 import { oidcSigningKeys, users, auditEvents, appendAudit } from "@aivo/db";
 import { OidcStore } from "../services/oidc-store.js";
@@ -111,10 +111,8 @@ export function loadOidcClients(raw: string | undefined = process.env.OIDC_PROVI
 }
 
 function sameSecret(a: string | undefined, b: string | undefined): boolean {
-  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
-  const ab = Buffer.from(a);
-  const bb = Buffer.from(b);
-  return ab.length === bb.length && timingSafeEqual(ab, bb);
+  // Digest compare (no length leak); refused in AIVO_SERVICE_AUTH_MODE=enforce.
+  return matchesLegacyInternalSecret(a, b);
 }
 
 function sha256b64url(input: string): string {

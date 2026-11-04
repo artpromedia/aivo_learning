@@ -23,7 +23,7 @@
  */
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import {
   learners,
   baselineRequirements,
@@ -64,7 +64,7 @@ const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.tes
 async function authenticate(req: any, reply: any) {
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = req.headers["x-service-token"];
-  if (internalToken && typeof presented === "string" && presented === internalToken) {
+  if (matchesLegacyInternalSecret(presented, internalToken)) {
     req.user = {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",
@@ -614,7 +614,7 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
       // x-service-token ONLY — no JWT path for this internal mirror.
       const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
       const presented = (req.headers as any)["x-service-token"];
-      if (!internalToken || presented !== internalToken) {
+      if (!matchesLegacyInternalSecret(presented, internalToken)) {
         return reply.status(401).send({ error: "service token required" });
       }
       const body = req.body as {

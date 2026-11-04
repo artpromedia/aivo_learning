@@ -29,6 +29,7 @@ import {
   type ConsentRecord,
   type RecordConsentInput,
 } from "../../services/consent-store.js";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 
 interface InternalConsentUpsertBody {
   subjectId?: string;
@@ -177,7 +178,7 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
         return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
       }
       const presented = request.headers["x-service-token"];
-      if (typeof presented !== "string" || presented !== expected) {
+      if (!matchesLegacyInternalSecret(presented, expected)) {
         return reply.code(401).send({ error: "service token required" });
       }
 

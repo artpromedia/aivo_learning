@@ -1,8 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
-import { hasPlatformCapability, verifyJWT, supportReadRequestAllowed } from "@aivo/security";
+import {
+  hasPlatformCapability,
+  matchesLegacyInternalSecret,
+  verifyJWT,
+  supportReadRequestAllowed,
+} from "@aivo/security";
 import {
   assertSupportActorSession,
   SupportAccessError,
@@ -18,10 +22,8 @@ const uuid = (s: unknown): s is string =>
     s,
   );
 function sameSecret(actual: unknown, expected: string) {
-  if (typeof actual !== "string" || !expected) return false;
-  const a = Buffer.from(actual),
-    b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Digest compare (no length leak); refused in AIVO_SERVICE_AUTH_MODE=enforce.
+  return matchesLegacyInternalSecret(actual, expected);
 }
 function encodeSeqCursor(after: number, snapshot: number): string {
   return Buffer.from(JSON.stringify({ a: after, s: snapshot }), "utf8").toString("base64url");

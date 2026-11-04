@@ -75,7 +75,7 @@ import {
   type LearnerReadPolicy,
   type PolicyDenyReason,
 } from "@aivo/db";
-import { verifyJWT, type RelationshipKind } from "@aivo/security";
+import { verifyJWT, type RelationshipKind, matchesLegacyInternalSecret } from "@aivo/security";
 import {
   CARE_TEAM_ROLES,
   CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS,
@@ -645,7 +645,7 @@ async function decideRawRevision(
 export async function authenticateProfileCaller(req: FastifyRequest, reply: FastifyReply): Promise<any | null> {
   const serviceToken = req.headers["x-service-token"];
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  if (serviceToken && expected && serviceToken === expected) {
+  if (matchesLegacyInternalSecret(serviceToken, expected)) {
     return { sub: `service:${req.headers["x-internal-service"] || "unknown"}`, role: "SERVICE", tenantId: "*" };
   }
   const auth = req.headers.authorization;

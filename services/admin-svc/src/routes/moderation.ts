@@ -9,6 +9,7 @@ import {
   getAdminSvcModerationStatsSchema,
 } from "./schemas.js";
 import { logAuditEvent } from "./audit.js";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { capabilityPreHandler } from "../lib/auth.js";
 import {
   UUID_RE,
@@ -41,7 +42,7 @@ const INTERNAL_KEY =
 
 async function requireInternalKey(req: any, reply: any) {
   const key = req.headers["x-internal-key"];
-  if (!INTERNAL_KEY || key !== INTERNAL_KEY) {
+  if (!matchesLegacyInternalSecret(key, INTERNAL_KEY)) {
     return reply.status(401).send({ error: "Unauthorized" });
   }
 }

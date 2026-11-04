@@ -17,6 +17,7 @@ import {
   hashOtpCode,
   ADMIN_ENTERPRISE,
   loadAdminEnterpriseFlags,
+  matchesLegacyInternalSecret,
   STEP_UP_SCOPES,
   type StepUpScope,
   type StepUpJWT,
@@ -948,7 +949,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         }
       };
 
-      if (!INTERNAL_KEY || internalKey !== INTERNAL_KEY) {
+      if (!matchesLegacyInternalSecret(internalKey, INTERNAL_KEY)) {
         await emitVerifyInternal("failure", null, { reason: "internal-key-mismatch" });
         return reply.status(401).send({ valid: false, reason: "internal-key-mismatch" });
       }
