@@ -219,6 +219,7 @@ function assertWithheld(wire: any, step: Step) {
   assert.ok(wire, `${step.id} is still in the lesson (positions never shift)`);
   assert.equal(wire.kind, "teach");
   assert.equal(wire.prompt, WHOLE_LEARNER_WITHHELD_PROMPT);
+  assert.equal(wire.placeholderCode, "whole_learner.unavailable", "SEC-4: the typed code rides beside the deprecated English copy");
   assert.equal(wire.domainTask, undefined, "no P8 payload on the wire");
   assert.equal(wire.hintCount, 0);
   assert.equal(JSON.stringify(wire).includes(RESTRICTED_TOPIC), false);

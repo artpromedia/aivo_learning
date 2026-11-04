@@ -50,7 +50,7 @@ import {
   type WholeLearnerSetting,
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { WHOLE_LEARNER_LITERACY_TOPICS, type Lesson, type Step } from "@aivo/lesson-shell";
+import { WHOLE_LEARNER_LITERACY_TOPICS, type Lesson, type Step, type WholeLearnerPlaceholderCode } from "@aivo/lesson-shell";
 import { wholeLearnerSchemaOf } from "./whole-learner-safety.js";
 import { fetchWholeLearnerConsents, type WholeLearnerConsentFetch } from "./whole-learner-consent-client.js";
 
@@ -235,19 +235,43 @@ export function wholeLearnerStepGate(step: GateStep, policy: WholeLearnerServePo
   return null;
 }
 
+/**
+ * The typed code every withheld HAR-* / VIG-* placeholder carries; the apps
+ * translate it. One neutral code whatever the reason (see the contract).
+ */
+export const WHOLE_LEARNER_WITHHELD_PLACEHOLDER_CODE: WholeLearnerPlaceholderCode = "whole_learner.unavailable";
+
+/**
+ * @deprecated English fallback for clients older than `placeholderCode`;
+ * kept for one release, then removed. New clients render the code.
+ */
 export const WHOLE_LEARNER_WITHHELD_TITLE = "Not available right now";
+/**
+ * @deprecated English fallback for clients older than `placeholderCode`;
+ * kept for one release, then removed. New clients render the code.
+ */
 export const WHOLE_LEARNER_WITHHELD_PROMPT = "This activity isn't available right now. Tap next to keep going.";
 
 /**
  * The step a client receives for a gated task: a neutral teach card that
- * keeps only the step's identity and position. Every other field — the
- * prompt, the domain task and its payload, hints, choices, scenes, copy —
- * is withheld. For a served VIG-LIT the wire `districtApproved` is stamped
- * from the trusted policy, never copied from content.
+ * keeps only the step's identity and position, plus the typed
+ * `placeholderCode`. Every other field — the prompt, the domain task and
+ * its payload, hints, choices, scenes, copy — is withheld. For a served
+ * VIG-LIT the wire `districtApproved` is stamped from the trusted policy,
+ * never copied from content.
  */
 export function withholdWholeLearnerStep(step: Step, policy: WholeLearnerServePolicy): Step {
   if (wholeLearnerStepGate(step, policy)) {
-    return { id: step.id, stage: step.stage, kind: "teach", prompt: WHOLE_LEARNER_WITHHELD_PROMPT, hints: [], title: WHOLE_LEARNER_WITHHELD_TITLE };
+    return {
+      id: step.id,
+      stage: step.stage,
+      kind: "teach",
+      placeholderCode: WHOLE_LEARNER_WITHHELD_PLACEHOLDER_CODE,
+      // Deprecated English copy for old clients (one release).
+      prompt: WHOLE_LEARNER_WITHHELD_PROMPT,
+      title: WHOLE_LEARNER_WITHHELD_TITLE,
+      hints: [],
+    };
   }
   if (step.domainTask?.schema === "VIG-LIT@v1") {
     return { ...step, domainTask: { ...step.domainTask, payload: { ...step.domainTask.payload, districtApproved: policy.sensitiveApproved } } as Step["domainTask"] };

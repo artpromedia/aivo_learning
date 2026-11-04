@@ -195,3 +195,25 @@ export const WHOLE_LEARNER_CONSENT_ERROR_CODES = [
   "consent.store_unavailable",
 ] as const;
 export type WholeLearnerConsentErrorCode = (typeof WHOLE_LEARNER_CONSENT_ERROR_CODES)[number];
+
+// ── Withheld-step placeholder ──────────────────────────────────────────────
+
+/**
+ * The typed code a withheld HAR-* / VIG-* step carries as `placeholderCode`
+ * (the neutral "not available right now" card). The apps translate it.
+ *
+ * One neutral code on purpose: why a step is withheld (release flag,
+ * district policy, parent consent) stays server-side — in the audit row and
+ * the answer's reasonCode — so the learner-facing card never tells a child
+ * what their district or their parent decided. New codes may be added; a
+ * client that does not know one renders the neutral card.
+ *
+ * The English `title` / `prompt` on the same step are DEPRECATED: kept for
+ * one release for clients older than `placeholderCode`, then removed.
+ */
+export const WHOLE_LEARNER_PLACEHOLDER_CODES = ["whole_learner.unavailable"] as const;
+export type WholeLearnerPlaceholderCode = (typeof WHOLE_LEARNER_PLACEHOLDER_CODES)[number];
+
+export function isWholeLearnerPlaceholderCode(value: unknown): value is WholeLearnerPlaceholderCode {
+  return typeof value === "string" && (WHOLE_LEARNER_PLACEHOLDER_CODES as readonly string[]).includes(value);
+}

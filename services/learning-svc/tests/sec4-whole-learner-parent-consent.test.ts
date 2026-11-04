@@ -243,6 +243,7 @@ async function servedCheckIn(fam: Family, sessionId: string, step: Step) {
 function assertWithheld(wire: any, text: string) {
   assert.equal(wire.kind, "teach");
   assert.equal(wire.prompt, WHOLE_LEARNER_WITHHELD_PROMPT);
+  assert.equal(wire.placeholderCode, "whole_learner.unavailable");
   assert.equal(wire.domainTask, undefined, "no P8 payload on the wire");
   assert.equal(text.includes(CHECK_PROMPT), false);
 }
