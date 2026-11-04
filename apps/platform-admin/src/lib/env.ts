@@ -64,7 +64,7 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   if (env.NODE_ENV !== "production") return [];
   const missing: string[] = [];
   if (!hasValidPlatformSessionSecret(env)) missing.push("COOKIE_SECRET");
-  if (!env.PLATFORM_SESSION_KEY) missing.push("PLATFORM_SESSION_KEY");
+  if (!hasRealPlatformSessionKey(env.PLATFORM_SESSION_KEY)) missing.push("PLATFORM_SESSION_KEY");
   if (!env.JWT_PRIVATE_KEY) missing.push("JWT_PRIVATE_KEY");
   if (!env.INTERNAL_SERVICE_KEY) missing.push("INTERNAL_SERVICE_KEY");
   if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
@@ -90,6 +90,19 @@ export function productionPostureProblems(env: NodeJS.ProcessEnv = process.env):
   if (env.CF_ACCESS_ENFORCE !== "true") problems.push("cf_access_enforcement_off");
   if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_TEAM_DOMAIN) problems.push("cf_access_team_domain_missing");
   return problems;
+}
+
+/**
+ * SEC-3: PLATFORM_SESSION_KEY counts as configured only when it is a real
+ * value — a placeholder copied from an example file (`<Vault (prod)>`,
+ * REDACTED, change-me…) used to pass the presence check and leave the pod
+ * Ready. Vault seeds a 64-hex-char key (scripts/ops/vault-seed-paths.sh).
+ */
+const PLATFORM_SESSION_KEY_PLACEHOLDER = /^(<.*>|redacted|replace[-_ ]?me|change[-_ ]?me.*|changeit|placeholder.*|example.*|dev([-_].*)?|todo|xxx+)$/i;
+
+export function hasRealPlatformSessionKey(value: string | undefined): boolean {
+  const v = (value ?? "").trim();
+  return v.length > 0 && !PLATFORM_SESSION_KEY_PLACEHOLDER.test(v);
 }
 
 /**

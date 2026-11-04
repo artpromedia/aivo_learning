@@ -1,4 +1,5 @@
 import type { BootEnvContract } from "@aivo/security";
+import { validateSafetyModeratorEmail } from "./lib/safety-moderator.js";
 
 /**
  * Boot environment contract (validated via @aivo/security assertBootEnv
@@ -16,5 +17,10 @@ export const bootEnvContract: BootEnvContract = {
   vars: [
     // The email outbox, digests, and message threads are relational.
     { name: "DATABASE_URL", kind: "postgres-url" },
+    // SEC-3: hard Speech Buddy flags (self-harm, abuse disclosure) page the
+    // on-call safety moderator. There is no fallback address any more — a
+    // production/staging pod without a deliverable one must not start
+    // (credential matrix COMM-011; helm values-{staging,production}.yaml).
+    { name: "SAFETY_MODERATOR_EMAIL", kind: "string", validate: validateSafetyModeratorEmail },
   ],
 };

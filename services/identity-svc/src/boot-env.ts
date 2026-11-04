@@ -41,5 +41,13 @@ export const bootEnvContract: BootEnvContract = {
     { name: "COMMS_SVC_URL", kind: "url" },
     { name: "WEB_APP_URL", kind: "url", required: false },
     { name: "WEB_INTERNAL_URL", kind: "url", required: false },
+    // SEC-3 (credential matrix ID-026 / ID-010): required in production by
+    // the matrix and delivered by helm in staging AND production. Before,
+    // SURFACE_COOKIE_SECRET failed only at request time (the post-login
+    // surface cookie was silently skipped) and the WebAuthn relying party was
+    // checked by assertProductionEnv in production only.
+    { name: "SURFACE_COOKIE_SECRET", kind: "secret" },
+    { name: "WEBAUTHN_RP_ID", kind: "string" },
+    { name: "WEBAUTHN_ORIGINS", kind: "string" },
   ],
 };

@@ -40,13 +40,35 @@
  * lives in each service (zod for Node, pydantic for Python; Fastify services
  * additionally boot-guard via @aivo/security assertServiceProductionEnv) — see
  * docs/devops/env-validation-runbook.md.
+ *
+ * Row semantics are SHARED with scripts/ci/secret-preflight-live.mjs (SEC-3,
+ * red team 2026-11-04) so the two never disagree about what production needs:
+ *   - a row's status may be a per-environment object — the effective status
+ *     for --env decides (it used to be compared as a plain string, so a row
+ *     {production: "optional"} counted as required and {production:
+ *     "missing"} escaped the strict gate);
+ *   - deprecated / documented_but_unused rows and conditional rows whose
+ *     condition does not hold are not required (isRowRequired);
+ *   - bundled display names expand through ROW_NAME_OVERRIDES (e.g. ID-015
+ *     "Clever / ClassLink OAuth (client id + secret)" used to expand to NO
+ *     variable at all and was silently never checked).
+ * scripts/env/boot-contract-parity.mjs separately proves the production rows
+ * agree with the services' boot contracts and the committed helm env.
+ *
+ *   --matrix <path>   check against another matrix file (tests).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import {
+  effectiveStatus,
+  expandNames as expandMatrixNames,
+  isRowRequired,
+  ROW_NAME_OVERRIDES,
+} from "../ci/secret-preflight-live.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const MATRIX_PATH = resolve(__dirname, "../../docs/devops/environment-credential-matrix.json");
+const DEFAULT_MATRIX_PATH = resolve(__dirname, "../../docs/devops/environment-credential-matrix.json");
 
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
@@ -56,6 +78,7 @@ const val = (f) => {
 };
 
 const ENV = val("--env");
+const MATRIX_PATH = val("--matrix") ? resolve(val("--matrix")) : DEFAULT_MATRIX_PATH;
 const INVENTORY = has("--inventory");
 const JSON_OUT = has("--json");
 const CATEGORY_FILTER = (val("--category") || "").split(",").filter(Boolean);
@@ -102,6 +125,12 @@ const FORMAT_CHECKS = {
   boolean: (v) => /^(true|false|1|0|yes|no|on|off)$/i.test(v),
 };
 
+// Per-variable shapes that the name heuristics would get wrong.
+const NAME_FORMATS = {
+  // SEC-004: an allowlisted endpoint or the explicit "no provider" decision.
+  OCR_SVC_URL: (v) => v === "disabled" || /^https?:\/\//.test(v),
+};
+
 function inferFormat(name, format) {
   const f = (format || "").toLowerCase();
   if (/database_url|postgres/.test(name.toLowerCase()) || f.includes("postgres")) return "postgres";
@@ -118,13 +147,11 @@ function inferFormat(name, format) {
   return null;
 }
 
-// A matrix entry may bundle several names ("A / B / C" or "A (+ secret)").
-function expandNames(name) {
-  return name
-    .replace(/\(.*?\)/g, " ")
-    .split(/[\/,]| and /i)
-    .map((s) => s.trim())
-    .filter((s) => /^[A-Z][A-Z0-9_]*$/.test(s));
+// A matrix entry may bundle several names ("A / B / C" or "A (+ secret)");
+// rows whose display name does not machine-expand use the preflight's
+// explicit overrides.
+function rowNames(c) {
+  return ROW_NAME_OVERRIDES[c.id] || expandMatrixNames(c.name);
 }
 
 let matrix;
@@ -151,7 +178,8 @@ if (INVENTORY) {
       for (const c of byCat[cat]) {
         const tag = c.secret ? "secret" : "config ";
         const envs = (c.requiredEnvironments || []).join(",");
-        console.log(`  [${tag}] ${c.name}  — ${envs}  (${c.status})`);
+        const status = typeof c.status === "string" ? c.status : JSON.stringify(c.status);
+        console.log(`  [${tag}] ${c.name}  — ${envs}  (${status})`);
       }
       console.log("");
     }
@@ -172,15 +200,14 @@ if (!ENV || !VALID_ENVS.includes(ENV)) {
 const results = [];
 const strictFailures = []; // { reason, id, name, category, detail }
 for (const c of creds) {
-  const required = (c.requiredEnvironments || []).includes(ENV);
-  const optional = c.status === "optional";
-  const gated = required && !optional;
+  const rowStatus = effectiveStatus(c.status, ENV);
+  const gated = isRowRequired(c, ENV, process.env);
 
   // Strict semantic gating on the MATRIX ENTRY itself: a var whose matrix row
   // says "unsafe_default" / "missing" / undecided "requires_decision" is not
   // production-ready no matter what the live shell happens to contain.
   if (STRICT && gated) {
-    if (c.status === "unsafe_default") {
+    if (rowStatus === "unsafe_default") {
       strictFailures.push({
         reason: "unsafe_default",
         id: c.id,
@@ -188,7 +215,7 @@ for (const c of creds) {
         category: c.category,
         detail: "code ships an insecure fallback; provision + update matrix status",
       });
-    } else if (c.status === "missing") {
+    } else if (rowStatus === "missing") {
       strictFailures.push({
         reason: "missing_status",
         id: c.id,
@@ -196,7 +223,7 @@ for (const c of creds) {
         category: c.category,
         detail: c.provisioningAction || "not provisioned anywhere per the matrix",
       });
-    } else if (c.status === "requires_decision" && !c.decision) {
+    } else if (rowStatus === "requires_decision" && !c.decision) {
       strictFailures.push({
         reason: "requires_decision",
         id: c.id,
@@ -207,14 +234,15 @@ for (const c of creds) {
     }
   }
 
-  for (const name of expandNames(c.name)) {
+  for (const name of rowNames(c)) {
     const present = typeof process.env[name] === "string" && process.env[name].length > 0;
     let status;
     if (!present) {
       status = gated ? "MISSING" : "OPTIONAL-ABSENT";
     } else {
       const fmtKey = inferFormat(name, c.format);
-      const fmtOk = !fmtKey || !FORMAT_CHECKS[fmtKey] || FORMAT_CHECKS[fmtKey](process.env[name]);
+      const check = NAME_FORMATS[name] || (fmtKey && FORMAT_CHECKS[fmtKey]);
+      const fmtOk = !check || check(process.env[name]);
       status = fmtOk ? "FOUND" : "INVALID FORMAT";
 
       // Strict semantic gating on the LIVE VALUE: never a dev placeholder, and

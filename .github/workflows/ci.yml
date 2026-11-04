@@ -407,6 +407,20 @@ jobs:
             scripts/ci/__tests__/verify-release-manifest.test.mjs \
             scripts/ci/__tests__/mobile-native-baseline.test.mjs
 
+      # SEC-3 (red team 2026-11-04): the credential matrix, the services' boot
+      # contracts (services/*/src/boot-env.ts) and the committed helm env must
+      # agree about production — a boot-required setting missing from the
+      # matrix, a matrix claim no contract backs, a required row with no
+      # recorded enforcement, or a non-secret boot requirement absent from
+      # values-{staging,production}.yaml fails here. check-env's production
+      # view shares the preflight's row semantics. Pure Node, no network.
+      - name: Credential matrix ⇔ boot contracts ⇔ helm parity (+ check-env self-tests)
+        run: |
+          node scripts/env/boot-contract-parity.mjs
+          node --test \
+            scripts/env/__tests__/boot-contract-parity.test.mjs \
+            scripts/env/__tests__/check-env.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside

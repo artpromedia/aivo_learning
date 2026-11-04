@@ -148,6 +148,13 @@ env:
   FROM_NAME: "AIVO Learning (staging)"
   SALES_EMAIL: "sales@aivolearning.com"
   SUPPORT_EMAIL: "support@aivolearning.com"
+  # COMM-011 (SEC-3) — safety moderator inbox for staging hard flags (kept
+  # apart from the production on-call inbox). comms-svc refuses to boot in
+  # staging without a deliverable address. OPERATOR STEP: create the inbox.
+  SAFETY_MODERATOR_EMAIL: "safety-staging@aivolearning.com"
+  # SEC-004 (SEC-3) — IEP document OCR endpoint; assessment-svc refuses to
+  # boot when unset. No OCR provider is deployed: recorded as "disabled".
+  OCR_SVC_URL: "disabled"
   # COMM-009 — first-choice transactional-email sender; the other configured
   # provider (Postmark <-> SendGrid) is automatic failover.
   EMAIL_PROVIDER_PRIMARY: "postmark"

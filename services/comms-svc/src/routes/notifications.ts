@@ -23,6 +23,7 @@ import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
+import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -2733,7 +2734,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
       }
-      const moderatorAddr = process.env.SAFETY_MODERATOR_EMAIL || "safety@aivo.local";
+      // SEC-3: no made-up fallback address. Production/staging refuse to boot
+      // without SAFETY_MODERATOR_EMAIL (boot-env.ts); dev/test get a clearly
+      // local default; otherwise null → the durable safety queue below.
+      const moderatorAddr = safetyModeratorEmail();
       const guardianAddr = typeof to === "string" && to.length > 0 ? to : null;
       const subject = `[AIVO Speech Buddy] ${String(severity || "hard").toUpperCase()} flag: ${category}`;
       const lines = [
@@ -2754,9 +2758,15 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Hard flags always page the on-call safety moderator (self_harm /
       // abuse_disclosure / any escalated soft-on-repeat). This guarantees
       // a human is informed even if the guardian email lookup failed.
-      if (severity === "hard") recipients.push(moderatorAddr);
-      else if (category === "self_harm" || category === "abuse_disclosure")
-        recipients.push(moderatorAddr);
+      const pagesModerator =
+        severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+      if (pagesModerator && moderatorAddr) recipients.push(moderatorAddr);
+      else if (pagesModerator) {
+        logger.error(
+          { category, correlationId },
+          "SAFETY_MODERATOR_EMAIL is not configured — hard flag cannot page the moderator",
+        );
+      }
       if (!isConfigured() || recipients.length === 0) {
         // Never silently drop a hard flag. Persist to the safety-queue
         // file so an out-of-band cron / on-call sweep can pick it up; if

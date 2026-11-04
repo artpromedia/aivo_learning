@@ -26,6 +26,19 @@
   Cloudflare/Terraform, provider dashboard, or local-only dev file.
 - **Status** — `present` · `missing` · `unsafe_default` · `requires_decision` ·
   `optional` · `shared_with_production` · `documented_only` · `used_but_undocumented`.
+- **Boot enforcement (SEC-3, 2026-11-04)** — every row required in production
+  at runtime carries either `bootContracts` (`{ "<service>": ["VAR"] }`: the
+  service's `src/boot-env.ts` refuses a production/staging boot without it) or
+  `bootEnforcement` (where its absence is caught instead, or why it is not
+  boot-enforced). `node scripts/env/boot-contract-parity.mjs` (CI
+  verify-static) proves the matrix, the boot contracts and the committed helm
+  env agree, in both directions. Rows added by SEC-3: `COMM-011`
+  `SAFETY_MODERATOR_EMAIL` (comms-svc; the `safety@aivo.local` fallback is
+  gone), `SEC-004` `OCR_SVC_URL` (assessment-svc; helm records `disabled`
+  until an OCR provider is deployed), `ID-027` `PLATFORM_SESSION_KEY`
+  (platform-admin readiness), `CORE-021` boot-required service discovery,
+  `INT-023` `APP_URL`, `FLAG-001` `AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS`.
+  Rows whose `bootEnforcement` says "remaining work" are the known gaps.
 
 ## Platform shape (so the matrix is grounded)
 

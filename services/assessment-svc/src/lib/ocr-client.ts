@@ -19,7 +19,16 @@
  * Unavailability (unset/invalid URL, non-2xx, timeout, network error) is an
  * HONEST outcome, not an exception: callers record extraction_status
  * "unavailable" and continue.
+ *
+ * SEC-3 (red team 2026-11-04): in production and staging the setting is a
+ * boot requirement (src/boot-env.ts) — an unset OCR_SVC_URL used to degrade
+ * every IEP upload silently. A deployment with no OCR provider says so
+ * explicitly with OCR_SVC_URL=disabled (same honest "not_configured"
+ * outcome), so the absence is a recorded decision, never an omission.
  */
+
+/** Explicit operator decision: no OCR provider in this deployment. */
+export const OCR_DISABLED = "disabled";
 
 export type OcrResult =
   | { ok: true; text: string }
@@ -33,9 +42,10 @@ function ocrTimeoutMs(): number {
 }
 
 /** Validate the configured OCR endpoint against the allowlist. */
-export function ocrEndpoint(): { ok: true; url: string } | { ok: false; reason: "not_configured" | "invalid_url" } {
-  const raw = process.env.OCR_SVC_URL;
-  if (!raw) return { ok: false, reason: "not_configured" };
+export function ocrEndpoint(
+  raw: string | undefined = process.env.OCR_SVC_URL,
+): { ok: true; url: string } | { ok: false; reason: "not_configured" | "invalid_url" } {
+  if (!raw || raw.trim().toLowerCase() === OCR_DISABLED) return { ok: false, reason: "not_configured" };
   let url: URL;
   try {
     url = new URL(raw);
@@ -50,6 +60,18 @@ export function ocrEndpoint(): { ok: true; url: string } | { ok: false; reason: 
     if (inCluster || local) return { ok: true, url: url.toString() };
   }
   return { ok: false, reason: "invalid_url" };
+}
+
+/**
+ * Boot-contract validator for OCR_SVC_URL: an allowlisted endpoint (the same
+ * rule ocrEndpoint applies per request) or the explicit "disabled".
+ */
+export function validateOcrSvcUrlSetting(value: string): string | null {
+  if (value.trim().toLowerCase() === OCR_DISABLED) return null;
+  const endpoint = ocrEndpoint(value);
+  return endpoint.ok
+    ? null
+    : 'OCR_SVC_URL must be an https:// URL, an in-cluster http://*.svc[.cluster.local] URL, or "disabled"';
 }
 
 /** OCR the given bytes through the allowlisted provider. Never throws. */
