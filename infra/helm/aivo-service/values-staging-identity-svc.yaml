@@ -6,3 +6,117 @@ readinessProbe:
   httpGet:
     path: /ready
     port: http
+
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets identity-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-staging.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest identity-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
+    - secretKey: REDIS_URL
+      remoteRef: { key: aivo-staging/platform, property: REDIS_URL }
+    # internal-auth
+    - secretKey: FIXTURE_AUTH_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: FIXTURE_AUTH_TOKEN }
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_AI_TOKEN }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # identity — ID-001/002/003/009/012/018/019/022/026. identity-svc is the
+    # ONLY Helm service that receives JWT_PRIVATE_KEY (it signs access tokens).
+    # Clerk values come from the DEDICATED staging instance (never production
+    # keys); CLERK_ISSUER is derived by .github/workflows/seed-clerk-vault.yml
+    # (it used to arrive through aivo-common-env). SCIM_TOKEN is production-only
+    # and is not delivered here. GEOCODIO_API_KEY may be empty;
+    # scripts/ops/vault-seed-paths.sh creates it.
+    - secretKey: AUTH_SECRET
+      remoteRef: { key: aivo-staging/identity, property: AUTH_SECRET }
+    - secretKey: CLERK_ISSUER
+      remoteRef: { key: aivo-staging/identity, property: CLERK_ISSUER }
+    - secretKey: CLERK_JWT_KEY
+      remoteRef: { key: aivo-staging/identity, property: CLERK_JWT_KEY }
+    - secretKey: CLERK_SECRET_KEY
+      remoteRef: { key: aivo-staging/identity, property: CLERK_SECRET_KEY }
+    - secretKey: CLERK_WEBHOOK_SIGNING_SECRET
+      remoteRef: { key: aivo-staging/identity, property: CLERK_WEBHOOK_SIGNING_SECRET }
+    - secretKey: COOKIE_SECRET
+      remoteRef: { key: aivo-staging/identity, property: COOKIE_SECRET }
+    - secretKey: GEOCODIO_API_KEY
+      remoteRef: { key: aivo-staging/identity, property: GEOCODIO_API_KEY }
+    - secretKey: GOOGLE_CLIENT_ID
+      remoteRef: { key: aivo-staging/identity, property: GOOGLE_CLIENT_ID }
+    - secretKey: JWT_PRIVATE_KEY
+      remoteRef: { key: aivo-staging/identity, property: JWT_PRIVATE_KEY }
+    - secretKey: JWT_PUBLIC_KEY
+      remoteRef: { key: aivo-staging/identity, property: JWT_PUBLIC_KEY }
+    - secretKey: MFA_ENCRYPTION_KEY
+      remoteRef: { key: aivo-staging/identity, property: MFA_ENCRYPTION_KEY }
+    - secretKey: SURFACE_COOKIE_SECRET
+      remoteRef: { key: aivo-staging/identity, property: SURFACE_COOKIE_SECRET }
+    # storage/avatar
+    - secretKey: AVATAR_S3_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/avatar, property: AVATAR_S3_ACCESS_KEY_ID }
+    - secretKey: AVATAR_S3_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/avatar, property: AVATAR_S3_SECRET_ACCESS_KEY }
+    # storage/app-shared
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_ACCESS_KEY_ID }
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
+    # service-keys/identity-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-staging/service-keys/identity-svc, property: SERVICE_SIGNING_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-staging.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - admin-svc
+      - ai-svc
+      - assessment-svc
+      - audit-svc
+      - billing-svc
+      - brain-svc
+      - comms-svc
+      - data-governance-svc
+      - engagement-svc
+      - family-svc
+      - iep-svc
+      - integration-svc
+      - learning-svc
+      - mastery-svc
+      - model-serving-svc
+      - recommendation-svc
+      - reports-svc
+      - research-svc
+      - speech-eval-svc
+      - status-page-svc
+      - tutor-svc
+      - web-learner
+      - web-platform-admin
+  allowTo:
+    egressSets: [database, redis, objectStore, telemetry, internet]
+    workloads:
+      - alerts-proxy-svc
+      - assessment-svc
+      - audit-svc
+      - billing-svc
+      - brain-svc
+      - comms-svc
+      - curriculum-svc

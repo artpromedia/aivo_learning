@@ -6,35 +6,26 @@
 #
 # Why a per-service file? deploy-from-manifest.sh uses one shared
 # values-staging.yaml for every backend service. ai-svc needs:
-#   1. ai-common-secrets (ANTHROPIC_API_KEY, OPENAI_API_KEY,
-#      SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY, SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID)
-#      in addition to aivo-common-env.
+#   1. its own credentials (ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY,
+#      SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY, SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID,
+#      the app-shared object-store pair) — SEC-2: now listed in
+#      externalSecrets below and delivered by the chart's ai-svc-external
+#      Secret. The ai-common-secrets and aivo-common-env Secrets are no longer
+#      mounted (both carried documents ai-svc does not read in full).
 #   2. The S3 bucket name for Speech Buddy transcript storage.
-#
-# Prerequisite: the operator must create ai-common-secrets in aivo-staging
-# before this Helm release can reach Ready. See:
-#   docs/devops/kubernetes-secrets-template.yaml (ai-common-secrets section)
-#   docs/devops/kubernetes-secrets-provisioning.md
 # =============================================================================
 
-# Override the shared envFrom list to append ai-common-secrets and the
-# enterprise feature-flags map — same contract as production
-# (values-production-ai-svc.yaml).
+# Override the shared envFrom list to append the enterprise feature-flags map
+# — same contract as production (values-production-ai-svc.yaml).
 #
 # HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` REPLACES the list
 # from values-staging.yaml, so every required entry is repeated here plus
-# ai-common-secrets and aivo-enterprise-flags (IX03: the map carries
+# aivo-enterprise-flags (IX03: the map carries
 # AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS; ai-svc refuses to boot in
 # staging/production without it). All refs are non-optional: a missing map
 # fails the rollout loudly instead of booting a half-configured pod. CI proves
 # this render via scripts/ci/check-guardrail-flags-render.mjs.
 envFrom:
-  - secretRef:
-      name: aivo-common-env
-      optional: false
-  - secretRef:
-      name: ai-common-secrets
-      optional: false
   - configMapRef:
       name: aivo-svc-urls
       optional: false
@@ -43,7 +34,8 @@ envFrom:
       optional: false
 
 # S3 bucket name for Speech Buddy transcript storage (non-sensitive infra
-# config; the KMS key ARN is in ai-common-secrets as SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID).
+# config; the KMS key ARN arrives as the SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID secret,
+# externalSecrets below).
 # Value matches the staging bucket name from .env.staging.example; update if
 # the actual bucket name differs.
 env:
@@ -134,3 +126,79 @@ volumes:
             expirationSeconds: 600
             path: model-serving-invoke
 
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets ai-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-staging.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest ai-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
+    - secretKey: NATS_URL
+      remoteRef: { key: aivo-staging/platform, property: NATS_URL }
+    # internal-auth
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_AI_TOKEN }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # ai
+    - secretKey: ANTHROPIC_API_KEY
+      remoteRef: { key: aivo-staging/ai, property: ANTHROPIC_API_KEY }
+    - secretKey: GEMINI_API_KEY
+      remoteRef: { key: aivo-staging/ai, property: GEMINI_API_KEY }
+    - secretKey: OPENAI_API_KEY
+      remoteRef: { key: aivo-staging/ai, property: OPENAI_API_KEY }
+    - secretKey: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID
+      remoteRef: { key: aivo-staging/ai, property: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID }
+    - secretKey: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY
+      remoteRef: { key: aivo-staging/ai, property: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY }
+    # storage/app-shared
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_ACCESS_KEY_ID }
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-staging.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - admin-svc
+      - assessment-svc
+      - brain-svc
+      - data-governance-svc
+      - engagement-svc
+      - family-svc
+      - iep-svc
+      - learning-svc
+      - speech-eval-svc
+      - status-page-svc
+      - tutor-svc
+      - web-learner
+      - web-platform-admin
+  allowTo:
+    egressSets: [database, nats, objectStore, telemetry, internet]
+    workloads:
+      - admin-svc
+      - audit-svc
+      - comms-svc
+      - curriculum-svc
+      - engagement-svc
+      - family-svc
+      - homework-svc
+      - identity-svc
+      - model-serving-svc
+      - responsible-ai-svc

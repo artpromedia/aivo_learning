@@ -29,16 +29,46 @@ probe's allowed-ingress check (client → gateway) is a connection the test pod
 itself opens; without it the release rules would drop the probe's own packets
 and the allowed direction could never be proven live. The release policy
 itself never gets that rule.
+
+Named allowances (SEC-2): `peerSets` / `egressSets` hold the environment's
+facts ONCE (values-<env>.yaml: ingress controller, database, Redis, NATS,
+telemetry, object store, internet); a release names the ones it uses in
+`allowFrom` / `allowTo`, plus the in-namespace workloads that call it and that
+it calls (pods labelled app.kubernetes.io/name: <workload>). An unknown set
+name fails the render. Everything still renders into the same default-deny
+policy, after the raw `ingress` / `egress.rules` entries.
 */ -}}
 {{- define "aivo-service.networkPolicyRules" -}}
 {{- $root := .root -}}
 {{- $np := $root.Values.networkPolicy -}}
 {{- $dbHost := $np.egress.externalDatabaseHost | default "" -}}
+{{- $from := $np.allowFrom | default dict -}}
+{{- $to := $np.allowTo | default dict -}}
+{{- $fromSets := $from.peerSets | default list -}}
+{{- $fromWorkloads := $from.workloads | default list -}}
+{{- $toSets := $to.egressSets | default list -}}
+{{- $toWorkloads := $to.workloads | default list -}}
+{{- $peerSets := $np.peerSets | default dict -}}
+{{- $egressSets := $np.egressSets | default dict -}}
+{{- range $fromSets -}}
+{{- if not (get $peerSets .) -}}
+{{- fail (printf "networkPolicy.allowFrom.peerSets names %q, which networkPolicy.peerSets does not define (or defines empty)" .) -}}
+{{- end -}}
+{{- end -}}
+{{- range $toSets -}}
+{{- if not (get $egressSets .) -}}
+{{- fail (printf "networkPolicy.allowTo.egressSets names %q, which networkPolicy.egressSets does not define (or defines empty)" .) -}}
+{{- end -}}
+{{- end -}}
+{{- $named := list -}}
+{{- range $toSets -}}
+{{- $named = concat $named (get $egressSets .) -}}
+{{- end -}}
 {{- if and $dbHost (not (regexMatch "^(10\\.([0-9]{1,3}\\.){2}[0-9]{1,3}|192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|172\\.(1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3})$" $dbHost)) -}}
 {{- fail (printf "networkPolicy.egress.externalDatabaseHost=%s must be ONE private IPv4 address (no CIDR, no hostname)" $dbHost) -}}
 {{- end -}}
 {{- if $np.forbidIpBlockEgress -}}
-{{- range $np.egress.rules -}}
+{{- range (concat ($np.egress.rules | default list) $named) -}}
 {{- range .to -}}
 {{- if .ipBlock -}}
 {{- fail (printf "networkPolicy.forbidIpBlockEgress=true but an egress rule carries ipBlock %s — the self-hosted model plane may not egress to CIDRs (hosted providers live there)" (toJson .ipBlock)) -}}
@@ -49,10 +79,30 @@ itself never gets that rule.
 policyTypes:
   - Ingress
   - Egress
-{{- if or $np.ingress $np.metricsScrape.enabled }}
+{{- if or $np.ingress $np.metricsScrape.enabled $fromSets $fromWorkloads }}
 ingress:
   {{- with $np.ingress }}
   {{- toYaml . | nindent 2 }}
+  {{- end }}
+  {{- range $fromSets }}
+  # networkPolicy.allowFrom.peerSets: {{ . }}
+  - from:
+      {{- toYaml (get $peerSets .) | nindent 6 }}
+    ports:
+      - protocol: TCP
+        port: {{ $root.Values.service.targetPort }}
+  {{- end }}
+  {{- if $fromWorkloads }}
+  # networkPolicy.allowFrom.workloads: callers in this namespace.
+  - from:
+      {{- range $fromWorkloads }}
+      - podSelector:
+          matchLabels:
+            app.kubernetes.io/name: {{ . }}
+      {{- end }}
+    ports:
+      - protocol: TCP
+        port: {{ $root.Values.service.targetPort }}
   {{- end }}
   {{- if $np.metricsScrape.enabled }}
   # Prometheus scrape (networkPolicy.metricsScrape): scraper namespace + labels.
@@ -68,7 +118,7 @@ ingress:
         port: {{ $np.metricsScrape.port | default $root.Values.service.targetPort }}
   {{- end }}
 {{- end }}
-{{- if or $np.egress.allowDns $np.egress.rules $dbHost .selfEgress }}
+{{- if or $np.egress.allowDns $np.egress.rules $dbHost .selfEgress $named $toWorkloads }}
 egress:
   {{- if $np.egress.allowDns }}
   - to:
@@ -86,6 +136,22 @@ egress:
   {{- end }}
   {{- with $np.egress.rules }}
   {{- toYaml . | nindent 2 }}
+  {{- end }}
+  {{- range $toSets }}
+  # networkPolicy.allowTo.egressSets: {{ . }}
+  {{- toYaml (get $egressSets .) | nindent 2 }}
+  {{- end }}
+  {{- if $toWorkloads }}
+  # networkPolicy.allowTo.workloads: callees in this namespace.
+  - to:
+      {{- range $toWorkloads }}
+      - podSelector:
+          matchLabels:
+            app.kubernetes.io/name: {{ . }}
+      {{- end }}
+    ports:
+      - protocol: TCP
+        port: {{ $to.workloadPort | default 3000 }}
   {{- end }}
   {{- if $dbHost }}
   # networkPolicy.egress.externalDatabaseHost: the one out-of-cluster Postgres.

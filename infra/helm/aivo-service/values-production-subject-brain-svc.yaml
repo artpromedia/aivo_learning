@@ -1,0 +1,45 @@
+# =============================================================================
+# subject-brain-svc — production-specific Helm value overrides (SEC-2)
+# =============================================================================
+# Loaded AFTER values-production.yaml by scripts/deploy/deploy-from-manifest.sh
+# (pattern: values-<env>-<service>.yaml), so keys here take precedence. Keys not
+# present here are inherited from values-production.yaml unchanged (envFrom,
+# resources, probes, ...).
+# =============================================================================
+
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets subject-brain-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-production.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest subject-brain-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL }
+    # service-keys/subject-brain-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-prod/service-keys/subject-brain-svc, property: SERVICE_SIGNING_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-production.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - learning-svc
+      - tutor-svc
+  allowTo:
+    egressSets: [database, telemetry]
+    workloads:
+      - audit-svc

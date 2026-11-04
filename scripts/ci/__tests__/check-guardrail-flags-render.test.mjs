@@ -93,10 +93,11 @@ test("the real shared values files declare the base set the gate enforces", () =
       "utf8",
     );
     const names = extractValuesEnvFrom(text).map((e) => e.name);
-    assert.ok(
-      names.includes("aivo-common-env") && names.includes("aivo-svc-urls"),
-      `${env}: ${names}`,
-    );
+    // SEC-2: the shared base is the service-discovery map only; credentials
+    // come from each release's own <release>-external Secret, and the
+    // fleet-wide aivo-common-env Secret must never return to the base.
+    assert.ok(names.includes("aivo-svc-urls"), `${env}: ${names}`);
+    assert.ok(!names.includes("aivo-common-env"), `${env}: ${names}`);
   }
 });
 
@@ -109,7 +110,7 @@ test("SERVICES pins ai-svc and tutor-svc, both requiring the flags map", () => {
       ),
     );
   }
-  assert.ok(SERVICES["ai-svc"].some((e) => e.name === "ai-common-secrets"));
+  assert.ok(SERVICES["ai-svc"].some((e) => e.kind === "secretRef" && e.name === "ai-svc-external"));
 });
 
 test("a fixed tutor-svc render (base + flags map, all optional: false) passes", () => {
@@ -129,8 +130,8 @@ test("a fixed ai-svc staging render passes", () => {
   const out = analyzeServiceRender(
     render(
       [
+        ref("secretRef", "ai-svc-external"),
         ref("secretRef", "aivo-common-env"),
-        ref("secretRef", "ai-common-secrets"),
         ref("configMapRef", "aivo-svc-urls"),
         ref("configMapRef", FLAGS_MAP_NAME),
       ],
@@ -145,7 +146,7 @@ test("the pre-fix render (no flags map, refs without optional) is caught", () =>
   const out = analyzeServiceRender(
     render([
       ref("secretRef", "aivo-common-env", null),
-      ref("secretRef", "ai-common-secrets", null),
+      ref("secretRef", "ai-svc-external", null),
       ref("configMapRef", "aivo-svc-urls", null),
     ]),
     opts("ai-svc"),

@@ -13,19 +13,21 @@ image:
 imagePullSecrets:
   - name: ghcr-canary
 
-# Runtime config lives in the namespace (mirrors live release values): secrets
-# via aivo-common-env, service discovery via aivo-svc-urls. Without this a
-# from-values deploy ships env-less pods that crash-loop on DATABASE_URL="".
+# Service discovery comes from the namespace's aivo-svc-urls ConfigMap.
 #
-# aivo-common-env secret contract (operator-managed): besides DATABASE_URL,
-# it MUST carry the LLM provider keys for ai-svc — ANTHROPIC_API_KEY
-# (primary chain), GEMINI_API_KEY / OPENAI_API_KEY (fallback chain).
-# ai-svc refuses to boot keyless in production (see ai_svc/main.py
-# assert_llm_keys_configured), so a missing key fails the rollout loudly
-# instead of 503-ing every lesson generation.
+# SEC-2: secrets do NOT come from here any more. The chart mounts exactly one
+# credential Secret per release — `<release>-external`, materialised by the
+# release's own ExternalSecret (externalSecrets below + the service's
+# values-production-<service>.yaml) — non-optionally. The fleet-wide
+# aivo-common-env Secret (a whole-document extract of eight Vault documents,
+# signing key included) is no longer mounted by any Helm service; it still
+# exists for the web pods (infra/k8s/web/base/web-learner.yaml).
+# scripts/ci/check-secret-scoping.mjs fails if a Helm pod mounts it again.
+#
+# ai-svc still refuses to boot keyless in production (ai_svc/main.py
+# assert_llm_keys_configured): its provider keys are in
+# values-production-ai-svc.yaml, so a missing key still fails the rollout.
 envFrom:
-  - secretRef:
-      name: aivo-common-env
   - configMapRef:
       name: aivo-svc-urls
 
@@ -294,6 +296,34 @@ env:
   TUTOR_TEST_MODE: "0"
   LEARNING_TEST_MODE: "0"
   COMMS_TEST_MODE: "0"
+  # ── SEC-2 rollout switches (red team 2026-11-04) ─────────────────────────
+  # Both start in `accept` for one release; moving either to `enforce` is an
+  # operator step in docs/security/secret-rotation-2026-11.md, never a default.
+  #   AIVO_JWT_AUDIENCE_MODE  accept: a token without `aud` is still accepted,
+  #                           one whose `aud` is present and wrong is refused.
+  #   AIVO_SERVICE_AUTH_MODE  accept: the legacy static INTERNAL_SERVICE_TOKEN
+  #                           is still accepted beside signed service tokens.
+  AIVO_JWT_AUDIENCE_MODE: "accept"
+  AIVO_SERVICE_AUTH_MODE: "accept"
+  # SEC-2 signed service tokens — the PUBLIC half (not a secret): a JSON map
+  # {"<service>": "<Ed25519 SPKI PEM>" | [current, next]} of every caller a
+  # service accepts. OPERATOR MUST SET after seeding the per-service keys
+  # (scripts/ops/vault-seed-paths.sh writes SERVICE_PUBLIC_KEY beside each
+  # SERVICE_SIGNING_KEY; assembly in docs/security/secret-rotation-2026-11.md
+  # §4). Empty renders nothing (the chart skips empty env): no keys published,
+  # so receivers verify nothing and stay on the static token in accept mode.
+  SERVICE_PUBLIC_KEYS_JSON: ""
+  # ── Trusted proxy ranges (SEC-2) ──────────────────────────────────────────
+  # The immediate proxies whose X-Forwarded-For a service may trust (Fastify
+  # trustProxy). The REAL ranges are not recorded in this repo: the pod CIDR
+  # in docs/devops/server-inventory.json is marked "k3s default — not
+  # overridden in repo" and must be confirmed on the cluster. OPERATOR MUST SET
+  # both to the ingress-nginx / load-balancer source ranges (comma-separated
+  # CIDRs), per docs/devops/network-policy-rollout.md §5. Until then the empty
+  # value renders nothing and every service keeps its current safe default:
+  # no proxy trusted, request.ip = the socket peer.
+  IDENTITY_TRUSTED_PROXY_CIDRS: ""
+  TRUSTED_PROXY_CIDRS: ""
 
 # External secrets for production — ENABLED (Sprint: secrets-infra). The
 # control plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater
@@ -303,13 +333,58 @@ env:
 # then this render fails the upgrade loudly (no ExternalSecret CRD), which is
 # the intended fail-closed behavior: pods must not boot with unset secrets.
 #
+# SEC-2 (red team 2026-11-04) — SCOPED PER SERVICE. This file used to list 57
+# credentials that every release received (the access-token signing key,
+# COOKIE_SECRET, MFA_ENCRYPTION_KEY, STRIPE_SECRET_KEY, the owner
+# DATABASE_URL, ...). Now:
+#   sharedData  here: ONLY the secrets every service's code reads.
+#   data        values-production-<service>.yaml: the rest, per service.
+# templates/externalsecret.yaml concatenates the two (Helm replaces lists
+# across -f files, so they live under different keys). The CI gate
+# scripts/ci/check-secret-scoping.mjs renders every service and fails when a
+# pod would receive a secret its code never references, when a referenced
+# secret is not delivered, and when JWT_PRIVATE_KEY reaches anything but
+# identity-svc. `node scripts/ci/check-secret-scoping.mjs --suggest <service>`
+# prints the block a service needs.
+#
 # Every remoteRef resolves against the Vault KV layout in
 # infra/vault/README.md (kv-v2 mount `secret/`, document per area, fields
 # named exactly like the env vars). Values are seeded by
 # infra/terraform/envs/production (platform, storage/*) and
-# scripts/ops/vault-seed-paths.sh production (everything else). A missing
-# property fails the whole ExternalSecret sync (fail-closed, nothing
-# partial) — every field below is REQUIRED in production per the matrix.
+# scripts/ops/vault-seed-paths.sh production (everything else, including the
+# per-service service-keys/<service> documents). A missing property fails
+# that release's ExternalSecret sync (fail-closed, nothing partial); the
+# existing Secret keeps its last synced contents until the field exists.
+#
+# Where each former fleet-wide credential lives now (matrix rows unchanged):
+#   platform (DB-001/CACHE-001/CACHE-002)  DATABASE_URL, REDIS_URL, NATS_URL —
+#       per service; not every service has a database (math-recognizer-svc,
+#       science-solver-svc, curriculum-svc use none of the three)
+#   internal-auth (ID-004..007)            INTERNAL_SERVICE_TOKEN here;
+#       INTERNAL_SERVICE_KEY / INTERNAL_AI_TOKEN / AIVO_INTERNAL_SECRET per service
+#   identity (ID-001..003/009/012/016/018/019/022/026)  identity-svc only,
+#       except JWT_PUBLIC_KEY (verifiers), MFA_ENCRYPTION_KEY (admin-svc,
+#       family-svc, integration-svc: encryptSecret/decryptSecret),
+#       GOOGLE_CLIENT_ID (identity-svc, integration-svc) and
+#       GOOGLE_CLIENT_SECRET (integration-svc). JWT_PRIVATE_KEY is
+#       identity-svc ONLY (verifiers run on JWT_PUBLIC_KEY alone).
+#   ai (AI-001/002, AISEC-001, STORE-010)  ai-svc only
+#   billing (BILL-001/002/003/006)         billing-svc only (Razorpay / M-Pesa
+#       are read by the web checkout, not by any Helm service)
+#   comms (COMM-001..010)                  comms-svc only, whole-document
+#       extract. The vault value for APNS_BUNDLE_ID MUST be the iOS bundle id
+#       "com.aivolearning.aivo" (packages/mobile-store-contract APNS_TOPIC);
+#       com.aivo.mobile is the ANDROID package — APNs rejects it as a topic.
+#   integration (ID-014/015, INT-021/022)  integration-svc only, whole-document
+#       extract (LTI_PRIVATE_KEY, LTI_TARGET_ORIGIN_ALLOWLIST and SCHOOLOGY_*
+#       arrive with it; boot-env.ts still fails closed when they are missing)
+#   security (SEC-001)                     AUDIT_LOG_SIGNING_KEY — no Helm
+#       service reads it today, so none receives it
+#   observability (OBS-001)                SENTRY_DSN — no Helm service reads
+#       it today, so none receives it
+#   storage/*                              per service (object-store users)
+#   service-keys/<service> (SEC-2)         SERVICE_SIGNING_KEY, each service its
+#       own Ed25519 key, for every service that depends on @aivo/security
 #
 # Deliberately NOT here (scoped to their own ExternalSecrets instead):
 #   PAGERDUTY_DIRECT_ROUTING_KEY / OPSGENIE_DIRECT_API_KEY -> platform-ops
@@ -322,169 +397,13 @@ externalSecrets:
   secretStoreRef:
     kind: ClusterSecretStore
     name: k8s-secret-store
-  data:
-    # --- platform (terraform-owned: infra/terraform/envs/production) — DB-001/CACHE-001/CACHE-002
-    - secretKey: DATABASE_URL
-      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL }
-    - secretKey: REDIS_URL
-      remoteRef: { key: aivo-prod/platform, property: REDIS_URL }
-    - secretKey: NATS_URL
-      remoteRef: { key: aivo-prod/platform, property: NATS_URL }
-    # --- internal-auth — ID-004/005/006/007
+  sharedData:
+    # --- internal-auth — ID-004: the static internal token every service
+    #     still sends/accepts while AIVO_SERVICE_AUTH_MODE=accept.
     - secretKey: INTERNAL_SERVICE_TOKEN
       remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_SERVICE_TOKEN }
-    - secretKey: INTERNAL_SERVICE_KEY
-      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_SERVICE_KEY }
-    - secretKey: INTERNAL_AI_TOKEN
-      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_AI_TOKEN }
-    - secretKey: AIVO_INTERNAL_SECRET
-      remoteRef: { key: aivo-prod/internal-auth, property: AIVO_INTERNAL_SECRET }
-    # --- identity — ID-001/002/003/009/012/016
-    - secretKey: AUTH_SECRET
-      remoteRef: { key: aivo-prod/identity, property: AUTH_SECRET }
-    - secretKey: COOKIE_SECRET
-      remoteRef: { key: aivo-prod/identity, property: COOKIE_SECRET }
-    # ID-026 — surface-routing cookie HMAC. Seed Vault (vault-seed-paths.sh
-    # generates it) BEFORE this lands in the cluster or the identity ES wait
-    # will name it as the missing field.
-    - secretKey: SURFACE_COOKIE_SECRET
-      remoteRef: { key: aivo-prod/identity, property: SURFACE_COOKIE_SECRET }
-    - secretKey: JWT_PRIVATE_KEY
-      remoteRef: { key: aivo-prod/identity, property: JWT_PRIVATE_KEY }
-    - secretKey: JWT_PUBLIC_KEY
-      remoteRef: { key: aivo-prod/identity, property: JWT_PUBLIC_KEY }
-    - secretKey: MFA_ENCRYPTION_KEY
-      remoteRef: { key: aivo-prod/identity, property: MFA_ENCRYPTION_KEY }
-    - secretKey: GOOGLE_CLIENT_ID
-      remoteRef: { key: aivo-prod/identity, property: GOOGLE_CLIENT_ID }
-    - secretKey: GOOGLE_CLIENT_SECRET
-      remoteRef: { key: aivo-prod/identity, property: GOOGLE_CLIENT_SECRET }
-    - secretKey: SCIM_TOKEN
-      remoteRef: { key: aivo-prod/identity, property: SCIM_TOKEN }
-    # --- Clerk adult authentication (ADR 0022) — ID-018/019/022. The Vault
-    #     fields must EXIST before this revision deploys — with REAL values:
-    #     this values file pins AUTH_PROVIDER=dual (fifth red-team round),
-    #     and identity-svc fails closed at boot on an empty/missing Clerk
-    #     config (an empty string is valid only under an explicit, reviewed
-    #     legacy override per the rollback runbook section 2);
-    #     seed them with the `vault kv patch` commands in
-    #     docs/auth/clerk-cutover-runbook.md step 1 — a MISSING field stalls
-    #     the whole ExternalSecret sync (fail-closed, nothing partial).
-    #     Production values come from the PRODUCTION Clerk instance only:
-    #     sk_live_… secret key (assertClerkBootConfig rejects sk_test_ in
-    #     production), that instance's PEM public key, its whsec_… webhook
-    #     signing secret.
-    - secretKey: CLERK_SECRET_KEY
-      remoteRef: { key: aivo-prod/identity, property: CLERK_SECRET_KEY }
-    - secretKey: CLERK_JWT_KEY
-      remoteRef: { key: aivo-prod/identity, property: CLERK_JWT_KEY }
-    - secretKey: CLERK_WEBHOOK_SIGNING_SECRET
-      remoteRef: { key: aivo-prod/identity, property: CLERK_WEBHOOK_SIGNING_SECRET }
-    # --- ai — AI-001/002, AISEC-001, STORE-010
-    - secretKey: ANTHROPIC_API_KEY
-      remoteRef: { key: aivo-prod/ai, property: ANTHROPIC_API_KEY }
-    - secretKey: OPENAI_API_KEY
-      remoteRef: { key: aivo-prod/ai, property: OPENAI_API_KEY }
-    - secretKey: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY
-      remoteRef: { key: aivo-prod/ai, property: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY }
-    - secretKey: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID
-      remoteRef: { key: aivo-prod/ai, property: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID }
-    # --- billing — BILL-001/002/003 (LIVE mode, prefix-enforced) + BILL-006
-    #     (Razorpay/M-Pesa are reachable in production through the web checkout
-    #     country selector — see the matrix BILL-006 decision)
-    - secretKey: STRIPE_SECRET_KEY
-      remoteRef: { key: aivo-prod/billing, property: STRIPE_SECRET_KEY }
-    - secretKey: STRIPE_WEBHOOK_SECRET
-      remoteRef: { key: aivo-prod/billing, property: STRIPE_WEBHOOK_SECRET }
-    - secretKey: STRIPE_PUBLISHABLE_KEY
-      remoteRef: { key: aivo-prod/billing, property: STRIPE_PUBLISHABLE_KEY }
-    - secretKey: RAZORPAY_KEY_ID
-      remoteRef: { key: aivo-prod/billing, property: RAZORPAY_KEY_ID }
-    - secretKey: RAZORPAY_KEY_SECRET
-      remoteRef: { key: aivo-prod/billing, property: RAZORPAY_KEY_SECRET }
-    - secretKey: RAZORPAY_WEBHOOK_SECRET
-      remoteRef: { key: aivo-prod/billing, property: RAZORPAY_WEBHOOK_SECRET }
-    - secretKey: MPESA_CONSUMER_KEY
-      remoteRef: { key: aivo-prod/billing, property: MPESA_CONSUMER_KEY }
-    - secretKey: MPESA_CONSUMER_SECRET
-      remoteRef: { key: aivo-prod/billing, property: MPESA_CONSUMER_SECRET }
-    - secretKey: MPESA_WEBHOOK_SECRET
-      remoteRef: { key: aivo-prod/billing, property: MPESA_WEBHOOK_SECRET }
-    # --- comms — COMM-001/002/004/005/006/009
-    - secretKey: POSTMARK_API_TOKEN
-      remoteRef: { key: aivo-prod/comms, property: POSTMARK_API_TOKEN }
-    - secretKey: POSTMARK_WEBHOOK_SECRET
-      remoteRef: { key: aivo-prod/comms, property: POSTMARK_WEBHOOK_SECRET }
-    # COMM-009 — second email provider (failover / switchable primary). The
-    # Vault field must EXIST (empty string = "not configured" to the service);
-    # scripts/ops/vault-seed-paths.sh seeds it — a missing field stalls the
-    # whole comms-svc-secrets ESO sync.
-    - secretKey: SENDGRID_API_KEY
-      remoteRef: { key: aivo-prod/comms, property: SENDGRID_API_KEY }
-    # COMM-010 — SendGrid Signed Event Webhook verification key (public, but
-    # managed with the other webhook credentials). Empty = the sendgrid event
-    # webhook answers 401 to everything (fail closed); same seed-empty rule.
-    - secretKey: SENDGRID_WEBHOOK_PUBLIC_KEY
-      remoteRef: { key: aivo-prod/comms, property: SENDGRID_WEBHOOK_PUBLIC_KEY }
-    - secretKey: TWILIO_ACCOUNT_SID
-      remoteRef: { key: aivo-prod/comms, property: TWILIO_ACCOUNT_SID }
-    - secretKey: TWILIO_AUTH_TOKEN
-      remoteRef: { key: aivo-prod/comms, property: TWILIO_AUTH_TOKEN }
-    - secretKey: TWILIO_FROM_NUMBER
-      remoteRef: { key: aivo-prod/comms, property: TWILIO_FROM_NUMBER }
-    - secretKey: APNS_PRIVATE_KEY
-      remoteRef: { key: aivo-prod/comms, property: APNS_PRIVATE_KEY }
-    - secretKey: APNS_KEY_ID
-      remoteRef: { key: aivo-prod/comms, property: APNS_KEY_ID }
-    - secretKey: APNS_TEAM_ID
-      remoteRef: { key: aivo-prod/comms, property: APNS_TEAM_ID }
-    # The vault value for APNS_BUNDLE_ID MUST be the iOS bundle id
-    # "com.aivolearning.aivo" (packages/mobile-store-contract APNS_TOPIC).
-    # com.aivo.mobile is the ANDROID package — APNs rejects it as a topic.
-    - secretKey: APNS_BUNDLE_ID
-      remoteRef: { key: aivo-prod/comms, property: APNS_BUNDLE_ID }
-    - secretKey: FCM_SERVICE_ACCOUNT_JSON
-      remoteRef: { key: aivo-prod/comms, property: FCM_SERVICE_ACCOUNT_JSON }
-    # --- integration — ID-014/015, INT-021
-    - secretKey: LTI_SESSION_SECRET
-      remoteRef: { key: aivo-prod/integration, property: LTI_SESSION_SECRET }
-    - secretKey: CLEVER_CLIENT_ID
-      remoteRef: { key: aivo-prod/integration, property: CLEVER_CLIENT_ID }
-    - secretKey: CLEVER_CLIENT_SECRET
-      remoteRef: { key: aivo-prod/integration, property: CLEVER_CLIENT_SECRET }
-    - secretKey: CLASSLINK_CLIENT_ID
-      remoteRef: { key: aivo-prod/integration, property: CLASSLINK_CLIENT_ID }
-    - secretKey: CLASSLINK_CLIENT_SECRET
-      remoteRef: { key: aivo-prod/integration, property: CLASSLINK_CLIENT_SECRET }
-    # IX04 — LTI_PRIVATE_KEY, LTI_TARGET_ORIGIN_ALLOWLIST and SCHOOLOGY_* are
-    # deliberately NOT listed here: this list is fleet-wide, and a remoteRef
-    # to a field the seeding has not yet written fails the WHOLE sync for
-    # every service (a fresh install would not start at all). They
-    # live in aivo-prod/integration (seeded by scripts/ops/vault-seed-paths.sh)
-    # and reach integration-svc through the `dataFrom: extract` Secrets
-    # (aivo-common-env, integration-svc-secrets — infra/k8s/external-secrets),
-    # where a not-yet-seeded field never blocks a sync; boot-env.ts still
-    # fails integration-svc closed in production when the key or allowlist
-    # is missing.
-    # --- security — SEC-001
-    - secretKey: AUDIT_LOG_SIGNING_KEY
-      remoteRef: { key: aivo-prod/security, property: AUDIT_LOG_SIGNING_KEY }
-    # --- observability — OBS-001
-    - secretKey: SENTRY_DSN
-      remoteRef: { key: aivo-prod/observability, property: SENTRY_DSN }
-    # --- object storage credentials (terraform-owned) — STORE-002/003, DGOV-002, STORE-009/005
-    - secretKey: AVATAR_S3_ACCESS_KEY_ID
-      remoteRef: { key: aivo-prod/storage/avatar, property: AVATAR_S3_ACCESS_KEY_ID }
-    - secretKey: AVATAR_S3_SECRET_ACCESS_KEY
-      remoteRef: { key: aivo-prod/storage/avatar, property: AVATAR_S3_SECRET_ACCESS_KEY }
-    - secretKey: DGOV_EXPORT_S3_ACCESS_KEY_ID
-      remoteRef: { key: aivo-prod/storage/dgov, property: DGOV_EXPORT_S3_ACCESS_KEY_ID }
-    - secretKey: DGOV_EXPORT_S3_SECRET_ACCESS_KEY
-      remoteRef: { key: aivo-prod/storage/dgov, property: DGOV_EXPORT_S3_SECRET_ACCESS_KEY }
-    - secretKey: AWS_ACCESS_KEY_ID
-      remoteRef: { key: aivo-prod/storage/app-shared, property: AWS_ACCESS_KEY_ID }
-    - secretKey: AWS_SECRET_ACCESS_KEY
-      remoteRef: { key: aivo-prod/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
+  # Per-service; each values-production-<service>.yaml replaces this list.
+  data: []
 
 # Ingress for production
 ingress:
@@ -498,8 +417,124 @@ ingress:
 # callers and its CNPG database the moment one did. A service opts in with its
 # own values-production-<service>.yaml carrying the real caller/destination
 # set — see values-production-model-serving-svc.yaml.
+#
+# SEC-2: every Helm service now opts in from its own file (allowFrom /
+# allowTo name the sets below plus its real callers and callees, derived from
+# the *_SVC_URL variables its code reads). The sets are the ENVIRONMENT FACTS,
+# defined once here and inert while `enabled` is false. Each one names its
+# evidence; anything marked VERIFY must be confirmed on the cluster before the
+# production step of docs/devops/network-policy-rollout.md.
 networkPolicy:
   enabled: false
+  peerSets:
+    # The ingress controller (Cloudflare → ingress-nginx → service). VERIFY:
+    # namespace `ingress-nginx` is the repo's recorded assumption
+    # (infra/k8s/overlays/hetzner/platform-admin-networkpolicy.yaml,
+    # scripts/ops/install-origin-tls.ps1). If the controller runs with
+    # hostNetwork its packets carry NODE addresses and this peer never matches:
+    # add the node subnet here instead (rollout doc §2).
+    ingressController:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: ingress-nginx
+  egressSets:
+    # PostgreSQL. db1 (10.0.0.1, docs/devops/server-inventory.json) is the
+    # live primary; the CNPG cluster aivo-prod-pg (infra/terraform/envs/
+    # production) is the target data plane and is allowed so the cut-over
+    # needs no policy change.
+    database:
+      - to:
+          - ipBlock:
+              cidr: 10.0.0.1/32
+        ports:
+          - protocol: TCP
+            port: 5432
+      - to:
+          - podSelector:
+              matchLabels:
+                cnpg.io/cluster: aivo-prod-pg
+        ports:
+          - protocol: TCP
+            port: 5432
+    # Redis. Production runs the recovery instance on db1 TCP 6380
+    # (infra/hetzner/redis-recovery/README.md); 6379 is the original port and
+    # the Bitnami release aivo-redis the terraform target (modules/redis).
+    redis:
+      - to:
+          - ipBlock:
+              cidr: 10.0.0.1/32
+        ports:
+          - protocol: TCP
+            port: 6380
+          - protocol: TCP
+            port: 6379
+      - to:
+          - podSelector:
+              matchLabels:
+                app.kubernetes.io/instance: aivo-redis
+        ports:
+          - protocol: TCP
+            port: 6379
+    # NATS client port. The terraform release `nats` in this namespace
+    # (modules/nats); the credential matrix records the broker on the private
+    # vSwitch (nats://…@10.0.0.x:4222) without naming the host, so the whole
+    # documented private subnet 10.0.0.0/24 is allowed on 4222 only. VERIFY
+    # and narrow to the broker's /32 once confirmed.
+    nats:
+      - to:
+          - podSelector:
+              matchLabels:
+                app.kubernetes.io/instance: nats
+        ports:
+          - protocol: TCP
+            port: 4222
+      - to:
+          - ipBlock:
+              cidr: 10.0.0.0/24
+        ports:
+          - protocol: TCP
+            port: 4222
+    # OTLP to the collector named by OTEL_EXPORTER_OTLP_ENDPOINT above
+    # (otel-collector.monitoring:4317) — same peer the gateway policy uses.
+    telemetry:
+      - to:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: monitoring
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: otel-collector
+        ports:
+          - protocol: TCP
+            port: 4317
+    # In-cluster MinIO (AWS_ENDPOINT_URL_S3 above: minio.aivo.svc:9000). Its
+    # pod labels are not recorded in this repo, so the peer is the namespace.
+    objectStore:
+      - to:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: aivo
+        ports:
+          - protocol: TCP
+            port: 9000
+    # Public HTTPS for third-party APIs (Stripe, Postmark/SendGrid/Twilio/
+    # APNs/FCM, Clerk/Google/Apple sign-in, Clever/ClassLink/Schoology/LMS
+    # hosts, LLM providers, PagerDuty/Opsgenie/Slack). NetworkPolicy cannot
+    # name hosts, so it is any PUBLIC address on 443 — private, CGNAT and
+    # link-local ranges stay unreachable through it.
+    internet:
+      - to:
+          - ipBlock:
+              cidr: 0.0.0.0/0
+              except:
+                - 10.0.0.0/8
+                - 172.16.0.0/12
+                - 192.168.0.0/16
+                - 100.64.0.0/10
+                - 169.254.0.0/16
+        ports:
+          - protocol: TCP
+            port: 443
 # Pod disruption budget (strict for production)
 podDisruptionBudget:
   enabled: true

@@ -1,0 +1,50 @@
+# =============================================================================
+# problem-session-svc — staging-specific Helm value overrides (SEC-2)
+# =============================================================================
+# Loaded AFTER values-staging.yaml by scripts/deploy/deploy-from-manifest.sh
+# (pattern: values-<env>-<service>.yaml), so keys here take precedence. Keys not
+# present here are inherited from values-staging.yaml unchanged (envFrom,
+# resources, probes, ...).
+# =============================================================================
+
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets problem-session-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-staging.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest problem-session-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
+    # internal-auth
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # service-keys/problem-session-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-staging/service-keys/problem-session-svc, property: SERVICE_SIGNING_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-staging.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - assessment-svc
+      - learning-svc
+      - tutor-svc
+  allowTo:
+    egressSets: [database, telemetry]
+    workloads:
+      - audit-svc
+      - recommendation-svc
