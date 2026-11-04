@@ -1644,6 +1644,18 @@ jobs:
       - name: NetworkPolicy render gate unit tests
         run: pnpm audit:network-policy-render:test
 
+      # SEC-2 secret scoping on the RENDERED chart: every Helm service, both
+      # environments, must receive exactly the Vault secrets its code reads
+      # (traced from source through workspace packages), JWT_PRIVATE_KEY must
+      # reach identity-svc only (web exceptions listed in the gate), and every
+      # remoteRef must name a documented, seeded Vault field. --self-test first
+      # proves planted violations are caught through the real render.
+      - name: Secret scoping gate (self-test first, then gate, then unit tests)
+        run: |
+          pnpm ci:secret-scoping:selftest
+          pnpm ci:secret-scoping
+          pnpm ci:secret-scoping:test
+
       # Model-serving manifests + RunPod deployment configs: no mutable tags,
       # no inline secrets, no secret values in refs, hardened pod posture.
       - name: Model-serving manifest + RunPod posture gate

@@ -14,6 +14,9 @@
 #                                 (CC-09: the NetworkPolicy set must be in the rendered set)
 #   - helm model gateway          model-serving-svc with values-<env>-model-serving-svc.yaml
 #   - semantic NetworkPolicy gate scripts/ci/check-network-policy-render.mjs
+#   - helm, every component       each helm service with values-<env>-<svc>.yaml
+#                                 (SEC-2: must render a NetworkPolicy + ExternalSecret)
+#   - secret scoping gate         scripts/ci/check-secret-scoping.mjs
 #
 # Images are pinned to a dummy digest only so the fail-closed chart/overlay will
 # render; this script never contacts a cluster.
@@ -148,6 +151,43 @@ if helm template identity-svc infra/helm/aivo-service \
   echo "  OK helm/aivo-service"
 else
   FAILURES+=("helm aivo-service: render or kubeconform failed")
+fi
+
+echo "### helm aivo-service — EVERY helm component with its per-env values (SEC-2)"
+# The exact deploy-from-manifest.sh shape for each component, so a per-service
+# values file that does not render (or whose default-deny NetworkPolicy /
+# scoped ExternalSecret went missing) fails here, not at deploy time.
+for env in staging production; do
+  ns="$(node -e "console.log(require('./ci/components.json').environments['${env}'].namespace)")"
+  for svc in $(node -e "for (const c of require('./ci/components.json').components) if (c.deploy === 'helm') console.log(c.name)"); do
+    args=(-f "infra/helm/aivo-service/values-${env}.yaml")
+    [ -f "infra/helm/aivo-service/values-${env}-${svc}.yaml" ] && args+=(-f "infra/helm/aivo-service/values-${env}-${svc}.yaml")
+    out="infra/helm/aivo-service/.render-${svc}-${env}.yaml"
+    if helm template "${svc}" infra/helm/aivo-service "${args[@]}" \
+      --set "serviceName=${svc}" \
+      --set "image.repository=${PREFIX}/aivo-${svc}" \
+      --set "image.digest=${DUMMY_DIGEST}" \
+      -n "${ns}" 2>/dev/null > "${out}"; then
+      if ! kc < "${out}" >/dev/null; then
+        FAILURES+=("helm ${svc} ${env}: kubeconform failed")
+      elif ! grep -q '^kind: NetworkPolicy$' "${out}"; then
+        FAILURES+=("helm ${svc} ${env}: no NetworkPolicy rendered (SEC-2: every helm service is default-deny)")
+      elif ! grep -q '^kind: ExternalSecret$' "${out}"; then
+        FAILURES+=("helm ${svc} ${env}: no ExternalSecret rendered")
+      fi
+    else
+      FAILURES+=("helm ${svc} ${env}: render failed")
+    fi
+    rm -f "${out}"
+  done
+  echo "  rendered every helm component for ${env}"
+done
+
+echo "### secret scoping gate (SEC-2: each service gets exactly the secrets its code reads)"
+if node scripts/ci/check-secret-scoping.mjs >/dev/null 2>&1; then
+  echo "  OK check-secret-scoping"
+else
+  FAILURES+=("secret scoping gate failed (run: node scripts/ci/check-secret-scoping.mjs)")
 fi
 
 echo "### external-monitor ConfigMap in sync with its source script"
