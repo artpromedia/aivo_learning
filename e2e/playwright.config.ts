@@ -140,6 +140,14 @@ export default defineConfig({
             /parent-session-review\.ui\.spec\.ts$/,
             /aivo-redesign-w4-role-homes\.ui\.spec\.ts$/,
             /aivo-redesign-w4-a11y\.ui\.spec\.ts$/,
+            // With those out, shard 6/8 bundled the language-picker journeys
+            // (marketing, sign-in, learner shell + settings, family, locale-
+            // prefixed routes) with the learner Today captures and quiz specs
+            // on one server: 49 minutes in, still compiling, the job hit its
+            // ceiling (run 41754943312) with every executed test green. The
+            // two cross-route files get their own servers.
+            /language-picker\.ui\.spec\.ts$/,
+            /learner-today-captures\.ui\.spec\.ts$/,
           ]
         : [],
       use: {

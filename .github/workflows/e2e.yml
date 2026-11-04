@@ -292,6 +292,22 @@ jobs:
         env:
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-w4-a11y
         run: npx playwright test tests/ui/aivo-redesign-w4-a11y.ui.spec.ts --project=ui-chromium
+      # With the W4 files out, shard 6/8 bundled the language-picker journeys
+      # (marketing, sign-in, learner shell + settings, family and locale-prefixed
+      # routes) with the learner Today captures and quiz specs on one server; it
+      # was still compiling 49 minutes in when the job hit its ceiling (run
+      # 41754943312, every executed test green). The two cross-route files run
+      # on their own servers.
+      - name: Language picker journeys — isolated fresh dev server (blocking)
+        working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-language-picker
+        run: npx playwright test tests/ui/language-picker.ui.spec.ts --project=ui-chromium
+      - name: Learner Today captures — isolated fresh dev server (blocking)
+        working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-learner-today-captures
+        run: npx playwright test tests/ui/learner-today-captures.ui.spec.ts --project=ui-chromium
 
       # SHARDED ×8 (was ×4), for the same measured reason plus the learner
       # redesign's added surface: one `next dev` serving the whole ui-chromium
