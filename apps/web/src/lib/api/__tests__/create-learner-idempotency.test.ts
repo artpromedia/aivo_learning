@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { createLearner, mintOperationKey } from "../index";
+import { createLearner } from "../index";
+import { mintOperationKey } from "../operation-key";
 
 /**
  * POST /api/parent/learners refuses a save without an Idempotency-Key (428,
