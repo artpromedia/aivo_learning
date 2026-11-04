@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
+from ._sentry import init_sentry
 from .agent.tiering import assert_agent_tiers_self_hosted
 from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
@@ -27,6 +28,8 @@ from .routes.tutor_agent import router as tutor_agent_router
 from .services.anthropic_fallback import anthropic_fallback_config
 from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
+
+init_sentry("ai-svc")  # scrubbed error tracking; a no-op unless SENTRY_DSN is set
 
 app = FastAPI(
     title="AIVO AI Service",

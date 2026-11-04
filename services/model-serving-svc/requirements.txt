@@ -16,3 +16,5 @@ starlette>=0.49.1
 # C11 guardrails: bounded structured-output validation (guardrails/structured.py);
 # absent, the built-in bounded validator runs and every finding records validator:builtin.
 jsonschema==4.26.0
+# SEC-3 error tracking; off unless SENTRY_DSN is set (src/model_serving_svc/_sentry.py).
+sentry-sdk==2.72.0
