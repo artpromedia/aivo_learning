@@ -39,6 +39,7 @@ import { registerCareSupportEvidenceRoutes } from "./routes/care-support-evidenc
 import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
 import { registerTutorConsentRoutes } from "./routes/tutor-consent.js";
+import { registerWholeLearnerConsentRoutes } from "./routes/whole-learner-consent.js";
 import { registerWhatsWorkingRoutes } from "./routes/whats-working.js";
 import { registerInterestRoutes } from "./routes/interests.js";
 import { registerLearnerInterestRoutes } from "./routes/learner-interests.js";
@@ -138,6 +139,9 @@ export async function buildApp() {
   // Internal (x-internal-key) per-tutor consent verify — tutor-svc's
   // verifyTutorConsent gate, answered from the canonical consent ledger.
   await registerTutorConsentRoutes(app);
+  // SEC-4: per-topic parent consent for sensitive whole-learner content
+  // (guardian routes) + the internal read learning-svc's serve gate calls.
+  await registerWholeLearnerConsentRoutes(app);
   await registerWhatsWorkingRoutes(app);
   await registerInterestRoutes(app);
   // Learner self-service surfaces (design handoff D3/D4/D5/D6). Registered

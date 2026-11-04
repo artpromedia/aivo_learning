@@ -48,6 +48,9 @@ export type FamilyAuditEventType =
   | "PARENT_PREFERENCES_UPDATED"
   | "RECOMMENDATION_DECIDED"
   | "SPEECH_BUDDY_CONSENT_CHANGED"
+  // SEC-4: a guardian's per-topic decision on sensitive whole-learner
+  // (health & SEL) content, bound to the district policy version shown.
+  | "WHOLE_LEARNER_CONSENT_CHANGED"
   | "TRANSITION_PLAN_UPDATED"
   | "FAMILY_GOAL_DECIDED"
   // R19: durable role-task requests (observation / IEP input asks)

@@ -302,3 +302,28 @@ test("an unknown learner is refused (no orphan consent rows)", { skip: SKIP }, a
   assert.equal(res.json().code, "learner_not_found");
   assert.equal((await rowsFor(ghost, "child_data_collection")).length, 0);
 });
+
+test("SEC-4: whole-learner topic consent is family-svc's — this ledger refuses to record it, even from the guardian", { skip: SKIP }, async () => {
+  for (const granted of [true, false]) {
+    const res = await grant(P.parentA, { subjectId: learnerA, consentType: "whole_learner.feelings_checkin", granted, policyVersion: randomUUID() });
+    assert.equal(res.statusCode, 403, res.body);
+    assert.equal(res.json().code, "consent_type_owned_by_family_svc");
+  }
+  const savedToken = process.env.INTERNAL_SERVICE_TOKEN;
+  process.env.INTERNAL_SERVICE_TOKEN = "sec4-dg-internal-token";
+  try {
+    const upsert = await app.inject({
+      method: "POST",
+      url: "/api/data-governance/internal/consents",
+      headers: { "x-service-token": "sec4-dg-internal-token" },
+      payload: { subjectId: learnerA, consentTypes: ["whole_learner.substance_use"], granted: true, tenantId: tenantA },
+    });
+    assert.equal(upsert.statusCode, 403, upsert.body);
+    assert.equal(upsert.json().code, "consent_type_owned_by_family_svc");
+  } finally {
+    if (savedToken === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+    else process.env.INTERNAL_SERVICE_TOKEN = savedToken;
+  }
+  assert.equal((await rowsFor(learnerA, "whole_learner.feelings_checkin")).length, 0);
+  assert.equal((await rowsFor(learnerA, "whole_learner.substance_use")).length, 0);
+});
