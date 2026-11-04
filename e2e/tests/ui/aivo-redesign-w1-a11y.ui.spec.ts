@@ -20,12 +20,44 @@ import { mintCookie, type Role } from "../../utils/session";
  */
 
 let appUp = false;
-test.beforeAll(async ({ request }) => {
+test.beforeAll(async ({ request, browser, baseURL }) => {
+  // First-hit compilation on a cold `next dev` is not a product failure. This
+  // file opens the lane (learner-redesign-w1 runs it first on a fresh runner),
+  // and E2E run 41912815585 measured /learner compiling for 43s, then the BFF
+  // and lesson-run API routes for another ~37s while the page's own fetches
+  // waited. The client's read timeout is shorter than that compile, so the
+  // cold page renders the slow-network ErrorState (an alert, no <section>) —
+  // which is what the first scan and its retry both saw before their budgets
+  // expired. Warm every surface this file scans with real browser visits:
+  // the first visit compiles the page, its API routes and the client chunks;
+  // a later visit against compiled routes renders content. Bounded by a hook
+  // budget sized to the observed worst case; the scans keep their own budgets.
+  test.setTimeout(300_000);
   try {
     appUp = (await request.get("/api/health")).ok();
   } catch {
     appUp = false;
   }
+  if (!appUp) return;
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  for (const path of PAGES) {
+    let warmed = false;
+    for (let visit = 1; visit <= 4 && !warmed; visit += 1) {
+      await page.goto(path, { timeout: 120_000 });
+      const content = page.locator("main section").first();
+      const errorState = page.locator("main [role='alert']").first();
+      await Promise.race([
+        content.waitFor({ timeout: 120_000 }),
+        errorState.waitFor({ timeout: 120_000 }),
+      ]).catch(() => undefined);
+      warmed = await content.isVisible();
+    }
+    // A page that still shows no content once its routes are compiled is a
+    // product failure, reported here rather than as a scan timeout.
+    expect(warmed, `${path} rendered no <main> section after warm-up visits`).toBeTruthy();
+  }
+  await context.close();
 });
 test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
