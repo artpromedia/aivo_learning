@@ -14,8 +14,18 @@
  * (503) to avoid silently permitting unauthenticated peers.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { verifyJWT, type JWTPayload } from "@aivo/security";
+import {
+  SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+  SIGNED_SERVICE_TOKEN_HEADER,
+  matchesLegacyInternalSecret,
+  resolveServiceIdentity,
+  verifyJWT,
+  type JWTPayload,
+} from "@aivo/security";
 import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
+
+/** This service's audience in signed service tokens (`aud: "aivo:speech-eval-svc"`). */
+const SERVICE_AUDIENCE = "speech-eval-svc";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DEV_TOKEN = "aivo-internal-dev-token";
@@ -49,8 +59,24 @@ function extractBearer(req: FastifyRequest): string | null {
 }
 
 export async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
-  // Service-to-service path — x-service-token must match the configured shared
-  // secret (or the dev fallback outside production).
+  // SEC-2 signed service token: caller and tenant come only from its
+  // verified claims (a disagreeing x-tenant-id is refused); never falls
+  // back to the shared secret when present but invalid.
+  const signed = req.headers[SIGNED_SERVICE_TOKEN_HEADER];
+  if (typeof signed === "string" && signed.length > 0) {
+    const resolved = resolveServiceIdentity(req.headers as Record<string, unknown>, {
+      audience: SERVICE_AUDIENCE,
+    });
+    if (resolved.kind !== "service") {
+      return reply.code(401).send({ error: "invalid service token" });
+    }
+    req.auth = { sub: "service", role: "service", tenantId: resolved.identity.tenantId ?? "" };
+    return;
+  }
+
+  // Legacy service-to-service path — x-service-token must match the
+  // configured shared secret (or the dev fallback outside production),
+  // compared in constant time and refused in AIVO_SERVICE_AUTH_MODE=enforce.
   const presented = req.headers["x-service-token"];
   if (typeof presented === "string" && presented.length > 0) {
     const expected = expectedServiceToken();
@@ -61,7 +87,7 @@ export async function requireAuth(req: FastifyRequest, reply: FastifyReply): Pro
         .code(503)
         .send({ error: "INTERNAL_SERVICE_TOKEN not configured" });
     }
-    if (presented === expected) {
+    if (matchesLegacyInternalSecret(presented, expected)) {
       // CC-07 follow-up: a peer service scopes its call with the canonical
       // `x-tenant-id` header (@aivo/security internalServiceHeaders). It is
       // the tenant ai-svc will charge for the governed ASR call; absent →
@@ -73,6 +99,17 @@ export async function requireAuth(req: FastifyRequest, reply: FastifyReply): Pro
           : Array.isArray(tenantHeader) && typeof tenantHeader[0] === "string"
             ? tenantHeader[0].trim()
             : "";
+      if (tenantId) {
+        req.log?.warn?.(
+          {
+            event: SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+            service: typeof req.headers["x-internal-service"] === "string" ? req.headers["x-internal-service"] : "unknown",
+            tenantId,
+            route: req.url,
+          },
+          "service caller tenant taken from an unverified x-tenant-id header (legacy service secret)",
+        );
+      }
       req.auth = { sub: "service", role: "service", tenantId };
       return;
     }

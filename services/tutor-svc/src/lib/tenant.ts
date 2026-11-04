@@ -8,6 +8,11 @@ import {
   ACTIVE_ROLE_HEADER,
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
+  SIGNED_SERVICE_TOKEN_HEADER,
+  SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+  matchesLegacyInternalSecret,
+  resolveServiceIdentity,
+  serviceAuthMode,
 } from "@aivo/security";
 import { testHelpersEnabled } from "../routes/test-helpers.js";
 
@@ -18,17 +23,119 @@ if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
   );
 }
 
+/** This service's audience in signed service tokens (`aud: "aivo:tutor-svc"`). */
+export const TUTOR_SERVICE_AUDIENCE = "tutor-svc";
+
+/** A service principal: transport identity only, never authority over a child. */
+export interface ServicePrincipal {
+  sub: "service";
+  role: "service";
+  /** Tenant scope: the signed claim when `tenantVerified`, else the caller-stated x-tenant-id. */
+  tenantId: string;
+  serviceName?: string;
+  /** True only when caller and tenant come from a verified signed service token. */
+  tenantVerified: boolean;
+}
+
 declare module "fastify" {
   interface FastifyRequest {
-    auth?: JWTPayload | { sub: string; role: "service"; tenantId: string; serviceName?: string };
+    auth?: JWTPayload | ServicePrincipal;
   }
+}
+
+export type ServicePrincipalResult =
+  | { kind: "none" }
+  | { kind: "invalid"; reason: string }
+  | { kind: "service"; principal: ServicePrincipal };
+
+function firstHeader(raw: unknown): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/**
+ * Resolve an internal service caller (SEC-2).
+ *
+ * A signed service token (`x-aivo-service-token`) is verified first; the
+ * caller and the tenant then come ONLY from its verified claims, and an
+ * `x-tenant-id` header that disagrees makes the request invalid. Without
+ * one, the legacy shared secret (`x-service-token`) is accepted only in
+ * AIVO_SERVICE_AUTH_MODE=accept, compared in constant time; its tenant is
+ * the caller-stated x-tenant-id, which is logged as unverified
+ * (`service_tenant_header_unverified`). In enforce mode the legacy secret is
+ * refused.
+ */
+export function resolveServicePrincipal(
+  req: FastifyRequest,
+  options: { expectedLegacyToken?: string; logUnverifiedTenant?: boolean } = {},
+): ServicePrincipalResult {
+  const headers = req.headers as Record<string, unknown>;
+  if (firstHeader(headers[SIGNED_SERVICE_TOKEN_HEADER])) {
+    const resolved = resolveServiceIdentity(headers, { audience: TUTOR_SERVICE_AUDIENCE });
+    if (resolved.kind !== "service") {
+      return { kind: "invalid", reason: resolved.kind === "invalid" ? resolved.reason : "service_token_invalid" };
+    }
+    return {
+      kind: "service",
+      principal: {
+        sub: "service",
+        role: "service",
+        tenantId: resolved.identity.tenantId ?? "",
+        serviceName: resolved.identity.serviceName,
+        tenantVerified: true,
+      },
+    };
+  }
+
+  const serviceToken = firstHeader(headers["x-service-token"]);
+  if (!serviceToken) return { kind: "none" };
+  if (serviceAuthMode() === "enforce") return { kind: "invalid", reason: "legacy_service_token_refused" };
+  const expected =
+    options.expectedLegacyToken ??
+    (INTERNAL_SERVICE_TOKEN || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token"));
+  if (!matchesLegacyInternalSecret(serviceToken, expected)) {
+    return { kind: "invalid", reason: "service_token_mismatch" };
+  }
+  // The shared secret authenticates the transport only. Delegation context
+  // rides the canonical service-call headers (@aivo/security
+  // service-client): the caller names itself (x-internal-service) and the
+  // tenant scope it acts in (x-tenant-id). Learner-scoped gates
+  // (lib/scope.ts checkServiceDelegation) enforce both — a bare service
+  // token is not authority over any child. Neither header is verified on
+  // this legacy path, so a stated tenant is logged.
+  const nameHeader = firstHeader(headers["x-internal-service"])?.trim();
+  const tenantHeader = firstHeader(headers["x-tenant-id"])?.trim() ?? "";
+  if (tenantHeader && options.logUnverifiedTenant !== false) {
+    req.log?.warn?.(
+      {
+        event: SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+        service: nameHeader || "unknown",
+        tenantId: tenantHeader,
+        route: req.url,
+      },
+      "service caller tenant taken from an unverified x-tenant-id header (legacy service secret)",
+    );
+  }
+  return {
+    kind: "service",
+    principal: {
+      sub: "service",
+      role: "service",
+      tenantId: tenantHeader,
+      serviceName: nameHeader || undefined,
+      tenantVerified: false,
+    },
+  };
 }
 
 /**
  * Global authentication for tutor-svc. See learning-svc/lib/tenant.ts
- * for the full policy. Same Bearer/cookie/x-service-token rules apply.
+ * for the full policy. A verified user bearer / cookie wins, and its tenant
+ * is the JWT claim (x-tenant-id is never consulted for it); otherwise a
+ * service caller is resolved by resolveServicePrincipal.
  */
 export function registerAuthHook(app: FastifyInstance): void {
+  // Resolved once at registration, as before: the legacy secret this hook accepts.
   const expectedServiceToken =
     INTERNAL_SERVICE_TOKEN ||
     (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
@@ -80,27 +187,9 @@ export function registerAuthHook(app: FastifyInstance): void {
       return;
     }
 
-    const serviceToken = req.headers["x-service-token"];
-    if (
-      expectedServiceToken &&
-      typeof serviceToken === "string" &&
-      serviceToken === expectedServiceToken
-    ) {
-      // The shared secret authenticates the transport only. Delegation
-      // context rides the canonical service-call headers (@aivo/security
-      // service-client): the caller names itself (x-internal-service) and
-      // the tenant scope it acts in (x-tenant-id). Learner-scoped gates
-      // (lib/scope.ts checkServiceDelegation) enforce both — a bare service
-      // token is not authority over any child.
-      const nameHeader = req.headers["x-internal-service"];
-      const tenantHeader = req.headers["x-tenant-id"];
-      req.auth = {
-        sub: "service",
-        role: "service",
-        tenantId: typeof tenantHeader === "string" ? tenantHeader.trim() : "",
-        serviceName:
-          typeof nameHeader === "string" && nameHeader.trim() ? nameHeader.trim() : undefined,
-      };
+    const service = resolveServicePrincipal(req, { expectedLegacyToken: expectedServiceToken });
+    if (service.kind === "service") {
+      req.auth = service.principal;
       return;
     }
 

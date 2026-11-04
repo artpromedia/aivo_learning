@@ -63,18 +63,23 @@ function headerString(req: FastifyRequest, name: string): string | null {
  * requires the caller to name itself (`x-internal-service`) and the tenant
  * scope it acts in (`x-tenant-id`, mirrored onto `auth.tenantId` by the
  * auth hook), and that scope must be the learner's tenant.
+ *
+ * SEC-2: when the principal came from a verified signed service token
+ * (`auth.tenantVerified`), the caller and tenant are its verified claims
+ * only; the headers are never read as a fallback.
  */
 export function checkServiceDelegation(
   req: FastifyRequest,
   learnerTenantId: string,
 ): ServiceDelegation {
   const auth = (req as any).auth ?? {};
+  const verified = auth.tenantVerified === true;
   const serviceName =
     (typeof auth.serviceName === "string" && auth.serviceName.trim()) ||
-    headerString(req, "x-internal-service");
+    (verified ? null : headerString(req, "x-internal-service"));
   const delegatedTenant =
     (typeof auth.tenantId === "string" && auth.tenantId.trim()) ||
-    headerString(req, "x-tenant-id");
+    (verified ? null : headerString(req, "x-tenant-id"));
   if (!serviceName) {
     return { allowed: false, serviceName: null, reason: "service_name_missing" };
   }

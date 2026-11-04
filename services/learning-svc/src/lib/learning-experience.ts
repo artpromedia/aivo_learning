@@ -57,16 +57,43 @@ export interface Caller {
 }
 
 export function callerOf(req: FastifyRequest): Caller | null {
-  const auth = (req as FastifyRequest & { auth?: { sub?: string; role?: string; tenantId?: string } }).auth;
+  const auth = (
+    req as FastifyRequest & {
+      auth?: { sub?: string; role?: string; tenantId?: string; serviceName?: string; tenantVerified?: boolean };
+    }
+  ).auth;
   if (!auth?.sub) return null;
   const isService = auth.role === "service";
+  if (isService && auth.tenantVerified === true) {
+    // SEC-2: a signed service token — caller and tenant are its verified
+    // claims; the x-internal-service / x-tenant-id headers are never read.
+    return {
+      sub: auth.sub,
+      role: "service",
+      tenantId: auth.tenantId || null,
+      isService: true,
+      serviceName: auth.serviceName ?? null,
+    };
+  }
   const header = req.headers["x-internal-service"];
+  const tenantHeader = typeof req.headers["x-tenant-id"] === "string" ? (req.headers["x-tenant-id"] as string) : null;
+  if (isService && tenantHeader) {
+    // Legacy shared secret (accept mode): the stated tenant is unverified.
+    req.log?.warn?.(
+      {
+        event: "service_tenant_header_unverified",
+        service: typeof header === "string" ? header : "unknown",
+        tenantId: tenantHeader,
+        route: req.url,
+      },
+      "service caller tenant taken from an unverified x-tenant-id header (legacy service secret)",
+    );
+  }
   return {
     sub: auth.sub,
     role: isService ? "service" : String(auth.role ?? "").toUpperCase(),
-    tenantId: isService
-      ? (typeof req.headers["x-tenant-id"] === "string" ? (req.headers["x-tenant-id"] as string) : null)
-      : (auth.tenantId ?? null),
+    // A user's tenant is always the verified JWT claim, never a header.
+    tenantId: isService ? tenantHeader : (auth.tenantId ?? null),
     isService,
     serviceName: isService && typeof header === "string" ? header : null,
   };
