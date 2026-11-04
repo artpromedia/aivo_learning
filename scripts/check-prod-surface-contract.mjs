@@ -61,17 +61,18 @@ const STUB_UNAVAILABLE_ALLOW = new Set([
 ]);
 
 // Allowlist: exports from api/index.ts that are NOT api.* network methods but
-// pure, synchronous helpers (normalizers, mappers) that real api methods
-// delegate to. They legitimately have no fetch/viaService because they never
-// touch the network — they shape an already-fetched payload. A name belongs
-// here ONLY if it is a synchronous helper (returns a concrete value, not a
-// Promise) and is never invoked through the `api.<name>(` namespace. The guard
-// below only short-circuits when the body has NO network dispatch AND NO
-// fake-success shape, so this seam cannot be abused to hide a fake-success
+// pure, synchronous helpers (normalizers, mappers, operation-key generators)
+// that real api methods delegate to. They legitimately have no fetch/viaService
+// because they never touch the network. A name belongs here ONLY if it is a
+// synchronous helper (returns a concrete value, not a Promise) and is never
+// invoked through the `api.<name>(` namespace. The guard below only
+// short-circuits when the body has NO network dispatch AND NO fake-success shape,
+// so this seam cannot be abused to hide a fake-success
 // method (the moment a listed name returns ok({...})/Promise.resolve/fx.*/a
 // `${Date.now()}` id, it is classified — and flagged — normally).
 const PURE_HELPER_ALLOW = new Set([
   "isAuthoritativePolicyDenial",
+  "mintOperationKey", // creates the idempotency key used by createLearner when a caller has no key
   "normalizeDistrictSettings", // fills DistrictSettings wire defaults; getDistrictSettings (a real viaService method) calls it
   "iepArtifactUrl", // pure same-origin URL builder for the signed-artifact download <a href> (the GET route streams the attachment; an anchor, not a fetch)
   "adaptRecommendation", // pure brain_recommendations row → Recommendation mapper; listRecommendations (a real viaService method) maps every row through it, and it is exported only so its mapping table is unit-tested
