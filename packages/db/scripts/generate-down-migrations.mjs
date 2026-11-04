@@ -1855,6 +1855,56 @@ ALTER TABLE "admin_audit_log" ADD CONSTRAINT "admin_audit_log_actor_id_users_id_
 -- IRREVERSIBLE: forward migration also dropped the legacy-named constraint "admin_audit_log_actor_id_fkey", which no journaled migration created. Restore path: no-op on journal-managed databases; on legacy environments re-add it manually if it existed.
 -- (intentional no-op)
 `,
+
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-11-04 (SEC-3 slice 1). The generated reverse of 0382 would
+  // REVOKE the re-asserted DML grants (stripping what 0106 granted and
+  // breaking every app_runtime session) and GRANT back TRUNCATE / REFERENCES /
+  // TRIGGER (TRUNCATE bypasses row security: a cross-tenant wipe). Neither is
+  // reversed. It also cannot restore the 0381 whole-learner policy, which the
+  // generic DROP POLICY reverse would leave dropped.
+  "0382_rls_runtime_role_slice1": `
+-- Hand-reviewed reverse (see generator OVERRIDES map). Destroys no rows.
+-- After this down, app_runtime sessions can again read and write
+-- learner_profile_acknowledgements, tenant_student_data_consent and
+-- iep_evaluations across tenants — the state before SEC-3 slice 1, which the
+-- certification's isolation check (packages/db/rls/runtime-role-slices.json)
+-- reports as a failure until 0382 is re-applied.
+
+-- whole_learner_share_requests: restore the 0381 policy definition verbatim.
+DROP POLICY IF EXISTS "whole_learner_share_requests_tenant" ON "whole_learner_share_requests";
+--> statement-breakpoint
+CREATE POLICY "whole_learner_share_requests_tenant" ON "whole_learner_share_requests"
+  USING ("tenant_id"::text = current_setting('app.tenant_id', true))
+  WITH CHECK ("tenant_id"::text = current_setting('app.tenant_id', true));
+--> statement-breakpoint
+DROP POLICY IF EXISTS "iep_evaluations_tenant_isolation" ON "iep_evaluations";
+--> statement-breakpoint
+ALTER TABLE "iep_evaluations" DISABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+DROP POLICY IF EXISTS "tenant_student_data_consent_tenant_isolation" ON "tenant_student_data_consent";
+--> statement-breakpoint
+ALTER TABLE "tenant_student_data_consent" DISABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+DROP POLICY IF EXISTS "learner_profile_acknowledgements_tenant_isolation" ON "learner_profile_acknowledgements";
+--> statement-breakpoint
+ALTER TABLE "learner_profile_acknowledgements" DISABLE ROW LEVEL SECURITY;
+
+-- no-op: REVOKE TRUNCATE, REFERENCES, TRIGGER is NOT reversed. app_runtime
+-- never held them (0106 granted DML only), and TRUNCATE bypasses row security:
+-- granting it here would hand the runtime role a cross-tenant wipe.
+
+-- no-op: GRANT SELECT, INSERT, UPDATE, DELETE is NOT reversed. It re-asserts
+-- 0106's blanket DML grant on these tables; revoking it would strip privileges
+-- 0106 gave and break every app_runtime session (family-svc in the e2e stack,
+-- the certification legs). The same holds for GRANT USAGE ON SCHEMA public.
+
+-- no-op: the ownership / BYPASSRLS guard DO block changes nothing.
+
+-- no-op: role "app_runtime" is cluster-wide and was created by 0106 on every
+-- journal-ordered database; 0382 only creates it when missing. Intentionally
+-- NOT dropped.
+`,
 };
 
 const HAND_OVERRIDES = {
