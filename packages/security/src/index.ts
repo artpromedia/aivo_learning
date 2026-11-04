@@ -630,3 +630,8 @@ export {
 
 export { supportReadRequestAllowed, SupportReadUnavailable } from "./support-read.js";
 export type { SupportReadRequest } from "./support-read.js";
+
+// SEC-2: signed service-to-service tokens and constant-time secret compare.
+export * from "./service-token.js";
+export * from "./timing-safe.js";
+export * from "./trusted-proxy.js";

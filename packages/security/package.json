@@ -37,6 +37,10 @@
     "./deploy-env": {
       "types": "./dist/deploy-env.d.ts",
       "import": "./dist/deploy-env.js"
+    },
+    "./service-token": {
+      "types": "./dist/service-token.d.ts",
+      "import": "./dist/service-token.js"
     }
   },
   "scripts": {

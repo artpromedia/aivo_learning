@@ -17,7 +17,12 @@
  *   if (!result.ok) { …persist for retry, log, meter — never swallow… }
  *
  * Every request carries:
- *   - the shared internal service secret (`x-service-token`),
+ *   - a signed service token (`x-aivo-service-token`, ./service-token.ts)
+ *     when this service has `SERVICE_SIGNING_KEY`: a short-lived Ed25519 JWT
+ *     naming the caller, the callee and the tenant,
+ *   - the legacy shared internal service secret (`x-service-token`) while
+ *     `AIVO_SERVICE_AUTH_MODE` is "accept" (or no signing key is configured),
+ *     so receivers that do not verify signed tokens yet keep working,
  *   - the calling service's name (`x-internal-service`),
  *   - the intended audience (`x-aivo-audience`) so a token replayed against
  *     a different service is rejected,
@@ -32,14 +37,25 @@
  * that changes state.
  *
  * Receivers resolve the counterpart with `resolveServiceIdentity()`, which
- * compares the presented secret in constant time and yields a first-class
- * SERVICE identity — never `platform_admin`. A shared service secret must
- * not grant human platform-admin authority.
+ * verifies a signed token first (caller and tenant then come ONLY from its
+ * verified claims), otherwise compares the legacy secret in constant time
+ * (accept mode only), and yields a first-class SERVICE identity — never
+ * `platform_admin`. A service credential must not grant human
+ * platform-admin authority.
  */
 
-import { createHash, timingSafeEqual } from "node:crypto";
-import { internalServiceToken, internalServiceTokenCandidates } from "./internal-service-token.js";
+import { internalServiceToken, matchesInternalServiceToken } from "./internal-service-token.js";
+import {
+  SIGNED_SERVICE_TOKEN_HEADER,
+  ServiceTokenError,
+  hasServiceSigningKey,
+  serviceAuthMode,
+  signServiceToken,
+  signingServiceName,
+  verifyServiceToken,
+} from "./service-token.js";
 
+export { SIGNED_SERVICE_TOKEN_HEADER };
 export const SERVICE_TOKEN_HEADER = "x-service-token";
 export const SERVICE_NAME_HEADER = "x-internal-service";
 export const SERVICE_AUDIENCE_HEADER = "x-aivo-audience";
@@ -48,25 +64,23 @@ export const CORRELATION_ID_HEADER = "x-correlation-id";
 export const CAUSATION_ID_HEADER = "x-causation-id";
 export const IDEMPOTENCY_KEY_HEADER = "x-idempotency-key";
 
-/** Constant-time comparison over fixed-length digests of the two values. */
-function tokenMatchesTimingSafe(presented: string): boolean {
-  const presentedDigest = createHash("sha256").update(presented).digest();
-  let matched = false;
-  for (const candidate of internalServiceTokenCandidates()) {
-    const candidateDigest = createHash("sha256").update(candidate).digest();
-    if (timingSafeEqual(presentedDigest, candidateDigest)) matched = true;
-  }
-  return matched;
-}
-
 export interface ServiceIdentity {
   /** Always the literal role "service" — never a human role. */
   role: "service";
-  /** Verified calling service name (e.g. "learning-svc"). */
+  /** Calling service name (e.g. "learning-svc"): verified when `credential` is "signed_token". */
   serviceName: string;
   /** Stable actor id for audit rows: `service:<name>`. */
   actorId: string;
+  /**
+   * Tenant scope. From the signed token's verified `tenantId` claim when
+   * `credential` is "signed_token"; from the caller-stated `x-tenant-id`
+   * header only on the legacy-secret path (`tenantVerified: false`).
+   */
   tenantId?: string;
+  /** Which credential authenticated the caller. */
+  credential: "signed_token" | "legacy_secret";
+  /** True only when `tenantId` (and `serviceName`) come from verified claims. */
+  tenantVerified: boolean;
   correlationId?: string;
   causationId?: string;
   idempotencyKey?: string;
@@ -84,33 +98,90 @@ function headerValue(headers: Record<string, unknown>, name: string): string | u
   return undefined;
 }
 
+/** True when the request carries any internal service credential (signed or legacy). */
+export function hasServiceCredential(headers: Record<string, unknown>): boolean {
+  return !!(headerValue(headers, SIGNED_SERVICE_TOKEN_HEADER) || headerValue(headers, SERVICE_TOKEN_HEADER));
+}
+
 /**
  * Receiver-side resolution of an internal service caller.
  *
- * - `kind: "none"` — no service token presented; proceed with user auth.
- * - `kind: "invalid"` — a token WAS presented but failed verification (bad
- *   secret, missing service name, or audience mismatch). Receivers must
- *   reject with 401 — never fall through to a weaker path.
- * - `kind: "service"` — verified SERVICE identity with the caller's name,
- *   tenant scope, and correlation metadata.
+ * - `kind: "none"` — no service credential presented; proceed with user auth.
+ * - `kind: "invalid"` — a credential WAS presented but failed verification
+ *   (bad signature, unknown caller, wrong audience, expired, a header that
+ *   disagrees with the signed claims, a bad legacy secret, or the legacy
+ *   secret in enforce mode). Receivers must reject with 401 — never fall
+ *   through to a weaker path.
+ * - `kind: "service"` — SERVICE identity with the caller's name, tenant
+ *   scope, and correlation metadata.
+ *
+ * A signed token (`x-aivo-service-token`) is verified first. When one is
+ * present, the caller and tenant come ONLY from its verified claims: a
+ * `x-internal-service`, `x-aivo-audience` or `x-tenant-id` header that
+ * disagrees with them makes the request invalid, and a legacy secret sent
+ * alongside is ignored. Without a signed token, the legacy secret is
+ * accepted only in accept mode, compared in constant time, and the tenant is
+ * the caller-stated header (`tenantVerified: false`).
  */
 export function resolveServiceIdentity(
   headers: Record<string, unknown>,
   options: { audience: string },
 ): ServiceIdentityResult {
+  const metadata = {
+    correlationId: headerValue(headers, CORRELATION_ID_HEADER),
+    causationId: headerValue(headers, CAUSATION_ID_HEADER),
+    idempotencyKey: headerValue(headers, IDEMPOTENCY_KEY_HEADER),
+  };
+  const statedAudience = headerValue(headers, SERVICE_AUDIENCE_HEADER);
+  const audienceMismatch = !!statedAudience && statedAudience !== options.audience;
+
+  const signed = headerValue(headers, SIGNED_SERVICE_TOKEN_HEADER);
+  if (signed) {
+    let verified: ReturnType<typeof verifyServiceToken>;
+    try {
+      verified = verifyServiceToken(signed, { expectedAudience: options.audience });
+    } catch (err) {
+      const code = err instanceof ServiceTokenError ? err.code : "invalid";
+      return { kind: "invalid", reason: `service_token_${code}` };
+    }
+    const statedName = headerValue(headers, SERVICE_NAME_HEADER);
+    if (statedName && statedName !== verified.serviceName) {
+      return { kind: "invalid", reason: "service_name_mismatch" };
+    }
+    if (audienceMismatch) return { kind: "invalid", reason: "service_audience_mismatch" };
+    // The tenant is the signed claim. A caller-stated x-tenant-id must agree
+    // with it exactly; one the token does not vouch for is refused.
+    const statedTenant = headerValue(headers, SERVICE_TENANT_HEADER);
+    if (statedTenant !== undefined && statedTenant !== verified.tenantId) {
+      return { kind: "invalid", reason: "service_tenant_mismatch" };
+    }
+    return {
+      kind: "service",
+      identity: {
+        role: "service",
+        serviceName: verified.serviceName,
+        actorId: `service:${verified.serviceName}`,
+        tenantId: verified.tenantId,
+        credential: "signed_token",
+        tenantVerified: true,
+        ...metadata,
+      },
+    };
+  }
+
   const presented = headerValue(headers, SERVICE_TOKEN_HEADER);
   if (!presented) return { kind: "none" };
-  if (!tokenMatchesTimingSafe(presented)) {
+  if (serviceAuthMode() === "enforce") {
+    return { kind: "invalid", reason: "legacy_service_token_refused" };
+  }
+  if (!matchesInternalServiceToken(presented)) {
     return { kind: "invalid", reason: "service_token_mismatch" };
   }
   const serviceName = headerValue(headers, SERVICE_NAME_HEADER);
   if (!serviceName) {
     return { kind: "invalid", reason: "service_name_missing" };
   }
-  const audience = headerValue(headers, SERVICE_AUDIENCE_HEADER);
-  if (audience && audience !== options.audience) {
-    return { kind: "invalid", reason: "service_audience_mismatch" };
-  }
+  if (audienceMismatch) return { kind: "invalid", reason: "service_audience_mismatch" };
   return {
     kind: "service",
     identity: {
@@ -118,9 +189,9 @@ export function resolveServiceIdentity(
       serviceName,
       actorId: `service:${serviceName}`,
       tenantId: headerValue(headers, SERVICE_TENANT_HEADER),
-      correlationId: headerValue(headers, CORRELATION_ID_HEADER),
-      causationId: headerValue(headers, CAUSATION_ID_HEADER),
-      idempotencyKey: headerValue(headers, IDEMPOTENCY_KEY_HEADER),
+      credential: "legacy_secret",
+      tenantVerified: false,
+      ...metadata,
     },
   };
 }
@@ -136,14 +207,57 @@ export interface InternalServiceHeaderInput {
   idempotencyKey?: string;
 }
 
-/** Headers every internal service-to-service request must carry. */
+let signFailureWarned = false;
+
+/**
+ * The signed service token for one call, or null when this service has no
+ * signing key. A misconfigured key throws in enforce mode (there is no other
+ * credential to send); in accept mode it is reported once and the call goes
+ * out with the legacy secret only, so a bad key never takes calls down
+ * during rollout.
+ */
+function signedServiceTokenFor(input: InternalServiceHeaderInput): string | null {
+  if (!hasServiceSigningKey()) return null;
+  try {
+    return signServiceToken({
+      caller: signingServiceName(input.serviceName) ?? input.serviceName,
+      audience: input.audience,
+      tenantId: input.tenantId || undefined,
+    });
+  } catch (err) {
+    if (serviceAuthMode() === "enforce") throw err;
+    if (!signFailureWarned) {
+      signFailureWarned = true;
+      console.warn(
+        JSON.stringify({
+          level: "warn",
+          event: "service_token_sign_failed",
+          reason: err instanceof ServiceTokenError ? err.code : "unknown",
+          msg: "SERVICE_SIGNING_KEY is set but a service token could not be signed; sending the legacy secret only",
+        }),
+      );
+    }
+    return null;
+  }
+}
+
+/**
+ * Headers every internal service-to-service request must carry. Sign per
+ * request: the signed token is short-lived (60 s).
+ */
 export function internalServiceHeaders(input: InternalServiceHeaderInput): Record<string, string> {
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    [SERVICE_TOKEN_HEADER]: internalServiceToken(),
     [SERVICE_NAME_HEADER]: input.serviceName,
     [SERVICE_AUDIENCE_HEADER]: input.audience,
   };
+  const signed = signedServiceTokenFor(input);
+  if (signed) headers[SIGNED_SERVICE_TOKEN_HEADER] = signed;
+  // The legacy secret keeps receivers that do not verify signed tokens yet
+  // working. In enforce mode it is no longer sent once a signed token is.
+  if (!signed || serviceAuthMode() !== "enforce") {
+    headers[SERVICE_TOKEN_HEADER] = internalServiceToken();
+  }
   if (input.tenantId) headers[SERVICE_TENANT_HEADER] = input.tenantId;
   if (input.correlationId) headers[CORRELATION_ID_HEADER] = input.correlationId;
   if (input.causationId) headers[CAUSATION_ID_HEADER] = input.causationId;
@@ -203,7 +317,6 @@ export async function callInternalService<T = unknown>(
   const timeoutMs = options.timeoutMs ?? 5_000;
   const retries = Math.max(0, options.retries ?? 2);
   const retryBaseMs = options.retryBaseMs ?? 250;
-  const headers = internalServiceHeaders(options);
 
   let lastFailure: ServiceCallResult<T> & { ok: false } = {
     ok: false,
@@ -214,6 +327,18 @@ export async function callInternalService<T = unknown>(
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     if (attempt > 0) await sleep(retryBaseMs * 2 ** (attempt - 1));
+    // Fresh headers per attempt: each carries its own short-lived signed token.
+    let headers: Record<string, string>;
+    try {
+      headers = internalServiceHeaders(options);
+    } catch (err) {
+      return {
+        ok: false,
+        status: null,
+        error: `service_token_unavailable: ${err instanceof ServiceTokenError ? err.code : "unknown"}`,
+        retryable: false,
+      };
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {

@@ -20,7 +20,14 @@
  *                                    only outside production)
  *   hasInternalServiceToken()        whether any candidate is configured (so a
  *                                    receiver can answer 503 "unconfigured" vs 401)
+ *
+ * SEC-2: the static secret is the LEGACY credential. Receivers compare it in
+ * constant time (SHA-256 digests + timingSafeEqual over every candidate),
+ * and with `AIVO_SERVICE_AUTH_MODE=enforce` it is never accepted: only a
+ * signed service token (./service-token.ts) authenticates a caller then.
  */
+import { timingSafeEqualAny, timingSafeEqualString } from "./timing-safe.js";
+import { serviceAuthMode } from "./service-token.js";
 
 /** Both legacy dev fallbacks are accepted off-prod so neither path regresses. */
 const DEV_FALLBACKS = ["aivo-internal-dev-token", "aivo-internal-dev-key"] as const;
@@ -57,8 +64,26 @@ export function hasInternalServiceToken(): boolean {
   return internalServiceTokenCandidates().length > 0;
 }
 
-/** RECEIVER check: the presented token matches a configured (or dev) candidate. */
+/**
+ * RECEIVER check: the presented token matches a configured (or dev)
+ * candidate. Constant time over every candidate. Always false in
+ * `AIVO_SERVICE_AUTH_MODE=enforce`, where the static secret is no longer a
+ * credential (a receiver that only knows this check then refuses every
+ * service call until it verifies signed tokens via resolveServiceIdentity).
+ */
 export function matchesInternalServiceToken(presented: unknown): boolean {
-  if (typeof presented !== "string" || presented.length === 0) return false;
-  return internalServiceTokenCandidates().includes(presented);
+  if (serviceAuthMode() === "enforce") return false;
+  return timingSafeEqualAny(presented, internalServiceTokenCandidates());
+}
+
+/**
+ * RECEIVER check for a route that historically accepted ONE specific
+ * internal secret value (e.g. only `INTERNAL_SERVICE_KEY` or its dev
+ * fallback). Keeps that route's exact accepted value, no broader, but
+ * compares in constant time and, like matchesInternalServiceToken, refuses
+ * the static secret in enforce mode.
+ */
+export function matchesLegacyInternalSecret(presented: unknown, expected: string | undefined | null): boolean {
+  if (serviceAuthMode() === "enforce") return false;
+  return timingSafeEqualString(presented, expected);
 }

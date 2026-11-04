@@ -67,6 +67,8 @@ export type ServiceIdentityResolution =
         serviceName: string;
         actorId: string;
         tenantId?: string;
+        credential?: "signed_token" | "legacy_secret";
+        tenantVerified?: boolean;
         correlationId?: string;
         causationId?: string;
         idempotencyKey?: string;
@@ -248,14 +250,19 @@ export function registerEnterpriseAuthHook(
       }
 
       // ── First-class SERVICE identity ────────────────────────────────────
-      // A verified `x-service-token` yields actorRole "service" with the
-      // caller's verified service name — NEVER platform_admin. A presented
-      // but invalid token is rejected outright; it must not fall through to
-      // a weaker auth path.
+      // A verified service credential (a signed `x-aivo-service-token`, or
+      // the legacy `x-service-token` while AIVO_SERVICE_AUTH_MODE=accept)
+      // yields actorRole "service" with the caller's service name — NEVER
+      // platform_admin. With a signed token the caller and tenant come only
+      // from its verified claims. A presented but invalid credential is
+      // rejected outright; it must not fall through to a weaker auth path.
       const presentedServiceToken = request.headers["x-service-token"];
+      const presentedSignedToken = request.headers["x-aivo-service-token"];
       if (
-        typeof presentedServiceToken === "string" &&
-        presentedServiceToken.length > 0
+        (typeof presentedServiceToken === "string" &&
+          presentedServiceToken.length > 0) ||
+        (typeof presentedSignedToken === "string" &&
+          presentedSignedToken.length > 0)
       ) {
         const resolver =
           options.resolveService ??
