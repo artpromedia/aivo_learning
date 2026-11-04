@@ -13,6 +13,7 @@ const createLearner = vi.fn();
 const resolveAffiliation = vi.fn();
 vi.mock("@/lib/api", () => ({
   createLearner: (...a: unknown[]) => createLearner(...a),
+  mintOperationKey: (prefix = "op") => `${prefix}.test-operation-key-00000001`,
   resolveAffiliation: (...a: unknown[]) => resolveAffiliation(...a),
   getAffiliation: vi.fn(),
   confirmAffiliation: vi.fn(),
@@ -75,7 +76,35 @@ describe("FX05 add learner — exact grade", () => {
     expect(q('[data-testid="iep-yes-next"]')).not.toBeNull();
     expect(cta().disabled).toBe(false);
     await click(cta());
-    expect(createLearner).toHaveBeenCalledWith({ firstName: "Maya", grade: "2", iep: "yes", zipCode: "94110", country: "US" });
+    expect(createLearner).toHaveBeenCalledWith(
+      expect.objectContaining({
+        firstName: "Maya",
+        grade: "2",
+        iep: "yes",
+        zipCode: "94110",
+        country: "US",
+        idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
+      }),
+    );
+  });
+
+  it("reuses the same idempotency key when retrying after a network error", async () => {
+    createLearner
+      .mockResolvedValueOnce({ status: "error", error: { code: "NETWORK", message: "offline" } })
+      .mockResolvedValueOnce({ status: "success", data: { id: "l-1" } });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await typeName("Maya");
+    await typeZip();
+    await click(q('[data-testid="exact-grade-2"]'));
+
+    await click(cta());
+    await click(cta());
+
+    expect(createLearner).toHaveBeenCalledTimes(2);
+    const [firstInput] = createLearner.mock.calls[0]!;
+    const [secondInput] = createLearner.mock.calls[1]!;
+    expect(firstInput).toEqual(secondInput);
+    expect(firstInput.idempotencyKey).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/);
   });
 
   it("'not sure' narrows by age band but still needs an exact grade", async () => {
@@ -92,7 +121,12 @@ describe("FX05 add learner — exact grade", () => {
     expect(cta().disabled).toBe(true);
     await click(q('[data-testid="exact-grade-7"]'));
     await click(cta());
-    expect(createLearner).toHaveBeenCalledWith(expect.objectContaining({ grade: "7" }));
+    expect(createLearner).toHaveBeenCalledWith(
+      expect.objectContaining({
+        grade: "7",
+        idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
+      }),
+    );
   });
 
   it("'unsure' about an IEP shows the short explainer", async () => {

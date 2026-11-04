@@ -13,6 +13,7 @@ const getAffiliation = vi.fn();
 const confirmAffiliation = vi.fn();
 vi.mock("@/lib/api", () => ({
   createLearner: (...a: unknown[]) => createLearner(...a),
+  mintOperationKey: (prefix = "op") => `${prefix}.test-operation-key-00000001`,
   resolveAffiliation: (...a: unknown[]) => resolveAffiliation(...a),
   getAffiliation: (...a: unknown[]) => getAffiliation(...a),
   confirmAffiliation: (...a: unknown[]) => confirmAffiliation(...a),
@@ -101,7 +102,12 @@ describe("FX10 onboarding ZIP", () => {
     await type(q("#ln-country") as HTMLInputElement, "ca");
     await act(async () => submitButton().click());
     await flush();
-    expect(createLearner).toHaveBeenCalledWith(expect.objectContaining({ country: "CA" }));
+    expect(createLearner).toHaveBeenCalledWith(
+      expect.objectContaining({
+        country: "CA",
+        idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
+      }),
+    );
     expect(createLearner.mock.calls[0]![0]).not.toHaveProperty("zipCode");
     expect(resolveAffiliation).not.toHaveBeenCalled();
   });
@@ -118,7 +124,13 @@ describe("FX10 onboarding ZIP", () => {
     await type(q("#ln-zip") as HTMLInputElement, "75001");
     await act(async () => submitButton().click());
     await flush();
-    expect(createLearner).toHaveBeenCalledWith(expect.objectContaining({ zipCode: "75001", country: "US" }));
+    expect(createLearner).toHaveBeenCalledWith(
+      expect.objectContaining({
+        zipCode: "75001",
+        country: "US",
+        idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
+      }),
+    );
     const options = [...host.querySelectorAll('[data-testid="district-candidate"]')].map((b) => b.textContent);
     expect(options[0]).toContain("Hill ISD");
     expect(options[1]).toContain("Lake ISD");

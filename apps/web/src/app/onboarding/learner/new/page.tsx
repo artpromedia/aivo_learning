@@ -11,6 +11,7 @@ import { Button } from "@/components/primitives/Button";
 import { FieldError } from "@/components/states/FieldError";
 import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
+import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
 import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
 import {
@@ -53,6 +54,7 @@ export default function AddLearnerPage() {
   const [touched, setTouched] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [learnerId, setLearnerId] = React.useState<string | null>(null);
+  const pendingCreateRef = React.useRef<PendingLearnerCreate | null>(null);
   // "generic" = create failed; "limit" = a seat-licensed (school/district)
   // contract's seat limit was reached (409 LEARNER_LIMIT). Family accounts
   // never hit this — subscriptions are per learner, so parents can add as
@@ -77,12 +79,13 @@ export default function AddLearnerPage() {
     if (!canSubmit || busy) return;
     setBusy(true);
     setSubmitError(null);
-    const res = await api.createLearner({
+    const { result: res, pending } = await submitLearnerCreate(pendingCreateRef.current, {
       firstName: name.trim(),
       grade,
       iep,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
-    });
+    }, (input) => api.createLearner(input));
+    pendingCreateRef.current = pending;
     if (res.status === "success" && res.data) {
       setLearnerId(res.data.id);
       // FX10: a ZIP that spans districts (or a PO-box ZIP) asks the parent;

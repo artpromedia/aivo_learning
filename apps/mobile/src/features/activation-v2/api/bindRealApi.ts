@@ -21,6 +21,7 @@
 import { api } from "@mobile/shared";
 import { isLivePaidCoverage } from "@aivo/billing-entitlements";
 import { LEGAL_PUBLICATION } from "@/content/legal/publication";
+import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import {
   AlreadyCoveredError,
@@ -59,6 +60,7 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
   // second learner. Keyed by normalized nickname so a genuinely different
   // learner still creates fresh.
   let pendingCreated: { key: string; learnerId: string } | null = null;
+  let pendingLearnerCreate: PendingLearnerCreate | null = null;
 
   return {
     async getCurrentPolicyVersions() {
@@ -87,7 +89,7 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       // G2 duplicate guard — the platform has no server-side duplicate
       // detection on create, so check the real roster first. Only when no
       // creation is already pending (a retry must not re-ask).
-      if (!pendingCreated || pendingCreated.key !== key) {
+      if (!pendingLearnerCreate && (!pendingCreated || pendingCreated.key !== key)) {
         const roster = await api.listLearnersForParent(deps.userId);
         if (roster.status === "success") {
           const existing = (roster.data ?? []).find(
@@ -103,13 +105,15 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       }
 
       let learnerId: string;
-      if (pendingCreated && pendingCreated.key === key) {
+      if (!pendingLearnerCreate && pendingCreated && pendingCreated.key === key) {
         learnerId = pendingCreated.learnerId; // finish the grant, don't re-create
       } else {
-        const created = await api.createLearner({
-          firstName: nickname.trim(),
-          grade: gradeBand,
-        });
+        const { result: created, pending } = await submitLearnerCreate(
+          pendingLearnerCreate,
+          { firstName: nickname.trim(), grade: gradeBand },
+          api.createLearner,
+        );
+        pendingLearnerCreate = pending;
         if (created.status !== "success" || !created.data) {
           throwResult("createLearner", created.error);
         }
