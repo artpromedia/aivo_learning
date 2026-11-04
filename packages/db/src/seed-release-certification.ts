@@ -20,6 +20,7 @@
 import argon2 from "argon2";
 import { eq } from "drizzle-orm";
 import { createDb } from "./index.js";
+import { assertDemoSeedEnvironment } from "./demo-seed-guard.js";
 import {
   tenants,
   users,
@@ -39,6 +40,10 @@ import {
 } from "./release-certification-fixture.js";
 
 async function seedReleaseCertification() {
+  // SEC-3: the certification identities sign in with the FIXED CERT_PASSWORD
+  // (e2e/fullstack/launcher.ts logs in with it), so the value stays — but only
+  // behind the explicit-local guard.
+  assertDemoSeedEnvironment("db:seed:cert");
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("[seed:cert] DATABASE_URL not set");

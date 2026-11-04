@@ -5,7 +5,8 @@
  * services/admin-svc/src/routes/district-overview.ts).
  *
  * Creates "Maple Grove School District" with:
- *   - a DISTRICT_ADMIN login (district@demo.aivo / Demo123!)
+ *   - a DISTRICT_ADMIN login (district@demo.aivo; the password is generated per run and printed —
+ *     AIVO_DEMO_PASSWORD pins it)
  *   - 9 named schools (→ learners-by-school donut: top 5 + "Other")
  *   - ~636 learners (each with a LEARNER user; one shared parent pool user)
  *   - 3 named pilot programs spanning several schools
@@ -23,6 +24,7 @@
 import { createHash } from "node:crypto";
 import argon2 from "argon2";
 import { createDb, closeDb } from "./index.js";
+import { assertDemoSeedEnvironment, demoSecret, generateDemoPassword } from "./demo-seed-guard.js";
 import {
   tenants,
   users,
@@ -157,8 +159,12 @@ async function chunkedInsert<T>(rows: T[], insert: (batch: T[]) => Promise<unkno
 }
 
 async function main() {
+  // SEC-3: demo accounts only in an explicitly local environment.
+  assertDemoSeedEnvironment("db:seed:district");
   const db = createDb(process.env.DATABASE_URL ?? "");
-  const passwordHash = await argon2.hash("Demo123!");
+  // SEC-3: generated per run (AIVO_DEMO_PASSWORD pins it for a reproducible local run).
+  const districtPassword = demoSecret("AIVO_DEMO_PASSWORD", generateDemoPassword);
+  const passwordHash = await argon2.hash(districtPassword);
 
   // 1. District tenant.
   await db
@@ -390,7 +396,7 @@ async function main() {
   const totalLearners = learnerRows.length;
   console.log("✓ District overview seed complete");
   console.log(`  tenant=${TENANT_ID} (Maple Grove School District)`);
-  console.log(`  login: district@demo.aivo / Demo123!`);
+  console.log(`  login: district@demo.aivo / ${districtPassword}`);
   console.log(`  schools=${SCHOOLS.length}  learners=${totalLearners}  pilots=${PILOTS.length}`);
   console.log(`  sis_connected=${sisRows.length}/${SCHOOLS.length}  controls=${controlRows.length}  trend_days=${trendRows.length}`);
 

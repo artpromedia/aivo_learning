@@ -16,8 +16,11 @@
  * it is safe to re-run. Run with:
  *   DATABASE_URL=... pnpm --filter @aivo/db run db:seed:enterprise
  *
- * Passwords are a sha256 of the documented QA password (AivoQa!2026) to match
- * the legacy demo seeds; real login flows go through identity-svc.
+ * Passwords are a sha256 of the QA password to match the legacy demo seeds;
+ * real login flows go through identity-svc. SEC-3 (red team 2026-11-04): the
+ * QA password is generated per run and printed (AIVO_QA_PASSWORD pins it), and
+ * the seed refuses to run outside an explicitly local environment
+ * (demo-seed-guard.ts).
  */
 import { createDb } from "./index.js";
 import {
@@ -36,13 +39,17 @@ import {
 } from "./schema/index.js";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
+import { assertDemoSeedEnvironment, demoSecret, generateDemoPassword } from "./demo-seed-guard.js";
 
 const SENTINEL_JURISDICTION = "qa-us-default";
-const QA_PASSWORD_HASH = crypto.createHash("sha256").update("AivoQa!2026").digest("hex");
+let QA_PASSWORD_HASH = "";
 const hashToken = (raw: string) => crypto.createHash("sha256").update(raw).digest("hex");
 const daysFromNow = (n: number) => new Date(Date.now() + n * 86_400_000);
 
 async function seedEnterpriseQa() {
+  assertDemoSeedEnvironment("db:seed:enterprise");
+  const qaPassword = demoSecret("AIVO_QA_PASSWORD", generateDemoPassword);
+  QA_PASSWORD_HASH = crypto.createHash("sha256").update(qaPassword).digest("hex");
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("[seed:enterprise] DATABASE_URL not set");
@@ -270,6 +277,7 @@ async function seedEnterpriseQa() {
   out.expiringPilot = expiringPilot.name;
   out.nonprofit = nonprofit.name;
   console.log("[seed:enterprise] §22 QA fixture seeded:", JSON.stringify(out, null, 2));
+  console.log("[seed:enterprise] QA account password (this seed only):", qaPassword);
   process.exit(0);
 }
 

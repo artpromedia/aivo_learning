@@ -6,18 +6,23 @@ import {
 import { and, eq } from "drizzle-orm";
 import argon2 from "argon2";
 import { encryptSecret } from "@aivo/security";
+import {
+  assertDemoSeedEnvironment,
+  demoSecret,
+  generateDemoPassword,
+  generateTotpSecret,
+} from "./demo-seed-guard.js";
 
 /**
  * Fixed demo identifiers for the secure "View As" (impersonation) flow. The school-admin and an
  * adult subject share `DEMO_SCHOOL_ID` so the RBAC matrix (school_admin → in-school teacher/parent)
- * is satisfied. `DEMO_TOTP_SECRET` is a FIXED base32 secret (demo-only — real enrollment is random)
- * so step-up TOTP codes are reproducible: add the printed otpauth URL to an authenticator app.
+ * is satisfied.
+ *
+ * SEC-3 (red team 2026-11-04): the step-up TOTP secret is no longer a fixed value committed here —
+ * each run enrols a fresh random base32 secret and prints it with its otpauth URL (set
+ * AIVO_DEMO_TOTP_SECRET to pin one for a reproducible local run).
  */
 const DEMO_SCHOOL_ID = "5ca00100-0000-4000-8000-000000000001";
-const DEMO_TOTP_SECRET = "AIVODEMOADMINSTEPUPSECRET234567A"; // 32 base32 chars → 20 bytes
-const DEMO_TOTP_OTPAUTH =
-  `otpauth://totp/AIVO%20Learning:admin@demo.aivo?secret=${DEMO_TOTP_SECRET}` +
-  `&issuer=AIVO%20Learning&algorithm=SHA1&digits=6&period=30`;
 
 /**
  * Demo seed: creates one parent account with three learners — one per tier
@@ -29,6 +34,8 @@ const DEMO_TOTP_OTPAUTH =
  * Idempotent: safe to re-run; existing rows are updated in place.
  */
 async function seedDemo() {
+  // SEC-3: demo accounts only in an explicitly local environment.
+  assertDemoSeedEnvironment("db:seed:demo");
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("DATABASE_URL not set");
@@ -36,17 +43,25 @@ async function seedDemo() {
   }
   const db = createDb(url);
 
+  // Kept fixed (local dev only, behind the guard above): scripts/dev-stack.sh prints it and
+  // scripts/e2e-smoke.sh signs in as parent@demo.aivo with it.
   const PASSWORD = "Demo123!";
   const passwordHash = await argon2.hash(PASSWORD);
+  const DEMO_TOTP_SECRET = demoSecret("AIVO_DEMO_TOTP_SECRET", generateTotpSecret);
+  const DEMO_TOTP_OTPAUTH =
+    `otpauth://totp/AIVO%20Learning:admin@demo.aivo?secret=${DEMO_TOTP_SECRET}` +
+    `&issuer=AIVO%20Learning&algorithm=SHA1&digits=6&period=30`;
 
-  // 1. Fix admin password (base seed used SHA-256, login uses argon2).
+  // 1. Fix admin password (base seed used SHA-256, login uses argon2). SEC-3: generated per run,
+  //    not the old fixed one (AIVO_DEMO_ADMIN_PASSWORD pins it).
   const adminEmail = "admin@aivo.dev";
-  const adminAdminPasswordHash = await argon2.hash("admin123");
+  const adminPassword = demoSecret("AIVO_DEMO_ADMIN_PASSWORD", generateDemoPassword);
+  const adminAdminPasswordHash = await argon2.hash(adminPassword);
   await db
     .update(users)
     .set({ passwordHash: adminAdminPasswordHash })
     .where(eq(users.email, adminEmail));
-  console.log(`✓ admin@aivo.dev password rehashed with argon2 (login: admin123)`);
+  console.log(`✓ admin@aivo.dev password rehashed with argon2 (login: ${adminPassword})`);
 
   // 2. Demo family tenant.
   let demoTenantId: string;

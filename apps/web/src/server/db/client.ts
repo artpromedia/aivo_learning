@@ -19,12 +19,18 @@ const migrationsDir = () => path.join(process.cwd(), "src", "server", "db", "mig
  * UNCONDITIONALLY false in production and staging — there is no operator
  * override (the former AIVO_SEED_DEMO escape hatch is removed). Demo data
  * belongs to development topologies and test entry points only.
+ *
+ * SEC-3: an allowlist, not a denylist — NODE_ENV must be EXPLICITLY
+ * "development" or "test", and AIVO_DEPLOY_ENV (when set) too. An unset or
+ * unknown NODE_ENV no longer seeds.
  */
 export function shouldSeedDemo(): boolean {
   // Widened: the platform deploys with NODE_ENV=staging, which Next's
   // ambient union ("development" | "production" | "test") does not model.
   const env: string | undefined = process.env.NODE_ENV;
-  return env !== "production" && env !== "staging";
+  const deploy = (process.env.AIVO_DEPLOY_ENV ?? "").trim();
+  const local = env === "development" || env === "test";
+  return local && (deploy === "" || deploy === "development" || deploy === "test");
 }
 
 /**

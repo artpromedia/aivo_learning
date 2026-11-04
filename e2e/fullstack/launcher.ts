@@ -176,7 +176,8 @@ async function main() {
   });
   await run(tsx, [path.join(ROOT, "packages", "db", "src", "seed-release-certification.ts")], {
     cwd: path.join(ROOT, "packages", "db"),
-    env: { DATABASE_URL: servicesDbUrl },
+    // The demo-seed guard (SEC-3) requires an explicitly local environment.
+    env: { DATABASE_URL: servicesDbUrl, NODE_ENV: "test" },
   });
 
   // ── sidecar (comms outage lever + deterministic outbox drain) ────────────
