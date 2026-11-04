@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { DEPLOYMENT_MARKER, missingRequiredSecrets } from "@/lib/env";
+import { DEPLOYMENT_MARKER, missingRequiredSecrets, productionPostureProblems } from "@/lib/env";
 
 /**
  * Readiness endpoint (distinct from /api/health liveness). The readinessProbe
@@ -18,6 +18,20 @@ import { DEPLOYMENT_MARKER, missingRequiredSecrets } from "@/lib/env";
  */
 export function GET() {
   const missing = missingRequiredSecrets();
+  const posture = productionPostureProblems();
+  if (posture.length > 0) {
+    return NextResponse.json(
+      {
+        status: "unready",
+        app: "platform-admin",
+        marker: DEPLOYMENT_MARKER,
+        reason: "production_posture",
+        problems: posture,
+        ...(missing.length > 0 ? { missingSecrets: missing } : {}),
+      },
+      { status: 503, headers: { "cache-control": "no-store" } },
+    );
+  }
   if (missing.length > 0) {
     return NextResponse.json(
       {

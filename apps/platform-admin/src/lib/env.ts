@@ -72,6 +72,27 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
 }
 
 /**
+ * Production posture problems that are not missing secrets (red team
+ * 4 Nov 2026, S5). The production console must sit behind Cloudflare Access:
+ * with enforcement off, any request that reaches the origin is served, and
+ * the edge identity recorded in audits is unverified. A production pod with
+ * enforcement off is therefore never Ready.
+ *
+ * "Production" is NODE_ENV=production with AIVO_DEPLOY_ENV unset or
+ * "production" (staging sets AIVO_DEPLOY_ENV=staging in its overlay); an
+ * unset deploy env is treated as production so a missing label fails closed.
+ */
+export function productionPostureProblems(env: NodeJS.ProcessEnv = process.env): string[] {
+  if (env.NODE_ENV !== "production") return [];
+  const deployEnv = (env.AIVO_DEPLOY_ENV ?? "").trim().toLowerCase();
+  if (deployEnv && deployEnv !== "production") return [];
+  const problems: string[] = [];
+  if (env.CF_ACCESS_ENFORCE !== "true") problems.push("cf_access_enforcement_off");
+  if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_TEAM_DOMAIN) problems.push("cf_access_team_domain_missing");
+  return problems;
+}
+
+/**
  * The exact commit this image was built from (Dockerfile runner: ARG
  * GIT_COMMIT → ENV GIT_SHA), surfaced by /api/health for release
  * verification (UX pack 2026-10-19, Q01/Q17). Null outside image builds or

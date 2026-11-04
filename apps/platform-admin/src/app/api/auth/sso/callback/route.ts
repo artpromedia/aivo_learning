@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
+import { safeNextPath } from "@/lib/auth/safe-next";
 import * as jose from "jose";
 import { ALLOWED_HOSTS, SESSION } from "@/lib/env";
 import { isHostAllowed, normaliseHost } from "@/lib/host";
@@ -187,7 +188,9 @@ export async function GET(req: NextRequest) {
   await writePlatformSession(session);
 
   // Strip the transaction cookie — single-use only.
-  const res = NextResponse.redirect(new URL(tx.next, origin(req)));
+  // Re-checked here too: a transaction cookie minted before the start-route
+  // fix may still carry an unsafe `next` (red team 4 Nov 2026, P1 #2).
+  const res = NextResponse.redirect(new URL(safeNextPath(tx.next), origin(req)));
   res.cookies.delete(TX_COOKIE_NAME);
   return res;
 }

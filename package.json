@@ -31,6 +31,7 @@
     "ci:web-feature-flags": "node scripts/ci/check-web-feature-flags.mjs",
     "ci:flag-parity": "node scripts/ci/check-flag-parity.mjs",
     "ci:admin-svc-render": "node scripts/ci/check-admin-svc-helm-render.mjs",
+    "ci:platform-admin-cf-access": "node scripts/ci/check-platform-admin-cf-access.mjs",
     "ci:security-validate": "bash scripts/ci/security-validate.sh",
     "ci:release-manifest": "node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json",
     "ci:smoke": "bash scripts/smoke/smoke-all.sh",

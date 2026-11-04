@@ -194,6 +194,15 @@ jobs:
       - name: admin-svc render gate self-test
         run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
 
+      # Red team 4 Nov 2026 (S5): production platform-admin must enforce
+      # Cloudflare Access, and staging must label itself staging (readiness
+      # treats an unset deploy env as production).
+      - name: platform-admin Cloudflare Access gate
+        run: pnpm ci:platform-admin-cf-access
+
+      - name: platform-admin Cloudflare Access gate self-test
+        run: node --test scripts/ci/__tests__/check-platform-admin-cf-access.test.mjs
+
       # IX03: ai-svc and tutor-svc pods must mount aivo-enterprise-flags
       # non-optionally in production AND staging, with
       # AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS a valid enabled boolean. Both
