@@ -141,7 +141,10 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
     await click(q(container, "compass-undo"));
     await click(cardOf("wake"));
     await click(cardOf("eat"));
-    await click([...container.querySelectorAll("button")].at(-1)!);
+    const submit = [...container.querySelectorAll("button")].at(-1)!;
+    const checks = [...comp.querySelectorAll("button")].filter((btn) => btn.textContent === submit.textContent);
+    expect(checks).toHaveLength(1);
+    await click(submit);
     expect(onRespond).toHaveBeenCalledWith({ order: ["wake", "eat"] });
   });
 

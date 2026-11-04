@@ -16,8 +16,8 @@
 #                             reaches solve-together and offers lesson-next.
 #                             Unscored check-in/reflect chips take the first tap.
 #   • lesson-speak-attest   — the speak step's say-it-aloud attestation
-#   • lesson-scene-attest   — the scene fallback's one action (an honest EMPTY
-#                             submission; the retry branch taps it again)
+#   • lesson-scene-attest   — an unscored scene's acknowledgement (answer kind
+#                             "none"); the retry branch taps it again
 #   • lesson-move           — the move step's tap counter
 # Each iteration taps whichever control the current step offers (all optional)
 # and the loop stops as soon as the shell reports the SERVER-confirmed
@@ -359,13 +359,10 @@ tags:
                 id: "lesson-speak-attest"
                 optional: true
                 retryTapIfNoChange: false
-            # Scene-backed steps whose manipulation needs the full Stage
-            # (ADR-003 §3). Run 33578612440 dead-ended on the "band-balance"
-            # practice step because the values-kind fallback offered no
-            # control at all; the card's one action now submits an honest
-            # EMPTY scene response (never the key), so the server ladder
-            # decides: wrong #1 → hint, wrong #2 → solve-together → advance.
-            # The same id sits on unscored acknowledgements.
+            # Unscored scene acknowledgements (answer kind "none"). Every
+            # seed scene has a native renderer (P7StepActivity.test.tsx), so
+            # the Stage-only fallback, which offers Save & exit and never
+            # submits a scored answer, is not on this walk.
             - tapOn:
                 id: "lesson-scene-attest"
                 optional: true

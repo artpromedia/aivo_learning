@@ -54,8 +54,8 @@ export function TeamBrainSection({
           </span>
         </div>
         <p className="mt-1.5 text-xs text-muted">
-          The role-scoped Learning Brain summary isn&apos;t available yet. You&apos;ll see the
-          profile&apos;s classroom effects here once it is — never raw assessment answers.
+          The role-scoped Learning Brain summary isn&apos;t available for this learner. It shows the
+          profile&apos;s classroom effects, never raw assessment answers.
         </p>
       </Card>
     );

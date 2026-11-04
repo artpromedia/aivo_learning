@@ -6,12 +6,14 @@
  * The server says which topics the learner's school offers, the consent mode
  * its reviewed policy requires and the current decision; this control only
  * records the parent's choice against the policy version it was shown.
- * Not live yet ⇒ a calm "not available yet" line: these topics stay off.
+ * Until the routes ship (WHOLE_LEARNER_POLICY_API_SHIPPED) or whenever the
+ * API answers not-live, the section renders nothing: the topics stay off.
  */
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
+  WHOLE_LEARNER_POLICY_API_SHIPPED,
   getWholeLearnerConsents,
   isWholeLearnerPolicyNotLive,
   setWholeLearnerConsent,
@@ -20,7 +22,11 @@ import {
 
 type Load = { kind: "loading" } | { kind: "notLive" } | { kind: "error" } | { kind: "ready"; topics: WholeLearnerTopicConsent[] };
 
-export function WholeLearnerConsentSection({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
+export function WholeLearnerConsentSection(props: { learnerId: string; learnerName: string }) {
+  return WHOLE_LEARNER_POLICY_API_SHIPPED ? <WholeLearnerConsentControls {...props} /> : null;
+}
+
+function WholeLearnerConsentControls({ learnerId, learnerName }: { learnerId: string; learnerName: string }) {
   const t = useTranslations("parent.privacy.wholeLearner");
   const [state, setState] = React.useState<Load>({ kind: "loading" });
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -50,6 +56,7 @@ export function WholeLearnerConsentSection({ learnerId, learnerName }: { learner
   const offered = state.kind === "ready" ? state.topics.filter((c) => c.offered) : [];
   const notOffered = state.kind === "ready" ? state.topics.filter((c) => !c.offered) : [];
 
+  if (state.kind === "notLive") return null;
   return (
     <section className="mt-3 rounded-lg border border-subtle bg-surface p-3" aria-labelledby={`wl-${learnerId}`} data-testid={`wl-consent-${learnerId}`}>
       <h3 id={`wl-${learnerId}`} className="text-sm font-bold text-ink">
@@ -57,7 +64,6 @@ export function WholeLearnerConsentSection({ learnerId, learnerName }: { learner
       </h3>
       <p className="mt-0.5 text-xs leading-relaxed text-muted">{t("intro", { name: learnerName })}</p>
       {state.kind === "loading" ? <p className="mt-2 text-xs text-muted">{t("loading")}</p> : null}
-      {state.kind === "notLive" ? <p className="mt-2 text-xs text-ink-2" data-testid={`wl-not-live-${learnerId}`}>{t("notLive", { name: learnerName })}</p> : null}
       {state.kind === "error" ? (
         <p className="mt-2 text-xs text-ink-2">
           {t("error")}{" "}

@@ -171,7 +171,7 @@ describe("RequestChangeWizard — honest no-endpoint review step", () => {
 
   it("never fakes a submit: the no-endpoint notice renders and no send-to-team control exists", async () => {
     await toReview();
-    expect(text()).toContain("Online sending isn't available yet");
+    expect(text()).toContain("Online sending is unavailable");
     expect(text()).toContain("we won't pretend it did");
     const buttons = [...container!.querySelectorAll("button")].map((b) => b.textContent ?? "");
     expect(buttons.some((b) => /send to the team/i.test(b))).toBe(false);

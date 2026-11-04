@@ -294,10 +294,8 @@ export function ChronoSequenceSurface({ step, onRespond, submissionPending, t, v
         register={variant?.register ?? registerFallbackForContentBand("k5")}
         items={items}
         order={order}
-        acceptedOrders={[]}
         onOrderChange={setOrder}
         singleSwitch={variant?.singleSwitch}
-        showCheck={false}
       />
       <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ order: order.map((id) => events[Number(id.split(":")[0])] ?? id) })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
@@ -353,10 +351,8 @@ export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant
         register={variant?.register ?? registerFallbackForContentBand("k5")}
         items={nodes.map((node) => ({ id: node.id, label: node.label }))}
         order={order}
-        acceptedOrders={[]}
         onOrderChange={setOrder}
         singleSwitch={variant?.singleSwitch}
-        showCheck={false}
       />
       {p.textSteps && p.textSteps.length > 0 && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) && (
         <View testID="atlas-text-steps">
@@ -478,10 +474,8 @@ export function CompassSeqSurface({ step, onRespond, submissionPending, t, varia
         register={variant?.register ?? registerFallbackForContentBand("k5")}
         items={items}
         order={placed}
-        acceptedOrders={[]}
         onOrderChange={setPlaced}
         singleSwitch={variant?.singleSwitch}
-        showCheck={false}
         initiallySelected={false}
       />
       <View style={s.rowWrap}>
