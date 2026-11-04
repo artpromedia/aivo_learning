@@ -535,7 +535,7 @@
       "workflowId": 299518286,
       "events": ["push", "schedule", "workflow_dispatch"],
       "shaBinding": "head_sha",
-      "requiredJobs": ["api-e2e", "learning-loop", "lms-passback", "ix03-journeys"]
+      "requiredJobs": ["api-e2e", "api-lanes", "learning-loop", "lms-passback", "ix03-journeys"]
     },
     {
       "id": "e2e-realinfra",
