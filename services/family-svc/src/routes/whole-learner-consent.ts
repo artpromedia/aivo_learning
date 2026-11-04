@@ -51,7 +51,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { errorResponse, passthroughObject } from "./schemas.js";
+import { passthroughObject } from "./schemas.js";
 
 type FamilyDb = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -65,12 +65,14 @@ const schemaFor = (operationId: string, summary: string, extra: Record<string, u
   ...extra,
   response: {
     200: passthroughObject,
-    400: errorResponse,
-    401: errorResponse,
-    403: errorResponse,
-    404: errorResponse,
-    409: errorResponse,
-    503: errorResponse,
+    // Guardian routes answer the `{ error: { code, … } }` envelope; the
+    // internal route and the auth gate answer `{ error: string }`. Both pass.
+    400: passthroughObject,
+    401: passthroughObject,
+    403: passthroughObject,
+    404: passthroughObject,
+    409: passthroughObject,
+    503: passthroughObject,
   },
 });
 
@@ -195,8 +197,12 @@ async function isGuardianOf(db: FamilyDb, claims: AuthUser, learnerId: string): 
   }
 }
 
-function deny(reply: any, status: number, code: string, error: string, extra: Record<string, unknown> = {}) {
-  return reply.code(status).send({ error, code, ...extra });
+/**
+ * Guardian-route refusals use the programme error envelope the web client
+ * reads with `contractErrors`: `{ error: { code, message, retryable, ...details } }`.
+ */
+function deny(reply: any, status: number, code: string, message: string, extra: Record<string, unknown> = {}) {
+  return reply.code(status).send({ error: { code, message, retryable: status === 503, ...extra } });
 }
 
 export async function registerWholeLearnerConsentRoutes(app: any) {

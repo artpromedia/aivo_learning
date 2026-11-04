@@ -123,7 +123,7 @@ test("only the guardian of record may read or decide; others are refused and not
   for (const headers of [f.other, f.teacher]) {
     const get = await ctx.app.inject({ method: "GET", url: url(f.learnerId), headers });
     assert.equal(get.statusCode, 403);
-    assert.equal(get.json().code, "consent.guardian_required");
+    assert.equal(get.json().error.code, "consent.guardian_required");
     const put = await ctx.app.inject({ method: "PUT", url: url(f.learnerId), headers, payload: { topic: "feelings_checkin", granted: true, policyVersion: POLICY_V1 } });
     assert.equal(put.statusCode, 403);
   }
@@ -139,16 +139,16 @@ test("grant → granted (audited); a stale or unoffered decision is refused; a r
   const f = await family();
   const stale = await ctx.app.inject({ method: "PUT", url: url(f.learnerId), headers: f.parent, payload: { topic: "feelings_checkin", granted: true, policyVersion: randomUUID() } });
   assert.equal(stale.statusCode, 409);
-  assert.equal(stale.json().code, "consent.policy_version_stale");
-  assert.equal(stale.json().policyVersion, POLICY_V1);
+  assert.equal(stale.json().error.code, "consent.policy_version_stale");
+  assert.equal(stale.json().error.policyVersion, POLICY_V1);
 
   const notOffered = await ctx.app.inject({ method: "PUT", url: url(f.learnerId), headers: f.parent, payload: { topic: "mental_health_literacy", granted: true, policyVersion: POLICY_V1 } });
   assert.equal(notOffered.statusCode, 409);
-  assert.equal(notOffered.json().code, "consent.not_required");
+  assert.equal(notOffered.json().error.code, "consent.not_required");
 
   const unknown = await ctx.app.inject({ method: "PUT", url: url(f.learnerId), headers: f.parent, payload: { topic: "astrology", granted: true, policyVersion: POLICY_V1 } });
   assert.equal(unknown.statusCode, 400);
-  assert.equal(unknown.json().code, "consent.unknown_topic");
+  assert.equal(unknown.json().error.code, "consent.unknown_topic");
 
   const ok = await ctx.app.inject({ method: "PUT", url: url(f.learnerId), headers: f.parent, payload: { topic: "feelings_checkin", granted: true, policyVersion: POLICY_V1 } });
   assert.equal(ok.statusCode, 200, ok.body);

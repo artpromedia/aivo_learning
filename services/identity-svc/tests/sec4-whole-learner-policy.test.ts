@@ -204,12 +204,12 @@ test("two-person rule: proposal → self-approval refused → second admin needs
   // A second proposal while one is pending is a conflict.
   const second = await inject("POST", `${PATH}/proposals`, { ...d.bob.headers, "x-step-up-token": await d.bob.stepUp() }, proposal());
   assert.equal(second.statusCode, 409);
-  assert.equal(second.json().code, "policy.version_conflict");
+  assert.equal(second.json().error.code, "policy.version_conflict");
 
   // The proposer cannot approve their own proposal, even with a step-up.
   const self = await inject("POST", `${PATH}/proposals/${p.id}/approve`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, { approverName: "Alice" });
   assert.equal(self.statusCode, 403, self.body);
-  assert.equal(self.json().code, "policy.same_approver");
+  assert.equal(self.json().error.code, "policy.same_approver");
   assert.equal(await setting(d.tenantId), undefined);
 
   // A different admin without a step-up is refused.
@@ -262,21 +262,21 @@ test("a proposal looser than the legal floor is refused with the rule and its ci
   });
   const res = await inject("POST", `${PATH}/proposals`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, looser);
   assert.equal(res.statusCode, 422, res.body);
-  assert.equal(res.json().code, "policy.looser_than_floor");
-  assert.equal(res.json().topic, "feelings_checkin");
-  assert.equal(res.json().citation.authority, "PPRA");
+  assert.equal(res.json().error.code, "policy.looser_than_floor");
+  assert.equal(res.json().error.topic, "feelings_checkin");
+  assert.equal(res.json().error.citation.authority, "PPRA");
 
   const notAllowed = proposal({
     topics: [{ topic: "substance_use", enabled: true, gradeBands: ["g912"], consentMode: "parent_opt_in_separate", noticeLeadDays: 30 }],
   });
   const res2 = await inject("POST", `${PATH}/proposals`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, notAllowed);
   assert.equal(res2.statusCode, 422);
-  assert.equal(res2.json().code, "policy.looser_than_floor");
+  assert.equal(res2.json().error.code, "policy.looser_than_floor");
 
   const noCrisis = proposal({ crisisProtocol: null });
   const res3 = await inject("POST", `${PATH}/proposals`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, noCrisis);
   assert.equal(res3.statusCode, 422);
-  assert.equal(res3.json().code, "policy.crisis_protocol_required");
+  assert.equal(res3.json().error.code, "policy.crisis_protocol_required");
 });
 
 test("a new version keeps an unchanged topic's consent binding, re-binds a changed one; revoke turns everything off", { skip: SKIP }, async () => {
@@ -307,7 +307,7 @@ test("a new version keeps an unchanged topic's consent binding, re-binds a chang
   // Rejecting needs a different admin too.
   const third = (await inject("POST", `${PATH}/proposals`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, proposal())).json();
   const selfReject = await inject("POST", `${PATH}/proposals/${third.id}/reject`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, { approverName: "Alice" });
-  assert.equal(selfReject.json().code, "policy.same_approver");
+  assert.equal(selfReject.json().error.code, "policy.same_approver");
   const rejected = await inject("POST", `${PATH}/proposals/${third.id}/reject`, { ...d.bob.headers, "x-step-up-token": await d.bob.stepUp() }, { approverName: "Bob", reason: "Not this term" });
   assert.equal(rejected.statusCode, 200);
   assert.equal(rejected.json().state, "rejected");
@@ -330,7 +330,7 @@ test("a self-registered district awaiting verification cannot adopt a policy", {
   await ctx.db.update(ctx.dbm.tenants).set({ verificationStatus: "pending" } as any).where(ctx.orm.eq(ctx.dbm.tenants.id, d.tenantId));
   const res = await inject("POST", `${PATH}/proposals`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, proposal());
   assert.equal(res.statusCode, 403, res.body);
-  assert.equal(res.json().code, "tenant_verification_pending");
+  assert.equal(res.json().error.code, "tenant_verification_pending");
   assert.equal((await inject("GET", PATH, d.alice.headers)).json().pending, null);
 });
 
@@ -346,7 +346,7 @@ test("an impersonated session and a non-district-admin cannot propose", { skip: 
   } as any);
   const res = await inject("POST", `${PATH}/proposals`, { authorization: `Bearer ${imp}`, "content-type": "application/json", "x-step-up-token": await d.alice.stepUp() }, proposal());
   assert.equal(res.statusCode, 403);
-  assert.equal(res.json().code, "policy.impersonation_refused");
+  assert.equal(res.json().error.code, "policy.impersonation_refused");
 
   // A sponsor-org admin reaches the district console but cannot adopt this policy.
   const [ngo] = await ctx.db
@@ -356,5 +356,5 @@ test("an impersonated session and a non-district-admin cannot propose", { skip: 
   const ngoBearer = await ctx.signJWT({ sub: ngo.id, role: "NONPROFIT_ADMIN", tenantId: d.tenantId, token_use: "access", sid: SID } as any);
   const ngoRes = await inject("POST", `${PATH}/proposals`, { authorization: `Bearer ${ngoBearer}`, "content-type": "application/json" }, proposal());
   assert.equal(ngoRes.statusCode, 403);
-  assert.equal(ngoRes.json().code, "policy.district_admin_required");
+  assert.equal(ngoRes.json().error.code, "policy.district_admin_required");
 });

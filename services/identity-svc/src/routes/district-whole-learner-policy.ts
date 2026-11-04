@@ -92,14 +92,21 @@ interface CrisisProtocol {
 
 type Refusal = { status: number; body: Record<string, unknown> };
 
-const refuse = (status: number, code: string, error: string, extra: Record<string, unknown> = {}): Refusal => ({
+/**
+ * Typed refusals use the programme error envelope the web client reads with
+ * `contractErrors` (`{ error: { code, message, retryable, ...details } }`),
+ * so a screen can branch on `policy.*` codes. The step-up refusal keeps the
+ * shared requireStepUp shape (`{ error, code: "STEP_UP_REQUIRED", scope }`),
+ * which the client maps to STEP_UP_REQUIRED.
+ */
+const refuse = (status: number, code: string, message: string, extra: Record<string, unknown> = {}): Refusal => ({
   status,
-  body: { error, code, ...extra },
+  body: { error: { code, message, retryable: false, ...extra } },
 });
 
 class PolicyRefusal extends Error {
   constructor(readonly refusal: Refusal) {
-    super(String(refusal.body.code));
+    super(String((refusal.body.error as { code?: unknown } | undefined)?.code ?? "policy_refusal"));
   }
 }
 
@@ -528,7 +535,8 @@ export async function registerDistrictWholeLearnerPolicyRoutes(app: FastifyInsta
         const { jurisdiction, tenant } = await tenantJurisdiction(tx, tenantId);
         // SEC-4: a self-registered district awaiting verification adopts nothing.
         if (tenant?.verificationStatus !== "verified") {
-          throw new PolicyRefusal({ status: 403, body: tenantVerificationRefusal(tenant?.verificationStatus ?? null) });
+          const v = tenantVerificationRefusal(tenant?.verificationStatus ?? null);
+          throw new PolicyRefusal(refuse(403, v.code, v.error, { verificationStatus: v.verificationStatus }));
         }
         if (!jurisdiction) {
           throw new PolicyRefusal(refuse(409, "policy.jurisdiction_unknown", "The district's jurisdiction is not on record; nothing sensitive can be offered"));
