@@ -20,6 +20,7 @@ import { timingSafeEqual } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { auditEvents, appendAudit, rosterEntityLinks, users } from "@aivo/db";
+import { isTenantVerified } from "@aivo/db";
 import {
   applyUserUpsert,
   applyUserDeactivate,
@@ -165,6 +166,20 @@ async function upsertStudentRecord(
     return { ok: true, userId: result.user.id, deactivated: true };
   }
 
+  // SEC-4: an unverified (self-registered) tenant is never rostered into.
+  if (!(await isTenantVerified(db, tenantId))) {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId,
+      userId: null,
+      eventType: "ROSTER_STUDENT_SKIPPED_TENANT_UNVERIFIED",
+      resourceType: "user",
+      resourceId: null,
+      details: { provider: provider ?? null },
+      ipAddress: requestIp(req),
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+    return { ok: true, skipped: "tenant_verification_pending" };
+  }
   if (!(await hasLiveStudentDataConsent(db, tenantId))) {
     await appendAudit(db, "audit_events", auditEvents, {
       tenantId,

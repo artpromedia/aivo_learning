@@ -39,6 +39,7 @@ import { registerAffiliationRoutes } from "./routes/affiliation.js";
 import { registerInternalAffiliationRoutes } from "./routes/internal-affiliation.js";
 import { registerInternalSalesTenantRoutes } from "./routes/internal-sales-tenants.js";
 import { registerAdminRoutes } from "./routes/admin.js";
+import { registerTenantVerificationRoutes } from "./routes/admin-tenant-verification.js";
 import { registerPilotRoutes } from "./routes/pilots.js";
 import { registerParentRoutes } from "./routes/parents.js";
 import { registerStepUpRoutes, impersonationStepUpVerifier } from "./routes/step-up.js";
@@ -464,6 +465,8 @@ export async function buildApp() {
   registerInternalSalesTenantRoutes(app);
   await registerStepUpRoutes(app);
   await registerAdminRoutes(app);
+  // SEC-4: platform review queue for self-registered district / school tenants.
+  await registerTenantVerificationRoutes(app);
   // Sprint 1 (district pilot): platform-admin "Provision pilot" orchestration.
   await registerPilotRoutes(app);
   // Sprint 9: secure impersonation ("View As") with hardened audit. The step-up gate

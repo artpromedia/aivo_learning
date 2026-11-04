@@ -911,12 +911,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         DISTRICT_ADMIN: { type: "B2B_DISTRICT", name: `${name}'s District` },
       };
       const tenantSpec = TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
+      // SEC-4: a self-registered district / school tenant is UNVERIFIED until
+      // AIVO's platform review approves it (POST /api/admin/tenants/:tenantId/
+      // verification/approve). While pending it cannot hold learners or act
+      // as the school consent authority. A family tenant needs no review.
+      const selfRegisteredOrg = tenantSpec.type !== "B2C_FAMILY";
 
       const [tenant] = await db
         .insert(tenants)
         .values({
           name: tenantSpec.name,
           type: tenantSpec.type,
+          ...(selfRegisteredOrg ? { verificationStatus: "pending", verificationRequestedAt: new Date() } : {}),
         })
         .returning();
 
@@ -991,7 +997,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         eventType: "REGISTER",
         resourceType: "user",
         resourceId: user.id,
-        details: { role, email, tenantType: tenantSpec.type },
+        details: { role, email, tenantType: tenantSpec.type, verificationStatus: tenant.verificationStatus ?? "verified" },
         ipAddress:
           req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
         userAgent: (req.headers["user-agent"] as string) || null,
@@ -1005,6 +1011,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           role: user.role,
           tenantId: tenant.id,
         },
+        // SEC-4: "pending" for a self-registered district / school tenant
+        // until the platform review approves it; "verified" for a family.
+        tenantVerification: tenant.verificationStatus ?? "verified",
         accessToken,
       };
     },

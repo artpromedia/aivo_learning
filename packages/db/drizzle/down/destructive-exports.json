@@ -1,5 +1,19 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0384_tenant_verification": [
+    {
+      "table": "tenants",
+      "columns": [
+        "id",
+        "verification_status",
+        "verification_requested_at",
+        "verification_decided_at",
+        "verification_decided_by",
+        "verification_reason"
+      ],
+      "where": "verification_status <> 'verified' OR verification_decided_at IS NOT NULL"
+    }
+  ],
   "0383_whole_learner_district_policy": [
     {
       "table": "district_whole_learner_policies"

@@ -311,4 +311,29 @@ describeIf("IX04 tenant-svc LMS course links, enrollment and consent basis", () 
     expect(types.filter((t) => t === "LMS_STUDENT_DATA_CONSENT_REVOKED")).toHaveLength(1);
     current = null;
   });
+
+  it("SEC-4: a self-registered district awaiting verification cannot record a school consent basis; verification flips it", async () => {
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `SEC4 pending ${randomUUID().slice(0, 8)}`, type: "B2B_DISTRICT", verificationStatus: "pending" } as any)
+      .returning();
+    const admin = await newUser(tenant.id, "DISTRICT_ADMIN");
+    current = { actorId: admin.id, actorRole: "district_admin", tenant: { tenantId: tenant.id, role: "district_admin" }, requestId: "rq" };
+
+    const refused = await app.inject({ method: "PUT", url: "/api/lms/student-data-consent", payload: { basis: "ferpa_school_official" } });
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json().code).toBe("tenant_verification_pending");
+    expect((await db.select().from(tenantStudentDataConsent).where(eq(tenantStudentDataConsent.tenantId, tenant.id))).length).toBe(0);
+
+    // A rejected tenant is no consent authority either.
+    await db.update(tenants).set({ verificationStatus: "rejected" } as any).where(eq(tenants.id, tenant.id));
+    expect((await app.inject({ method: "PUT", url: "/api/lms/student-data-consent", payload: { basis: "ferpa_school_official" } })).statusCode).toBe(403);
+
+    // The platform review approves it (identity-svc writes the status): now it can.
+    await db.update(tenants).set({ verificationStatus: "verified" } as any).where(eq(tenants.id, tenant.id));
+    const ok = await app.inject({ method: "PUT", url: "/api/lms/student-data-consent", payload: { basis: "ferpa_school_official" } });
+    expect(ok.statusCode, ok.body).toBe(200);
+    expect(ok.json().live).toBe(true);
+    current = null;
+  });
 });

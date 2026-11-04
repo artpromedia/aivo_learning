@@ -94,3 +94,5 @@ export * from "./learner-lifecycle-inventory.js";
 // SEC-4: whole-learner (P8 health & SEL) district policy and parent-consent
 // rules shared by identity-svc, family-svc and learning-svc.
 export * from "./whole-learner-policy.js";
+// SEC-4: verification of self-registered district / school tenants.
+export * from "./tenant-verification.js";

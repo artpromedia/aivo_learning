@@ -303,6 +303,28 @@ test("an unknown learner is refused (no orphan consent rows)", { skip: SKIP }, a
   assert.equal((await rowsFor(ghost, "child_data_collection")).length, 0);
 });
 
+test("SEC-4: a district awaiting verification is no school consent authority; verification flips it", { skip: SKIP }, async () => {
+  const s = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db.update(s.tenants).set({ verificationStatus: "pending" } as any).where(eq(s.tenants.id, tenantA));
+  try {
+    const before = (await rowsFor(learnerB, "ai_personalization")).length;
+    const refused = await grant(P.districtAdminA, { subjectId: learnerB, consentType: "ai_personalization", granted: true });
+    assert.equal(refused.statusCode, 403, refused.body);
+    assert.equal(refused.json().code, "tenant_verification_pending");
+    const refusedSchool = await grant(P.schoolAdminA, { subjectId: learnerB, consentType: "ai_personalization", granted: true });
+    assert.equal(refusedSchool.json().code, "tenant_verification_pending");
+    assert.equal((await rowsFor(learnerB, "ai_personalization")).length, before, "nothing written");
+    // The guardian's own authority does not depend on the school's verification.
+    const guardian = await grant(P.parentB, { subjectId: learnerB, consentType: "ai_personalization", granted: false });
+    assert.equal(guardian.statusCode, 201, guardian.body);
+  } finally {
+    await db.update(s.tenants).set({ verificationStatus: "verified" } as any).where(eq(s.tenants.id, tenantA));
+  }
+  const ok = await grant(P.districtAdminA, { subjectId: learnerB, consentType: "ai_personalization", granted: true });
+  assert.equal(ok.statusCode, 201, ok.body);
+});
+
 test("SEC-4: whole-learner topic consent is family-svc's — this ledger refuses to record it, even from the guardian", { skip: SKIP }, async () => {
   for (const granted of [true, false]) {
     const res = await grant(P.parentA, { subjectId: learnerA, consentType: "whole_learner.feelings_checkin", granted, policyVersion: randomUUID() });

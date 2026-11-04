@@ -31,6 +31,7 @@ import {
   withoutTenantContext,
   type TenantTransaction,
 } from "@aivo/db";
+import { tenantVerificationRefusal, tenantVerificationStatus } from "@aivo/db";
 import {
   deriveContributionStatus,
   summariseVoices,
@@ -3176,6 +3177,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     }
     if (!isUuid(claims.tenantId)) {
       return reply.code(400).send({ error: "A tenant-scoped teacher is required to enroll" });
+    }
+    // SEC-4: a self-registered school tenant cannot hold learners until
+    // AIVO's platform review verifies it (the learners trigger refuses too).
+    const verification = await tenantVerificationStatus(db, claims.tenantId);
+    if (verification !== "verified") {
+      return reply.code(403).send(tenantVerificationRefusal(verification));
     }
     const body = (request.body || {}) as {
       learnerName?: string;

@@ -41,6 +41,7 @@ import {
   isWholeLearnerSensitiveTopic,
   revokedWholeLearnerSetting,
   tenants,
+  tenantVerificationRefusal,
   users,
   wholeLearnerPolicyPacks,
   WHOLE_LEARNER_POLICY_GRADE_BANDS,
@@ -524,7 +525,11 @@ export async function registerDistrictWholeLearnerPolicyRoutes(app: FastifyInsta
       const row = await db.transaction(async (tx: any) => {
         // Serialize proposals per district (version numbering, one pending).
         await tx.execute(sql`SELECT id FROM tenants WHERE id = ${tenantId}::uuid FOR UPDATE`);
-        const { jurisdiction } = await tenantJurisdiction(tx, tenantId);
+        const { jurisdiction, tenant } = await tenantJurisdiction(tx, tenantId);
+        // SEC-4: a self-registered district awaiting verification adopts nothing.
+        if (tenant?.verificationStatus !== "verified") {
+          throw new PolicyRefusal({ status: 403, body: tenantVerificationRefusal(tenant?.verificationStatus ?? null) });
+        }
         if (!jurisdiction) {
           throw new PolicyRefusal(refuse(409, "policy.jurisdiction_unknown", "The district's jurisdiction is not on record; nothing sensitive can be offered"));
         }

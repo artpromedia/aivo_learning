@@ -325,6 +325,15 @@ test("a new version keeps an unchanged topic's consent binding, re-binds a chang
   assert.equal((await audits(d.tenantId, "district.whole_learner_policy.revoked")).length, 1);
 });
 
+test("a self-registered district awaiting verification cannot adopt a policy", { skip: SKIP }, async () => {
+  const d = await district();
+  await ctx.db.update(ctx.dbm.tenants).set({ verificationStatus: "pending" } as any).where(ctx.orm.eq(ctx.dbm.tenants.id, d.tenantId));
+  const res = await inject("POST", `${PATH}/proposals`, { ...d.alice.headers, "x-step-up-token": await d.alice.stepUp() }, proposal());
+  assert.equal(res.statusCode, 403, res.body);
+  assert.equal(res.json().code, "tenant_verification_pending");
+  assert.equal((await inject("GET", PATH, d.alice.headers)).json().pending, null);
+});
+
 test("an impersonated session and a non-district-admin cannot propose", { skip: SKIP }, async () => {
   const d = await district();
   const imp = await ctx.signJWT({

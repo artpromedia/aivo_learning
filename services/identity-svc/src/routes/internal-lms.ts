@@ -32,6 +32,7 @@ import {
   tenants,
   users,
 } from "@aivo/db";
+import { isTenantVerified } from "@aivo/db";
 import { requireServiceToken } from "./internal-roster.js";
 import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
@@ -262,6 +263,10 @@ export async function linkLmsUser(db: any, b: LinkUserBody): Promise<LinkUserRes
   }
   // Consent gate FIRST — before any read-link or write (an existing learner
   // link is refused too once the basis is missing or revoked).
+  // SEC-4: an unverified (self-registered) tenant cannot link or create learners.
+  if (b.role === "LEARNER" && !(await isTenantVerified(db, b.tenantId))) {
+    throw new LinkRefusal(403, "tenant_verification_pending");
+  }
   if (b.role === "LEARNER" && !(await hasLiveStudentDataConsent(db, b.tenantId))) {
     throw new LinkRefusal(403, "consent_basis_missing");
   }

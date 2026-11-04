@@ -35,6 +35,16 @@ export const tenants = pgTable("tenants", {
   // sensitive is ever served.
   jurisdictionCountry: varchar("jurisdiction_country", { length: 2 }),
   jurisdictionSubdivision: varchar("jurisdiction_subdivision", { length: 6 }),
+  // SEC-4 (migration 0383): verification of SELF-REGISTERED district /
+  // school tenants. pending | verified | rejected. Existing and
+  // platform-provisioned tenants are `verified` (the default). A tenant that
+  // is not verified cannot hold learners (trigger on learners) or act as the
+  // school consent authority. Set by the platform review queue only.
+  verificationStatus: varchar("verification_status", { length: 16 }).default("verified").notNull(),
+  verificationRequestedAt: timestamp("verification_requested_at", { withTimezone: true }),
+  verificationDecidedAt: timestamp("verification_decided_at", { withTimezone: true }),
+  verificationDecidedBy: uuid("verification_decided_by"),
+  verificationReason: text("verification_reason"),
   suspendedAt: timestamp("suspended_at"),
   suspensionReason: text("suspension_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -10,6 +10,9 @@
  *                     and only for SCHOOL_OFFICIAL_CONSENT_TYPES;
  *   - district_admin  a learner in the admin's own tenant, and only for
  *                     SCHOOL_OFFICIAL_CONSENT_TYPES;
+ *   (both school roles only while their tenant is verified — SEC-4: a
+ *    self-registered district / school awaiting review is no consent
+ *    authority, 403 tenant_verification_pending);
  *   - platform_admin  with an explicit `x-support-reason` (audited by the
  *                     route).
  *
@@ -18,7 +21,7 @@
  * web BFF uses the separate x-service-token internal route.
  */
 import type { FastifyRequest } from "fastify";
-import { resolveLearnerAccess } from "@aivo/db";
+import { isTenantVerified, resolveLearnerAccess, TENANT_VERIFICATION_PENDING_CODE } from "@aivo/db";
 import type { Actor } from "../context.js";
 
 /**
@@ -106,6 +109,11 @@ export async function authorizeConsentWrite(
   }
   if (role === "school_admin" && !decision.relationships.includes("school_admin")) {
     return deny("learner_outside_school_scope");
+  }
+  // SEC-4: a district / school awaiting AIVO's verification (self-registered)
+  // cannot act as the school consent authority.
+  if (!(await isTenantVerified(db, learner.tenantId))) {
+    return deny(TENANT_VERIFICATION_PENDING_CODE);
   }
   return { allow: true, authority: "school_official", learnerTenantId: learner.tenantId };
 }

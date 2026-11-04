@@ -33,6 +33,7 @@ import {
   resolvePrincipalDisplayNames,
   toOperationReceiptWire,
 } from "@aivo/db";
+import { tenantVerificationRefusal, tenantVerificationStatus } from "@aivo/db";
 import { requireStepUp } from "./step-up.js";
 import {
   failClosedRead,
@@ -1283,6 +1284,11 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       const displayName = String(body.name || "").trim();
       if (!displayName) {
         return reply.status(400).send({ error: "name is required" });
+      }
+      // SEC-4: an unverified (self-registered) school tenant cannot hold learners.
+      const verification = await tenantVerificationStatus(db, req.tenantId);
+      if (verification !== "verified") {
+        return reply.status(403).send(tenantVerificationRefusal(verification));
       }
 
       const [placeholderParent] = await db

@@ -16,6 +16,7 @@ import {
   auditEvents,
   appendAudit,
 } from "@aivo/db";
+import { tenantVerificationRefusal, type TenantVerificationStatus } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import {
@@ -573,10 +574,16 @@ export async function registerUserRoutes(app: FastifyInstance) {
             type: tenants.type,
             licensingTier: tenants.licensingTier,
             seatLimit: tenants.seatLimit,
+            verificationStatus: tenants.verificationStatus,
           })
           .from(tenants)
           .where(eq(tenants.id, tenantId))
           .limit(1);
+        // SEC-4: a self-registered district / school tenant cannot hold
+        // learners until AIVO's platform review verifies it.
+        if (tenantRow && tenantRow.verificationStatus !== "verified") {
+          return reply.status(403).send(tenantVerificationRefusal(tenantRow.verificationStatus as TenantVerificationStatus));
+        }
         const tier =
           tenantRow?.licensingTier ||
           (tenantRow?.type === "B2C_FAMILY" ? "B2C_PARENT_PAY" : "B2B_SEAT_LICENSED");
