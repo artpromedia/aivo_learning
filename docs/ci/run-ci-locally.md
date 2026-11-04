@@ -11,14 +11,14 @@ changes, this page is wrong until it is re-read.
 
 | workflow | push trigger | what it runs |
 | --- | --- | --- |
-| `ci.yml` | `main`, `claude/**`, PRs | verify-static, verify-web-test (4 shards), verify-test, verify-build, six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval (non-main pushes only) |
-| `e2e.yml` | `main`, `claude/**`, PRs, nightly | api-lanes, ui-journeys (20 lanes), learning-loop, lms-passback, ix03-journeys |
-| `e2e-realinfra.yml` | `main`, `claude/**`, PRs, nightly | Playwright `tests/realinfra`, reports-svc artifact-store test, k6 smoke |
-| `gitleaks.yml` | `main`, `claude/**`, PRs | gitleaks |
+| `ci.yml` | `main`, PRs, `workflow_dispatch` | verify-static, verify-web-test (4 shards), verify-test, verify-build, six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval (non-main pushes only) |
+| `e2e.yml` | `main`, PRs, nightly, `workflow_dispatch` | api-lanes, ui-journeys (20 lanes), learning-loop, lms-passback, ix03-journeys |
+| `e2e-realinfra.yml` | `main`, PRs, nightly, `workflow_dispatch` | Playwright `tests/realinfra`, reports-svc artifact-store test, k6 smoke |
+| `gitleaks.yml` | `main`, PRs | gitleaks (required check `scan`) |
 | `security.yml` | `main`, PRs, weekly | gitleaks (again), trivy fs/config, kubeconform + kube-linter, actionlint + zizmor, syft SBOM |
 | `sbom-sign.yml` | `main`, PRs | syft, then keyless cosign (needs GitHub OIDC) |
 | `build-artifacts.yml` | `main` | GHCR image builds, Trivy image scan, live agent eval, release manifest (needs secrets) |
-| `mobile.yml` | `main`, `claude/**` when mobile/web paths change; PRs | mobile validate |
+| `mobile.yml` | `main` when mobile/web paths change; PRs | mobile validate |
 
 Deploy, rollback, release and drill workflows are dispatch- or schedule-only.
 `ci.yml` cancels an in-progress run for the same ref when a new push lands.
@@ -204,13 +204,19 @@ For a typical change, in this order, stopping at the first failure:
 5. The PostgreSQL-backed suite for any service whose schema or queries changed.
 6. The e2e lane that owns the route family you changed.
 
-## Where the Actions minutes go
+## Trigger policy (since 2026-11-04)
 
-- `ci.yml`, `e2e.yml`, `e2e-realinfra.yml`, `gitleaks.yml` and `mobile.yml`
-  all fire on every push to `claude/**` as well as `main`, so a working
-  branch push costs a full run. agent-eval runs only on non-main pushes.
-- gitleaks runs twice on a push to `main` (`gitleaks.yml` and `security.yml`);
-  dependency-review runs twice on a PR.
-
-Narrowing those triggers is a policy change, not a local-test problem, and is
-recorded here only so the trade-off is visible.
+- Pushes to working branches (`claude/**`, `devin/**`, anything but `main`)
+  start no workflow. A PR against `main` runs the full suite; `ci.yml`,
+  `e2e.yml` and `e2e-realinfra.yml` also accept `workflow_dispatch` for an
+  on-demand run of any branch. The ci.yml agent-eval job (the live pre-merge
+  gate) runs on such a dispatch; on `main` the exact-SHA evaluation belongs to
+  build-artifacts.
+- `dependency-review.yml` was removed: `security.yml` runs the identical
+  dependency-review job on every PR and feeds it into `security-gate`.
+- gitleaks still runs twice on a push to `main` and on PRs, because BOTH
+  `gitleaks / scan` and `Security & Supply-Chain / gitleaks` are required
+  status checks on `main` (`scripts/ci/check-branch-protection.mjs`
+  REQUIRED_CHECKS, mirrored in `docs/ops/branch-protection.md`). Removing one
+  needs the ruleset edited first; otherwise every PR waits on a check that
+  never reports.

@@ -8,7 +8,7 @@ name: E2E (API + UI journeys)
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
     branches: [main]
   # Nightly full run so the suite stays proven even on quiet days.

@@ -11,7 +11,7 @@ name: E2E real-infra (NATS/JetStream) + k6
 on:
   workflow_dispatch:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
     branches: [main]
   # Nightly full run so broker/object-storage behavior stays proven on quiet days.
