@@ -713,7 +713,7 @@ steps 5–7 are the repo's own governance doing its job, not obstacles.
    (legacy, read-only: `node infra/runpod/provision.mjs gpus|plan|status`)
 2. **Build and push the runtime images** (pin tags):
    ```bash
-   docker build --build-arg VLLM_TAG=<pin> -t <reg>/aivo-runtime-vllm:<tag> infra/runpod/serving/
+   docker build --build-arg VLLM_IMAGE=vllm/vllm-openai:<tag>@sha256:<digest> -t <reg>/aivo-runtime-vllm:<tag> infra/runpod/serving/
    docker build -t <reg>/aivo-runtime-balancer:<tag> infra/runpod/balancer/
    ```
    Put the vLLM image ref into `fleet.json` (`imageName`).

@@ -15,7 +15,7 @@
 # (https://source.android.com/docs/setup/start/requirements) plus repo's
 # python3/git needs. Ubuntu 22.04 is the AOSP-supported host baseline.
 
-FROM ubuntu:22.04
+FROM ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11
 
 ARG AOSP_TAG=android-15.0.0_r1
 ENV AOSP_TAG=${AOSP_TAG} \

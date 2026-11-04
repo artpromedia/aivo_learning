@@ -11,7 +11,7 @@
 # infra/rollouts/web-learner-rollout.yaml + infra/k8s).
 # =============================================================================
 
-FROM node:22-bookworm-slim AS base
+FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
 WORKDIR /app
@@ -34,7 +34,7 @@ ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN pnpm --filter @aivo/web build
 
 # --- runtime -----------------------------------------------------------------
-FROM node:22-bookworm-slim AS runner
+FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS runner
 # Exact-SHA identity: CI passes GIT_COMMIT (reusable-docker-build appends it;
 # web-image.yml passes it explicitly). /api/health exposes it as `sha`, which
 # the deploy-staging journey-evidence gate asserts against the deployed commit.

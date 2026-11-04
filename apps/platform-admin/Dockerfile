@@ -12,7 +12,7 @@
 # Listens on :3000 and serves the probe at /api/health.
 # =============================================================================
 
-FROM node:22-bookworm-slim AS base
+FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable && corepack prepare pnpm@10.26.1 --activate
 WORKDIR /app
@@ -30,7 +30,7 @@ ENV NODE_ENV=production
 RUN pnpm turbo build --filter=@aivo/platform-admin
 
 # --- runtime -----------------------------------------------------------------
-FROM node:22-bookworm-slim AS runner
+FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS runner
 ARG GIT_COMMIT=unknown
 # Apply Debian security updates to the base image; see apps/web/Dockerfile.
 RUN echo "security upgrade for ${GIT_COMMIT}" >/dev/null \
