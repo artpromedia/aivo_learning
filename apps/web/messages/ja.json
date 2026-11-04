@@ -32497,6 +32497,15 @@
       "neutral": "中性原子",
       "ion": "イオン",
       "periodicDescription": "{element}（{symbol}）、原子番号{atomicNumber}、周期{period}、族{group}；{trend}：{value}。",
+      "elementSummary": "{symbol}、{atomicNumber}、周期 {period}、族 {group}、{radius} pm",
+      "figures": {
+        "gasChamber": "体積チャンバー内の気体粒子",
+        "circuit": "3 つの抵抗を持つ回路",
+        "wave": "波長マーカー付きの波",
+        "collision": "衝突する 2 つのブロック",
+        "trajectory": "軌道の経路",
+        "outputTrend": "モデル出力の傾向"
+      },
       "tableView": "表表示",
       "bondingStateDescription": "中心原子は{central}、{ligands}との結合は{bonds}本、孤立電子対は{lone}組；{shape}、理想角は{angle}。",
       "valenceTally": "価電子：必要な{needed}個のうち{used}個を使用。",

@@ -122,7 +122,7 @@ export function PeriodicTableNative({
                     label={`${item.atomicNumber} ${item.symbol}`}
                     testID={`element-${item.atomicNumber}`}
                     selected={selected === item.atomicNumber}
-                    accessibilityLabel={`${item.symbol}, ${item.atomicNumber}, period ${item.period}, group ${item.group}, ${item.atomicRadiusPm} pm`}
+                    accessibilityLabel={t("elementSummary", { symbol: item.symbol, atomicNumber: item.atomicNumber, period: item.period, group: item.group, radius: item.atomicRadiusPm })}
                     accessibilityActions={[
                       { name: "left", label: t("directions.left") },
                       { name: "right", label: t("directions.right") },

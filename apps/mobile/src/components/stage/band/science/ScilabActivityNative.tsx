@@ -191,7 +191,7 @@ export function ScilabActivityNative({
         {presentationLevel === "NON_VERBAL" && <Text>{t("partnerNote")}</Text>}
       </View>
       <View testID={`scilab-family-visual-${modelId}`}>
-        <ModelVisual modelId={modelId} step={step} values={values} />
+        <ModelVisual modelId={modelId} step={step} values={values} t={t} />
       </View>
       <NativeScienceSim
         register={register}
@@ -361,10 +361,12 @@ function ModelVisual({
   modelId,
   step,
   values,
+  t,
 }: {
   modelId: string;
   step: number;
   values: Record<string, number>;
+  t: ReturnType<typeof useTranslations>;
 }) {
   const stroke = "currentColor";
   if (modelId === "ideal-gas") {
@@ -373,7 +375,7 @@ function ModelVisual({
     return (
       <Svg
         accessibilityRole="image"
-        accessibilityLabel="Gas particles in a volume chamber"
+        accessibilityLabel={t("figures.gasChamber")}
         viewBox="0 0 180 100"
         width="100%"
         height={110}
@@ -409,7 +411,7 @@ function ModelVisual({
     return (
       <Svg
         accessibilityRole="image"
-        accessibilityLabel="Circuit with three resistors"
+        accessibilityLabel={t("figures.circuit")}
         viewBox="0 0 180 90"
         width="100%"
         height={100}
@@ -429,7 +431,7 @@ function ModelVisual({
     return (
       <Svg
         accessibilityRole="image"
-        accessibilityLabel="Wave with wavelength marker"
+        accessibilityLabel={t("figures.wave")}
         viewBox="0 0 180 90"
         width="100%"
         height={100}
@@ -449,7 +451,7 @@ function ModelVisual({
     return (
       <Svg
         accessibilityRole="image"
-        accessibilityLabel="Two blocks in a collision"
+        accessibilityLabel={t("figures.collision")}
         viewBox="0 0 180 90"
         width="100%"
         height={100}
@@ -478,7 +480,7 @@ function ModelVisual({
     return (
       <Svg
         accessibilityRole="image"
-        accessibilityLabel="Trajectory path"
+        accessibilityLabel={t("figures.trajectory")}
         viewBox="0 0 180 90"
         width="100%"
         height={100}
@@ -501,7 +503,7 @@ function ModelVisual({
   return (
     <Svg
       accessibilityRole="image"
-      accessibilityLabel="Model output trend"
+      accessibilityLabel={t("figures.outputTrend")}
       viewBox="0 0 180 90"
       width="100%"
       height={100}

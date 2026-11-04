@@ -32497,6 +32497,15 @@
       "neutral": "متعادل ذرة",
       "ion": "أيون",
       "periodicDescription": "{element} ({symbol})، العدد الذري {atomicNumber}، الدورة {period}، المجموعة {group}؛ {trend}: {value}.",
+      "elementSummary": "{symbol}، {atomicNumber}، الدورة {period}، المجموعة {group}، {radius} بيكومتر",
+      "figures": {
+        "gasChamber": "جسيمات غاز داخل حجرة حجم",
+        "circuit": "دارة بثلاث مقاومات",
+        "wave": "موجة مع علامة الطول الموجي",
+        "collision": "كتلتان في تصادم",
+        "trajectory": "مسار القذيفة",
+        "outputTrend": "اتجاه مخرجات النموذج"
+      },
       "tableView": "جدول عرض",
       "bondingStateDescription": "{central} في المركز، و{bonds} روابط مع {ligands}، و{lone} أزواج منفردة؛ {shape}، والزاوية المثالية {angle}.",
       "valenceTally": "إلكترونات التكافؤ: استُخدم {used} من أصل {needed} مطلوب.",
