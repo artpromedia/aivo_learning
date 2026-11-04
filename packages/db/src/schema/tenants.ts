@@ -28,6 +28,13 @@ export const tenants = pgTable("tenants", {
   //     migration.
   authProvider: varchar("auth_provider", { length: 16 }).default("legacy").notNull(),
   status: varchar("status", { length: 20 }).default("active"),
+  // SEC-4 (migration 0382): the tenant's legal jurisdiction for sensitive
+  // whole-learner content — ISO 3166-1 alpha-2 country and optional ISO
+  // 3166-2 subdivision. Platform-set (verification review / platform
+  // admin), never by the district itself. NULL = unknown ⇒ nothing
+  // sensitive is ever served.
+  jurisdictionCountry: varchar("jurisdiction_country", { length: 2 }),
+  jurisdictionSubdivision: varchar("jurisdiction_subdivision", { length: 6 }),
   suspendedAt: timestamp("suspended_at"),
   suspensionReason: text("suspension_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -46,6 +46,7 @@ import { configureStepUpReplayStore } from "./services/step-up.js";
 import { registerImpersonationRoutes } from "./routes/impersonation.js";
 import { buildImpersonationDeps } from "./lib/impersonation-wiring.js";
 import { registerDistrictRoutes } from "./routes/district.js";
+import { registerDistrictWholeLearnerPolicyRoutes } from "./routes/district-whole-learner-policy.js";
 import { registerPublicBrandingRoutes } from "./routes/branding-public.js";
 import { registerDistrictAdminRoutes } from "./routes/district-admins.js";
 import { registerDistrictInvitationRoutes } from "./routes/district-invitations.js";
@@ -479,6 +480,9 @@ export async function buildApp() {
   // via the shared REQUIRE_DISTRICT_ADMIN_FLAG.
   registerDistrictTenantScope(app);
   await registerDistrictRoutes(app);
+  // SEC-4: the only writer of the whole-learner sensitive-content setting
+  // (step-up + a second district admin); the generic settings PUT refuses it.
+  await registerDistrictWholeLearnerPolicyRoutes(app);
   await registerPublicBrandingRoutes(app);
   await registerDistrictAdminRoutes(app);
   await registerDistrictInvitationRoutes(app);

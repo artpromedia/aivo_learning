@@ -123,13 +123,16 @@ function finalizeHooksArmed(): boolean {
  *
  * When `ADMIN_ENTERPRISE.STEP_UP_AUTH` is `false` the preHandler is a no-op
  * — this keeps the rollout gated and lets us land enforcement code ahead
- * of the flag flip.
+ * of the flag flip. `{ alwaysEnforce: true }` opts a route out of that
+ * rollout gate (the impersonation start precedent): the token is verified
+ * whatever the flag says. New governance-critical routes (the
+ * whole-learner sensitive-content policy, SEC-4) use it.
  */
-export function requireStepUp(scope: StepUpScope) {
+export function requireStepUp(scope: StepUpScope, options: { alwaysEnforce?: boolean } = {}) {
   return async function stepUpPreHandler(req: any, reply: any) {
     // Resolve the flag dynamically so operators can flip ADMIN_ENTERPRISE_STEP_UP_AUTH
     // without restarting the process (and so tests can enable the gate per-case).
-    if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) return; // flag-gated rollout
+    if (!options.alwaysEnforce && !loadAdminEnterpriseFlags().STEP_UP_AUTH) return; // flag-gated rollout
 
     const callerSub: string | undefined = req.user?.sub;
     if (!callerSub) {
