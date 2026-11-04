@@ -24,6 +24,7 @@ import {
   assertMfaKeyConfigured,
   registerAdminIpAllowlist,
   assertBootEnv,
+  trustedProxySetting,
 } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { registerAuthRoutes } from "./routes/auth.js";
@@ -275,8 +276,11 @@ export async function buildApp() {
     // Behind ingress-nginx + Cloudflare, request.ip would otherwise be
     // the proxy's address — collapsing all users into one rate-limit
     // bucket and triggering 429 storms on the parent dashboard. Trust
-    // X-Forwarded-For so request.ip resolves to the real client IP.
-    trustProxy: process.env.IDENTITY_TRUSTED_PROXY_CIDRS?.split(",").map(v => v.trim()).filter(Boolean) ?? false,
+    // X-Forwarded-For ONLY from the configured proxy ranges
+    // (IDENTITY_TRUSTED_PROXY_CIDRS, else TRUSTED_PROXY_CIDRS; unset →
+    // trust none; a trust-everyone range is refused in production) so
+    // request.ip resolves to the real client IP and nobody else can pick it.
+    trustProxy: trustedProxySetting("IDENTITY_TRUSTED_PROXY_CIDRS"),
     // Correlation (workstream 6): adopt the web bridge's x-request-id as
     // req.id so one id threads browser → bridge → this service's logs, and
     // the support reference (lib/support-ref.ts) hashes identically on both
@@ -344,7 +348,8 @@ export async function buildApp() {
   // rollout. Without REDIS_URL (dev, tests, single-pod) behavior is
   // identical to before: the plugin's in-memory store. connectTimeout +
   // maxRetriesPerRequest=1 follow the plugin's ioredis guidance so a Redis
-  // outage fails fast (the plugin skips the limiter rather than 500ing).
+  // outage fails fast; the store then falls back to a per-replica window
+  // (lib/rate-limit-options.ts) instead of 500ing or letting traffic through.
   const rateLimitRedis = process.env.REDIS_URL
     ? new IORedis(process.env.REDIS_URL, { connectTimeout: 500, maxRetriesPerRequest: 1 })
     : undefined;
@@ -361,7 +366,12 @@ export async function buildApp() {
   // Options (incl. the IX04 service-token exemption for /internal/lms/* and
   // /internal/roster/*) live in lib/rate-limit-options.ts so a test can pin
   // the exact limiter registered here.
-  await app.register(rateLimit, identityRateLimitOptions(rateLimitRedis) as any);
+  await app.register(
+    rateLimit,
+    identityRateLimitOptions(rateLimitRedis, undefined, (err) =>
+      logger.warn("rate_limit.store_degraded", { err: String(err) }),
+    ) as any,
+  );
 
   // Profile-photo upload pipeline: bound the request size to the avatar
   // limit (5 MB) so an oversized upload is rejected at the framework

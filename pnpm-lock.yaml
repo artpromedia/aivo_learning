@@ -1264,6 +1264,9 @@ importers:
       drizzle-orm:
         specifier: ^0.45.2
         version: 0.45.2(@electric-sql/pglite@0.2.17)(@opentelemetry/api@1.10.0)(gel@2.2.0)(postgres@3.4.9)
+      ioredis:
+        specifier: 5.10.1
+        version: 5.10.1
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
@@ -2196,6 +2199,9 @@ importers:
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
+      '@aivo/rate-limit':
+        specifier: workspace:*
+        version: link:../../packages/rate-limit
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security
@@ -2315,6 +2321,9 @@ importers:
       '@aivo/ops-alerts':
         specifier: workspace:*
         version: link:../../packages/ops-alerts
+      '@aivo/rate-limit':
+        specifier: workspace:*
+        version: link:../../packages/rate-limit
       '@aivo/scheduling':
         specifier: workspace:*
         version: link:../../packages/scheduling

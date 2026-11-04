@@ -7,7 +7,8 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
-import { assertBootEnv, corsPluginOptions, initKeys } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions, initKeys, trustedProxySetting } from "@aivo/security";
+import { closeRateLimitRedisOnShutdown, createRateLimitRedis } from "@aivo/rate-limit/fastify";
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerCollaborationRoutes } from "./routes/collaboration.js";
@@ -71,7 +72,8 @@ export async function buildApp() {
 
   const db = createDb(process.env.DATABASE_URL ?? "");
 
-  const app = Fastify({ logger: false });
+  // SEC-2: X-Forwarded-For is honoured only from TRUSTED_PROXY_CIDRS (unset → trust none).
+  const app = Fastify({ logger: false, trustProxy: trustedProxySetting("FAMILY_TRUSTED_PROXY_CIDRS") });
 
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "family-svc");
@@ -88,7 +90,15 @@ export async function buildApp() {
   // without making every user behind one web pod share one bucket
   // (Mobile E2E #588/#595; see lib/rate-limit.ts). Individual routes still
   // apply tighter caps.
-  await app.register(rateLimit, familyRateLimitOptions());
+  // Redis-backed and shared by every replica when REDIS_URL is set.
+  const rateLimitRedis = createRateLimitRedis();
+  closeRateLimitRedisOnShutdown(app, rateLimitRedis);
+  await app.register(
+    rateLimit,
+    familyRateLimitOptions(undefined, rateLimitRedis, (err) =>
+      logger.warn("rate_limit.store_degraded", { err: String(err) }),
+    ),
+  );
 
   await app.register(swagger, {
     openapi: {

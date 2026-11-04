@@ -2,7 +2,13 @@ import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { resolveCorsOrigins } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
-import { corsPluginOptions } from "@aivo/security";
+import { corsPluginOptions, trustedProxySetting, verifyJWT } from "@aivo/security";
+import {
+  closeRateLimitRedisOnShutdown,
+  createRateLimitRedis,
+  sharedRateLimitOptions,
+  type VerifyBearer,
+} from "@aivo/rate-limit/fastify";
 import { createDb } from "@aivo/db";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
@@ -27,18 +33,33 @@ export interface BuildAppOptions {
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: false });
+  // SEC-2: X-Forwarded-For is honoured only from TRUSTED_PROXY_CIDRS (unset → trust none).
+  const app = Fastify({ logger: false, trustProxy: trustedProxySetting("HOMEWORK_TRUSTED_PROXY_CIDRS") });
   registerObservabilityPlugin(app, "homework-svc");
   registerSafeErrorHandler(app, logger);
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
   // deny-all when unconfigured in production/staging (CorsConfigError on
   // wildcard/localhost/non-TLS entries), reflect only in dev.
   await app.register(cors, corsPluginOptions());
-  // Global rate limit, matching tutor-svc: 120 req / minute per IP. The OCR
-  // upload route accepts large base64 payloads, and session endpoints write
-  // rows per call — neither should be an unthrottled amplification surface
-  // just because the caller holds a valid token.
-  await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
+  // Global rate limit, matching tutor-svc: 120 req / minute per verified
+  // principal (client IP when unauthenticated). The OCR upload route accepts
+  // large base64 payloads, and session endpoints write rows per call —
+  // neither should be an unthrottled amplification surface just because the
+  // caller holds a valid token. Redis-backed and shared by every replica
+  // when REDIS_URL is set (SEC-2).
+  const rateLimitRedis = createRateLimitRedis();
+  closeRateLimitRedisOnShutdown(app, rateLimitRedis);
+  await app.register(
+    rateLimit,
+    sharedRateLimitOptions({
+      max: 120,
+      timeWindow: "1 minute",
+      verify: (async (token: string) => verifyJWT(token)) as unknown as VerifyBearer,
+      redis: rateLimitRedis,
+      nameSpace: "rl:homework-svc:",
+      onDegraded: (err) => logger.warn("rate_limit.store_degraded", { err: String(err) }),
+    }) as any,
+  );
   registerEnterpriseHealth(app, "homework-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "homework-svc" });
