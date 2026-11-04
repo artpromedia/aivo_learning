@@ -118,7 +118,7 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
           throwResult("createLearner", created.error);
         }
         learnerId = created.data.id;
-        pendingCreated = { key: created.data.firstName?.trim().toLowerCase() || key, learnerId };
+        pendingCreated = { key, learnerId };
       }
 
       const scope = affirmation.aiProcessingAllowed
