@@ -511,7 +511,10 @@ jobs:
   supersede-mobile-e2e:
     needs: [resolve, deploy, smoke-backend]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 5 → 55: the step below now also WAITS (bounded) for the cancelled runs
+    # to finish, because their fixture leases are only released by their own
+    # always() cleanup steps once they stop.
+    timeout-minutes: 55
     permissions:
       contents: read
       actions: write # gh run cancel (same-repo Mobile E2E runs superseded by this deployment)
@@ -524,11 +527,21 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Cancel superseded Mobile E2E runs
+      - name: Cancel superseded Mobile E2E runs (and wait for them to stop)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           SHA: ${{ needs.resolve.outputs.sha }}
+          # Bounded wait for a cancelled run to actually finish. GitHub
+          # acknowledges `gh run cancel` at once, but a lane that is mid-step
+          # can keep going: scheduled run 41768623738 ran its iPad smoke suite
+          # for 52 more minutes after Deploy — Staging #1089 cancelled it at
+          # 06:40Z, still holding the parent.language-preferences and
+          # learner.alpha.focus reader leases — journey-evidence's converge
+          # waited its 1200 s for them and failed (lease.exclusive), so the
+          # deployment lost its certification to a run it had already
+          # superseded. 45 min covers the longest device smoke lane.
+          SUPERSEDED_WAIT_SECONDS: "2700"
         run: |
           set -euo pipefail
           runs_file="${RUNNER_TEMP}/mobile-e2e-runs.json"
@@ -579,6 +592,30 @@ jobs:
               result="cancel command failed"
             fi
             echo "- Run ${run_id}: ${result} — ${reason}." >> "$GITHUB_STEP_SUMMARY"
+          done < "$ids_file"
+
+          # Certification must not start while a superseded run still holds
+          # fixture leases: wait until each one reports `completed` (its
+          # always() release steps have run by then). Past the bound we go on
+          # and the converge's own lease wait is the last line of defence.
+          deadline=$(( $(date +%s) + SUPERSEDED_WAIT_SECONDS ))
+          while IFS= read -r run_id; do
+            [ -n "$run_id" ] || continue
+            while :; do
+              status="$(gh run view "$run_id" --json status --jq .status 2>/dev/null || echo unknown)"
+              if [ "$status" = "completed" ]; then
+                echo "Superseded Mobile E2E run ${run_id} has finished."
+                echo "- Run ${run_id}: finished — its cleanup has released its fixture leases." >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+              if [ "$(date +%s)" -ge "$deadline" ]; then
+                echo "::warning::Superseded Mobile E2E run ${run_id} is still '${status}' after ${SUPERSEDED_WAIT_SECONDS}s; journey-evidence will rely on the fixture lease wait."
+                echo "- Run ${run_id}: still ${status} after ${SUPERSEDED_WAIT_SECONDS}s — journey-evidence falls back to its lease wait." >> "$GITHUB_STEP_SUMMARY"
+                break
+              fi
+              echo "Superseded Mobile E2E run ${run_id} is still ${status}; waiting 30 s (until $(date -u -d @"$deadline" +%H:%M:%SZ))."
+              sleep 30
+            done
           done < "$ids_file"
 
   # ---------------------------------------------------------------------------
