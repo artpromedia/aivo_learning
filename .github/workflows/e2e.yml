@@ -168,6 +168,27 @@ jobs:
       # cause: docs/e2e/teacher-locale-contamination-reproduction.md. run_id + run_attempt in
       # the namespace also keeps concurrent runs apart on any non-ephemeral runner, and the
       # scoped cleanup at the end of the job deletes ONLY this run's namespaces.
+      # Next's dev server keeps a webpack cache on disk (apps/web/.next/cache).
+      # In the old single job every later step inherited the cache the earlier
+      # steps had written, so the isolated journeys compiled warm; a lane on its
+      # own runner starts cold, pays every route's first compile (run
+      # 41783470601: /parent/sessions 39s, one small API route 40s, then Next's
+      # memory restart at 80% of its heap) and the parent-session-review lane
+      # timed out on a 60s cold-compile budget the warm step never needed.
+      # Each lane restores the cache its own previous run saved (~100 MB per
+      # lane; keyed by lane so a lane only ever warms its own route families)
+      # and saves it even when the lane fails, so the next run is warm either
+      # way. A cold first run after a lockfile change is still correct, only
+      # slower.
+      - name: Restore this lane's Next dev cache
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-dev-cache-api-lanes-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-dev-cache-api-lanes-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-dev-cache-api-lanes-
+
       - name: Negative RBAC + cross-tenant isolation suites (blocking)
         working-directory: e2e
         env:
@@ -297,6 +318,13 @@ jobs:
             e2e/state-manifest
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Save this lane's Next dev cache (warm the next run, even after a failure)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-dev-cache-api-lanes-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
 
       # Scoped, evidence-preserving cleanup: delete ONLY this run's PGlite namespaces
       # (the "${{ github.run_id }}-${{ github.run_attempt }}-" prefix is unique per run+attempt). Deliberately NOT
@@ -428,6 +456,27 @@ jobs:
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
+      # Next's dev server keeps a webpack cache on disk (apps/web/.next/cache).
+      # In the old single job every later step inherited the cache the earlier
+      # steps had written, so the isolated journeys compiled warm; a lane on its
+      # own runner starts cold, pays every route's first compile (run
+      # 41783470601: /parent/sessions 39s, one small API route 40s, then Next's
+      # memory restart at 80% of its heap) and the parent-session-review lane
+      # timed out on a 60s cold-compile budget the warm step never needed.
+      # Each lane restores the cache its own previous run saved (~100 MB per
+      # lane; keyed by lane so a lane only ever warms its own route families)
+      # and saves it even when the lane fails, so the next run is warm either
+      # way. A cold first run after a lockfile change is still correct, only
+      # slower.
+      - name: Restore this lane's Next dev cache
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-dev-cache-${{ matrix.id }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-dev-cache-${{ matrix.id }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-dev-cache-${{ matrix.id }}-
+
       - name: Install Chromium
         working-directory: e2e
         # --with-deps runs apt-get, which intermittently dies on the runner's
@@ -478,6 +527,13 @@ jobs:
             e2e/state-manifest
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Save this lane's Next dev cache (warm the next run, even after a failure)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-dev-cache-${{ matrix.id }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
 
       # Scoped, evidence-preserving cleanup: delete ONLY this run's PGlite namespaces
       # (the "${{ github.run_id }}-${{ github.run_attempt }}-" prefix is unique per run+attempt). Deliberately NOT
