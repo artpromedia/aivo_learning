@@ -17,6 +17,7 @@
 #   - helm, every component       each helm service with values-<env>-<svc>.yaml
 #                                 (SEC-2: must render a NetworkPolicy + ExternalSecret)
 #   - secret scoping gate         scripts/ci/check-secret-scoping.mjs
+#   - NetworkPolicy edge gate     scripts/ci/check-network-policy-edges.mjs
 #
 # Images are pinned to a dummy digest only so the fail-closed chart/overlay will
 # render; this script never contacts a cluster.
@@ -188,6 +189,13 @@ if node scripts/ci/check-secret-scoping.mjs >/dev/null 2>&1; then
   echo "  OK check-secret-scoping"
 else
   FAILURES+=("secret scoping gate failed (run: node scripts/ci/check-secret-scoping.mjs)")
+fi
+
+echo "### network-policy caller/callee edge gate (SEC-2: code-named edges = rendered allowances)"
+if node scripts/ci/check-network-policy-edges.mjs >/dev/null 2>&1; then
+  echo "  OK check-network-policy-edges"
+else
+  FAILURES+=("network-policy edge gate failed (run: node scripts/ci/check-network-policy-edges.mjs)")
 fi
 
 echo "### external-monitor ConfigMap in sync with its source script"

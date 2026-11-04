@@ -1656,6 +1656,16 @@ jobs:
           pnpm ci:secret-scoping
           pnpm ci:secret-scoping:test
 
+      # SEC-2 default-deny policies: every in-namespace caller/callee edge the
+      # code names (its *_SVC_URL reads) must be admitted/allowed by the
+      # RENDERED policies, and no allowance may outlive the code that needs
+      # it. Probes bypass NetworkPolicy, so a missing edge would ship green.
+      - name: NetworkPolicy caller/callee edge gate (self-test first, then gate, then unit tests)
+        run: |
+          pnpm ci:network-policy-edges:selftest
+          pnpm ci:network-policy-edges
+          pnpm ci:network-policy-edges:test
+
       # Model-serving manifests + RunPod deployment configs: no mutable tags,
       # no inline secrets, no secret values in refs, hardened pod posture.
       - name: Model-serving manifest + RunPod posture gate
