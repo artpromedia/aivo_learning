@@ -18,24 +18,30 @@ moderator inbox) are written down, never performed.
   whose stored token carries `imp`, so a re-mint can never produce a token
   without the impersonation claims.
 - The identity-svc impersonation token already expires at `imp_exp`, so no
-  path needs a fresh impersonation token. When it expires, `getSession()`
-  ends the impersonation: it restores the admin's own session from the
-  snapshot, tells identity-svc to stop (best effort), and writes an audit
-  row. The BFF answers the in-flight request with `401
-  IMPERSONATION_EXPIRED` instead of forwarding it as anyone.
+  path needs a fresh impersonation token. When it expires, `resolveSession()`
+  (behind both `getSession()` and `getActor()`) ends the impersonation:
+  it revokes the impersonation session id, restores the admin's own session
+  and writes an `impersonate.expired` audit row. The BFF answers the
+  in-flight request with `401 IMPERSONATION_EXPIRED`, and `getActor()`
+  returns no actor for it, instead of running it as anyone.
 - The session cookie written at impersonation start gets `maxAge =
   imp_exp - now`, and the sealed session carries `exp` = `imp_exp`, so the
   cookie cannot outlive the grant even if the restore path never runs.
+  The admin's own session waits in a separate restore cookie
+  (`aivo_impersonator`) that keeps the admin's session id and absolute
+  expiry, so restoring never extends the admin's login.
 - Read-only for the whole session: middleware refuses every non-safe
   method while the session is impersonating, except stop and sign-out. This
   covers the BFF, the web's own API routes and server actions in one place.
   `getActor()` also marks the actor as impersonated so route code can check.
 
 **Session lifetime and revocation (S6).**
-- The sealed session gains `sid` (random), `iat`, an absolute expiry
-  (`exp`, 12 hours by default, `AIVO_SESSION_ABSOLUTE_TTL_SECONDS`) and an
-  idle timeout (`AIVO_SESSION_IDLE_TTL_SECONDS`, 2 hours) tracked by a
-  `lastSeen` stamp that is refreshed at most every 5 minutes.
+- The sealed session gains `sid` (random), `iat`, an absolute expiry and
+  an idle timeout tracked by a `lst` stamp refreshed at most every 5
+  minutes. Staff and admin roles: 12 hours absolute, 2 hours idle. Family
+  and learner roles: 7 days absolute (the old cookie lifetime), 3 days idle.
+  `AIVO_STAFF_SESSION_*_TTL_SECONDS` and `AIVO_SESSION_*_TTL_SECONDS` can
+  only shorten these.
 - Revocation: a store keyed by session id and by user (`revoked_before`
   watermark). Redis when `REDIS_URL` is set, memory otherwise, fail closed
   in production when Redis is configured but unreachable. `getSession()`
@@ -45,9 +51,10 @@ moderator inbox) are written down, never performed.
   `revokeUserSessions(userId)` from its sign-out path and exposes an
   internal endpoint (`POST /api/internal/sessions/revoke`, internal token)
   that identity-svc calls on those three events.
-- Cookies sealed before this change have no `sid`. They are accepted for one
-  absolute TTL from deploy (their `iat` is checked against the absolute
-  limit) and are then refused, so nobody is signed out at deploy time.
+- Cookies sealed before this change have no `sid`. They are accepted only
+  while their own `iat` is within the role's absolute limit and are
+  upgraded in place on first use. Family sessions therefore survive the
+  deploy; staff sessions older than 12 hours sign in again.
 - Clerk sessions keep their own re-verification; they get the same
   `sid`, expiry and revocation checks on top.
 
@@ -57,8 +64,10 @@ moderator inbox) are written down, never performed.
   verified Access assertion. Audit code reads only that value.
 - `/api/readiness` reports not-ready in production when enforcement is off.
 - A CI check fails when the production overlay does not set
-  `CF_ACCESS_ENFORCE: "true"`. The production overlay is prepared with the
-  patch; turning it on is the operator's step after `CF_ACCESS_AUD` exists.
+  `CF_ACCESS_ENFORCE: "true"`. The production overlay carries the patch.
+  Merge precondition for the operator: the Access application exists and
+  `CF_ACCESS_AUD` is delivered before the next production deploy, otherwise
+  the new pods stay unready and the rollout holds on the old ReplicaSet.
 
 **Open redirect (P1 #2).** One shared `safeNextPath()` in platform-admin
 with the same rules as web's `lti/session` route (no `//`, no `\`, no
