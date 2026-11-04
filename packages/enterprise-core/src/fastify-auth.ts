@@ -78,6 +78,12 @@ export type ServiceIdentityResolver = (
 export interface EnterpriseAuthOptions {
   /** Service name written into `RequestContext.sourceService`. */
   sourceService: string;
+  /**
+   * Audience the default verifier requires on user bearer tokens (red team
+   * 2026-11-04, SEC-2), passed to @aivo/security `verifyJWT`. Defaults to
+   * `aivo:<sourceService>`, i.e. `serviceAudience(sourceService)`.
+   */
+  audience?: string;
   /** Routes the hook skips (e.g. `/healthz`, `/metrics`). */
   skipPaths?: string[];
   /**
@@ -159,7 +165,12 @@ async function loadServiceIdentityResolver(): Promise<ServiceIdentityResolver | 
   return null;
 }
 
-async function loadSecurityVerifier(): Promise<
+/** `aivo:<service>` — mirrors @aivo/security `serviceAudience`. */
+export function enterpriseAuthAudience(options: EnterpriseAuthOptions): string {
+  return options.audience ?? `aivo:${options.sourceService}`;
+}
+
+async function loadSecurityVerifier(audience: string): Promise<
   | ((
       token: string,
       request?: { method: string; path: string; service: string },
@@ -182,6 +193,7 @@ async function loadSecurityVerifier(): Promise<
       ) => {
         const result = await verifyJWT<Record<string, unknown>>(token, {
           impersonationRequest: context,
+          audience,
         });
         return (result ?? {}) as Record<string, unknown>;
       };
@@ -277,7 +289,9 @@ export function registerEnterpriseAuthHook(
 
       if (token) {
         const verifier =
-          options.verify ?? cachedVerifier ?? (await loadSecurityVerifier());
+          options.verify ??
+          cachedVerifier ??
+          (await loadSecurityVerifier(enterpriseAuthAudience(options)));
         if (verifier && !options.verify) cachedVerifier = verifier;
         if (verifier) {
           try {

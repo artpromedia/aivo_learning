@@ -35,6 +35,7 @@ import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
 import { provisionTenantEntitlement } from "../lib/provision-tenant.js";
 import { adminCreateSubscriptionSchema } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const log = createLogger("billing-svc.admin-subscriptions");
 
@@ -51,7 +52,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
   }
   let user: JWTPayload;
   try {
-    user = await verifyJWT(auth.slice(7));
+    user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

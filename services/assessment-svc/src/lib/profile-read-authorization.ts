@@ -84,6 +84,7 @@ import {
   type OmittedGroup,
 } from "@aivo/aivo-intelligence-contracts";
 import { emitAssessmentAudit } from "./audit.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 /* ------------------------------ Vocabulary ----------------------------- */
 
@@ -653,7 +654,7 @@ export async function authenticateProfileCaller(req: FastifyRequest, reply: Fast
     return null;
   }
   try {
-    return await verifyJWT(auth.slice(7));
+    return await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

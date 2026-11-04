@@ -18,6 +18,7 @@ import {
   getTutorsCurriculumLearnerByLearnerIdActiveSchema,
   deleteTutorsCurriculumByIdSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -131,13 +132,13 @@ async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> 
     const match = cookieHeader.match(/access_token=([^;]+)/);
     if (!match) return null;
     try {
-      return await verifyJWT(match[1]);
+      return await verifyJWT(match[1], { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
   }
   try {
-    return await verifyJWT(authHeader.slice(7));
+    return await verifyJWT(authHeader.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return null;
   }

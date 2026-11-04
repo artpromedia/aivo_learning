@@ -15,6 +15,7 @@
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DEV_TOKEN = "aivo-internal-dev-token";
@@ -82,7 +83,7 @@ export async function requireAuth(req: FastifyRequest, reply: FastifyReply): Pro
   const bearer = extractBearer(req);
   if (bearer) {
     try {
-      const payload = (await verifyJWT(bearer)) as JWTPayload;
+      const payload = (await verifyJWT(bearer, { audience: BEARER_AUDIENCE })) as JWTPayload;
       if (payload?.sub) {
         req.auth = {
           sub: payload.sub,

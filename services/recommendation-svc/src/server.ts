@@ -27,6 +27,7 @@ import { retryFailedNotificationDeliveriesOnce } from "./services/notification-r
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
 import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("recommendation-svc");
 const SERVICE_NAME = "recommendation-svc";
@@ -75,7 +76,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
               }
               try {
                 const { verifyJWT } = await import("@aivo/security");
-                return (await verifyJWT(token)) as Record<string, unknown>;
+                return (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
               } catch {
                 return null;
               }

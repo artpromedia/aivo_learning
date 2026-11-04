@@ -11,6 +11,7 @@ import {
 import { emitStatusAudit } from "../statuspage/audit.js";
 import { getStatusRepo } from "../statuspage/repository.js";
 import { sendOpsAlert } from "../statuspage/ops-alert.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("status-page-svc:status");
 
@@ -192,7 +193,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
       return reply.status(403).send({ error: "Admin access required" });
     }

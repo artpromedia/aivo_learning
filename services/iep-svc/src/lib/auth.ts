@@ -8,6 +8,7 @@
 import { verifyJWT } from "@aivo/security";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AuthClaims } from "./authz.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -22,7 +23,7 @@ export async function authenticate(req: FastifyRequest, reply: FastifyReply): Pr
     return;
   }
   try {
-    req.auth = await verifyJWT<AuthClaims>(header.slice(7));
+    req.auth = await verifyJWT<AuthClaims>(header.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     await reply.status(401).send({ error: "Invalid token" });
   }

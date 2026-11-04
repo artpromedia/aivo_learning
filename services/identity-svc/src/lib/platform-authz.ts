@@ -16,6 +16,7 @@ import {
   type PlatformCapability,
 } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 const logger = createLogger("identity-svc.platform-authz");
 const denials = createCounter("platform_authz_denials_total", ["capability", "reason", "role"]);
@@ -38,7 +39,7 @@ export async function requirePlatformCapability(
   }
   let payload: PlatformActor;
   try {
-    payload = (await verifyJWT(auth.slice(7).trim())) as PlatformActor;
+    payload = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as PlatformActor;
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

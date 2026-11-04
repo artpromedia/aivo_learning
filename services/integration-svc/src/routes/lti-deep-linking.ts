@@ -38,6 +38,7 @@ import {
   type DeepLinkAssignmentInput,
 } from "../lti/assignment-binding.js";
 import type { LtiRuntimeStore } from "../lti/store.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export const DEEP_LINK_TOKEN_USE = "lti_deep_link";
 export const MAX_SELECTIONS = 20;
@@ -116,7 +117,7 @@ export async function requireDeepLinkTeacher(
   }
   let claims: { sub?: unknown; tenantId?: unknown };
   try {
-    claims = (await verifyJWT(auth.slice(7))) as { sub?: unknown; tenantId?: unknown };
+    claims = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as { sub?: unknown; tenantId?: unknown };
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return false;

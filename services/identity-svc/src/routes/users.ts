@@ -36,6 +36,7 @@ import {
 } from "../services/enrollment-alignment.js";
 import { setLearnerPin } from "../services/learner-pin.js";
 import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 function clientIpOf(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -58,7 +59,7 @@ async function authenticate(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header", code: "unauthenticated" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     req.user = payload;
   } catch {
     return reply.status(401).send({ error: "Invalid token", code: "unauthenticated" });

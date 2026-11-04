@@ -16,6 +16,7 @@ import { Permission, verifyJWT } from "@aivo/security";
 import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import { requireStepUp } from "./step-up.js";
 import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const SCHOOL_AND_DISTRICT_ADMIN_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
 const PLATFORM_OPERATOR_ROLES = [
@@ -62,7 +63,7 @@ async function requireAdmin(req: any, reply: any): Promise<JwtActor | null> {
   }
   let payload: any;
   try {
-    payload = await verifyJWT(auth.slice(7));
+    payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

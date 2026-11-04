@@ -38,6 +38,7 @@ import {
 } from "../lib/district-overview-read.js";
 import type { BoundedResult } from "../lib/bounded-read.js";
 import { createReadAuditQueue, type ReadAuditQueue } from "../lib/read-audit-queue.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -61,7 +62,7 @@ async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as {
+    const payload = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as {
       sub: string;
       role: string;
       tenantId: string;

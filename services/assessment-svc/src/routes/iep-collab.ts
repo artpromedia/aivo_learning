@@ -25,6 +25,7 @@ import {
   getIepDraftsByIdSignaturesSchema,
   iepDraftsByIdNotifyInReviewSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 interface AuthClaims {
   sub: string;
@@ -64,7 +65,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as AuthClaims;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as AuthClaims;
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

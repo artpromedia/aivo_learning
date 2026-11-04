@@ -43,6 +43,7 @@ import {
   getSyncStatusSchema,
   listRosterMappingsSchema,
 } from "./connectors-schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -157,7 +158,7 @@ async function requireAuth(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
@@ -169,7 +170,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
       return reply.status(403).send({ error: "Admin access required" });
     }

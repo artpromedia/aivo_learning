@@ -48,6 +48,7 @@ import {
   type ThreadAccess,
   type ThreadRef,
 } from "../lib/recipients.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 interface AuthedUser {
   sub: string;
@@ -73,7 +74,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<Au
   }
   let user: AuthedUser;
   try {
-    user = (await verifyJWT(auth.slice(7))) as AuthedUser;
+    user = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as AuthedUser;
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

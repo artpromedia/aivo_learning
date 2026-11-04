@@ -11,6 +11,7 @@ import {
 } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
 import { gatedFlagValue, type GatedFeature } from "./feature-gate.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 /**
  * Tenant-scoped Classroom Sync gating: kill switch > district override
@@ -63,7 +64,7 @@ export function createTenantFeatureGate(
     const auth = req.headers.authorization;
     if (typeof auth !== "string" || !auth.startsWith("Bearer ")) return null;
     try {
-      const payload = (await verifyJWT(auth.slice(7))) as { tenantId?: unknown };
+      const payload = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as { tenantId?: unknown };
       return typeof payload.tenantId === "string" && payload.tenantId ? payload.tenantId : null;
     } catch {
       // The route's own auth rejects the token; the gate only needs a tenant.

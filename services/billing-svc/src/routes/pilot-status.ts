@@ -15,6 +15,7 @@ import { sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import { requirePlatformPermission } from "../lib/platform-authz.js";
 import { Permission, hasEffectivePermission, isPlatformRole } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /**
  * A pilot's detail view is visible to PLATFORM_ADMIN, or to the DISTRICT_ADMIN
@@ -33,7 +34,7 @@ async function requirePilotViewer(
   }
   let payload: any;
   try {
-    payload = await verifyJWT(auth.slice(7).trim());
+    payload = await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE });
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return null;

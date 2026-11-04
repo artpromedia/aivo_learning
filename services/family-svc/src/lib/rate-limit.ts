@@ -34,6 +34,7 @@ import type { FastifyRequest } from "fastify";
 import type { RateLimitPluginOptions } from "@fastify/rate-limit";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
 import { extractToken } from "../auth.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 export const RATE_LIMIT_MAX = 120;
 export const RATE_LIMIT_WINDOW = "1 minute";
@@ -44,7 +45,7 @@ type Verify = (token: string) => Promise<JWTPayload>;
  * The accounting key for one request. Identity is taken ONLY from a verified
  * access token; no header can choose a bucket.
  */
-export async function rateLimitKey(request: FastifyRequest, verify: Verify = (t) => verifyJWT(t)): Promise<string> {
+export async function rateLimitKey(request: FastifyRequest, verify: Verify = (t) => verifyJWT(t, { audience: BEARER_AUDIENCE })): Promise<string> {
   const token = extractToken(request);
   if (token) {
     try {

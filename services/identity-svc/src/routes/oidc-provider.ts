@@ -45,6 +45,7 @@ import * as jose from "jose";
 import { oidcSigningKeys, users, auditEvents, appendAudit } from "@aivo/db";
 import { OidcStore } from "../services/oidc-store.js";
 import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const AUTH_CODE_TTL_MS = 60_000;
 const ACCESS_TOKEN_TTL_MS = 3600_000;
@@ -193,7 +194,7 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     }
     let sessionUserId: string;
     try {
-      const claims = (await verifyJWT(auth.slice(7))) as { sub?: unknown; imp?: unknown; impersonatedBy?: unknown };
+      const claims = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as { sub?: unknown; imp?: unknown; impersonatedBy?: unknown };
       if (typeof claims.sub !== "string" || !claims.sub) throw new Error("no subject");
       if (claims.imp === true || claims.impersonatedBy) {
         return reply.code(403).send({ error: "access_denied", error_description: "impersonation tokens cannot authorize a client" });

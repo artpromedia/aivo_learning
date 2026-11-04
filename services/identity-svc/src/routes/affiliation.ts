@@ -36,6 +36,7 @@ import {
 import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
 import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
 import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const SCHOOLING_MODES = ["in_school", "homeschool", "hybrid", "not_in_school"] as const;
 
@@ -100,7 +101,7 @@ async function authenticate(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

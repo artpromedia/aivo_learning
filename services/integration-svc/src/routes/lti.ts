@@ -61,6 +61,7 @@ import {
   type LtiDb,
   type PlatformLookupRecord,
 } from "../lti/persistence.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // Secret used to sign the short-lived aivo_lti_session token handed to the web
 // app after a validated LTI launch (consumed by apps/web
@@ -223,7 +224,7 @@ async function requireAgsScoreAccess(
   }
 
   try {
-    const payload = (await verifyJWT(bearer)) as {
+    const payload = (await verifyJWT(bearer, { audience: BEARER_AUDIENCE })) as {
       sub: string;
       role: string;
       tenantId?: string;
@@ -272,7 +273,7 @@ async function requirePlatformAdmin(
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7))) as {
+    const payload = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as {
       sub: string;
       role: string;
       tenantId?: string;

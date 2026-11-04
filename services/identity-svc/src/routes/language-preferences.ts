@@ -68,6 +68,7 @@ import {
   organizationLanguagePolicyPatchSchema,
   userLanguagePreferencesPatchSchema,
 } from "@aivo/i18n-contract/schema";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /* -------------------------------------------------------------------------- */
 
@@ -83,7 +84,7 @@ async function authenticate(req: any, reply: any) {
     return reply.status(401).send({ code: "UNAUTHENTICATED", error: "Missing authorization header" });
   }
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ code: "UNAUTHENTICATED", error: "Invalid token" });
   }

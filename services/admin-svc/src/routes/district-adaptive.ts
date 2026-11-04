@@ -21,6 +21,7 @@ import {
   SMALL_CELL_THRESHOLD,
   suppressSmallCells,
 } from "../lib/district-adaptive-rollup.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): platform operators
 // enter customer read models only via audited impersonation tokens that
@@ -49,7 +50,7 @@ export function registerDistrictAdaptiveRoutes(app: FastifyInstance, db: Databas
     }
     let claims: Claims;
     try {
-      claims = (await verifyJWT(auth.slice(7).trim())) as Claims;
+      claims = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as Claims;
     } catch {
       return reply.code(401).send({ error: "invalid_token" });
     }

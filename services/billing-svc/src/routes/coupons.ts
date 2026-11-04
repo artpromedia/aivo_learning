@@ -70,6 +70,7 @@ import {
   reserveDiscount,
   DiscountReservationError,
 } from "../lib/discount-reservations.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const auditLog = createLogger("billing-svc.coupons");
 
@@ -682,7 +683,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     }
     let jwtPayload: any;
     try {
-      jwtPayload = await verifyJWT(auth.slice(7).trim());
+      jwtPayload = await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE });
     } catch {
       return reply.code(401).send({ error: "invalid_token" });
     }

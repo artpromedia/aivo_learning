@@ -20,6 +20,7 @@ from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from mastery_svc.error_envelopes import api_error
+from mastery_svc.token_audience import check_audience
 
 logger = logging.getLogger("mastery-svc.auth")
 security = HTTPBearer(auto_error=False)
@@ -86,8 +87,14 @@ def require_auth(
         )
     try:
         payload = jwt.decode(
-            credentials.credentials, public_key, algorithms=["RS256"], issuer="aivo:identity-svc"
+            credentials.credentials,
+            public_key,
+            algorithms=["RS256"],
+            issuer="aivo:identity-svc",
+            # Audience is checked explicitly below (accept/enforce rollout).
+            options={"verify_aud": False},
         )
+        check_audience(payload)
     except jwt.ExpiredSignatureError as err:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired") from err
     except jwt.InvalidTokenError as e:

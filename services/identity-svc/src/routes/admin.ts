@@ -49,6 +49,8 @@ import {
 } from "../lib/district-onboarding.js";
 import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
 import { notifyWebSessionsIfAccessChanged, notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
+import { accessTokenAudience } from "../lib/jwt.js";
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -126,7 +128,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!INTERNAL_ROLES.includes(payload.role as string)) {
       return reply.status(403).send({ error: "Admin access required" });
     }
@@ -861,6 +863,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           : {}),
         impersonatedBy: adminUser.sub,
         impersonationStartedAt: startedAt,
+        // Audience (SEC-2): the impersonated customer user's audiences.
+        aud: accessTokenAudience(targetUser.role),
       });
 
       // Sprint 4: write IMPERSONATION_STARTED into the hash-chained admin
@@ -910,7 +914,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       }
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -957,6 +961,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         role: admin.role,
         email: admin.email || "",
         name: admin.name,
+        // Audience (SEC-2): the admin's own plane.
+        aud: accessTokenAudience(admin.role),
       });
 
       return {

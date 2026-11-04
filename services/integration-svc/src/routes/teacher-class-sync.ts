@@ -47,6 +47,7 @@ import { verifyJWT } from "@aivo/security";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { upsertAlignmentSuggestions } from "../instructional/alignment.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"];
 /** lastSyncAt older than this reads "stale" (◐ chip, last-known data). */
@@ -61,7 +62,7 @@ async function requireRole(req: any, reply: any, roles: string[]): Promise<any |
     return null;
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!roles.includes(String(payload.role))) {
       reply.status(403).send({ error: "Insufficient role" });
       return null;

@@ -14,6 +14,7 @@
  */
 import { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export const REQUIRE_DISTRICT_ADMIN_FLAG = Symbol.for("aivo:requireDistrictAdmin");
 
@@ -24,7 +25,7 @@ export async function requireDistrictAdmin(req: any, reply: any) {
   }
   let payload: any;
   try {
-    payload = await verifyJWT(auth.slice(7));
+    payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token", code: "invalid_token" });
   }

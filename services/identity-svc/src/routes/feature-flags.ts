@@ -32,6 +32,7 @@ import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
 import { hasPlatformCapability } from "@aivo/security";
 import { verifyJWT } from "@aivo/security";
 import { invalidateIepCutoverCache } from "../lib/iep-cutover.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /** Bearer-token guard (same shape as routes/users.ts). */
 async function authenticate(req: any, reply: any) {
@@ -40,7 +41,7 @@ async function authenticate(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

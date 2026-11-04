@@ -49,6 +49,7 @@ import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-
 import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("assessment-svc");
 const PORT = parseInt(process.env.PORT || process.env.ASSESSMENT_PORT || "3012", 10);
@@ -129,7 +130,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
-  registerActiveRoleHook(app);
+  registerActiveRoleHook(app, { audience: BEARER_AUDIENCE });
 
   await registerHealthRoutes(app);
   await registerParentAssessmentRoutes(app);

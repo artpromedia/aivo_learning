@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { verifyJWT, isPlatformRole, isEnterpriseAdminRole } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 /**
  * Namespace role-family guards (admin separation §13).
@@ -40,7 +41,7 @@ async function verified(req: FastifyRequest, reply: FastifyReply): Promise<Admin
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as AdminJwtPayload;
+    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as AdminJwtPayload;
     (req as FastifyRequest & { user?: AdminJwtPayload }).user = payload;
     return payload;
   } catch {

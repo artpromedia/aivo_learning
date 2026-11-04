@@ -39,6 +39,7 @@ import {
   type GrantLike,
   type PermissionScope,
 } from "../lib/permissions.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const DISTRICT_GRADE_ADMIN_ROLES = ["DISTRICT_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"] as const;
 const PLATFORM_OPERATOR_ROLES = [
@@ -76,7 +77,7 @@ async function requireGrantAdmin(req: any, reply: any): Promise<JwtActor | null>
   }
   let payload: any;
   try {
-    payload = await verifyJWT(auth.slice(7));
+    payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

@@ -1,4 +1,5 @@
 import { verifySupportRead, type SupportReadRequest } from "./support-read.js";
+import { assertTokenAudience, audienceMode } from "./audience.js";
 import * as jose from "jose";
 import * as fs from "fs";
 import * as path from "path";
@@ -233,6 +234,7 @@ export * from "./internal-service-token.js";
 export * from "./service-client.js";
 export * from "./pseudonym.js";
 export * from "./receipt-signing.js";
+export * from "./audience.js";
 
 export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "tenant:delete",
@@ -459,6 +461,32 @@ export interface VerifyJWTOpts {
    */
   tokenUse?: "access" | "exchange";
   impersonationRequest?: SupportReadRequest;
+  /**
+   * The audience this verifier requires (red team 2026-11-04, SEC-2):
+   * `serviceAudience("<service dir name>")` for a service that verifies user
+   * bearers. A token whose `aud` is present and does not include it is
+   * refused. A token with no `aud` is accepted while
+   * `AIVO_JWT_AUDIENCE_MODE` is "accept" (the default) and refused under
+   * "enforce". Omitted: no audience check, and a one-time warning is logged
+   * in production when an access token is verified that way.
+   */
+  audience?: string;
+}
+
+let warnedMissingAudience = false;
+
+function warnMissingAudienceOnce(): void {
+  if (warnedMissingAudience || process.env.NODE_ENV !== "production") return;
+  warnedMissingAudience = true;
+  console.warn(
+    "[@aivo/security] verifyJWT was called without an audience option, so the token audience " +
+      'is not checked. Pass { audience: serviceAudience("<service>") }.',
+  );
+}
+
+/** Test-only: forget that the missing-audience warning was printed. */
+export function _resetVerifyJWTWarnings(): void {
+  warnedMissingAudience = false;
 }
 
 export async function verifyJWT<T = JWTPayload>(
@@ -470,6 +498,14 @@ export async function verifyJWT<T = JWTPayload>(
   const { payload } = await jose.jwtVerify(token, publicKey, {
     issuer: "aivo:identity-svc",
   });
+  // Audience (SEC-2): checked here rather than through jose's `audience`
+  // option, because jose refuses every token without `aud` and the
+  // accept-mode rollout must still accept those.
+  if (opts.audience !== undefined) {
+    assertTokenAudience(payload.aud, opts.audience, audienceMode());
+  } else if ((opts.tokenUse ?? "access") === "access") {
+    warnMissingAudienceOnce();
+  }
   if ((opts.tokenUse ?? "access") === "access") {
     const p = payload as Record<string, unknown>;
     // Production support reads require explicit request context and a live,

@@ -71,6 +71,7 @@ import {
 import { requestCourseLink } from "../passback/course-link-client.js";
 import { isUuid } from "../passback/event.js";
 import { unassignableActivityReason } from "../lti/activity-catalog.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const CREATOR_ROLES = ["TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN"];
 const ADMIN_ROLES = ["SCHOOL_ADMIN", "DISTRICT_ADMIN"];
@@ -103,7 +104,7 @@ async function authenticate(req: any, reply: any, roles: string[]): Promise<any 
   }
   let user: any;
   try {
-    user = await verifyJWT(auth.slice(7));
+    user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.code(401).send({ error: "unauthorized" });
     return null;

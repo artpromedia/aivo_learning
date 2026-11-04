@@ -43,6 +43,7 @@ import {
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { stepUpRefused } from "./baseline-policy-templates.js";
 import { waiveRequirementByPolicyException } from "../services/baseline-requirement-policy.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
@@ -79,7 +80,7 @@ export async function registerBaselinePolicyExceptionRoutes(app: FastifyInstance
     const auth = req.headers.authorization;
     if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
     try {
-      req.user = await verifyJWT(auth.slice(7));
+      req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return reply.status(401).send({ error: "Invalid token" });
     }

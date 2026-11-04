@@ -31,6 +31,7 @@ import {
   type FieldSpec,
 } from "../lib/csv-import.js";
 import { notifyTenantAdmins } from "../lib/admin-notify.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): bulk school/staff
 // imports are CUSTOMER mutations. Platform operators use audited
@@ -85,7 +86,7 @@ async function requireOrgAdmin(req: any, reply: any): Promise<Caller | null> {
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as Caller;
+    const payload = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as Caller;
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
       return null;

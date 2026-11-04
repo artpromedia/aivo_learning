@@ -11,6 +11,7 @@ import { registerAuditReportRoutes } from "./routes/reports.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("audit-svc");
 
@@ -51,7 +52,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           return { sub: "internal-service", role: "service" };
         }
         const { verifyJWT } = await import("@aivo/security");
-        return (await verifyJWT(token)) as Record<string, unknown>;
+        return (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
       },
     });
   }

@@ -8,6 +8,7 @@ import {
   teacherAssessmentIsRequirementGrade,
 } from "../services/baseline-readiness.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /**
  * Teacher-led intake feeding the adaptive baseline generator.
@@ -55,7 +56,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as AuthClaims;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as AuthClaims;
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

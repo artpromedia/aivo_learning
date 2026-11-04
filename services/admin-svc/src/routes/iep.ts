@@ -15,6 +15,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { iepEvaluations, iepProfiles } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // Two audiences, two routes, no blending (redesign P0-4):
 //   /iep/evaluations — CUSTOMER read, DISTRICT_ADMIN only, always pinned to
@@ -32,7 +33,7 @@ async function requireIepAdmin(req: any, reply: any): Promise<boolean> {
     return false;
   }
   try {
-    const payload = await verifyJWT<any>(auth.slice(7));
+    const payload = await verifyJWT<any>(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!IEP_ROLES.has(payload.role as string)) {
       reply.status(403).send({ error: "IEP admin access required" });
       return false;

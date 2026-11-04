@@ -7,6 +7,7 @@ import {
   getAssessmentsSensoryProfileByLearnerIdSchema,
 } from "./schemas.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // JWT payload shape we care about for authz. `verifyJWT` returns a
 // looser record; we narrow to just the fields used by the ownership
@@ -76,6 +77,7 @@ export async function registerSensoryProfileRoutes(app: FastifyInstance) {
       try {
         auth = (await verifyJWT(
           req.headers.authorization?.replace("Bearer ", "") || "",
+          { audience: BEARER_AUDIENCE },
         )) as AuthClaims;
       } catch {
         return reply.status(401).send({ error: "Unauthorized" });
@@ -204,6 +206,7 @@ export async function registerSensoryProfileRoutes(app: FastifyInstance) {
       try {
         auth = (await verifyJWT(
           req.headers.authorization?.replace("Bearer ", "") || "",
+          { audience: BEARER_AUDIENCE },
         )) as AuthClaims;
       } catch {
         return reply.status(401).send({ error: "Unauthorized" });

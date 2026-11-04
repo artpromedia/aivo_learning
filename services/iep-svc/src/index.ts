@@ -37,6 +37,7 @@ import { registerExportsRoutes } from "./routes/exports.js";
 import { registerInternalEventRoutes, subscribeExternalEvidenceEvents } from "./workers/consumers.js";
 import { drainSpedOutboxOnce } from "./lib/outbox.js";
 import { getRealtimeBus } from "./realtime/bus.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("iep-svc");
 // Port contract: PORT (helm-injected, probed at :3000) MUST win over the
@@ -87,7 +88,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
-  registerActiveRoleHook(app);
+  registerActiveRoleHook(app, { audience: BEARER_AUDIENCE });
 
   registerHealthRoutes(app, db);
   registerPlansRoutes(app, db);

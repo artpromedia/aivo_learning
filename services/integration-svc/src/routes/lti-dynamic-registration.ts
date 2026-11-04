@@ -37,6 +37,7 @@ import { requireFeature } from "../lib/feature-gate.js";
 import { PlatformOwnedByAnotherTenantError } from "../lti/persistence.js";
 import type { LtiRuntimeStore } from "../lti/store.js";
 import { isUuid } from "../lti/jit.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export const DYNREG_TOKEN_USE = "lti_dynreg";
 export const DYNREG_ROUTE = "lti.dynreg";
@@ -148,7 +149,7 @@ async function requireRole(
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7))) as { sub: string; role: string; tenantId?: string };
+    const payload = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as { sub: string; role: string; tenantId?: string };
     if (!roles.has(payload.role)) {
       reply.code(403).send({ error: "Admin access required" });
       return null;

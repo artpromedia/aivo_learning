@@ -32,6 +32,7 @@ import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import argon2 from "argon2";
 import crypto from "node:crypto";
 import { signJWT, hashOtpCode } from "@aivo/security";
+import { accessTokenAudience } from "../lib/jwt.js";
 import { mintInviteToken } from "./district-invitations.js";
 import { restoreClerkLinksForReactivatedUser } from "../services/clerk-lifecycle.js";
 import {
@@ -152,6 +153,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         // family + a fresh stable sid so step-up flows work end-to-end.
         token_use: "access",
         sid: crypto.randomUUID(),
+        aud: accessTokenAudience(user.role),
       });
 
       return {
@@ -367,6 +369,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         // family + a fresh stable sid so step-up flows work end-to-end.
         token_use: "access",
         sid: crypto.randomUUID(),
+        aud: accessTokenAudience(user.role),
       });
       return {
         id: user.id,
@@ -442,6 +445,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       // Round 9: explicit family + fresh stable sid (see above).
       token_use: "access",
       sid: crypto.randomUUID(),
+      aud: accessTokenAudience(user.role),
     });
     return {
       id: user.id,
@@ -502,6 +506,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         // Round 9: explicit family + fresh stable sid (see above).
         token_use: "access",
         sid: crypto.randomUUID(),
+        aud: accessTokenAudience(user.role),
       });
       return {
         id: user.id,
@@ -564,6 +569,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         // Round 9: explicit family + fresh stable sid (see above).
         token_use: "access",
         sid: crypto.randomUUID(),
+        aud: accessTokenAudience(user.role),
       });
       return { userId: user.id, tenantId: "", role: user.role, accessToken };
     },

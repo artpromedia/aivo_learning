@@ -8,6 +8,8 @@ from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from brain_svc.token_audience import check_audience
+
 logger = logging.getLogger("brain-svc.auth")
 # auto_error=False so a service-token-only request (no Bearer header) can still
 # authenticate via the shared inter-service token below.
@@ -77,7 +79,10 @@ def require_auth(
             public_key,
             algorithms=["RS256"],
             issuer="aivo:identity-svc",
+            # Audience is checked explicitly below (accept/enforce rollout).
+            options={"verify_aud": False},
         )
+        check_audience(payload)
     except jwt.ExpiredSignatureError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired") from e
     except jwt.InvalidTokenError as e:

@@ -122,12 +122,13 @@ import {
   finalizeBaselineSession,
   BASELINE_GRADE_UNRESOLVABLE,
 } from "../services/baseline-finalizer.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

@@ -42,6 +42,7 @@ import { setEmailOutboxDb } from "./lib/postmark.js";
 import { recordProviderEvent } from "./lib/email-outbox.js";
 import { applyProviderSuppression } from "./lib/email-suppression.js";
 import { startEmailOutboxWorker, type EmailWorkerHandle } from "./lib/email-worker.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("comms-svc");
 const PORT = parseInt(process.env.PORT || process.env.COMMS_SVC_PORT || "3010", 10);
@@ -127,7 +128,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
-  registerActiveRoleHook(app);
+  registerActiveRoleHook(app, { audience: BEARER_AUDIENCE });
 
   registerHealthRoutes(app, db);
   registerNotificationRoutes(app, db);

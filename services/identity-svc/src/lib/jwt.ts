@@ -13,7 +13,25 @@
  * each re-derive the mapping. Federated-login flows (OIDC RP, SAML ACS) and
  * the step-up exchange route their access tokens through here.
  */
-import { signJWT } from "@aivo/security";
+import {
+  CUSTOMER_ACCESS_AUDIENCES,
+  PLATFORM_ACCESS_AUDIENCES,
+  isPlatformRole,
+  signJWT,
+} from "@aivo/security";
+
+/**
+ * The `aud` an access token carries (red team 2026-11-04, SEC-2): every
+ * service that verifies user bearers passes its own audience to `verifyJWT`,
+ * so the token names the web app and those services. Platform operators
+ * (PLATFORM_ADMIN and the scoped internal roles) get the platform list, which
+ * adds `aivo:platform-admin`. Purpose-carrying exchange tokens (MFA, step-up,
+ * WebAuthn, enroll, OIDC transaction) never get an `aud`.
+ */
+export function accessTokenAudience(role: unknown): string[] {
+  const canonical = typeof role === "string" ? role.trim().toUpperCase() : "";
+  return [...(isPlatformRole(canonical) ? PLATFORM_ACCESS_AUDIENCES : CUSTOMER_ACCESS_AUDIENCES)];
+}
 
 /** Authentication Method Reference: password / knowledge factor. */
 export const AMR_PWD = "pwd";
@@ -64,7 +82,13 @@ export async function signAccessToken(
   const acr = opts.acr ?? deriveAcr(amr);
   // token_use "access" (ninth red-team round): the explicit family marker
   // every bearer validator's default policy keys on. Stamped LAST so no
-  // caller-supplied claim can override it.
-  const payload = { ...claims, amr, acr, token_use: "access" as const };
+  // caller-supplied claim can override it; the same holds for `aud` (SEC-2).
+  const payload = {
+    ...claims,
+    amr,
+    acr,
+    aud: accessTokenAudience(claims.role),
+    token_use: "access" as const,
+  };
   return opts.expiresIn ? signJWT(payload, opts.expiresIn) : signJWT(payload);
 }

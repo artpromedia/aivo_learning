@@ -85,6 +85,7 @@ import { runAuditRetentionOnce } from "./lib/audit-retention.js";
 import { runPacingAdvanceOnce } from "./lib/pacing-advance.js";
 import { runCreatorWeeklyOnce } from "./lib/creator-weekly.js";
 import { runMemoryExpiryOnce } from "./lib/memory-expiry.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("admin-svc");
 const PORT = parseInt(process.env.PORT || process.env.ADMIN_SVC_PORT || "3013", 10);
@@ -126,7 +127,7 @@ export async function buildApp(
   registerAdminIpAllowlist(app);
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
-  registerActiveRoleHook(app);
+  registerActiveRoleHook(app, { audience: BEARER_AUDIENCE });
 
   registerHealthRoutes(app, db);
   // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection

@@ -7,6 +7,7 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 export interface AuthUser {
   sub: string;
@@ -33,7 +34,7 @@ export async function authenticateRequest(
       await initKeys();
       initialized = true;
     }
-    const payload = await verifyJWT(token);
+    const payload = await verifyJWT(token, { audience: BEARER_AUDIENCE });
     // ADR 0020 — x-aivo-active-role is a hint, never a grant. Reject (and
     // audit) a header naming a role the token does not grant.
     const activeRole = checkActiveRole(payload.role || "", request.headers[ACTIVE_ROLE_HEADER], {

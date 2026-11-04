@@ -24,6 +24,7 @@ import {
   exportAnonymizedSchema,
   listReportsSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export interface ResearchUser {
   sub: string;
@@ -43,7 +44,7 @@ export async function requireResearchAccess(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (payload.role === "PLATFORM_ADMIN") {
       req.user = { ...payload, tenantScope: null } satisfies ResearchUser;
       return;

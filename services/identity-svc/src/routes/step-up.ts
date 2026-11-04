@@ -56,6 +56,7 @@ import {
   verifyWebauthnChallengeToken,
 } from "../services/mfa-webauthn.js";
 import { authStepUpVerifyInternalSchema } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -81,7 +82,7 @@ async function requireUserFromBearer(req: any, reply: any): Promise<JWTPayload |
     // Default access policy (round 9): a purpose-carrying token — a
     // StepUpJWT included — is refused here, so no exchange artifact can
     // open or complete a challenge as if it were a session bearer.
-    return await verifyJWT(auth.slice(7));
+    return await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;
@@ -236,7 +237,7 @@ export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersona
     let bearerClaims: JWTPayload | undefined;
     if (typeof auth === "string" && auth.startsWith("Bearer ")) {
       try {
-        bearerClaims = await verifyJWT<JWTPayload>(auth.slice(7));
+        bearerClaims = await verifyJWT<JWTPayload>(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         /* unverifiable bearer → fall through to fail closed */
       }

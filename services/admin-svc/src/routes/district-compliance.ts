@@ -27,6 +27,7 @@ import {
   readDistrictCompliance,
   writeComplianceScoreSnapshot,
 } from "../lib/district-compliance.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]);
 const CONTROL_IDS = new Set<string>(DISTRICT_CONTROLS);
@@ -48,7 +49,7 @@ async function verifiedActor(req: any, reply: any, districtId: string): Promise<
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as Actor;
+    const payload = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as Actor;
     if (!ALLOWED_ROLES.has(payload.role)) {
       reply.code(403).send({ error: "forbidden" });
       return null;

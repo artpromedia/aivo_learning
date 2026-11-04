@@ -14,6 +14,7 @@ import {
   type RequiredSupportFloor,
 } from "@aivo/accessibility-contract";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // Per-learner accessibility preferences sync. Mirrors sensory-profile.ts: a
 // LEARNER may read/write their own preferences, a PARENT those of their
@@ -169,6 +170,7 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
     try {
       auth = (await verifyJWT(
         req.headers.authorization?.replace("Bearer ", "") || "",
+        { audience: BEARER_AUDIENCE },
       )) as AuthClaims;
     } catch {
       return reply.status(401).send({ error: "Unauthorized" });
@@ -280,6 +282,7 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
     try {
       auth = (await verifyJWT(
         req.headers.authorization?.replace("Bearer ", "") || "",
+        { audience: BEARER_AUDIENCE },
       )) as AuthClaims;
     } catch {
       return reply.status(401).send({ error: "Unauthorized" });

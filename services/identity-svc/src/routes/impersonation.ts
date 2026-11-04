@@ -157,7 +157,7 @@ async function readActor(req: FastifyRequest): Promise<JWTPayload | null> {
   const auth = req.headers["authorization"];
   if (typeof auth !== "string" || !auth.startsWith("Bearer ")) return null;
   try {
-    return await verifyJWT<JWTPayload>(auth.slice(7), { impersonationRequest: { method: req.method, path: req.url.split("?")[0], service: "identity-svc" } });
+    return await verifyJWT<JWTPayload>(auth.slice(7), { audience: BEARER_AUDIENCE, impersonationRequest: { method: req.method, path: req.url.split("?")[0], service: "identity-svc" } });
   } catch {
     return null;
   }
@@ -547,3 +547,4 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
   );
 }
 import { hasPlatformCapability } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";

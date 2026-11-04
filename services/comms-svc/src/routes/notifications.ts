@@ -82,6 +82,7 @@ import {
   publicNewsletterSchema,
   commsStatusSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("comms-svc:notifications");
 
@@ -91,7 +92,7 @@ async function requireAuth(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
@@ -103,7 +104,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
       return reply.status(403).send({ error: "Admin access required" });
     }
@@ -130,7 +131,7 @@ async function requireRelayCaller(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (typeof auth === "string" && auth.startsWith("Bearer ")) {
     try {
-      const payload: any = await verifyJWT(auth.slice(7));
+      const payload: any = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       if (payload?.role === "PLATFORM_ADMIN" && typeof payload.sub === "string") {
         req.user = payload;
         req.relayCaller = {
@@ -160,7 +161,7 @@ async function requireBatchCaller(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (typeof auth === "string" && auth.startsWith("Bearer ")) {
     try {
-      const payload: any = await verifyJWT(auth.slice(7));
+      const payload: any = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       const kind =
         payload?.role === "PLATFORM_ADMIN" ? "platform_admin" : payload?.role === "DISTRICT_ADMIN" ? "district_admin" : null;
       if (kind && typeof payload.sub === "string") {

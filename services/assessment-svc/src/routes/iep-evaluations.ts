@@ -11,6 +11,7 @@ import {
   iepEvaluationsByIdSuggestSchema,
   iepEvaluationsByIdSubmitSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const COMMS_URL = process.env.COMMS_SVC_URL || "http://localhost:3010";
 const INTERNAL_KEY =
@@ -79,7 +80,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as AuthClaims;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as AuthClaims;
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

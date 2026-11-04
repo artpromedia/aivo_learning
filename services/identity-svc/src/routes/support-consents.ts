@@ -8,6 +8,7 @@ import {
   SupportAccessError,
   verifyDurableSupportSession,
 } from "../lib/durable-impersonation.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const resultRows = (value: any): any[] =>
   Array.isArray(value) ? value : value.rows;
@@ -43,7 +44,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
       return null;
     }
     try {
-      const claims = await verifyJWT(token);
+      const claims = await verifyJWT(token, { audience: BEARER_AUDIENCE });
       if (claims.imp) throw Error("support_cannot_consent");
       const row = resultRows(
         await db.execute(
@@ -173,7 +174,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
     }
     let claims: any;
     try {
-      claims = await verifyJWT(token);
+      claims = await verifyJWT(token, { audience: BEARER_AUDIENCE });
     } catch {
       reply.code(401).send({ error: "authentication_required", code: "authentication_required" });
       return null;

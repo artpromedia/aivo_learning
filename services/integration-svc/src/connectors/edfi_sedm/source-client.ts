@@ -41,7 +41,7 @@
  * adapter performs is therefore audited on iep-svc's side as an
  * `IEP_DRILLDOWN_READ`, the same as any other admin drilldown.
  */
-import { signJWT } from "@aivo/security";
+import { serviceAudience, signJWT } from "@aivo/security";
 import type { IdeaEvent, IepGoal, IepPlan, IepServiceDelivery, IepServicePrescription, IepVersion } from "./types.js";
 
 export type SourceFetchResult<T> =
@@ -96,10 +96,16 @@ async function getJson<T>(
  * export (see `resolveIepLearnerAccess`/`requireStaffOnLearner`); every read
  * still requires the `x-support-reason` header above (the same
  * `admin_requires_reason` gate any other admin drilldown goes through).
+ * The token is only for iep-svc, so its audience is `aivo:iep-svc` (SEC-2).
  */
 export async function mintEdFiSedmServiceToken(tenantId: string): Promise<string> {
   return signJWT(
-    { sub: "system:integration-svc:edfi-sedm-61", tenantId, role: "DISTRICT_ADMIN" },
+    {
+      sub: "system:integration-svc:edfi-sedm-61",
+      tenantId,
+      role: "DISTRICT_ADMIN",
+      aud: serviceAudience("iep-svc"),
+    },
     "5m",
   );
 }
