@@ -262,6 +262,12 @@ export const ALLOWLIST = [
     reason: "ai-svc owns the hosted-provider client library for its governed gateway",
   },
   {
+    path: "services/ai-svc/requirements.lock.txt",
+    rules: ["HOSTED-SDK-DEPENDENCY"],
+    reason:
+      "hash-pinned lock compiled from services/ai-svc/requirements.txt (the image installs it with --require-hashes): it pins the same litellm plus litellm's own openai dependency",
+  },
+  {
     path: "services/ai-svc/pyproject.toml",
     rules: ["HOSTED-SDK-DEPENDENCY"],
     reason: "ai-svc owns the hosted-provider client library for its governed gateway",

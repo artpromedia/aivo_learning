@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS builder
+FROM python:3.12-slim@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30 AS builder
 
 ARG SERVICE_NAME
 
@@ -15,12 +15,23 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # services (model-serving-svc) declare the root-relative local path
 # dependency `./ml` (aivo_ml receipts, stdlib-only); services that don't
 # reference it are unaffected — pip only installs what requirements name.
+#
+# Third-party packages come ONLY from the hash-pinned lock
+# (requirements.lock.txt, compiled from requirements.txt; regenerate with the
+# command in its header). --require-hashes refuses any package or version the
+# lock does not pin. Root-relative local path lines of requirements.txt
+# (`./ml`, stdlib-only, from this build context) cannot carry a hash, so they
+# are installed afterwards with --no-deps: they cannot pull anything unpinned.
 COPY ml/ ./ml/
-COPY services/${SERVICE_NAME}/requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+COPY services/${SERVICE_NAME}/requirements.txt services/${SERVICE_NAME}/requirements.lock.txt ./
+RUN pip install --no-cache-dir --prefix=/install --require-hashes -r requirements.lock.txt \
+    && local_paths="$(grep -E '^\./' requirements.txt || true)" \
+    && if [ -n "${local_paths}" ]; then \
+         pip install --no-cache-dir --prefix=/install --no-deps ${local_paths}; \
+       fi
 
 # ── Runtime ──────────────────────────────────────────────────────
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30
 
 ARG SERVICE_NAME
 ENV SERVICE_NAME=${SERVICE_NAME}
