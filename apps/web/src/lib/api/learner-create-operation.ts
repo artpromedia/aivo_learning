@@ -1,5 +1,6 @@
 import type { Result, Learner } from "@/lib/contracts/types";
-import { createLearner, mintOperationKey } from "./index";
+import { createLearner } from "./index";
+import { mintOperationKey } from "./operation-key";
 
 export type CreateLearnerBody = Omit<Parameters<typeof createLearner>[0], "idempotencyKey">;
 
