@@ -1,6 +1,6 @@
 # Mobile E2E staging fixture handoff (backend / fixture owner)
 
-These are the failures from exact-release Mobile E2E run 41819158346 on `main` `b549c9b86`. They were already failing before the redesign landed (exact-release `7714c218a`). They are staging data, fixture or backend problems, not app UI problems. The two flows the redesign did break (`deeplink-billing-upgrade-context`, `offline-resume`) are fixed separately in PR #371.
+These are the failures from exact-release Mobile E2E run 41819158346 on `main` `b549c9b86`. The lesson-content and session-review failures were already present before the redesign landed (exact-release `7714c218a`) and remain staging data, fixture or backend issues, not app UI problems. The two flows the redesign did break (`deeplink-billing-upgrade-context`, `offline-resume`) are fixed separately in PR #371.
 
 Each artifact path below comes from run 41819158346 (`maestro-android-debug-shard1|2-b549c9b8…`).
 
@@ -13,14 +13,11 @@ Each artifact path below comes from run 41819158346 (`maestro-android-debug-shar
   - Make `scripts/ops/staging-fixture-controller-core.mts` verify this. The lesson fixture should fail its health check, not pass, when the tutor's content is unqualified, so the run stops at fixtures instead of 3 minutes into a flow.
 - **Do not:** change the app to skip the gate. The gate is correct, fail-closed behaviour.
 
-## 2. `onboarding-school-district-control`, `onboarding-school-external-only`
+## 2. `onboarding-school-district-control`, `onboarding-school-external-only` — RESOLVED IN THE FRONTEND
 
-- **Symptom:** `id: onboarding-district` never appears. The add-learner step shows "Couldn't add the learner — please try again." (`onboarding.addLearner.addError`).
-- **Cause in code:** `apps/mobile/src/screens/Onboarding.tsx` `createLearner()` calls `api.createLearner(...)`, then `api.resolveAffiliation({ country: "US", postalCode, gradeLevel })`. Either result being not-OK sets the error. The district card only renders after both succeed.
-- **Ask:**
-  - Find which of the two calls fails for the onboarding fixture parent on staging, using the BFF/service logs around run 41819158346 shard 1 at 2026-11-04 ~12:25 UTC.
-  - Fix the service or the fixture. Likely candidates: the parent's learner-seat/plan limit is already reached because earlier runs' learners were never cleaned up, or the ZIP→district directory isn't seeded on staging.
-  - If it's seat exhaustion, the fixture controller should lease and reset that parent's roster before each run.
+- **Root cause:** Since backend commit `9f6499ffc`, `POST /api/parent/learners` requires an `Idempotency-Key` matching `/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/`; without it, the route returns `428 IDEMPOTENCY_KEY_REQUIRED`. The frontend `createLearner` client omitted the header.
+- **Verification:** Reproduced on a fresh staging parent: the request returned 428 without the header and 200 with a valid key. Affiliation resolution through `/api/bff/identity` returned 200 for ZIP `10001`.
+- **Fix:** The frontend now sends a required idempotency key and retains the key plus exact request body across uncertain outcomes, replaying that operation before allowing an edited draft to create a new one. Implemented on `devin/1793808636-learner-create-idempotency`.
 
 ## 3. `session-review`
 
