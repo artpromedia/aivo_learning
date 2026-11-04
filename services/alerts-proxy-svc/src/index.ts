@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
-import { createLogger } from "@aivo/observability";
+import { createLogger, registerServiceSentry } from "@aivo/observability";
 import { bootEnvContract } from "./boot-env.js";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { createDb } from "@aivo/db";
@@ -46,6 +46,8 @@ export async function buildServer(opts: BuildServerOptions | ChannelConfig[] = {
   const forwarderDeps: ForwarderDeps = options.forwarderDeps ?? {};
 
   const app = Fastify({ logger: false });
+  registerServiceSentry(app, "alerts-proxy-svc"); // scrubbed error tracking; off unless SENTRY_DSN is set
+
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
   registerOtelPlugin(app, "alerts-proxy-svc");
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,

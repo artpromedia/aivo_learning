@@ -287,4 +287,22 @@ export function propagateHeaders(
 
 // ── Re-export Fastify plugin for convenience ───────────────────────────────
 export { registerObservabilityPlugin } from "./fastify-plugin.js";
-export { scrubSentryEvent, type ScrubbableSentryEvent } from "./sentry-scrub.js";
+export {
+  scrubSentryEvent,
+  scrubSentryBreadcrumb,
+  type ScrubbableSentryEvent,
+  type ScrubbableBreadcrumb,
+} from "./sentry-scrub.js";
+export {
+  buildSentryOptions,
+  buildSentryOptionsFromEnv,
+  sentryDsnFrom,
+  tuneSentryIntegrations,
+  type BaseSentryOptions,
+} from "./sentry-options.js";
+export {
+  buildServiceSentryOptions,
+  captureServiceError,
+  initServiceSentry,
+  registerServiceSentry,
+} from "./sentry-node.js";

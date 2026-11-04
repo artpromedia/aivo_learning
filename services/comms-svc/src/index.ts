@@ -4,7 +4,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
-import { createLogger } from "@aivo/observability";
+import { createLogger, registerServiceSentry } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
@@ -98,6 +98,7 @@ export function assertEmailOutboxEnabledInProduction(
 
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });
+  registerServiceSentry(app, "comms-svc"); // scrubbed error tracking; off unless SENTRY_DSN is set
 
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
   // deny-all when unconfigured in production/staging (CorsConfigError on

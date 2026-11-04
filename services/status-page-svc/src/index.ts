@@ -2,7 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
-import { createLogger } from "@aivo/observability";
+import { createLogger, registerServiceSentry } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { createDb } from "@aivo/db";
@@ -32,6 +32,7 @@ export async function buildApp(
   options: { db?: any; repository?: StatusPageRepository } = {},
 ) {
   const app = Fastify({ logger: false });
+  registerServiceSentry(app, "status-page-svc"); // scrubbed error tracking; off unless SENTRY_DSN is set
 
   // W3C trace context + tenant_id baggage + structured logs (Sprint 8).
   registerOtelPlugin(app, "status-page-svc");

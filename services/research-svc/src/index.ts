@@ -3,7 +3,7 @@ import cors from "@fastify/cors";
 import { resolveCorsOrigins } from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
-import { createLogger } from "@aivo/observability";
+import { createLogger, registerServiceSentry } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
@@ -18,6 +18,7 @@ const PORT = parseInt(process.env.PORT || process.env.RESEARCH_SVC_PORT || "3015
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = Fastify({ logger: false });
+  registerServiceSentry(app, "research-svc"); // scrubbed error tracking; off unless SENTRY_DSN is set
 
   // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
   // deny-all when unconfigured in production/staging (CorsConfigError on

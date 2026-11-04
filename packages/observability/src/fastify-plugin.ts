@@ -3,6 +3,7 @@
  *  - Request/response structured logging (method, path, status_code, duration_ms, tenant_id, request_id)
  *  - GET /metrics endpoint returning Prometheus text format
  *  - Common http_requests_total counter and http_request_duration_seconds histogram
+ *  - Scrubbed Sentry error tracking for 5xx errors when SENTRY_DSN is set (sentry-node.ts)
  */
 import { randomUUID } from "node:crypto";
 import {
@@ -12,6 +13,7 @@ import {
   exportMetrics,
   REQUEST_ID_HEADER,
 } from "./index.js";
+import { registerServiceSentry } from "./sentry-node.js";
 
 /** Only registered route templates enter logs/metrics. Raw URLs can contain
  * export bearer tokens, including on unmatched/error paths. */
@@ -21,6 +23,8 @@ export function requestLogPath(req: any): string {
 
 export function registerObservabilityPlugin(app: any, serviceName: string, options?: { logger?: ReturnType<typeof createLogger> }) {
   const logger = options?.logger ?? createLogger(serviceName);
+  // Error tracking (sentry-node.ts): a no-op unless SENTRY_DSN is set.
+  registerServiceSentry(app, serviceName);
   const requestsTotal = createCounter("http_requests_total", ["method", "path", "status"]);
   const requestDuration = createHistogram("http_request_duration_seconds", undefined, [
     "method",

@@ -22,7 +22,9 @@
     "postgres": "^3.4.7",
     "ioredis": "5.10.1",
     "@aivo/design-tokens": "workspace:*",
-    "lucide-react": "^0.469.0"
+    "lucide-react": "^0.469.0",
+    "@aivo/observability": "workspace:*",
+    "@sentry/nextjs": "10.76.2"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

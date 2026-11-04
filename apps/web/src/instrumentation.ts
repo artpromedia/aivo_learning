@@ -17,8 +17,16 @@ export async function register(): Promise<void> {
   // which broke `next build` and every `next dev` request.
   if (process.env.NEXT_RUNTIME === "nodejs") {
     if (process.env.NEXT_PHASE === "phase-production-build") return;
+    await (await import("./sentry.server.config")).initServerSentry(); // no-op without SENTRY_DSN
     const { startEagerTransportBoot } = await import("./server/events/eager-boot");
     const result = startEagerTransportBoot();
     if (result.started) console.log("[instrumentation] eager event-transport boot started");
+  }
+}
+
+/** Server request errors go to Sentry, scrubbed, when SENTRY_DSN is set (sentry.server.config.ts). */
+export async function onRequestError(...args: Parameters<import("next").Instrumentation.onRequestError>): Promise<void> {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    await (await import("./sentry.server.config")).captureServerRequestError(...args);
   }
 }
