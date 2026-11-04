@@ -6,6 +6,13 @@ upstream failure returns ``None`` (callers report ``unavailable`` and their
 own deterministic validators keep enforcing — BX07's answer-withholding
 check never depends on this call).
 
+SEC-3 (red team 2026-11-04): the guardrails are ON unless the flag is
+EXPLICITLY off (0/false/no/off — the operator kill-switch). An unset value
+used to read as off, so learner-facing generation skipped the evaluator
+whenever the flags ConfigMap was missing outside the boot guard's reach.
+Callers already fail closed on ``None`` while the guardrails are on
+(generate.py lesson 503 / tutor-chat ladder, homework.py safe line).
+
 BX07: the evaluate route is guarded by ``requireServiceToken``
 (services/responsible-ai-svc/src/routes/require-service-token.ts): the shared
 ``INTERNAL_SERVICE_TOKEN`` on ``x-service-token``, or the dev token
@@ -46,9 +53,13 @@ def service_token() -> str | None:
     return None if _is_production() else DEV_SERVICE_TOKEN
 
 
+_GUARDRAILS_OFF = frozenset({"0", "false", "no", "off"})
+
+
 def responsible_ai_enabled() -> bool:
+    """ON unless explicitly switched off (SEC-3 fail-closed default)."""
     raw = os.environ.get("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "")
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
+    return raw.strip().lower() not in _GUARDRAILS_OFF
 
 
 async def evaluate(

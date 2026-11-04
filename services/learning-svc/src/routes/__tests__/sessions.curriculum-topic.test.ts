@@ -22,6 +22,11 @@ process.env.AI_SVC_URL = "http://ai.test.invalid";
 process.env.AIVO_ALLOW_UNGATED_TUTORS = "true";
 process.env.INTERNAL_SERVICE_TOKEN = "test-internal-token";
 process.env.LEARNING_SVC_FAIL_OPEN = "true";
+// These suites exercise topic selection, not responsible-AI. An UNSET flag
+// is guardrails ON since SEC-3 (fail closed when no verdict arrives — see
+// sessions.degraded.test.ts), and this harness runs no evaluator, so the
+// operator kill-switch is stated explicitly (the old implicit default).
+process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "false";
 
 import { describe, it, before, afterEach } from "node:test";
 import assert from "node:assert/strict";

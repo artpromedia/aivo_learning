@@ -53,6 +53,17 @@ function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   });
 }
 
+/** A generation that passes ai-svc's quality gate (so only RAI decides). */
+const AI_GENERATE_OK = {
+  content: '{"title":"Comparing Fractions"}',
+  model: "test-model",
+  prompt_tokens: 10,
+  completion_tokens: 20,
+  quality_score: 0.95,
+  quality_gate_passed: true,
+  quality_gate_log: {},
+};
+
 const LEARNER_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const TENANT_ID = "00000000-0000-0000-0000-000000000000";
 const TUTOR_SKU = "ADDON_TUTOR_MATH";
@@ -159,6 +170,11 @@ describe("learning-svc downstream guardrails (Sprint 0)", () => {
     process.env.LEARNING_SVC_FAIL_OPEN = "true";
     installFetchStub((url) => {
       if (url.includes("/api/brain/")) return new Error("ECONNREFUSED");
+      // The evaluator answers (SEC-3 fails closed without a verdict); this
+      // case isolates the brain-svc fail-open behaviour.
+      if (url.includes("/api/responsible-ai/")) {
+        return jsonResponse({ allowed: true, severity: "none", recommendedAction: "allow" });
+      }
       return jsonResponse({});
     });
 
@@ -228,6 +244,79 @@ describe("learning-svc downstream guardrails (Sprint 0)", () => {
       metricCount("responsible-ai-svc") > before,
       "expected responsible-ai-svc failure counter to increment",
     );
+  });
+
+  // SEC-3 (red team 2026-11-04): an unreachable evaluator used to let the
+  // generated lesson through (warn-only, result undefined).
+  it("responsible-ai-svc unavailable → typed 503 degraded, lesson withheld (fail closed)", async () => {
+    process.env.LEARNING_SVC_FAIL_OPEN = "true";
+    installFetchStub((url) => {
+      if (url.includes("/api/brain/")) return jsonResponse({ state: {} });
+      if (url.includes("/api/subject-brain/")) return jsonResponse({ recommendedSurfaces: [] });
+      if (url.includes("/api/responsible-ai/")) return new Error("ECONNREFUSED");
+      if (url.includes("/api/ai/generate")) return jsonResponse(AI_GENERATE_OK);
+      return jsonResponse({});
+    });
+    const app = await buildApp();
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/learning/sessions",
+        headers: INTERNAL_HEADERS,
+        payload: { learnerId: LEARNER_ID, tutorSku: TUTOR_SKU, topic: "fractions" },
+      });
+      assert.equal(res.statusCode, 503, res.body);
+      const body = res.json() as any;
+      assert.equal(body.degraded, true);
+      assert.equal(body.error, "Responsible-AI evaluation unavailable");
+      assert.ok(
+        (body.degradedSubsystems ?? []).some((s: any) => JSON.stringify(s).includes("responsible-ai-svc")),
+        res.body,
+      );
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("flag UNSET is guardrails ON: the evaluator is consulted and an outage still fails closed", async () => {
+    process.env.LEARNING_SVC_FAIL_OPEN = "true";
+    const prev = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    let consulted = false;
+    installFetchStub((url) => {
+      if (url.includes("/api/brain/")) return jsonResponse({ state: {} });
+      if (url.includes("/api/subject-brain/")) return jsonResponse({ recommendedSurfaces: [] });
+      if (url.includes("/api/responsible-ai/")) {
+        consulted = true;
+        return new Response("down", { status: 503 });
+      }
+      if (url.includes("/api/ai/generate")) return jsonResponse(AI_GENERATE_OK);
+      return jsonResponse({});
+    });
+    const app = await buildApp();
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/learning/sessions",
+        headers: INTERNAL_HEADERS,
+        payload: { learnerId: LEARNER_ID, tutorSku: TUTOR_SKU, topic: "fractions" },
+      });
+      assert.equal(consulted, true, "unset flag must not skip the evaluator");
+      assert.equal(res.statusCode, 503, res.body);
+    } finally {
+      process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = prev;
+      await app.close();
+    }
+  });
+
+  it("responsibleAiGuardrailsEnabled: ON unless explicitly switched off", async () => {
+    const { responsibleAiGuardrailsEnabled } = await import("../sessions.js");
+    for (const v of [undefined, "", "true", "1", "on", "garbage"]) {
+      assert.equal(responsibleAiGuardrailsEnabled({ AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: v }), true, String(v));
+    }
+    for (const v of ["false", "0", "no", "off"]) {
+      assert.equal(responsibleAiGuardrailsEnabled({ AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: v }), false, v);
+    }
   });
 
   it("problem-session-svc failure increments counter (fire-and-forget)", async () => {

@@ -6,9 +6,11 @@
  * caller's tenant + the tutor model/feature. Decisions are cached for 60s
  * per (tenant, model, feature). On a deny it short-circuits the request
  * with a graceful fallback payload and emits an `ai.call.blocked` audit
- * event. It is fail-open: when responsible-ai-svc is unreachable the call
- * proceeds (availability over strictness for K-12 tutoring), but the gap
- * is logged.
+ * event. It FAILS CLOSED (SEC-3, red team 2026-11-04): when
+ * responsible-ai-svc is unreachable the tenant's policy is unknown — the
+ * school may have opted out of AI — so the request gets the same graceful
+ * learner-safe 403 fallback as a deny (reason RAI_UNAVAILABLE, cached 5s so a
+ * down service is not hammered). It used to fail open and serve inference.
  *
  * Self-contained (uses fetch) so tutor-svc takes no new workspace
  * dependency on responsible-ai-svc.
@@ -59,9 +61,9 @@ async function resolveDecision(
     cache.set(key, { allowed: body.allowed, reason: body.denyReason, expiresAt: now + TTL_MS });
     return { allowed: body.allowed, reason: body.denyReason };
   } catch {
-    // Fail open: cache a short-lived allow so we don't hammer a down service.
-    cache.set(key, { allowed: true, reason: "RAI_UNAVAILABLE", expiresAt: now + 5_000 });
-    return { allowed: true, reason: "RAI_UNAVAILABLE" };
+    // Fail closed: cache a short-lived deny so we don't hammer a down service.
+    cache.set(key, { allowed: false, reason: "RAI_UNAVAILABLE", expiresAt: now + 5_000 });
+    return { allowed: false, reason: "RAI_UNAVAILABLE" };
   }
 }
 

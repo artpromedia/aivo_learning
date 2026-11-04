@@ -140,9 +140,10 @@ def assert_guardrail_flags_configured(env: dict[str, str] | None = None) -> None
     aivo-enterprise-flags ConfigMap (infra/k8s/base/enterprise/
     feature-flags-configmap.yaml, envFrom'd by values-<env>-ai-svc.yaml).
     Its consumers (services/responsible_ai_client.responsible_ai_enabled)
-    resolve an ABSENT value as OFF, so a pod that never received the map
-    used to serve every child-facing reply with the guardrail plane silently
-    disabled. Presence of the key is the mount proof (the same trick
+    used to resolve an ABSENT value as OFF, so a pod that never received the
+    map served every child-facing reply with the guardrail plane silently
+    disabled (since SEC-3 an absent value is ON; this guard still refuses
+    the unmounted map so the operator kill-switch stays explicit). Presence of the key is the mount proof (the same trick
     admin-svc /ready uses with AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE).
 
     Rule, in production OR staging (NODE_ENV / ENV): the key must be present

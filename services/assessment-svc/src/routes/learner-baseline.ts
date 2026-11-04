@@ -1624,8 +1624,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
 
         // Sprint 4 — responsible-AI gate. Evaluate every generated
         // question; replace blocked items with fallback bank items;
-        // persist verdicts to baseline_item_audits. Fail-open: if the
-        // evaluator is unreachable the AI items ship as-is.
+        // persist verdicts to baseline_item_audits. Fail closed (SEC-3):
+        // if the evaluator is unreachable every AI item is withheld and
+        // the pre-vetted bank item serves instead (source ai+fallback,
+        // safetyEvaluated false).
         const gated = await applySafetyGate({
           learnerId: learner.id,
           questions: data.questions,

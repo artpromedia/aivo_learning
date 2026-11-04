@@ -18,6 +18,7 @@ import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { responsibleAiGuardrailsEnabled } from "../lib/responsible-ai-flag.js";
 import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
 import {
   completeHomeworkProblemSession,
@@ -206,12 +207,7 @@ async function callScienceSolver(input: {
 // ---- Sprint 10 adapter: responsible-AI evaluation -----------------------
 const RESPONSIBLE_AI_SVC_URL = process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071";
 
-function responsibleAiGuardrailsEnabled(): boolean {
-  const raw = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
-  if (!raw) return false;
-  const v = String(raw).trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes" || v === "on";
-}
+// SEC-3: guardrails ON unless explicitly off (lib/responsible-ai-flag.ts).
 
 /**
  * Red-team G06: explicit required-policy outcomes. The pre-fix client
@@ -1814,6 +1810,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           responseText = HOMEWORK_INTEGRITY_FALLBACK;
           integrityGated = true;
           policyEnforcedBy = "responsible-ai-svc";
+        } else if (rai.outcome === "unavailable") {
+          // SEC-3 fail closed: a required evaluator that did not answer is
+          // never an implicit pass — the deterministic line serves instead
+          // (mirrors ai-svc homework_chat "responsible-ai-unavailable").
+          logger.warn("responsible-AI unavailable — homework reply withheld (fail closed)", { sessionId });
+          responseText = HOMEWORK_INTEGRITY_FALLBACK;
+          integrityGated = true;
+          policyEnforcedBy = "responsible-ai-unavailable";
         }
 
         // BX07: defense-in-depth answer-withholding/1 on the FINAL text,

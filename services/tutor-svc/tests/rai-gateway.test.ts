@@ -106,7 +106,9 @@ describe("tutor-svc RAI gateway", () => {
     await app.close();
   });
 
-  it("fails open when responsible-ai-svc is unreachable", async () => {
+  // SEC-3 (red team 2026-11-04): this used to fail OPEN (200, inference ran).
+  it("fails closed when responsible-ai-svc is unreachable (graceful 403 fallback)", async () => {
+    let inferenceRan = false;
     const fetchImpl = (async () => {
       throw new Error("ECONNREFUSED");
     }) as unknown as typeof fetch;
@@ -115,9 +117,31 @@ describe("tutor-svc RAI gateway", () => {
       req.auth = { sub: "u1", role: "learner", tenantId: "tenant-x" };
     });
     registerRaiGateway(app, { fetchImpl });
+    app.post("/api/tutor/chat", async () => {
+      inferenceRan = true;
+      return { reply: "ok" };
+    });
+    const res = await app.inject({ method: "POST", url: "/api/tutor/chat", payload: {} });
+    assert.equal(res.statusCode, 403);
+    const body = res.json();
+    assert.equal(body.error, "ai_unavailable");
+    assert.equal(body.reason, "RAI_UNAVAILABLE");
+    assert.equal(body.fallback, true);
+    assert.equal(inferenceRan, false, "no inference without a policy decision");
+    await app.close();
+  });
+
+  it("fails closed on a non-2xx policy lookup too", async () => {
+    const fetchImpl = (async () => new Response("down", { status: 503 })) as unknown as typeof fetch;
+    const app = Fastify();
+    app.addHook("onRequest", async (req: any) => {
+      req.auth = { sub: "u1", role: "learner", tenantId: "tenant-y" };
+    });
+    registerRaiGateway(app, { fetchImpl });
     app.post("/api/tutor/chat", async () => ({ reply: "ok" }));
     const res = await app.inject({ method: "POST", url: "/api/tutor/chat", payload: {} });
-    assert.equal(res.statusCode, 200);
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().reason, "RAI_UNAVAILABLE");
     await app.close();
   });
 });

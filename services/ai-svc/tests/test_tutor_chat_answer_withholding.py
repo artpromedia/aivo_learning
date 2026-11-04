@@ -35,7 +35,8 @@ CLEAN = "What do you get if you count by sixes, seven times?"
 
 @pytest.fixture(autouse=True)
 def _flag_off(monkeypatch):
-    monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
+    # SEC-3: an UNSET flag is guardrails ON — "off" is the explicit kill-switch.
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "false")
 
 
 _DEFAULT_RAI = object()
@@ -839,3 +840,20 @@ def test_a_rai_deny_ladder_never_works_a_parallel_the_child_asked(monkeypatch):
     assert body["policy_outcome"] == "deny"
     assert body["response"] == ladder_step("scaffold", locale="en")
 
+
+# ── SEC-3 (red team 2026-11-04): fail closed with an UNSET flag ───────────────
+
+
+def test_unset_flag_and_unreachable_evaluator_serve_the_ladder(monkeypatch):
+    """An unset flag is guardrails ON: a None verdict (evaluator unreachable)
+    replaces the model reply with the ladder step — it used to read as
+    ``not_applicable`` and serve the unevaluated reply."""
+    monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
+    tc, calls = _client(monkeypatch, [CLEAN], rai=None)
+    res = _post(tc, "what is 6 times 7")
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert calls["rai"], "the evaluator was consulted"
+    assert body["policy_outcome"] == "unavailable"
+    assert body["response"] != CLEAN
+    assert body["gated"] is True

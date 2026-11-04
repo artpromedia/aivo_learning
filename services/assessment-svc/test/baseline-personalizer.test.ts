@@ -174,6 +174,12 @@ async function cleanup(db: any, tenantId: string) {
   await db.delete(tenants).where(eq(tenants.id, tenantId));
 }
 
+// These suites exercise personalization, not responsible-AI: the gate's
+// fail-closed behaviour (SEC-3) is covered by baseline-safety-gate.test.ts.
+// The harness runs no responsible-ai-svc, so state the explicit operator
+// kill-switch (an UNSET flag now means guardrails ON).
+process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "false";
+
 /** A fetch stub returning per-bank-subject generated questions. */
 function aiStub(bankSubjects: string[], perSubject: number): typeof fetch {
   const questions = bankSubjects.flatMap((s, si) =>

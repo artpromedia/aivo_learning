@@ -272,11 +272,18 @@ async function fetchSubjectBrainContext(
 // ---- Sprint 10 adapter: responsible-AI evaluation ----------------------
 const RESPONSIBLE_AI_SVC_URL = process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071";
 
-function responsibleAiGuardrailsEnabled(): boolean {
-  const raw = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
-  if (!raw) return false;
-  const v = String(raw).trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes" || v === "on";
+/**
+ * SEC-3 (red team 2026-11-04): learner-facing generation fails closed.
+ * Guardrails are ON unless AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS is
+ * EXPLICITLY off (0/false/no/off — the operator kill-switch); an unset flag
+ * used to read as off. With guardrails on, an unreachable evaluator refuses
+ * the generated lesson (typed 503 degraded response) instead of serving it.
+ */
+const GUARDRAILS_OFF = new Set(["0", "false", "no", "off"]);
+
+export function responsibleAiGuardrailsEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  const raw = (env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS ?? "").trim().toLowerCase();
+  return !GUARDRAILS_OFF.has(raw);
 }
 
 async function evaluateResponsibleAi(
@@ -299,11 +306,13 @@ async function evaluateResponsibleAi(
       body: JSON.stringify({ ...input, policyMode: "warn" }),
     });
     if (res.ok) {
-      return (await res.json()) as {
+      const verdict = (await res.json()) as {
         allowed: boolean;
         severity: string;
         recommendedAction: string;
       };
+      // A body without a verdict is no verdict (fail closed at the caller).
+      if (typeof verdict?.allowed === "boolean") return verdict;
     }
     reportDownstreamFailure({
       service: "responsible-ai-svc",
@@ -1179,6 +1188,24 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           { learnerId, sessionId: session.id, severity: raiResult.severity },
           "responsible-AI flagged generated lesson content",
         );
+      }
+      // SEC-3 fail closed: guardrails are on but no verdict arrived — the
+      // unevaluated lesson is never stored or served. The caller gets the
+      // same typed DegradedResponse it already handles for brain-svc. (A
+      // lesson the quality gate refused is never served either; it keeps
+      // its own 422 below.)
+      if (!raiResult && responsibleAiGuardrailsEnabled() && generated.qualityGatePassed) {
+        app.log.warn(
+          { learnerId, sessionId: session.id },
+          "responsible-AI unavailable — generated lesson withheld (fail closed)",
+        );
+        await db
+          .update(lessonSessions)
+          .set({ status: "ABANDONED", sessionData: { error: "Responsible-AI evaluation unavailable" } })
+          .where(eq(lessonSessions.id, session.id));
+        return reply
+          .code(503)
+          .send(buildDegradedResponse(tracker, "Responsible-AI evaluation unavailable"));
       }
 
       await db.insert(lessonContent).values({

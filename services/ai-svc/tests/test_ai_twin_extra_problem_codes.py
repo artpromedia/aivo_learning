@@ -44,7 +44,8 @@ HANDOVER = "answer_handover_phrase"
 
 @pytest.fixture(autouse=True)
 def _flag_off(monkeypatch):
-    monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
+    # SEC-3: an UNSET flag is guardrails ON — "off" is the explicit kill-switch.
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "false")
 
 
 def _server_problem(text: str) -> dict:

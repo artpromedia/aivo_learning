@@ -125,6 +125,8 @@ let calls: Call[] = [];
 let aiReply = "Great job! 6 × 7 is 42.";
 let aiWithholding: unknown = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "provided" };
 let adaptProblems: unknown[] | null = null;
+/** SEC-3: when true, responsible-ai-svc answers 503 (unreachable evaluator). */
+let raiDown = false;
 const realFetch = globalThis.fetch;
 
 function headersOf(init?: any): Record<string, string> {
@@ -147,7 +149,9 @@ function installFetch() {
       return json({ problems: [{ number: 1, text: "What is 6 × 7?" }], detected_subject: { subject: "MATH", confidence: 0.9 }, raw_text: "What is 6 × 7?" });
     }
     if (url.endsWith("/api/ai/homework/adapt")) return json({ adapted_problems: adaptProblems ?? PROBLEMS });
-    if (url.endsWith("/api/responsible-ai/evaluate")) return json({ allowed: true, severity: "none", recommendedAction: "allow" });
+    if (url.endsWith("/api/responsible-ai/evaluate")) {
+      return raiDown ? json({ error: "unavailable" }, 503) : json({ allowed: true, severity: "none", recommendedAction: "allow" });
+    }
     return json({ error: "not found" }, 404);
   }) as typeof fetch;
 }
@@ -212,8 +216,40 @@ describe("BX07 homework helper", () => {
 
   beforeEach(() => {
     calls = [];
+    raiDown = false;
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
     aiReply = "Great job! 6 × 7 is 42.";
     aiWithholding = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "provided" };
+  });
+
+  // SEC-3 (red team 2026-11-04): an unset flag is guardrails ON, and an
+  // unreachable evaluator withholds the reply (it used to serve it).
+  test("SEC-3: flag unset + evaluator down → the deterministic line serves, never the unevaluated reply", async () => {
+    const { HOMEWORK_INTEGRITY_FALLBACK } = await import("../src/routes/homework.js");
+    await boot();
+    delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    raiDown = true;
+    aiReply = "What do you already know about 6 groups of 7?";
+    const res = await send({ message: "help", currentProblemNumber: 1 });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    assert.ok(calls.some((c) => c.url.endsWith("/api/responsible-ai/evaluate")), "unset flag still consults the evaluator");
+    assert.notEqual(body.response, aiReply);
+    assert.equal(body.response, HOMEWORK_INTEGRITY_FALLBACK);
+    assert.equal(body.policyOutcome, "unavailable");
+    assert.equal(body.policyEnforcedBy, "responsible-ai-unavailable");
+    assert.equal(body.integrityGated, true);
+  });
+
+  test("SEC-3: an explicit kill-switch (false) skips the evaluator and serves the checked reply", async () => {
+    await boot();
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "false";
+    raiDown = true;
+    aiReply = "What do you already know about 6 groups of 7?";
+    const res = await send({ message: "help", currentProblemNumber: 1 });
+    assert.equal(res.json().response, aiReply);
+    assert.equal(res.json().policyOutcome, "not_applicable");
+    assert.ok(!calls.some((c) => c.url.endsWith("/api/responsible-ai/evaluate")));
   });
 
   test("a leaking ai-svc reply is replaced with the ladder step; the key reaches ai-svc only as current_expected_answer", async () => {
@@ -465,7 +501,26 @@ describe("BX07 tutor chat", () => {
   });
   beforeEach(() => {
     calls = [];
+    raiDown = false;
+    process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "1";
     aiWithholding = { version: "answer-withholding/1", outcome: "pass", codes: [], key_source: "derived" };
+  });
+
+  // SEC-3 (red team 2026-11-04): unset flag ⇒ guardrails ON; unreachable
+  // evaluator ⇒ the safe chat line, never the unevaluated model reply.
+  test("SEC-3: flag unset + evaluator down → safe chat line instead of the unevaluated reply", async () => {
+    const { safeChatFallback } = await import("../src/lib/safe-chat-fallback.js");
+    await boot();
+    delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    raiDown = true;
+    aiReply = "Let's think of 6 groups of 7. What is 6 groups of 5 first?";
+    const res = await app.inject({ method: "POST", url: `/api/tutor/session/${TUTOR_SESSION}/message`, payload: { message: "what is 6 x 7?" } });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.ok(calls.some((c) => c.url.endsWith("/api/responsible-ai/evaluate")), "unset flag still consults the evaluator");
+    assert.notEqual(res.json().response, aiReply);
+    assert.equal(res.json().response, safeChatFallback(undefined));
+    const update = state.updates.find((u) => u.table === tutorSessions && Array.isArray(u.values.messages))!;
+    assert.equal((update.values.messages as any[]).at(-1).content, safeChatFallback(undefined), "the withheld reply is never persisted");
   });
 
   test("a leaking reply to the learner's own problem is replaced with the ladder; rung/hint_count + x-service-token sent", async () => {
