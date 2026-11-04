@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ChevronLeft } from "lucide-react";
+import { BookOpen, Heart, Leaf, Sparkles } from "lucide-react";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
 type Card = { emoji: string; title: string; body: string; cta: string };
 
@@ -16,22 +16,25 @@ export default async function CaregiverResourceDetailPage({
 }) {
   const { slug } = await params;
   const t = await getTranslations("caregiver.resources");
+  const tc = await getTranslations("common");
   const cards = (t.raw("cards") as Card[]) ?? [];
-  const item = cards.find((c) => slugify(c.title) === slug);
+  const itemIndex = cards.findIndex((c) => slugify(c.title) === slug);
+  const item = cards[itemIndex];
   if (!item) notFound();
+  const Icon = [BookOpen, Heart, Leaf, Sparkles][itemIndex % 4];
 
   return (
-    <div>
-      <Link href="/caregiver/resources" className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
-        <ChevronLeft className="size-4" aria-hidden /> {t("title")}
-      </Link>
-      <div className="mt-3 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-lg bg-white text-xl shadow-card">{item.emoji}</span>
-        <h1 className="font-heading text-2xl font-bold text-ink">{item.title}</h1>
-      </div>
-      <article className="mt-5 max-w-[700px] rounded-lg border border-default bg-card p-6 shadow-card">
-        <p className="text-base leading-relaxed text-ink-2">{item.body.replace(/\{learner\}/g, "your learner")}</p>
-      </article>
-    </div>
+    <CarePage width="narrow">
+      <CarePageHeader
+        title={item.title}
+        description={t("subtitle", { learner: tc("aLearner"), inviter: tc("theParent") })}
+        back={{ href: "/caregiver/resources", label: t("title") }}
+      />
+      <CareSection title={item.title} icon={<Icon className="size-5" />}>
+        <article>
+          <p className="text-base leading-relaxed text-ink-2">{item.body.replace(/\{learner\}/g, tc("aLearner"))}</p>
+        </article>
+      </CareSection>
+    </CarePage>
   );
 }

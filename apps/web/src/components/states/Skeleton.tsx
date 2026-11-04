@@ -13,7 +13,7 @@ export function Skeleton({ className }: { className?: string }) {
 export function SkeletonCard({ className }: { className?: string }) {
   return (
     <div
-      className={cn("bg-card rounded-card border border-subtle shadow-card p-6", className)}
+      className={cn("bg-card rounded-lg border border-default p-6", className)}
       role="status"
       aria-busy="true"
     >
@@ -46,9 +46,9 @@ export function PageSkeleton({ label, className }: { label: string; className?: 
       <span className="sr-only">{label}</span>
       <div aria-hidden className="space-y-5">
         <Skeleton className="h-8 w-1/3" />
-        <div className="skeleton h-32 rounded-card" />
-        <div className="skeleton h-32 rounded-card" />
-        <div className="skeleton h-32 rounded-card" />
+        <div className="skeleton h-32 rounded-md" />
+        <div className="skeleton h-32 rounded-md" />
+        <div className="skeleton h-32 rounded-md" />
       </div>
     </div>
   );

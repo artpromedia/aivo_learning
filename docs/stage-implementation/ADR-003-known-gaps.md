@@ -26,11 +26,11 @@
    `manipulate` scenes (`StageSceneNative`, driven by the same pure scene
    engine as web: both dialects, tap-tap primary + drag, zones, theme
    worlds, number pad, scaffold, help ladder, phases), plus native rhythm
-   pads and the code grid. Still web-only: the full-stage ink layer
-   (native ink scenes fall back to the unscored acknowledge card), the
-   six band interfaces (native plays their deterministic answer through
-   the fallback card), and sound cues (no native audio dependency — the
-   lights carry the beat, per the every-cue-optional contract).
+   pads and the code grid. The six deterministic band interfaces are now
+   native as well. Still web-only: the full-stage ink layer (native ink
+   scenes fall back to the unscored acknowledge card) and sound cues (no
+   native audio dependency — the lights carry the beat, per the
+   every-cue-optional contract).
 
 4. **Functioning-level variants are not yet designed.** The five
    functioning levels (incl. pre-symbolic) have no Stage designs yet. The
@@ -39,3 +39,12 @@
    expressed as render flags later — flags only, never learner-facing
    labels, levels, or diagnoses (matching the `RenderProfile` posture in
    `@aivo/lesson-shell`).
+
+## P1b domain-surface update
+
+Domain-task panels now expose STANDARD, SUPPORTED, LOW_VERBAL, NON_VERBAL and
+PRE_SYMBOLIC presentation variants; `safe_unknown` falls back to SUPPORTED.
+This closes the domain-panel presentation gap only, not the broader Stage
+variant gap or the separate Pre-Symbolic production route. Mobile
+`TutorStage` context wiring remains proposed in
+`docs/subject-screens/P1b/proposed-diffs.md`.

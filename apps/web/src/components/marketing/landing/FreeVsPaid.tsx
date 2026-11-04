@@ -28,7 +28,7 @@ export async function FreeVsPaid({ vm }: { vm: FamilyPricingViewModel }) {
     <section className="@container bg-surface">
       <div className="mx-auto grid max-w-marketing-page grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4 px-6 py-9 sm:px-10">
         <div
-          className="rounded-lg border border-default bg-card p-[22px] shadow-card"
+          className="rounded-lg border border-default bg-card p-6"
           data-testid="start-plans"
           data-degraded-reason={vm.degradedReason ?? undefined}
         >
@@ -56,14 +56,14 @@ export async function FreeVsPaid({ vm }: { vm: FamilyPricingViewModel }) {
           )}
         </div>
 
-        <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
+        <div className="rounded-lg border border-default bg-card p-6">
           <h2 className="font-heading text-xl font-bold text-ink">{t("school.title")}</h2>
           <p className="mt-2.5 font-body text-sm leading-relaxed text-muted-strong">{t("school.body")}</p>
           <div className="mt-4">
             <Link
               href="/institutions/discovery"
               data-testid="start-discovery-cta"
-              className="hit-target inline-flex items-center gap-1.5 rounded-pill border-[1.5px] border-default bg-card px-5 py-3 font-body text-sm font-bold text-ink transition hover:border-default hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none
+              className="hit-target inline-flex items-center gap-1.5 rounded-input border border-default bg-card px-5 py-3 font-body text-sm font-bold text-ink transition hover:border-default hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none
             ">
               {t("school.cta")}
               <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />

@@ -8,11 +8,10 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
-import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherSkeleton, TeacherStateFrame, TeacherStatePanel, TEACHER_ICON_BUTTON, TEACHER_ROW } from "@/components/teacher/ui/TeacherPage";
 
-const KIND_COLOR: Record<string, string> = { iep: "#6D28D9", lessons: "#0D7E72", meetings: "#2563EB" };
+const KIND_COLOR: Record<string, string> = { iep: "var(--journey-status-waiting-fg)", lessons: "var(--journey-status-complete-fg)", meetings: "var(--ink)" };
 
 export default function TeacherCalendarPage() {
   const t = useTranslations("teacher.calendar");
@@ -60,18 +59,17 @@ export default function TeacherCalendarPage() {
   const isToday = (day: number) => ym.y === today.getFullYear() && ym.m === today.getMonth() && day === today.getDate();
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
+    <TeacherPage>
+      <TeacherPageHeader title={t("title")} description={t("subtitle")} />
 
-      <div className="mt-4 rounded-lg border border-default bg-card p-[18px] shadow-card">
+      <TeacherSection aria-label={t("title")}>
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={prev} aria-label="Previous month" className="grid size-8 place-items-center rounded-md border border-subtle bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={prev} aria-label={t("previousMonth")} className={TEACHER_ICON_BUTTON}>
               <ChevronLeft className="size-4" aria-hidden />
             </button>
-            <span className="min-w-[150px] text-center font-heading text-lg font-bold text-ink">{monthLabel}</span>
-            <button type="button" onClick={next} aria-label="Next month" className="grid size-8 place-items-center rounded-md border border-subtle bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <h2 className="min-w-0 flex-1 text-center font-heading text-base font-bold text-ink min-[834px]:text-lg">{monthLabel}</h2>
+            <button type="button" onClick={next} aria-label={t("nextMonth")} className={TEACHER_ICON_BUTTON}>
               <ChevronRight className="size-4" aria-hidden />
             </button>
           </div>
@@ -84,32 +82,33 @@ export default function TeacherCalendarPage() {
           </div>
         </div>
 
-        {events.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
+        {events.status === "loading" && <TeacherSkeleton label={tc("states.loading")} />}
         {events.status === "error" && (
-          <ErrorState onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          <TeacherStateFrame><ErrorState onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></TeacherStateFrame>
         )}
         {events.status === "success" && (
           <>
             <div className="mb-1.5 grid grid-cols-7 gap-1.5">
               {weekdays.map((w) => (
-                <div key={w} className="py-1 text-center text-xs font-extrabold text-muted-faint">{w}</div>
+                <div key={w} className="py-1 text-center text-xs font-bold text-ink-2">{w}</div>
               ))}
             </div>
             <div className="grid grid-cols-7 gap-1.5">
               {cells.map((day, i) => (
-                <div key={i} className={cn("min-h-[80px] rounded-md border p-1.5", day == null ? "border-transparent" : isToday(day) ? "border-primary/50 bg-primary/5" : "border-subtle bg-surface/40")}>
+                <div key={i} className={cn("min-w-0 min-h-[56px] rounded-md border p-1 min-[834px]:min-h-[100px] min-[834px]:p-2", day == null ? "border-transparent" : isToday(day) ? "border-action bg-surface" : "border-default bg-surface/40")}>
                   {day != null && (
                     <>
-                      <div className={cn("mb-1 text-xs font-bold", isToday(day) ? "text-primary" : "text-muted-strong")}>{day}</div>
+                      <div className="mb-1 text-xs font-bold text-ink">{day}</div>
                       <div className="flex flex-col gap-1">
                         {(byDay.get(day) ?? []).map((e) => (
                           <div
                             key={e.id}
-                            className="truncate rounded-sm px-1.5 py-1 text-xs font-bold leading-tight"
-                            style={{ background: `color-mix(in srgb, ${KIND_COLOR[e.kind]} 14%, white)`, color: KIND_COLOR[e.kind] }}
+                            className="h-2 overflow-hidden rounded-sm min-[834px]:h-auto min-[834px]:truncate min-[834px]:px-1.5 min-[834px]:py-1 text-xs font-bold leading-tight"
+                            style={{ background: `color-mix(in srgb, ${KIND_COLOR[e.kind]} 8%, white)`, color: KIND_COLOR[e.kind] }}
                             title={e.title}
                           >
-                            {e.title}
+                            <span aria-hidden className="block h-2 rounded-sm min-[834px]:hidden" style={{ background: KIND_COLOR[e.kind] }} />
+                            <span className="sr-only min-[834px]:not-sr-only">{e.title}</span>
                           </div>
                         ))}
                       </div>
@@ -120,26 +119,25 @@ export default function TeacherCalendarPage() {
             </div>
           </>
         )}
-      </div>
+      </TeacherSection>
 
       {events.status === "success" && (
-        <div className="mt-4 rounded-lg border border-default bg-card p-[18px] shadow-card">
-          <div className="mb-3 font-heading text-base font-bold text-ink">Upcoming</div>
+        <TeacherSection title={t("upcoming")}>
           {upcoming.length === 0 ? (
-            <EmptyState title="Nothing scheduled" body="IEP reviews, lessons, and invite deadlines will appear here." variant="compact" />
+            <TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />
           ) : (
             <div className="flex flex-col gap-2.5">
               {upcoming.map((e) => (
-                <div key={e.id} className="flex items-center gap-3 rounded-lg border border-subtle px-3.5 py-2.5">
+                <div key={e.id} className={cn(TEACHER_ROW, "flex flex-wrap items-center gap-3")}>
                   <span className="size-[10px] shrink-0 rounded-sm" style={{ background: KIND_COLOR[e.kind] }} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-ink">{e.title}</span>
-                  <span className="shrink-0 text-xs font-bold text-muted-strong">{formatDate(e.date)}</span>
+                  <span className="min-w-0 flex-1 break-words text-sm font-bold text-ink">{e.title}</span>
+                  <span className="text-xs font-bold text-ink-2">{formatDate(e.date)}</span>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </TeacherSection>
       )}
-    </div>
+    </TeacherPage>
   );
 }

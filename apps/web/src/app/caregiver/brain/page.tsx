@@ -12,7 +12,6 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { HandHeart } from "lucide-react";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 import { CareTeamRecommendationList } from "@/components/brain/CareTeamRecommendationList";
 import { RoleLensHeader, FieldCapabilityTable, AccessEndedGate, useBrainLens } from "@/components/brain/lens/RoleLens";
@@ -20,6 +19,7 @@ import { endedAccessDecision } from "@/lib/ended-grants";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { HonestState } from "@/components/brain/state-kit";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
 export default function CaregiverBrainPage() {
   const t = useTranslations("brain.caregiver");
@@ -30,27 +30,32 @@ export default function CaregiverBrainPage() {
   const lens = useBrainLens(learnerId);
   const lensDenied = lens.status === "error" ? (lens.error as { code?: string } | undefined)?.code : null;
   if (lensDenied === "access_revoked") {
-    return <AccessEndedGate learnerId={learnerId!} learnerName={scope.nameFor(learnerId!) ?? ""} endedAt={null} />;
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={t("subtitle")} />
+        <AccessEndedGate learnerId={learnerId!} learnerName={scope.nameFor(learnerId!) ?? ""} endedAt={null} />
+      </CarePage>
+    );
   }
   // D04: the access-list itself proves access ended — the lens call never
   // runs without a learner, so the ended grant drives the gate here.
   const ended = endedAccessDecision({ learners: scope.learners, endedGrants: scope.endedGrants, selectedLearnerId: learnerId });
   if (ended.kind === "ended") {
-    return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={scope.nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={t("subtitle")} />
+        <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={scope.nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />
+      </CarePage>
+    );
   }
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle")} />
+      <CareSection title={t("title")}>
       {learnerId ? <RoleLensHeader learnerId={learnerId} /> : null}
-      <header className="flex items-center gap-2">
-        <HandHeart className="h-5 w-5 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-xs text-muted">{t("subtitle")}</p>
-        </div>
-      </header>
       <TaskCenterCard />
       {scope.status === "loading" ? (
-        <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-hidden />
+        <div className="h-24 animate-pulse rounded-md bg-slate-100" aria-hidden />
       ) : learnerId && !scope.suspended && !scope.revoked ? (
         <>
           {/* Read-only recommendations with caregiver copy + engagement
@@ -65,6 +70,7 @@ export default function CaregiverBrainPage() {
       ) : (
         <HonestState kind="unavailable" />
       )}
-    </div>
+      </CareSection>
+    </CarePage>
   );
 }

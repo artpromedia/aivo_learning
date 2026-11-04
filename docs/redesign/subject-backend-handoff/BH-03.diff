@@ -1,0 +1,106 @@
+diff --git a/services/learning-svc/src/services/whole-learner-free-text.ts b/services/learning-svc/src/services/whole-learner-free-text.ts
+new file mode 100644
+index 000000000..ce757b2b8
+--- /dev/null
++++ b/services/learning-svc/src/services/whole-learner-free-text.ts
+@@ -0,0 +1,66 @@
++/**
++ * P8 SEL / whole-learner free text: the learner's own words inside a
++ * domainResponse value (check-in notes, scenario reflections, goal plans,
++ * staff-measure descriptions, art descriptions and critique). Extracted on
++ * the SERVER and screened with the platform's existing learner safety route
++ * (`screenLearnerMessage`, the same screen tutor-svc chat and homework use);
++ * no new escalation system. Pure; never logs the text.
++ *
++ * Health and SEL content stays OFF until the user signs it off: this module
++ * only screens a response that already reached the server; it enables nothing.
++ */
++import { screenLearnerMessage, LEARNER_SAFETY_ROUTE_VERSION } from "@aivo/aivo-intelligence-contracts";
++
++export interface WholeLearnerFreeTextField {
++  path: string;
++  text: string;
++}
++
++const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
++const str = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
++
++const TOP_LEVEL_TEXT: Readonly<Record<string, readonly string[]>> = {
++  "HAR-CHECK@v1": ["note"],
++  "VIG-FEEL@v1": ["note"],
++  "HAR-SCEN@v1": ["reflection"],
++  "COMP-SAFE@v1": ["reflection"],
++  "HAR-GOAL@v1": ["goal", "obstacle", "ifThenPlan", "checkBack"],
++  "MUSE-STUDIO@v1": ["description"],
++  "MUSE-COLOR@v1": ["reflection"],
++  "MUSE-CRIT@v1": ["describe", "analyze", "interpret", "judge"],
++};
++
++/** Every free-text field of a whole-learner value, with its JSON path. */
++export function wholeLearnerFreeText(schema: string, value: unknown): WholeLearnerFreeTextField[] {
++  if (!isRecord(value)) return [];
++  const out: WholeLearnerFreeTextField[] = [];
++  for (const key of TOP_LEVEL_TEXT[schema] ?? []) if (str(value[key])) out.push({ path: key, text: value[key] as string });
++  if (schema === "HAR-GOAL@v1" && Array.isArray(value.steps)) value.steps.forEach((s, i) => str(s) && out.push({ path: `steps[${i}]`, text: s }));
++  if ((schema === "CAD-STAFF@v1" && Array.isArray(value.measures)) || (schema === "MUSE-STUDIO@v1" && Array.isArray(value.elements))) {
++    const list = (schema === "CAD-STAFF@v1" ? value.measures : value.elements) as unknown[];
++    const name = schema === "CAD-STAFF@v1" ? "measures" : "elements";
++    list.forEach((m, i) => isRecord(m) && str(m.description) && out.push({ path: `${name}[${i}].description`, text: m.description }));
++  }
++  return out;
++}
++
++export interface WholeLearnerScreen {
++  route: "safety_route" | "continue";
++  /** Paths whose text matched; the text itself is never returned for logging. */
++  flaggedPaths: string[];
++  /** Learner intent only (default false). Not a delivery; see BH-04. */
++  shareWithAdult: boolean;
++  version: typeof LEARNER_SAFETY_ROUTE_VERSION;
++}
++
++export function screenWholeLearnerFreeText(schema: string, value: unknown): WholeLearnerScreen {
++  const flaggedPaths = wholeLearnerFreeText(schema, value)
++    .filter((f) => screenLearnerMessage(f.text).route === "safety_route")
++    .map((f) => f.path);
++  return {
++    route: flaggedPaths.length > 0 ? "safety_route" : "continue",
++    flaggedPaths,
++    shareWithAdult: isRecord(value) && value.shareWithAdult === true,
++    version: LEARNER_SAFETY_ROUTE_VERSION,
++  };
++}
+diff --git a/services/learning-svc/tests/whole-learner-free-text-safety.test.ts b/services/learning-svc/tests/whole-learner-free-text-safety.test.ts
+new file mode 100644
+index 000000000..78a6fc53c
+--- /dev/null
++++ b/services/learning-svc/tests/whole-learner-free-text-safety.test.ts
+@@ -0,0 +1,28 @@
++/** P8 SEL free text through the existing learner safety route (BH-03). */
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { screenWholeLearnerFreeText, wholeLearnerFreeText } from "../src/services/whole-learner-free-text.js";
++
++test("BH-03: every P8 free-text field is extracted with its path", () => {
++  assert.deepEqual(wholeLearnerFreeText("HAR-GOAL@v1", { goal: "g", steps: ["s1", ""], obstacle: "o", ifThenPlan: "i", checkBack: "c", shareWithAdult: false }).map((f) => f.path), ["goal", "obstacle", "ifThenPlan", "checkBack", "steps[0]"]);
++  assert.deepEqual(wholeLearnerFreeText("CAD-STAFF@v1", { measures: [{ description: "C held", notes: [] }] }).map((f) => f.path), ["measures[0].description"]);
++  assert.deepEqual(wholeLearnerFreeText("MUSE-STUDIO@v1", { elements: [{ kind: "line", x: 0, y: 0, description: "a line" }], description: "two lines" }).map((f) => f.path), ["description", "elements[0].description"]);
++  assert.deepEqual(wholeLearnerFreeText("COMP-ROUT@v1", { order: ["a"] }), []);
++});
++
++test("BH-03: flagged SEL text routes to safety and names only the path, never the text", () => {
++  const screen = screenWholeLearnerFreeText("HAR-CHECK@v1", { optionId: "sad", note: "I feel scared at home", shareWithAdult: false });
++  assert.equal(screen.route, "safety_route");
++  assert.deepEqual(screen.flaggedPaths, ["note"]);
++  assert.equal(JSON.stringify(screen).includes("scared"), false);
++  assert.equal(screen.shareWithAdult, false, "mandatory safeguarding is independent of optional sharing");
++});
++
++test("BH-03: an ordinary private reflection continues", () => {
++  const screen = screenWholeLearnerFreeText("MUSE-CRIT@v1", { describe: "lines", analyze: "balance", interpret: "calm", judge: "I like it", provenance: [], shareWithAdult: true });
++  assert.deepEqual(screen, { route: "continue", flaggedPaths: [], shareWithAdult: true, version: screen.version });
++});
++
++test.todo("BH-03 route: a flagged reflection is persisted withheld (flagged paths redacted on the attempt row and on every learner/adult read) and escalated once through the web safety owner (recordChatSafetyEscalation)");
++test.todo("BH-03 route: safety service timeout/failure keeps the learner's work, returns a neutral outcome and retries the escalation; it never grades or drops the attempt");
++test.todo("BH-03 route: partner-entered and duplicate-receipt submissions escalate exactly once");

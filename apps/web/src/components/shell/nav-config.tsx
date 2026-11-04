@@ -142,6 +142,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.evidence", href: "/admin/evidence", icon: FileBarChart, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.compliancePacks", href: "/admin/district/compliance-packs", icon: ClipboardCheck, roles: ["district_admin"] },
+    { key: "admin.nav.wholeLearnerContent", href: "/admin/district/whole-learner-content", icon: ShieldCheck, roles: ["district_admin"] },
     // Compliance hub (R4): one entry over data residency + transition
     // compliance; the hub page links to both consoles.
     { key: "admin.nav.complianceHub", href: "/admin/compliance", icon: Globe2, roles: ["district_admin"] },
@@ -265,6 +266,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/district/baseline-policies",
         "/admin/district/iep",
         "/admin/district/compliance-packs",
+        "/admin/district/whole-learner-content",
         "/admin/district/interventions",
         "/admin/district/analytics",
         "/admin/continuity",

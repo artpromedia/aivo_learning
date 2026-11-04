@@ -1,6 +1,7 @@
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { getTranslations } from "next-intl/server";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { EmptyState } from "@/components/states/EmptyState";
+import { TeacherPageHeader, TeacherStatePanel } from "@/components/teacher/ui/TeacherPage";
 import { WillTeachClient } from "@/components/teacher/will-teach/WillTeachClient";
 
 /**
@@ -13,7 +14,7 @@ export default async function TeacherWillTeachPage() {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   if (!flags.teacherWillTeachPreview) {
     const t = await getTranslations("teacher.willTeach");
-    return <EmptyState title={t("disabledTitle")} body={t("disabledBody")} variant="feature" />;
+    return <TeacherSurface className="max-w-4xl space-y-5"><TeacherPageHeader title={t("title")} description={t("subtitle")} /><TeacherStatePanel kind="denied" title={t("disabledTitle")} body={t("disabledBody")} /></TeacherSurface>;
   }
-  return <WillTeachClient />;
+  return <TeacherSurface><WillTeachClient /></TeacherSurface>;
 }

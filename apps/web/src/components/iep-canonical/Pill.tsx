@@ -16,7 +16,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold leading-none",
+        "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-bold leading-none",
         visual.dashed && "border-dashed",
         className,
       )}

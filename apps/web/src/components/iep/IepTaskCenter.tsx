@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ClipboardList, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import * as api from "@/lib/api";
 import type { IepTask } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { StaffPage, StaffPageHeader } from "@/components/staff-iep/ui/StaffPage";
 
 const KIND_CHIP: Record<string, string> = {
   review_section: "bg-[#E0E7FF] text-[#3730A3]",
@@ -50,29 +51,22 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
     }
   };
 
-  if (r.status === "loading") return <div className="mx-auto max-w-[880px] p-7"><Loading label="Loading tasks…" /></div>;
+  if (r.status === "loading") return <StaffPage width="wide"><StaffPageHeader title="IEP tasks" /><Loading label="Loading tasks…" /></StaffPage>;
   if (r.status === "error") {
-    return <div className="mx-auto max-w-[880px] p-7"><ErrorState title="Tasks could not be loaded" onRetry={r.reload} retryLabel="Try again" /></div>;
+    return <StaffPage width="wide"><StaffPageHeader title="IEP tasks" /><ErrorState title="Tasks could not be loaded" onRetry={r.reload} retryLabel="Try again" /></StaffPage>;
   }
   const tasks = r.data ?? [];
 
   return (
-    <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
-      <header className="border-b border-[#ECECF3] bg-white">
-        <div className="mx-auto max-w-[880px] px-7 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-10 place-items-center rounded-lg bg-brand-wash"><ClipboardList className="size-5 text-primary" aria-hidden /></span>
-            <div>
-              <h1 className="font-heading text-2xl font-bold text-slate-900">IEP tasks</h1>
-              <p className="text-sm text-slate-400">Your open work across every learner&apos;s IEP lifecycle — each task deep-links to the exact spot.</p>
-            </div>
-          </div>
-        </div>
-      </header>
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title="IEP tasks"
+        purpose="Your open work across every learner&apos;s IEP lifecycle — each task deep-links to the exact spot."
+      />
 
-      <main className="mx-auto max-w-[880px] px-7 pb-16 pt-6" aria-live="polite">
+      <main className="w-full min-w-0" aria-live="polite">
         {tasks.length === 0 && (
-          <div className="rounded-lg border border-[#EEF0F4] bg-white p-6 text-center text-sm text-slate-500 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+          <div className="rounded-lg border border-[#EEF0F4] bg-white p-6 text-center text-sm text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
             You&apos;re all caught up — no open IEP tasks.
           </div>
         )}
@@ -80,31 +74,31 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
           {tasks.map((task) => (
             <div key={task.id} className="rounded-lg border border-[#EEF0F4] bg-white p-4 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <span className={cn("rounded-pill px-2 py-[2px] text-xs font-extrabold", KIND_CHIP[task.kind] ?? "bg-slate-100 text-slate-500")}>
+                <span className={cn("rounded-chip px-2 py-[2px] text-xs font-bold", KIND_CHIP[task.kind] ?? "bg-slate-100 text-slate-700")}>
                   {task.kind.replace(/_/g, " ")}
                 </span>
-                <span className="text-xs text-slate-400">{learnerName(task.learnerId)}</span>
+                <span className="text-xs text-slate-700">{learnerName(task.learnerId)}</span>
                 {task.dueAt && (
-                  <span className={cn("text-xs font-extrabold", new Date(task.dueAt).getTime() < Date.now() ? "text-[#B91C1C]" : "text-slate-400")}>
+                  <span className={cn("text-xs font-bold", new Date(task.dueAt).getTime() < Date.now() ? "text-[#B91C1C]" : "text-slate-700")}>
                     due {new Date(task.dueAt).toLocaleDateString()}
                   </span>
                 )}
               </div>
               <div className="text-sm font-bold text-slate-800">{task.title}</div>
-              {task.body && <div className="mt-0.5 text-xs leading-relaxed text-slate-500">{task.body}</div>}
+              {task.body && <div className="mt-0.5 text-xs leading-relaxed text-slate-700">{task.body}</div>}
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {task.deepLink && (
                   <Link href={task.deepLink}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-3.5 py-2.5 text-xs font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    className="inline-flex items-center gap-1.5 rounded-md bg-action px-3.5 py-2.5 text-xs font-bold text-white  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                     <ExternalLink className="size-3.5" aria-hidden /> Open
                   </Link>
                 )}
                 <button type="button" disabled={busyId === task.id} onClick={() => void act(task, "complete")}
-                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-extrabold text-slate-600 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                   Complete
                 </button>
                 <button type="button" disabled={busyId === task.id} onClick={() => void act(task, "dismiss")}
-                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-extrabold text-slate-400 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                   Dismiss
                 </button>
               </div>
@@ -112,6 +106,6 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
           ))}
         </div>
       </main>
-    </div>
+    </StaffPage>
   );
 }

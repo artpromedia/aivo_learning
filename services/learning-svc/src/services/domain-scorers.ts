@@ -14,13 +14,24 @@
  * SCORER_VERSION is stamped on every persisted response row so a scorer
  * change is auditable against historical results.
  */
+import {
+  WHOLE_LEARNER_PAYLOAD_SCHEMAS,
+  WHOLE_LEARNER_SCHEMAS,
+  WHOLE_LEARNER_UNSCORED,
+  WHOLE_LEARNER_VALUE_SCHEMAS,
+  evaluateWholeLearnerAnswer,
+  type WholeLearnerSchema,
+} from "@aivo/lesson-shell";
 import { scoreRhythmTiming } from "./entry-check/policy.js";
 
-export const SCORER_VERSION = "domain-scorer@v1";
+/** v2: adds the P8 whole-learner families and the `not_yet` result. */
+export const SCORER_VERSION = "domain-scorer@v2";
 
 export type DomainScoreResult =
   | "correct"
   | "incorrect"
+  /** P8: keep the learner's work and offer a hint; zero mastery/stars, never shown as wrong. */
+  | "not_yet"
   | "malformed"
   | "invalid"
   | "inconclusive"
@@ -138,7 +149,28 @@ const echoComm: DomainScorer = (value, key) => {
   return submitted === expected ? "correct" : "incorrect";
 };
 
+const WHOLE_LEARNER_ALWAYS_UNSCORED: ReadonlySet<string> = new Set(WHOLE_LEARNER_UNSCORED);
+
+/**
+ * P8 whole-learner families. The item's server-only `answer_key.payload` is
+ * the complete validated payload. Reflective / participation constructs
+ * (Harmony, Muse, VIG-MOVE, VIG-FEEL) are ALWAYS inconclusive, even when the
+ * item metadata wrongly claims they are scored.
+ */
+const wholeLearnerScorer = (schema: WholeLearnerSchema): DomainScorer => (value, key) => {
+  const payload = WHOLE_LEARNER_PAYLOAD_SCHEMAS[schema].safeParse(key.payload);
+  if (!payload.success) return "invalid";
+  const parsed = WHOLE_LEARNER_VALUE_SCHEMAS[schema].safeParse(value);
+  if (!parsed.success) return "malformed";
+  if (WHOLE_LEARNER_ALWAYS_UNSCORED.has(schema)) return "inconclusive";
+  const result = evaluateWholeLearnerAnswer(schema, payload.data, parsed.data);
+  if (result.nextAction === "unavailable") return "access_barrier";
+  if (result.status === "unscored") return "inconclusive";
+  return result.status === "accepted" ? "correct" : "not_yet";
+};
+
 export const DOMAIN_SCORERS: Record<string, DomainScorer> = {
+  ...Object.fromEntries(WHOLE_LEARNER_SCHEMAS.map((schema) => [schema, wholeLearnerScorer(schema)])),
   "CHR-SEQ@v1": chrSeq,
   "ATL-MAP@v1": atlMap,
   "CAD-BEAT@v1": cadBeat,

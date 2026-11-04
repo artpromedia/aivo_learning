@@ -21,7 +21,7 @@ export function CoordinatePlaneNative({ scene, tutor, awaitingNext, ladder, t, s
   const [xText, setXText] = React.useState(formatCoordinate(minX));
   const [yText, setYText] = React.useState(formatCoordinate(minY));
   const [areaText, setAreaText] = React.useState("");
-  const { status, check, checking } = useBandStatus(scene, ladder, t);
+  const { message, check, checking } = useBandStatus(scene, ladder, t);
   const locked = ladder.resolved || ladder.pending || awaitingNext || checking;
   const xNumber = safeNumber(xText);
   const yNumber = safeNumber(yText);
@@ -43,7 +43,7 @@ export function CoordinatePlaneNative({ scene, tutor, awaitingNext, ladder, t, s
 
   return (
     <View style={styles.card}>
-      <BandStatusNative>{status}</BandStatusNative>
+      <BandStatusNative>{message}</BandStatusNative>
       <Svg width="100%" height={240} viewBox="0 0 240 240" accessibilityLabel={t("a11yGrid")}>
         {Array.from({ length: 9 }, (_, index) => (
           <React.Fragment key={index}>

@@ -14,25 +14,23 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Sparkles } from "lucide-react";
 import { CareAdaptiveOverviewCard } from "@/components/care-adaptive/CareAdaptiveOverviewCard";
 import { ContributeEvidenceForm } from "@/components/care-adaptive/ContributeEvidenceForm";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
 export default function TherapistAdaptiveCarePage() {
   const t = useTranslations("careAdaptive.page");
   const { learnerId } = useParams<{ learnerId: string }>();
   if (!learnerId) return null;
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <header className="flex items-center gap-2">
-        <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-xs text-muted">{t("therapistSubtitle")}</p>
-        </div>
-      </header>
-      <CareAdaptiveOverviewCard learnerId={learnerId} />
-      <ContributeEvidenceForm learnerId={learnerId} />
-    </div>
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("therapistSubtitle")} />
+      <CareSection title={t("overviewSectionTitle")}>
+        <CareAdaptiveOverviewCard learnerId={learnerId} />
+      </CareSection>
+      <CareSection title={t("evidenceSectionTitle")}>
+        <ContributeEvidenceForm learnerId={learnerId} />
+      </CareSection>
+    </CarePage>
   );
 }

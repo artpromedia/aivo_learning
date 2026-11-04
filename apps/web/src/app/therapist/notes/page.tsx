@@ -44,6 +44,7 @@ import { versionConflictDetail } from "@/lib/api/wire/session-notes";
 import type { Session } from "@/lib/contracts/types";
 import { formatTimeRange } from "@/lib/time";
 import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
+import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 type SaveState =
   | { kind: "idle" }
@@ -67,6 +68,12 @@ export default function TherapistNotesPage() {
     useRequestedTherapistLearner(requestedLearnerId);
   const { status, has, activeLearner, nameFor } = scope;
   const hasExactQuery = Boolean(requestedLearnerId || requestedSessionId);
+  const pageTitle = activeLearner
+    ? `${t("title")} · ${nameFor(activeLearner.learnerId) ?? tc("nameUnavailable")}`
+    : t("title");
+  const pageDescription = activeLearner
+    ? t("forLearner", { learner: nameFor(activeLearner.learnerId) ?? tc("nameUnavailable") })
+    : t("selectLearner");
   const learnerId = requestedLearnerId ?? activeLearner?.learnerId ?? null;
   const exactLearnerReadEnabled =
     status === "ready" &&
@@ -131,33 +138,46 @@ export default function TherapistNotesPage() {
   const filed = (notes.data ?? []).find((n) => n.state !== "draft") ?? null;
 
   if (status === "loading" || selectionLoading) {
-    return <Loading label={tc("states.loading")} card />;
+    return (
+      <CarePage width="narrow">
+        <CarePageHeader title={pageTitle} description={pageDescription} />
+        <Loading label={tc("states.loading")} card />
+      </CarePage>
+    );
   }
   if (status === "error") {
     return (
-      <ErrorState
-        title={t("sessionsError")}
-        onRetry={scope.reload}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-      />
+      <CarePage width="narrow">
+        <CarePageHeader title={pageTitle} description={pageDescription} />
+        <ErrorState
+          title={t("sessionsError")}
+          onRetry={scope.reload}
+          retryLabel={tc("actions.tryAgain")}
+          helpLabel={tc("actions.getHelp")}
+        />
+      </CarePage>
     );
   }
   if (unavailable) {
     return (
-      <div>
+      <CarePage>
         <TherapistContextSwitcher onContextChange={clearExactRoute} />
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <CarePageHeader title={pageTitle} description={pageDescription} />
         <EmptyState
           title={tc("states.notFoundTitle")}
           body={tc("states.notFoundBody")}
           variant="compact"
         />
-      </div>
+      </CarePage>
     );
   }
   if (status === "ready" && scope.learners.length === 0) {
-    return <TherapistContextSwitcher onContextChange={clearExactRoute} />;
+    return (
+      <CarePage width="narrow">
+        <CarePageHeader title={pageTitle} description={pageDescription} />
+        <TherapistContextSwitcher onContextChange={clearExactRoute} />
+      </CarePage>
+    );
   }
   const allowed = has("therapist.notes.write");
 
@@ -219,18 +239,12 @@ export default function TherapistNotesPage() {
   }
 
   return (
-    <div>
+    <CarePage width="narrow">
       <TherapistContextSwitcher onContextChange={clearExactRoute} />
-      <h1 className="font-heading text-2xl font-bold text-ink">
-        {activeLearner
-          ? `${t("title")} · ${nameFor(activeLearner.learnerId) ?? tc("nameUnavailable")}`
-          : t("title")}
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        {activeLearner
-          ? t("forLearner", { learner: nameFor(activeLearner.learnerId) ?? tc("nameUnavailable") })
-          : t("selectLearner")}
-      </p>
+      <CarePageHeader
+        title={pageTitle}
+        description={pageDescription}
+      />
 
       {!allowed ? (
         <div className="mt-5 rounded-lg border border-default bg-card p-5">
@@ -258,7 +272,7 @@ export default function TherapistNotesPage() {
 
           {learnerSessions.length > 0 && (
             <form
-              className="mt-5 rounded-lg border border-default bg-card p-5 shadow-card"
+              className="mt-5 rounded-lg border border-default bg-card p-5 "
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit("final");
@@ -280,7 +294,7 @@ export default function TherapistNotesPage() {
                   setSave({ kind: "idle" });
                   requestRef.current = null;
                 }}
-                className="mt-2 w-full rounded-md border border-default bg-surface p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-2 w-full rounded-sm border border-default bg-card p-2.5 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
                 {learnerSessions.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -306,7 +320,7 @@ export default function TherapistNotesPage() {
                   setDrafts((d) => ({ ...d, [key]: e.target.value }));
                   setSave({ kind: "idle" });
                 }}
-                className="mt-2 h-40 w-full rounded-md border border-default bg-surface p-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-2 h-40 w-full rounded-sm border border-default bg-card p-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                 placeholder={t("placeholder")}
                 required
               />
@@ -321,7 +335,7 @@ export default function TherapistNotesPage() {
                 <button
                   type="submit"
                   disabled={save.kind === "saving" || !body.trim()}
-                  className="rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50"
+                  className="rounded-md bg-action px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50"
                 >
                   {save.kind === "saving" && save.state === "final"
                     ? t("saving")
@@ -401,6 +415,6 @@ export default function TherapistNotesPage() {
           )}
         </>
       )}
-    </div>
+    </CarePage>
   );
 }

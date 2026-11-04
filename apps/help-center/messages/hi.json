@@ -246,6 +246,7 @@
       "viewFull": "पूरा स्थिति पृष्ठ देखें",
       "lastUpdated": "अंतिम अपडेट",
       "unavailableTitle": "लाइव स्थिति अस्थायी रूप से अनुपलब्ध है",
+      "retry": "फिर से प्रयास करें",
       "unavailableBody": "हम अभी स्थिति सेवा से संपर्क नहीं कर पा रहे हैं, इसलिए वर्तमान सिस्टम स्थिति यहाँ नहीं दिखाई जा सकती।",
       "componentsHeading": "घटक",
       "incidentsHeading": "सक्रिय घटनाएँ",
@@ -381,6 +382,7 @@
       "colSource": "स्रोत",
       "sourceCatalog": "कैटलॉग",
       "sourceDraft": "मसौदा",
+      "empty": "इन फ़िल्टर से मेल खाने वाले कोई लेख नहीं हैं।",
       "manage": "प्रबंधित करें",
       "view": "देखें"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "स्वीकृत",
       "actionPublished": "प्रकाशित",
       "actionArchived": "संग्रहीत",
-      "actionRestored": "v{version} से पुनर्स्थापित"
+      "actionRestored": "v{version} से पुनर्स्थापित",
+      "workflowTitle": "कार्यप्रवाह कार्रवाइयाँ"
     },
     "reports": {
       "title": "रिपोर्टें",

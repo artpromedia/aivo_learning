@@ -246,6 +246,7 @@
       "viewFull": "전체 상태 페이지 보기",
       "lastUpdated": "마지막 업데이트",
       "unavailableTitle": "실시간 상태를 일시적으로 사용할 수 없습니다",
+      "retry": "다시 시도",
       "unavailableBody": "현재 상태 서비스에 연결할 수 없어 시스템의 현재 상태를 표시할 수 없습니다.",
       "componentsHeading": "구성 요소",
       "incidentsHeading": "진행 중인 인시던트",
@@ -381,6 +382,7 @@
       "colSource": "출처",
       "sourceCatalog": "카탈로그",
       "sourceDraft": "초안",
+      "empty": "이 필터와 일치하는 문서가 없습니다.",
       "manage": "관리",
       "view": "보기"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "승인됨",
       "actionPublished": "게시됨",
       "actionArchived": "보관됨",
-      "actionRestored": "v{version}에서 복원됨"
+      "actionRestored": "v{version}에서 복원됨",
+      "workflowTitle": "워크플로 작업"
     },
     "reports": {
       "title": "보고서",

@@ -144,17 +144,17 @@ export function RecoveryState({ kind, title, body, detailLine, supportRef, actio
       aria-live={ASSERTIVE_KINDS.has(kind) ? "assertive" : "polite"}
       data-testid={`recovery-${kind}`}
       className={cn(
-        "bg-card rounded-card border border-subtle shadow-card px-8 py-10 text-center",
+        "bg-card rounded-lg border border-default px-8 py-10 text-center",
         className,
       )}
     >
       <div
         className={cn(
           "mx-auto mb-3.5 grid size-16 place-items-center rounded-full",
-          danger ? "bg-red-50" : "bg-primary/10",
+          danger ? "bg-red-50" : "bg-surface",
         )}
       >
-        <Icon className={cn("size-[30px]", danger ? "text-error" : "text-primary")} aria-hidden />
+        <Icon className={cn("size-[30px]", danger ? "text-error" : "text-action")} aria-hidden />
       </div>
       <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold text-ink outline-none">
         {title}

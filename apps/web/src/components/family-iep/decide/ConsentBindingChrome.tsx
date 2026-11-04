@@ -28,6 +28,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { ArrowRight, CircleDot, Clock3 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ConsentWire } from "@/lib/api/iepCanonical";
 import type { ConsentBindingView } from "@/lib/iep/consentBindingView";
@@ -86,18 +87,18 @@ export function BindingPills({
   pending: boolean;
 }) {
   const t = useTranslations("familyIep.decide.consent");
-  const pill = "rounded-pill px-2.5 py-0.5 text-xs font-extrabold";
+  const pill = "rounded-sm px-2.5 py-0.5 text-xs font-extrabold";
   if (view.kind === "waiting") {
     return (
       <>
         {view.baseVersionNumber !== null && (
-          <span className={`${pill} bg-violet-100 text-violet-800`} data-binding-pill="base">
+          <span className={`${pill} bg-surface text-ink`} data-binding-pill="base">
             {t("binding.basePill", { version: view.baseVersionNumber })}
           </span>
         )}
         {pending && (
           <span className={`${pill} bg-[#FEF7E6] text-[#B45309]`} data-binding-pill="waiting">
-            <span aria-hidden="true">◑ </span>
+            <CircleDot className="mr-1 inline size-3" aria-hidden />
             {t("binding.waitingPill")}
           </span>
         )}
@@ -108,12 +109,12 @@ export function BindingPills({
     return (
       <>
         {view.baseVersionNumber !== null && (
-          <span className={`${pill} bg-slate-100 text-slate-500`} data-binding-pill="base-superseded">
+          <span className={`${pill} bg-surface text-muted-strong`} data-binding-pill="base-superseded">
             <s>{t("binding.basePill", { version: view.baseVersionNumber })}</s>
           </span>
         )}
         <span className={`${pill} bg-[#FEF7E6] text-[#B45309]`} data-binding-pill="moved">
-          <span aria-hidden="true">◷ </span>
+          <Clock3 className="mr-1 inline size-3" aria-hidden />
           {view.activeVersionNumber !== null
             ? t("binding.movedPill", { version: view.activeVersionNumber })
             : t("binding.movedPillUnnumbered")}
@@ -124,13 +125,13 @@ export function BindingPills({
   // `unreadable`: no number is shown for a reference the server did not
   // resolve. `none`: the number the page can honestly read, if any.
   if (view.kind === "none" && fallbackVersion !== null) {
-    return <span className={`${pill} bg-violet-100 text-violet-800`}>{t("versionPill", { version: fallbackVersion })}</span>;
+    return <span className={`${pill} bg-surface text-ink`}>{t("versionPill", { version: fallbackVersion })}</span>;
   }
   return null;
 }
 
 const staleReturnClass =
-  "mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-[#FDE68A] bg-card px-4  font-extrabold text-[#92400E] hover:bg-[#FEF3C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2";
+  "mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-card px-4 font-semibold text-ink hover:bg-canvas-cool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 /**
  * D01 §3 — the two reference states a decision must not proceed past
@@ -183,7 +184,7 @@ export function BindingNotice({
         {returnHref ? (
           <Link href={returnHref} className={staleReturnClass} data-consent-binding-return="link">
             {t("binding.staleReturn")}
-            <span aria-hidden="true">→</span>
+            <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
           </Link>
         ) : onRefresh ? (
           <button type="button" onClick={onRefresh} className={staleReturnClass} data-consent-binding-return="refresh">

@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { ReceiptToastProvider } from "@/components/adaptive/ReceiptToast";
 import { ReviewCheck } from "@/components/learner/review/ReviewCheck";
 
@@ -11,6 +12,7 @@ export default async function ReviewCheckPage({
 }) {
   const { checkId } = await params;
   return (
+    <div className={styles.page}>
     <ReceiptToastProvider>
       <main
         id="main"
@@ -20,5 +22,6 @@ export default async function ReviewCheckPage({
         <ReviewCheck checkId={checkId} />
       </main>
     </ReceiptToastProvider>
+      </div>
   );
 }

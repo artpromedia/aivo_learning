@@ -24,7 +24,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
   };
 
   return (
-    <div className="prose-help">
+    <div className="prose-help mx-auto max-w-3xl text-base leading-7 text-ink-2">
       {blocks.map((block, i) => {
         switch (block.type) {
           case "heading": {
@@ -57,7 +57,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
           case "callout": {
             const { icon: Cmp, cls, label } = CALLOUT_STYLES[block.variant];
             return (
-              <div key={i} role="note" aria-label={block.title ?? label} className={`my-4 flex gap-3 rounded-lg border p-4 ${cls}`}>
+              <div key={i} role="note" aria-label={block.title ?? label} className={`my-6 flex gap-3 rounded-md border p-5 ${cls}`}>
                 <Cmp className="mt-0.5 size-5 shrink-0" aria-hidden />
                 <div className="text-base leading-relaxed text-ink-2">
                   <span className="font-extrabold">{block.title ?? label}: </span>

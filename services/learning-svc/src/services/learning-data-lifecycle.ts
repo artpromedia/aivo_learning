@@ -47,6 +47,9 @@ export const LEARNING_DATA = [
   // B04: comms-owned rows in the shared DB; this lifecycle subscriber
   // exports/erases them like care_support_evidence above.
   ["lesson_readiness_subscriptions", s.lessonReadinessSubscriptions],
+  // BH-04: P8 share-consent requests (0381) reference the response row and
+  // the session, so they go before both.
+  ["whole_learner_share_requests", s.wholeLearnerShareRequests],
   // Banked domain responses + task-support@v1 evidence receipts (0319/0331).
   // Their adult-review rows (keyed by response id, no learner column) are
   // exported/erased first as children in learningData below.

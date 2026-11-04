@@ -165,7 +165,7 @@ export function RoleMessages({ title, subtitle, accent, role }: { title: string;
           ref={listRef}
           tabIndex={-1}
           aria-label={t("scope.listLabel")}
-          className="flex max-h-[420px] flex-col overflow-hidden rounded-lg border border-default bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:max-h-none"
+          className="flex max-h-[420px] flex-col overflow-hidden rounded-md border border-default bg-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action lg:max-h-none"
         >
           <div className="border-b border-subtle p-3.5">
             <label className="flex items-center gap-2 rounded-md border border-default bg-surface px-3 py-2.5 text-sm text-muted-faint focus-within:border-primary">
@@ -262,7 +262,7 @@ function ConvoRow({
       onClick={onClick}
       style={active ? { background: `color-mix(in srgb, ${accent} 8%, white)` } : undefined}
       className={cn(
-        "flex w-full items-center gap-3 border-b border-subtle px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+        "flex w-full items-center gap-3 border-b border-subtle px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action",
         !active && "hover:bg-surface",
       )}
     >
@@ -274,7 +274,7 @@ function ConvoRow({
           <span className="truncate  font-extrabold text-ink">{convo.name}</span>
           <span className="shrink-0 text-xs text-muted-faint">{formatTime(convo.lastAt)}</span>
         </div>
-        <div data-row-subject className="truncate  font-bold text-primary">{subjectLabel}</div>
+        <div data-row-subject className="truncate font-bold text-action">{subjectLabel}</div>
         <div className="truncate  text-muted">{convo.preview}</div>
         {rowAccess && (
           <div data-row-access={rowAccess} className="mt-0.5 flex flex-wrap items-center gap-1  font-bold text-muted-strong">
@@ -284,7 +284,7 @@ function ConvoRow({
         )}
       </div>
       {convo.unread > 0 && (
-        <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center  bg-pink-500 px-1.5  font-extrabold text-white">
+        <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-sm bg-action px-1.5 font-extrabold text-action-fg">
           {convo.unread}
         </span>
       )}
@@ -668,7 +668,7 @@ function Thread({
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate  font-extrabold text-ink">{convo.name}</div>
-          <div data-thread-subject className="truncate text-xs font-bold text-primary">{aboutLabel}</div>
+          <div data-thread-subject className="truncate text-xs font-bold text-action">{aboutLabel}</div>
         </div>
       </div>
 
@@ -783,7 +783,7 @@ function Thread({
         <div className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-bold text-muted-strong">
           <span className="max-w-full truncate text-ink">{convo.name}</span>
           <span aria-hidden>·</span>
-          <span data-composer-subject className="min-w-0 break-words text-primary">{aboutLabel}</span>
+          <span data-composer-subject className="min-w-0 break-words text-action">{aboutLabel}</span>
           {withLine && (
             <>
               <span aria-hidden>·</span>

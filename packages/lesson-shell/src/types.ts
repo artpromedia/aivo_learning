@@ -1213,6 +1213,15 @@ export interface AnswerResponse {
    * derived; absent on every other step.
    */
   taskEvidence?: TaskEvidenceReceipt | null;
+  /**
+   * BH-04 (P8 whole-learner): the learner's optional "share with an adult"
+   * was recorded as a durable request. `state` is its delivery state at the
+   * time of this response — `pending` on the commit; only `delivered` means
+   * an adult who holds read authority for the learner has it. A client never
+   * claims the share reached anyone before `delivered`. Absent or null:
+   * nothing was shared.
+   */
+  wholeLearnerShare?: { requestId: string; state: "pending" | "retrying" | "failed" | "delivered" } | null;
 }
 
 /**

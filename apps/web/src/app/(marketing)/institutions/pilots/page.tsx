@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
+import { InnerPage } from "@/components/marketing/inner/InnerPage";
+import { CTA_OVERRIDES as SHARED_CTA_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { Cta } from "@/components/marketing/primitives/Cta";
 import { flag } from "@/lib/marketing/flags";
 
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("pilots", "/institutions/pilots");
+
+const CTA_OVERRIDES =
+  SHARED_CTA_OVERRIDES;
 
 /**
  * Paid pilots — readiness pilot and outcomes pilot, success criteria first.
@@ -19,11 +24,11 @@ async function PilotTypes() {
   const types = t.raw("types") as { title: string; body: string; points: string[] }[];
 
   return (
-    <section className="@container bg-surface">
+    <section className={`@container bg-surface ${CTA_OVERRIDES}`}>
       <div className="mx-auto max-w-marketing-page px-6 py-section-y-sub">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-5">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
           {types.map((type) => (
-            <div key={type.title} className="flex flex-col rounded-card border border-subtle bg-card p-7 shadow-card">
+            <div key={type.title} className="flex flex-col rounded-card border border-default bg-card p-5 sm:p-6">
               <h3 className="font-heading text-lg font-bold text-ink">{type.title}</h3>
               <p className="mt-2 font-body text-sm leading-relaxed text-muted-strong">{type.body}</p>
               <ul className="mt-4 flex-1 space-y-2">
@@ -52,8 +57,8 @@ async function PilotTypes() {
 
 export default function PilotsPage() {
   return (
-    <GtmSubPage ns="pilots" path="/institutions/pilots" audience="institution" surface="dark" glow="cyan">
+    <InnerPage ns="pilots" path="/institutions/pilots" audience="institution" surface="dark" glow="cyan">
       <PilotTypes />
-    </GtmSubPage>
+    </InnerPage>
   );
 }

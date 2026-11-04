@@ -20,13 +20,16 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Volume2 } from "lucide-react";
+import { CircleDot, Volume2 } from "lucide-react";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
+import { REGISTER_PROFILES, resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import {
   IdleTracker,
+  STAGE_HEIGHT,
+  STAGE_WIDTH,
   STAGE_THEME_KEYS,
   StubInkAssessor,
   applyVerdict,
@@ -88,6 +91,8 @@ export interface StageSceneProps {
   step: ClientStep;
   /** The wire scene (no scoring key). A stored SceneSpec is assignable, never needed. */
   scene: ClientSceneSpec;
+  learnerAgeBand?: AgeBand | null;
+  prefersReducedMotion?: boolean;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: Pick<StageSoundControls, "cue" | "count">;
@@ -159,6 +164,8 @@ const inkAssessor = new StubInkAssessor();
 
 export function StageScene({
   scene,
+  learnerAgeBand,
+  prefersReducedMotion,
   tutor,
   awaitingNext,
   sound,
@@ -228,8 +235,10 @@ export function StageScene({
 
   // Canonical hook (Design Program Spec 3): subscribed, so a mid-session OS
   // change takes effect — the old inline matchMedia read never re-evaluated.
-  const reducedMotion = useReducedMotion();
-  const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band });
+  const systemReducedMotion = useReducedMotion();
+  const reducedMotion = prefersReducedMotion ?? systemReducedMotion;
+  const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
+  const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band, register: reg.register });
   const pack = getThemePack(state.themeKey);
   const prompt = promptLine(scene, pack);
 
@@ -249,13 +258,11 @@ export function StageScene({
     if (lang) speak?.(state.items[index].label, { lang: scene.targetVoice ?? lang });
   };
 
-  // fitStage: uniform scale of the 1280×800 space to the host width.
+  // Fit the logical stage to the measured host width.
   React.useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    // Scale floor (ADR-002): under it the stage pans horizontally rather
-    // than shrinking the >=64px learner targets below usable size.
-    const update = () => setScale(Math.max(0.58, fitStageScale(host.clientWidth, (host.clientWidth * 800) / 1280)));
+    const update = () => setScale(Math.max(0.1, fitStageScale(host.clientWidth, (host.clientWidth * STAGE_HEIGHT) / STAGE_WIDTH)));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(host);
@@ -675,15 +682,15 @@ export function StageScene({
   ];
 
   return (
-    <div ref={hostRef} className="w-full overflow-x-auto">
-      <div className="relative mx-auto overflow-hidden rounded-lg" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
+    <div ref={hostRef} className="w-full min-w-0 overflow-hidden" data-register={reg.register} data-content-band={scene.band} data-stage-phase={state.phase}>
+      <div className="relative w-full min-w-0 overflow-clip rounded-lg" style={{ height: STAGE_HEIGHT * scale, background: "#0B1026" }}>
         <div
           ref={stageRef}
           tabIndex={-1}
           className="absolute left-0 top-0 select-none"
           style={{
-            width: 1280,
-            height: 800,
+            width: STAGE_WIDTH,
+            height: STAGE_HEIGHT,
             transform: `scale(${scale})`,
             transformOrigin: "top left",
           }}
@@ -946,7 +953,11 @@ export function StageScene({
                           aria-pressed={picked}
                           onClick={() => pickChoice(option)}
                           className={cn("h-[52px] min-w-[64px] flex-1 rounded-lg border-2 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
-                          style={{ borderColor: picked ? tutor.color : "#E2E8F0" }}
+                          style={{
+                            borderColor: picked ? tutor.color : "#E2E8F0",
+                            minHeight: Math.max(52, 32 / scale),
+                            minWidth: Math.max(64, 32 / scale),
+                          }}
                         >
                           {String(option)}
                         </button>
@@ -1002,7 +1013,7 @@ export function StageScene({
           {/* coach */}
           <div className="absolute bottom-4 left-4 z-20 flex items-end gap-3">
             <div className="flex flex-col items-center gap-1">
-              <div className={cn("relative", motion.bobEnabled && "motion-safe:animate-floaty")} style={{ width: scene.band === "9-12" ? 58 : 96 }}>
+              <div className={cn("relative", motion.bobEnabled && "motion-safe:animate-floaty")} style={{ width: REGISTER_PROFILES[reg.register].coachPx }}>
                 <img src="/assets/cloud-coach.png" alt="" aria-hidden className="relative w-full" style={{ filter: "drop-shadow(0 8px 16px rgba(2,6,23,.4))" }} />
                 <span className="absolute -right-1 bottom-0" aria-hidden>
                   <TutorAvatar slug={tutor.slug} size={24} />
@@ -1054,9 +1065,15 @@ export function StageScene({
                     setState((s) => switchTheme(s, key));
                     sound.cue("tap");
                   }}
-                  className={cn("size-5 rounded-full", FOCUS_RING)}
-                  style={{ background: themePack.dot, border: state.themeKey === key ? "2.5px solid #fff" : "2.5px solid transparent" }}
-                />
+                  className={cn("flex items-center justify-center rounded-full", FOCUS_RING)}
+                  style={{ width: Math.max(20, 24 / scale), height: Math.max(20, 24 / scale) }}
+                >
+                  <span
+                    aria-hidden
+                    className="size-5 rounded-full"
+                    style={{ background: themePack.dot, border: state.themeKey === key ? "2.5px solid #fff" : "2.5px solid transparent" }}
+                  />
+                </button>
               );
             })}
           </div>
@@ -1072,6 +1089,7 @@ export function StageScene({
               emitEvent("stage_ink_strokes", { strokeCount: strokes.length });
             }}
             answerBoxLabel={t("inkBox", { tutor: tutor.name })}
+            targetScale={scale}
             disabled={state.phase !== "working"}
           />
 
@@ -1108,8 +1126,8 @@ export function StageScene({
             <div className="absolute inset-0 z-[46] flex flex-col items-center justify-center gap-4" style={{ background: "rgba(11,16,38,.88)", backdropFilter: "blur(6px)" }}>
               <div className="relative h-14 w-[70%] max-w-[560px]">
                 <div className="absolute left-0 right-0 top-1/2 h-0.5" style={{ background: "rgba(255,255,255,.15)" }} />
-                <span className={cn("absolute top-1/2 -translate-y-[58%] text-4xl", motion.loadingDriftEnabled && "motion-safe:animate-slide-in-up")} aria-hidden>
-                  {pack.mover}
+                <span className={cn("absolute top-1/2 -translate-y-[58%]", motion.loadingDriftEnabled && "motion-safe:animate-slide-in-up")} aria-hidden>
+                  <CircleDot className="size-8" />
                 </span>
               </div>
               <span role="status" className="font-heading text-xl font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>

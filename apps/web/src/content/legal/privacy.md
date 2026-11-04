@@ -1,8 +1,8 @@
-# AIVO Privacy Policy
+# Aivo Privacy Policy
 
-**Version:** 2.2 · **Last updated:** September 18, 2026 · **Effective date:** September 18, 2026
+**Version:** 2.3 · **Last updated:** November 2, 2026 · **Effective date:** November 2, 2026
 
-Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform engineered for neurodiverse K‑12 learners. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
+Aivo AI Learning Technologies Inc. ("**Aivo**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform engineered for neurodiverse K‑12 learners. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
 
 **Documents that form part of this Policy.** Read this Policy together with the **[Children's Privacy / COPPA Compliance Notice](/coppa-compliance)**, the **[FERPA Compliance Notice](/ferpa-compliance)**, and the **[Cookie Policy](/cookie-policy)**. Each is incorporated by reference. Where a more specific rule in those notices is more protective of children or students, that rule controls.
 
@@ -39,12 +39,12 @@ These commitments are binding and apply across all products and services:
 |---|---|
 | **Aggregated data** | Information about a group or category from which individual identities have been removed and that is not linked to any individual or device. |
 | **Applicable Privacy Law** | All privacy/data‑protection laws applicable to our processing, including COPPA, FERPA, IDEA, SOPIPA and other U.S. state student‑privacy laws, the CCPA/CPRA and other U.S. state consumer‑privacy laws, the EU GDPR, the UK GDPR, the Swiss FADP, and similar laws. |
-| **Virtual Brain** | The learner's governed profile: AIVO's structured, reviewable representation of how an individual learner learns, used to tune content difficulty, pacing, modality, and sensory presentation. Families review, correct, export, and can delete it. |
+| **Virtual Brain** | The learner's governed profile: Aivo's structured, reviewable representation of how an individual learner learns, used to tune content difficulty, pacing, modality, and sensory presentation. Families review, correct, export, and can delete it. |
 | **AI‑Enabled Features** | Features that rely on machine‑learning models, including the Virtual Brain, AI tutors, and related tools. |
 | **Child User / Learner** | An individual who uses the learning experience, including a child under 13. |
 | **De‑identified data** | Information that cannot reasonably be used to infer information about, or otherwise be linked to, an identifiable individual or device, and that we maintain and use subject to the controls in Section 13. |
-| **District Agreement** | A written agreement between AIVO and a school, district, or institution governing institutional use of the Services, which may include a Data Processing Addendum ("DPA"). |
-| **Education record** | A record directly related to a student and maintained by an educational agency/institution (or by AIVO on its behalf), as defined by FERPA. |
+| **District Agreement** | A written agreement between Aivo and a school, district, or institution governing institutional use of the Services, which may include a Data Processing Addendum ("DPA"). |
+| **Education record** | A record directly related to a student and maintained by an educational agency/institution (or by Aivo on its behalf), as defined by FERPA. |
 | **Integrated Service** | A third‑party sign‑in, rostering, or learning‑management service (e.g., Google, Clever, ClassLink, or a supported LMS) you or your school authorize. An LMS connection is always optional. |
 | **Learner Information** | All personal information about a learner and everything derived from it: identities and pseudonymous identifiers; answers, scores, and progress; profiles and inferences (including the Virtual Brain); IEP and care‑team records; media and transcripts; uploaded materials associated with a learner; AI prompts and responses; embeddings and other derived representations; and export bundles. Shared curriculum content that contains no learner records (for example, a class syllabus) is not Learner Information. |
 | **Parent / Parent User** | A parent or legal guardian who creates and manages a family account. |
@@ -52,18 +52,18 @@ These commitments are binding and apply across all products and services:
 | **Process / Processing** | Any operation performed on personal information (e.g., collection, use, storage, disclosure, deletion). |
 | **School Personnel** | A teacher, administrator, therapist, or other authorized staff member of a school or district. |
 | **Sensitive information** | Categories treated as sensitive under Applicable Privacy Law (e.g., precise geolocation, certain identifiers, health/disability information, information about a known child), handled per Section 5.6. |
-| **Services** | The AIVO website (aivolearning.com), the learning application (app.aivolearning.com), our mobile and tablet applications, any AIVO hardware, and related features and content. |
-| **Sub‑processor** | A vendor that processes personal information on AIVO's behalf to help provide the Services. |
+| **Services** | The Aivo website (aivolearning.com), the learning application (app.aivolearning.com), our mobile and tablet applications, any Aivo hardware, and related features and content. |
+| **Sub‑processor** | A vendor that processes personal information on Aivo's behalf to help provide the Services. |
 
 ---
 
 <a id="3"></a>
 ## 3. Scope and Roles
 
-This Policy applies to personal information AIVO processes through the Services. The applicable rules depend on **who you are** and **how AIVO is used**:
+This Policy applies to personal information Aivo processes through the Services. The applicable rules depend on **who you are** and **how Aivo is used**:
 
-- **Family / direct‑to‑consumer use.** When a Parent creates an account and adds one or more learners, AIVO is the controller/business for that account, subject to the parent‑facing commitments here and in the COPPA Notice.
-- **School / district use.** When AIVO is provided to a learner through a school under a District Agreement or School Account, the **school is the controller of student education records under FERPA**, and AIVO acts as its service provider/processor and "school official" under the school's direction. In that context the **FERPA Notice and the District Agreement/DPA control** over this Policy with respect to student data.
+- **Family / direct‑to‑consumer use.** When a Parent creates an account and adds one or more learners, Aivo is the controller/business for that account, subject to the parent‑facing commitments here and in the COPPA Notice.
+- **School / district use.** When Aivo is provided to a learner through a school under a District Agreement or School Account, the **school is the controller of student education records under FERPA**, and Aivo acts as its service provider/processor and "school official" under the school's direction. In that context the **FERPA Notice and the District Agreement/DPA control** over this Policy with respect to student data.
 
 By using the Services, you acknowledge you have read this Policy and understand the practices described. If you do not agree, do not use the Services.
 
@@ -72,7 +72,7 @@ By using the Services, you acknowledge you have read this Policy and understand 
 <a id="4"></a>
 ## 4. Use by Children and Students
 
-AIVO is designed to be safe for learners of all ages, including children under 13.
+Aivo is designed to be safe for learners of all ages, including children under 13.
 
 - A child under 13 (or under the age of digital consent in their country) **may not create an account independently.** A Parent must create the account and provide verifiable parental consent, or a school must establish the account under valid school authorization. See the **[COPPA Notice](/coppa-compliance)**.
 - Minors aged 13–17 may use the Services only under an account established and supervised by a Parent or school.
@@ -93,7 +93,7 @@ We organize the personal information we process into the categories below. The d
 - **(D) Device, log & technical data** — IP address, device identifiers, browser/app type and version, operating system, referring/exit pages, timestamps, content viewed, features used, session and focus metrics, crash and diagnostic logs.
 - **(E) Cookie & similar‑technology data** — identifiers and preferences set via cookies, local storage, pixels, and SDKs (see the **[Cookie Policy](/cookie-policy)**).
 - **(F) Roster & school data** — name, grade, class assignment, teacher of record, school/district identifier, SSO identifiers, and IEP indicators provided by the school.
-- **(G) Payment & billing data** — tokenized payment reference, card brand, last four digits, billing postal code, billing contact, transaction history (full card numbers are handled by our payment processor, not stored by AIVO).
+- **(G) Payment & billing data** — tokenized payment reference, card brand, last four digits, billing postal code, billing contact, transaction history (full card numbers are handled by our payment processor, not stored by Aivo).
 - **(H) Communications & support data** — emails, support tickets, survey responses, and their contents.
 - **(I) Marketing & contact data (adults)** — newsletter subscriptions, lead‑form submissions, and engagement metrics on adult‑facing pages.
 - **(J) Assistive‑input signals** — input derived from AAC devices, switch access, or eye‑gaze used to operate the interface (see Section 5.5).
@@ -135,7 +135,7 @@ Schools provide Category (F) data. If you sign in or are provisioned through an 
 
 ### 5.5 Assistive‑input signals and biometric‑privacy laws
 
-AIVO supports AAC devices, switch access, and eye‑gaze/eye‑tracking control. **Where a learner uses eye‑gaze or similar input, AIVO uses the resulting signals only to operate the interface** (for example, to determine where on screen the learner is selecting). We do **not** create a biometric template that identifies the individual, do not use these signals for advertising or profiling, and do not sell or share them. Some jurisdictions regulate "biometric identifiers/information" (for example, the Illinois Biometric Information Privacy Act and similar state laws). If any feature would collect or use a biometric identifier as defined by applicable law, we will provide the specific notice and obtain the written consent that law requires **before** doing so, and we will publish a retention‑and‑destruction schedule for that data.
+Aivo supports AAC devices, switch access, and eye‑gaze/eye‑tracking control. **Where a learner uses eye‑gaze or similar input, Aivo uses the resulting signals only to operate the interface** (for example, to determine where on screen the learner is selecting). We do **not** create a biometric template that identifies the individual, do not use these signals for advertising or profiling, and do not sell or share them. Some jurisdictions regulate "biometric identifiers/information" (for example, the Illinois Biometric Information Privacy Act and similar state laws). If any feature would collect or use a biometric identifier as defined by applicable law, we will provide the specific notice and obtain the written consent that law requires **before** doing so, and we will publish a retention‑and‑destruction schedule for that data.
 
 ### 5.6 Sensitive information
 
@@ -196,14 +196,14 @@ You may withdraw consent at any time without affecting the lawfulness of prior p
 
 **No shared training and no cross‑learner reuse.** We do not use Learner Information — or content derived from it, whether or not names or identifiers have been removed — to train, fine‑tune, or evaluate shared models or systems (ours or any third party's), to personalize another learner's experience, or to support unrelated research or advertising, and we do not permit our service providers to do so. A consent flag collected under an earlier version of this Policy does not authorize any of these uses. Improving the reliability of the Services uses only the narrow, non‑identifying operational measures described in Section 13, which contain no learner content, responses, or profiles.
 
-**Automated decisions and profiling (GDPR Art. 22).** AIVO uses automated processing to personalize learning (for example, adjusting difficulty or recommending the next activity). These adjustments **support, and do not replace, human judgment**: parents, teachers, and therapists retain oversight and control, and Virtual Brain state can be reviewed and, where supported, snapshotted or rolled back. We do not use AI‑Enabled Features to make decisions that produce legal or similarly significant effects about a learner without meaningful human involvement. Where Art. 22 applies, you may request human review of, express your view on, or contest an automated adjustment by contacting **privacy@aivolearning.com**.
+**Automated decisions and profiling (GDPR Art. 22).** Aivo uses automated processing to personalize learning (for example, adjusting difficulty or recommending the next activity). These adjustments **support, and do not replace, human judgment**: parents, teachers, and therapists retain oversight and control, and Virtual Brain state can be reviewed and, where supported, snapshotted or rolled back. We do not use AI‑Enabled Features to make decisions that produce legal or similarly significant effects about a learner without meaningful human involvement. Where Art. 22 applies, you may request human review of, express your view on, or contest an automated adjustment by contacting **privacy@aivolearning.com**.
 
 ---
 
 <a id="10"></a>
 ## 10. How We Disclose Information
 
-**AIVO does not sell or rent personal information about learners or their families.** We disclose personal information only as follows:
+**Aivo does not sell or rent personal information about learners or their families.** We disclose personal information only as follows:
 
 | Recipient category | What is shared | Why | Safeguards |
 |---|---|---|---|
@@ -223,7 +223,7 @@ We do not disclose Child User information for any third party's own marketing, a
 <a id="11"></a>
 ## 11. Sub‑Processors
 
-AIVO uses a limited set of vetted sub‑processors, each bound by confidentiality, use‑limitation, and security obligations. Representative categories: cloud hosting/storage; AI model providers; error/performance monitoring; first‑party analytics; transactional email; customer support tooling; payment processing; and SSO/rostering. A current, itemized sub‑processor list (provider, function, data categories, location) is available through the **[Trust Center](/trust)** or on request to **compliance@aivolearning.com**. Schools may request advance notice of sub‑processor changes as provided in the District Agreement.
+Aivo uses a limited set of vetted sub‑processors, each bound by confidentiality, use‑limitation, and security obligations. Representative categories: cloud hosting/storage; AI model providers; error/performance monitoring; first‑party analytics; transactional email; customer support tooling; payment processing; and SSO/rostering. A current, itemized sub‑processor list (provider, function, data categories, location) is available through the **[Trust Center](/trust)** or on request to **compliance@aivolearning.com**. Schools may request advance notice of sub‑processor changes as provided in the District Agreement.
 
 ---
 
@@ -275,12 +275,12 @@ Depending on your location and role, you may have rights to:
 - **Portability** — receive certain information in a structured, commonly used, machine‑readable format and, where feasible, have it transmitted to another controller.
 - **Restrict/Object** — restrict or object to certain processing, including processing based on legitimate interests and direct marketing.
 - **Withdraw consent** — where processing is based on consent.
-- **Opt out** of "sale"/"sharing"/targeted advertising — note AIVO does not sell or share personal information or use it for cross‑context behavioral advertising.
+- **Opt out** of "sale"/"sharing"/targeted advertising — note Aivo does not sell or share personal information or use it for cross‑context behavioral advertising.
 - **Limit use of sensitive information** — where provided by law.
 - **Non‑discrimination / no retaliation** — for exercising your rights.
 - **Lodge a complaint** — with a supervisory authority or regulator.
 
-**Role‑specific routing:** Parents may exercise these rights for a Child User. Where AIVO is used under a District Agreement, requests to access, correct, or delete **education records** are directed to and handled by the **school**, and AIVO assists the school.
+**Role‑specific routing:** Parents may exercise these rights for a Child User. Where Aivo is used under a District Agreement, requests to access, correct, or delete **education records** are directed to and handled by the **school**, and Aivo assists the school.
 
 ---
 
@@ -308,7 +308,7 @@ Within your account you can update contact information, change your password, ma
 
 **Categories collected (last 12 months)** and the corresponding statutory categories: identifiers (A, F); customer‑records information (A, G); commercial information (G); internet/network activity (D, E); geolocation (approximate, from IP) (D); professional/education information (B, C, F); inferences for personalization (C); and sensitive personal information limited to disability/special‑education indicators and the fact of being a known child (B, F). **Sources, purposes, and recipients** are described in Sections 5–11.
 
-**Sale/Share.** AIVO **does not "sell" or "share"** personal information for cross‑context behavioral advertising, and does not knowingly sell or share the personal information of consumers under 16.
+**Sale/Share.** Aivo **does not "sell" or "share"** personal information for cross‑context behavioral advertising, and does not knowingly sell or share the personal information of consumers under 16.
 
 **Sensitive personal information.** We use it only for permitted business purposes (to provide and secure the Services) and do not use it to infer characteristics; we therefore are not required to offer, but will honor, a "Limit the Use of My Sensitive Personal Information" request.
 
@@ -332,7 +332,7 @@ If you are in the EEA, UK, or Switzerland: our **legal bases** are in Section 8;
 <a id="19"></a>
 ## 19. International Data Transfers
 
-AIVO operates the Services in the United States. If you access the Services from outside the United States, your information will be transferred to and processed in the United States and other locations where we or our sub‑processors operate. Where we transfer personal data out of the EEA, UK, or Switzerland, we use appropriate safeguards, including the European Commission's **Standard Contractual Clauses (SCCs)** and the **UK International Data Transfer Addendum**, supplemented by additional technical and organizational measures (such as encryption and access controls) and a transfer‑impact assessment where appropriate. You may request more information about our transfer mechanisms at **dpo@aivolearning.com**.
+Aivo operates the Services in the United States. If you access the Services from outside the United States, your information will be transferred to and processed in the United States and other locations where we or our sub‑processors operate. Where we transfer personal data out of the EEA, UK, or Switzerland, we use appropriate safeguards, including the European Commission's **Standard Contractual Clauses (SCCs)** and the **UK International Data Transfer Addendum**, supplemented by additional technical and organizational measures (such as encryption and access controls) and a transfer‑impact assessment where appropriate. You may request more information about our transfer mechanisms at **dpo@aivolearning.com**.
 
 ---
 
@@ -346,21 +346,21 @@ Residents of jurisdictions such as Canada (PIPEDA/provincial laws), Brazil (LGPD
 <a id="21"></a>
 ## 21. Cookies and Similar Technologies
 
-AIVO uses cookies and similar technologies (local storage, pixels, SDKs) primarily on adult‑facing surfaces, classified as Strictly Necessary, Functional, Performance/Analytics, and limited Targeting (adult‑only). **On child‑directed surfaces we use only Strictly Necessary cookies** under COPPA's internal‑operations exception. Manage preferences via our cookie banner, browser controls, and the footer preference link. Full detail — including an itemized cookie inventory and durations — is in the **[Cookie Policy](/cookie-policy)**.
+Aivo uses cookies and similar technologies (local storage, pixels, SDKs) primarily on adult‑facing surfaces, classified as Strictly Necessary, Functional, Performance/Analytics, and limited Targeting (adult‑only). **On child‑directed surfaces we use only Strictly Necessary cookies** under COPPA's internal‑operations exception. Manage preferences via our cookie banner, browser controls, and the footer preference link. Full detail — including an itemized cookie inventory and durations — is in the **[Cookie Policy](/cookie-policy)**.
 
 ---
 
 <a id="22"></a>
 ## 22. Third‑Party Links and Services
 
-The Services may link to or integrate with third‑party websites/services not operated by AIVO. This Policy does not apply to them, and we are not responsible for their practices. Review the privacy policies of any third‑party service you use.
+The Services may link to or integrate with third‑party websites/services not operated by Aivo. This Policy does not apply to them, and we are not responsible for their practices. Review the privacy policies of any third‑party service you use.
 
 ---
 
 <a id="23"></a>
 ## 23. Applicant and Personnel Information
 
-If you apply for a role at AIVO through our portal, an external recruiting platform (e.g., Greenhouse, Lever, LinkedIn), an event, or a referral, we collect: contact details; professional and employment history (resume/CV, cover letter, work samples); education information; references; voluntary EEO information (where permitted and never used in hiring decisions); and, where required for the role and authorized in writing, background‑check information collected by a vetted screening provider. We use this to evaluate your application, communicate with you, comply with employment/immigration/equal‑opportunity laws, and onboard you if hired; with your separate consent, we may keep your application on file to consider you for future roles. We share it only with personnel involved in hiring, recruiting/background‑check vendors under contract, and as required by law. We do not sell applicant information. Withdraw or request deletion at **privacy@aivolearning.com**.
+If you apply for a role at Aivo through our portal, an external recruiting platform (e.g., Greenhouse, Lever, LinkedIn), an event, or a referral, we collect: contact details; professional and employment history (resume/CV, cover letter, work samples); education information; references; voluntary EEO information (where permitted and never used in hiring decisions); and, where required for the role and authorized in writing, background‑check information collected by a vetted screening provider. We use this to evaluate your application, communicate with you, comply with employment/immigration/equal‑opportunity laws, and onboard you if hired; with your separate consent, we may keep your application on file to consider you for future roles. We share it only with personnel involved in hiring, recruiting/background‑check vendors under contract, and as required by law. We do not sell applicant information. Withdraw or request deletion at **privacy@aivolearning.com**.
 
 ---
 
@@ -490,7 +490,7 @@ We do not require you to create an account solely to make a request, and we do n
 
 | Recipient type | Location(s) | Transfer mechanism / safeguard |
 |---|---|---|
-| AIVO (controller/processor) | United States | SCCs / UK IDTA where receiving EEA/UK/Swiss data; supplementary measures (encryption, access controls); transfer‑impact assessment |
+| Aivo (controller/processor) | United States | SCCs / UK IDTA where receiving EEA/UK/Swiss data; supplementary measures (encryption, access controls); transfer‑impact assessment |
 | Cloud hosting sub‑processor | See the [subprocessor register](/trust-center) | SCCs (processor module) flowed down; provider certifications |
 | AI model provider(s) | See the [subprocessor register](/trust-center) | SCCs flowed down; contractual ban on training/improving public models; data minimization |
 | Payment processor | See the [subprocessor register](/trust-center) | SCCs where applicable; PCI‑DSS environment |

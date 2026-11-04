@@ -24,18 +24,18 @@ export const PROVENANCE_META: Record<ProvenanceLabel, StateVisual> = {
   team: { glyph: "◆", label: "Team-entered", text: "#075985", bg: "#E0F2FE" },
   family: { glyph: "◆", label: "Family-entered", text: "#BE185D", bg: "#FDF2F8" },
   learner: { glyph: "◆", label: "Learner-entered", text: "#C2410C", bg: "#FFF7ED" },
-  ai_summary: { glyph: "✦", label: "AI summary", text: "#7C3AED", bg: "#F3EEFE", dashed: true },
-  ai_proposal: { glyph: "✦", label: "AI proposal", text: "#7C3AED", bg: "#F3EEFE" },
+  ai_summary: { glyph: "✦", label: "AI summary", text: "#234F45", bg: "#EAF2EE", dashed: true },
+  ai_proposal: { glyph: "✦", label: "AI proposal", text: "#234F45", bg: "#EAF2EE" },
 };
 
 export const UNCITED_WARNING: StateVisual = { glyph: "◌", label: "uncited — verify", text: "#B45309", bg: "#FEF7E6" };
 export const MISSING_META: StateVisual = { glyph: "◌", label: "Missing", text: "#B45309", bg: "#FEF7E6" };
 export const CONFLICTING_META: StateVisual = { glyph: "⚡", label: "Conflicting", text: "#B91C1C", bg: "#FEECEB" };
-export const STALE_META: StateVisual = { glyph: "◷", label: "Stale", text: "#64748B", bg: "#F1F5F9" };
+export const STALE_META: StateVisual = { glyph: "◷", label: "Stale", text: "#475569", bg: "#F1F5F9" };
 
 /** Version-banner chrome — CURRENT ACTIVE never renders on a draft, a historical version always names its successor. */
 export const VERSION_BANNER_META: Record<string, StateVisual> = {
-  active: { glyph: "●", label: "CURRENT ACTIVE", text: "#7C3AED", bg: "#F3EEFE" },
+  active: { glyph: "●", label: "CURRENT ACTIVE", text: "#234F45", bg: "#EAF2EE" },
   draft: { glyph: "◑", label: "DRAFT AMENDMENT", text: "#B45309", bg: "#FEF7E6" },
   historical: { glyph: "▣", label: "HISTORICAL", text: "#475569", bg: "#F1F5F9" },
   superseded: { glyph: "▣", label: "SUPERSEDED", text: "#475569", bg: "#F1F5F9" },
@@ -53,17 +53,17 @@ export const VERSION_BANNER_META: Record<string, StateVisual> = {
 export const LIFECYCLE_STATE_META: Record<string, StateVisual> = {
   evidence_collecting: { glyph: "◔", label: "Evidence collecting", text: "#B45309", bg: "#FEF7E6" },
   ready_for_generation: { glyph: "◔", label: "Ready for generation", text: "#075985", bg: "#E0F2FE" },
-  generating: { glyph: "◐", label: "Generating", text: "#3730A3", bg: "#E0E7FF" },
+  generating: { glyph: "◐", label: "Generating", text: "#234F45", bg: "#EAF2EE" },
   generation_failed: { glyph: "⚠", label: "Generation failed", text: "#B91C1C", bg: "#FEECEB" },
   draft: { glyph: "◑", label: "Draft", text: "#B45309", bg: "#FEF7E6" },
-  team_review: { glyph: "◕", label: "Team review", text: "#3730A3", bg: "#E0E7FF" },
+  team_review: { glyph: "◕", label: "Team review", text: "#234F45", bg: "#EAF2EE" },
   changes_requested: { glyph: "✎", label: "Changes requested", text: "#B45309", bg: "#FEF7E6" },
-  approval_pending: { glyph: "◕", label: "Approval pending", text: "#3730A3", bg: "#E0E7FF" },
+  approval_pending: { glyph: "◕", label: "Approval pending", text: "#234F45", bg: "#EAF2EE" },
   signature_pending: { glyph: "✍", label: "Signature pending", text: "#075985", bg: "#E0F2FE" },
   approved: { glyph: "✓✓", label: "Approved", text: "#047857", bg: "#ECFDF5" },
-  active: { glyph: "●", label: "Active", text: "#7C3AED", bg: "#F3EEFE" },
+  active: { glyph: "●", label: "Active", text: "#234F45", bg: "#EAF2EE" },
   amendment_proposed: { glyph: "✎", label: "Amendment proposed", text: "#075985", bg: "#E0F2FE" },
-  amendment_review: { glyph: "◕", label: "Amendment review", text: "#3730A3", bg: "#E0E7FF" },
+  amendment_review: { glyph: "◕", label: "Amendment review", text: "#234F45", bg: "#EAF2EE" },
   superseded: { glyph: "▣", label: "Superseded", text: "#475569", bg: "#F1F5F9" },
   archived: { glyph: "▣", label: "Archived", text: "#475569", bg: "#F1F5F9" },
 };
@@ -105,7 +105,7 @@ export const CONSENT_STATE_META: Record<string, StateVisual> = {
   granted: { glyph: "✓", label: "Granted", text: "#047857", bg: "#ECFDF5" },
   declined: { glyph: "✕", label: "Declined", text: "#475569", bg: "#F1F5F9" },
   revoked: { glyph: "↺", label: "Revoked", text: "#B91C1C", bg: "#FEECEB" },
-  expired: { glyph: "◷", label: "Expired", text: "#64748B", bg: "#F1F5F9" },
+  expired: { glyph: "◷", label: "Expired", text: "#475569", bg: "#F1F5F9" },
 };
 
 /**
@@ -162,7 +162,7 @@ export const AMENDMENT_DECISION_META: Record<AmendmentDecisionState, StateVisual
   requested: { glyph: "◑", label: "Consent requested", text: "#B45309", bg: "#FEF7E6" },
   granted: { glyph: "✓", label: "Consent granted", text: "#047857", bg: "#ECFDF5" },
   declined: { glyph: "✕", label: "Consent declined", text: "#475569", bg: "#F1F5F9" },
-  expired: { glyph: "◷", label: "Request expired", text: "#64748B", bg: "#F1F5F9" },
+  expired: { glyph: "◷", label: "Request expired", text: "#475569", bg: "#F1F5F9" },
   revoked: { glyph: "↺", label: "Consent revoked", text: "#B91C1C", bg: "#FEECEB" },
   stale: { glyph: "◷", label: "Plan changed", text: "#B45309", bg: "#FEF7E6" },
   waiting: { glyph: "◔", label: "Waiting on prerequisite", text: "#075985", bg: "#E0F2FE" },
@@ -232,7 +232,7 @@ export const MEETING_TYPE_LABELS: Record<string, string> = {
 
 /** ATTENDANCE_STATUSES (@aivo/iep-contracts). */
 export const ATTENDANCE_META: Record<string, StateVisual> = {
-  invited: { glyph: "◌", label: "Invited", text: "#64748B", bg: "#F1F5F9" },
+  invited: { glyph: "◌", label: "Invited", text: "#475569", bg: "#F1F5F9" },
   confirmed: { glyph: "◑", label: "Confirmed", text: "#075985", bg: "#E0F2FE" },
   declined: { glyph: "✕", label: "Declined", text: "#B91C1C", bg: "#FEECEB" },
   attended: { glyph: "✓", label: "Attended", text: "#047857", bg: "#ECFDF5" },
@@ -245,7 +245,7 @@ export const EXCUSAL_STATE_META: Record<string, StateVisual> = {
   requested: { glyph: "◑", label: "Excusal requested", text: "#B45309", bg: "#FEF7E6" },
   parent_agreed: { glyph: "✓", label: "Parent agreed (written)", text: "#047857", bg: "#ECFDF5" },
   denied: { glyph: "✕", label: "Excusal denied", text: "#B91C1C", bg: "#FEECEB" },
-  withdrawn: { glyph: "↺", label: "Excusal withdrawn", text: "#64748B", bg: "#F1F5F9" },
+  withdrawn: { glyph: "↺", label: "Excusal withdrawn", text: "#475569", bg: "#F1F5F9" },
 };
 
 /** NOTICE_TYPES (@aivo/iep-contracts). */
@@ -336,24 +336,24 @@ export const EVIDENCE_STATE_META: Record<EvidenceState, StateVisual> = {
   ok: { glyph: "✓", label: "OK", text: "#047857", bg: "#ECFDF5" },
   missing: { glyph: "◌", label: "Missing", text: "#B45309", bg: "#FEF7E6" },
   conflicting: { glyph: "⚡", label: "Conflicting", text: "#B91C1C", bg: "#FEECEB" },
-  stale: { glyph: "◷", label: "Stale", text: "#64748B", bg: "#F1F5F9" },
+  stale: { glyph: "◷", label: "Stale", text: "#475569", bg: "#F1F5F9" },
   waived: { glyph: "◑", label: "Waived", text: "#075985", bg: "#E0F2FE" },
-  excluded: { glyph: "▧", label: "Excluded", text: "#64748B", bg: "#F1F5F9", dashed: true },
+  excluded: { glyph: "▧", label: "Excluded", text: "#475569", bg: "#F1F5F9", dashed: true },
   denied: { glyph: "🔒", label: "Access denied", text: "#B91C1C", bg: "#FEECEB" },
 };
 
 /** `MigrationRunState` (`@aivo/iep-contracts`) — `MigrationStepper` state chips. */
 export const MIGRATION_RUN_STATE_META: Record<MigrationRunState, StateVisual> = {
-  created: { glyph: "◔", label: "Created", text: "#64748B", bg: "#F1F5F9" },
+  created: { glyph: "◔", label: "Created", text: "#475569", bg: "#F1F5F9" },
   inventory: { glyph: "◔", label: "Inventory", text: "#075985", bg: "#E0F2FE" },
   dry_run: { glyph: "◐", label: "Dry run", text: "#075985", bg: "#E0F2FE" },
   conflicts_pending: { glyph: "⚡", label: "Conflicts pending", text: "#B91C1C", bg: "#FEECEB" },
   ready_to_apply: { glyph: "◕", label: "Ready to apply", text: "#B45309", bg: "#FEF7E6" },
-  applying: { glyph: "◐", label: "Applying", text: "#3730A3", bg: "#E0E7FF" },
+  applying: { glyph: "◐", label: "Applying", text: "#234F45", bg: "#EAF2EE" },
   applied: { glyph: "✓", label: "Applied", text: "#047857", bg: "#ECFDF5" },
-  rolled_back: { glyph: "↺", label: "Rolled back", text: "#64748B", bg: "#F1F5F9" },
+  rolled_back: { glyph: "↺", label: "Rolled back", text: "#475569", bg: "#F1F5F9" },
   failed: { glyph: "⚠", label: "Failed", text: "#B91C1C", bg: "#FEECEB" },
-  cancelled: { glyph: "✕", label: "Cancelled", text: "#64748B", bg: "#F1F5F9" },
+  cancelled: { glyph: "✕", label: "Cancelled", text: "#475569", bg: "#F1F5F9" },
 };
 
 /** `MigrationConflictKind` (`@aivo/iep-contracts`) — human labels for the conflict queue. */
@@ -371,12 +371,12 @@ export const MIGRATION_CONFLICT_KIND_LABELS: Record<MigrationConflictKind, strin
 /** `CompliancePackState` (`@aivo/iep-contracts`) — the pack lifecycle chip. */
 export const COMPLIANCE_PACK_STATE_META: Record<CompliancePackState, StateVisual> = {
   draft: { glyph: "◑", label: "Draft", text: "#475569", bg: "#F1F5F9" },
-  legal_review: { glyph: "◕", label: "Legal review", text: "#7C3AED", bg: "#F3EEFE" },
+  legal_review: { glyph: "◕", label: "Legal review", text: "#234F45", bg: "#EAF2EE" },
   approved: { glyph: "✓✓", label: "Approved", text: "#047857", bg: "#ECFDF5" },
   scheduled: { glyph: "◔", label: "Scheduled", text: "#075985", bg: "#E0F2FE" },
-  active: { glyph: "●", label: "Active", text: "#7C3AED", bg: "#F3EEFE" },
+  active: { glyph: "●", label: "Active", text: "#234F45", bg: "#EAF2EE" },
   rolled_back: { glyph: "↺", label: "Rolled back", text: "#B45309", bg: "#FEF7E6" },
-  retired: { glyph: "▣", label: "Retired", text: "#64748B", bg: "#F1F5F9" },
+  retired: { glyph: "▣", label: "Retired", text: "#475569", bg: "#F1F5F9" },
 };
 
 /** `ServiceSessionOutcome` (`@aivo/iep-contracts`) — Provider Workspace session-log chips; absence vs cancellation stay visually distinct. */
@@ -385,8 +385,8 @@ export const SERVICE_SESSION_OUTCOME_META: Record<ServiceSessionOutcome, StateVi
   partial: { glyph: "◐", label: "Partially delivered", text: "#B45309", bg: "#FEF7E6" },
   missed_learner_absent: { glyph: "⚠", label: "Missed — learner absent", text: "#B45309", bg: "#FEF7E6" },
   missed_provider_cancelled: { glyph: "⚠", label: "Missed — provider cancelled", text: "#B91C1C", bg: "#FEECEB" },
-  missed_school_closed: { glyph: "⚠", label: "Missed — school closed", text: "#64748B", bg: "#F1F5F9" },
-  missed_other: { glyph: "⚠", label: "Missed — other reason", text: "#64748B", bg: "#F1F5F9" },
+  missed_school_closed: { glyph: "⚠", label: "Missed — school closed", text: "#475569", bg: "#F1F5F9" },
+  missed_other: { glyph: "⚠", label: "Missed — other reason", text: "#475569", bg: "#F1F5F9" },
 };
 
 /** `pwn-missing:*` codes (`services/iep-svc/src/domain/compliance/pwn.ts`) — human text + the field id each links to. */

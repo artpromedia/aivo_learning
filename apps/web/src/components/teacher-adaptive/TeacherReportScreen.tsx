@@ -9,6 +9,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SourceEnvelope } from "@aivo/adaptive-states";
+import {
+  STAFF_LINK,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { StateChip } from "@/components/adaptive/StateChip";
 import type { TeacherReportVM } from "@/server/services/adaptive-teacher/types";
 import { fetchTeacherReport } from "./api";
@@ -36,37 +43,21 @@ export function TeacherReportScreen() {
   useEffect(load, [load]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-black text-slate-900">{t("title")}</h1>
-        <a
-          href="/staff/teacher/adaptive"
-          className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
-        >
-          {t("backToOverview")}
-        </a>
-      </div>
-      <p className="mb-5 text-sm font-semibold text-slate-500">{t("subtitle")}</p>
+    <StaffPage>
+      <StaffPageHeader title={t("title")} purpose={t("subtitle")} back={{ href: "/staff/teacher/adaptive", label: t("backToOverview") }} />
 
       {!envelope ? (
-        <p className="py-10 text-center text-sm font-bold text-slate-500" role="status">
-          {t("loading")}
-        </p>
+        <StaffStateBlock kind="loading" title={t("loading")} />
       ) : !envelope.data || envelope.state === "unavailable" ? (
-        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-          <p className="text-base font-extrabold text-amber-800">{t("unavailable.title")}</p>
-          <p className="mt-1 text-sm font-semibold text-amber-700">{t("unavailable.body")}</p>
-        </div>
+        <StaffStateBlock kind="unavailable" title={t("unavailable.title")} body={t("unavailable.body")} />
       ) : envelope.data.rows.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-base font-extrabold text-slate-800">{t("empty.title")}</p>
-          <p className="mt-1 text-sm font-semibold text-slate-500">{t("empty.body")}</p>
-        </div>
+        <StaffStateBlock kind="empty" title={t("empty.title")} body={t("empty.body")} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <StaffSection bodyClassName="min-w-0 p-0">
+        <div role="region" aria-label={t("title")} tabIndex={0} className="min-w-0 overflow-x-auto rounded-card border border-default bg-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-subtle text-xs font-bold text-muted-strong">
                 <th scope="col" className="px-4 py-3">{t("columns.learner")}</th>
                 <th scope="col" className="px-4 py-3">{t("columns.activity")}</th>
                 <th scope="col" className="px-4 py-3">{t("columns.immediate")}</th>
@@ -76,24 +67,24 @@ export function TeacherReportScreen() {
             </thead>
             <tbody>
               {envelope.data.rows.map((row) => (
-                <tr key={row.learnerRef.id} className="border-b border-slate-100 align-top">
+                <tr key={row.learnerRef.id} className="border-b border-subtle align-top">
                   <td className="px-4 py-3">
                     <a
                       href={"/learners/" + encodeURIComponent(row.learnerRef.id) + "/progress"}
-                      className="font-extrabold text-slate-900 underline-offset-2 hover:underline"
+                      className={STAFF_LINK}
                     >
                       {row.learnerRef.name}
                     </a>
-                    <div className="text-xs font-bold text-slate-400">
+                    <div className="text-xs font-bold text-muted-strong">
                       {t("grade", { grade: row.learnerRef.grade })}
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-slate-700">
+                  <td className="px-4 py-3 font-semibold text-ink-2">
                     {row.activity.state === "known" ? (
                       <>
                         <div>{t("activity.sessions", { count: row.activity.sessionsCompleted ?? 0 })}</div>
                         {row.activity.lastCompletedAt ? (
-                          <div className="text-xs font-bold text-slate-400">
+                          <div className="text-xs font-bold text-muted-strong">
                             {t("activity.last", { date: formatDay(row.activity.lastCompletedAt) })}
                           </div>
                         ) : null}
@@ -102,15 +93,15 @@ export function TeacherReportScreen() {
                       <UnknownCell label={t("unknown")} detail={t("unknownDetail")} />
                     )}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-slate-700">
+                  <td className="px-4 py-3 font-semibold text-ink-2">
                     {row.immediate.state === "known" ? (
                       <>
                         <div>{t("immediate.lessons", { count: row.immediate.lessonsWithOutcome ?? 0 })}</div>
-                        <div className="text-xs font-bold text-slate-400">
+                        <div className="text-xs font-bold text-muted-strong">
                           {t("immediate.stars", { count: row.immediate.starsEarned ?? 0 })}
                         </div>
                         {row.immediate.independentSolo != null || row.immediate.independentSupported != null ? (
-                          <div className="text-xs font-bold text-slate-400">
+                          <div className="text-xs font-bold text-muted-strong">
                             {t("immediate.independent", {
                               solo: row.immediate.independentSolo ?? 0,
                               supported: row.immediate.independentSupported ?? 0,
@@ -122,7 +113,7 @@ export function TeacherReportScreen() {
                       <UnknownCell label={t("unknown")} detail={t("unknownDetail")} />
                     )}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-slate-700">
+                  <td className="px-4 py-3 font-semibold text-ink-2">
                     {row.retention.state === "known" ? (
                       <div className="flex flex-wrap gap-1.5">
                         <StateChip tone="positive">
@@ -151,7 +142,7 @@ export function TeacherReportScreen() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-bold text-slate-500">
+                  <td className="px-4 py-3 font-bold text-muted-strong">
                     {row.freshestAt ? formatDay(row.freshestAt) : t("noFreshness")}
                   </td>
                 </tr>
@@ -159,7 +150,8 @@ export function TeacherReportScreen() {
             </tbody>
           </table>
         </div>
+        </StaffSection>
       )}
-    </div>
+    </StaffPage>
   );
 }

@@ -21,7 +21,7 @@ import { useResult } from "@/lib/api/useResult";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
-import { WorkQueueTile } from "@/components/iep-canonical/WorkQueueTile";
+import { TEACHER_FOCUS } from "@/components/teacher/ui/TeacherPage";
 import { DuePill, HomeSkeleton, StaffHomeHeader, StaffKpiGrid, StaffQueueHeader } from "../StaffHomeChrome";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -101,10 +101,10 @@ export function TeacherImplementationInbox() {
       />
 
       <StaffKpiGrid>
-        <WorkQueueTile label={t("kpi.needsAcknowledgment")} count={pendingAcks} deepLink="#teacher-impl-inbox" tone={pendingAcks > 0 ? "amber" : "neutral"} />
-        <WorkQueueTile label={t("kpi.assignedMeasures")} count={measures} deepLink="#teacher-impl-learners" />
-        <WorkQueueTile label={t("kpi.upcomingMeetings")} count={meetings} deepLink="#teacher-impl-inbox" />
-        <WorkQueueTile label={t("kpi.openBlockers")} count={blockers} deepLink="#teacher-impl-inbox" tone={blockers > 0 ? "red" : "neutral"} />
+        <TeacherQueueTile label={t("kpi.needsAcknowledgment")} count={pendingAcks} deepLink="#teacher-impl-inbox" tone={pendingAcks > 0 ? "amber" : "neutral"} />
+        <TeacherQueueTile label={t("kpi.assignedMeasures")} count={measures} deepLink="#teacher-impl-learners" />
+        <TeacherQueueTile label={t("kpi.upcomingMeetings")} count={meetings} deepLink="#teacher-impl-inbox" />
+        <TeacherQueueTile label={t("kpi.openBlockers")} count={blockers} deepLink="#teacher-impl-inbox" tone={blockers > 0 ? "red" : "neutral"} />
       </StaffKpiGrid>
 
       <section aria-labelledby="teacher-impl-inbox" className="flex flex-col gap-2.5">
@@ -186,5 +186,21 @@ export function TeacherImplementationInbox() {
         </section>
       )}
     </div>
+  );
+}
+
+function TeacherQueueTile({ label, count, deepLink, tone = "neutral" }: {
+  label: string;
+  count: number;
+  deepLink: string;
+  tone?: "neutral" | "amber" | "red";
+}) {
+  return (
+    <a href={deepLink} aria-label={`${label}: ${count.toLocaleString()}`} className={`block rounded-md hover:bg-surface-hover ${TEACHER_FOCUS}`}>
+      <div className="rounded-md border border-default bg-card p-4">
+        <div className="text-xs font-bold text-ink-2">{label}{" "}</div>
+        <div className={`mt-1 font-heading text-2xl font-bold ${tone === "red" ? "text-journey-status-failure-fg" : tone === "amber" ? "text-journey-status-waiting-fg" : "text-ink"}`}>{count.toLocaleString()}</div>
+      </div>
+    </a>
   );
 }

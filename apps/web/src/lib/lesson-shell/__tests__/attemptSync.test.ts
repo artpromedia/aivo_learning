@@ -3,9 +3,11 @@
  * lesson evidence sync card (contract C04). Every claim traces to a server
  * field; nothing renders success from a click.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   DEFINITIVE_ANSWER_REFUSALS,
+  UNSCORED_HERE_REFUSALS,
   answerFailureCode,
   answerFailureRetryable,
   attemptSyncDiagnostic,
@@ -15,6 +17,7 @@ import {
   canSeeInfrastructureDiagnostics,
   isAttemptKeyRefusal,
   isAttemptUnsynced,
+  isUnscoredHereRefusal,
 } from "../attemptSync";
 
 const ATTEMPT = { attemptKey: "k-1", stepId: "n5", retries: 0 };
@@ -259,5 +262,80 @@ describe("restored attempt (fix 7 — verify-6 F1: no renderer can own a snapsho
     expect(isAttemptUnsynced(restoredFailed)).toBe(true);
     expect(isAttemptUnsynced({ phase: "pending", ...ATTEMPT, retries: 1, restored: true })).toBe(true);
     expect(attemptSyncDiagnostic(restoredAwaiting, { sessionId: "sess-1", outboxPending: 0 })).toEqual({ session: "sess-1", attempt: "k-1", receipt: "", outbox: 0, state: "awaiting", code: "" });
+  });
+});
+
+/**
+ * BH-10 — the web-local runtime's typed 409 for a domain-task answer
+ * (`domain_task_requires_learning_svc`): no domain scorer lives there, so it
+ * scored nothing and recorded nothing. The card says "not checked here" as a
+ * calm status and keeps the learner's work: never a wrong verdict, never the
+ * sync-loss alert, never the exit path, never a same-key retry into the same
+ * refusal.
+ */
+describe("BH-10: a domain-task refusal from the web-local runtime reads 'not checked here'", () => {
+  const CODE = "domain_task_requires_learning_svc";
+  /** The web-local envelope verbatim: `retryable` on the error itself. */
+  const LOCAL = { code: CODE, message: "This runtime does not score domain tasks", ref: `AIVO-409-${CODE}`, retryable: false };
+  const NEUTRAL = { tone: "awaiting", role: "status", glyph: "◔", labelKey: "unscoredHereLabel", bodyKey: "unscoredHereBody", retry: false, leave: false, pulse: false };
+
+  it("is its own category: not a key refusal, not a definitive refusal, never retryable with the same key", () => {
+    expect(UNSCORED_HERE_REFUSALS).toEqual([CODE]);
+    expect(isUnscoredHereRefusal(CODE)).toBe(true);
+    expect(isUnscoredHereRefusal("attempt_key_collision")).toBe(false);
+    expect(isUnscoredHereRefusal("NOT_FOUND")).toBe(false);
+    expect(isUnscoredHereRefusal(null)).toBe(false);
+    expect(isAttemptKeyRefusal(CODE)).toBe(false);
+    expect(DEFINITIVE_ANSWER_REFUSALS as readonly string[]).not.toContain(CODE);
+    expect(answerFailureRetryable(LOCAL)).toBe(false);
+    // The code alone decides it, with or without the envelope's flag.
+    expect(answerFailureRetryable({ code: CODE, message: "x" })).toBe(false);
+    expect(answerFailureCode(LOCAL)).toBe(CODE);
+  });
+
+  it("maps to a failed, non-retryable state that is not 'unsynced' (the header chip never says syncing)", () => {
+    const state = attemptSyncFromFailure(LOCAL, { ...ATTEMPT, online: true, savedOnDevice: true });
+    expect(state).toEqual({ phase: "failed", ...ATTEMPT, savedOnDevice: true, code: CODE, retryable: false });
+    expect(isAttemptUnsynced(state)).toBe(false);
+  });
+
+  it("renders the neutral status on the card under every scene ownership and connectivity — never the alert, never the exit, never the offline promise", () => {
+    const failed = { phase: "failed" as const, ...ATTEMPT, savedOnDevice: true, code: CODE, retryable: false };
+    for (const sceneOwnsFailure of [true, "offline", false] as const) {
+      for (const offline of [true, false]) {
+        const p = attemptSyncPresentation(failed, { sceneOwnsFailure, offline });
+        expect(p, JSON.stringify({ sceneOwnsFailure, offline })).toEqual(NEUTRAL);
+        expect(attemptSyncPresentation({ ...failed, savedOnDevice: false }, { sceneOwnsFailure, offline })).toEqual(NEUTRAL);
+        expect(attemptSyncPresentation({ ...failed, restored: true }, { sceneOwnsFailure, offline })).toEqual(NEUTRAL);
+      }
+    }
+    // Only the failed phase carries the code into this state: an offline
+    // send that never reached the server stays an ordinary awaiting state.
+    expect(attemptSyncFromFailure(LOCAL, { ...ATTEMPT, online: false, savedOnDevice: true })).toMatchObject({ phase: "awaiting", code: CODE });
+    expect(attemptSyncPresentation({ phase: "awaiting", ...ATTEMPT, savedOnDevice: true, code: CODE })).toMatchObject({ labelKey: "awaitingLabel" });
+  });
+
+  it("the two copy keys exist in all ten catalogs, carry no placeholders, and stay distinct from the states they must never be confused with", () => {
+    const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"];
+    for (const locale of LOCALES) {
+      const copy = (
+        JSON.parse(readFileSync(new URL(`../../../../messages/${locale}.json`, import.meta.url), "utf8")) as {
+          learner: { lesson: { attemptSync: Record<string, string> } };
+        }
+      ).learner.lesson.attemptSync;
+      for (const key of ["unscoredHereLabel", "unscoredHereBody"]) {
+        expect(typeof copy[key], `${locale}: ${key}`).toBe("string");
+        expect(copy[key].trim().length, `${locale}: ${key} empty`).toBeGreaterThan(0);
+        expect(copy[key], `${locale}: ${key} placeholders`).not.toMatch(/\{\w+\}/);
+      }
+      expect(copy.unscoredHereLabel, locale).not.toBe(copy.awaitingLabel);
+      expect(copy.unscoredHereLabel, locale).not.toBe(copy.unavailableTitle);
+      expect(copy.unscoredHereLabel, locale).not.toBe(copy.failedTitle);
+      expect(copy.unscoredHereLabel, locale).not.toBe(copy.savedLabel);
+      expect(copy.unscoredHereBody, locale).not.toBe(copy.awaitingBody);
+      expect(copy.unscoredHereBody, locale).not.toBe(copy.awaitingMemoryBody);
+      expect(copy.unscoredHereBody, locale).not.toBe(copy.unavailableBody);
+      expect(copy.unscoredHereBody, locale).not.toBe(copy.failedBody);
+    }
   });
 });

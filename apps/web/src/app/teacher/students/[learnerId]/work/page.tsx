@@ -6,6 +6,8 @@
  * recognition confidence). Server-side scope allows only the learner's own
  * teachers (ACCEPTED link) — every view is ledgered and audited.
  */
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+import { TeacherPageHeader, TeacherSection } from "@/components/teacher/ui/TeacherPage";
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,10 +22,9 @@ export default function TeacherStudentWorkPage() {
   const history = useResult<ScratchPadHistory>(() => api.getScratchPadHistory(learnerId), [learnerId]);
 
   return (
-    <div className="mx-auto max-w-[880px]">
-      <h1 className="mb-1 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mb-4 text-sm leading-relaxed text-muted">{t("teacherIntro")}</p>
-      <ScratchPadWorkReview learnerId={learnerId} result={history} />
-    </div>
+    <TeacherSurface className="max-w-4xl space-y-5">
+      <TeacherPageHeader title={t("title")} description={t("teacherIntro")} />
+      <TeacherSection><ScratchPadWorkReview learnerId={learnerId} result={history} /></TeacherSection>
+    </TeacherSurface>
   );
 }

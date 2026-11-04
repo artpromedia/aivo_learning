@@ -19,7 +19,7 @@ type Size = "hero" | "default" | "compact" | "header";
 type Surface = "light" | "dark";
 
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-action font-body font-bold transition duration-fast ease-out hit-target";
+  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-chip font-body font-bold transition duration-fast ease-out motion-reduce:transition-none hit-target focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const SIZES: Record<Size, string> = {
   hero: "px-[26px] py-3.5 text-base",
@@ -30,12 +30,12 @@ const SIZES: Record<Size, string> = {
 
 const VARIANTS: Record<Variant, Record<Surface, string>> = {
   primary: {
-    light: "bg-ink text-ink-inverse shadow-card hover:-translate-y-0.5 hover:shadow-card",
-    dark: "bg-ink text-ink-inverse shadow-card hover:-translate-y-0.5 hover:shadow-card",
+    light: "bg-action text-action-fg hover:bg-action-hover",
+    dark: "bg-action text-action-fg hover:bg-action-hover",
   },
   secondary: {
-    light: "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover",
-    dark: "border-[1.5px] border-glass-cta bg-glass-weak text-ink-inverse hover:bg-glass",
+    light: "border border-default bg-card text-ink hover:bg-surface-hover",
+    dark: "border border-glass-cta bg-glass-weak text-ink-inverse hover:bg-glass",
   },
   tertiary: {
     light: "text-ink hover:text-ink-2 px-0 py-2",

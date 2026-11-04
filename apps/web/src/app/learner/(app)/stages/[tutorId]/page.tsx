@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { notFound, redirect } from "next/navigation";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -18,5 +19,5 @@ export default async function TutorPreviewPage({
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   if (tutorId === "homework" || !getTutorShell(tutorId)) notFound();
-  return <TutorPreviewClient learnerId={user.id} sessionUserId={user.id} tutorId={tutorId} language={await getLocale()} />;
+  return <div className={styles.page}><TutorPreviewClient learnerId={user.id} sessionUserId={user.id} tutorId={tutorId} language={await getLocale()} /></div>;
 }

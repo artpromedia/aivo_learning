@@ -62,7 +62,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="border-b border-subtle bg-canvas">
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-4 px-6">
           <Link href="/admin" className="flex items-center gap-2">
-            <img src="/assets/aivo-logo-purple.png" alt="AIVO" className="h-7 w-auto" />
+            <img src="/assets/aivo-logo-purple.png" alt="Aivo" className="h-7 w-auto" />
             <span className="text-base font-bold text-muted-strong">{t("brand")}</span>
           </Link>
           <nav aria-label={t("navAria")} className="ms-4 flex items-center gap-1">

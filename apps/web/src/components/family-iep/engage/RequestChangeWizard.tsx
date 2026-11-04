@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowLeft, CalendarDays, LifeBuoy, MessageCircle, Puzzle, Target, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { getCanonicalFamilyOverview, isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
@@ -32,13 +34,13 @@ import {
  * (`FamilyAskAgent`, `parent_explanation` mode) for asking about it now.
  * Drafts stay on this device only, and the copy says so.
  */
-const TOPIC_EMOJI: Record<RequestTopicKey, string> = {
-  goal: "🎯",
-  support: "🛟",
-  service: "🧩",
-  child: "👤",
-  meeting: "🗓️",
-  other: "💭",
+const TOPIC_ICON: Record<RequestTopicKey, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
+  goal: Target,
+  support: LifeBuoy,
+  service: Puzzle,
+  child: UserRound,
+  meeting: CalendarDays,
+  other: MessageCircle,
 };
 
 const TOPIC_LABEL_KEY: Record<RequestTopicKey, string> = {
@@ -157,12 +159,13 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
   const stepTitles = [t("step1Title"), t("step2Title"), t("step3Title")];
 
   return (
-    <div className="mx-auto flex max-w-[640px] flex-col gap-4 p-5">
-      <Link href={`/family/${learnerId}/iep`} className="self-start text-xs font-extrabold text-primary underline">
-        ← {tc("backToPlan")}
-      </Link>
-      <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-      <p className="text-sm font-semibold leading-relaxed text-ink-2">{t("intro")}</p>
+    <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader
+        title={t("title")}
+        description={t("intro")}
+        backHref={`/family/${learnerId}/iep`}
+        backLabel={tc("backToPlan")}
+      />
 
       {/* Honest progress: exactly the real number of steps. */}
       <div aria-label={t("stepLabel", { current: step + 1, total: STEP_COUNT })} role="img" className="flex gap-1.5">
@@ -173,7 +176,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
             className="h-[7px] rounded-full"
             style={{
               flex: i === step ? 2 : 1,
-              backgroundColor: i < step ? "#10B981" : i === step ? "var(--brand-600)" : "var(--learner-warm-stage-idle)",
+              backgroundColor: i < step ? "var(--success)" : i === step ? "var(--action-bg)" : "var(--border-subtle)",
             }}
           />
         ))}
@@ -198,15 +201,9 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
                     setTopic(key);
                     setValidationMsg(null);
                   }}
-                  className="flex min-h-[56px] items-center gap-2.5 rounded-input border-2 px-3.5 py-2 text-left text-sm font-extrabold text-ink"
-                  style={{
-                    borderColor: selected ? "var(--brand-600)" : "var(--border-default)",
-                    backgroundColor: selected ? "#EDE9FE" : "var(--card)",
-                  }}
+                  className={`flex min-h-[56px] w-full items-center gap-2.5 rounded-md border px-4 py-3 text-left text-base font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${selected ? "border-action bg-canvas-cool" : "border-default bg-card"}`}
                 >
-                  <span aria-hidden className="text-xl">
-                    {TOPIC_EMOJI[key]}
-                  </span>
+                  {React.createElement(TOPIC_ICON[key], { className: "size-5 shrink-0 text-action", "aria-hidden": true })}
                   {t(TOPIC_LABEL_KEY[key])}
                 </button>
               );
@@ -286,8 +283,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[48px] rounded-pill px-4 text-sm font-extrabold text-white"
-              style={{ backgroundColor: "var(--brand-600)" }}
+              className="min-h-[48px] rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool"
             >
               {t("printAction")}
             </button>
@@ -331,16 +327,16 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
           <button
             type="button"
             onClick={goBack}
-            className="min-h-[48px] rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-ink-2"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool"
           >
-            ← {t("back")}
+            <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />{t("back")}
           </button>
         )}
         {step < STEP_COUNT - 1 && (
           <button
             type="button"
             onClick={goNext}
-            className="min-h-[52px] rounded-pill bg-gradient-primary-br px-6 font-heading text-base font-bold text-white"
+            className="min-h-[44px] rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {step === 0 ? t("continue") : t("review")}
           </button>

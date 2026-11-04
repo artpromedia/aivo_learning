@@ -9,9 +9,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ArrowLeft } from "lucide-react";
 import { Skeleton } from "@/components/states/Skeleton";
 import { useOnline } from "./useOnline";
-import { WARM } from "./familyHomeState";
 
 export function WarmCard({
   children,
@@ -21,11 +21,11 @@ export function WarmCard({
 }: { children: React.ReactNode; highlighted?: boolean; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={["rounded-lg bg-white p-5", className].filter(Boolean).join(" ")}
-      style={{
-        border: highlighted ? `1.5px solid ${WARM.purpleBorder}` : `1px solid ${WARM.cardBorder}`,
-        boxShadow: highlighted ? "0 10px 28px rgb(var(--brand-600-rgb)/0.10)" : undefined,
-      }}
+      className={[
+        "rounded-md border bg-card p-5 sm:p-6",
+        highlighted ? "border-action" : "border-subtle",
+        className,
+      ].filter(Boolean).join(" ")}
       {...rest}
     >
       {children}
@@ -36,8 +36,7 @@ export function WarmCard({
 export function Kicker({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="text-xs font-extrabold uppercase"
-      style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}
+      className="text-xs font-semibold uppercase !tracking-[0.06em] text-muted"
     >
       {children}
     </div>
@@ -49,10 +48,9 @@ export function BackPill({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full bg-white px-4 text-xs font-extrabold"
-      style={{ border: `1.5px solid ${WARM.controlBorder}`, color: WARM.secondary }}
+      className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink underline-offset-4 hover:bg-canvas-cool hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
     >
-      <span aria-hidden>←</span> {label}
+      <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden /> {label}
     </Link>
   );
 }
@@ -69,8 +67,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="rounded-lg px-4 py-2.5 text-sm font-bold"
-      style={{ background: WARM.amberBg, border: `1.5px solid ${WARM.amberBorder}`, color: WARM.amberText }}
+      className="rounded-md border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm font-semibold text-warning"
     >
       {t("offlineBanner")}
     </div>
@@ -81,14 +78,61 @@ export function OfflineBanner() {
 export function FamilyLoadingSkeleton() {
   const t = useTranslations("familyIep.home");
   return (
-    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4 p-5 sm:p-6">
-      <Skeleton className="h-8 w-[55%] rounded-md" />
-      <Skeleton className="h-[88px] w-full rounded-lg" />
-      <Skeleton className="h-[130px] w-full rounded-lg" />
-      <Skeleton className="h-[130px] w-full rounded-lg" />
-      <p role="status" className="text-center text-sm font-bold" style={{ color: WARM.tertiary }}>
+    <div className="mx-auto w-full max-w-[1080px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-36 rounded-sm" />
+        <Skeleton className="h-9 w-[55%] rounded-sm" />
+        <Skeleton className="h-5 w-[70%] rounded-sm" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          <Skeleton className="h-40 w-full rounded-md" />
+          <Skeleton className="h-56 w-full rounded-md" />
+        </div>
+        <div className="space-y-4 lg:col-span-4">
+          <Skeleton className="h-32 w-full rounded-md" />
+          <Skeleton className="h-32 w-full rounded-md" />
+        </div>
+      </div>
+      <p role="status" className="text-center text-sm font-semibold text-muted">
         {t("loading")}
       </p>
     </div>
+  );
+}
+
+export function FamilyPageHeader({
+  eyebrow,
+  title,
+  description,
+  backHref,
+  backLabel,
+  primaryAction,
+}: {
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  backHref?: string;
+  backLabel?: string;
+  primaryAction?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 space-y-2">
+        {backHref && backLabel && (
+          <Link
+            href={backHref}
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-ink underline-offset-4 hover:text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+            {backLabel}
+          </Link>
+        )}
+        {eyebrow && <div className="text-xs font-semibold uppercase !tracking-[0.06em] text-muted">{eyebrow}</div>}
+        <h1 className="font-heading text-2xl font-bold leading-tight text-ink sm:text-3xl">{title}</h1>
+        {description && <p className="max-w-prose text-base text-muted-strong">{description}</p>}
+      </div>
+      {primaryAction && <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">{primaryAction}</div>}
+    </header>
   );
 }

@@ -51,7 +51,7 @@ export function AccessRevoked({
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded-pill border border-rose-300 bg-card px-3 py-1.5 text-xs font-extrabold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-sm border border-rose-300 bg-card px-3 py-1.5 text-xs font-extrabold text-rose-900 hover:bg-rose-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
           >
             {t("dismiss")}
           </button>
@@ -134,14 +134,14 @@ export function ConflictPanel({
         <button
           type="button"
           onClick={onKeepMine}
-          className="rounded-pill border border-amber-300 bg-card px-3.5 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-sm border border-amber-300 bg-card px-3.5 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
         >
           {t("keepMine")}
         </button>
         <button
           type="button"
           onClick={onTakeNewest}
-          className="rounded-pill border border-amber-300 bg-card px-3.5 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-sm border border-amber-300 bg-card px-3.5 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
         >
           {t("takeNewest")}
         </button>
@@ -149,7 +149,7 @@ export function ConflictPanel({
           <button
             type="button"
             onClick={onReviewDiff}
-            className="rounded-pill bg-primary px-3.5 py-2 text-xs font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-sm bg-action px-3.5 py-2 text-xs font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
           >
             {t("reviewDiff")}
           </button>

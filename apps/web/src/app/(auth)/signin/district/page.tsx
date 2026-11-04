@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
-import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
+import { AuthAside } from "@/components/auth/AuthShell";
+import { InnerAuthShell as AuthShell } from "@/components/auth/InnerAuthShell";
 import { DistrictSigninForm } from "@/components/auth/DistrictSigninForm";
 
 /**

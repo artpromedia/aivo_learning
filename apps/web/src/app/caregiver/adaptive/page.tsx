@@ -11,11 +11,11 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Sparkles } from "lucide-react";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
 import { CareAdaptiveOverviewCard } from "@/components/care-adaptive/CareAdaptiveOverviewCard";
 import { ContributeEvidenceForm } from "@/components/care-adaptive/ContributeEvidenceForm";
 import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
+import { CarePage, CarePageHeader, CareSection, CareSkeleton, CareState } from "@/components/care-workspace/CarePage";
 
 export default function CaregiverAdaptivePage() {
   const t = useTranslations("careAdaptive.page");
@@ -25,16 +25,10 @@ export default function CaregiverAdaptivePage() {
   const learnerName = (learnerId ? scope.nameFor(learnerId) : null) ?? tc("aLearner");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <header className="flex items-center gap-2">
-        <Sparkles className="h-5 w-5 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-xs text-muted">{t("subtitle", { learner: learnerName })}</p>
-        </div>
-      </header>
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle", { learner: learnerName })} />
       {scope.status === "loading" ? (
-        <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-hidden />
+        <CareSkeleton label={tc("states.loading")} />
       ) : learnerId && !scope.suspended && !scope.revoked ? (
         <>
           {/* Role-scoped subject placement summary (D01 1j; care-team-view).
@@ -42,16 +36,19 @@ export default function CaregiverAdaptivePage() {
               (a locked row), and this page never mounts it inside the shared
               CareAdaptiveOverviewCard (which the therapist adaptive-care page
               also renders). */}
-          <RoleScopedPlacementSummary learnerId={learnerId} role="caregiver" />
-          <CareAdaptiveOverviewCard learnerId={learnerId} />
-          <ContributeEvidenceForm learnerId={learnerId} />
+          <CareSection title={t("placementSectionTitle")}>
+            <RoleScopedPlacementSummary learnerId={learnerId} role="caregiver" />
+          </CareSection>
+          <CareSection title={t("overviewSectionTitle")}>
+            <CareAdaptiveOverviewCard learnerId={learnerId} />
+          </CareSection>
+          <CareSection title={t("evidenceSectionTitle")}>
+            <ContributeEvidenceForm learnerId={learnerId} />
+          </CareSection>
         </>
       ) : (
-        <div className="rounded-lg border border-dashed border-default bg-card p-5 text-center">
-          <p className="font-heading text-base font-bold text-ink">{t("noLearnerTitle")}</p>
-          <p className="mt-1 text-sm text-muted">{t("noLearnerBody")}</p>
-        </div>
+        <CareState kind="empty" title={t("noLearnerTitle")} body={t("noLearnerBody")} />
       )}
-    </div>
+    </CarePage>
   );
 }

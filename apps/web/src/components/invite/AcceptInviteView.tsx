@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   Lock,
+  Mail,
   GraduationCap,
   Brain,
   HeartHandshake,
@@ -31,9 +32,9 @@ type Screen = "landing" | "decline" | "accepted" | "declined";
 
 const ROLE_META: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
   teacher: { icon: GraduationCap, color: "#0D7E72", bg: "#E6F7F4" },
-  therapist: { icon: Brain, color: "var(--brand-700)", bg: "#F3EEFE" },
+  therapist: { icon: Brain, color: "var(--workspace-warm-fg-1)", bg: "var(--workspace-warm-panel)" },
   caregiver: { icon: HeartHandshake, color: "#B45309", bg: "#FBEFD9" },
-  parent: { icon: Users, color: "var(--brand-600)", bg: "#EFEAFB" },
+  parent: { icon: Users, color: "var(--workspace-warm-fg-1)", bg: "var(--workspace-warm-panel)" },
 };
 const SCENARIOS = ["teacher", "therapist", "caregiver", "parent"] as const;
 
@@ -50,15 +51,15 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
   React.useEffect(() => setScreen("landing"), [token]);
 
   return (
-    <div className="theme-cool flex min-h-screen flex-col bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#F1EAFE_0%,transparent_55%)] bg-[#F4F1FA]">
-      <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-7 py-[18px]">
+    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
+      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
         <AivoLogo className="h-[30px] w-auto" />
         <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> {t("secure")}
         </span>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
+      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
         {invite.status === "loading" && <Loading label={tc("states.loading")} />}
         {invite.status === "error" && (
           <div className="w-full max-w-md">
@@ -190,9 +191,9 @@ function InviteBody({
 
   if (screen === "decline") {
     return (
-      <div data-testid="invite-decline" className="w-full max-w-[460px] animate-pop-in rounded-lg bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div data-testid="invite-decline" className="w-full max-w-[460px] rounded-panel border border-default bg-card p-8 text-center">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
-          <X className="size-[30px] text-error" aria-hidden />
+          <X className="size-[30px] text-journey-status-failure-fg" aria-hidden />
         </div>
         <h1 className="font-heading text-xl font-bold text-ink">{t("declineTitle")}</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("declineBody", { inviter: invite.inviterName })}</p>
@@ -211,7 +212,7 @@ function InviteBody({
 
   if (screen === "declined") {
     return (
-      <div className="w-full max-w-[460px] animate-pop-in rounded-lg bg-white p-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div className="w-full max-w-[460px] rounded-panel border border-default bg-card p-9 text-center">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
           <X className="size-[30px] text-muted-strong" aria-hidden />
         </div>
@@ -234,7 +235,7 @@ function InviteBody({
         : roleHome(shownRole);
     const primaryLabel = canAssess ? t("provideAssessmentCta") : needsAccount ? t("setupCta") : t("dashboardCta");
     return (
-      <div data-testid="invite-accepted" className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div data-testid="invite-accepted" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center">
         <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
         </div>
@@ -263,9 +264,9 @@ function InviteBody({
 
   // landing
   return (
-    <div data-testid="invite-preview" className="w-full max-w-[540px] animate-pop-in rounded-lg bg-white p-8 shadow-[0_30px_70px_-28px_rgb(var(--brand-600-rgb)/0.34)] sm:p-9">
+    <div data-testid="invite-preview" className="w-full max-w-[540px] rounded-panel border border-default bg-card p-8 sm:p-9">
       <div className="mb-2 flex justify-center">
-        <img src="/assets/cloud-coach.png" alt="" className="h-[120px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
+        <img src="/assets/cloud-coach.png" alt="" className="h-20 w-auto" aria-hidden />
       </div>
       <div
         className="mx-auto mb-3.5 flex w-max items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-xs font-extrabold"
@@ -273,7 +274,7 @@ function InviteBody({
       >
         <Icon className="size-3.5" aria-hidden /> {t("invitedAs", { role: roleLabel })}
       </div>
-      <h1 className="text-center font-heading text-2xl font-bold leading-tight text-ink">
+      <h1 className="text-start font-heading text-3xl font-bold leading-tight text-ink">
         {t("heading", { inviter: invite.inviterName, learner: invite.learnerName })}
       </h1>
       <p className="mx-auto mt-2 max-w-md text-center text-base leading-relaxed text-muted">
@@ -293,7 +294,7 @@ function InviteBody({
       </div>
 
       <div className="mt-3.5 flex items-center gap-3 rounded-lg bg-primary/5 px-3.5 py-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-base">📧</span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-primary"><Mail className="size-5" aria-hidden /></span>
         <div className="min-w-0">
           <div className="truncate text-sm font-extrabold text-ink">{invite.inviteeEmail}</div>
           <div className="text-xs text-muted-faint">{t("sentExpires", { when: t("sentToday") })}</div>

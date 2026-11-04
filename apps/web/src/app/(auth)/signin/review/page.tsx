@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { IdentityReview } from "@/components/auth/clerk/IdentityReview";
 
 /**

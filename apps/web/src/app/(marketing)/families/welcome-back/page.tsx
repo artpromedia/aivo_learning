@@ -1,3 +1,4 @@
+import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/marketing/JsonLd";
@@ -22,6 +23,7 @@ export default async function WelcomeBackPage() {
   const paths = t.raw("paths") as { title: string; body: string }[];
 
   return (
+    <MarketingSurface variant="journey">
     <>
       <JsonLd graph={[organizationSchema(), websiteSchema()]} />
       <section className="@container relative overflow-hidden bg-canvas">
@@ -61,5 +63,6 @@ export default async function WelcomeBackPage() {
         </div>
       </section>
     </>
+    </MarketingSurface>
   );
 }

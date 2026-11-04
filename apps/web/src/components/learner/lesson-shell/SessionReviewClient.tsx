@@ -116,7 +116,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
   return (
     <section data-testid="session-review-root" className="mx-auto max-w-lg space-y-4">
       {back}
-      <article className="space-y-5 rounded-lg border border-subtle bg-white p-6 shadow-card">
+      <article className="space-y-5 rounded-lg border border-subtle bg-white p-6 shadow-none">
         <header>
           <h1 className="font-heading text-xl font-bold text-ink">{reviewT("title")}</h1>
           <p className="mt-1 text-sm font-bold text-muted">{summary.lesson}</p>
@@ -133,7 +133,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
         ) : null}
         {summary.scored === false ? (
           <div data-testid="session-review-unscored" className="text-center">
-            <span className="inline-flex rounded-pill bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-600">
+            <span className="inline-flex rounded-input bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-600">
               {t("completeUnscoredChip")}
             </span>
             <p className="mt-2 text-sm font-semibold text-muted">{t("completeUnscoredBody")}</p>

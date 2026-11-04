@@ -11,6 +11,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { diffContent, hasDiff, DiffSection, type VersionContentish, type ContentDiff } from "./diff";
+import { StaffPage, StaffPageHeader } from "@/components/staff-iep/ui/StaffPage";
 
 type RecommendationDetail = {
   recommendation: IepRecommendationRecord;
@@ -23,8 +24,8 @@ type Decision = "approve" | "modify" | "defer" | "reject" | "request_evidence";
 const URGENCY_CHIP: Record<string, string> = {
   urgent: "bg-[#FFE4E6] text-[#9F1239]",
   high: "bg-[#FEF7E6] text-[#B45309]",
-  normal: "bg-slate-100 text-slate-500",
-  low: "bg-slate-100 text-slate-500",
+  normal: "bg-slate-100 text-slate-700",
+  low: "bg-slate-100 text-slate-700",
 };
 const STATUS_LABEL: Record<string, string> = {
   open: "Awaiting decision",
@@ -98,30 +99,23 @@ export function RecommendationInbox({ readOnly }: { readOnly: boolean }) {
     }
   };
 
-  if (list.status === "loading") return <div className="mx-auto max-w-[1360px] p-7"><Loading label="Loading recommendations…" /></div>;
+  if (list.status === "loading") return <StaffPage width="wide"><StaffPageHeader title="Main Brain recommendations" /><Loading label="Loading recommendations…" /></StaffPage>;
   if (list.status === "error") {
-    return <div className="mx-auto max-w-[1360px] p-7"><ErrorState title="Recommendations could not be loaded" onRetry={list.reload} retryLabel="Try again" /></div>;
+    return <StaffPage width="wide"><StaffPageHeader title="Main Brain recommendations" /><ErrorState title="Recommendations could not be loaded" onRetry={list.reload} retryLabel="Try again" /></StaffPage>;
   }
   const recs = list.data ?? [];
 
   return (
-    <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
-      <header className="border-b border-[#ECECF3] bg-white">
-        <div className="mx-auto max-w-[1360px] px-7 py-4">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-10 place-items-center rounded-lg bg-brand-wash"><Sparkles className="size-5 text-primary" aria-hidden /></span>
-            <div>
-              <h1 className="font-heading text-2xl font-bold text-slate-900">Main Brain recommendations</h1>
-              <p className="text-sm text-slate-400">Decision support only — every recommendation shows its impact and waits for the right people to approve.</p>
-            </div>
-          </div>
-        </div>
-      </header>
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title="Main Brain recommendations"
+        purpose="Decision support only — every recommendation shows its impact and waits for the right people to approve."
+      />
 
-      <main className="mx-auto grid max-w-[1360px] items-start gap-[18px] px-7 pb-16 pt-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <main className="grid w-full min-w-0 items-start gap-5 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-2.5">
           {recs.length === 0 && (
-            <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 text-sm text-slate-500 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+            <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 text-sm text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
               No recommendations right now — the Main Brain proposes changes only when the evidence supports them.
             </div>
           )}
@@ -130,31 +124,31 @@ export function RecommendationInbox({ readOnly }: { readOnly: boolean }) {
             return (
               <button key={rec.id} type="button" onClick={() => void select(rec)} aria-pressed={selectedId === rec.id}
                 className={cn(
-                  "rounded-lg border bg-white p-4 text-left shadow-[0_4px_14px_rgba(15,23,42,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                  selectedId === rec.id ? "border-[#B79CF0]" : "border-[#EEF0F4] hover:border-violet-200",
+                  "rounded-lg border bg-white p-4 text-left shadow-[0_4px_14px_rgba(15,23,42,0.03)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+                  selectedId === rec.id ? "border-action" : "border-[#EEF0F4] hover:border-default",
                   expired && "opacity-[0.66]",
                 )}>
                 <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-pill bg-brand-wash px-2 py-[2px] text-xs font-extrabold text-violet-700">{rec.type.replace(/_/g, " ")}</span>
-                  <span className={cn("rounded-pill px-2 py-[2px] text-xs font-extrabold", URGENCY_CHIP[rec.urgency] ?? URGENCY_CHIP.normal)}>{rec.urgency}</span>
-                  <span className="rounded-pill bg-slate-100 px-2 py-[2px] text-xs font-extrabold text-slate-500">{rec.materiality}</span>
-                  {expired && <span className="rounded-pill bg-slate-100 px-2 py-[2px] text-xs font-extrabold text-slate-500">🗄 Archived</span>}
+                  <span className="rounded-chip bg-action/10 px-2 py-[2px] text-xs font-bold text-ink-2">{rec.type.replace(/_/g, " ")}</span>
+                  <span className={cn("rounded-chip px-2 py-[2px] text-xs font-bold", URGENCY_CHIP[rec.urgency] ?? URGENCY_CHIP.normal)}>{rec.urgency}</span>
+                  <span className="rounded-chip bg-slate-100 px-2 py-[2px] text-xs font-bold text-slate-700">{rec.materiality}</span>
+                  {expired && <span className="rounded-chip bg-slate-100 px-2 py-[2px] text-xs font-bold text-slate-700">🗄 Archived</span>}
                 </div>
                 <div className="text-sm font-bold leading-snug text-slate-800">{rec.title}</div>
-                <div className="mt-0.5 text-xs text-slate-400">
+                <div className="mt-0.5 text-xs text-slate-700">
                   {learnerName(rec.learnerId)} · {STATUS_LABEL[rec.status] ?? rec.status}
                   {rec.expiresAt && !expired && ` · expires ${new Date(rec.expiresAt).toLocaleDateString()}`}
                 </div>
-                {rec.sufficiencyText && <div className="mt-1 text-xs leading-relaxed text-slate-500">{rec.sufficiencyText}</div>}
+                {rec.sufficiencyText && <div className="mt-1 text-xs leading-relaxed text-slate-700">{rec.sufficiencyText}</div>}
               </button>
             );
           })}
-          <p className="px-1 text-xs text-slate-400">Expired recommendations are archived with their evidence — they never auto-apply.</p>
+          <p className="px-1 text-xs text-slate-700">Expired recommendations are archived with their evidence — they never auto-apply.</p>
         </div>
 
         <div aria-live="polite">
           {!selectedId && (
-            <div className="rounded-lg border border-[#EEF0F4] bg-white p-6 text-center text-sm text-slate-500 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+            <div className="rounded-lg border border-[#EEF0F4] bg-white p-6 text-center text-sm text-slate-700 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
               Select a recommendation to see its rationale, evidence, and exact impact.
             </div>
           )}
@@ -177,14 +171,14 @@ export function RecommendationInbox({ readOnly }: { readOnly: boolean }) {
       <Modal open={noteFor !== null} onClose={() => setNoteFor(null)} title={noteFor?.title}
         footer={
           <button type="button" disabled={busy || !note.trim()} onClick={() => noteFor && void decide(noteFor.decision, note.trim())}
-            className="w-full rounded-md bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60">
+            className="w-full rounded-md bg-action px-4 py-2.5 text-sm font-bold text-white  disabled:opacity-60">
             {noteFor?.title}
           </button>
         }>
         <label className="block">
           <span className="mb-1 block text-xs font-bold text-muted-faint">Note (required — kept with the decision)</span>
           <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)}
-            className="w-full resize-y rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            className="w-full resize-y rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:outline-action" />
         </label>
       </Modal>
 
@@ -192,34 +186,34 @@ export function RecommendationInbox({ readOnly }: { readOnly: boolean }) {
         description="Edit the proposed values — the modified patch routes through the same approval policy."
         footer={
           <button type="button" disabled={busy} onClick={() => void decide("modify", note.trim() || undefined, editedPatch)}
-            className="w-full rounded-md bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60">
+            className="w-full rounded-md bg-action px-4 py-2.5 text-sm font-bold text-white  disabled:opacity-60">
             Submit modified patch
           </button>
         }>
         <div className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
           {editedPatch.map((op, i) => (
             <div key={i} className="rounded-lg border border-[#EEF0F4] bg-slate-50 p-3">
-              <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">
+              <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">
                 {String(op.op ?? "op").replace(/_/g, " ")}
                 {typeof op.field === "string" && ` · ${op.field}`}
               </div>
               {typeof op.to === "string" ? (
                 <textarea rows={2} value={op.to} aria-label={`Proposed value ${i + 1}`}
                   onChange={(e) => setEditedPatch((prev) => prev.map((p, j) => (j === i ? { ...p, to: e.target.value } : p)))}
-                  className="w-full resize-y rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+                  className="w-full resize-y rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:outline-action" />
               ) : (
-                <div className="text-xs text-slate-500">This step has no editable text value; it is applied as proposed.</div>
+                <div className="text-xs text-slate-700">This step has no editable text value; it is applied as proposed.</div>
               )}
             </div>
           ))}
           <label className="block">
             <span className="mb-1 block text-xs font-bold text-muted-faint">Note (optional)</span>
             <input value={note} onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+              className="w-full rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:outline-action" />
           </label>
         </div>
       </Modal>
-    </div>
+    </StaffPage>
   );
 }
 
@@ -246,13 +240,13 @@ function RecommendationDetailPanel({
   return (
     <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-        <span className="rounded-pill bg-brand-wash px-2 py-[2px] text-xs font-extrabold text-violet-700">{rec.type.replace(/_/g, " ")}</span>
-        <span className={cn("rounded-pill px-2 py-[2px] text-xs font-extrabold", URGENCY_CHIP[rec.urgency] ?? URGENCY_CHIP.normal)}>{rec.urgency}</span>
-        <span className="rounded-pill bg-[#F1F5F9] px-2 py-[2px] text-xs font-extrabold text-[#64748B]">{STATUS_LABEL[rec.status] ?? rec.status}</span>
-        {rec.expiresAt && <span className="text-xs text-slate-400">{expired ? "expired" : "expires"} {new Date(rec.expiresAt).toLocaleDateString()}</span>}
+        <span className="rounded-chip bg-action/10 px-2 py-[2px] text-xs font-bold text-ink-2">{rec.type.replace(/_/g, " ")}</span>
+        <span className={cn("rounded-chip px-2 py-[2px] text-xs font-bold", URGENCY_CHIP[rec.urgency] ?? URGENCY_CHIP.normal)}>{rec.urgency}</span>
+        <span className="rounded-chip bg-[#F1F5F9] px-2 py-[2px] text-xs font-bold text-[#475569]">{STATUS_LABEL[rec.status] ?? rec.status}</span>
+        {rec.expiresAt && <span className="text-xs text-slate-700">{expired ? "expired" : "expires"} {new Date(rec.expiresAt).toLocaleDateString()}</span>}
       </div>
       <h2 className="font-heading text-lg font-bold text-slate-900">{rec.title}</h2>
-      <div className="mb-3 text-xs text-slate-400">{learnerName(rec.learnerId)} · generated {new Date(rec.createdAt).toLocaleDateString()}</div>
+      <div className="mb-3 text-xs text-slate-700">{learnerName(rec.learnerId)} · generated {new Date(rec.createdAt).toLocaleDateString()}</div>
 
       {detail.impact.stale && (
         <div className="mb-3 flex items-start gap-2.5 rounded-lg border border-[#F6E2B8] bg-[#FEF7E6] px-3.5 py-3">
@@ -264,13 +258,13 @@ function RecommendationDetailPanel({
       )}
 
       <div className="mb-3.5 rounded-lg border border-[#E4DDF4] bg-[linear-gradient(120deg,var(--brand-wash),#EAF7F4)] px-4 py-3.5">
-        <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-primary">Why Aivo generated this</div>
+        <div className="mb-1 text-xs font-bold uppercase tracking-wide text-ink-2">Why Aivo generated this</div>
         <p className="text-sm leading-relaxed text-[#241E38]">{rec.rationale}</p>
         {rec.sufficiencyText && <p className="mt-1.5 text-xs leading-relaxed text-[#6B6256]">{rec.sufficiencyText}</p>}
       </div>
 
       <div className="mb-3.5">
-        <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">If the team approves — exactly what changes</div>
+        <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">If the team approves — exactly what changes</div>
         {hasDiff(diff) ? (
           <>
             <DiffSection title="Present levels" items={diff.plaafp} />
@@ -279,7 +273,7 @@ function RecommendationDetailPanel({
             <DiffSection title="Services" items={diff.services} />
           </>
         ) : (
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-slate-700">
             This proposal does not change present levels, goals, accommodations, or services directly (it may adjust monitoring, profile cells, or tutor directives).
           </div>
         )}
@@ -287,10 +281,10 @@ function RecommendationDetailPanel({
 
       {rec.evidenceRefs.length > 0 && (
         <div className="mb-3.5">
-          <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">Evidence</div>
+          <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">Evidence</div>
           <div className="flex flex-wrap gap-1.5">
             {rec.evidenceRefs.map((e, i) => (
-              <span key={`${e.sourceId}:${i}`} className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600">
+              <span key={`${e.sourceId}:${i}`} className="inline-flex items-center gap-1.5 rounded-sm bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
                 {e.kind.replace(/_/g, " ")}{e.note ? ` — ${e.note}` : ""}
               </span>
             ))}
@@ -300,10 +294,10 @@ function RecommendationDetailPanel({
 
       {requires.length > 0 && (
         <div className="mb-3.5">
-          <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">To apply this</div>
+          <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">To apply this</div>
           <div className="flex flex-wrap gap-1.5">
             {requires.map(([k, label]) => (
-              <span key={k} className="rounded-pill bg-[#E0E7FF] px-2.5 py-[3px] text-xs font-extrabold text-[#3730A3]">{label}</span>
+              <span key={k} className="rounded-chip bg-[#E0E7FF] px-2.5 py-[3px] text-xs font-bold text-[#3730A3]">{label}</span>
             ))}
           </div>
         </div>
@@ -311,7 +305,7 @@ function RecommendationDetailPanel({
 
       {detail.decisions.length > 0 && (
         <div className="mb-3.5">
-          <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">Decision log</div>
+          <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">Decision log</div>
           {detail.decisions.map((d, i) => (
             <div key={i} className="border-b border-[#F4F5F8] py-1.5 text-xs text-slate-600 last:border-0">
               <b className="text-slate-800">{d.personRole.replace(/_/g, " ")}</b> — {d.decision.replace(/_/g, " ")}
@@ -334,7 +328,7 @@ function RecommendationDetailPanel({
       {!readOnly && decidable && (
         <div className="flex flex-wrap gap-2 border-t border-[#F4F5F8] pt-3.5">
           <button type="button" disabled={busy} onClick={onApprove}
-            className="rounded-md bg-gradient-primary px-4 py-2.5 text-xs font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            className="rounded-md bg-action px-4 py-2.5 text-xs font-bold text-white  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
             {rec.requires?.consent ? "Approve & route for consent" : "Approve"}
           </button>
           <DetailBtn label="Suggest modification" disabled={busy} onClick={onModify} />
@@ -351,7 +345,7 @@ function DetailBtn({ label, onClick, disabled, danger }: { label: string; onClic
   return (
     <button type="button" disabled={disabled} onClick={onClick}
       className={cn(
-        "rounded-md border px-3.5 py-2.5 text-xs font-extrabold disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+        "rounded-md border px-3.5 py-2.5 text-xs font-bold disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
         danger ? "border-[#FECACA] bg-[#FEECEB] text-[#B91C1C] hover:bg-[#FEE2E2]" : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]",
       )}>
       {label}

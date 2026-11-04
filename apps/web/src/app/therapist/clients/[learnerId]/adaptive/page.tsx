@@ -13,7 +13,6 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { HeartHandshake } from "lucide-react";
 import { CareTeamRecommendationList } from "@/components/brain/CareTeamRecommendationList";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
@@ -21,23 +20,19 @@ import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 import { RoleScopedPlacementSummary } from "@/components/care-team/RoleScopedPlacementSummary";
 import { RoleLensHeader, FieldCapabilityTable } from "@/components/brain/lens/RoleLens";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
 export default function TherapistAdaptivePage() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("brain.therapist");
   if (!learnerId) return null;
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle")} />
+      <CareSection title={t("title")}>
       {/* D04: the therapist lens — therapy + access fields per §18. */}
       <RoleLensHeader learnerId={learnerId} />
       <FieldCapabilityTable learnerId={learnerId} />
-      <header className="flex items-center gap-2">
-        <HeartHandshake className="h-5 w-5 text-primary" aria-hidden />
-        <div>
-          <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-xs text-muted">{t("subtitle")}</p>
-        </div>
-      </header>
       {/* Role-scoped subject placement summary (D01 1i; care-team-view). The
           therapist projection leads with communication/SEL and shows academic
           ACCESS context; omitted groups render as locked rows. */}
@@ -59,6 +54,7 @@ export default function TherapistAdaptivePage() {
       <CareTeamRecommendationList learnerId={learnerId} audience="therapist" />
       <FindingsFeed learnerId={learnerId} />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />
-    </div>
+      </CareSection>
+    </CarePage>
   );
 }

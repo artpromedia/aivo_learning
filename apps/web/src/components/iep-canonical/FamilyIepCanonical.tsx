@@ -35,6 +35,7 @@ import { Pill } from "./Pill";
 import { VersionBanner } from "./VersionBanner";
 import { DELIVERY_STATE_META } from "./tokens";
 import { FamilyAskAgent } from "./FamilyAskAgent";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 
 /**
  * A consent that has already been decided (or expired) — rendered as an
@@ -119,13 +120,13 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
     reloadOverview();
   }, [reloadConsents, reloadOverview]);
 
-  if (overviewResult.status === "loading") return <div className="p-7"><Loading label="Loading your IEP…" /></div>;
+  if (overviewResult.status === "loading") return <div className="mx-auto w-full max-w-[1080px] space-y-4 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]"><div aria-hidden className="space-y-3"><div className="h-8 w-2/3 animate-pulse rounded-md bg-slate-100" /><div className="h-40 animate-pulse rounded-md bg-slate-100" /><div className="h-56 animate-pulse rounded-md bg-slate-100" /></div><Loading label="Loading your IEP…" /></div>;
 
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(overviewResult.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]"><NotEnabledState /></div>;
     return (
-      <div className="p-7">
-        <ErrorState title="Could not load the IEP" onRetry={overviewResult.reload} />
+      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]">
+        <section className="rounded-md border border-subtle bg-card p-5"><ErrorState title="Could not load the IEP" onRetry={overviewResult.reload} /></section>
       </div>
     );
   }
@@ -196,17 +197,12 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
     ) : null;
 
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          {/* Learner identity — mandatory on every RT D2 screen. */}
-          <h1 className="font-heading text-xl font-bold text-ink">
-            {overview.learnerName ? `${overview.learnerName}'s IEP` : "Your child's IEP"}
-          </h1>
-          <p className="mt-0.5 text-xs text-muted">Viewing as: Parent / guardian</p>
-        </div>
-        <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
-      </div>
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader
+        eyebrow={overview.learnerName ?? undefined}
+        title={overview.learnerName ? `${overview.learnerName}'s IEP` : "Your child's IEP"}
+        description="Viewing as: Parent / guardian"
+      />
 
       {overview.version ? (
         // The family overview serves the plan's ACTIVE version only, so the
@@ -216,13 +212,16 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           versionNumber={overview.version.versionNumber}
           effectiveStart={overview.version.effectiveStart}
           effectiveEnd={overview.version.effectiveEnd}
+          className="[&_.opacity-90]:text-ink"
         />
       ) : (
         <EmptyState title="No active plan yet" body="Your child's IEP will appear here once the team activates a version." />
       )}
 
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-5 lg:col-span-8">
       <section aria-labelledby="family-goals-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-goals-heading" className="text-sm font-extrabold text-ink">Goals</h2>
+        <h2 id="family-goals-heading" className="text-lg font-bold text-ink sm:text-xl">Goals</h2>
         {overview.goals.length > 0 ? (
           overview.goals.map((g) => (
             <div key={g.id} className="rounded-input border border-default bg-card p-3.5">
@@ -236,8 +235,8 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         )}
       </section>
 
-      <section aria-labelledby="family-consent-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-consent-heading" className="text-sm font-extrabold text-ink">Consent center</h2>
+      <section aria-labelledby="family-consent-heading" className="flex flex-col gap-2.5 rounded-md border border-subtle bg-card p-5 sm:p-6">
+        <h2 id="family-consent-heading" className="text-lg font-bold text-ink sm:text-xl">Consent center</h2>
         {consentsResult.status === "loading" && <Loading label="Loading consent requests…" card={false} />}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
           <ErrorState title="Could not load consent requests" onRetry={consentsResult.reload} />
@@ -308,8 +307,10 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         )}
       </section>
 
+      </main>
+      <aside className="space-y-5 lg:col-span-4">
       <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-notices-heading" className="text-sm font-extrabold text-ink">Notices</h2>
+        <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">Notices</h2>
         {overview.notices.length > 0 ? (
           <ul className="space-y-1.5">
             {overview.notices.map((n) => (
@@ -325,7 +326,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       </section>
 
       <section aria-labelledby="family-meetings-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-meetings-heading" className="text-sm font-extrabold text-ink">Meetings</h2>
+        <h2 id="family-meetings-heading" className="text-lg font-bold text-ink sm:text-xl">Meetings</h2>
         {overview.meetings.length > 0 ? (
           <ul className="space-y-1.5">
             {overview.meetings.map((m) => (
@@ -339,6 +340,9 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           <EmptyState title="No meetings scheduled" body="Upcoming and past meetings will be listed here." />
         )}
       </section>
+      <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
+      </aside>
+      </div>
 
       {/* The ONLY family-facing product identity — never a model, provider
           or deployment identifier (fidelity check 9). */}

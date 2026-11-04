@@ -15,11 +15,14 @@ import type { SceneBand } from "@aivo/content-pack/scene-spec";
 
 /** Adaptation motion budget (render flag from brain-svc profiles). */
 export type MotionBudget = "full" | "reduced" | "minimal";
+export type MotionRegisterBand = "prek2" | "g35" | "g68" | "g912";
 
 export interface MotionRegisterInput {
   /** `window.matchMedia("(prefers-reduced-motion: reduce)").matches` */
   prefersReducedMotion: boolean;
   band: SceneBand;
+  /** Learner presentation register; when present it takes precedence over content band. */
+  register?: MotionRegisterBand;
   /** From the tutor-adaptation profile; defaults to "full". */
   motionBudget?: MotionBudget;
 }
@@ -46,7 +49,7 @@ export interface StageMotionFlags {
 export function resolveMotionFlags(input: MotionRegisterInput): StageMotionFlags {
   const budget: MotionBudget = input.motionBudget ?? "full";
   const reduced = input.prefersReducedMotion || budget === "minimal";
-  const quiet = input.band === "9-12";
+  const quiet = input.register ? input.register === "g912" : input.band === "9-12";
 
   const particleCap = reduced
     ? 0

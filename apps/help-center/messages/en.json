@@ -246,6 +246,7 @@
       "viewFull": "View the full status page",
       "lastUpdated": "Last updated",
       "unavailableTitle": "Live status is temporarily unavailable",
+      "retry": "Try again",
       "unavailableBody": "We can't reach the status service right now, so current system health can't be shown here.",
       "componentsHeading": "Components",
       "incidentsHeading": "Active incidents",
@@ -381,6 +382,7 @@
       "colSource": "Source",
       "sourceCatalog": "Catalog",
       "sourceDraft": "Draft",
+      "empty": "No articles match these filters.",
       "manage": "Manage",
       "view": "View"
     },
@@ -423,7 +425,8 @@
       "actionApproved": "Approved",
       "actionPublished": "Published",
       "actionArchived": "Archived",
-      "actionRestored": "Restored from v{version}"
+      "actionRestored": "Restored from v{version}",
+      "workflowTitle": "Workflow actions"
     },
     "reports": {
       "title": "Reports",

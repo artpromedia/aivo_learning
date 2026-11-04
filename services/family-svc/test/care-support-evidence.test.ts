@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { seedMatrix } from "./helpers/learner-read-matrix.js";
+import { withDedicatedDatabase } from "./helpers/dedicated-database.js";
 
 const SKIP = dbSuiteSkip();
 const contribution = {
@@ -238,27 +239,48 @@ test("care support evidence is durable, idempotent, scoped and isolated", { skip
       assert.equal(entry?.idx, 351);
       const destructive = JSON.parse(await readFile(new URL("down/destructive-exports.json", migrationUrl), "utf8"));
       assert.deepEqual(destructive[entry.tag], [{ table: "care_support_evidence" }]);
-      // This disposable database has no customer data. Read the rows first
-      // to demonstrate the registered export is necessary before destruction.
+      const statements = async (file: string) =>
+        (await readFile(new URL(file, migrationUrl), "utf8")).split("--> statement-breakpoint").filter((block) => block.trim());
+      // The round trip runs in a database of its own, never in the shared
+      // certification database: DROP TABLE care_support_evidence also takes
+      // an AccessExclusiveLock on every table it references (tenants,
+      // learners, users — Postgres removes the FK triggers there), which
+      // blocks every concurrently running suite and deadlocks any whose
+      // statement already holds learners while its FK check still needs
+      // users/tenants (CI job 126172054654: caregiver-invite-idor's learner
+      // insert, 40P01). The dedicated database is migrated by the same chain
+      // as the shared one, so the down/forward SQL meets the same schema.
+      await withDedicatedDatabase("0351_cycle", async ({ db: cycleDb }) => {
+        const [tenant] = await cycleDb.insert(S.tenants).values({ name: "care-support-0351-cycle", type: "B2C_FAMILY" } as any).returning();
+        const [parent] = await cycleDb.insert(S.users).values({ tenantId: tenant.id, name: "0351 parent", role: "PARENT" }).returning();
+        const [learnerUser] = await cycleDb.insert(S.users).values({ tenantId: tenant.id, name: "0351 learner", role: "LEARNER" }).returning();
+        const [actor] = await cycleDb.insert(S.users).values({ tenantId: tenant.id, name: "0351 caregiver", role: "CAREGIVER" }).returning();
+        const [learner] = await cycleDb.insert(S.learners).values({ tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "0351 learner" }).returning();
+        await cycleDb.insert(S.careSupportEvidence).values({ tenantId: tenant.id, learnerId: learner.id, actorUserId: actor.id, actorRole: "CAREGIVER", ...contribution,
+          clientRequestId: "care-0351-cycle-fixture", requestDigest: "b".repeat(64) });
+        const cycleRows = () => cycleDb.select().from(S.careSupportEvidence).where(eq(S.careSupportEvidence.learnerId, learner.id));
+        // This disposable database has no customer data. Read the rows first
+        // to demonstrate the registered export is necessary before destruction.
+        assert.ok((await cycleRows()).length > 0);
+        for (const block of await statements("down/0351_care_support_evidence.down.sql")) await cycleDb.execute(sql.raw(block));
+        const absent: any = await cycleDb.execute(sql.raw("SELECT to_regclass('public.care_support_evidence') AS name"));
+        assert.equal(absent[0].name, null);
+        for (const block of await statements("0351_care_support_evidence.sql")) await cycleDb.execute(sql.raw(block));
+        // Re-creating the table drops what later migrations attached to it;
+        // 0373 adds the privacy erasure fence. Re-apply it (idempotent) so this
+        // round trip leaves the schema exactly as the full chain does, and
+        // assert it — otherwise packages/db's fence check sees an unfenced table.
+        await cycleDb.execute(sql.raw(await readFile(new URL("0373_privacy_erasure_fence_backfill_family_tables.sql", migrationUrl), "utf8")));
+        const fence: any = await cycleDb.execute(sql.raw(
+          "SELECT count(*)::int AS n FROM pg_trigger g JOIN pg_class r ON r.oid = g.tgrelid WHERE r.relname = 'care_support_evidence' AND g.tgname = 'aivo_privacy_erasure_fence'",
+        ));
+        assert.equal(Number((fence.rows ?? fence)[0].n), 1, "the erasure fence is restored after the 0351 round trip");
+        assert.equal((await cycleRows()).length, 0);
+      });
+      // The shared database never saw the DDL: the suite's own rows are intact.
       assert.ok((await rows()).length > 0);
-      for (const block of (await readFile(new URL("down/0351_care_support_evidence.down.sql", migrationUrl), "utf8")).split("--> statement-breakpoint")) {
-        if (block.trim()) await db.execute(sql.raw(block));
-      }
-      const absent: any = await db.execute(sql.raw("SELECT to_regclass('public.care_support_evidence') AS name"));
-      assert.equal(absent[0].name, null);
-      for (const block of (await readFile(new URL("0351_care_support_evidence.sql", migrationUrl), "utf8")).split("--> statement-breakpoint")) {
-        if (block.trim()) await db.execute(sql.raw(block));
-      }
-      // Re-creating the table drops what later migrations attached to it;
-      // 0373 adds the privacy erasure fence. Re-apply it (idempotent) so this
-      // round trip leaves the schema exactly as the full chain does, and
-      // assert it — otherwise packages/db's fence check sees an unfenced table.
-      await db.execute(sql.raw(await readFile(new URL("0373_privacy_erasure_fence_backfill_family_tables.sql", migrationUrl), "utf8")));
-      const fence: any = await db.execute(sql.raw(
-        "SELECT count(*)::int AS n FROM pg_trigger g JOIN pg_class r ON r.oid = g.tgrelid WHERE r.relname = 'care_support_evidence' AND g.tgname = 'aivo_privacy_erasure_fence'",
-      ));
-      assert.equal(Number((fence.rows ?? fence)[0].n), 1, "the erasure fence is restored after the 0351 round trip");
-      assert.equal((await rows()).length, 0);
+      const shared: any = await db.execute(sql.raw("SELECT to_regclass('public.care_support_evidence') AS name"));
+      assert.equal(shared[0].name, "care_support_evidence");
     });
   } finally {
     await app.close();

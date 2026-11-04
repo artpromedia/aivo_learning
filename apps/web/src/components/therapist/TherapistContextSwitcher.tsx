@@ -35,10 +35,10 @@ export function TherapistContextSwitcher({ onContextChange }: { onContextChange?
                 setActiveContextIdx(i);
               }}
               className={
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition " +
+                "inline-flex items-center gap-1.5 rounded-sm px-3 py-1 text-xs font-extrabold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action " +
                 (active
-                  ? "bg-primary text-white"
-                  : "border border-default bg-surface text-ink hover:bg-card")
+                  ? "bg-action text-action-fg"
+                  : "border border-default bg-card text-ink-2 hover:bg-surface")
               }
               aria-pressed={active}
             >

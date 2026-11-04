@@ -59,25 +59,25 @@ export interface ProductTourProps {
 
 type Translate = ReturnType<typeof useTranslations>;
 
-const CARD = "relative rounded-card border border-subtle bg-card p-6 shadow-card";
+const CARD = "relative rounded-card border border-subtle bg-card p-6";
 const STEP_TITLE = "mt-2 font-heading text-xl font-bold text-ink";
 const STEP_BODY = "mt-2 max-w-[68ch] font-body text-base leading-relaxed text-muted-strong";
 const NOTE = "mt-3 font-body text-sm leading-relaxed text-muted-strong";
-const EYEBROW = "font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted";
-const FOCUS = "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2";
-const CHIP = "inline-flex shrink-0 items-center whitespace-nowrap rounded-pill border px-[11px] py-1 text-xs font-body font-extrabold";
-const NAV_BUTTON = `hit-target inline-flex items-center justify-center rounded-pill border-[1.5px] border-default bg-card px-5 py-2.5 font-body text-sm font-bold text-ink transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${FOCUS}`;
+const EYEBROW = "font-body text-xs font-extrabold normal-case tracking-[0.08em] text-muted";
+const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action focus-visible:ring-0";
+const CHIP = "inline-flex shrink-0 items-center whitespace-nowrap rounded-chip border px-[11px] py-1 text-xs font-body font-extrabold";
+const NAV_BUTTON = `hit-target inline-flex items-center justify-center rounded-chip border border-default bg-card px-5 py-2.5 font-body text-sm font-bold text-ink transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none ${FOCUS}`;
 
 /** Chip colours mirror the evidence palette in primitives/StatusChip. */
 const PROVENANCE_CLASSES: Record<TourProvenance, string> = {
   observed: "text-emerald-700 bg-emerald-50 border-emerald-200",
-  adult_reported: "text-cyan-700 bg-cyan-50 border-cyan-200",
+  adult_reported: "text-ink-2 bg-surface border-default",
   not_assessed: "text-slate-600 bg-slate-100 border-dashed border-slate-300",
 };
 
 const OUTCOME_CLASSES: Record<TourWorkOutcome, string> = {
   independent: "text-emerald-700 bg-emerald-50 border-emerald-200",
-  supported: "text-violet-800 bg-violet-50 border-violet-200",
+  supported: "text-ink bg-surface border-default",
   not_assessed: "text-slate-600 bg-slate-100 border-dashed border-slate-300",
 };
 
@@ -141,16 +141,16 @@ export function ProductTour({ freePlan, signupHref, pricingHref, synthetic }: Pr
   return (
     <section id="tour" data-testid="product-tour" aria-labelledby="product-tour-title" className="@container scroll-mt-24 bg-surface">
       <div className="mx-auto max-w-marketing-page px-6 py-section-y-sub">
-        <p className="font-body text-sm font-extrabold uppercase tracking-[0.12em] text-muted-strong">{t("eyebrow")}</p>
+        <p className="font-body text-sm font-extrabold normal-case tracking-[0.12em] text-muted-strong">{t("eyebrow")}</p>
         <h2 id="product-tour-title" className="mt-3 max-w-[26ch] font-heading text-section-h2-sub font-bold text-ink">
           {t("title")}
         </h2>
         <p className="mt-3 max-w-[68ch] font-body text-base leading-relaxed text-muted-strong">{t("body")}</p>
 
         {/* The synthetic learner strip — learner-like data ⇒ badge */}
-        <div data-testid="tour-learner" className="relative mt-6 flex items-center gap-3 rounded-card border border-subtle bg-card p-4 pe-28 shadow-card">
+        <div data-testid="tour-learner" className="relative mt-6 flex items-center gap-3 rounded-card border border-subtle bg-card p-4 pe-28">
           {synthetic}
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl text-xl text-ink-inverse" style={{ background: fixture.tutor.color }}>
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-card text-xl text-ink-inverse" style={{ background: fixture.tutor.color }}>
             <TutorAvatar slug={fixture.tutor.slug} size={40} />
           </span>
           <div className="min-w-0">
@@ -175,8 +175,8 @@ export function ProductTour({ freePlan, signupHref, pricingHref, synthetic }: Pr
                 aria-controls="tour-panel"
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(i)}
-                className={`hit-target inline-flex items-center gap-2 rounded-pill border-[1.5px] px-4 py-2 font-body text-sm font-bold transition motion-reduce:transition-none ${FOCUS} ${
-                  selected ? "border-ink bg-ink text-ink-inverse shadow-card" : "border-default bg-card text-ink hover:bg-surface-hover"
+                className={`hit-target inline-flex items-center gap-2 rounded-chip border px-4 py-2 font-body text-sm font-bold transition motion-reduce:transition-none ${FOCUS} ${
+                  selected ? "border-action bg-action text-action-fg" : "border-default bg-card text-ink hover:bg-surface-hover"
                 }`}
               >
                 <span aria-hidden className={`grid size-6 place-items-center rounded-full text-xs font-extrabold ${selected ? "bg-glass text-ink-inverse" : "bg-surface text-muted-strong"}`}>
@@ -260,7 +260,7 @@ function FreeStep({
             t("steps.free.price", { name: freePlan.name, price: freePlan.price }),
             t("steps.free.includes", { tutors: freePlan.tutors, minutes: freePlan.minutes }),
           ].map((line) => (
-            <li key={line} className="rounded-xl border border-violet-100 bg-violet-50 px-4 py-3 font-body text-sm font-bold text-ink-2">
+            <li key={line} className="rounded-card border border-default bg-surface px-4 py-3 font-body text-sm font-bold text-ink-2">
               {line}
             </li>
           ))}
@@ -289,11 +289,11 @@ function InputsStep({ t }: { t: Translate }) {
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         {(
           [
-            { key: "adult", provenance: "adult_reported", items: ["how", "correct"], tone: "border-cyan-200 bg-cyan-50" },
+            { key: "adult", provenance: "adult_reported", items: ["how", "correct"], tone: "border-default bg-surface" },
             { key: "child", provenance: "observed", items: ["activities", "supports"], tone: "border-emerald-200 bg-emerald-50" },
           ] as const
         ).map((column) => (
-          <div key={column.key} className={`rounded-2xl border p-5 ${column.tone}`}>
+          <div key={column.key} className={`rounded-card border p-5 ${column.tone}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-heading text-lg font-semibold text-ink">{t(`steps.inputs.${column.key}.title`)}</h4>
               <ProvenanceChip t={t} provenance={column.provenance} />
@@ -333,7 +333,7 @@ function ProfileStep({ t, fixture, synthetic }: { t: Translate; fixture: TourFix
 
 function ReasonStep({ t, fixture, synthetic }: { t: Translate; fixture: TourFixture; synthetic: React.ReactNode }) {
   return (
-    <article className="relative rounded-card border border-violet-100 bg-violet-50 p-6" data-testid="tour-step-reason">
+    <article className="relative rounded-card border border-default bg-surface p-6" data-testid="tour-step-reason">
       {synthetic}
       <h3 className={`${STEP_TITLE} pe-28`}>{t("steps.reason.title")}</h3>
       <p className="mt-3 max-w-[68ch] font-body text-base leading-relaxed text-ink-2">{fixture.reason}</p>
@@ -376,15 +376,15 @@ function LessonStep({
 
       <fieldset className="mt-4">
         <legend className={EYEBROW}>{t("steps.lesson.configLabel")}</legend>
-        <div className="mt-2 inline-flex flex-wrap gap-1.5 rounded-pill border border-default bg-card p-1.5">
+        <div className="mt-2 inline-flex flex-wrap gap-1.5 rounded-chip border border-default bg-card p-1.5">
           {TOUR_SUPPORT_CONFIGS.map((key) => (
             <button
               key={key}
               type="button"
               aria-pressed={cfg === key}
               onClick={() => switchConfig(key)}
-              className={`hit-target rounded-pill px-3.5 py-1.5 font-body text-xs font-bold transition motion-reduce:transition-none ${FOCUS} ${
-                cfg === key ? "bg-ink text-ink-inverse" : "text-muted-strong hover:bg-surface-hover"
+              className={`hit-target rounded-chip px-3.5 py-1.5 font-body text-xs font-bold transition motion-reduce:transition-none ${FOCUS} ${
+                cfg === key ? "bg-action text-action-fg" : "text-muted-strong hover:bg-surface-hover"
               }`}
             >
               {t(`configs.${key}`)}
@@ -394,9 +394,9 @@ function LessonStep({
         <p className={NOTE}>{t("steps.lesson.configNote")}</p>
       </fieldset>
 
-      <div className="mt-4 rounded-xl border border-violet-100 bg-violet-50 p-4">
+      <div className="mt-4 rounded-card border border-default bg-surface p-4">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl text-xl text-ink-inverse" style={{ background: fixture.tutor.color }}>
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-card text-xl text-ink-inverse" style={{ background: fixture.tutor.color }}>
             <TutorAvatar slug={fixture.tutor.slug} size={40} />
           </span>
           <div className="min-w-0">
@@ -424,13 +424,13 @@ function LessonStep({
       <p className={`${EYEBROW} mt-4`}>{t("steps.lesson.supportsTitle")}</p>
       <ul data-testid="tour-supports" className="mt-2 flex flex-wrap gap-2">
         {renderProfile.supports.map((label) => (
-          <li key={label} className={`${CHIP} border-violet-200 bg-violet-50 text-violet-800`}>
+          <li key={label} className={`${CHIP} border-default bg-surface text-ink`}>
             {label}
           </li>
         ))}
       </ul>
 
-      <div className="mt-5 rounded-2xl border border-subtle bg-canvas p-4" data-testid="tour-choice-step">
+      <div className="mt-5 rounded-card border border-subtle bg-canvas p-4" data-testid="tour-choice-step">
         <p className={`font-heading font-semibold text-ink ${renderProfile.largeText ? "text-lg" : "text-lg"}`}>
           {stepPromptText(step, renderProfile)}
         </p>

@@ -181,7 +181,7 @@ export function SecurityCenter() {
         {!user.twoFactorEnabled && <Banner tone="info">{t("mfaOffHint")}</Banner>}
       </div>
 
-      <h2 className="mb-3 mt-7 text-sm font-extrabold uppercase tracking-wide text-primary">
+      <h2 className="mb-4 mt-8 border-t border-default pt-6 font-heading text-lg font-semibold text-ink">
         {t("methodsHeading")}
       </h2>
       <div className="space-y-3">
@@ -345,7 +345,7 @@ export function SecurityCenter() {
         >
           <Label htmlFor="add-email">{t("addEmailLabel")}</Label>
           <Input id="add-email" type="email" autoFocus required value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Button type="submit" shape="rounded" loading={pending}>
               {t("sendCode")}
             </Button>
@@ -366,7 +366,7 @@ export function SecurityCenter() {
         >
           <Label htmlFor="add-phone">{t("addPhoneLabel")}</Label>
           <Input id="add-phone" type="tel" autoFocus required placeholder="+15551234567" value={draft} onChange={(e) => setDraft(e.target.value)} />
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Button type="submit" shape="rounded" loading={pending}>
               {t("sendCode")}
             </Button>
@@ -387,7 +387,7 @@ export function SecurityCenter() {
             disabled={pending}
             label={t("codeLabel")}
           />
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Button type="button" shape="rounded" loading={pending} disabled={code.length < 6} onClick={() => void verifyAdded(code)}>
               {t("verify")}
             </Button>
@@ -411,7 +411,7 @@ export function SecurityCenter() {
               label={t("codeLabel")}
             />
           </div>
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Button type="button" shape="rounded" loading={pending} disabled={code.length < 6} onClick={() => void verifyTotp(code)}>
               {t("verify")}
             </Button>
@@ -422,7 +422,7 @@ export function SecurityCenter() {
         </div>
       )}
 
-      <h2 className="mb-3 mt-8 text-sm font-extrabold uppercase tracking-wide text-primary">
+      <h2 className="mb-4 mt-8 border-t border-default pt-6 font-heading text-lg font-semibold text-ink">
         {t("connectHeading")}
       </h2>
       <div className="space-y-3">

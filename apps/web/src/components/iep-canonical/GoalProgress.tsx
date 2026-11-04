@@ -35,7 +35,7 @@ export function GoalProgressStatusCard({
     <div className="rounded-input border border-default bg-card p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{domain}</div>
+          <div className="text-xs font-bold uppercase tracking-wide text-muted">{domain}</div>
           <div className="text-sm font-bold text-ink">{statement}</div>
         </div>
         <Pill visual={meta} />
@@ -52,10 +52,11 @@ export function GoalProgressStatusCard({
           {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
         </div>
       ) : (
+        <div>
         <dl className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
           <div>
             <dt className="font-bold text-muted">Independent</dt>
-            <dd className="font-extrabold text-ink">
+            <dd className="font-bold text-ink">
               {progress?.currentLevel.independent
                 ? `${progress.currentLevel.independent.value} as of ${progress.currentLevel.independent.asOf}`
                 : "no independent observations yet"}
@@ -63,26 +64,27 @@ export function GoalProgressStatusCard({
           </div>
           <div>
             <dt className="font-bold text-muted">Supported</dt>
-            <dd className="font-extrabold text-ink">
+            <dd className="font-bold text-ink">
               {progress?.currentLevel.supported
                 ? `${progress.currentLevel.supported.value} as of ${progress.currentLevel.supported.asOf}`
                 : "no supported observations yet"}
             </dd>
           </div>
-          <div className="col-span-2 text-muted">{progress?.sufficiency}</div>
         </dl>
+        <p className="mt-2 text-xs text-muted">{progress?.sufficiency}</p>
+        </div>
       )}
       {learnerId && goalId && (
         <div className="mt-2.5 flex flex-wrap gap-3 border-t border-default pt-2">
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}`}
-            className="text-xs font-extrabold text-primary underline underline-offset-2"
+            className="inline-flex min-h-[24px] items-center rounded-md text-xs font-bold text-ink-2 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             View progress
           </Link>
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
-            className="text-xs font-extrabold text-primary underline underline-offset-2"
+            className="inline-flex min-h-[24px] items-center rounded-md text-xs font-bold text-ink-2 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             Measurement plan
           </Link>

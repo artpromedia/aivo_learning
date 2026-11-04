@@ -124,7 +124,7 @@ export const hasDiff = (d: ContentDiff): boolean =>
 export function InsDel({ label, from, to }: FieldChange) {
   return (
     <div className="text-xs leading-relaxed text-slate-600">
-      <span className="font-extrabold text-slate-800">{label}:</span>{" "}
+      <span className="font-bold text-slate-800">{label}:</span>{" "}
       {from && <del className="rounded-sm bg-[#FFE4E6] px-0.5 text-[#9F1239] no-underline">{from}</del>}
       {from && to && " "}
       {to && <ins className="rounded-sm bg-[#D1FAE5] px-0.5 text-[#065F46] no-underline">{to}</ins>}
@@ -142,13 +142,13 @@ export function DiffSection({ title, items }: { title: string; items: ItemDiff[]
   if (items.length === 0) return null;
   return (
     <div className="mb-3.5 last:mb-0">
-      <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">{title}</div>
+      <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-700">{title}</div>
       <div className="flex flex-col gap-2">
         {items.map((item) => (
           <div key={`${item.kind}:${item.key}`} className="rounded-lg border border-[#EEF0F4] bg-slate-50 px-3.5 py-2.5">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-extrabold text-slate-800">{item.title}</span>
-              <span className={`rounded-pill px-2 py-[2px] text-xs font-extrabold ${DIFF_KIND_CHIP[item.kind].cls}`}>{DIFF_KIND_CHIP[item.kind].label}</span>
+              <span className="text-xs font-bold text-slate-800">{item.title}</span>
+              <span className={`rounded-chip px-2 py-[2px] text-xs font-bold ${DIFF_KIND_CHIP[item.kind].cls}`}>{DIFF_KIND_CHIP[item.kind].label}</span>
             </div>
             <div className="flex flex-col gap-0.5">
               {item.changes.map((c, i) => (

@@ -1,5 +1,7 @@
 "use client";
 
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+import { TeacherPageHeader, TeacherStateFrame } from "@/components/teacher/ui/TeacherPage";
 import * as React from "react";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -47,10 +49,10 @@ function CorrectionsPageInner() {
     [versionId],
   );
 
-  if (targets.status === "loading" || overview.status === "loading") return <Loading label={t("title")} />;
-  if (overview.status === "error") return <ErrorState onRetry={overview.reload} />;
+  if (targets.status === "loading" || overview.status === "loading") return <TeacherSurface><TeacherPageHeader title={t("title")} description={t("lead")} /><TeacherStateFrame><Loading label={t("title")} /></TeacherStateFrame></TeacherSurface>;
+  if (overview.status === "error") return <TeacherSurface><TeacherPageHeader title={t("title")} description={t("lead")} /><TeacherStateFrame><ErrorState onRetry={overview.reload} /></TeacherStateFrame></TeacherSurface>;
   if (!overview.data) {
-    return <EmptyState title={t("title")} body={t("empty")} />;
+    return <TeacherSurface><TeacherPageHeader title={t("title")} description={t("lead")} /><EmptyState title={t("title")} body={t("empty")} variant="compact" /></TeacherSurface>;
   }
 
   const units: UnitChoice[] =
@@ -63,14 +65,15 @@ function CorrectionsPageInner() {
       : [];
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <TeacherSurface className="max-w-4xl space-y-5">
+      <TeacherPageHeader title={t("title")} description={t("lead")} />
       <OptionalMatchCorrection
         exceptions={overview.data.exceptions}
         units={units}
         versionId={versionId}
         onCorrected={() => overview.reload()}
       />
-    </div>
+    </TeacherSurface>
   );
 }
 

@@ -22,6 +22,16 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
+import { Sparkles } from "lucide-react";
+import {
+  STAFF_PRIMARY_BUTTON,
+  STAFF_SECONDARY_BUTTON,
+  StaffNotice,
+  StaffPage,
+  StaffPageHeader,
+  StaffSplit,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -74,9 +84,10 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
 
   if (r.status === "loading") {
     return (
-      <div className="p-7">
-        <Loading label={t("loading")} />
-      </div>
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("loading")} />
+        <StaffStateBlock kind="loading" title={t("loading")} />
+      </StaffPage>
     );
   }
 
@@ -84,17 +95,18 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(r.error)) {
       // The honest state keeps the workspace's identity visible.
       return (
-        <div className="mx-auto max-w-[1080px] p-5">
-          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+        <StaffPage>
+          <StaffPageHeader title={t("title")} />
           <NotEnabledState />
-        </div>
+        </StaffPage>
       );
     }
     if (isCaseAccessDenied(r.error)) {
       // §7.6 — honest permission screen. The plane answers the SAME way for
       // "no such learner" and "not your learner", and so does this screen.
       return (
-        <div className="mx-auto max-w-md py-10">
+        <StaffPage width="default">
+          <StaffPageHeader title={t("perm.title")} purpose={t("perm.body", { ref: r.error?.ref ?? "—" })} />
           <PermissionDenied
             title={t("perm.title")}
             // The support reference only. `reason` used to interpolate the
@@ -104,20 +116,22 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
             actionLabel={t("perm.backToCaseload")}
             actionHref="/staff/me/caseload"
           />
-        </div>
+        </StaffPage>
       );
     }
     if (r.error?.code === "IEP_CANONICAL_NO_PLAN") {
       return (
-        <div className="p-7">
-          <EmptyState title={t("noPlan.title")} body={t("noPlan.body")} />
-        </div>
+        <StaffPage width="default">
+          <StaffPageHeader title={t("noPlan.title")} />
+          <StaffStateBlock kind="empty" title={t("noPlan.title")} body={t("noPlan.body")} />
+        </StaffPage>
       );
     }
     return (
-      <div className="p-7">
-        <ErrorState title={t("loadFailed")} onRetry={r.reload} />
-      </div>
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} />
+        <StaffStateBlock kind="unavailable" title={t("loadFailed")} body={tCommon("states.errorBody")} retryLabel={tCommon("actions.tryAgain")} onRetry={r.reload} />
+      </StaffPage>
     );
   }
 
@@ -150,51 +164,48 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
   );
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-0 p-4 sm:p-5">
-      {/* §5.1 case header */}
-      <header className="rounded-t-card border border-default bg-card px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-[38px] shrink-0 place-items-center rounded-full text-sm font-extrabold"
-              style={{ backgroundColor: "var(--brand-100)", color: "var(--brand-800)" }}
+    <StaffPage width="wide" className="gap-0">
+      <StaffPageHeader
+        title={learnerName ?? t("header.nameUnavailable")}
+        purpose={versionLine ?? undefined}
+        back={{ href: "/staff/me/caseload", label: t("perm.backToCaseload") }}
+        meta={
+          <>
+            <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-action/10 text-xs font-bold text-action">{initials ?? "•"}</span>
+            <LifecycleStateChip state={state} />
+            {record.plan.annualReviewDue && <span>{t("header.annualReview", { date: fmtDate(record.plan.annualReviewDue, locale) ?? record.plan.annualReviewDue })}</span>}
+            {record.plan.reevaluationDue && <span>{t("header.reevaluation", { date: fmtDate(record.plan.reevaluationDue, locale) ?? record.plan.reevaluationDue })}</span>}
+            <CaseSaveChip state={saveState} />
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              className={STAFF_SECONDARY_BUTTON}
+              aria-expanded={detailsOpen}
+              aria-controls="case-status-details"
+              onClick={() => setDetailsOpen((v) => !v)}
             >
-              {initials ?? "•"}
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate font-heading text-sm font-extrabold text-ink">
-                {learnerName ?? t("header.nameUnavailable")}
-              </h1>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-muted">
-                <LifecycleStateChip state={state} />
-                {versionLine && <span>{versionLine}</span>}
-                {record.plan.annualReviewDue && (
-                  <span>{t("header.annualReview", { date: fmtDate(record.plan.annualReviewDue, locale) ?? record.plan.annualReviewDue })}</span>
-                )}
-                {record.plan.reevaluationDue && (
-                  <span>{t("header.reevaluation", { date: fmtDate(record.plan.reevaluationDue, locale) ?? record.plan.reevaluationDue })}</span>
-                )}
-                <button
-                  type="button"
-                  className="font-extrabold text-primary underline underline-offset-2"
-                  aria-expanded={detailsOpen}
-                  aria-controls="case-status-details"
-                  onClick={() => setDetailsOpen((v) => !v)}
-                >
-                  {t("header.statusDetails")}
+              {t("header.statusDetails")}
+            </button>
+            {nextAction &&
+              (nextAction.cta.kind === "tab" ? (
+                <button type="button" className={STAFF_PRIMARY_BUTTON} onClick={() => setTab((nextAction.cta as { kind: "tab"; tab: CaseTabId }).tab)}>
+                  {t(`nextAction.states.${nextAction.key}.cta`)}
                 </button>
-              </div>
-            </div>
-          </div>
-          {/* §3.5 — renders ONLY when an embedded surface reported a real save state */}
-          <CaseSaveChip state={saveState} />
-        </div>
-      </header>
+              ) : (
+                <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`} className={STAFF_PRIMARY_BUTTON}>
+                  {t(`nextAction.states.${nextAction.key}.cta`)}
+                </Link>
+              ))}
+          </>
+        }
+      />
 
       {/* §5.2 status-details disclosure */}
       {detailsOpen && (
-        <div id="case-status-details" className="border-x border-b border-default bg-surface px-4 py-2.5 text-xs font-semibold text-ink-2">
+        <div id="case-status-details" className="rounded-card border border-default bg-surface px-4 py-2.5 text-xs font-semibold text-ink-2">
           <div className="flex flex-wrap items-center gap-2">
             <span>{t("disclosure.detailedState")}</span>
             <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs font-bold text-ink">{state}</code>
@@ -220,40 +231,30 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
 
       {/* §3.4 degraded-data banner — real read outcomes only */}
       {degraded.length > 0 && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 border-x border-b px-4 py-2.5 text-xs font-bold"
-          style={{ backgroundColor: "#FFF7E6", borderColor: "#F4D9A6", color: "#8A5A00" }}
-        >
+        <StaffNotice role="alert" tone="warning" className="flex flex-wrap items-center justify-between gap-2">
           <span>
             {t("degradedBanner", {
               sections: degraded.map((d) => t(`slices.${d.key}`)).join(", "),
             })}
           </span>
-          <button
-            type="button"
-            className="rounded-pill border bg-card px-3 py-1.5 text-xs font-extrabold"
-            style={{ borderColor: "#F4D9A6", color: "#8A5A00" }}
-            onClick={r.reload}
-          >
+          <button type="button" className={STAFF_SECONDARY_BUTTON} onClick={r.reload}>
             {t("retry")}
           </button>
-        </div>
+        </StaffNotice>
       )}
 
       {/* §5.3 next-action bar — label authored, state real */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 border-x border-b px-4 py-2.5"
-        style={{ backgroundColor: "#FFF7ED", borderColor: "#FED7AA" }}
+        className="flex flex-wrap items-center justify-between gap-2 border-x border-b border-default bg-surface px-4 py-2.5"
       >
         <div className="min-w-0">
-          <div className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "#9A3412" }}>
+          <div className="text-xs font-bold text-muted-strong">
             {t("nextAction.overline")}
           </div>
-          <div className="text-xs font-bold" style={{ color: "#7C2D12" }}>
+          <div className="text-xs font-bold text-ink">
             {nextAction ? t(`nextAction.states.${nextAction.key}.label`) : t("nextAction.unknown", { state })}
           </div>
-          <div className="text-xs font-semibold" style={{ color: "#9A3412" }}>
+          <div className="text-xs font-semibold text-muted-strong">
             {nearestDeadline
               ? nearestDeadline.overdue
                 ? t("nextAction.overdue", { date: fmtDate(nearestDeadline.dueDate, locale) ?? nearestDeadline.dueDate, description: nearestDeadline.description })
@@ -263,31 +264,13 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
                 : t("nextAction.noDeadline")}
           </div>
         </div>
-        {nextAction &&
-          (nextAction.cta.kind === "tab" ? (
-            <button
-              type="button"
-              className="rounded-pill px-4 py-2 text-xs font-extrabold text-white"
-              style={{ backgroundColor: "var(--brand-600)", minHeight: 40 }}
-              onClick={() => setTab((nextAction.cta as { kind: "tab"; tab: CaseTabId }).tab)}
-            >
-              {t(`nextAction.states.${nextAction.key}.cta`)}
-            </button>
-          ) : (
-            <Link
-              href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
-              className="inline-flex items-center rounded-pill px-4 py-2 text-xs font-extrabold text-white"
-              style={{ backgroundColor: "var(--brand-600)", minHeight: 40 }}
-            >
-              {t(`nextAction.states.${nextAction.key}.cta`)}
-            </Link>
-          ))}
       </div>
 
       {/* §5.4 tab strip */}
       <nav
         aria-label={t("tabsLabel")}
-        className="flex items-center gap-1 overflow-x-auto rounded-b-card border-x border-b border-default bg-card px-2"
+        tabIndex={0}
+        className="flex items-center gap-1 overflow-x-auto rounded-b-card border-x border-b border-default bg-card px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
       >
         {TAB_ORDER.map((id) => {
           const active = tab === id;
@@ -299,7 +282,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
               className={`whitespace-nowrap px-3 py-3 text-xs ${
                 active ? "font-extrabold" : "font-semibold text-muted hover:text-ink"
               }`}
-              style={active ? { color: "var(--brand-800)", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
+              style={active ? { color: "var(--action)", boxShadow: "inset 0 -2.5px 0 var(--action)" } : undefined}
               onClick={() => setTab(id)}
             >
               {tabLabel(id)}
@@ -311,16 +294,18 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           type="button"
           aria-pressed={agentOpen}
           className={`whitespace-nowrap px-3 py-3 text-xs ${agentOpen ? "font-extrabold" : "font-semibold text-muted hover:text-ink"}`}
-          style={agentOpen ? { color: "var(--brand-800)", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
+          style={agentOpen ? { color: "var(--action)", boxShadow: "inset 0 -2.5px 0 var(--action)" } : undefined}
           onClick={() => setAgentOpen((v) => !v)}
         >
-          ✦ {t("agent.toggle")}
+          <Sparkles aria-hidden className="mr-1 inline size-3.5" /> {t("agent.toggle")}
         </button>
       </nav>
 
       {/* tab content + optional agent panel (§5.10) */}
-      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start">
-        <main className="min-w-0 flex-1">
+      <StaffSplit
+        className="mt-4"
+        main={
+        <main className="min-w-0">
           <CaseSaveStateProvider onChange={setSaveState}>
             {tab === "overview" && <OverviewTab record={record} onSwitchTab={setTab} />}
             {tab === "plan" && <PlanTab record={record} onSwitchTab={setTab} onRetry={r.reload} />}
@@ -329,8 +314,9 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
             {tab === "history" && <HistoryTab record={record} />}
           </CaseSaveStateProvider>
         </main>
-        {agentOpen && <AgentPanel learnerId={learnerId} onClose={() => setAgentOpen(false)} />}
-      </div>
-    </div>
+        }
+        rail={agentOpen ? <AgentPanel learnerId={learnerId} onClose={() => setAgentOpen(false)} /> : undefined}
+      />
+    </StaffPage>
   );
 }

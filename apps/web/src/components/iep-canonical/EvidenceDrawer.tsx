@@ -61,13 +61,13 @@ export function EvidenceDrawer({
   return (
     <aside aria-label="Evidence" role="region" className="flex h-full flex-col gap-3 border-l border-default bg-surface p-3.5">
       <div className="flex items-center justify-between">
-        <h2 ref={headingRef} tabIndex={-1} className="text-sm font-extrabold text-ink outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-sm font-bold text-ink outline-none">
           Evidence
         </h2>
         <button
           type="button"
           aria-label="Close evidence drawer"
-          className="flex size-11 items-center justify-center rounded-full text-muted hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+          className="flex size-11 items-center justify-center rounded-full text-muted hover:bg-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
           onClick={() => {
             onClose();
             restoreFocusRef?.current?.focus();
@@ -136,7 +136,7 @@ function DrawerEvidenceItem({
     <div className="rounded-input border border-default bg-card p-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {provenance && <Pill visual={PROVENANCE_META[provenance]} />}
-        <span className="text-xs font-extrabold text-ink-2">{cite.kind.replace(/_/g, " ")}</span>
+        <span className="text-xs font-bold text-ink-2">{cite.kind.replace(/_/g, " ")}</span>
         {loaded?.observedAt && (
           <span className="ml-auto text-xs font-semibold text-muted">
             {new Date(loaded.observedAt).toLocaleDateString()}
@@ -162,7 +162,7 @@ function DrawerEvidenceItem({
           <p className="text-xs text-ink-2">The evidence preview could not be loaded.</p>
           <button
             type="button"
-            className="min-h-[32px] rounded-md border border-default px-2.5 py-1 text-xs font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+            className="min-h-[32px] rounded-md border border-default px-2.5 py-1 text-xs font-bold text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
             onClick={() => void load()}
           >
             Try again
@@ -190,7 +190,7 @@ function DrawerEvidenceItem({
             type="button"
             aria-expanded={sourceOpen}
             aria-controls={detailId}
-            className="mt-1.5 inline-flex min-h-[44px] items-center text-xs font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+            className="mt-1.5 inline-flex min-h-[44px] items-center text-xs font-bold text-ink-2 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             onClick={() => setSourceOpen((v) => !v)}
           >
             Open source
@@ -199,30 +199,30 @@ function DrawerEvidenceItem({
             <dl id={detailId} className="mt-1 space-y-1 border-t border-default pt-2 text-xs text-ink-2">
               {loaded.title && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Source: </dt>
+                  <dt className="inline font-bold text-ink">Source: </dt>
                   <dd className="inline">{loaded.title}</dd>
                 </div>
               )}
               {loaded.location && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Location: </dt>
+                  <dt className="inline font-bold text-ink">Location: </dt>
                   <dd className="inline">{loaded.location}</dd>
                 </div>
               )}
               {loaded.version && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Version: </dt>
+                  <dt className="inline font-bold text-ink">Version: </dt>
                   <dd className="inline">{loaded.version}</dd>
                 </div>
               )}
               {cite.anchor && (
                 <div>
-                  <dt className="inline font-extrabold text-ink">Anchor: </dt>
+                  <dt className="inline font-bold text-ink">Anchor: </dt>
                   <dd className="inline">{cite.anchor}</dd>
                 </div>
               )}
               <div>
-                <dt className="inline font-extrabold text-ink">Record id: </dt>
+                <dt className="inline font-bold text-ink">Record id: </dt>
                 <dd className="inline break-all font-mono text-xs text-muted">{cite.evidenceId}</dd>
               </div>
             </dl>

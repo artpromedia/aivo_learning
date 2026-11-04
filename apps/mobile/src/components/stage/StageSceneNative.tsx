@@ -31,11 +31,12 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Speech from "expo-speech";
+import { speakStageText } from "./stageSpeech";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
+import { REGISTER_PROFILES, resolveRegister, type AgeBand } from "@aivo/learner-ui/presentation";
 import {
   applyVerdict,
   helpRung,
@@ -67,6 +68,7 @@ export interface StageSceneNativeProps {
   step: ClientStep;
   /** The wire scene (no scoring key). */
   scene: ClientSceneSpec;
+  learnerAgeBand?: AgeBand | null;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   /** Submit the raw snapshot for SERVER grading; resolves with the verdict (null = sent, none landed; AnswerNotSent = refused, a no-op). */
@@ -130,13 +132,15 @@ const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
   dinosaurs: [C.successInkDeepest, C.successInkDeep, C.successInk, C.green],
 };
 
-export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, onDiscardUnverified }: StageSceneNativeProps) {
+export function StageSceneNative({ scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, onDiscardUnverified }: StageSceneNativeProps) {
   const t = useTranslations("learner.lesson");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [hostWidth, setHostWidth] = React.useState(0);
   const [hoverZone, setHoverZone] = React.useState(-1);
   const [dragId, setDragId] = React.useState<string | null>(null);
   const [reduceMotion, setReduceMotion] = React.useState(false);
+  const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
+  const registerProfile = REGISTER_PROFILES[reg.register];
   /** One snapshot on the wire at a time. */
   const submittingRef = React.useRef(false);
   /** One help request on the wire at a time. */
@@ -369,12 +373,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   };
 
   const readAloud = () => {
-    try {
-      Speech.stop();
-      Speech.speak(prompt);
-    } catch {
-      // TTS is optional; the prompt text is always on screen.
-    }
+    speakStageText(prompt);
   };
 
   // Direct drag (core PanResponder). Tap-tap stays the primary path: a
@@ -591,8 +590,8 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
           {/* celebration overlay */}
           {state.phase === "celebration" ? (
             <View pointerEvents="none" style={[StyleSheet.absoluteFill, n.celebrate]}>
-              {!reduceMotion && scene.band !== "9-12" ? (
-                <Text style={n.celebrateParts}>{pack.parts.join("  ")}</Text>
+              {!reduceMotion && !registerProfile.quietMotion ? (
+                <Text style={n.celebrateParts} testID="stage-celebration-particles">{pack.parts.join("  ")}</Text>
               ) : null}
               {/* Solve-together: the SERVER's revealed answer, never a local one. */}
               {revealedValue !== null || state.entry !== "" ? <Text style={n.celebrateBig}>{revealedValue ?? state.entry}</Text> : null}

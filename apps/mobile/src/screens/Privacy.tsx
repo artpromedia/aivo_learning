@@ -7,6 +7,7 @@ import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
+import { WholeLearnerConsentSection } from "@mobile/components/privacy/WholeLearnerConsentSection";
 import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState, ParentCard, StatusPill, ListGroup, ListGroupRow } from "@mobile/components/mobile-parent";
 
 type Policy = { name: string; desc: string; version: string };
@@ -139,6 +140,7 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
                 <ConsentControls learnerId={l.id} name={name} busy={busy}
                   onGrant={() => onGrant(l.id)} onRevoke={() => onRevoke(l.id)}
                   onAiProcessing={(allowed) => onAiProcessing(l.id, allowed)} />
+                <WholeLearnerConsentSection learnerId={l.id} learnerName={name} />
                 <View style={s.actionRow}>
                   <Pressable accessibilityRole="button" disabled={busy === `export:${l.id}`} onPress={() => void onExport(l.id)} style={[s.smallBtn, s.smallBtnPrimary]}>
                     <Text style={s.smallBtnPrimaryText}>{busy === `export:${l.id}` ? t("exporting") : t("exportNow")}</Text>

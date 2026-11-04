@@ -8,10 +8,11 @@ import { initialsFrom } from "@aivo/identity-display";
 import type { User } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { TeacherPageHeader, TEACHER_PRIMARY_BUTTON, TEACHER_SECONDARY_BUTTON } from "@/components/teacher/ui/TeacherPage";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 
-function Toggle({ on, disabled, onChange }: { on: boolean; disabled?: boolean; onChange: (next: boolean) => void }) {
+function Toggle({ on, disabled, onChange, label }: { on: boolean; disabled?: boolean; onChange: (next: boolean) => void; label?: string }) {
   const [v, setV] = React.useState(on);
   React.useEffect(() => setV(on), [on]);
   return (
@@ -19,6 +20,7 @@ function Toggle({ on, disabled, onChange }: { on: boolean; disabled?: boolean; o
       type="button"
       role="switch"
       aria-checked={v}
+      aria-label={label}
       disabled={disabled}
       onClick={() => {
         if (disabled) return;
@@ -27,8 +29,8 @@ function Toggle({ on, disabled, onChange }: { on: boolean; disabled?: boolean; o
         onChange(next);
       }}
       className={cn(
-        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
-        v ? "justify-end bg-teal-600" : "justify-start bg-[#D6CFC2]",
+        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-not-allowed disabled:opacity-60",
+        v ? "justify-end bg-action" : "justify-start bg-slate-300",
       )}
     >
       <span className="size-5 rounded-full bg-white shadow-sm" />
@@ -80,9 +82,9 @@ export function TeacherSettingsClient({ user }: { user: User }) {
 
   const fields = [
     { key: "name", label: t("name"), value: profile.name },
-    { key: "email", label: "Email", value: profile.email || "Not configured" },
+    { key: "email", label: t("email"), value: profile.email || t("notConfigured") },
     { key: "role", label: t("role"), value: user.role },
-    { key: "tenant", label: t("school"), value: user.tenantId || "Not assigned" },
+    { key: "tenant", label: t("school"), value: user.tenantId || t("notAssigned") },
   ];
   const initials = initialsFrom(profile.name);
   const prefsLoading = prefs.status === "loading";
@@ -90,12 +92,11 @@ export function TeacherSettingsClient({ user }: { user: User }) {
 
   return (
     <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
+      <TeacherPageHeader title={t("title")} description={t("subtitle")} />
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
-          <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
+          <div className="rounded-lg border border-default bg-card p-4 sm:p-5">
             <div className="mb-[18px] flex items-start justify-between gap-3">
               <div>
                 <div className="font-heading text-lg font-bold text-ink">{t("profileTitle")}</div>
@@ -103,27 +104,28 @@ export function TeacherSettingsClient({ user }: { user: User }) {
               </div>
               {editing ? (
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-subtle bg-card px-3.5 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface">{t("cancel")}</button>
-                  <button type="button" onClick={saveProfile} disabled={saving} className="rounded-md bg-teal-600 px-4 py-2 text-sm font-extrabold text-white disabled:opacity-60">{t("save")}</button>
+                  <button type="button" onClick={() => setEditing(false)} className={TEACHER_SECONDARY_BUTTON}>{t("cancel")}</button>
+                  <button type="button" onClick={saveProfile} disabled={saving} className={TEACHER_PRIMARY_BUTTON}>{t("save")}</button>
                 </div>
               ) : (
                 <button type="button" onClick={openEdit} className="rounded-md border border-subtle bg-card px-3.5 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
               )}
             </div>
-            <div className="flex items-start gap-5">
-                <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-teal-600 font-heading text-xl font-bold text-white">
+            <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
+                <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-action font-heading text-xl font-bold text-white">
                   {initials || <UserRound className="size-6" aria-hidden />}
                 </span>
-              <div className="grid flex-1 gap-4 sm:grid-cols-2">
+              <div className="grid min-w-0 w-full flex-1 gap-4 sm:grid-cols-2">
                 {fields.map((f) => (
                   <div key={f.key}>
-                    <div className="mb-1 text-xs font-bold text-muted-faint">{f.label}</div>
+                    <label className="mb-1 block text-xs font-bold text-ink-2" htmlFor={editing && (f.key === "name" || f.key === "email") ? `teacher-profile-${f.key}` : undefined}>{f.label}</label>
                     {editing && (f.key === "name" || f.key === "email") ? (
                       <input
+                        id={`teacher-profile-${f.key}`}
                         value={f.key === "name" ? draft.name : draft.email}
                         type={f.key === "email" ? "email" : "text"}
                         onChange={(event) => setDraft((p) => ({ ...p, [f.key]: event.target.value }))}
-                        className="h-11 w-full rounded-md border border-subtle bg-card px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="h-11 w-full rounded-md border border-subtle bg-card px-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
                       />
                     ) : (
                       <div className="text-sm font-bold text-ink">{f.value}</div>
@@ -134,14 +136,14 @@ export function TeacherSettingsClient({ user }: { user: User }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-lg border border-default bg-card p-[22px] shadow-card">
+          <div className="flex flex-col gap-4 rounded-lg border border-default bg-card p-4 sm:p-5">
             <div className="font-heading text-base font-bold text-ink">{t("prefsTitle")}</div>
             <div className="flex items-center gap-3.5">
               <div className="flex-1">
                 <div className="text-sm font-extrabold text-ink">{t("familyNotifTitle")}</div>
                 <div className="text-xs text-muted-faint">{t("familyNotifBody")}</div>
               </div>
-              <Toggle on={push.progressUpdates !== false} disabled={prefsLoading} onChange={(v) => void persistPref({ progressUpdates: v })} />
+              <Toggle label={t("familyNotifTitle")} on={push.progressUpdates !== false} disabled={prefsLoading} onChange={(v) => void persistPref({ progressUpdates: v })} />
             </div>
             <div className="h-px bg-subtle" />
             <div className="flex items-center gap-3.5">
@@ -149,7 +151,7 @@ export function TeacherSettingsClient({ user }: { user: User }) {
                 <div className="text-sm font-extrabold text-ink">{t("iepReminderTitle")}</div>
                 <div className="text-xs text-muted-faint">{t("iepReminderBody")}</div>
               </div>
-              <Toggle on={push.sessionReminders !== false} disabled={prefsLoading} onChange={(v) => void persistPref({ sessionReminders: v })} />
+              <Toggle label={t("iepReminderTitle")} on={push.sessionReminders !== false} disabled={prefsLoading} onChange={(v) => void persistPref({ sessionReminders: v })} />
             </div>
           </div>
         </div>

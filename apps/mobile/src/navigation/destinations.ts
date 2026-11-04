@@ -60,7 +60,7 @@ const FLOW_SCREENS: Partial<Record<Role, readonly string[]>> = {
   // "activation" is the activation-v2 flow screen (flag-gated in App.tsx —
   // an OFF build renders the unknown-screen surface for it, same as any
   // unregistered id, so listing it here leaks nothing).
-  parent: ["onboarding", "activation", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
+  parent: ["onboarding", "activation", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery", "parent-suggestions"],
   // "tasks" is the caregiver task respond flow (GL-F08/R19) — entered from
   // the home primary card; web renders the same feed inline on the home, so
   // there is no parity row to derive it from.
@@ -108,6 +108,9 @@ function resolve(role: Role) {
   const parity = WEB_TO_MOBILE_ROUTE_PARITY[navRole as keyof typeof WEB_TO_MOBILE_ROUTE_PARITY];
   if (parity) {
     for (const row of Object.values(parity)) {
+      for (const destination of Object.values(row.queryDestinations ?? {})) {
+        if (!outOfReleaseScope(destination.mobileScreen) && !topLevel.has(destination.mobileScreen)) contextual.add(destination.mobileScreen);
+      }
       if (outOfReleaseScope(row.mobileScreen)) continue;
       if (!topLevel.has(row.mobileScreen)) contextual.add(row.mobileScreen);
     }

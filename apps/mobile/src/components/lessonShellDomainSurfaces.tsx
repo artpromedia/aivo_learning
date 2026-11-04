@@ -5,9 +5,24 @@
  * everything is Pressable/TextInput (switch + keyboard, no drag-only).
  */
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
 import type { DomainTaskCtx } from "./lessonShellDomain";
 import { C as TC } from "@mobile/theme";
+import {
+  ChoiceTiles,
+  ChunkPager,
+  DomainPressable as Pressable,
+  DomainText as Text,
+  DomainTextArea,
+  DomainTextField,
+  DomainTextInput as TextInput,
+  HearButton,
+  TypeInstead,
+} from "./lessonShellDomainKit";
+import { DataTableChartNative, LocaleNumberInputNative, SequencerNative } from "./stage/kit";
+import { useLocale } from "@mobile/i18n";
+import { NATIVE_TOKENS } from "@aivo/design-tokens";
+import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 
 type T = (k: string, v?: Record<string, string | number>) => string;
 type Props = DomainTaskCtx & { t: T };
@@ -18,9 +33,11 @@ function UnscoredNote({ t }: { t: T }) {
   return <Text testID="domain-unscored" accessibilityRole="text" style={s.note}>{t("domain.unscoredNote")}</Text>;
 }
 
-export function RatioTableSurface({ step, onRespond, submissionPending, t }: Props) {
+export function RatioTableSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const p = step.domainTask!.payload as { rows: { cells: (string | number | null)[] }[]; prompt?: string };
   const [cells, setCells] = React.useState<Record<string, string>>({});
+  const { locale } = useLocale();
+  const register = variant?.register ?? registerFallbackForContentBand("k5");
   return (
     <View testID="nova-ratio" style={s.card}>
       {p.prompt ? <Text style={s.prompt}>{p.prompt}</Text> : null}
@@ -28,13 +45,15 @@ export function RatioTableSurface({ step, onRespond, submissionPending, t }: Pro
         <View key={ri} style={s.rowWrap}>
           {row.cells.map((c, ci) => (
             c == null ? (
-              <TextInput
-                key={ci}
-                accessibilityLabel={t("domain.cellAria", { row: ri + 1, col: ci + 1 })}
-                value={cells[`${ri}:${ci}`] ?? ""}
-                onChangeText={(v) => setCells((x) => ({ ...x, [`${ri}:${ci}`]: v }))}
-                style={[s.input, { width: 60, textAlign: "center" }]}
-              />
+              <View key={ci} style={{ flex: 1 }}>
+                <LocaleNumberInputNative
+                  register={register}
+                  locale={locale}
+                  label={t("domain.cellAria", { row: ri + 1, col: ci + 1 })}
+                  value={cells[`${ri}:${ci}`] ?? ""}
+                  onChange={(value) => setCells((x) => ({ ...x, [`${ri}:${ci}`]: value }))}
+                />
+              </View>
             ) : (
               <View key={ci} style={s.word}><Text style={s.wordTxt}>{String(c)}</Text></View>
             )
@@ -48,69 +67,123 @@ export function RatioTableSurface({ step, onRespond, submissionPending, t }: Pro
   );
 }
 
-export function SageSurface({ step, onRespond, submissionPending, t }: Props) {
+export function SageSurface({ step, onRespond, submissionPending, t, variant, readAloud }: Props) {
   const dt = step.domainTask!;
   const p = dt.payload as Record<string, unknown>;
+  const activeVariant = variant!;
   const key = dt.schema === "SAGE-DEC@v1" ? "decoding" : dt.schema === "SAGE-FLU@v1" ? "fluency" : dt.schema === "SAGE-COMP@v1" ? "comprehension" : "writing";
   const [text, setText] = React.useState("");
+  const [selectedWord, setSelectedWord] = React.useState("");
   const [picked, setPicked] = React.useState<Record<number, string>>({});
   const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  const words = Array.isArray(p.words) ? p.words as string[] : [];
+  const target = typeof p.target === "string" ? p.target : "";
+  const audioDecoding = dt.schema === "SAGE-DEC@v1" && activeVariant.audioFirst;
+  const tileDecoding = dt.schema === "SAGE-DEC@v1" && (activeVariant.audioFirst || activeVariant.typingDefault === "behindToggle");
+  const targetIsListedWord = audioDecoding && words.includes(target);
   return (
     <View testID={`sage-${key}`} style={s.card}>
       <View style={s.chipWrap}><Text testID="sage-construct" style={s.chip}>{t(`domain.sage.construct.${key}`)}</Text></View>
-      {typeof p.target === "string" && <Text style={s.prompt}>{p.target}</Text>}
-      {Array.isArray(p.words) && (
+      {target && !targetIsListedWord && <Text style={s.prompt}>{target}</Text>}
+      {dt.schema === "SAGE-DEC@v1" && tileDecoding && words.length ? (
+        <>
+          {audioDecoding ? <HearButton readAloud={readAloud} text={target} label={t("learningPatterns.domain.hearWord")} testID="sage-hear-word" /> : null}
+          <ChoiceTiles
+            variant={activeVariant}
+            legend={t("learningPatterns.domain.wordsAria")}
+            options={words.map((word) => ({ value: word, label: word }))}
+            value={selectedWord}
+            testIDPrefix="sage-word"
+            onChange={(value) => setSelectedWord(typeof value === "string" ? value : "")}
+          />
+          {audioDecoding ? <HearButton readAloud={readAloud} text={selectedWord} label={t("learningPatterns.domain.hearMyChoice")} testID="sage-hear-my-choice" /> : null}
+          <TypeInstead defaultShown={false}>
+            <TextInput testID="sage-answer" value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} />
+          </TypeInstead>
+        </>
+      ) : Array.isArray(p.words) && (
         <View style={s.rowWrap}>
           {(p.words as string[]).map((w) => <View key={w} style={s.word}><Text style={s.wordTxt}>{w}</Text></View>)}
         </View>
       )}
       {typeof p.passage === "string" && <Text style={s.passage}>{p.passage}</Text>}
       {typeof p.prompt === "string" && <Text style={s.prompt}>{p.prompt}</Text>}
-      {questions.map((q, i) => (
-        <View key={i} style={s.q}>
-          <Text style={s.qTxt}>{q.q}</Text>
-          {(q.choices ?? []).map((c) => (
-            <Pressable key={c} accessibilityRole="button" onPress={() => setPicked((x) => ({ ...x, [i]: c }))} style={[s.choice, picked[i] === c && s.choiceOn]}>
-              <Text style={s.choiceTxt}>{c}</Text>
-            </Pressable>
-          ))}
-          {!q.choices && <TextInput value={picked[i] ?? ""} onChangeText={(v) => setPicked((x) => ({ ...x, [i]: v }))} accessibilityLabel={q.q} style={s.input} />}
+      {dt.schema === "SAGE-COMP@v1" && questions.length ? (
+        <ChunkPager
+          variant={activeVariant}
+          count={questions.length}
+          partLabel={(index) => questions[index]?.q ?? ""}
+          renderPart={(index) => {
+            const question = questions[index]!;
+            return (
+              <View style={s.q}>
+                <Text style={s.qTxt}>{question.q}</Text>
+                {question.choices?.length ? (
+                  <ChoiceTiles
+                    variant={variant}
+                    legend={question.q}
+                    options={question.choices.map((choice) => ({ value: choice, label: choice }))}
+                    value={picked[index] ?? ""}
+                    testIDPrefix={`sage-comp-choice-${index}`}
+                    onChange={(value) => setPicked((current) => ({ ...current, [index]: typeof value === "string" ? value : "" }))}
+                  />
+                ) : (
+                  <TextInput value={picked[index] ?? ""} onChangeText={(value) => setPicked((current) => ({ ...current, [index]: value }))} accessibilityLabel={question.q} />
+                )}
+              </View>
+            );
+          }}
+        />
+      ) : questions.map((question, index) => (
+        <View key={index} style={s.q}>
+          <Text style={s.qTxt}>{question.q}</Text>
+          {question.choices?.length ? (
+            <ChoiceTiles
+              variant={activeVariant}
+              legend={question.q}
+              options={question.choices.map((choice) => ({ value: choice, label: choice }))}
+              value={picked[index] ?? ""}
+              testIDPrefix={`sage-choice-${index}`}
+              onChange={(value) => setPicked((current) => ({ ...current, [index]: typeof value === "string" ? value : "" }))}
+            />
+          ) : (
+            <TextInput value={picked[index] ?? ""} onChangeText={(value) => setPicked((current) => ({ ...current, [index]: value }))} accessibilityLabel={question.q} />
+          )}
         </View>
       ))}
-      {(questions.length === 0 || dt.schema !== "SAGE-COMP@v1") && (
-        <TextInput value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} style={[s.input, s.ta]} multiline />
+      {(questions.length === 0 || dt.schema !== "SAGE-COMP@v1") && !tileDecoding && (
+        <TextInput testID="sage-answer" value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} multiline style={s.ta} />
       )}
       {!dt.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text } })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text: text || selectedWord } })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function EchoCommSurface({ step, onRespond, submissionPending, t }: Props) {
+export function EchoCommSurface({ step, onRespond, submissionPending, t, variant, readAloud }: Props) {
   const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
   const [typedMessage, setTypedMessage] = React.useState("");
+  const activeVariant = variant!;
   const submitDisabled = Boolean(submissionPending || (picked.length === 0 && !typedMessage.trim()));
   return (
     <View testID="echo-comm" style={s.card}>
       {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
-      <View accessibilityLabel={t("domain.echo.boardAria")} style={s.rowWrap}>
-        {symbols.map((sym) => (
-          <Pressable
-            key={sym}
-            accessibilityRole="button"
-            accessibilityState={{ selected: picked.includes(sym) }}
-            onPress={() => setPicked((x) => (x.includes(sym) ? x.filter((y) => y !== sym) : [...x, sym]))}
-            style={[s.symbol, picked.includes(sym) && s.symbolOn]}
-          >
-            <Text style={s.symbolTxt}>{sym}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <ChoiceTiles
+        variant={activeVariant}
+        legend={t("domain.echo.boardAria")}
+        visuallyHiddenLegend
+        options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
+        value={picked}
+        multiple
+        testIDPrefix="echo-choice"
+        onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+      />
       <Text accessibilityLiveRegion="polite" style={s.note}>{picked.join(" ")}</Text>
+      <HearButton readAloud={readAloud} text={picked.join(" ") || p.prompt || ""} label={t("learningPatterns.domain.hearMessage")} testID="echo-hear-message" />
       <Text style={s.label}>{t("redteamD02.echo.typeLabel")}</Text>
       <TextInput
         testID="echo-typed-message"
@@ -171,10 +244,8 @@ export function MuseProcessSurface({ step, onRespond, submissionPending, t }: Pr
     <View testID="muse-proc" style={s.card}>
       {p.medium && <View style={s.chipWrap}><Text style={s.chip}>{p.medium}</Text></View>}
       <Text style={s.prompt}>{p.prompt}</Text>
-      <Text style={s.label}>{t("domain.muse.workLabel")}</Text>
-      <TextInput testID="muse-work" value={work} onChangeText={setWork} multiline style={[s.input, s.ta]} />
-      <Text style={s.label}>{t("domain.muse.reflectLabel")}</Text>
-      <TextInput testID="muse-reflection" value={reflection} onChangeText={setReflection} multiline style={[s.input, s.ta]} />
+      <DomainTextArea testID="muse-work" label={t("domain.muse.workLabel")} value={work} onChangeText={setWork} />
+      <DomainTextArea testID="muse-reflection" label={t("domain.muse.reflectLabel")} value={reflection} onChangeText={setReflection} />
       <UnscoredNote t={t} />
       <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ work, reflection })}>
         <Text style={s.btnTxt}>{t("domain.share")}</Text>
@@ -183,18 +254,19 @@ export function MuseProcessSurface({ step, onRespond, submissionPending, t }: Pr
   );
 }
 
-export function SparkPoeSurface({ step, onRespond, submissionPending, t }: Props) {
+export function SparkPoeSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const p = step.domainTask!.payload as { prediction?: string; observationRows?: Record<string, unknown>[]; explanation?: string };
   const rows = p.observationRows ?? [];
   const [prediction, setPrediction] = React.useState(p.prediction ?? "");
   const [obs, setObs] = React.useState<Record<number, string>>({});
   const [explanation, setExplanation] = React.useState(p.explanation ?? "");
+  const register = variant?.register ?? registerFallbackForContentBand("k5");
   return (
     <View testID="spark-poe" style={s.card}>
       <Text style={s.label}>{t("domain.spark.predict")}</Text>
       <TextInput testID="spark-prediction" value={prediction} onChangeText={setPrediction} style={s.input} />
       {rows.length > 0 && <Text style={s.label}>{t("redteamD02.spark.whatISaw")}</Text>}
-      {rows.length > 0 && <Text style={s.note}>{t("redteamD02.spark.lessonData")}</Text>}
+      {rows.length > 0 ? <DataTableChartNative register={register} rows={rows.map((row, index) => ({ label: String(row.label ?? row.name ?? `Row ${index + 1}`), value: Number(row.value ?? row.count ?? 0) }))} /> : null}
       {rows.map((r, i) => (
         <View key={i} style={s.obsRow}>
           <Text style={s.obsTxt}>{Object.values(r).map(String).join(" · ")}</Text>
@@ -211,29 +283,23 @@ export function SparkPoeSurface({ step, onRespond, submissionPending, t }: Props
   );
 }
 
-export function ChronoSequenceSurface({ step, onRespond, submissionPending, t }: Props) {
-  const [order, setOrder] = React.useState<string[]>([...(step.domainTask!.payload as { events: string[] }).events]);
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= order.length) return;
-    setOrder((x) => { const n = [...x]; [n[i], n[j]] = [n[j], n[i]]; return n; });
-  };
+export function ChronoSequenceSurface({ step, onRespond, submissionPending, t, variant }: Props) {
+  const { events } = step.domainTask!.payload as { events: string[] };
+  const items = events.map((label, index) => ({ id: `${index}:${label}`, label }));
+  const [order, setOrder] = React.useState<string[]>(items.map((item) => item.id));
   return (
     <View testID="chrono-seq" style={s.card}>
       <Text style={s.note}>{t("domain.chrono.seqHint")}</Text>
-      {order.map((ev, i) => (
-        <View key={ev} style={s.seqRow}>
-          <Text style={s.seqNum}>{i + 1}</Text>
-          <Text style={s.seqTxt}>{ev}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveUp", { item: ev })} disabled={i === 0} onPress={() => move(i, -1)} style={s.seqBtn}>
-            <Text>↑</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveDown", { item: ev })} disabled={i === order.length - 1} onPress={() => move(i, 1)} style={s.seqBtn}>
-            <Text>↓</Text>
-          </Pressable>
-        </View>
-      ))}
-      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ order })}>
+      <SequencerNative
+        register={variant?.register ?? registerFallbackForContentBand("k5")}
+        items={items}
+        order={order}
+        acceptedOrders={[]}
+        onOrderChange={setOrder}
+        singleSwitch={variant?.singleSwitch}
+        showCheck={false}
+      />
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ order: order.map((id) => events[Number(id.split(":")[0])] ?? id) })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -277,31 +343,22 @@ export function ChronoSourceSurface({ step, onRespond, submissionPending, t }: P
   );
 }
 
-export function AtlasMapSurface({ step, onRespond, submissionPending, t }: Props) {
+export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const p = step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
   const nodes = p.routeNodes ?? [];
   const [order, setOrder] = React.useState<string[]>(nodes.map((n) => n.id));
-  const labelOf = (id: string) => nodes.find((n) => n.id === id)?.label ?? id;
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d;
-    if (j < 0 || j >= order.length) return;
-    setOrder((x) => { const n = [...x]; [n[i], n[j]] = [n[j], n[i]]; return n; });
-  };
   return (
     <View testID="atlas-map" style={s.card}>
-      {order.map((id, i) => (
-        <View key={id} style={s.seqRow}>
-          <Text style={s.seqNum}>{i + 1}</Text>
-          <Text style={s.seqTxt}>{labelOf(id)}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveUp", { item: labelOf(id) })} disabled={i === 0} onPress={() => move(i, -1)} style={s.seqBtn}>
-            <Text>↑</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={t("domain.moveDown", { item: labelOf(id) })} disabled={i === order.length - 1} onPress={() => move(i, 1)} style={s.seqBtn}>
-            <Text>↓</Text>
-          </Pressable>
-        </View>
-      ))}
-      {p.textSteps && p.textSteps.length > 0 && (
+      <SequencerNative
+        register={variant?.register ?? registerFallbackForContentBand("k5")}
+        items={nodes.map((node) => ({ id: node.id, label: node.label }))}
+        order={order}
+        acceptedOrders={[]}
+        onOrderChange={setOrder}
+        singleSwitch={variant?.singleSwitch}
+        showCheck={false}
+      />
+      {p.textSteps && p.textSteps.length > 0 && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) && (
         <View testID="atlas-text-steps">
           <Text style={s.note}>{t("domain.atlas.textAlt")}</Text>
           {p.textSteps.map((x, i) => <Text key={x} style={s.seqTxt}>{i + 1}. {x}</Text>)}
@@ -314,9 +371,10 @@ export function AtlasMapSurface({ step, onRespond, submissionPending, t }: Props
   );
 }
 
-export function CadenceBeatSurface({ step, onRespond, submissionPending, t }: Props) {
+export function CadenceBeatSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const { beats, bpm } = step.domainTask!.payload as { beats: number; bpm?: number };
   const [taps, setTaps] = React.useState<number[]>([]);
+  const target = NATIVE_TOKENS.register[variant?.register ?? registerFallbackForContentBand("k5")].target;
   return (
     <View testID="cadence-beat" style={s.card}>
       <Text style={s.prompt}>{t("domain.cadence.beatPrompt", { count: beats })}</Text>
@@ -326,7 +384,7 @@ export function CadenceBeatSurface({ step, onRespond, submissionPending, t }: Pr
         accessibilityRole="button"
         disabled={taps.length >= beats}
         onPress={() => setTaps((x) => [...x, Date.now()])}
-        style={s.tapBtn}
+        style={[s.tapBtn, { minHeight: target, minWidth: target }]}
       >
         <Text style={s.tapTxt}>{t("domain.cadence.tap")}</Text>
       </Pressable>
@@ -338,25 +396,21 @@ export function CadenceBeatSurface({ step, onRespond, submissionPending, t }: Pr
   );
 }
 
-export function CadenceNoteSurface({ step, onRespond, submissionPending, t }: Props) {
+export function CadenceNoteSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const { notes } = step.domainTask!.payload as { notes: string[] };
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
     <View testID="cadence-note" style={s.card}>
       <Text style={s.prompt}>{t("domain.cadence.notePrompt")}</Text>
-      <View accessibilityLabel={t("domain.cadence.noteAria")} style={s.rowWrap}>
-        {notes.map((n) => (
-          <Pressable
-            key={n}
-            accessibilityRole="button"
-            accessibilityState={{ selected: picked.includes(n) }}
-            onPress={() => setPicked((x) => (x.includes(n) ? x.filter((y) => y !== n) : [...x, n]))}
-            style={[s.symbol, picked.includes(n) && s.symbolOn]}
-          >
-            <Text style={s.symbolTxt}>{n}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <ChoiceTiles
+        variant={variant!}
+        legend={t("domain.cadence.noteAria")}
+        options={notes.map((note) => ({ value: note, label: note }))}
+        value={picked}
+        multiple
+        testIDPrefix="cadence-note-choice"
+        onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+      />
       <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ notes: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
@@ -364,20 +418,22 @@ export function CadenceNoteSurface({ step, onRespond, submissionPending, t }: Pr
   );
 }
 
-export function VigorHealthSurface({ step, onRespond, submissionPending, t }: Props) {
+export function VigorHealthSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const p = step.domainTask!.payload as { topic?: string; choices?: string[]; unscoredParticipation?: boolean };
   const [choice, setChoice] = React.useState<string | null>(null);
   const [note, setNote] = React.useState("");
   return (
     <View testID="vigor-health" style={s.card}>
       {p.topic && <Text style={s.prompt}>{p.topic}</Text>}
-      {(p.choices ?? []).map((c) => (
-        <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: choice === c }} onPress={() => setChoice(c)} style={[s.choice, choice === c && s.choiceOn]}>
-          <Text style={s.choiceTxt}>{c}</Text>
-        </Pressable>
-      ))}
-      <Text style={s.label}>{t("domain.vigor.noteLabel")}</Text>
-      <TextInput value={note} onChangeText={setNote} multiline style={[s.input, s.ta]} />
+      <ChoiceTiles
+        variant={variant!}
+        legend={t("domain.vigor.choiceAria")}
+        options={(p.choices ?? []).map((value) => ({ value, label: value }))}
+        value={choice ?? ""}
+        testIDPrefix="vigor-choice"
+        onChange={(value) => setChoice(typeof value === "string" ? value : "")}
+      />
+      <DomainTextArea testID="vigor-note" label={t("domain.vigor.noteLabel")} value={note} onChangeText={setNote} />
       <UnscoredNote t={t} />
       <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ choice, note, participation: true })}>
         <Text style={s.btnTxt}>{t("domain.share")}</Text>
@@ -397,10 +453,7 @@ export function ForgeSurface({ step, onRespond, submissionPending, t }: Props) {
     <View testID="forge" style={s.card}>
       <Text style={s.label}>{isOutline ? t("domain.forge.outlineLabel") : t("domain.forge.buildLabel")}</Text>
       {items.map((it) => (
-        <View key={it}>
-          <Text style={s.note}>{it}</Text>
-          <TextInput value={build[it] ?? ""} onChangeText={(v) => setBuild((x) => ({ ...x, [it]: v }))} style={s.input} />
-        </View>
+        <DomainTextField key={it} testID={`forge-build-${it}`} label={it} value={build[it] ?? ""} onChangeText={(value) => setBuild((current) => ({ ...current, [it]: value }))} />
       ))}
       <Text style={s.label}>{t("domain.forge.testLabel")}</Text>
       <TextInput testID="forge-test" value={testNote} onChangeText={setTestNote} multiline style={[s.input, s.ta]} />
@@ -414,28 +467,28 @@ export function ForgeSurface({ step, onRespond, submissionPending, t }: Props) {
   );
 }
 
-export function CompassSeqSurface({ step, onRespond, submissionPending, t }: Props) {
+export function CompassSeqSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const { steps } = step.domainTask!.payload as { steps: string[] };
-  const [placed, setPlaced] = React.useState<string[]>([]);
-  const remaining = steps.filter((x) => !placed.includes(x));
+  const items = steps.map((label, index) => ({ id: `${index}:${label}`, label }));
+  const [placed, setPlaced] = React.useState<string[]>(items.map((item) => item.id));
   return (
     <View testID="compass-seq" style={s.card}>
       <Text style={s.note}>{t("domain.compass.hint")}</Text>
-      <View testID="compass-placed" accessibilityLiveRegion="polite" style={s.placed}>
-        {placed.map((x, i) => <Text key={x} style={s.placedTxt}>{i + 1}. {x}</Text>)}
-      </View>
-      <View accessibilityLabel={t("domain.compass.cardsAria")} style={s.rowWrap}>
-        {remaining.map((x) => (
-          <Pressable key={x} accessibilityRole="button" onPress={() => setPlaced((y) => [...y, x])} style={s.cardChip}>
-            <Text style={s.cardChipTxt}>{x}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <SequencerNative
+        register={variant?.register ?? registerFallbackForContentBand("k5")}
+        items={items}
+        order={placed}
+        acceptedOrders={[]}
+        onOrderChange={setPlaced}
+        singleSwitch={variant?.singleSwitch}
+        showCheck={false}
+        initiallySelected={false}
+      />
       <View style={s.rowWrap}>
-        <Pressable testID="compass-undo" accessibilityRole="button" disabled={placed.length === 0} onPress={() => setPlaced((y) => y.slice(0, -1))} style={[s.btnSm, placed.length === 0 && s.dim]}>
+        <Pressable testID="compass-undo" accessibilityRole="button" disabled={placed.length === 0} onPress={() => setPlaced(items.map((item) => item.id))} style={[s.btnSm, placed.length === 0 && s.dim]}>
           <Text style={s.btnSmTxt}>{t("domain.undo")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" disabled={submissionPending || remaining.length > 0} onPress={() => onRespond({ order: placed })} style={[s.btn, (submissionPending || remaining.length > 0) && s.dim]}>
+        <Pressable accessibilityRole="button" disabled={submissionPending} onPress={() => onRespond({ order: placed.map((id) => steps[Number(id.split(":")[0])] ?? id) })} style={[s.btn, submissionPending && s.dim]}>
           <Text style={s.btnTxt}>{t("domain.check")}</Text>
         </Pressable>
       </View>
@@ -443,25 +496,21 @@ export function CompassSeqSurface({ step, onRespond, submissionPending, t }: Pro
   );
 }
 
-export function HarmonyFeelingsSurface({ step, onRespond, submissionPending, t }: Props) {
+export function HarmonyFeelingsSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const { items } = step.domainTask!.payload as { items: { id: string; label: string }[]; multiAnswer: true; shareSkippable: true };
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
     <View testID="harmony-feelings" style={s.card}>
       <Text style={s.prompt}>{t("domain.harmony.prompt")}</Text>
-      <View accessibilityLabel={t("domain.harmony.itemsAria")} style={s.rowWrap}>
-        {items.map((it) => (
-          <Pressable
-            key={it.id}
-            accessibilityRole="button"
-            accessibilityState={{ selected: picked.includes(it.id) }}
-            onPress={() => setPicked((x) => (x.includes(it.id) ? x.filter((y) => y !== it.id) : [...x, it.id]))}
-            style={[s.symbol, picked.includes(it.id) && s.symbolOnPink]}
-          >
-            <Text style={[s.symbolTxt, { color: C.pink }]}>{it.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <ChoiceTiles
+        variant={variant!}
+        legend={t("domain.harmony.itemsAria")}
+        options={items.map((item) => ({ value: item.id, label: item.label }))}
+        value={picked}
+        multiple
+        testIDPrefix="harmony-choice"
+        onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+      />
       <Text style={s.note}>{t("domain.harmony.shareSkip")}</Text>
       <View style={s.rowWrap}>
         {/* Share is optional and opens the existing safety flow (calm screen). */}
@@ -479,47 +528,47 @@ export function HarmonyFeelingsSurface({ step, onRespond, submissionPending, t }
 
 const s = StyleSheet.create({
   card: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateSurface, padding: 14 },
-  prompt: { fontSize: 14, fontWeight: "800", color: C.ink, marginTop: 6 },
-  passage: { fontSize: 14, lineHeight: 22, color: TC.slateInk2, marginTop: 6 },
-  note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 6 },
-  label: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 10 },
-  input: { marginTop: 6, borderWidth: 1, borderColor: TC.slateBorderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: TC.card, color: C.ink },
-  ta: { minHeight: 56, textAlignVertical: "top" },
-  mono: { fontFamily: "monospace", fontSize: 12 },
+  prompt: { fontWeight: "800", color: C.ink, marginTop: 6 },
+  passage: { lineHeight: 22, color: TC.slateInk2, marginTop: 6 },
+  note: { fontWeight: "700", color: C.soft, marginTop: 6 },
+  label: { fontWeight: "700", color: C.soft, marginTop: 10 },
+  input: { marginTop: 6, borderWidth: 1, borderColor: TC.slateBorderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: TC.card, color: C.ink },
+  ta: { textAlignVertical: "top" },
+  mono: { fontFamily: "monospace", },
   btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
-  btnTxt: { color: TC.white, fontWeight: "800", fontSize: 13 },
+  btnTxt: { color: TC.white, fontWeight: "800", },
   btnSm: { marginTop: 10, borderRadius: 999, borderWidth: 1, borderColor: TC.slateBorderStrong, paddingHorizontal: 14, paddingVertical: 6 },
-  btnSmTxt: { fontSize: 12, fontWeight: "700", color: C.slate },
+  btnSmTxt: { fontWeight: "700", color: C.slate },
   dim: { opacity: 0.45 },
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   chipWrap: { flexDirection: "row" },
-  chip: { borderRadius: 999, backgroundColor: TC.primaryWashDeep, color: TC.primaryDeep, paddingHorizontal: 8, paddingVertical: 2, fontSize: 11, fontWeight: "800" },
+  chip: { borderRadius: 999, backgroundColor: TC.primaryWashDeep, color: TC.primaryDeep, paddingHorizontal: 8, paddingVertical: 2, fontWeight: "800" },
   word: { borderRadius: 8, backgroundColor: TC.card, paddingHorizontal: 12, paddingVertical: 6 },
-  wordTxt: { fontSize: 15, fontWeight: "700", color: C.ink },
+  wordTxt: { fontWeight: "700", color: C.ink },
   q: { marginTop: 10 },
-  qTxt: { fontSize: 13, fontWeight: "700", color: TC.slateInk2 },
+  qTxt: { fontWeight: "700", color: TC.slateInk2 },
   choice: { marginTop: 4, borderRadius: 8, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: TC.card, paddingHorizontal: 10, paddingVertical: 7 },
   choiceOn: { borderColor: C.sky, backgroundColor: C.skyBg },
-  choiceTxt: { fontSize: 13, fontWeight: "700", color: TC.slateInk2 },
+  choiceTxt: { fontWeight: "700", color: TC.slateInk2 },
   symbol: { borderRadius: 10, borderWidth: 2, borderColor: TC.infoBorderBright, backgroundColor: TC.card, paddingHorizontal: 14, paddingVertical: 10 },
   symbolOn: { borderColor: C.sky, backgroundColor: C.skyBg },
   symbolOnPink: { borderColor: C.pink, backgroundColor: C.pinkBg },
-  symbolTxt: { fontSize: 14, fontWeight: "700", color: C.sky },
+  symbolTxt: { fontWeight: "700", color: C.sky },
   out: { marginTop: 8, borderRadius: 8, backgroundColor: C.emeraldBg, padding: 10 },
   outErr: { backgroundColor: TC.dangerWashRoseLight },
   obsRow: { marginTop: 6 },
-  obsTxt: { fontSize: 13, fontWeight: "700", color: TC.slateInk2 },
+  obsTxt: { fontWeight: "700", color: TC.slateInk2 },
   seqRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, borderRadius: 8, backgroundColor: TC.card, paddingHorizontal: 8, paddingVertical: 6 },
-  seqNum: { width: 18, textAlign: "center", fontSize: 12, fontWeight: "800", color: C.soft },
-  seqTxt: { flex: 1, fontSize: 13, fontWeight: "700", color: C.ink },
+  seqNum: { width: 18, textAlign: "center", fontWeight: "800", color: C.soft },
+  seqTxt: { flex: 1, fontWeight: "700", color: C.ink },
   seqBtn: { padding: 6 },
   src: { marginTop: 8, borderRadius: 8, backgroundColor: TC.card, padding: 10 },
-  srcTitle: { fontSize: 13, fontWeight: "800", color: C.ink },
-  srcSnip: { marginTop: 4, fontSize: 12.5, lineHeight: 19, color: TC.slateInk2 },
+  srcTitle: { fontWeight: "800", color: C.ink },
+  srcSnip: { marginTop: 4, lineHeight: 19, color: TC.slateInk2 },
   tapBtn: { marginTop: 12, height: 64, width: 64, borderRadius: 32, backgroundColor: TC.dangerInkRose, alignItems: "center", justifyContent: "center" },
   tapTxt: { color: TC.white, fontWeight: "800" },
   placed: { marginTop: 8, minHeight: 34, borderRadius: 8, backgroundColor: TC.card, padding: 8 },
-  placedTxt: { fontSize: 13, fontWeight: "800", color: C.emerald },
+  placedTxt: { fontWeight: "800", color: C.emerald },
   cardChip: { borderRadius: 10, borderWidth: 2, borderColor: TC.warnBorder, backgroundColor: TC.card, paddingHorizontal: 14, paddingVertical: 10 },
-  cardChipTxt: { fontSize: 14, fontWeight: "700", color: TC.warnInk },
+  cardChipTxt: { fontWeight: "700", color: TC.warnInk },
 });

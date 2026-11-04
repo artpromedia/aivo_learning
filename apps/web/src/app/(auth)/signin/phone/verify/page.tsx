@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
-import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
+import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
 import { PhoneVerify } from "@/components/auth/clerk/PhoneVerify";
 
 /** C2 — SMS code verification. Same capability gate as the entry route, plus

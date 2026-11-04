@@ -1,11 +1,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, FileSearch } from "lucide-react";
 import { listAllArticlesAdmin } from "@/content/source";
 import { CATEGORIES, getCategoryById } from "@/content/categories";
 import { listDrafts } from "@/lib/admin/content-service";
 import { statusLabel } from "../status-label";
+import { AdminPageHeader, StateBlock } from "@/components/page-kit";
 
 function StatusPill({ status, label }: { status: string; label: string }) {
   const map: Record<string, string> = {
@@ -14,7 +15,7 @@ function StatusPill({ status, label }: { status: string; label: string }) {
     in_review: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
     archived: "bg-surface-hover text-muted",
   };
-  return <span className={`rounded-pill px-2.5 py-0.5 text-xs font-bold ${map[status] ?? "bg-surface-hover text-muted"}`}>{label}</span>;
+  return <span className={`rounded-sm px-2.5 py-1 text-xs font-semibold ${map[status] ?? "bg-surface-hover text-muted"}`}>{label}</span>;
 }
 
 export default async function AdminArticles({ searchParams }: { searchParams: Promise<{ status?: string; category?: string; q?: string }> }) {
@@ -40,13 +41,10 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-base text-muted">{t("summary", { count: rows.length })}</p>
-      </div>
+      <AdminPageHeader title={t("title")} description={t("summary", { count: rows.length })} />
 
       {/* Filters (GET form → searchParams; works without JS) */}
-      <form method="get" action="/admin/articles" className="flex flex-wrap items-end gap-3 rounded-lg border border-default bg-canvas p-4">
+      <form method="get" action="/admin/articles" className="flex flex-wrap items-end gap-3 rounded-md border border-default bg-canvas p-4">
         <label className="text-sm">
           <span className="mb-1 block font-bold text-muted">{t("search")}</span>
           <input name="q" defaultValue={q} placeholder={t("searchPlaceholder")} className="rounded-md border border-default px-3 py-2 text-sm" />
@@ -72,9 +70,11 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
         <Link href="/admin/articles" className="text-sm font-bold text-muted hover:text-primary">{t("reset")}</Link>
       </form>
 
-      <div className="overflow-x-auto rounded-lg border border-default bg-canvas">
+      {rows.length === 0 ? (
+        <StateBlock tone="neutral" icon={FileSearch} title={t("empty")} />
+      ) : <div className="overflow-x-auto rounded-md border border-default bg-canvas">
         <table className="w-full text-start text-sm">
-          <thead className="border-b border-default bg-surface text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-default bg-surface text-xs font-semibold text-muted">
             <tr><th className="px-4 py-3 text-start">{t("colTitle")}</th><th className="px-4 py-3 text-start">{t("colCategory")}</th><th className="px-4 py-3 text-start">{t("colStatus")}</th><th className="px-4 py-3 text-start">{t("colSource")}</th><th className="px-4 py-3"></th></tr>
           </thead>
           <tbody>
@@ -95,7 +95,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </div>
   );
 }

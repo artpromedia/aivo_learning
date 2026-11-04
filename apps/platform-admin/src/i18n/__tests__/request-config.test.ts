@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, SUPPORTED_LOCALES } from "@aivo/i18n-contract";
@@ -56,6 +56,16 @@ describe("htmlAttrsFor (the <html lang dir> pair the root layout applies)", () =
 });
 
 describe("message loading (English per-key fallback by deep-merge)", () => {
+  // The first test to call loadMessages pays for importing and deep-merging
+  // every locale catalog (ten ~24k-key JSON files); later calls ride the
+  // module cache. On a slow CI runner that first load sits at 3.6–5.1 s and
+  // tripped vitest's 5 s per-test limit (PR #361, run 41684051945). Warm the
+  // catalogs here, under a hook timeout sized for the load, so each test's
+  // clock measures only its own assertions.
+  beforeAll(async () => {
+    for (const locale of SUPPORTED_LOCALES) await loadMessages(locale);
+  }, 60_000);
+
   it("deepMerge keeps English for missing/empty keys and replaces translated ones", () => {
     const base = { a: { x: "EN-X", y: "EN-Y" }, b: "EN-B" };
     const over = { a: { x: "ES-X", y: "" } };

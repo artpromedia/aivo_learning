@@ -26,8 +26,8 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "bg-card rounded-card border border-subtle",
-        elevated ? "shadow-modal" : "shadow-card",
+        "bg-card rounded-card border border-default",
+        elevated ? "shadow-modal" : "",
         paddings[padding],
         className,
       )}

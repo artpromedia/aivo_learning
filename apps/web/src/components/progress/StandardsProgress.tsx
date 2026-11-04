@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ChevronLeft, ChevronDown, Activity, Brain, ClipboardCheck, Check, TrendingUp, Info, Flag, GraduationCap, Download,
+  ChevronDown, Activity, Brain, ClipboardCheck, Check, TrendingUp, Info, Flag, GraduationCap, Download,
 } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -16,11 +15,12 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { StaffPage, StaffPageHeader, StaffStateBlock } from "@/components/staff-iep/ui/StaffPage";
 
 const TABS = ["progress", "align", "trace"] as const;
 type Tab = (typeof TABS)[number];
 
-const stColor = (p: number) => (p >= 75 ? "#10B981" : p >= 50 ? "#0EA5E9" : "#D97706");
+const stColor = (p: number) => (p >= 75 ? "#047857" : p >= 50 ? "#075985" : "#92400E");
 
 export function StandardsProgress({ learnerId, readOnly = false }: { learnerId: string; readOnly?: boolean }) {
   const t = useTranslations("progress");
@@ -34,42 +34,34 @@ export function StandardsProgress({ learnerId, readOnly = false }: { learnerId: 
     }
   }, [r.status, r.data, learnerId]);
 
-  if (r.status === "loading") return <div className="mx-auto max-w-[1280px] p-7"><Loading label={tc("states.loading")} /></div>;
-  if (r.status === "error") return <div className="mx-auto max-w-[1280px] p-7"><ErrorState title={t("states.errorTitle")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} /></div>;
-  if (!r.data) return <div className="mx-auto max-w-[760px] p-7"><PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} actionLabel={t("back")} actionHref={`/learners/${learnerId}/iep`} /></div>;
+  if (r.status === "loading") return <StaffPage><StaffStateBlock kind="loading" title={tc("states.loading")} /></StaffPage>;
+  if (r.status === "error") return <StaffPage><StaffStateBlock kind="unavailable" title={t("states.errorTitle")} onRetry={r.reload} retryLabel={tc("actions.tryAgain")} /></StaffPage>;
+  if (!r.data) return <StaffPage width="default"><PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} actionLabel={t("back")} actionHref={`/learners/${learnerId}/iep`} /></StaffPage>;
   const p = r.data;
 
   return (
-    <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
-      <header className="border-b border-[#ECECF3] bg-white">
-        <div className="mx-auto max-w-[1280px] px-7 py-4">
-          <Link href={`/learners/${learnerId}/iep`} className="mb-2.5 inline-flex items-center gap-1.5 text-sm font-extrabold text-slate-400 hover:text-slate-600">
-            <ChevronLeft className="size-4" aria-hidden /> {t("back")}
-          </Link>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-heading text-2xl font-bold text-slate-900">{t("title")}</h1>
-              <p className="mt-0.5 text-sm text-slate-400">{t("subtitle", { name: p.learnerName })}</p>
-            </div>
-            <div role="tablist" className="flex gap-1 overflow-x-auto">
+    <StaffPage width="wide" className="min-h-screen bg-[#FAF8F4]">
+      <StaffPageHeader
+        title={t("title")}
+        purpose={t("subtitle", { name: p.learnerName })}
+        back={{ href: `/learners/${learnerId}/iep`, label: t("back") }}
+      />
+      <div role="tablist" aria-label={t("title")} className="flex max-w-full gap-1 overflow-x-auto">
               {TABS.map((id) => (
                 <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                  className={cn("shrink-0 whitespace-nowrap rounded-md px-[15px] py-2.5 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    tab === id ? "bg-primary text-white" : "text-slate-500 hover:bg-slate-100")}>
+                  className={cn("shrink-0 whitespace-nowrap rounded-md px-[15px] py-2.5 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+                    tab === id ? "bg-action text-action-fg" : "text-ink-2 hover:bg-surface-hover")}>
                   {t(`tabs.${id}`)}
                 </button>
               ))}
-            </div>
-          </div>
-        </div>
-      </header>
+      </div>
 
-      <main className="mx-auto max-w-[1280px] px-7 pb-16 pt-6">
+      <main className="w-full min-w-0">
         {tab === "progress" && <ProgressTab m={p.monitoring} learnerId={learnerId} />}
         {tab === "align" && <AlignTab p={p} />}
         {tab === "trace" && <TraceTab learnerId={learnerId} trace={p.trace} readOnly={readOnly} />}
       </main>
-    </div>
+    </StaffPage>
   );
 }
 
@@ -80,15 +72,15 @@ function BktCard({ learnerId }: { learnerId: string }) {
   if (r.status !== "success" || !r.data || r.data.length === 0) return null;
   return (
     <Card className="mb-4">
-      <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-slate-900"><Brain className="size-[18px] text-primary" aria-hidden /> {t("bktTitle")}</div>
-      <p className="mb-3 text-xs text-slate-400">{t("bktSub")}</p>
+      <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-slate-900"><Brain className="size-[18px] text-ink-2" aria-hidden /> {t("bktTitle")}</div>
+      <p className="mb-3 text-xs text-slate-700">{t("bktSub")}</p>
       <div className="flex flex-col gap-2.5">
         {r.data.map((b) => (
           <div key={b.seriesId} className="flex items-center gap-3">
             <span className="w-24 shrink-0 text-sm font-bold text-slate-800">{b.subject}</span>
-            <div className="h-2 flex-1 overflow-hidden rounded-pill bg-slate-100"><div className="h-full rounded-pill bg-primary" style={{ width: `${b.pKnown}%` }} /></div>
-            <span className="w-10 shrink-0 text-right font-mono text-xs font-extrabold text-primary-dark">{b.pKnown}%</span>
-            <span className="w-20 shrink-0 text-right text-xs text-slate-400">{t("bktObs", { count: b.observations })}</span>
+            <div className="h-2 flex-1 overflow-hidden rounded-chip bg-slate-100"><div className="h-full rounded-chip bg-action" style={{ width: `${b.pKnown}%` }} /></div>
+            <span className="w-10 shrink-0 text-right font-mono text-xs font-bold text-ink-2">{b.pKnown}%</span>
+            <span className="w-20 shrink-0 text-right text-xs text-slate-700">{t("bktObs", { count: b.observations })}</span>
           </div>
         ))}
       </div>
@@ -102,10 +94,10 @@ function ProgressTab({ m, learnerId }: { m: ProgressMonitoring; learnerId: strin
   return (
     <>
       <div className="mb-[18px] grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-        <Kpi label={t("kpiTrend")} value={m.trendSlope} note={m.trendNote} color="text-emerald-500" noteColor="text-emerald-600" />
-        <Kpi label={t("kpiProbes")} value={String(m.probesCollected)} note={m.cadence} color="text-primary" />
-        <Kpi label={t("kpiRule")} value={m.decisionRule} note={m.decisionRuleNote} color="text-sky-500" />
-        <Kpi label={t("kpiProjection")} value={m.projection} note={m.projectionNote} color="text-[#D97706]" />
+        <Kpi label={t("kpiTrend")} value={m.trendSlope} note={m.trendNote} color="text-emerald-800" noteColor="text-emerald-800" />
+        <Kpi label={t("kpiProbes")} value={String(m.probesCollected)} note={m.cadence} color="text-ink-2" />
+        <Kpi label={t("kpiRule")} value={m.decisionRule} note={m.decisionRuleNote} color="text-sky-800" />
+        <Kpi label={t("kpiProjection")} value={m.projection} note={m.projectionNote} color="text-[#92400E]" />
       </div>
 
       <BktCard learnerId={learnerId} />
@@ -113,15 +105,15 @@ function ProgressTab({ m, learnerId }: { m: ProgressMonitoring; learnerId: strin
       <Card className="mb-4">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <div className="font-heading text-base font-bold text-slate-900">{m.chartTitle}</div>
-          <div className="flex gap-3.5 text-xs font-bold text-slate-500">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-3.5 rounded-sm bg-primary" />{t("legendScore")}</span>
+          <div className="flex gap-3.5 text-xs font-bold text-slate-700">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-3.5 rounded-sm bg-action" />{t("legendScore")}</span>
             <span className="flex items-center gap-1.5"><span className="w-3.5 border-t-2 border-dashed border-slate-400" />{t("legendAim")}</span>
             <span className="flex items-center gap-1.5"><span className="h-[3px] w-3.5 rounded-sm bg-emerald-500" />{t("legendTrend")}</span>
           </div>
         </div>
-        <p className="mb-3 text-xs text-slate-400">{t("chartSub")}</p>
+        <p className="mb-3 text-xs text-slate-700">{t("chartSub")}</p>
         <CbmChart scores={m.scores} baseline={m.baseline} goal={m.goal} />
-        <div className="flex justify-between pl-1 font-mono text-xs text-slate-400">
+        <div className="flex justify-between pl-1 font-mono text-xs text-slate-700">
           {m.weeks.map((w) => <span key={w}>{w}</span>)}
         </div>
       </Card>
@@ -131,9 +123,9 @@ function ProgressTab({ m, learnerId }: { m: ProgressMonitoring; learnerId: strin
           <CardTitle>{t("recentProbes")}</CardTitle>
           {m.probes.map((pr) => (
             <div key={pr.id} className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
-              <div className="w-[54px] shrink-0 font-mono text-xs text-slate-400">{pr.date}</div>
+              <div className="w-[54px] shrink-0 font-mono text-xs text-slate-700">{pr.date}</div>
               <div className="flex-1 text-sm font-semibold text-slate-800">{pr.task}</div>
-              <div className="font-heading text-base font-bold" style={{ color: pr.score >= 75 ? "#10B981" : "#0EA5E9" }}>{pr.score}</div>
+              <div className="font-heading text-base font-bold" style={{ color: pr.score >= 75 ? "#047857" : "#075985" }}>{pr.score}</div>
             </div>
           ))}
         </Card>
@@ -170,9 +162,9 @@ function CbmChart({ scores, baseline, goal }: { scores: number[]; baseline: numb
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
         {[40, 55, 70, 85, 100].map((v) => <line key={v} x1={0} x2={W} y1={yAt(v)} y2={yAt(v)} stroke="#F1F5F9" strokeWidth={1} />)}
         <line x1={0} y1={yAt(baseline)} x2={W} y2={yAt(goal)} stroke="#94A3B8" strokeWidth={2} strokeDasharray="7 6" />
-        <line x1={0} y1={yAt(b0)} x2={W} y2={yAt(b0 + slope * (n - 1))} stroke="#10B981" strokeWidth={3} />
-        <polyline points={pts.map((pt) => pt.join(",")).join(" ")} fill="none" stroke="#7C3AED" strokeWidth={3} strokeLinejoin="round" />
-        {pts.map((pt, i) => <circle key={i} cx={pt[0]} cy={pt[1]} r={5} fill="#fff" stroke="#7C3AED" strokeWidth={3} />)}
+        <line x1={0} y1={yAt(b0)} x2={W} y2={yAt(b0 + slope * (n - 1))} stroke="#047857" strokeWidth={3} />
+        <polyline points={pts.map((pt) => pt.join(",")).join(" ")} fill="none" stroke="#23664F" strokeWidth={3} strokeLinejoin="round" />
+        {pts.map((pt, i) => <circle key={i} cx={pt[0]} cy={pt[1]} r={5} fill="#fff" stroke="#23664F" strokeWidth={3} />)}
       </svg>
     </div>
   );
@@ -187,14 +179,14 @@ function AlignTab({ p }: { p: LearnerProgress }) {
         <FilterChip label={t("chipFramework", { f: p.framework })} />
         <FilterChip label={t("chipGrade", { grade: p.grade })} />
         <FilterChip label={t("chipSubject", { subject: p.subject })} />
-        <span className="ml-auto rounded-pill bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-600">{p.frameworks}</span>
+        <span className="ml-auto rounded-chip bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">{p.frameworks}</span>
       </div>
       <div className="mb-4 flex gap-3 rounded-lg border border-[#DBEAFE] bg-[#EFF6FF] px-[18px] py-[15px]">
         <Info className="mt-0.5 size-5 shrink-0 text-[#2563EB]" aria-hidden />
         <div className="text-sm leading-relaxed text-[#1E40AF]">{t("banner")}</div>
       </div>
       <Card>
-        <div className="grid grid-cols-[1.2fr_2fr_0.9fr_1fr_0.7fr] gap-2.5 border-b border-[#EEF0F4] py-2.5 text-xs font-extrabold uppercase tracking-wide text-slate-400">
+        <div className="grid grid-cols-[1.2fr_2fr_0.9fr_1fr_0.7fr] gap-2.5 border-b border-[#EEF0F4] py-2.5 text-xs font-bold uppercase tracking-wide text-slate-700">
           <span>{t("colStandard")}</span><span>{t("colDescription")}</span><span>{t("colLessons")}</span><span>{t("colMastery")}</span><span>{t("colIep")}</span>
         </div>
         {p.standards.map((x) => <StandardRow key={x.id} x={x} goalTag={t("goalTag")} />)}
@@ -206,21 +198,21 @@ function StandardRow({ x, goalTag }: { x: StandardAlignmentRow; goalTag: string 
   const c = stColor(x.pct);
   return (
     <div className="grid grid-cols-[1.2fr_2fr_0.9fr_1fr_0.7fr] items-center gap-2.5 border-b border-[#F4F5F8] py-3 text-sm last:border-0">
-      <span className="font-mono text-xs font-semibold text-primary">{x.code}</span>
+      <span className="font-mono text-xs font-semibold text-ink-2">{x.code}</span>
       <span className="text-slate-600">{x.desc}</span>
-      <span className="text-slate-500">{x.lessons}</span>
+      <span className="text-slate-700">{x.lessons}</span>
       <div className="flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-slate-100"><div className="h-full rounded-pill" style={{ width: `${x.pct}%`, background: c }} /></div>
-        <span className="text-xs font-extrabold" style={{ color: c }}>{x.pct}%</span>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-chip bg-slate-100"><div className="h-full rounded-chip" style={{ width: `${x.pct}%`, background: c }} /></div>
+        <span className="text-xs font-bold" style={{ color: c }}>{x.pct}%</span>
       </div>
-      <span>{x.iep && <span className="rounded-sm bg-brand-wash px-1.5 py-0.5 text-xs font-extrabold text-violet-700">{goalTag}</span>}</span>
+      <span>{x.iep && <span className="rounded-sm bg-action/10 px-1.5 py-0.5 text-xs font-bold text-ink-2">{goalTag}</span>}</span>
     </div>
   );
 }
 function FilterChip({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-600">
-      {label}<ChevronDown className="size-3.5 text-slate-400" aria-hidden />
+      {label}<ChevronDown className="size-3.5 text-slate-700" aria-hidden />
     </span>
   );
 }
@@ -228,22 +220,22 @@ function FilterChip({ label }: { label: string }) {
 /* ============================ tab: DECISION TRACE ============================ */
 const TRACE_STYLE: Record<TraceStageKind, { Icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = {
   signal: { Icon: Activity, color: "#2563EB", bg: "#EFF6FF" },
-  profile: { Icon: Brain, color: "var(--brand-600)", bg: "#F3EEFE" },
+  profile: { Icon: Brain, color: "var(--action-bg)", bg: "#EEF3EE" },
   rule: { Icon: ClipboardCheck, color: "#B45309", bg: "#FEF7E6" },
-  action: { Icon: Check, color: "#10B981", bg: "#ECFDF5" },
+  action: { Icon: Check, color: "#047857", bg: "#ECFDF5" },
 };
 function TraceTab({ learnerId, trace, readOnly }: { learnerId: string; trace: DecisionTrace; readOnly?: boolean }) {
   const t = useTranslations("progress.trace");
   const { toast } = useToast();
   return (
     <>
-      <div className="mb-[18px] flex flex-wrap items-start gap-4 rounded-lg border border-[#EFE7DB] bg-[linear-gradient(120deg,#F3EEFE,#FBF4EA)] p-[22px]">
-        <span className="grid size-[50px] shrink-0 place-items-center rounded-lg bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]"><Brain className="size-[26px] text-primary" aria-hidden /></span>
+      <div className="mb-[18px] flex flex-wrap items-start gap-4 rounded-lg border border-[#EFE7DB] bg-[linear-gradient(120deg,#EEF3EE,#FBF4EA)] p-[22px]">
+        <span className="grid size-[50px] shrink-0 place-items-center rounded-lg bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]"><Brain className="size-[26px] text-ink-2" aria-hidden /></span>
         <div className="min-w-[240px] flex-1">
           <div className="font-heading text-lg font-bold text-[var(--learner-warm-ink)]">{t("heroTitle")}</div>
           <p className="mt-1 text-sm leading-relaxed text-[#6B6256]">{t("heroBody")}</p>
         </div>
-        <span className="self-center rounded-pill bg-[#EDE4FB] px-3 py-1.5 text-xs font-extrabold text-violet-700">{t("humanReviewable")}</span>
+        <span className="self-center rounded-chip bg-surface px-3 py-1.5 text-xs font-bold text-ink-2">{t("humanReviewable")}</span>
       </div>
 
       <Card className="mb-4">
@@ -280,16 +272,16 @@ function TraceStep({ step, last }: { step: DecisionTraceStep; last: boolean }) {
         {!last && <span className="min-h-[14px] w-0.5 flex-1 bg-slate-200" />}
       </div>
       <div className="flex-1 pb-5">
-        <div className="text-xs font-extrabold uppercase tracking-wide text-slate-400">{step.stage}</div>
-        <div className="my-0.5 text-sm font-extrabold text-slate-800">{step.title}</div>
-        <div className="text-xs leading-relaxed text-slate-500">{step.detail}</div>
+        <div className="text-xs font-bold uppercase tracking-wide text-slate-700">{step.stage}</div>
+        <div className="my-0.5 text-sm font-bold text-slate-800">{step.title}</div>
+        <div className="text-xs leading-relaxed text-slate-700">{step.detail}</div>
       </div>
     </div>
   );
 }
 function TraceBtn({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-extrabold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
       {icon}{label}
     </button>
   );
@@ -302,15 +294,15 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
 function CardTitle({ children }: { children: React.ReactNode }) {
   return <div className="mb-3 font-heading text-base font-bold text-slate-900">{children}</div>;
 }
-function Kpi({ label, value, note, color, noteColor = "text-slate-400" }: { label: string; value: string; note: string; color: string; noteColor?: string }) {
+function Kpi({ label, value, note, color, noteColor = "text-slate-700" }: { label: string; value: string; note: string; color: string; noteColor?: string }) {
   return (
     <div className="rounded-lg border border-[#EEF0F4] bg-white p-4">
-      <div className="text-xs font-extrabold text-slate-400">{label}</div>
+      <div className="text-xs font-bold text-slate-700">{label}</div>
       <div className={cn("mt-0.5 font-heading text-2xl font-bold", color)}>{value}</div>
       <div className={cn("text-xs font-bold", noteColor)}>{note}</div>
     </div>
   );
 }
 function MRow({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between"><span className="text-[#3F6B63]">{k}</span><span className="font-bold">{v}</span></div>;
+  return <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-[#3F6B63]">{k}</dt><dd className="font-bold">{v}</dd></div>;
 }

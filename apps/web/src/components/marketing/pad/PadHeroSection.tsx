@@ -148,7 +148,7 @@ export function PadHeroSection() {
     <section className="bg-[radial-gradient(ellipse_60%_55%_at_78%_0%,#F1ECFD_0%,transparent_62%)] pb-9 pt-12">
       <div className="mx-auto grid max-w-[1200px] gap-[52px] px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
         {/* Stage + thumbnails */}
-        <div className="min-w-0">
+        <div className="order-2 min-w-0 lg:order-2">
           <div className="relative h-[380px] overflow-hidden rounded-lg border border-[#EFEAF8] bg-[radial-gradient(ellipse_90%_80%_at_50%_20%,#F8F6FD_0%,#F3F0FA_100%)] lg:h-[560px]">
             <div role="img" aria-label={viewAlt(viewIdx)} style={{ ...layerBase, backgroundImage: `url("${layers.a}")`, opacity: layers.showB ? 0 : 1 }} />
             <div aria-hidden style={{ ...layerBase, backgroundImage: layers.b ? `url("${layers.b}")` : undefined, opacity: layers.showB ? 1 : 0, visibility: layers.b ? undefined : "hidden" }} />
@@ -189,7 +189,7 @@ export function PadHeroSection() {
         </div>
 
         {/* Buy panel */}
-        <div className="min-w-0">
+        <div className="order-1 min-w-0 lg:order-1">
           <span className="mb-[18px] inline-flex items-center gap-2 rounded-pill bg-surface px-4 py-2 text-xs font-extrabold uppercase tracking-[2px] text-muted-strong">
             {t("hero.eyebrow")}
           </span>

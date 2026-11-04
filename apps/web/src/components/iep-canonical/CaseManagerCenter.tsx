@@ -24,6 +24,15 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
+  STAFF_LINK,
+  StaffChip,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+  type StaffTone,
+} from "@/components/staff-iep/ui/StaffPage";
+import {
   getEvidenceReadiness,
   getStaffCaseload,
   getStaffCaseloadActions,
@@ -31,16 +40,14 @@ import {
   type EvidenceReadinessWire,
   type StaffCaseloadActionWire,
 } from "@/lib/api/iepCanonical";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "./NotEnabledState";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
 
-const SEVERITY_COLOR: Record<string, { text: string; bg: string }> = {
-  blocking: { text: "#B91C1C", bg: "#FEECEB" },
-  required: { text: "#B45309", bg: "#FEF7E6" },
-  advisory: { text: "#075985", bg: "#E0F2FE" },
+const SEVERITY_TONE: Record<string, StaffTone> = {
+  blocking: "danger",
+  required: "warning",
+  advisory: "info",
 };
 const SEVERITY_RANK: Record<string, number> = { blocking: 0, required: 1, advisory: 2 };
 
@@ -58,6 +65,7 @@ type Boot = "loading" | "ready" | "not_enabled" | "error";
 
 export function CaseManagerCenter() {
   const t = useTranslations("iep.canonical.caseManager");
+  const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const [boot, setBoot] = React.useState<Boot>("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
@@ -138,17 +146,26 @@ export function CaseManagerCenter() {
 
   if (boot === "loading") {
     return (
-      <div className="mx-auto max-w-[980px] p-5">
-        <RowSkeleton />
-      </div>
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
+        <StaffStateBlock kind="loading" title={t("title")} body={t("subtitle")} />
+      </StaffPage>
     );
   }
-  if (boot === "not_enabled") return <NotEnabledState />;
+  if (boot === "not_enabled") {
+    return (
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
+        <NotEnabledState />
+      </StaffPage>
+    );
+  }
   if (boot === "error") {
     return (
-      <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadErrorTitle")} body={bootError ?? undefined} onRetry={load} />
-      </div>
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
+        <StaffStateBlock kind="unavailable" title={t("loadErrorTitle")} body={bootError ?? undefined} retryLabel="Retry" onRetry={load} />
+      </StaffPage>
     );
   }
 
@@ -166,35 +183,35 @@ export function CaseManagerCenter() {
   const totalActions = rows.reduce((n, r) => n + r.actions.length, 0);
 
   return (
-    <div className="mx-auto flex max-w-[980px] flex-col gap-5 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-          <p className="text-sm text-muted-faint">{t("subtitle")}</p>
-        </div>
-        <Freshness fetchedAt={fetchedAt} onRefresh={load} />
-      </div>
+    <StaffPage>
+      <StaffPageHeader
+        title={t("title")}
+        purpose={t("subtitle")}
+        meta={<Freshness fetchedAt={fetchedAt} onRefresh={load} />}
+      />
 
       {actionsUnavailable && (
-        <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-xs font-semibold text-muted-strong">
+        <div role="status" className="rounded-card border border-default bg-surface px-4 py-3 text-sm font-semibold text-ink-2">
           {t("actionsUnavailable", { reason: actionsUnavailable })}
         </div>
       )}
 
-      {rows.length === 0 ? (
-        <EmptyState title={t("emptyCaseloadTitle")} body={t("emptyCaseloadBody")} />
-      ) : totalActions === 0 ? (
-        <EmptyState title={t("allClearTitle")} body={t("allClearBody", { count: rows.length })} />
-      ) : null}
+      <StaffSection id="staff-center-queue" headingId="staff-center-queue-heading" title={t("subtitle")} bodyClassName="min-w-0">
+        {rows.length === 0 ? (
+          <StaffStateBlock kind="empty" title={t("emptyCaseloadTitle")} body={t("emptyCaseloadBody")} />
+        ) : totalActions === 0 ? (
+          <StaffStateBlock kind="empty" title={t("allClearTitle")} body={t("allClearBody", { count: rows.length })} />
+        ) : null}
 
-      {rows.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {sorted.map((r) => (
-            <LearnerActionCard key={r.learnerId} row={r} />
-          ))}
-        </ul>
-      )}
-    </div>
+        {rows.length > 0 && (
+          <ul className="flex min-w-0 flex-col gap-3">
+            {sorted.map((r) => (
+              <LearnerActionCard key={r.learnerId} row={r} />
+            ))}
+          </ul>
+        )}
+      </StaffSection>
+    </StaffPage>
   );
 }
 
@@ -204,15 +221,15 @@ function LearnerActionCard({ row }: { row: LearnerRow }) {
   return (
     <li className="rounded-lg border border-default bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-ink-2">{row.learnerName ?? tName("nameUnavailable")}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-ink">{row.learnerName ?? tName("nameUnavailable")}</span>
           {row.lifecycleState ? (
             <LifecycleStateChip state={row.lifecycleState} />
           ) : (
-            <span className="text-xs font-bold text-muted-faint">{t("lifecycleUnavailable")}</span>
+            <span className="text-xs font-bold text-muted-strong">{t("lifecycleUnavailable")}</span>
           )}
         </div>
-        <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className="text-xs font-extrabold text-primary underline underline-offset-2">
+        <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className={STAFF_LINK}>
           {t("openLearnerIep")}
         </Link>
       </div>
@@ -222,17 +239,16 @@ function LearnerActionCard({ row }: { row: LearnerRow }) {
       ) : (
         <ul className="mt-2.5 flex flex-col gap-1.5">
           {row.actions.map((a, i) => {
-            const sev = SEVERITY_COLOR[a.severity] ?? SEVERITY_COLOR.advisory;
             return (
               <li key={`${a.kind}-${i}`} className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-extrabold" style={{ color: sev.text, backgroundColor: sev.bg }}>
-                  {t(`severity.${a.severity}` as "severity.advisory")}
-                </span>
-                <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
+              <StaffChip tone={SEVERITY_TONE[a.severity] ?? "info"}>
+                {t(`severity.${a.severity}` as "severity.advisory")}
+              </StaffChip>
+              <span className="min-w-0 break-words text-xs font-bold text-muted-strong">
                   {t(`kind.${a.kind}` as "kind.deadline")}
                 </span>
-                <span className="text-ink-2">{a.description}</span>
-                {a.dueAt && <span className="text-muted-faint">{t("dueDate", { date: new Date(a.dueAt).toLocaleDateString() })}</span>}
+              <span className="min-w-0 break-words text-ink-2">{a.description}</span>
+              {a.dueAt && <span className="text-muted-strong">{t("dueDate", { date: new Date(a.dueAt).toLocaleDateString() })}</span>}
               </li>
             );
           })}
@@ -274,7 +290,7 @@ function EvidenceGaps({
           </li>
         ))}
       </ul>
-      <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/readiness`} className="mt-1 inline-block text-xs font-extrabold text-primary underline underline-offset-2">
+      <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/readiness`} className={STAFF_LINK}>
         {t("openEvidenceReadiness")}
       </Link>
     </div>

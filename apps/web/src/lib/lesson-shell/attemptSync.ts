@@ -39,6 +39,13 @@
  *                            authority ended, unknown step, stale cursor):
  *                            no same-key loop, no "your work is safe" — an
  *                            honest alert with the shell's exit path;
+ *   not checked here (BH-10) `domain_task_requires_learning_svc`, the
+ *                            web-local runtime's 409 for a domain-task
+ *                            answer: it has no domain scorer, so it scored
+ *                            nothing and recorded nothing — a calm status
+ *                            (never a wrong verdict, never "we couldn't
+ *                            sync it", never the exit path); the learner's
+ *                            work stays on screen;
  *   restored (fix 7)         an attempt rebuilt from the C04 device record on
  *                            prepare/resume (tab restore / app restart): no
  *                            scene renderer holds its snapshot, so the card
@@ -180,6 +187,20 @@ export function isAttemptKeyRefusal(code: string | null | undefined): boolean {
 }
 
 /**
+ * BH-10: the web-local runtime's typed 409 for a domain-task answer
+ * (`domain_task_requires_learning_svc`): the fallback has no domain scorer,
+ * so it scored nothing and recorded nothing. Not a sync loss (the server
+ * answered, and will answer the same way again) and not a verdict: the
+ * surface says "not checked here", keeps the learner's work, and offers
+ * neither a same-key retry nor the exit path. learning-svc never emits it.
+ */
+export const UNSCORED_HERE_REFUSALS = ["domain_task_requires_learning_svc"] as const;
+
+export function isUnscoredHereRefusal(code: string | null | undefined): boolean {
+  return !!code && (UNSCORED_HERE_REFUSALS as readonly string[]).includes(code);
+}
+
+/**
  * The server's own reason codes for a refusal it will give again for the
  * same request — the web-local runtime returns them as the envelope's
  * `error.code` with NO HTTP status prefix (`jsonCall` keeps a
@@ -218,6 +239,8 @@ export function answerFailureRetryable(error: AnswerFailureEvidence | undefined)
   if (details && typeof details.retryable === "boolean") return details.retryable;
   if (typeof error.retryable === "boolean") return error.retryable;
   const code = error.code ?? "";
+  // BH-10: the runtime that cannot check this task will say so again.
+  if (isUnscoredHereRefusal(code)) return false;
   if (code === "NETWORK" || code === "SERVICE_UNREACHABLE" || code === "SVC_429") return true;
   if (/^SVC_5\d\d$/.test(code)) return true;
   if (/^SVC_4\d\d$/.test(code)) return false;
@@ -262,7 +285,15 @@ export interface AttemptSyncPresentation {
   /** Static glyph beside the word — meaning is never colour alone. */
   glyph: "✓" | "◔" | "↻" | "✕";
   /** `learner.lesson.attemptSync.<labelKey>` */
-  labelKey: "savedLabel" | "savedPracticeLabel" | "awaitingLabel" | "failedTitle" | "keyRefusedTitle" | "unavailableTitle" | "verifiedLabel";
+  labelKey:
+    | "savedLabel"
+    | "savedPracticeLabel"
+    | "awaitingLabel"
+    | "failedTitle"
+    | "keyRefusedTitle"
+    | "unavailableTitle"
+    | "unscoredHereLabel"
+    | "verifiedLabel";
   /** `learner.lesson.attemptSync.<bodyKey>` */
   bodyKey:
     | "savedBody"
@@ -275,6 +306,7 @@ export interface AttemptSyncPresentation {
     | "failedBody"
     | "keyRefusedBody"
     | "unavailableBody"
+    | "unscoredHereBody"
     | "verifiedBody";
   /** A real ≥44px "Try again" button: resends the SAME attempt key (or a fresh one after a key refusal). */
   retry: boolean;
@@ -357,6 +389,13 @@ export function attemptSyncPresentation(
       if (owns) return null;
       return AWAITING(state, offline);
     case "failed": {
+      if (isUnscoredHereRefusal(state.code)) {
+        // BH-10: the server answered that it cannot check this task here and
+        // recorded nothing — a calm status on the card whatever the scene's
+        // ownership or the device's connectivity: never offline copy, never
+        // a retry into the same refusal, never the exit path.
+        return { tone: "awaiting", role: "status", glyph: "◔", labelKey: "unscoredHereLabel", bodyKey: "unscoredHereBody", retry: false, leave: false, pulse: false };
+      }
       const keyRefusal = isAttemptKeyRefusal(state.code);
       if (!keyRefusal && !state.retryable) {
         // The server answered, and will answer the same way again: never a

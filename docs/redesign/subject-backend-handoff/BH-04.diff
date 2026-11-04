@@ -1,0 +1,21 @@
+diff --git a/services/learning-svc/tests/whole-learner-share-delivery.test.ts b/services/learning-svc/tests/whole-learner-share-delivery.test.ts
+new file mode 100644
+index 000000000..954010ffa
+--- /dev/null
++++ b/services/learning-svc/tests/whole-learner-share-delivery.test.ts
+@@ -0,0 +1,15 @@
++/** P8 shareWithAdult is learner INTENT, not delivery (BH-04). Delivery stays unbuilt and gated OFF. */
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { WHOLE_LEARNER_VALUE_SCHEMAS } from "@aivo/lesson-shell";
++
++test("BH-04: sharing is private by default on every schema that offers it", () => {
++  assert.equal(WHOLE_LEARNER_VALUE_SCHEMAS["HAR-CHECK@v1"].parse({ optionId: "calm" }).shareWithAdult, false);
++  assert.equal(WHOLE_LEARNER_VALUE_SCHEMAS["VIG-FEEL@v1"].parse({ optionId: "rest" }).shareWithAdult, false);
++  assert.equal(WHOLE_LEARNER_VALUE_SCHEMAS["HAR-GOAL@v1"].parse({ goal: "g", steps: [], obstacle: "o", ifThenPlan: "i", checkBack: "c" }).shareWithAdult, false);
++  assert.equal(WHOLE_LEARNER_VALUE_SCHEMAS["MUSE-CRIT@v1"].parse({ describe: "d", analyze: "a", interpret: "i", judge: "j", provenance: [] }).shareWithAdult, false);
++});
++
++test.todo("BH-04: shareWithAdult=true enqueues ONE delivery to an adult authorized for this learner (assertCanReadLearner-equivalent), deduplicated by attempt key, audited, with failed/retrying/delivered states");
++test.todo("BH-04: no learner copy or API response claims delivery until the delivery row is `delivered`");
++test.todo("BH-04: shareWithAdult=false stores nothing adult-visible beyond existing mandatory safeguarding (BH-03)");

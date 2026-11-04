@@ -3,7 +3,19 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AnswerResponse, TaskBinding } from "@aivo/lesson-shell";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
+import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+
+const noteStyle = (register: AgeBand, label = false): React.CSSProperties => ({
+  marginTop: "var(--space-2)",
+  padding: "var(--space-2) var(--space-3)",
+  color: "var(--ink)",
+  backgroundColor: "var(--brand-wash)",
+  border: "1px solid var(--border-default)",
+  borderRadius: "var(--radius-row)",
+  fontSize: `var(--register-${register}-type-${label ? "label" : "body"})`,
+});
 
 const CAPABILITIES: Record<string, string> = {
   "CAD-BEAT@v1": "cadenceTapTiming",
@@ -36,7 +48,7 @@ export function evidenceTierForAnswer(response: AnswerResponse): EvidenceTier | 
   return null;
 }
 
-export function DomainCapabilityNote({ schema }: { schema: string }) {
+export function DomainCapabilityNote({ schema, register = registerFallbackForContentBand("k5") }: { schema: string; register?: AgeBand }) {
   const t = useTranslations("redteamD02");
   const capability = CAPABILITIES[schema];
   if (!capability) return null;
@@ -45,14 +57,14 @@ export function DomainCapabilityNote({ schema }: { schema: string }) {
       role="note"
       data-testid="d02-capability-note"
       data-capability={capability}
-      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold leading-relaxed text-slate-700"
+      style={{ ...noteStyle(register, true), lineHeight: 1.5, fontWeight: 600 }}
     >
       {t(`capability.${capability}`)}
     </p>
   );
 }
 
-export function DomainEvidenceLine({ response }: { response: AnswerResponse | null }) {
+export function DomainEvidenceLine({ response, register = registerFallbackForContentBand("k5") }: { response: AnswerResponse | null; register?: AgeBand }) {
   const t = useTranslations("redteamD02");
   if (!response) return null;
   const tier = evidenceTierForAnswer(response);
@@ -62,7 +74,7 @@ export function DomainEvidenceLine({ response }: { response: AnswerResponse | nu
       role="status"
       data-testid="d02-evidence-tier"
       data-tier={tier}
-      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700"
+      style={{ ...noteStyle(register), fontWeight: 600 }}
     >
       {t(`evidence.${tier}`)}
     </p>

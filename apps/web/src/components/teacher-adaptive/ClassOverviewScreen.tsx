@@ -12,6 +12,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { SourceEnvelope } from "@aivo/adaptive-states";
+import {
+  STAFF_PRIMARY_BUTTON,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { StateChip } from "@/components/adaptive/StateChip";
 import { ReceiptToastProvider, useReceiptToast } from "@/components/adaptive/ReceiptToast";
 import type {
@@ -28,8 +35,8 @@ import { QueueRow } from "./QueueRow";
 
 function StripTile({ label, value, tone }: { label: string; value: number; tone: Parameters<typeof StateChip>[0]["tone"] }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="text-2xl font-black text-slate-900">{value}</div>
+    <div className="rounded-card border border-default bg-card p-4">
+      <div className="font-heading text-2xl font-bold text-ink">{value}</div>
       <div className="mt-1">
         <StateChip tone={tone}>{label}</StateChip>
       </div>
@@ -39,10 +46,7 @@ function StripTile({ label, value, tone }: { label: string; value: number; tone:
 
 function UnavailableCard({ title, body }: { title: string; body: string }) {
   return (
-    <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-      <p className="text-base font-extrabold text-amber-800">{title}</p>
-      <p className="mt-1 text-sm font-semibold text-amber-700">{body}</p>
-    </div>
+    <StaffStateBlock kind="unavailable" title={title} body={body} compact />
   );
 }
 
@@ -62,9 +66,7 @@ function OverviewBody() {
 
   if (!overview || !queue) {
     return (
-      <p className="py-10 text-center text-sm font-bold text-slate-500" role="status">
-        {t("overview.loading")}
-      </p>
+      <StaffStateBlock kind="loading" title={t("overview.loading")} compact />
     );
   }
 
@@ -75,45 +77,36 @@ function OverviewBody() {
 
   if (strip.rosterCount === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <p className="text-base font-extrabold text-slate-800">{t("overview.emptyRoster.title")}</p>
-        <p className="mt-1 text-sm font-semibold text-slate-500">{t("overview.emptyRoster.body")}</p>
-      </div>
+      <StaffStateBlock kind="empty" title={t("overview.emptyRoster.title")} body={t("overview.emptyRoster.body")} />
     );
   }
 
   const rows = queue.data?.rows ?? null;
 
   return (
-    <div className="space-y-6">
-      <section aria-label={t("overview.stripLabel")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="flex min-w-0 flex-col gap-5">
+      <StaffSection aria-label={t("overview.stripLabel")} bodyClassName="min-w-0">
+        <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <StripTile label={t("overview.strip.rosterCount")} value={strip.rosterCount} tone="brand" />
         <StripTile label={t("overview.strip.reviewsOverdue")} value={strip.reviewsOverdue} tone="supported" />
         <StripTile label={t("overview.strip.fragileRetention")} value={strip.fragileRetention} tone="checking" />
         <StripTile label={t("overview.strip.staleEvidence")} value={strip.staleEvidence} tone="early" />
         <StripTile label={t("overview.strip.noEvidenceYet")} value={strip.noEvidenceYet} tone="unknown" />
         <StripTile label={t("overview.strip.positiveSignals")} value={strip.positiveSignals} tone="positive" />
-      </section>
-
-      <section aria-label={t("queue.title")}>
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <h2 className="text-lg font-black text-slate-900">{t("queue.title")}</h2>
-          {overview.asOf ? (
-            <span className="text-xs font-bold text-slate-400">
-              {t("overview.asOf", { time: new Date(overview.asOf).toLocaleString() })}
-            </span>
-          ) : null}
         </div>
-        <p className="mb-3 text-sm font-semibold text-slate-500">{t("overview.subtitle")}</p>
+      </StaffSection>
+
+      <StaffSection
+        title={t("queue.title")}
+        description={overview.asOf ? `${t("overview.subtitle")} · ${t("overview.asOf", { time: new Date(overview.asOf).toLocaleString() })}` : t("overview.subtitle")}
+        bodyClassName="min-w-0"
+      >
         {rows == null ? (
           <UnavailableCard title={t("overview.unavailable.title")} body={t("overview.unavailable.body")} />
         ) : rows.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center">
-            <p className="text-base font-extrabold text-slate-800">{t("queue.empty.title")}</p>
-            <p className="mt-1 text-sm font-semibold text-slate-500">{t("queue.empty.body")}</p>
-          </div>
+          <StaffStateBlock kind="empty" title={t("queue.empty.title")} body={t("queue.empty.body")} compact />
         ) : (
-          <ul className="space-y-3">
+          <ul className="flex min-w-0 flex-col gap-3">
             {rows.map((row) => (
               <QueueRow
                 key={row.id}
@@ -142,7 +135,7 @@ function OverviewBody() {
             ))}
           </ul>
         )}
-      </section>
+      </StaffSection>
     </div>
   );
 }
@@ -151,18 +144,18 @@ export function ClassOverviewScreen() {
   const t = useTranslations("teacherAdaptive");
   return (
     <ReceiptToastProvider>
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-black text-slate-900">{t("overview.title")}</h1>
-          <a
-            href="/staff/teacher/adaptive/reports"
-            className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
-          >
-            {t("overview.reportsLink")}
-          </a>
-        </div>
+      <StaffPage>
+        <StaffPageHeader
+          title={t("overview.title")}
+          purpose={t("overview.subtitle")}
+          actions={
+            <a href="/staff/teacher/adaptive/reports" className={STAFF_PRIMARY_BUTTON}>
+              {t("overview.reportsLink")}
+            </a>
+          }
+        />
         <OverviewBody />
-      </div>
+      </StaffPage>
     </ReceiptToastProvider>
   );
 }

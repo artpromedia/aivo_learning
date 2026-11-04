@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Lock, Shield } from "lucide-react";
 import { acceptInviteWithPassword } from "@/lib/auth/actions";
@@ -41,23 +42,24 @@ export function WelcomeAcceptForm({
   orgName: string | null;
   schoolName: string | null;
 }) {
+  const t = useTranslations("team.accept");
   const [state, formAction, pending] = useActionState(acceptInviteWithPassword, {});
   const roleLabel = ROLE_LABEL[role.toUpperCase()] ?? role.toLowerCase();
   const where = schoolName || orgName;
 
   return (
-    <div className="theme-cool flex min-h-screen flex-col bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#F1EAFE_0%,transparent_55%)] bg-[#F4F1FA]">
-      <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-7 py-[18px]">
+    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
+      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
         <AivoLogo className="h-[30px] w-auto" />
         <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> Secure invitation
         </span>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
-          <h1 className="text-center font-heading text-2xl font-bold text-ink">
-            {isGuardian ? "Welcome to AIVO Learning" : "Set up your account"}
+      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9">
+          <h1 className="text-start font-heading text-3xl font-bold text-ink">
+            {isGuardian ? t("guardianWelcomeTitle") : "Set up your account"}
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-center text-base leading-relaxed text-muted">
             {isGuardian ? (
@@ -113,7 +115,7 @@ export function WelcomeAcceptForm({
             </div>
 
             {state?.error ? (
-              <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-error">
+              <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-journey-status-failure-fg">
                 {state.error}
               </p>
             ) : null}

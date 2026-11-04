@@ -108,7 +108,7 @@ export function CareTeamRecommendationList({
     // Unconfigured (PGlite topology) stays quiet; an outage is said out loud.
     if (recs.error?.code !== "RECOMMENDATIONS_UNAVAILABLE") return null;
     return (
-      <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+      <section className="rounded-lg border border-default bg-card p-5 ">
         <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-muted-strong">
           <CloudOff className="h-4 w-4" aria-hidden />
           {t("unavailableTitle")}
@@ -127,8 +127,8 @@ export function CareTeamRecommendationList({
   if (items.length === 0) return null;
 
   return (
-    <section className="rounded-lg border border-default bg-card p-5 shadow-card">
-      <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-primary">
+    <section className="rounded-lg border border-default bg-card p-5 ">
+      <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-action">
         <Lightbulb className="h-4 w-4" aria-hidden />
         {t("title")}
       </h2>
@@ -145,7 +145,7 @@ export function CareTeamRecommendationList({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-extrabold text-ink">{rec.title}</span>
                 {schoolGoverned && (
-                  <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-600">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-600">
                     <Landmark className="size-3" aria-hidden />
                     {t("schoolGovernedChip")}
                   </span>
@@ -207,10 +207,10 @@ function ReceiptButton({
       disabled={disabled || done}
       aria-pressed={done}
       className={cn(
-        "inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border px-4 py-2 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "inline-flex min-h-[38px] items-center gap-1.5 rounded-sm border px-4 py-2 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
         done
           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border-default bg-card text-muted-strong hover:bg-primary/5",
+          : "border-default bg-card text-muted-strong hover:bg-surface",
         busy && "opacity-60",
       )}
     >

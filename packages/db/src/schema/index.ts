@@ -164,3 +164,6 @@ export * from "./speech-eval.js";
 
 // RT-08 sales workflow: deals, versioned quotes, orders, fulfillment steps (0377–0378).
 export * from "./sales.js";
+
+// BH-04: P8 whole-learner share consent → adult delivery ledger (0381).
+export * from "./whole-learner-share.js";

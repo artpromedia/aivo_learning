@@ -25,6 +25,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
@@ -32,6 +33,7 @@ import type { SupportLadder } from "./useSupportLadder";
 
 export interface FractionLineProps {
   scene: ClientSceneSpec;
+  register?: AgeBand;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -45,7 +47,7 @@ export interface FractionLineProps {
 /** Vertical center of the number line inside the 190px track region (px). */
 const LINE_CENTER = 98;
 
-export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: FractionLineProps) {
+export function FractionLine({ scene, register, tutor, awaitingNext, sound, ladder }: FractionLineProps) {
   const t = useTranslations("learner.lesson.stage.band");
 
   const activity = scene.bandActivity?.kind === "fracline" ? scene.bandActivity : null;
@@ -72,7 +74,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
     [],
   );
 
-  const quiet = scene.band === "9-12";
+  const quiet = REGISTER_PROFILES[register ?? registerFallbackForContentBand(scene.band)].quietMotion;
 
   if (!activity) return null;
 
@@ -147,7 +149,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
         <div className="relative flex flex-col gap-5">
           {/* "Place this fraction N/D" badge (design line 349) */}
           <div
-            className="mx-auto flex items-center gap-3.5 rounded-lg px-5 py-3 motion-safe:animate-pop-in"
+            className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-3.5 rounded-lg px-5 py-3 text-center motion-safe:animate-pop-in"
             style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", boxShadow: "0 12px 28px rgba(2,6,23,.35)" }}
           >
             <span className={cn("font-extrabold uppercase tracking-[.08em] text-slate-500", quiet ? "text-xs" : "text-sm")}>

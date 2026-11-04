@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson, ClientStep, RenderProfile, ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
@@ -10,6 +11,7 @@ import { InkPanel } from "../stage/InkPanel";
 import { RhythmPads } from "../stage/RhythmPads";
 import { StageScene } from "../stage/StageScene";
 import { BandActivity } from "../stage/band";
+import { ScienceActivity } from "../stage/band/science";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { IntakePanel } from "./IntakePanel";
 import { MovePanel } from "./MovePanel";
@@ -21,6 +23,7 @@ import { WelcomeCard } from "./WelcomeCard";
 export interface StepActivityProps {
   /** The WIRE step (`projectLessonForClient`): no key, no scene scoring rule. */
   step: ClientStep;
+  learnerAgeBand?: AgeBand | null;
   lesson: ClientLesson;
   renderProfile: RenderProfile | null;
   tutor: TutorShellIdentity;
@@ -106,6 +109,7 @@ export interface StepActivityProps {
  */
 export function StepActivity({
   step,
+  learnerAgeBand,
   lesson,
   renderProfile,
   tutor,
@@ -261,10 +265,31 @@ export function StepActivity({
       );
     case "manipulate":
       if (!step.scene) return null;
+      if (step.scene.scienceActivity) {
+        return (
+          <ScienceActivity
+            scene={step.scene}
+            learnerAgeBand={learnerAgeBand}
+            tutor={tutor}
+            awaitingNext={awaitingNext}
+            sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
+            onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
+            onLearnerEvent={onLearnerEvent}
+            onStuck={onStuck}
+            online={online}
+            hostVerdict={hostVerdict}
+            hostUnavailable={hostUnavailable}
+            hostPending={hostPending}
+          />
+        );
+      }
       if (step.scene.bandActivity) {
         return (
           <BandActivity
             scene={step.scene}
+            speak={speak}
+            learnerAgeBand={learnerAgeBand}
+            singleSwitch={Boolean(renderProfile?.switchScan)}
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
@@ -282,6 +307,7 @@ export function StepActivity({
         <StageScene
           step={step}
           scene={step.scene}
+          learnerAgeBand={learnerAgeBand}
           tutor={tutor}
           awaitingNext={awaitingNext}
           sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n) }}

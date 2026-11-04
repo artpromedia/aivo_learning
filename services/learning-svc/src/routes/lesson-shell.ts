@@ -152,7 +152,7 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import {
   assistanceForAttempt,
   bindTaskSupportStep,
@@ -177,6 +177,21 @@ import {
   resultForVerdictRow,
   verdictEventTypeFor,
 } from "../lib/lesson-shell-answer-persistence.js";
+import { emitLessonAudit } from "../lib/audit.js";
+import {
+  WHOLE_LEARNER_SAFETY_AUDIENCE,
+  WHOLE_LEARNER_SAFETY_EVENT_TYPE,
+  screenWholeLearnerAttempt,
+  wholeLearnerSafetyEventPayload,
+  wholeLearnerSafetyIdempotencyKey,
+} from "../services/whole-learner-safety.js";
+import { requestWholeLearnerShare } from "../services/whole-learner-share.js";
+import {
+  wholeLearnerServePolicy,
+  wholeLearnerStepGate,
+  withholdWholeLearnerStepList,
+  withholdWholeLearnerSteps,
+} from "../services/whole-learner-policy.js";
 import {
   resolveInstructionalLanguageState,
   type InstructionalLanguageState,
@@ -1452,7 +1467,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(await hydrate(replaySession.shell.lesson), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(replaySession.shell.lesson), await wholeLearnerServePolicy(db, tenantId)), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           entry: replaySession.shell.entry ?? null,
@@ -1585,7 +1600,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(await hydrate(existingShell.lesson), existingShell.renderProfile),
+            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(existingShell.lesson), await wholeLearnerServePolicy(db, tenantId)), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
             stepIndex: existingShell.state.stepIndex ?? 0,
@@ -1961,7 +1976,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const resumedQuarantine = (await activeQuarantinesFor(db, { contentVersion: resumedContentVersion }))[0] ?? null;
         return state("ready", {
           sessionId: row.id,
-          lesson: projectLessonForClient(await hydrate(resumed.lesson), resumed.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await wholeLearnerServePolicy(db, tenantId)), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -4101,7 +4116,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(await hydrate(composed.lesson), adaptation.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await wholeLearnerServePolicy(db, tenantId)), adaptation.renderProfile),
       stepIndex: 0,
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
@@ -4311,13 +4326,103 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // mastery/stars delta, no hint reveal. It advances like a non-graded
         // (accepted) step.
         const domainUnscored = body.domainResponse != null && !taskAttempt;
+        // BH-09 (P8 district approval + release flag, answer time): the same
+        // trusted policy that decides what the wire serves decides what an
+        // answer may score. A step the policy withholds NOW — the release
+        // flag OFF, or the district's approval of a sensitive task revoked
+        // mid-task — is recorded neutrally: the learner's work is kept on the
+        // attempt row, nothing is scored or shared, the step is applied so
+        // it is never re-served. Safety screening (below) still runs on any
+        // text that reached the server.
+        const servePolicy = await wholeLearnerServePolicy(tx, scope.tenantId);
+        const withheld = wholeLearnerStepGate(step, servePolicy);
+        if (withheld) {
+          request.log.info(
+            { event: "whole_learner.task_withheld", sessionId, stepId: step.id, schema: step.domainTask?.schema ?? null, reason: withheld.reason, policySource: servePolicy.source },
+            "whole-learner task withheld at answer time: recorded neutrally, never scored",
+          );
+          await emitLessonAudit({
+            db: tx,
+            request,
+            eventType: "WHOLE_LEARNER_TASK_WITHHELD",
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            details: { stepId: step.id, attemptKey, schema: step.domainTask?.schema ?? null, reason: withheld.reason, policySource: servePolicy.source, policyVersion: servePolicy.version },
+          });
+        }
         // abc-design §A: a domain response carrying an approved banked
         // itemRef goes through the scorer registry; only correct/incorrect
         // feed mastery (via the same evidence path graded steps use —
         // nothing here writes mastery directly). Anything else keeps the
         // D02/D03 recorded/unscored outcome.
+        // BH-03 (P8 SEL / whole-learner free text): the learner's own words
+        // inside a whole-learner domainResponse are screened with the
+        // platform's ONE learner safety route BEFORE anything is persisted.
+        // A match withholds the flagged fields on every row this attempt
+        // writes — the scorer, the attempt row and the response row only
+        // ever see the redacted envelope, so there is no unredacted copy for
+        // any learner/adult read to return — and escalates exactly once per
+        // attempt key through the durable outbox, in this transaction (a
+        // replay, a partner-entered retry or a duplicate receipt never
+        // enqueues a second row). Mandatory safeguarding never depends on the
+        // learner's optional shareWithAdult; only paths and the policy
+        // version are logged, never the text.
+        const wholeLearnerScreen = screenWholeLearnerAttempt(step, body.domainResponse ?? null);
+        const submittedDomainResponse = wholeLearnerScreen?.domainResponse ?? body.domainResponse ?? null;
+        const safetyRouted = wholeLearnerScreen?.screen.route === "safety_route" ? wholeLearnerScreen : null;
+        if (safetyRouted) {
+          await enqueueAdaptiveEvent(tx, {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            eventType: WHOLE_LEARNER_SAFETY_EVENT_TYPE,
+            aggregateType: "lesson_session",
+            aggregateId: sessionId,
+            payload: wholeLearnerSafetyEventPayload({
+              tenantId: scope.tenantId,
+              learnerId: scope.learnerId,
+              sessionId,
+              stepId: step.id,
+              attemptKey,
+              inputMode: body.inputMode,
+              screened: safetyRouted,
+            }),
+            sourceService: "learning-svc",
+            audience: WHOLE_LEARNER_SAFETY_AUDIENCE,
+            idempotencyKey: wholeLearnerSafetyIdempotencyKey(sessionId, step.id, attemptKey),
+          });
+          await answerFaultPoint("after_safety_escalation");
+          request.log.warn(
+            {
+              event: "whole_learner.safety_route",
+              sessionId,
+              stepId: step.id,
+              schema: safetyRouted.schema,
+              flaggedPaths: safetyRouted.screen.flaggedPaths,
+              policy: safetyRouted.screen.version,
+              inputMode: body.inputMode,
+            },
+            "whole-learner free text routed to safety: fields withheld, escalation enqueued (paths only, never the text)",
+          );
+          await emitLessonAudit({
+            db: tx,
+            request,
+            eventType: "WHOLE_LEARNER_SAFETY_ROUTE",
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            details: {
+              stepId: step.id,
+              attemptKey,
+              schema: safetyRouted.schema,
+              flaggedPaths: safetyRouted.screen.flaggedPaths,
+              policyVersion: safetyRouted.screen.version,
+              inputMode: body.inputMode,
+            },
+          });
+        }
         let bankedScore: DomainScoreOutcome | null = null;
-        if (domainUnscored && step.domainTask?.itemRef && body.domainResponse) {
+        if (!withheld && domainUnscored && step.domainTask?.itemRef && submittedDomainResponse) {
           // The scorer reads the bare value; the envelope's declared schema
           // (and the step's) must match the item's before anything is
           // scored. The full envelope is what the response row keeps.
@@ -4328,14 +4433,36 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepId: step.id,
             itemKey: step.domainTask.itemRef.itemKey,
             itemVersion: step.domainTask.itemRef.version,
-            response: body.domainResponse.value,
-            responseSchema: body.domainResponse.schema,
+            response: submittedDomainResponse.value,
+            responseSchema: submittedDomainResponse.schema,
             stepSchema: step.domainTask.schema,
-            persistedResponse: body.domainResponse,
+            persistedResponse: submittedDomainResponse,
             idempotencyKey: attemptKey,
           });
         }
-        const outcome = taskAttempt
+        // BH-02 (P8 whole-learner): `not_yet` keeps the learner's work and
+        // the served task exactly as they are — no state change (no attempt
+        // counted, no "wrong" phase, no draft cleared), zero mastery/stars,
+        // the next rung of the step's OWN hint ladder, and attempt + verdict
+        // rows so a replay is verbatim. The response row already says
+        // `not_yet` (never incorrect) and no calibration stat moved.
+        if (bankedScore?.result === "not_yet") {
+          const notYetCount = await countNotYetResponses(tx, { tenantId: scope.tenantId, sessionId, stepId: step.id });
+          return recordNotYetAttempt(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            domainResponse: submittedDomainResponse,
+            safetyRoute: safetyRouted ? { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } : null,
+            priorNotYet: Math.max(0, notYetCount - 1),
+          });
+        }
+        const outcome = withheld
+          // BH-09: neutral — no verdict, no deltas, no hint; applied so the
+          // withheld task is never re-served.
+          ? { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          : taskAttempt
           ? taskAttempt.outcome
           : domainUnscored
           ? bankedScore?.feedsMastery
@@ -4436,7 +4563,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // D02/D03: a domain surface's structured response is persisted on
           // the attempt verbatim (never graded here).
           payload: {
-            result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: body.domainResponse ?? null,
+            result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest, domainResponse: submittedDomainResponse,
+            // BH-03: the attempt row names the withheld paths and the policy
+            // version — the text at those paths is already gone above.
+            ...(safetyRouted ? { safetyRoute: { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } } : {}),
+            // BH-09: the work is kept here, with why it was never scored.
+            ...(withheld ? { wholeLearner: { withheld: withheld.reason, policySource: servePolicy.source, policyVersion: servePolicy.version } } : {}),
             // P12/P13: the revisions this attempt was rendered under — an old
             // offline attempt stays attributable to them and never rewrites
             // the newer plan.
@@ -4510,13 +4642,46 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               : { droppedChallengeSteps: true },
           });
         }
+        // BH-04: the learner's optional "share with an adult" is recorded as
+        // ONE durable request keyed by the attempt (deduplicated on replay)
+        // plus the outbox row that delivers it, in this transaction. Intent,
+        // not delivery: the response reports state `pending`; only the drain
+        // worker — after confirming each adult's read authority — moves it
+        // to delivered. The summary is the persisted (safety-redacted) copy.
+        const wholeLearnerShare =
+          !withheld && wholeLearnerScreen?.screen.shareWithAdult && submittedDomainResponse
+            ? await requestWholeLearnerShare(tx, {
+                tenantId: scope.tenantId,
+                learnerId: scope.learnerId,
+                sessionId,
+                stepId: step.id,
+                attemptKey,
+                schema: wholeLearnerScreen.schema,
+                responseId: bankedScore?.responseId ?? null,
+                summary: { schema: wholeLearnerScreen.schema, value: submittedDomainResponse.value ?? null },
+                redactedPaths: safetyRouted?.screen.flaggedPaths ?? [],
+              })
+            : null;
+        if (wholeLearnerShare?.created) {
+          await emitLessonAudit({
+            db: tx,
+            request,
+            eventType: "WHOLE_LEARNER_SHARE_REQUESTED",
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            sessionId,
+            details: { requestId: wholeLearnerShare.requestId, stepId: step.id, attemptKey, schema: wholeLearnerScreen!.schema, state: wholeLearnerShare.state },
+          });
+        }
         await answerFaultPoint("before_commit");
 
         // D02/D03 + §A: label the domain-response validity honestly.
         // A banked-scored result reports its real validity (valid for
         // correct/incorrect; the scorer's result code otherwise); only an
         // unbanked/recorded response keeps scorer_pending.
-        const domainValidity = taskAttempt
+        const domainValidity = withheld
+          ? { validity: "unscored" as const, reasonCode: withheld.reason, countsTowardMastery: false }
+          : taskAttempt
           ? taskAttempt.validity
           : domainUnscored && bankedScore
             ? bankedScore.feedsMastery
@@ -4553,10 +4718,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
-            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps, current.renderProfile) : null,
+            replacementSteps: replacementSteps ? projectStepsForClient(withholdWholeLearnerStepList(replacementSteps, servePolicy), current.renderProfile) : null,
             usage: null,
             receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
             replayed: false,
+            // BH-04: intent recorded, delivery pending — never a "shared" claim.
+            wholeLearnerShare: wholeLearnerShare ? { requestId: wholeLearnerShare.requestId, state: wholeLearnerShare.state } : null,
           },
         } satisfies AnswerCommit;
       });
@@ -4826,7 +4993,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? projectStepsForClient(shellData.lesson.steps.slice(startIdx), shellData.renderProfile)
+                  ? projectStepsForClient(withholdWholeLearnerStepList(shellData.lesson.steps.slice(startIdx), await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile)
                   : null,
               learnerMessage: decision.learnerMessage,
               planVersion: ledger.planVersion,
@@ -4921,7 +5088,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           replayed: false,
           revision: revisionBody(revisionRow),
           support: supportText ? { kind: decision.action, text: supportText } : null,
-          replacementSteps: remaining ? projectStepsForClient(remaining, shellData.renderProfile) : null,
+          replacementSteps: remaining ? projectStepsForClient(withholdWholeLearnerStepList(remaining, await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile) : null,
           learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
           // What the client may offer next (honest, from the decision).
           nextActions:
@@ -6383,7 +6550,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: projectLessonForClient(shellData.lesson, shellData.renderProfile),
+      lesson: projectLessonForClient(withholdWholeLearnerSteps(shellData.lesson, await wholeLearnerServePolicy(db, access.tenantId)), shellData.renderProfile),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),
@@ -6805,7 +6972,7 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectStepsForClient(lesson.steps.slice(stepIndex + 1), current.renderProfile)
+      ? projectStepsForClient(withholdWholeLearnerStepList(lesson.steps.slice(stepIndex + 1), await wholeLearnerServePolicy(tx, scope.tenantId)), current.renderProfile)
       : null;
   return {
     fresh: false,
@@ -6841,6 +7008,18 @@ async function replayCommittedAttempt(
             validity: snap.validity ?? null,
             reasonCode: snap.reasonCode ?? null,
             countsTowardMastery: snap.countsTowardMastery ?? false,
+          }
+        : {}),
+      // BH-02: a `not_yet` whole-learner attempt never advanced — its replay
+      // keeps the step current, the neutral hint and the unscored validity
+      // exactly as committed (never re-derived into an advance).
+      ...(snap?.reasonCode === "not_yet"
+        ? {
+            advance: false,
+            nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex),
+            validity: snap.validity ?? "unscored",
+            reasonCode: "not_yet",
+            countsTowardMastery: false,
           }
         : {}),
     },
@@ -7228,6 +7407,101 @@ async function recordAccessBarrierAttempt(
       countsTowardMastery: false,
       reasonCode: "required_support_unavailable",
       accessBarrier: { supportKeys: args.barrierKeys },
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
+
+/** BH-02: the neutral line a `not_yet` attempt is answered with (never a verdict). */
+const NOT_YET_FEEDBACK = "Your work is saved. Try another way, then send it again.";
+
+/**
+ * BH-02 (P8 whole-learner `not_yet`): record an attempt the scorer judged
+ * "not there yet" WITHOUT changing the shell state. The served task and the
+ * learner's draft stay exactly as they are (no attempt counted, no "wrong"
+ * phase, no hint rung charged), nothing advances, no mastery/stars/streak
+ * moves, and the response carries the next rung of the step's OWN hint
+ * ladder (in order, capped at the last hint). Attempt + verdict rows are
+ * written under the attempt key so a replay is verbatim and never
+ * re-scored; the response row (`domain_item_responses.result = 'not_yet'`)
+ * already exists in this transaction and is never an "incorrect" anywhere.
+ */
+async function recordNotYetAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    domainResponse: unknown;
+    /** BH-03: the withheld paths + policy version when the text was safety-routed (never the text). */
+    safetyRoute: { flaggedPaths: string[]; policyVersion: string } | null;
+    /** How many `not_yet` rows this step already held BEFORE this attempt. */
+    priorNotYet: number;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  const ladder = step.hints ?? [];
+  const revealHint = ladder.length > 0 ? ladder[Math.min(args.priorNotYet, ladder.length - 1)] ?? null : null;
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      domainResponse: args.domainResponse,
+      wholeLearner: { notYet: true },
+      ...(args.safetyRoute ? { safetyRoute: args.safetyRoute } : {}),
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: NOT_YET_FEEDBACK,
+    revealHint,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: "unscored",
+    reasonCode: "not_yet",
+    countsTowardMastery: false,
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot, wholeLearner: { notYet: true } },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  return {
+    // Learner time was spent (metering), but the shell state is untouched.
+    fresh: true,
+    state: null,
+    response: {
+      ...snapshot,
       reveal: null,
       replacementSteps: null,
       usage: null,

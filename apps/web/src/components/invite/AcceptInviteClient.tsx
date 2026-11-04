@@ -398,16 +398,16 @@ export function AcceptInviteClient({
   };
 
   return (
-    <div className="theme-cool flex min-h-screen flex-col bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#F1EAFE_0%,transparent_55%)] bg-[#F4F1FA]">
-      <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-7 py-[18px]">
+    <div className="flex min-h-screen flex-col bg-[var(--workspace-warm-canvas)]">
+      <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-7">
         <AivoLogo className="h-[30px] w-auto" />
         <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> Secure invitation
         </span>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-6 sm:pt-10">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] rounded-panel border border-default bg-card px-5 py-7 sm:px-8 sm:py-9 text-center">
           {phase === "confirm" && (
             <>
               <h1 className="font-heading text-2xl font-bold text-ink">Accept your invitation</h1>
@@ -594,7 +594,7 @@ export function AcceptInviteClient({
               aria-live="polite"
             >
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
-                <X className="size-[30px] text-error" aria-hidden />
+                <X className="size-[30px] text-journey-status-failure-fg" aria-hidden />
               </div>
               <h1 className="font-heading text-xl font-bold text-ink">
                 {errReason ? t(ERROR_TITLE_KEY[errReason]) : "Something went wrong"}

@@ -40,6 +40,8 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { Check } from "lucide-react";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
@@ -68,17 +70,30 @@ export interface FamilySignatureViewer {
 
 export function FamilySignature({ learnerId, viewer }: { learnerId: string; viewer: FamilySignatureViewer }) {
   const t = useTranslations("familyIep.decide.sign");
+  const tc = useTranslations("familyIep.decide.common");
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
   const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
 
   if (overviewResult.status === "loading" || consentsResult.status === "loading") {
     return (
-      <div className="p-7">
-        <Loading label={t("loading")} />
+      <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <FamilyPageHeader title={t("title")} description={t("subtitle")} backHref={`/family/${encodeURIComponent(learnerId)}/iep`} backLabel={tc("backToPlan")} />
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <Loading label={t("loading")} />
+        </section>
       </div>
     );
   }
-  if (overviewResult.status === "error" && isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
+  if (overviewResult.status === "error" && isCanonicalNotEnabled(overviewResult.error)) {
+    return (
+      <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <FamilyPageHeader title={t("title")} description={t("subtitle")} backHref={`/family/${encodeURIComponent(learnerId)}/iep`} backLabel={tc("backToPlan")} />
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <NotEnabledState />
+        </section>
+      </div>
+    );
+  }
 
   const overview = overviewResult.status === "success" ? overviewResult.data : null;
   const consents = consentsResult.status === "success" ? (consentsResult.data ?? []) : [];
@@ -98,14 +113,20 @@ export function FamilySignature({ learnerId, viewer }: { learnerId: string; view
     // honestly nothing this account can see to sign.
     if (overviewResult.status === "error") {
       return (
-        <div className="p-7">
-          <ErrorState title={t("loadFailed")} onRetry={overviewResult.reload} />
+        <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+          <FamilyPageHeader title={t("title")} description={t("subtitle")} backHref={`/family/${encodeURIComponent(learnerId)}/iep`} backLabel={tc("backToPlan")} />
+          <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+            <ErrorState title={t("loadFailed")} onRetry={overviewResult.reload} />
+          </section>
         </div>
       );
     }
     return (
-      <div className="mx-auto max-w-[620px] p-5">
-        <EmptyState title={t("noVersionTitle")} body={t("noVersionBody")} />
+      <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <FamilyPageHeader title={t("title")} description={t("subtitle")} />
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <EmptyState title={t("noVersionTitle")} body={t("noVersionBody")} />
+        </section>
         <BackToPlanLink learnerId={learnerId} />
       </div>
     );
@@ -177,16 +198,19 @@ function SignatureLine({
 
   if (loadState === "loading") {
     return (
-      <div className="p-7">
-        <Loading label={t("loading")} />
+      <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <Loading label={t("loading")} />
+        </section>
       </div>
     );
   }
 
   if (loadState === "denied") {
     return (
-      <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
-        <Header t={t} learnerName={learnerName} versionNumber={versionNumber} />
+      <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
         <div role="status" className="rounded-lg border border-default bg-surface p-4">
           <h2 className="text-sm font-extrabold text-ink">{t("statusUnavailableTitle")}</h2>
           <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("statusUnavailableBody")}</p>
@@ -203,8 +227,11 @@ function SignatureLine({
 
   if (loadState === "error" || !status) {
     return (
-      <div className="p-7">
-        <ErrorState title={t("loadFailed")} body={loadMessage ?? undefined} onRetry={() => setReloadTick((n) => n + 1)} />
+      <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
+        <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+          <ErrorState title={t("loadFailed")} body={loadMessage ?? undefined} onRetry={() => setReloadTick((n) => n + 1)} />
+        </section>
       </div>
     );
   }
@@ -264,8 +291,10 @@ function SignatureLine({
   };
 
   return (
-    <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
-      <Header t={t} learnerName={learnerName} versionNumber={versionNumber} />
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-5 lg:col-span-8">
+      <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
 
       <p className="text-xs font-semibold text-muted">
         {t("bindingLine")} <span className="font-mono text-xs">{shortHash(status.contentHash)}</span>
@@ -318,10 +347,10 @@ function SignatureLine({
       )}
 
       {myLine && !myLine.signed && !recorded && (
-        <div className="rounded-lg border border-violet-300 bg-card p-4">
+      <div className="rounded-md border border-action bg-card p-5 sm:p-6">
           <div className="text-sm font-extrabold text-ink">
             {t("yourLine")}
-            <span className="ml-2 rounded-pill bg-violet-100 px-2 py-0.5 text-xs font-extrabold text-violet-800">
+            <span className="ml-2 rounded-sm bg-canvas-cool px-2 py-1 text-xs font-semibold text-ink">
               {viewer.name}
             </span>
           </div>
@@ -333,15 +362,15 @@ function SignatureLine({
                 type="button"
                 aria-pressed={!!aff[i]}
                 onClick={() => setAff((prev) => ({ ...prev, [i]: !prev[i] }))}
-                className="flex min-h-[48px] items-center gap-2.5 rounded-md px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                className="flex min-h-[48px] items-center gap-2.5 rounded-md px-1 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
                 <span
                   aria-hidden
                   className={`grid size-7 flex-none place-items-center rounded-md border-2 text-sm font-extrabold ${
-                    aff[i] ? "border-violet-600 bg-violet-600 text-white" : "border-[#D6CCBE] bg-card text-transparent"
+                    aff[i] ? "border-action bg-action text-action-fg" : "border-default bg-card text-transparent"
                   }`}
                 >
-                  ✓
+                  <Check className="size-4" aria-hidden />
                 </span>
                 <span className="text-sm font-bold leading-snug text-ink-2">{label}</span>
               </button>
@@ -355,7 +384,7 @@ function SignatureLine({
               <input
                 value={typedName}
                 onChange={(e) => setTypedName(e.target.value)}
-                className="w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
               />
             </label>
             {!affAll && <p className="mt-2 text-xs font-semibold text-muted">{t("affHint")}</p>}
@@ -363,7 +392,7 @@ function SignatureLine({
               type="button"
               disabled={busy || !affAll}
               onClick={() => void sign()}
-              className="mt-2.5 inline-flex min-h-[52px] items-center rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="mt-2.5 inline-flex min-h-[44px] items-center rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {busy ? t("signing") : t("signCta")}
             </button>
@@ -371,33 +400,37 @@ function SignatureLine({
         </div>
       )}
 
-      <p className="text-xs font-semibold leading-relaxed text-muted" role="note">
-        {t("consentSeparate")}
-      </p>
-      <BackToPlanLink learnerId={learnerId} />
+      </main>
+      <aside className="space-y-4 lg:col-span-4">
+        <p className="rounded-md border border-subtle bg-card p-5 text-xs font-semibold leading-relaxed text-muted" role="note">
+          {t("consentSeparate")}
+        </p>
+        <BackToPlanLink learnerId={learnerId} />
+      </aside>
+      </div>
     </div>
   );
 }
 
 function Header({
   t,
+  learnerId,
   learnerName,
   versionNumber,
 }: {
   t: ReturnType<typeof useTranslations>;
+  learnerId: string;
   learnerName: string | null;
   versionNumber: number | null;
 }) {
+  const tc = useTranslations("familyIep.decide.common");
   return (
-    <header>
-      <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-sm leading-relaxed text-muted">
-        {versionNumber !== null
-          ? t("subtitleVersion", { version: versionNumber })
-          : t("subtitle")}
-        {learnerName ? ` ${t("subtitleFor", { name: learnerName })}` : ""}
-      </p>
-    </header>
+    <FamilyPageHeader
+      title={t("title")}
+      description={`${versionNumber !== null ? t("subtitleVersion", { version: versionNumber }) : t("subtitle")}${learnerName ? ` ${t("subtitleFor", { name: learnerName })}` : ""}`}
+      backHref={`/family/${encodeURIComponent(learnerId)}/iep`}
+      backLabel={tc("backToPlan")}
+    />
   );
 }
 
@@ -406,7 +439,7 @@ function BackToPlanLink({ learnerId }: { learnerId: string }) {
   return (
     <Link
       href={`/family/${encodeURIComponent(learnerId)}/iep`}
-      className="inline-flex min-h-[44px] items-center self-start rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+      className="inline-flex min-h-[44px] items-center self-start rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
     >
       {t("backToPlan")}
     </Link>

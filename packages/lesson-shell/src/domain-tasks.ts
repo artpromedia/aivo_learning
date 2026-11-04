@@ -6,6 +6,11 @@
  * `answer.domainResponse = {schema, value}` — never graded client-side.
  */
 import { z } from "zod";
+import {
+  WHOLE_LEARNER_PAYLOAD_SCHEMAS,
+  WHOLE_LEARNER_SCHEMAS,
+  WHOLE_LEARNER_UNSCORED,
+} from "./whole-learner/schemas.js";
 import { sentencePayloadSchema, tensePayloadSchema, wordProblemPayloadSchema } from "./task-support/schemas.js";
 
 export const DOMAIN_TASK_SCHEMAS = [
@@ -40,7 +45,8 @@ export const DOMAIN_TASK_SCHEMAS = [
   "LANG-SENT@v1",
   "LANG-TENSE@v1",
 ] as const;
-export type DomainTaskSchema = (typeof DOMAIN_TASK_SCHEMAS)[number];
+export const ALL_DOMAIN_TASK_SCHEMAS = [...DOMAIN_TASK_SCHEMAS, ...WHOLE_LEARNER_SCHEMAS] as const;
+export type DomainTaskSchema = (typeof ALL_DOMAIN_TASK_SCHEMAS)[number];
 
 const base = z.object({
   /** The measured construct this task claims to observe. */
@@ -53,6 +59,7 @@ const base = z.object({
 
 /** Per-schema payload contracts. Loose where the runtime is the author. */
 const payloads: Record<DomainTaskSchema, z.ZodTypeAny> = {
+  ...WHOLE_LEARNER_PAYLOAD_SCHEMAS,
   "NOVA-RATIO@v1": z.object({
     rows: z.array(z.object({ cells: z.array(z.union([z.string(), z.number(), z.null()])) })).min(1),
     prompt: z.string().optional(),
@@ -110,11 +117,17 @@ const payloads: Record<DomainTaskSchema, z.ZodTypeAny> = {
 };
 
 export const domainTaskSchema = (schema: DomainTaskSchema) =>
-  base.extend({ schema: z.literal(schema), payload: payloads[schema] });
+  base.extend({
+    schema: z.literal(schema),
+    payload: payloads[schema],
+    scored: (WHOLE_LEARNER_UNSCORED as readonly string[]).includes(schema)
+      ? z.literal(false)
+      : z.boolean(),
+  });
 
 export const domainTaskUnionSchema = z.discriminatedUnion(
   "schema",
-  DOMAIN_TASK_SCHEMAS.map((s) => domainTaskSchema(s)) as unknown as [
+  ALL_DOMAIN_TASK_SCHEMAS.map((s) => domainTaskSchema(s)) as unknown as [
     z.ZodDiscriminatedUnionOption<"schema">,
     ...z.ZodDiscriminatedUnionOption<"schema">[],
   ],

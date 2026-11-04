@@ -122,11 +122,13 @@ export {
   SCENE_TUTORS,
   sceneAnswerSchema,
   sceneBandActivitySchema,
+  sceneScienceActivitySchema,
   sceneSpecSchema,
   validateSceneSpec,
   type SceneAnswer,
   type SceneBand,
   type SceneBandActivity,
+  type SceneScienceActivity,
   type SceneCard,
   type SceneCode,
   type ScenePad,
@@ -145,6 +147,9 @@ export {
 export {
   ALL_TUTORS_SCENES,
   BAND_SCENES,
+  P5_SCIENCE_SCENES,
+  P7_SCENES,
+  LITERACY_SCENES,
   SEED_SCENES,
   findFallbackScene,
   getSeedScene,
@@ -167,6 +172,7 @@ export {
 export {
   DEFAULT_CODE_GRID,
   codeGridOf,
+  evaluateAssignmentsByKey,
   evaluateSceneAnswer,
   expandedSources,
   expandedZones,
@@ -180,6 +186,31 @@ export {
   type SceneResponse,
   type SceneVerdict,
 } from "./scene-answer.js";
+
+export {
+  P4_ACTIVITY_KINDS,
+  p4ConfigSchemas,
+  atomBalance,
+  circuitState,
+  deriveBandValues,
+  designEvaluate,
+  fairTestCheck,
+  isP4ActivityKind,
+  initialBandConfig,
+  labelDiagramValues,
+  leverTorque,
+  linkDiagramValues,
+  moonPhase,
+  netForce,
+  observeValues,
+  particleState,
+  punnettCells,
+  waveValues,
+  type P4ActivityKind,
+  type P4BandConfig,
+} from "./science-engine.js";
+
+export { P4_SCIENCE_SCENES } from "./scenes/index.js";
 
 // C03: the explicit learner-client scene contract (stimulus + affordances,
 // no scoring key) and its projection. Server code grades from `SceneSpec`;
@@ -208,3 +239,23 @@ export {
   scienceKFall2026,
   codingK2Fall2026,
 } from "./seeds/index.js";
+
+export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+export * from "./math-workbench.js";
+export * from "./scenes/math-workbenches.js";
+export * from "./nova-math.js";
+export * from "./nova-board.js";
+export * from "./nova-diagram.js";
+export * from "./nova-exemplars.js";
+export {
+  DOMAIN_TASK_GALLERY_FIXTURES,
+  GALLERY_CARD_PATTERN_IDS,
+  GALLERY_CARD_SKILL_IDS,
+  P4_PATTERN_GALLERY_FIXTURES,
+  SCIENCE_GALLERY_FIXTURES,
+  LITERACY_GALLERY_FIXTURES,
+} from "./pattern-gallery-fixtures.js";
+export { P5_SCIENCE_SKILL_GAPS } from "./scenes/science912.js";
+export * from "./p7-activities.js";
+export * from "./whole-learner-exemplars.js";
+export * from "./whole-learner-coverage.js";

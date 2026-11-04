@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
 import { stepSchema, type Step } from "@aivo/lesson-shell";
+import { SCORER_VERSION } from "../src/services/domain-scorers.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
@@ -176,7 +177,7 @@ test("banked CHR-SEQ via /answer: the keyed order is correct, earns mastery, per
   assert.equal(rows.length, 1);
   assert.equal(rows[0].result, "correct");
   assert.equal(rows[0].itemId, item.id);
-  assert.equal(rows[0].scorerVersion, "domain-scorer@v1");
+  assert.equal(rows[0].scorerVersion, SCORER_VERSION);
   // The full submitted envelope is kept for audit.
   assert.deepEqual(rows[0].response, envelope);
 

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AlertTriangle, Check, Info } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { SentenceWithTime } from "./LocalTime";
 
@@ -128,7 +129,7 @@ export function AcknowledgeNotice({
         data-testid="safety-notice-ack-done"
       >
         <p className="font-bold">
-          <span aria-hidden="true">✓ </span>
+          <Check className="mr-1 inline size-4" aria-hidden />
           {labels.done}
         </p>
         {/* The server's own timestamp — the only thing that makes this "done".
@@ -153,15 +154,15 @@ export function AcknowledgeNotice({
           id={alertId}
           role="alert"
           tabIndex={-1}
-          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
           data-testid={signedOut ? "safety-notice-ack-signed-out" : phase.kind === "gone" ? "safety-notice-ack-gone" : "safety-notice-ack-nothing"}
         >
-          <span aria-hidden="true">ⓘ </span>
+          <Info className="mr-1 inline size-4" aria-hidden />
           {signedOut ? labels.signedOut : phase.kind === "gone" ? labels.gone : labels.nothing}
         </p>
         <a
           href={signedOut ? signInHref : homeHref}
-          className="inline-block min-h-[44px] py-2.5 text-sm font-extrabold text-primary underline-offset-2 hover:underline"
+          className="inline-block min-h-[44px] py-2.5 text-sm font-extrabold text-action underline-offset-2 hover:underline"
           data-testid={signedOut ? "safety-notice-ack-sign-in" : undefined}
         >
           {signedOut ? labels.signIn : labels.backHome}
@@ -189,7 +190,7 @@ export function AcknowledgeNotice({
       </Button>
       {phase.kind === "failed" && (
         <p id={alertId} role="alert" className="text-sm font-bold text-error" data-testid="safety-notice-ack-failed">
-          <span aria-hidden="true">⚠ </span>
+          <AlertTriangle className="mr-1 inline size-4" aria-hidden />
           {labels.failed}
         </p>
       )}

@@ -342,7 +342,7 @@ export function VoiceExperience({
                   {goal.nextStep?.value ? <p className="mt-2 text-sm text-primary">{t("voice.nextStep", { step: goal.nextStep.value })}</p> : null}
                   {goal.workloadFit === "exceeds_capacity" ? <p className="mt-2 text-sm font-semibold text-amber-800">{t("voice.overBudget")}</p> : null}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {goal.status !== "withdrawn" ? <Button className="min-h-11" size="sm" variant="secondary" onClick={() => { setEditingGoal(goal.id); setEditText(expressionText(goal.statement)); }}>{t("voice.changeWords")}</Button> : null}
+                    {goal.status !== "withdrawn" ? <Button className="min-h-12" size="sm" variant="secondary" onClick={() => { setEditingGoal(goal.id); setEditText(expressionText(goal.statement)); }}>{t("voice.changeWords")}</Button> : null}
                   </div>
                 </>
               )}
@@ -363,7 +363,7 @@ export function VoiceExperience({
             <textarea className="mt-1 min-h-20 w-full rounded-input border border-default p-3 font-normal" value={goalText} onChange={(event) => { setGoalText(event.target.value); setPendingGoalKey(null); }} />
           </label>
           <label className="mt-3 block text-sm font-bold" htmlFor="voice-minutes-per-week">{t("voice.minutesPerWeek")}
-            <input id="voice-minutes-per-week" className="mt-1 min-h-11 w-full rounded-input border border-default px-3 font-normal" type="number" min="1" max="1200"
+            <input id="voice-minutes-per-week" className="mt-1 min-h-12 w-full rounded-input border border-default px-3 font-normal" type="number" min="1" max="1200"
               value={minutesPerWeek} onChange={(event) => { setMinutesPerWeek(event.target.value); setPendingGoalKey(null); }} />
           </label>
           {objectiveId ? <p className="mt-2 text-xs text-muted">{t("voice.goalConnectObjective", { objective: objectiveLabel ?? t("voice.selectedObjective") })}</p> : null}
@@ -371,7 +371,7 @@ export function VoiceExperience({
           {workloadChoices.length ? (
             <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("voice.overBudget")}>
               {workloadChoices.map((option) => (
-                <Button key={option} className="min-h-11" size="sm" variant="secondary" onClick={() => {
+                <Button key={option} className="min-h-12" size="sm" variant="secondary" onClick={() => {
                   setPendingGoalKey(null);
                   if (option === "reduce_minutes") setReduceMinutes(true);
                   else void createGoal(option);
@@ -379,7 +379,7 @@ export function VoiceExperience({
               ))}
             </div>
           ) : null}
-          <Button className="mt-3 min-h-11" disabled={!choice} onClick={() => void createGoal(reduceMinutes ? "reduce_minutes" : undefined)}>{t("voice.addGoal")}</Button>
+          <Button className="mt-3 min-h-12" disabled={!choice} onClick={() => void createGoal(reduceMinutes ? "reduce_minutes" : undefined)}>{t("voice.addGoal")}</Button>
         </fieldset>
       </Card>
 
@@ -394,7 +394,7 @@ export function VoiceExperience({
               <h3 className="font-bold text-ink">{t(`voice.cardFields.${field === "helpfulSupport" ? "helpfulSupport" : field}`)}</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {fields[field].map((chip, index) => (
-                    <li key={`${chip}-${index}`} className="flex min-h-11 items-center gap-2 rounded-full bg-surface px-3 text-sm">
+                    <li key={`${chip}-${index}`} className="flex min-h-12 items-center gap-2 rounded-full bg-surface px-3 text-sm">
                     {chip}
                     <button type="button" aria-label={t("voice.removeChip", { chip })} className="grid size-11 place-items-center rounded-full font-bold focus-visible:ring-2 focus-visible:ring-primary"
                       onClick={() => { setFields({ ...fields, [field]: fields[field].filter((_, i) => i !== index) }); setCardDirty(true); setPreview(null); setPendingCardKey(null); setPendingShareKey(null); }}>×</button>
@@ -403,16 +403,16 @@ export function VoiceExperience({
               </ul>
               <div className="mt-2 flex gap-2">
                 <label className="sr-only" htmlFor={`support-${field}`}>{t("voice.addToField", { field: t(`voice.cardFields.${field === "helpfulSupport" ? "helpfulSupport" : field}`) })}</label>
-                <input id={`support-${field}`} className="min-h-11 min-w-0 flex-1 rounded-input border border-default px-3" value={fieldDraft[field]}
+                <input id={`support-${field}`} className="min-h-12 min-w-0 flex-1 rounded-input border border-default px-3" value={fieldDraft[field]}
                   onChange={(event) => setFieldDraft({ ...fieldDraft, [field]: event.target.value })} />
-                <Button className="min-h-11" size="sm" variant="secondary" onClick={() => addCardChip(field)}>{t("voice.add")}</Button>
+                <Button className="min-h-12" size="sm" variant="secondary" onClick={() => addCardChip(field)}>{t("voice.add")}</Button>
               </div>
             </section>
           ))}
         </div>
-        <Button className="mt-4 min-h-11" onClick={() => void saveCard()}>{t("voice.saveCard")}</Button>
+        <Button className="mt-4 min-h-12" onClick={() => void saveCard()}>{t("voice.saveCard")}</Button>
         <label className="mt-4 block text-sm font-bold">{t("voice.chooseAudience")}
-          <select className="mt-1 min-h-11 w-full rounded-input border border-default bg-card px-3" value={selectedAudience} onChange={(event) => {
+          <select className="mt-1 min-h-12 w-full rounded-input border border-default bg-card px-3" value={selectedAudience} onChange={(event) => {
             setSelectedAudience(event.target.value as VoiceShareAudience | "");
             setPreview(null);
             setPendingShareKey(null);
@@ -421,7 +421,7 @@ export function VoiceExperience({
             {audiences.map((audience) => <option key={audience} value={audience}>{t(`supportRequests.audiences.${audience}`)}</option>)}
           </select>
         </label>
-        <Button className="mt-3 min-h-11" variant="secondary" disabled={!selectedAudience} onClick={() => void previewCard()}>{t("voice.previewBeforeSharing")}</Button>
+        <Button className="mt-3 min-h-12" variant="secondary" disabled={!selectedAudience} onClick={() => void previewCard()}>{t("voice.previewBeforeSharing")}</Button>
         {previewMatchesSelection && preview ? (
           <section className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4" aria-label={t("voice.cardPreview")}>
             <h3 className="font-bold text-ink">{t("voice.previewAudience", { audience: preview.audience.map((item) => item.displayName).join(", ") || t("voice.chosenPerson") })}</h3>
@@ -443,7 +443,7 @@ export function VoiceExperience({
             {preview.policyNotice.notice ? <p className="mt-3 text-sm">{preview.policyNotice.notice}</p> : null}
           </section>
         ) : null}
-        {selectedAudience ? <Button className="mt-3 min-h-11" disabled={!previewMatchesSelection || !preview?.audienceAvailable} onClick={() => void shareCard()}>{t("voice.shareCard")}</Button> : null}
+        {selectedAudience ? <Button className="mt-3 min-h-12" disabled={!previewMatchesSelection || !preview?.audienceAvailable} onClick={() => void shareCard()}>{t("voice.shareCard")}</Button> : null}
         {policyMessage ? <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{policyMessage}</p> : null}
         {card.shares?.length ? (
           <section className="mt-5">
@@ -452,7 +452,7 @@ export function VoiceExperience({
               {card.shares.map((share) => (
                 <li key={share.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-subtle p-3">
                   <span className="text-sm">{t(`supportRequests.audiences.${share.audience}`)} · {t(`voice.shareStates.${share.status === "revoked" ? "revoked" : share.ackStatus === "pending" ? "sent" : share.ackStatus}`)}</span>
-                  {share.status === "active" ? <Button className="min-h-11" size="sm" variant="ghost" onClick={async () => {
+                  {share.status === "active" ? <Button className="min-h-12" size="sm" variant="ghost" onClick={async () => {
                     const result = await revokeLearnerVoiceShare(share.id);
                     if (result.status === "success") void reload();
                   }}>{t("voice.revoke")}</Button> : null}
@@ -463,7 +463,7 @@ export function VoiceExperience({
         ) : null}
       </Card>
       {notice ? <p role="status" className="text-sm font-semibold text-muted">{notice}</p> : null}
-      <Link href="/learner/work" className="inline-flex min-h-11 items-center font-bold text-primary underline">{t("voice.backToWork")}</Link>
+      <Link href="/learner/work" className="inline-flex min-h-12 items-center font-bold text-primary underline">{t("voice.backToWork")}</Link>
     </main>
   );
 }

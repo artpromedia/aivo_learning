@@ -8,7 +8,7 @@
  * and nothing grades client-side.
  */
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet, AccessibilityInfo } from "react-native";
+import { View, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
 import type {
   SentencePayload,
   SentenceToken,
@@ -20,6 +20,8 @@ import type {
   WordProblemPayload,
 } from "@aivo/lesson-shell";
 import type { DomainTaskCtx } from "./lessonShellDomain";
+import { ChoiceTiles, DomainText as Text, DomainTextArea, DomainTextField, DomainTextInput as TextInput, useDomainRegister } from "./lessonShellDomainKit";
+import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { C as TC } from "@mobile/theme";
 import {
   bindingOf,
@@ -74,6 +76,8 @@ function Btn({ label, onPress, disabled, testID, primary, selected, a11yLabel, r
   label: string; onPress: () => void; disabled?: boolean; testID?: string; primary?: boolean; selected?: boolean; a11yLabel?: string; role?: "button" | "radio" | "checkbox";
 }) {
   const r = role ?? "button";
+  const register = useDomainRegister();
+  const target = NATIVE_TOKENS.register[register].target;
   return (
     <Pressable
       testID={testID}
@@ -82,7 +86,7 @@ function Btn({ label, onPress, disabled, testID, primary, selected, a11yLabel, r
       accessibilityState={{ disabled: Boolean(disabled), ...(r !== "button" ? { checked: Boolean(selected) } : {}) }}
       disabled={disabled}
       onPress={onPress}
-      style={[primary ? s.btn : selected ? s.chipOn : s.chip, disabled && s.dim]}
+      style={[{ minHeight: target, minWidth: target }, primary ? s.btn : selected ? s.chipOn : s.chip, disabled && s.dim]}
     >
       <Text style={primary ? s.btnTxt : selected ? s.chipOnTxt : s.chipTxt}>
         {r === "checkbox" ? (selected ? "☑ " : "☐ ") : ""}
@@ -283,13 +287,14 @@ function Choices({ legend, options, value, onChange, testID }: {
   legend: string; options: ReadonlyArray<{ id: string; text: string }>; value: string | undefined; onChange: (id: string) => void; testID: string;
 }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={legend} testID={testID}>
-      <Text style={s.label}>{legend}</Text>
-      <View style={s.col}>
-        {options.map((o) => (
-          <Btn key={o.id} testID={`${testID}-${o.id}`} role="radio" selected={value === o.id} label={o.text} onPress={() => onChange(o.id)} />
-        ))}
-      </View>
+    <View testID={testID}>
+      <ChoiceTiles
+        legend={legend}
+        options={options.map((option) => ({ value: option.id, label: option.text }))}
+        value={value ?? ""}
+        testIDPrefix={testID}
+        onChange={(next) => onChange(typeof next === "string" ? next : next[0] ?? "")}
+      />
     </View>
   );
 }
@@ -297,21 +302,17 @@ function Choices({ legend, options, value, onChange, testID }: {
 function Field({ label, value, onChange, numeric, multiline, editable, testID }: {
   label: string; value: string; onChange: (v: string) => void; numeric?: boolean; multiline?: boolean; editable?: boolean; testID?: string;
 }) {
-  return (
-    <View>
-      <Text style={s.label}>{label}</Text>
-      <TextInput
-        testID={testID}
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChange}
-        keyboardType={numeric ? "decimal-pad" : "default"}
-        multiline={multiline}
-        editable={editable ?? true}
-        style={[s.input, multiline && s.ta, editable === false && s.dim]}
-      />
-    </View>
-  );
+  const props = {
+    testID,
+    label,
+    accessibilityLabel: label,
+    value,
+    onChangeText: onChange,
+    keyboardType: numeric ? "decimal-pad" as const : "default" as const,
+    editable: editable ?? true,
+    style: [s.input, multiline && s.ta, editable === false && s.dim],
+  };
+  return multiline ? <DomainTextArea {...props} /> : <DomainTextField {...props} />;
 }
 
 /* ---------------- NOVA-WP@v1 ---------------- */
@@ -669,28 +670,28 @@ function LanguageWorkspace({ ctx, t, task }: { ctx: DomainTaskCtx; t: T; task: T
 const s = StyleSheet.create({
   card: { borderRadius: 12, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.slateSurface, padding: 14, gap: 6 },
   original: { borderRadius: 10, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: TC.card, padding: 10, gap: 4 },
-  problem: { fontSize: 15, fontWeight: "700", color: TC.warmInk, marginTop: 4 },
+  problem: { fontWeight: "700", color: TC.warmInk, marginTop: 4 },
   mark: { backgroundColor: TC.warnWashAmber, textDecorationLine: "underline", textDecorationStyle: "dotted" },
   strong: { fontWeight: "800" },
-  prompt: { fontSize: 14, fontWeight: "800", color: TC.warmInk, marginTop: 6 },
-  body: { fontSize: 13, color: TC.slateInk2 },
-  note: { fontSize: 12, fontWeight: "700", color: TC.warmInkSoft, marginTop: 4 },
-  label: { fontSize: 12, fontWeight: "700", color: TC.warmInkSoft, marginTop: 8 },
+  prompt: { fontWeight: "800", color: TC.warmInk, marginTop: 6 },
+  body: { color: TC.slateInk2 },
+  note: { fontWeight: "700", color: TC.warmInkSoft, marginTop: 4 },
+  label: { fontWeight: "700", color: TC.warmInkSoft, marginTop: 8 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6, alignItems: "center" },
   col: { gap: 6, marginTop: 4 },
-  line: { minHeight: 48, borderWidth: 1, borderStyle: "dashed", borderColor: TC.slateBorderStrong, borderRadius: 10, backgroundColor: TC.card, padding: 6 },
-  input: { borderWidth: 1, borderColor: TC.slateBorderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: TC.card, color: TC.warmInk, minHeight: 44 },
-  ta: { minHeight: 56, textAlignVertical: "top" },
+  line: { borderWidth: 1, borderStyle: "dashed", borderColor: TC.slateBorderStrong, borderRadius: 10, backgroundColor: TC.card, padding: 6 },
+  input: { borderWidth: 1, borderColor: TC.slateBorderStrong, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: TC.card, color: TC.warmInk },
+  ta: { textAlignVertical: "top" },
   slot: { minWidth: 110 },
-  btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: TC.slateInkMid, paddingHorizontal: 16, paddingVertical: 10, minHeight: 44, justifyContent: "center" },
-  btnTxt: { color: TC.white, fontWeight: "800", fontSize: 13 },
-  chip: { borderRadius: 10, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: TC.card, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: "center" },
-  chipTxt: { fontSize: 14, fontWeight: "700", color: TC.slateInk2 },
-  chipOn: { borderRadius: 10, borderWidth: 2, borderColor: TC.slateInkMid, backgroundColor: TC.slateInkMid, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, justifyContent: "center" },
-  chipOnTxt: { fontSize: 14, fontWeight: "800", color: TC.white },
-  pill: { borderRadius: 999, backgroundColor: TC.slateBorder, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: "800", color: TC.slateInk2 },
-  pillOn: { borderRadius: 999, backgroundColor: TC.slateInkMid, paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, fontWeight: "800", color: TC.white },
-  support: { marginTop: 6, borderRadius: 8, backgroundColor: TC.infoWashSky, padding: 8, fontSize: 13, color: TC.infoInkSky },
+  btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: TC.slateInkMid, paddingHorizontal: 16, paddingVertical: 10, justifyContent: "center" },
+  btnTxt: { color: TC.white, fontWeight: "800", },
+  chip: { borderRadius: 10, borderWidth: 1, borderColor: TC.slateBorderStrong, backgroundColor: TC.card, paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
+  chipTxt: { fontWeight: "700", color: TC.slateInk2 },
+  chipOn: { borderRadius: 10, borderWidth: 2, borderColor: TC.slateInkMid, backgroundColor: TC.slateInkMid, paddingHorizontal: 12, paddingVertical: 8, justifyContent: "center" },
+  chipOnTxt: { fontWeight: "800", color: TC.white },
+  pill: { borderRadius: 999, backgroundColor: TC.slateBorder, paddingHorizontal: 10, paddingVertical: 4, fontWeight: "800", color: TC.slateInk2 },
+  pillOn: { borderRadius: 999, backgroundColor: TC.slateInkMid, paddingHorizontal: 10, paddingVertical: 4, fontWeight: "800", color: TC.white },
+  support: { marginTop: 6, borderRadius: 8, backgroundColor: TC.infoWashSky, padding: 8, color: TC.infoInkSky },
   receipt: { marginTop: 8, borderRadius: 10, borderWidth: 1, borderColor: TC.slateBorder, backgroundColor: TC.card, padding: 10, gap: 4 },
   dim: { opacity: 0.45 },
 });

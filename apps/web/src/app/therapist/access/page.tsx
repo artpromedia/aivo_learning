@@ -14,6 +14,7 @@ import {
 import { TherapistContextSwitcher } from "@/components/therapist/TherapistContextSwitcher";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
 export default function TherapistAccessPage() {
   const t = useTranslations("therapist.access");
@@ -68,20 +69,43 @@ export default function TherapistAccessPage() {
   }, []);
 
   if (status === "loading" || selectionLoading) {
-    return <Loading label={tc("states.loading")} card />;
+    return (
+      <CarePage>
+        <CarePageHeader
+          title={requestedLearnerId
+            ? `${t("reviewAccess")} · ${nameFor(requestedLearnerId) ?? tc("nameUnavailable")}`
+            : "Your access"}
+          description="How you came to see each learner, and which permissions apply."
+        />
+        <Loading label={tc("states.loading")} card />
+      </CarePage>
+    );
   }
   if (status === "error") {
     return (
-      <ErrorState
-        title={tc("states.errorTitle")}
-        onRetry={reload}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-      />
+      <CarePage>
+        <CarePageHeader
+          title={requestedLearnerId
+            ? `${t("reviewAccess")} · ${nameFor(requestedLearnerId) ?? tc("nameUnavailable")}`
+            : "Your access"}
+          description="How you came to see each learner, and which permissions apply."
+        />
+        <ErrorState
+          title={tc("states.errorTitle")}
+          onRetry={reload}
+          retryLabel={tc("actions.tryAgain")}
+          helpLabel={tc("actions.getHelp")}
+        />
+      </CarePage>
     );
   }
   if (status === "ready" && scope.learners.length === 0 && !requestedLearnerId) {
-    return <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />;
+    return (
+      <CarePage>
+        <CarePageHeader title="Your access" description="How you came to see each learner, and which permissions apply." />
+        <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
+      </CarePage>
+    );
   }
 
   const grants = (effective?.grants ?? []).filter(
@@ -91,21 +115,16 @@ export default function TherapistAccessPage() {
   const visibleGrants = requestedGrantId ? (requestedRecord?.grant ? [requestedRecord.grant] : []) : grants;
 
   return (
-    <div>
+    <CarePage>
       <TherapistContextSwitcher onContextChange={exactRoute.clearExactRoute} />
-      <h1 className="font-heading text-2xl font-bold text-ink">
-        {requestedLearnerId
+      <CarePageHeader
+        title={requestedLearnerId
           ? `${t("reviewAccess")} · ${nameFor(requestedLearnerId) ?? tc("nameUnavailable")}`
           : "Your access"}
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        How you came to see each learner, and which permissions apply.
-      </p>
+        description="How you came to see each learner, and which permissions apply."
+      />
 
-      <section className="mt-6">
-        <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
-          <ShieldCheck className="size-4" aria-hidden /> Active relationships
-        </div>
+      <CareSection title="Active relationships" icon={<ShieldCheck className="size-4" />}>
         {requestedGrantId ? (
           requestedRecord?.loading || !requestedRecord ? (
             <Loading label={tc("states.loading")} card={false} />
@@ -122,7 +141,7 @@ export default function TherapistAccessPage() {
           ) : (
             <div className="rounded-lg border border-default bg-card p-4 text-sm text-muted">
               <p>{requestedRecord.ended ? t("recordEnded") : t("recordUnavailable")}</p>
-              <Link href="/therapist/access" className="mt-2 inline-block font-bold text-primary">{t("reviewAccess")}</Link>
+              <Link href="/therapist/access" className="mt-2 inline-block font-bold text-action">{t("reviewAccess")}</Link>
             </div>
           )
         ) : visibleGrants.length === 0 ? (
@@ -147,12 +166,12 @@ export default function TherapistAccessPage() {
                   </div>
                   <span
                     className={
-                      "rounded-full px-2 py-0.5 text-xs font-extrabold uppercase " +
+                      "inline-flex rounded-sm border px-2 py-1 text-xs font-bold " +
                       (g.status === "ACCEPTED"
-                        ? "bg-emerald-50 text-emerald-700"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                         : g.status === "SUSPENDED"
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-rose-50 text-rose-700")
+                          ? "border-amber-200 bg-amber-50 text-amber-700"
+                          : "border-default bg-surface text-ink-2")
                     }
                   >
                     {g.status}
@@ -167,14 +186,11 @@ export default function TherapistAccessPage() {
             ))}
           </ul>
         )}
-      </section>
+      </CareSection>
 
-      <section className="mt-8">
-        <div className="mb-3  font-extrabold uppercase tracking-[0.08em] text-muted">
-          Pending invitations
-        </div>
+      <CareSection title="Pending invitations">
         {loadingInvites ? (
-          <Loading label="…" card={false} />
+          <Loading label={tc("states.loading")} card={false} />
         ) : invitesFailed ? (
           <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-700">
             {t("invitationsLoadError")}
@@ -196,7 +212,7 @@ export default function TherapistAccessPage() {
                 <div className="mt-3 flex gap-2">
                   <button
                     disabled={busy === inv.id}
-                    className="rounded-md bg-primary px-3 py-1.5  font-extrabold text-white"
+                    className="rounded-md bg-action px-3 py-1.5  font-extrabold text-white"
                     onClick={async () => {
                       // Token-less accept: family-svc verifies server-side that
                       // this signed-in session's (verified) email is the invited
@@ -249,7 +265,7 @@ export default function TherapistAccessPage() {
             {acceptError}
           </div>
         )}
-      </section>
-    </div>
+      </CareSection>
+    </CarePage>
   );
 }

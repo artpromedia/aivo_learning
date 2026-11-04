@@ -30,6 +30,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { isTutorKey } from "@aivo/billing-entitlements";
+import { normalizeExtendedGradeBand, parseGradeSpan } from "@aivo/scoring";
 import { getTutorDefinition } from "../modes/registry.js";
 import { resolveAgenticAvailability } from "../agent/agentic-availability.js";
 import {
@@ -65,6 +66,27 @@ interface AvailabilityResponse {
   tools: Array<{ toolId: string; state: ToolState; reason?: string }>;
   session?: { state: SessionState; detail?: Record<string, unknown> };
   asOf: string;
+}
+
+// Learner profiles carry the parent-facing band codes (PARENT_LEARNER_GRADE_BANDS:
+// preK, k2, g35, g68, g912); tutors declare single grades.
+const LEARNER_BAND_SPANS: Readonly<Record<string, string>> = {
+  k2: "K-2",
+  g35: "3-5",
+  g68: "6-8",
+  g912: "9-12",
+};
+
+/** The tutor's declared grades that a requested grade or band code covers, lowest first. */
+export function declaredGradesInBand(requested: string, declared: readonly string[]): string[] {
+  const single = normalizeExtendedGradeBand(requested);
+  if (single) return declared.includes(single) ? [single] : [];
+  const span = LEARNER_BAND_SPANS[requested.toLowerCase()];
+  const bounds = span ? parseGradeSpan(span) : null;
+  if (!bounds) return [];
+  const grades: string[] = [];
+  for (let i = bounds.lo; i <= bounds.hi; i++) grades.push(i === 0 ? "K" : String(i));
+  return grades.filter((g) => declared.includes(g));
 }
 
 export function registerTutorAvailabilityRoutes(app: FastifyInstance, db: any): void {
@@ -104,7 +126,8 @@ export function registerTutorAvailabilityRoutes(app: FastifyInstance, db: any): 
 
       // ── Content (the planner's own resolver — B02 authority). ───────────
       let content: AvailabilityResponse["content"];
-      if (gradeBand && !def.gradeBands.includes(gradeBand as never)) {
+      const coveredGrades = gradeBand ? declaredGradesInBand(gradeBand, def.gradeBands) : [];
+      if (gradeBand && coveredGrades.length === 0) {
         content = { state: "unsupported_band", sources: [] };
       } else {
         try {
@@ -113,7 +136,7 @@ export function registerTutorAvailabilityRoutes(app: FastifyInstance, db: any): 
             learnerTenantId,
             tutorKey,
             undefined,
-            gradeBand,
+            coveredGrades[0],
           );
           const real = candidates.filter((c) => c.source !== "starter");
           content =

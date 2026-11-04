@@ -94,8 +94,8 @@ describe("AcknowledgeNotice", () => {
     expect(at).not.toContain("{when}");
     expect(at).toMatch(/^Recorded .+\.$/);
     expect(at).toContain("2026");
-    // Glyph + word, never colour alone.
-    expect(done.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe("✓");
+    // Decorative icon + word, never colour alone.
+    expect(done.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     expect(button()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -150,7 +150,7 @@ describe("AcknowledgeNotice", () => {
     const alert = q('[data-testid="safety-notice-ack-failed"]')!;
     expect(alert.getAttribute("role")).toBe("alert");
     expect(alert.textContent).toContain(labels.failed);
-    expect(alert.querySelector('[aria-hidden="true"]')?.textContent?.trim()).toBe("⚠");
+    expect(alert.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
     const retry = button()!;
     expect(document.activeElement).toBe(retry);
     expect(retry.hasAttribute("disabled")).toBe(false);

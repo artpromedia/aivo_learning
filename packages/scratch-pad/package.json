@@ -18,6 +18,9 @@
     "dist",
     "package.json"
   ],
+  "dependencies": {
+    "@aivo/learner-ui": "workspace:*"
+  },
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",

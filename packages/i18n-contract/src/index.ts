@@ -1165,6 +1165,22 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // "Exceptions" (oversight.class.titleNamed) are the correct French words.
   "Corrections",
   "Exceptions · {name}",
+  // Math notation in P3 lesson prompts, worked examples, and proof statements
+  // is language-neutral; precedent: "K–5".
+  "2x + 3 = x + 7; x = ?",
+  "2x + 1 = x + 4 → x = 3",
+  "a · f(b(x − h)) + k",
+  "f(x) = x²; f(2) = 4",
+  "a = 3, b = 4; c = ?",
+  "P = 2 / 6 = ?",
+  "P = 1 / 2 = 0.5",
+  "sin(90°) = ?",
+  "sin(0°) = 0; cos(0°) = 1",
+  "△ABC ≅ △ADC",
+  "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
+  "AB = AD; ∠BAC = ∠DAC",
+  "AC = AC",
+  "AC",
 ];
 
 /* ============================================================================

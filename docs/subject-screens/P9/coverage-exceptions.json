@@ -1,0 +1,1442 @@
+{
+  "rows": [
+    {
+      "subject": "Math",
+      "subDomain": "Calculus (DEFERRED - owner decision)",
+      "band": "9 to 12",
+      "reason": "Calculus is deferred; this row does not claim implemented coverage.",
+      "decidedBy": "owner decision (final): calculus and AP statistics deferred",
+      "date": "2026-11-03",
+      "reviewBy": "2027-08-01"
+    },
+    {
+      "subject": "Math",
+      "subDomain": "AP Statistics (DEFERRED - owner decision)",
+      "band": "9 to 12",
+      "reason": "AP Statistics is deferred; this row does not claim implemented coverage.",
+      "decidedBy": "owner decision (final): calculus and AP statistics deferred",
+      "date": "2026-11-03",
+      "reviewBy": "2027-08-01"
+    },
+    {
+      "subject": "PE and health",
+      "subDomain": "Fitness",
+      "band": "Pre-K to 2",
+      "reason": "The P8 VIG-PLAN exemplar begins at later bands; no age-appropriate fitness planner is implemented for this row.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "PE and health",
+      "subDomain": "Fitness",
+      "band": "3 to 5",
+      "reason": "The P8 VIG-PLAN exemplar begins at later bands; no age-appropriate fitness planner is implemented for this row.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Articulation and phonology",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Articulation and phonology",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Articulation and phonology",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Articulation and phonology",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Receptive language",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Receptive language",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Receptive language",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Receptive language",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Expressive language",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Expressive language",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Fluency",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Fluency",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Fluency",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Fluency",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Voice",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Voice",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Voice",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Voice",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Pragmatics and social communication",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Pragmatics and social communication",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Speech",
+      "subDomain": "Pragmatics and social communication",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "History",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "History",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "History",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "History",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Geography within social studies",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Maps and spatial thinking",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Maps and spatial thinking",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Maps and spatial thinking",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Maps and spatial thinking",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Places and regions",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Places and regions",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Places and regions",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Human systems",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Human systems",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Human systems",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Human systems",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Environment and society",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Environment and society",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Environment and society",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Environment and society",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Uses of geography",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Uses of geography",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Uses of geography",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Uses of geography",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Then-and-now",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Then-and-now",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Three-step timeline",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Three-step timeline",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Community helpers",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Community helpers",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Zoomable spans",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Cause/effect chains",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Era sequences",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Historical map overlays",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Social studies",
+      "subDomain": "Historical map overlays",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Map symbols/legends",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Map symbols/legends",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Cardinal directions",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Cardinal directions",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Continents/oceans",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Continents/oceans",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Neighborhood map",
+      "band": "Pre-K to 2",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Neighborhood map",
+      "band": "3 to 5",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Latitude/longitude",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Map projections",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Map projections",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Physical/political layers",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Physical/political layers",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Population density",
+      "band": "6 to 8",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "GIS layers",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Migration/urbanization flows (text routes)",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "subject": "Geography",
+      "subDomain": "Spatial analysis (bounded selection)",
+      "band": "9 to 12",
+      "reason": "No registered pattern currently substantiates this matrix row; retain it as an explicit dated coverage gap rather than assigning an unrelated pattern.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    }
+  ],
+  "patterns": [
+    {
+      "patternId": "P-NOTATE",
+      "rule": "planned",
+      "reason": "No reusable accessible notation editor or deterministic symbolic-equivalence scorer is implemented.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-PROOF",
+      "rule": "planned",
+      "reason": "supersededBy: P3-PROOF. The generic P1 proof-builder remains planned; CSV rows use the implemented P3 proof workbench.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-REC",
+      "rule": "planned",
+      "reason": "supersededBy: P6 speech patterns P-LIT-READER, P-LIT-SOUNDBOX, P-LIT-REHEARSE-MIRROR, P-LIT-REHEARSE-RETELL, P-LIT-CONVERSE-TURNS, and P-LIT-REHEARSE-PRESENT. The generic recorder remains planned.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-PLAN",
+      "rule": "planned",
+      "reason": "supersededBy: P8 whole-learner planner patterns P-WHOLECOMPPLAN and P-WHOLEVIGPLAN. The generic P1 planner remains planned.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-NUMLINE",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-NUMLINE",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-NUMLINE",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-NUMLINE",
+      "rule": "R4",
+      "band": "g912",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g912; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-TRAY",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SORT",
+      "rule": "R4",
+      "band": "g912",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g912; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SEQ",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SEQ",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SEQ",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SEQ",
+      "rule": "R4",
+      "band": "g912",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g912; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-GRAPH",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-DATA",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-MEASURE",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-MEASURE",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-MEASURE",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-EQN",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-EQN",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-EQN",
+      "rule": "R4",
+      "band": "g912",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g912; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SIM",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SIM",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SIM",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CANVAS",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CANVAS",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CANVAS",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CANVAS",
+      "rule": "R4",
+      "band": "g912",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g912; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SCILAB",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-ATOM",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-PERIODIC",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-BONDING",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-BALANCEEQ",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-STOICH",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-GENETICS",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-VECTORS",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-DATASETS",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-LAB",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-PARTICLE",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-ATOMS",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-FORCE",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-WAVE",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-WAVE",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-LABEL",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SKY",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SKY",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SKY",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-PUNNETT",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-OBSERVE",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-OBSERVE",
+      "rule": "R4",
+      "band": "g68",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g68; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-TRAY",
+      "rule": "R4",
+      "band": "prek2",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in prek2; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-TRAY",
+      "rule": "R4",
+      "band": "g35",
+      "reason": "No exported content-pack scene matches an authored exemplar skill in g35; retain this claim pending an age-appropriate scene.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-TIME",
+      "rule": "planned",
+      "reason": "The generic P1 timeline remains planned; the separate P7 timeline scenes are not represented by this generic registry entry.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-MAP",
+      "rule": "planned",
+      "reason": "The generic P1 map pattern remains planned; map coverage requires a dedicated registry entry and mapped evidence.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-SORT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-SORT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g35); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g35"
+    },
+    {
+      "patternId": "P-SORT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g68); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g68"
+    },
+    {
+      "patternId": "P-DATA",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g68); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g68"
+    },
+    {
+      "patternId": "P-SIM",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g912); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g912"
+    },
+    {
+      "patternId": "P-TEXT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g35); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g35"
+    },
+    {
+      "patternId": "P-TEXT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g68); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g68"
+    },
+    {
+      "patternId": "P-TEXT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g912); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g912"
+    },
+    {
+      "patternId": "P-WRITE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CODE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-BRANCH",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-MUSIC",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CHECKIN",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-MOVE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CHOICE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (domain-task pattern is missing its schema); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01"
+    },
+    {
+      "patternId": "P-CIRCUIT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-CIRCUIT",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g35); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g35"
+    },
+    {
+      "patternId": "P-DIAGRAM",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-DIAGRAM",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g35); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g35"
+    },
+    {
+      "patternId": "P-DIAGRAM",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g912); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g912"
+    },
+    {
+      "patternId": "P-DESIGN",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-DESIGN",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g35); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g35"
+    },
+    {
+      "patternId": "P-LEVER",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-LEVER",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g35); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g35"
+    },
+    {
+      "patternId": "P-LIT-COMPOSE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-LIT-COMPOSE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g68); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g68"
+    },
+    {
+      "patternId": "P-LIT-ORGANIZER",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    },
+    {
+      "patternId": "P-LIT-ORGANIZER",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band g912); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "g912"
+    },
+    {
+      "patternId": "P-LIT-TRACE",
+      "rule": "R4",
+      "reason": "No matching content-pack scene or fixture currently substantiates this registry exemplar (no content-pack scene matches exemplar skill and band prek2); retain as a dated coverage evidence gap.",
+      "decidedBy": "P9 coverage review",
+      "date": "2026-11-03",
+      "reviewBy": "2027-02-01",
+      "band": "prek2"
+    }
+  ]
+}

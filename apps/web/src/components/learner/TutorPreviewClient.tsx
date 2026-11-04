@@ -314,7 +314,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
 
           <div
             className="flex flex-col items-center gap-3 bg-white px-6 py-[30px] text-center"
-            style={{ borderRadius: p.vars.radius, border: "1px solid var(--learner-warm-card-border)" }}
+            style={{ borderRadius: 8, border: "1px solid var(--learner-warm-card-border)" }}
           >
             <TutorAvatar
               name={shell.name}
@@ -470,7 +470,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
 
         <div
           className="overflow-hidden bg-white"
-          style={{ borderRadius: p.vars.radius, border: "1px solid var(--learner-warm-card-border)" }}
+          style={{ borderRadius: 8, border: "1px solid var(--learner-warm-card-border)" }}
         >
           {/* Hero band */}
           <div
@@ -552,7 +552,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
             {theme && (
               <p
                 data-testid="preview-theme-chip"
-                className="inline-flex w-fit items-center gap-1.5 rounded-pill px-3 py-1 text-xs font-extrabold"
+                className="inline-flex w-fit items-center gap-1.5 rounded-input px-3 py-1 text-xs font-extrabold"
                 style={{ background: "var(--brand-wash)", color: "var(--brand-800)" }}
               >
                 {INTEREST_EMOJI[theme.slug] && <span aria-hidden>{INTEREST_EMOJI[theme.slug]}</span>}
@@ -571,7 +571,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                 <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
                 <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
                 {unavailable ? (
-                  <Link href="/learner/stages" data-testid="preview-pick-another-tutor" className="mt-2 inline-flex min-h-11 items-center font-extrabold">
+                  <Link href="/learner/stages" data-testid="preview-pick-another-tutor" className="mt-2 inline-flex min-h-12 items-center font-extrabold">
                     {tp("pickAnotherTutor")}
                   </Link>
                 ) : null}
@@ -582,7 +582,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                 <TutorAvailability result={availability.result} tutorKey={tutorId} />
                 {availability.result.status !== "ready" && <p role="status">{ta(availability.result.status)}</p>}
                 {denial && <p role="status">{ta(denial)}</p>}
-                {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-11 px-4 focus-visible:outline">{ta("retry")}</button>}
+                {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-12 px-4 focus-visible:outline">{ta("retry")}</button>}
                 {assignedGoal && <p>{ta("assignedGoal")}</p>}
               </div>
               {!startBlocked ? (
@@ -593,7 +593,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                   aria-disabled={starting || !!denial || !["available", "practice_only"].includes(availabilityState)}
                   aria-describedby="tutor-availability-explanation"
                   onClick={() => void start()}
-                  className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
+                  className="inline-flex min-h-14 items-center rounded-input px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
                   style={{
                     background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
                     boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
@@ -613,7 +613,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                     /* silence stays silent */
                   }
                 }}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-white px-4 text-sm font-extrabold"
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-input bg-white px-4 text-sm font-extrabold"
                 style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "var(--learner-warm-ink-soft)" }}
               >
                 <LearnerUiIcon name="volume" className="size-4" /> {t("hearAbout", { name: shell.name })}

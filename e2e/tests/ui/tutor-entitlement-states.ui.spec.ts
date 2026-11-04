@@ -37,6 +37,21 @@ let appUp = false;
 // compiles are paid HERE, in beforeAll, by hitting every involved route once
 // before any assertion clock starts; the budgets stay as margin for the
 // runner's load, and the assertions are unchanged.
+//
+// The warm-up runs AS LIAM (session cookie) and includes the BFF proxy. Every
+// read the shelf issues goes through the generic /api/bff/[svc]/[...path]
+// route first and only then falls back to its local route, and that proxy is
+// its own compile unit: CI shard 8/8 had the dev server evict it and recompile
+// it (12-16s) under the measured test. The browser's BFF reads then hit their
+// 15s read deadline, listTutorsForLearner answered REQUEST_TIMEOUT — it falls
+// back to the local plan only on SERVICE_UNCONFIGURED / SERVICE_UNREACHABLE —
+// and the shelf settled on registry-unavailable, which never retries, so
+// tutors-root-ready never mounted. Hitting the proxy here, with the cookie
+// the page's reads carry, compiles it before the clock; its 503
+// SERVICE_UNCONFIGURED answer is the expected one in this lane and is exactly
+// what the page falls back from. The signed-in cookie also makes the page
+// warm-up render the same /learner/stages?all=1 the test navigates to, not
+// the anonymous redirect.
 test.describe.configure({ timeout: 300_000 });
 const FIRST_PAINT_MS = 240_000;
 
@@ -48,19 +63,38 @@ test.beforeAll(async ({ request }) => {
     appUp = false;
   }
   if (!appUp) return;
-  // Warm the dev-server compiles outside the assertion budget. Failures are
-  // fine (503 routes still compile); only the compile cost matters.
+  // Warm the dev-server compiles outside the assertion budget, as the learner
+  // the test signs in as. Failures are fine (503 routes still compile); only
+  // the compile cost matters, so every response is awaited regardless of status.
+  const headers = { cookie: mintCookie("learner", LEARNER_ID) };
   for (const path of [
     "/learner/stages?all=1",
     `/learner/stages/spark`,
     `/learner/stages/nova`,
+    // The shelf's first-paint reads through the BFF proxy (lib/api viaService
+    // + lesson-shell dual()): entitlements gates tutors-root-ready; the rest
+    // shape the cards. One hit compiles the proxy route; the others are cheap.
+    `/api/bff/tutor/api/tutors/entitlements/${LEARNER_ID}`,
+    `/api/bff/billing/api/billing/learners/${LEARNER_ID}/plan`,
+    `/api/bff/billing/api/billing/learners/${LEARNER_ID}/usage`,
+    `/api/bff/family/api/family/learners/${LEARNER_ID}/detail`,
+    `/api/bff/family/api/family/learners/${LEARNER_ID}/lesson-runs`,
+    `/api/bff/engagement/api/engagement/learners/${LEARNER_ID}/levels`,
+    "/api/bff/learning/api/learning/lesson-shell/tutors",
+    `/api/bff/learning/api/learning/lesson-shell/tutors?learnerId=${LEARNER_ID}`,
+    // Their local fallbacks, which answer in this lane.
     `/api/billing/learners/${LEARNER_ID}/plan`,
     `/api/billing/learners/${LEARNER_ID}/usage`,
     `/api/parent/learners/${LEARNER_ID}`,
     `/api/learner/lesson-runs/${LEARNER_ID}`,
     "/api/lesson-shell/tutors",
+    `/api/lesson-shell/tutors?learnerId=${LEARNER_ID}`,
+    // The learner shell's language-picker reads, issued on the same first
+    // paint: left cold, their compile queues the shelf's reads behind it.
+    "/api/public/locale-options?displayLocale=en",
+    "/api/account/language-preferences",
   ]) {
-    await request.get(path, { timeout: 120_000 }).catch(() => undefined);
+    await request.get(path, { headers, timeout: 120_000 }).catch(() => undefined);
   }
 });
 

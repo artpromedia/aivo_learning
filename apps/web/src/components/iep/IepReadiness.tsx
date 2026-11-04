@@ -7,6 +7,14 @@ import * as api from "@/lib/api";
 import type { IepReadinessReport, IepReadinessRequirement, IepGenerationAttempt } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import {
+  STAFF_PRIMARY_BUTTON,
+  STAFF_TEXTAREA,
+  StaffPage,
+  StaffPageHeader,
+  StaffNotice,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { useToast } from "@/components/primitives/Toast";
 import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
@@ -15,15 +23,15 @@ import { LifecyclePill, humanizeKey } from "./lifecycle";
 
 const REQ_STATUS_CHIP: Record<IepReadinessRequirement["status"], { glyph: string; label: string; cls: string }> = {
   complete: { glyph: "✓", label: "Complete", cls: "bg-[#ECFDF5] text-emerald-700" },
-  in_progress: { glyph: "◐", label: "In progress", cls: "bg-[#E0F2FE] text-[#075985]" },
+  in_progress: { glyph: "◐", label: "In progress", cls: "bg-info/10 text-ink-2" },
   pending: { glyph: "○", label: "Pending", cls: "bg-[#FEF7E6] text-[#B45309]" },
   stale: { glyph: "⏳", label: "Stale", cls: "bg-[#FEF7E6] text-[#B45309]" },
-  waived: { glyph: "–", label: "Waived", cls: "bg-slate-100 text-slate-500" },
-  not_applicable: { glyph: "–", label: "Not applicable", cls: "bg-slate-100 text-slate-500" },
+  waived: { glyph: "–", label: "Waived", cls: "bg-default text-muted-strong" },
+  not_applicable: { glyph: "–", label: "Not applicable", cls: "bg-default text-muted-strong" },
 };
 
 const GEN_STATUS_CHIP: Record<IepGenerationAttempt["status"], { glyph: string; label: string; cls: string }> = {
-  queued: { glyph: "○", label: "Queued", cls: "bg-slate-100 text-slate-500" },
+  queued: { glyph: "○", label: "Queued", cls: "bg-default text-muted-strong" },
   running: { glyph: "◐", label: "Running", cls: "bg-[#E0F2FE] text-[#075985]" },
   succeeded: { glyph: "✓", label: "Succeeded", cls: "bg-[#ECFDF5] text-emerald-700" },
   failed: { glyph: "⚠", label: "Failed", cls: "bg-[#FEECEB] text-[#B91C1C]" },
@@ -88,9 +96,9 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
     }
   };
 
-  if (r.status === "loading") return <div className="mx-auto max-w-[1180px] p-7"><Loading label="Loading readiness…" /></div>;
+  if (r.status === "loading") return <StaffPage><StaffPageHeader title="Getting ready for the IEP" /><StaffStateBlock kind="loading" title="Loading readiness…" /></StaffPage>;
   if (r.status === "error") {
-    return <div className="mx-auto max-w-[1180px] p-7"><ErrorState title="Readiness could not be loaded" onRetry={r.reload} retryLabel="Try again" /></div>;
+    return <StaffPage width="default"><StaffPageHeader title="Getting ready for the IEP" /><StaffStateBlock kind="unavailable" title="Readiness could not be loaded" onRetry={r.reload} retryLabel="Try again" /></StaffPage>;
   }
 
   const attempts = gens.status === "success" ? (gens.data ?? []) : [];
@@ -98,43 +106,29 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
   const failures = attempts.filter((g) => g.status === "failed" || g.status === "dead_letter");
 
   return (
-    <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
-      <header className="border-b border-[#ECECF3] bg-white">
-        <div className="mx-auto max-w-[1180px] px-7 py-4">
-          <Link href={backHref} className="mb-2 inline-flex items-center gap-1.5 text-sm font-extrabold text-slate-400 hover:text-slate-600">
-            <ChevronLeft className="size-4" aria-hidden /> Living IEP
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-2xl font-bold text-slate-900">Getting ready for the IEP</h1>
-            {report && <LifecyclePill state={report.lifecycleState} />}
-          </div>
-          <p className="mt-0.5 text-sm text-slate-400">
-            The moment the last required input lands, Aivo gathers the evidence and drafts the IEP automatically — the team gets a task the second it&apos;s ready.
-          </p>
-        </div>
-      </header>
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title="Getting ready for the IEP"
+        purpose="The moment the last required input lands, Aivo gathers the evidence and drafts the IEP automatically — the team gets a task the second it&apos;s ready."
+        back={{ href: backHref, label: "Living IEP" }}
+        meta={report ? <LifecyclePill state={report.lifecycleState} /> : undefined}
+        actions={!readOnly ? (
+          <button type="button" disabled={busy} onClick={() => void reevaluate()} className={STAFF_PRIMARY_BUTTON}>
+            <RefreshCw className="size-4" aria-hidden /> {report ? "Re-evaluate" : "Evaluate readiness"}
+          </button>
+        ) : undefined}
+      />
 
-      <main className="mx-auto max-w-[1180px] px-7 pb-16 pt-6" aria-live="polite">
+      <main className="min-w-0" aria-live="polite">
         {!report && (
-          <div className="rounded-lg border border-[#EEF0F4] bg-white p-6 text-center shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
-            <div className="mb-1 font-heading text-lg font-bold text-slate-900">No readiness workflow yet</div>
-            <p className="mx-auto mb-4 max-w-[460px] text-sm leading-relaxed text-slate-500">
-              Readiness starts tracking once evidence begins arriving{readOnly ? "." : " — or evaluate now to open the checklist."}
-            </p>
-            {!readOnly && (
-              <button type="button" disabled={busy} onClick={() => void reevaluate()}
-                className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-[18px] py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                <RefreshCw className="size-[15px]" aria-hidden /> Evaluate readiness
-              </button>
-            )}
-          </div>
+          <StaffStateBlock kind="empty" title="No readiness workflow yet" body={`Readiness starts tracking once evidence begins arriving${readOnly ? "." : " — or evaluate now to open the checklist."}`} />
         )}
 
         {report && (
           <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+            <div className="min-w-0 rounded-card border border-default bg-card p-5">
               <div className="mb-1 font-heading text-base font-bold text-slate-900">What the Main Brain needs</div>
-              <p className="mb-3.5 text-xs text-slate-400">
+              <p className="mb-3.5 text-xs text-muted-strong">
                 Policy: {report.policy.name} v{report.policy.version}. Each voice adds a different view of the learner.
               </p>
               {report.requirements.map((req) => (
@@ -144,11 +138,11 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
             </div>
 
             <div className="flex flex-col gap-3.5 lg:sticky lg:top-[90px]">
-              <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+              <div className="rounded-card border border-default bg-card p-5">
                 <div className="mb-3 font-heading text-base font-bold text-slate-900">Readiness</div>
                 <div className="flex items-center gap-3.5">
                   <ReadinessRing pct={report.readinessPct} />
-                  <div className="text-xs leading-relaxed text-slate-500">
+                  <div className="text-xs leading-relaxed text-muted-strong">
                     {report.ready
                       ? "Every required input is in — generation can start."
                       : report.blocking.length > 0
@@ -156,27 +150,21 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
                         : "Required inputs are still being tracked."}
                   </div>
                 </div>
-                {!readOnly && (
-                  <button type="button" disabled={busy} onClick={() => void reevaluate()}
-                    className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-violet-200 bg-white py-2.5 text-xs font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                    <RefreshCw className="size-3.5" aria-hidden /> Re-evaluate
-                  </button>
-                )}
               </div>
             </div>
 
             <div className="lg:col-span-2">
-              <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+              <div className="rounded-card border border-default bg-card p-5">
                 <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-slate-900">
-                  <Sparkles className="size-[18px] text-primary" aria-hidden /> Generation
+                  <Sparkles className="size-[18px] text-action" aria-hidden /> Generation
                 </div>
-                <p className="mb-3.5 text-xs text-slate-400">
+                <p className="mb-3.5 text-xs text-muted-strong">
                   AI drafts, humans decide — nothing is final until the team reviews, approves, and signs.
                 </p>
                 {gens.status === "loading" && <Loading label="Loading generation attempts…" />}
-                {gens.status === "error" && <div className="text-xs text-[#B91C1C]">Generation attempts could not be loaded.</div>}
+                {gens.status === "error" && <StaffNotice tone="danger">Generation attempts could not be loaded.</StaffNotice>}
                 {gens.status === "success" && attempts.length === 0 && (
-                  <div className="text-sm text-slate-500">No generation attempts yet — drafting starts automatically when readiness completes.</div>
+                  <div className="text-sm text-ink-2">No generation attempts yet — drafting starts automatically when readiness completes.</div>
                 )}
                 {attempts.map((g) => <AttemptRow key={g.id} g={g} />)}
 
@@ -185,7 +173,7 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
                     <div className="text-sm font-bold text-emerald-700">
                       Draft IEP is ready for the team — every statement links to its evidence.
                     </div>
-                    <Link href={backHref} className="rounded-md bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    <Link href={backHref} className={STAFF_PRIMARY_BUTTON}>
                       Start team review
                     </Link>
                   </div>
@@ -197,14 +185,13 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
                       <AlertTriangle className="size-[17px]" aria-hidden /> Drafting paused — nothing was lost
                     </div>
                     <dl className="mb-3 grid gap-1.5 text-xs text-[#7F1D1D] sm:grid-cols-2">
-                      <div><dt className="inline font-extrabold">What failed: </dt><dd className="inline">{g.error || "unknown error"}</dd></div>
-                      <div><dt className="inline font-extrabold">Attempts: </dt><dd className="inline">{g.attempts} of {g.maxAttempts}</dd></div>
-                      <div><dt className="inline font-extrabold">Your data: </dt><dd className="inline">Safe — inputs and the evidence snapshot are kept exactly as they were.</dd></div>
-                      <div><dt className="inline font-extrabold">Support reference: </dt><dd className="inline font-mono">{g.correlationRef || "—"}</dd></div>
+                      <div><dt className="inline font-bold">What failed: </dt><dd className="inline">{g.error || "unknown error"}</dd></div>
+                      <div><dt className="inline font-bold">Attempts: </dt><dd className="inline">{g.attempts} of {g.maxAttempts}</dd></div>
+                      <div><dt className="inline font-bold">Your data: </dt><dd className="inline">Safe — inputs and the evidence snapshot are kept exactly as they were.</dd></div>
+                      <div><dt className="inline font-bold">Support reference: </dt><dd className="inline font-mono">{g.correlationRef || "—"}</dd></div>
                     </dl>
                     {!readOnly && (
-                      <button type="button" disabled={busy} onClick={() => void retry(g.id)}
-                        className="rounded-md bg-gradient-primary px-4 py-2.5 text-xs font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                      <button type="button" disabled={busy} onClick={() => void retry(g.id)} className={STAFF_PRIMARY_BUTTON}>
                         Retry generation
                       </button>
                     )}
@@ -226,17 +213,18 @@ export function IepReadiness({ learnerId, backHref, readOnly }: { learnerId: str
         description={waiving ? `${humanizeKey(waiving.evidenceType)} — ${waiving.waived ? "revoking makes it block generation again." : "waiving records who decided and why; it is audited."}` : undefined}
         footer={
           <button type="button" disabled={busy || !reason.trim()} onClick={() => waiving && void waive(waiving, waiving.waived)}
-            className="w-full rounded-md bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60">
+            className={`${STAFF_PRIMARY_BUTTON} w-full`}
+          >
             {waiving?.waived ? "Revoke waiver" : "Waive requirement"}
           </button>
         }>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold text-muted-faint">Reason (required — kept on the record)</span>
+          <span className="mb-1 block text-xs font-bold text-muted-strong">Reason (required — kept on the record)</span>
           <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)}
-            className="w-full resize-y rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            className={`${STAFF_TEXTAREA} resize-y`} />
         </label>
       </Modal>
-    </div>
+    </StaffPage>
   );
 }
 
@@ -247,24 +235,24 @@ function RequirementRow({ req, readOnly, onWaive }: { req: IepReadinessRequireme
     <div className="flex flex-wrap items-start gap-3 border-b border-[#F4F5F8] py-3 last:border-0">
       <div className="min-w-[220px] flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-extrabold text-slate-800">{humanizeKey(req.evidenceType)}</span>
-          <span className={cn("rounded-pill px-2 py-[2px] text-xs font-extrabold", req.required ? "bg-brand-wash text-violet-700" : "bg-slate-100 text-slate-500")}>
+          <span className="text-sm font-bold text-slate-800">{humanizeKey(req.evidenceType)}</span>
+          <span className={cn("rounded-chip px-2 py-[2px] text-xs font-bold", req.required ? "bg-action/10 text-action" : "bg-default text-muted-strong")}>
             {req.required ? "Required" : "Optional"}
           </span>
         </div>
-        <div className="mt-0.5 text-xs text-slate-400">
+        <div className="mt-0.5 text-xs text-muted-strong">
           {humanizeKey(req.responsibleRole || "team")}
           {req.submittedAt && ` · submitted ${new Date(req.submittedAt).toLocaleDateString()}${req.submittedVersion ? ` (v${req.submittedVersion})` : ""}`}
           {req.expiresAt && ` · ${stale ? "went stale" : "fresh until"} ${new Date(req.expiresAt).toLocaleDateString()}`}
         </div>
         {req.waived && req.waiverReason && <div className="mt-0.5 text-xs text-[#8A6A2C]">Waived: {req.waiverReason}</div>}
       </div>
-      <span className={cn("inline-flex items-center gap-1.5 self-center rounded-pill px-2.5 py-[3px] text-xs font-extrabold", chip.cls)}>
+      <span className={cn("inline-flex items-center gap-1.5 self-center rounded-chip px-2.5 py-[3px] text-xs font-bold", chip.cls)}>
         <span aria-hidden>{chip.glyph}</span> {chip.label}
       </span>
       {!readOnly && req.status !== "not_applicable" && (req.waived || req.status !== "complete") && (
         <button type="button" onClick={onWaive}
-          className="self-center rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          className="self-center rounded-input border border-default bg-card px-3.5 py-2 text-xs font-bold text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           {req.waived ? "Revoke waiver…" : "Waive…"}
         </button>
       )}
@@ -276,14 +264,14 @@ function AttemptRow({ g }: { g: IepGenerationAttempt }) {
   const chip = GEN_STATUS_CHIP[g.status] ?? GEN_STATUS_CHIP.queued;
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-[#F4F5F8] py-2.5 text-xs last:border-0">
-      <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-xs font-extrabold", chip.cls)}>
+      <span className={cn("inline-flex items-center gap-1.5 rounded-chip px-2.5 py-[3px] text-xs font-bold", chip.cls)}>
         <span aria-hidden>{chip.glyph}</span> {chip.label}
       </span>
-      <span className="text-slate-500">{new Date(g.createdAt).toLocaleString()}</span>
-      <span className="text-slate-400">attempt {g.attempts}/{g.maxAttempts}</span>
-      {g.model && <span className="text-slate-400">{g.model} · prompt {g.promptVersion}</span>}
-      {g.latencyMs > 0 && <span className="text-slate-400">{(g.latencyMs / 1000).toFixed(1)}s</span>}
-      {g.correlationRef && <span className="font-mono text-xs text-slate-400">{g.correlationRef}</span>}
+      <span className="text-muted-strong">{new Date(g.createdAt).toLocaleString()}</span>
+      <span className="text-muted-strong">attempt {g.attempts}/{g.maxAttempts}</span>
+      {g.model && <span className="text-muted-strong">{g.model} · prompt {g.promptVersion}</span>}
+      {g.latencyMs > 0 && <span className="text-muted-strong">{(g.latencyMs / 1000).toFixed(1)}s</span>}
+      {g.correlationRef && <span className="font-mono text-xs text-muted-strong">{g.correlationRef}</span>}
     </div>
   );
 }

@@ -12,7 +12,7 @@ export function AngleToolNative({ scene, tutor, awaitingNext, ladder, t, sound }
   const start = clampDegrees(activity?.start ?? 30);
   const [degrees, setDegrees] = React.useState(start);
   const [degreeText, setDegreeText] = React.useState(String(start));
-  const { status, check, checking } = useBandStatus(scene, ladder, t);
+  const { message, check, checking } = useBandStatus(scene, ladder, t);
   const locked = ladder.resolved || ladder.pending || awaitingNext || checking;
   const inputValue = safeNumber(degreeText);
   const update = (value: number) => {
@@ -28,7 +28,7 @@ export function AngleToolNative({ scene, tutor, awaitingNext, ladder, t, sound }
 
   return (
     <View style={styles.card}>
-      <BandStatusNative>{status}</BandStatusNative>
+      <BandStatusNative>{message}</BandStatusNative>
       <Svg width="100%" height={220} viewBox="0 0 320 220" accessibilityLabel={t("a11yAngleControls")}>
         <Line x1={160} y1={160} x2={280} y2={160} stroke={C.muted} strokeWidth={5} strokeLinecap="round" />
         <Line x1={160} y1={160} x2={tipX} y2={tipY} stroke={tutor.color} strokeWidth={7} strokeLinecap="round" />

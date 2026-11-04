@@ -1,8 +1,8 @@
-import { LegalPage } from "@/components/marketing/LegalPage";
+import { LegalDocumentPage } from "@/components/marketing/inner/LegalDocumentPage";
 import { legalPageMetadata } from "@/components/marketing/legal-metadata";
 
 export const generateMetadata = () => legalPageMetadata("privacy");
 
 export default function PrivacyPage() {
-  return <LegalPage pageKey="privacy" />;
+  return <LegalDocumentPage pageKey="privacy" />;
 }

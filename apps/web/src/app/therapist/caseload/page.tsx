@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { AccessEndedGate } from "@/components/brain/lens/RoleLens";
 import { endedAccessDecision } from "@/lib/ended-grants";
 import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
+import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 /**
  * The therapist's caseload — now the single canonical surface.
@@ -47,36 +48,61 @@ export default function TherapistCaseloadPage() {
   const district = rows.filter((r) => r.profile?.provisioning === "district").length;
   const priv = rows.filter((r) => r.profile?.provisioning === "parent").length;
 
-  if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "loading") {
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <Loading label={tc("states.loading")} card />
+      </CarePage>
+    );
+  }
   if (status === "no-access") {
     // D04: ended grants mean access existed and ended — gate, not empty.
     const ended = endedAccessDecision({ learners, endedGrants, selectedLearnerId: activeLearnerId });
     if (ended.kind === "ended") {
-      return <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />;
+      return (
+        <CarePage>
+          <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+          <AccessEndedGate learnerId={ended.grant.learnerId} learnerName={nameFor(ended.grant.learnerId) ?? ""} endedAt={ended.grant.endedAt} />
+        </CarePage>
+      );
     }
-    return <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />;
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <EmptyState title={t("noAccessTitle")} body={t("noAccessBody")} />
+      </CarePage>
+    );
   }
   if (status === "error") {
     return (
-      <ErrorState
-        title={t("errorTitle")}
-        onRetry={caseload.reload}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-      />
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <ErrorState
+          title={t("errorTitle")}
+          onRetry={caseload.reload}
+          retryLabel={tc("actions.tryAgain")}
+          helpLabel={tc("actions.getHelp")}
+        />
+      </CarePage>
     );
   }
   if (status === "ready" && learners.length === 0) {
-    return <TherapistContextSwitcher />;
+    return (
+      <CarePage>
+        <CarePageHeader title={t("title")} description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")} />
+        <TherapistContextSwitcher />
+      </CarePage>
+    );
   }
 
   return (
-    <div>
+    <CarePage>
       <TherapistContextSwitcher />
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-sm text-muted">
-        {ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")}
-      </p>
+      <CarePageHeader
+        title={t("title")}
+        description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")}
+      />
       {caseload.status === "success" && rows.length > 0 ? (
         <p className="mt-1 text-sm text-muted-faint">
           {tr("subtitle", { count: rows.length, district, private: priv })}
@@ -101,18 +127,18 @@ export default function TherapistCaseloadPage() {
                 <div
                   className={
                     "flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 transition " +
-                    (active ? "border-primary bg-primary/5" : "border-default bg-card")
+                    (active ? "border-action bg-surface" : "border-default bg-card")
                   }
                 >
                   <button
                     type="button"
                     onClick={() => setActiveLearnerId(scope.learnerId)}
                     aria-pressed={active}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   >
                     <span
                       className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
-                      style={{ background: profile?.avatarColor ?? "var(--aivo-primary)" }}
+                      style={{ background: profile?.avatarColor ?? "var(--action-bg)" }}
                       aria-hidden
                     >
                       {profile?.initials ?? "·"}
@@ -125,13 +151,13 @@ export default function TherapistCaseloadPage() {
                         {profile?.focus ?? scope.relationship.replace(/_/g, " ")}
                       </span>
                     </span>
-                    {active ? <Check className="size-4 shrink-0 text-primary" aria-hidden /> : null}
+                    {active ? <Check className="size-4 shrink-0 text-action" aria-hidden /> : null}
                   </button>
 
                   {profile ? (
                     <>
                       <ProvisioningBadge value={profile.provisioning} />
-                      <span className="text-sm font-extrabold text-pink-700">
+                      <span className="text-sm font-extrabold text-action">
                         {tr("goals", { count: profile.goalsCount ?? 0 })}
                       </span>
                       <span className="text-xs text-muted">{profile.nextSession}</span>
@@ -140,7 +166,7 @@ export default function TherapistCaseloadPage() {
 
                   <Link
                     href={`/learners/${scope.learnerId}/iep`}
-                    className="rounded-md border border-subtle bg-card px-3.5 py-1.5 text-xs font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="rounded-md border border-subtle bg-card px-3.5 py-1.5 text-xs font-extrabold text-action hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   >
                     {tr("open")}
                   </Link>
@@ -150,6 +176,6 @@ export default function TherapistCaseloadPage() {
           })}
         </ul>
       )}
-    </div>
+    </CarePage>
   );
 }

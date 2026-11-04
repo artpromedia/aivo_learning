@@ -49,7 +49,7 @@ export function GateChecklist({
                 <p className="mt-0.5 text-xs font-bold leading-relaxed text-ink-2">{check.finding ?? t("checkPassed")}</p>
                 <div className="mt-0.5 text-xs text-muted">{check.ruleLayer.replace(/_/g, " ")}</div>
               </div>
-              <span className="self-center rounded-pill px-2.5 py-1 text-xs font-extrabold" style={{ color: v.text, backgroundColor: v.bg }}>
+              <span className="self-center rounded-chip px-2.5 py-1 text-xs font-bold" style={{ color: v.text, backgroundColor: v.bg }}>
                 {tTag(v.label)}
               </span>
             </li>
@@ -59,7 +59,7 @@ export function GateChecklist({
 
       {blockers.length > 0 && (
         <section aria-labelledby="gate-blockers" className="rounded-lg border border-red-200 bg-red-50 p-3.5">
-          <h3 id="gate-blockers" className="text-xs font-extrabold text-red-800">{t("blockersHeading", { count: blockers.length })}</h3>
+          <h3 id="gate-blockers" className="text-xs font-bold text-red-800">{t("blockersHeading", { count: blockers.length })}</h3>
           <ul className="mt-2 flex flex-col gap-1.5">
             {blockers.map((b) => (
               <li key={`${b.subjectKind}:${b.subjectId}`} className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -68,7 +68,7 @@ export function GateChecklist({
                 </span>
                 <Link
                   href={`/staff/iep/${encodeURIComponent(learnerId)}/edit#${SECTION_ANCHOR[b.section] ?? b.section}`}
-                  className="rounded-pill border border-red-300 bg-card px-3 py-1 text-xs font-extrabold text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="rounded-chip border border-red-300 bg-card px-3 py-1 text-xs font-bold text-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                 >
                   {t("openSection", { section: t(`sections.${SECTION_ANCHOR[b.section] ?? "other"}`) })}
                 </Link>

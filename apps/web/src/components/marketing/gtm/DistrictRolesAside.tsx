@@ -1,5 +1,6 @@
 import * as React from "react";
 import { getTranslations } from "next-intl/server";
+import { PRODUCT_FRAME_OVERRIDES } from "@/components/marketing/inner/sharedOverrides";
 import { CloudCoach, ProductFrame } from "@/components/marketing/primitives/Editorial";
 
 /**
@@ -11,9 +12,9 @@ export async function DistrictRolesAside() {
   const t = await getTranslations("marketing.gtm.schoolsDistricts.editorial.aside");
   const roles = t.raw("roles") as { title: string; body: string }[];
   return (
-    <figure className="relative w-full max-w-[440px]">
-      <ProductFrame label={t("label")}>
-        <ul className="flex flex-col divide-y divide-violet-100">
+    <figure className={`relative w-full max-w-[440px] ${PRODUCT_FRAME_OVERRIDES.aside}`}>
+      <ProductFrame label={t("label")} className={PRODUCT_FRAME_OVERRIDES.frame}>
+        <ul className="flex flex-col divide-y divide-default">
           {roles.map((role) => (
             <li key={role.title} className="py-3 first:pt-0 last:pb-0">
               <p className="font-body text-sm font-extrabold text-ink">{role.title}</p>

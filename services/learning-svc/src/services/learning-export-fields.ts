@@ -531,6 +531,27 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
     "clientEventId",
     "createdAt",
   ],
+  // BH-04: the learner's own share request and its delivery states; the
+  // adults it reached are user ids of guardians, which the learner's export
+  // may name (they are the learner's own relationships).
+  whole_learner_share_requests: [
+    "id",
+    "tenantId",
+    "learnerId",
+    "lessonSessionId",
+    "stepId",
+    "attemptKey",
+    "schema",
+    "responseId",
+    "state",
+    "summary",
+    "redactedPaths",
+    "attempts",
+    "deliveredTo",
+    "deliveredAt",
+    "requestedAt",
+    "updatedAt",
+  ],
   domain_item_responses: [
     "id",
     "tenantId",

@@ -41,6 +41,19 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
+import {
+  STAFF_FOCUS,
+  STAFF_INPUT,
+  STAFF_LINK,
+  STAFF_PRIMARY_BUTTON,
+  STAFF_SECONDARY_BUTTON,
+  StaffChip,
+  StaffNotice,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+} from "@/components/staff-iep/ui/StaffPage";
 import { getVersion, type CanonicalVersionDetailWire } from "@/lib/api/iepCanonical";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -88,21 +101,21 @@ type SaveChip =
   | { state: "saved"; at: Date }
   | { state: "error"; message: string };
 
-const inputCls =
-  "w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const inputCls = STAFF_INPUT;
 
 export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.edit");
+  const tCommon = useTranslations("common");
   const { state, reload } = usePlanVersions(learnerId);
 
-  if (state.status === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
-  if (state.status === "not_enabled") return <NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} />;
-  if (state.status === "denied") return <StaffIepPermissionDenied />;
-  if (state.status === "no_plan") return <div className="p-6"><EmptyState title={t("noPlan")} body={t("noPlanBody")} /></div>;
-  if (state.status === "error") return <div className="p-6"><ErrorState title={t("loadFailed")} body={state.message} onRetry={reload} /></div>;
+  if (state.status === "loading") return <StaffPage><StaffPageHeader title={t("loading")} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
+  if (state.status === "not_enabled") return <StaffPage><StaffPageHeader title={t("title", { version: 0 })} /><NotEnabledState backHref={`/learners/${encodeURIComponent(learnerId)}/iep`} /></StaffPage>;
+  if (state.status === "denied") return <StaffPage><StaffPageHeader title={t("title", { version: 0 })} /><StaffIepPermissionDenied /></StaffPage>;
+  if (state.status === "no_plan") return <StaffPage><StaffPageHeader title={t("title", { version: 0 })} /><StaffStateBlock kind="empty" title={t("noPlan")} body={t("noPlanBody")} /></StaffPage>;
+  if (state.status === "error") return <StaffPage><StaffPageHeader title={t("title", { version: 0 })} /><StaffStateBlock kind="unavailable" title={t("loadFailed")} body={state.message} retryLabel="Retry" onRetry={reload} /></StaffPage>;
 
   const version = state.versions[0];
-  if (!version) return <div className="p-6"><EmptyState title={t("noVersion")} body={t("noVersionBody")} /></div>;
+  if (!version) return <StaffPage><StaffPageHeader title={t("noVersion")} /><StaffStateBlock kind="empty" title={t("noVersion")} body={t("noVersionBody")} /></StaffPage>;
 
   return (
     <AuthoringBody
@@ -135,6 +148,7 @@ function AuthoringBody({
   onPlanChanged: () => void;
 }) {
   const t = useTranslations("staffIep.author.edit");
+  const tCommon = useTranslations("common");
   const errorText = useErrorText();
   const [section, setSection] = React.useState<SectionId>("presentLevels");
   const [detail, setDetail] = React.useState<CanonicalVersionDetailWire | null>(null);
@@ -197,9 +211,9 @@ function AuthoringBody({
     [t, errorText],
   );
 
-  if (loadState === "loading") return <div className="p-6"><Loading label={t("loading")} /></div>;
+  if (loadState === "loading") return <StaffPage><StaffPageHeader title={t("title", { version: versionNumber })} /><StaffStateBlock kind="loading" title={t("loading")} /></StaffPage>;
   if (loadState === "error" || !detail) {
-    return <div className="p-6"><ErrorState title={t("loadFailed")} body={loadMessage ?? undefined} onRetry={() => setTick((n) => n + 1)} /></div>;
+    return <StaffPage width="default"><StaffPageHeader title={t("title", { version: versionNumber })} /><StaffStateBlock kind="unavailable" title={t("loadFailed")} body={loadMessage ?? undefined} retryLabel="Retry" onRetry={() => setTick((n) => n + 1)} /></StaffPage>;
   }
 
   const content = (detail.content ?? {}) as Record<string, unknown>;
@@ -218,44 +232,42 @@ function AuthoringBody({
   const filledCount = SECTIONS.filter((s) => s !== "learnerTeam" && s !== "review" && sectionHasContent[s]).length;
 
   return (
-    <div className="mx-auto max-w-[1120px] p-5">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-xl font-extrabold text-ink">{t("title", { version: versionNumber })}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
-            <LifecycleStateChip state={lifecycleState} />
-            <span>{t("versionState", { state: versionState })}</span>
-          </div>
-        </div>
+    <StaffPage width="wide">
+      <StaffPageHeader
+        title={t("title", { version: versionNumber })}
+        purpose={t("versionState", { state: versionState })}
+        meta={<LifecycleStateChip state={lifecycleState} />}
+        actions={
         <div role="status" aria-live="polite">
           {readOnly ? (
-            <span className="rounded-pill border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-700">{t("chip.readOnly")}</span>
+            <StaffChip tone="neutral">{t("chip.readOnly")}</StaffChip>
           ) : chip.state === "saving" ? (
-            <span className="rounded-pill border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 text-xs font-extrabold text-[#92400E]">{t("chip.saving")}</span>
+            <StaffChip tone="warning">{t("chip.saving")}</StaffChip>
           ) : chip.state === "saved" ? (
-            <span className="rounded-pill border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-xs font-extrabold text-[#047857]">
+            <StaffChip tone="success">
               {t("chip.saved", { time: chip.at.toLocaleTimeString() })}
-            </span>
+            </StaffChip>
           ) : chip.state === "error" ? (
-            <span className="rounded-pill border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-xs font-extrabold text-[#B91C1C]">{t("chip.error")}</span>
+            <StaffChip tone="danger">{t("chip.error")}</StaffChip>
           ) : null}
         </div>
-      </header>
+        }
+      />
 
       {readOnly && (
-        <div role="alert" className="mb-4 rounded-lg border-[1.5px] border-[#CBD5E1] bg-[#F1F5F9] px-4 py-3 text-xs font-bold text-[#334155]">
+        <StaffNotice role="alert" tone="neutral">
           {t("readOnlyBanner", { version: versionNumber, state: frozenState === "frozen" ? t("readOnlyFrozen") : (frozenState ?? "") })}
-        </div>
+        </StaffNotice>
       )}
       {chip.state === "error" && (
-        <div role="alert" className="mb-4 rounded-lg border-[1.5px] border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-bold text-[#991B1B]">
+        <StaffNotice role="alert" tone="danger">
           {chip.message}
-        </div>
+        </StaffNotice>
       )}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-[212px_minmax(0,1fr)]">
-        <nav aria-label={t("navLabel")} className="rounded-lg border border-default bg-card p-2 md:self-start">
-          <div className="px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide text-muted">
+        <nav aria-label={t("navLabel")} tabIndex={0} className="min-w-0 overflow-x-auto rounded-card border border-default bg-card p-2 md:self-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">
+          <div className="px-2 py-1.5 text-xs font-bold text-muted-strong">
             {t("stepOf", { step: SECTIONS.indexOf(section) + 1, total: SECTIONS.length })}
           </div>
           <ul className="flex flex-row gap-1 overflow-x-auto md:flex-col">
@@ -267,14 +279,14 @@ function AuthoringBody({
                     type="button"
                     aria-current={current ? "step" : undefined}
                     onClick={() => setSection(s)}
-                    className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2.5 py-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      current ? "bg-primary/10 font-extrabold text-primary-dark" : "font-semibold text-ink-2 hover:bg-surface"
+                    className={`flex w-full items-center gap-2 whitespace-nowrap rounded-input px-2.5 py-2 text-left text-xs ${STAFF_FOCUS} ${
+                      current ? "bg-action/10 font-bold text-action" : "font-semibold text-ink-2 hover:bg-surface"
                     }`}
                   >
                     <span
                       aria-hidden
                       className={`grid size-5 shrink-0 place-items-center rounded-full text-xs font-extrabold ${
-                        current ? "bg-primary text-white" : sectionHasContent[s] ? "bg-emerald-100 text-emerald-700" : "bg-default text-ink-2"
+                        current ? "bg-action text-white" : sectionHasContent[s] ? "bg-success/10 text-success" : "bg-default text-ink-2"
                       }`}
                     >
                       {sectionHasContent[s] && !current ? "✓" : i + 1}
@@ -285,7 +297,7 @@ function AuthoringBody({
               );
             })}
           </ul>
-          <p className="border-t border-hairline px-2 pb-1 pt-2 text-xs font-semibold text-muted">
+          <p className="border-t border-hairline px-2 pb-1 pt-2 text-xs font-semibold text-muted-strong">
             {t("completeness", { filled: filledCount, total: 6 })}
           </p>
         </nav>
@@ -334,7 +346,7 @@ function AuthoringBody({
           )}
         </main>
       </div>
-    </div>
+    </StaffPage>
   );
 }
 
@@ -352,13 +364,13 @@ function LearnerTeamSection({ learnerId, lifecycleState }: { learnerId: string; 
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex min-h-[38px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[38px] items-center rounded-chip border border-default bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           {t("openOverview")}
         </Link>
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-          className="inline-flex min-h-[38px] items-center rounded-pill border border-violet-200 bg-card px-4 text-xs font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className={STAFF_LINK}
         >
           {t("openAgent")}
         </Link>
@@ -451,7 +463,7 @@ function PresentLevelsSection({
                 type="button"
                 disabled={!dirty}
                 onClick={() => void save(row)}
-                className="mt-2.5 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className={`${STAFF_PRIMARY_BUTTON} mt-2.5 text-xs`}
               >
                 {t("save")}
               </button>
@@ -464,7 +476,7 @@ function PresentLevelsSection({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-[40px] w-fit items-center rounded-pill border-[1.5px] border-dashed border-subtle bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] w-fit items-center rounded-chip border-[1.5px] border-dashed border-subtle bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           {t("add")}
         </button>
@@ -484,14 +496,14 @@ function PresentLevelsSection({
               type="button"
               disabled={!newArea.trim() || !newNarrative.trim()}
               onClick={() => void add()}
-              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className={`${STAFF_PRIMARY_BUTTON} text-xs`}
             >
               {t("create")}
             </button>
             <button
               type="button"
               onClick={() => setAdding(false)}
-              className="inline-flex min-h-[40px] items-center rounded-pill px-3 text-xs font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-chip px-3 text-xs font-extrabold text-muted hover:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {t("cancel")}
             </button>
@@ -598,13 +610,13 @@ function GoalsSection({
               <h3 className="text-sm font-extrabold text-ink">{t("goalN", { n: i + 1 })}</h3>
               <div className="flex items-center gap-2">
                 {g.measurementPlanId ? (
-                  <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">{t("hasPlan")}</span>
+                  <span className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">{t("hasPlan")}</span>
                 ) : (
-                  <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">{t("noPlanYet")}</span>
+                  <span className="rounded-chip bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">{t("noPlanYet")}</span>
                 )}
                 <Link
                   href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(g.id)}/plan`}
-                  className="text-xs font-extrabold text-primary-dark underline underline-offset-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className={STAFF_LINK}
                 >
                   {t("openMeasurementPlan")}
                 </Link>
@@ -616,7 +628,7 @@ function GoalsSection({
                 type="button"
                 disabled={!dirty}
                 onClick={() => void save(g)}
-                className="mt-2.5 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className={`${STAFF_PRIMARY_BUTTON} mt-2.5 text-xs`}
               >
                 {t("save")}
               </button>
@@ -629,7 +641,7 @@ function GoalsSection({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-[40px] w-fit items-center rounded-pill border-[1.5px] border-dashed border-subtle bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] w-fit items-center rounded-chip border-[1.5px] border-dashed border-subtle bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           {t("add")}
         </button>
@@ -642,14 +654,14 @@ function GoalsSection({
               type="button"
               disabled={!newGoal.statement.trim() || !newGoal.domain.trim() || !newGoal.baselineStatement.trim() || !newGoal.targetStatement.trim()}
               onClick={() => void add()}
-              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className={`${STAFF_PRIMARY_BUTTON} text-xs`}
             >
               {t("create")}
             </button>
             <button
               type="button"
               onClick={() => setAdding(false)}
-              className="inline-flex min-h-[40px] items-center rounded-pill px-3 text-xs font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-chip px-3 text-xs font-extrabold text-muted hover:text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {t("cancel")}
             </button>
@@ -756,7 +768,7 @@ function ReviewSubmitSection({
             type="button"
             disabled={busy}
             onClick={() => void submit()}
-            className="mt-3 inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className={STAFF_PRIMARY_BUTTON}
           >
             {busy ? t("submitting") : t("submitCta")}
           </button>

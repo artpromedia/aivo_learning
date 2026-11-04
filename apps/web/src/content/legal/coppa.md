@@ -1,8 +1,8 @@
-# AIVO COPPA Compliance Notice (Children's Privacy)
+# Aivo COPPA Compliance Notice (Children's Privacy)
 
-**Version:** 2.2 · **Last updated:** September 18, 2026
+**Version:** 2.3 · **Last updated:** November 2, 2026
 
-Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**") operates an AI‑powered adaptive learning platform used by children, including children under 13. This Notice explains, in detail, how we comply with the **Children's Online Privacy Protection Act of 1998 and the FTC's COPPA Rule, 16 CFR Part 312, including the amendments adopted in 2025**, and how parents and schools exercise their rights.
+Aivo AI Learning Technologies Inc. ("**Aivo**," "**we**," "**us**") operates an AI‑powered adaptive learning platform used by children, including children under 13. This Notice explains, in detail, how we comply with the **Children's Online Privacy Protection Act of 1998 and the FTC's COPPA Rule, 16 CFR Part 312, including the amendments adopted in 2025**, and how parents and schools exercise their rights.
 
 This Notice supplements our **[Privacy Policy](/privacy-policy)** and works alongside our **[FERPA Compliance Notice](/ferpa-compliance)**. Where this Notice is more protective of children, it controls.
 
@@ -96,12 +96,12 @@ Annex A describes the mechanics of each supported method. We adopt additional FT
 <a id="7"></a>
 ## 7. School Authorization (School Accounts)
 
-When AIVO is used through a school or district, we rely on the **school‑authorization exception** recognized under COPPA: the school may provide consent on behalf of parents for the collection of students' personal information **for the use and benefit of the school and for no other commercial purpose.** In that context:
+When Aivo is used through a school or district, we rely on the **school‑authorization exception** recognized under COPPA: the school may provide consent on behalf of parents for the collection of students' personal information **for the use and benefit of the school and for no other commercial purpose.** In that context:
 
 - the **school is responsible** for providing required parental notice;
-- AIVO acts as the school's **service provider** under its direction;
-- AIVO uses student information **only** to provide the educational service to the school; and
-- AIVO does not use student information for any commercial purpose unrelated to providing the Services.
+- Aivo acts as the school's **service provider** under its direction;
+- Aivo uses student information **only** to provide the educational service to the school; and
+- Aivo does not use student information for any commercial purpose unrelated to providing the Services.
 
 See the **[FERPA Compliance Notice](/ferpa-compliance)** for details on roles and rights in the school context.
 
@@ -117,7 +117,7 @@ On child‑directed surfaces we use persistent identifiers (and only Strictly Ne
 <a id="9"></a>
 ## 9. Parental Rights and How to Exercise Them
 
-If your child uses AIVO through a **family account**, you have the right to:
+If your child uses Aivo through a **family account**, you have the right to:
 
 - **review** the personal information we have collected from your child;
 - **correct** inaccurate information;
@@ -129,7 +129,7 @@ If your child uses AIVO through a **family account**, you have the right to:
 
 **Effect.** If you revoke consent or ask us to delete information, we will **stop collecting information from the child going forward** and delete the information we hold, which may mean the child can no longer use some or all of the Services. We will confirm completion of a deletion request.
 
-If your child uses AIVO through a **school**, requests to review, correct, or delete student information are generally directed to the **school** (which controls the education record), and AIVO will assist the school.
+If your child uses Aivo through a **school**, requests to review, correct, or delete student information are generally directed to the **school** (which controls the education record), and Aivo will assist the school.
 
 ---
 
@@ -170,7 +170,7 @@ We maintain a **written information‑security program** and protect children's 
 <a id="14"></a>
 ## 14. Assistive Input and Biometric Identifiers
 
-Where a child uses assistive input — **AAC devices, switch access, or eye‑gaze/eye‑tracking** — AIVO uses the resulting signals only to **operate the interface** for that child. We do **not** use these signals to create a biometric identifier, for advertising, or for any purpose other than running the Services. If any feature would collect a biometric identifier as defined by applicable law, we would provide the required notice and obtain the additional consent the law requires **before** doing so.
+Where a child uses assistive input — **AAC devices, switch access, or eye‑gaze/eye‑tracking** — Aivo uses the resulting signals only to **operate the interface** for that child. We do **not** use these signals to create a biometric identifier, for advertising, or for any purpose other than running the Services. If any feature would collect a biometric identifier as defined by applicable law, we would provide the required notice and obtain the additional consent the law requires **before** doing so.
 
 ---
 
@@ -191,7 +191,7 @@ If we make material changes to our practices regarding children's personal infor
 <a id="17"></a>
 ## 17. More Information and Contact
 
-To learn more about COPPA and children's privacy, see the FTC's resources for parents at the Federal Trade Commission's website. For questions about AIVO's children's‑privacy practices or to exercise a parental right:
+To learn more about COPPA and children's privacy, see the FTC's resources for parents at the Federal Trade Commission's website. For questions about Aivo's children's‑privacy practices or to exercise a parental right:
 
 **compliance@aivolearning.com**
 **Aivo AI Learning Technologies Inc.**, 1400 Van Buren Street NE, Suite 200, Minneapolis, MN 55413, USA
@@ -243,4 +243,4 @@ Records are retained only as long as needed to evidence compliance and are prote
 <a id="annex-d"></a>
 ## Annex D — FTC Safe‑Harbor and Oversight
 
-COPPA permits FTC‑approved **safe‑harbor programs** that certify operators' children's‑privacy practices. AIVO does not currently participate in an approved safe‑harbor program, and we will not claim safe‑harbor certification unless and until one completes. Regardless of safe‑harbor status, AIVO is directly responsible for COPPA compliance and welcomes questions at **compliance@aivolearning.com**.
+COPPA permits FTC‑approved **safe‑harbor programs** that certify operators' children's‑privacy practices. Aivo does not currently participate in an approved safe‑harbor program, and we will not claim safe‑harbor certification unless and until one completes. Regardless of safe‑harbor status, Aivo is directly responsible for COPPA compliance and welcomes questions at **compliance@aivolearning.com**.

@@ -7,6 +7,8 @@ jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
 const mockWindow = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const mockStepActivityMounts = { count: 0 };
 const mockOnAnswer = jest.fn();
+const mockResolution: { mode: string; ageBand?: string } = { mode: "standard", ageBand: "g35" };
+const mockDomainProps = jest.fn();
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -37,7 +39,11 @@ jest.mock("@mobile/useData", () => ({
 }));
 
 jest.mock("@mobile/presentationResolution", () => ({
-  useLearnerPresentationResolution: () => ({ mode: "standard", ageBand: "g35" }),
+  useLearnerPresentationResolution: () => mockResolution,
+}));
+
+jest.mock("@mobile/components/lessonShellDomain", () => ({
+  DomainTaskPanel: (props: unknown) => { mockDomainProps(props); return null; },
 }));
 
 jest.mock("@mobile/learnerProfile", () => ({
@@ -182,6 +188,7 @@ jest.mock("@mobile/components/lessonShellW2", () => {
 
 jest.mock("@/components/home/contract", () => ({
   lessonShellPresentation: (_mode: unknown, _age: unknown, options: { narrow: boolean; sideNavCapable: boolean }) => ({
+    mode: _mode,
     stageUi: options.sideNavCapable && !options.narrow ? "side" : "top",
     bespokePreSymbolic: false,
     chat: "panel",
@@ -280,7 +287,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => {
 });
 
 const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mockSession as {
-  step: { id: string; kind: string; prompt: string; responseMethod?: string };
+  step: { id: string; kind: string; prompt: string; responseMethod?: string; domainTask?: unknown };
   lesson: { id: string; title: string; steps: { id: string; kind: string; prompt: string; responseMethod?: string }[] };
   online: boolean;
   attemptSync: { phase: string } | null;
@@ -291,6 +298,9 @@ const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mo
 
 beforeEach(() => {
   mockWindow.width = 390;
+  mockResolution.mode = "standard";
+  mockResolution.ageBand = "g35";
+  mockDomainProps.mockClear();
   mockStepActivityMounts.count = 0;
   const step = { id: "step-1", kind: "intake", prompt: "Type your answer", responseMethod: "type" };
   mockSession.step = step;
@@ -301,6 +311,16 @@ beforeEach(() => {
   mockSession.retryAnswer.mockClear();
   mockSession.resume.mockClear();
   mockOnAnswer.mockClear();
+});
+
+test("passes the resolved register and safe-unknown mode to domain tasks without downgrading support", () => {
+  mockResolution.mode = "safe_unknown";
+  mockResolution.ageBand = undefined;
+  mockSession.step.domainTask = { schema: "CHR-SEQ@v1", construct: "sequence", payload: { events: ["B", "A"] } };
+  render(<TutorStage />);
+  expect(mockDomainProps).toHaveBeenCalledWith(expect.objectContaining({ register: "g35", presentationMode: "safe_unknown" }));
+  const { lessonShellPresentation } = jest.requireActual("@/components/home/contract");
+  expect(lessonShellPresentation("safe_unknown", "g35", { narrow: true, sideNavCapable: false }).mode).toBe("safe_unknown");
 });
 
 test("keeps typed response state and activity mounted while responsive composition changes", () => {

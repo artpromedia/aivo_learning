@@ -84,7 +84,7 @@ export function WeightTotalBar({ weightMode, rows, draft, id, className }: Weigh
         id={id}
         aria-live="polite"
         data-testid="weight-total-bar"
-        className={cn("rounded-md border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-800", className)}
+        className={cn("rounded-sm border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-800", className)}
       >
         {t("weightBar.relativeNote", { total })}
       </div>
@@ -99,18 +99,18 @@ export function WeightTotalBar({ weightMode, rows, draft, id, className }: Weigh
       aria-live="polite"
       data-testid="weight-total-bar"
       className={cn(
-        "rounded-md border px-3.5 py-2.5 text-xs",
+        "rounded-sm border px-3.5 py-2.5 text-xs",
         ok ? "border-emerald-200 bg-emerald-50/60 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 font-extrabold">
+      <div className="flex items-center justify-between gap-2 font-bold">
         <span>{t("weightBar.liveTotal", { total })}</span>
         {ok && <span>{t("weightBar.ok")}</span>}
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-pill bg-white/70" aria-hidden>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-sm bg-card/70" aria-hidden>
         <div
-          className={cn("h-full rounded-pill transition-all motion-reduce:transition-none", ok ? "bg-emerald-500" : "bg-amber-500")}
+          className={cn("h-full rounded-sm transition-all motion-reduce:transition-none", ok ? "bg-emerald-500" : "bg-amber-500")}
           style={{ width: `${Math.max(0, Math.min(100, total))}%` }}
         />
       </div>

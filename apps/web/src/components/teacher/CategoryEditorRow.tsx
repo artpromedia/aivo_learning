@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { TEACHER_ICON_BUTTON, TEACHER_PRIMARY_BUTTON, TEACHER_FIELD, TEACHER_LABEL } from "@/components/teacher/ui/TeacherPage";
 import { Pencil, Trash2, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
@@ -174,17 +175,17 @@ export function CategoryEditorRow({
     return (
       <div
         className={cn(
-          "flex items-center gap-2 rounded-md border border-subtle px-3 py-2 transition-colors motion-reduce:transition-none",
+          "flex flex-wrap items-center gap-2 rounded-md border border-default px-3 py-2 transition-colors motion-reduce:transition-none",
           flash && "border-emerald-300 bg-emerald-50",
         )}
       >
-        <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-ink">{category.name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink">{category.name}</span>
         {effectiveShare != null ? (
-          <span className="shrink-0 text-xs font-bold text-muted" title={`×${category.weight}`}>
+          <span className="shrink-0 text-xs font-bold text-ink-2" title={`×${category.weight}`}>
             {t("effectiveShare", { share: effectiveShare })}
           </span>
         ) : (
-          <span className="shrink-0 text-xs font-bold text-muted">{`×${category.weight}`}</span>
+          <span className="shrink-0 text-xs font-bold text-ink-2">{`×${category.weight}`}</span>
         )}
         {!armDelete && (
           <>
@@ -192,7 +193,7 @@ export function CategoryEditorRow({
               type="button"
               onClick={onRequestEdit}
               aria-label={t("editCategoryA11y", { name: category.name })}
-              className="shrink-0 text-muted-faint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={TEACHER_ICON_BUTTON}
             >
               <Pencil className="size-4" aria-hidden />
             </button>
@@ -200,19 +201,19 @@ export function CategoryEditorRow({
               type="button"
               onClick={armOrDelete}
               aria-label={t("deleteCategoryA11y", { name: category.name })}
-              className="shrink-0 text-muted-faint hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className={TEACHER_ICON_BUTTON}
             >
               <Trash2 className="size-4" aria-hidden />
             </button>
           </>
         )}
         {armDelete && (
-          <span className="flex shrink-0 items-center gap-1.5">
-            <span className="max-w-[190px] text-xs leading-tight text-muted">{t("categoryDeleteNote")}</span>
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span className="max-w-[190px] text-xs leading-tight text-ink-2">{t("categoryDeleteNote")}</span>
             <button
               type="button"
               onClick={() => { setArmDelete(false); if (disarmTimer.current) clearTimeout(disarmTimer.current); }}
-              className="rounded-md border border-subtle px-2 py-1 text-xs font-extrabold text-muted-strong hover:bg-surface"
+              className="rounded-md border border-default px-2 py-1 text-xs font-bold text-ink-2 hover:bg-surface"
             >
               {tc("actions.cancel")}
             </button>
@@ -220,7 +221,7 @@ export function CategoryEditorRow({
               type="button"
               onClick={armOrDelete}
               disabled={deleting}
-              className="inline-flex items-center gap-1 rounded-md bg-error px-2 py-1 text-xs font-extrabold text-white hover:brightness-95 disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-md bg-error px-2 py-1 text-xs font-bold text-white hover:brightness-95 disabled:opacity-60"
             >
               {deleting && <Loader2 className="size-3 animate-spin" aria-hidden />}
               {t("confirmDelete")}
@@ -235,21 +236,21 @@ export function CategoryEditorRow({
   }
 
   return (
-    <div className="rounded-md border border-primary/40 bg-primary/5 px-3 py-2.5">
+    <div className="rounded-md border border-default bg-surface px-3 py-2.5">
       <div
-        className="flex items-end gap-2"
+        className="flex flex-wrap items-end gap-2"
         onKeyDown={(e) => {
           if (e.key === "Enter") { e.preventDefault(); void save(); }
           if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onCloseEdit(); }
         }}
       >
         <div className="min-w-0 flex-1">
-          <Label htmlFor={nameId}>{t("categoryNameLabel")}</Label>
-          <Input id={nameId} value={name} disabled={saving} onChange={(e) => setName(e.target.value)} state={nameErr ? "error" : "default"} />
+          <Label className={TEACHER_LABEL} htmlFor={nameId}>{t("categoryNameLabel")}</Label>
+          <Input containerClassName={TEACHER_FIELD} id={nameId} value={name} disabled={saving} onChange={(e) => setName(e.target.value)} state={nameErr ? "error" : "default"} />
         </div>
         <div className="w-20">
-          <Label htmlFor={weightId}>{t("weight")}</Label>
-          <Input
+          <Label className={TEACHER_LABEL} htmlFor={weightId}>{t("weight")}</Label>
+          <Input containerClassName={TEACHER_FIELD}
             id={weightId}
             type="number"
             inputMode="decimal"
@@ -264,7 +265,7 @@ export function CategoryEditorRow({
           type="button"
           onClick={onCloseEdit}
           disabled={saving}
-          className="mb-px rounded-md border border-subtle bg-card px-3 py-2.5 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mb-px rounded-md border border-default bg-card px-3 py-2.5 text-xs font-bold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           {tc("actions.cancel")}
         </button>
@@ -273,7 +274,7 @@ export function CategoryEditorRow({
           onClick={() => void save()}
           disabled={saving || saveBlocked}
           aria-describedby={saveBlocked ? saveBlockedDescribedBy : undefined}
-          className="mb-px inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-3 py-2.5 text-xs font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className={TEACHER_PRIMARY_BUTTON}
         >
           {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
           {saving ? t("rowSaving") : tc("actions.save")}

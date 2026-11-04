@@ -1,3 +1,4 @@
+import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
 import { GetStartedJourney } from "@/components/marketing/get-started/GetStartedJourney";
@@ -18,9 +19,11 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("getStarted
 export default async function GetStartedPage() {
   const vm = await getFamilyPricingViewModel();
   return (
+    <MarketingSurface variant="journey">
     <GtmSubPage ns="getStarted" path={PATH} audience="family">
       <MarketingPageView route={PATH} />
       <GetStartedJourney vm={vm} />
     </GtmSubPage>
+    </MarketingSurface>
   );
 }

@@ -124,6 +124,8 @@ describe("resolveEnterpriseFlags", () => {
       householdDiscountPolicy: true,
       // task-support@v1 binding: dark until approved content is qualified.
       taskSupportBinding: false,
+      // P8 health/SEL release gate: OFF until the content is signed off.
+      wholeLearnerHealthSel: false,
     });
   });
 

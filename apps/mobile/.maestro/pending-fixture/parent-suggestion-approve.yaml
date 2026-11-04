@@ -1,0 +1,45 @@
+# Requires a staging parent with a PENDING, family_b2c, non-IEP recommendation-svc
+# candidate. No such fixture is declared in required-state.yaml or journey groups.
+# Deliberately not enrolled in a shard/journey group until that fixture exists.
+# Kept outside flows/: journey discovery requires every runnable flow to be mapped.
+appId: com.aivo.mobile
+name: parent-suggestion-approve
+tags:
+  - parent
+  - deeplink
+  - custom-scheme
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink: "aivo://parent/notifications"
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "notif-suggestions-open"
+    timeout: 30000
+- tapOn:
+    id: "notif-suggestions-open"
+- extendedWaitUntil:
+    visible:
+      id: "suggestions-list"
+    timeout: 30000
+- tapOn:
+    id: "suggestion-open-.*"
+    index: 0
+- assertVisible:
+    id: "suggestions-detail"
+- tapOn:
+    id: "suggestions-approve"
+- tapOn:
+    id: "suggestions-submit"
+- extendedWaitUntil:
+    visible:
+      id: "suggestions-confirmed"
+    timeout: 30000

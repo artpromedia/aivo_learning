@@ -32,6 +32,8 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
@@ -112,7 +114,8 @@ export function FamilyConsentDecline({
   if (declined) {
     const meta = CONSENT_STATE_META[declined.state] ?? CONSENT_STATE_META.declined;
     return (
-      <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
+        <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+        <FamilyPageHeader title={t("title")} backHref={`/family/${encodeURIComponent(learnerId)}/consent`} backLabel={t("backToConsent")} />
         <div role="status" className="rounded-lg border border-default bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="font-heading text-lg font-extrabold text-ink">{t("declinedTitle")}</h1>
@@ -134,12 +137,11 @@ export function FamilyConsentDecline({
   const selected = pending.find((c) => c.id === selectedId) ?? null;
 
   return (
-    <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
-      <header>
-        <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{t("subtitle")}</p>
-      </header>
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader title={t("title")} description={t("subtitle")} backHref={`/family/${encodeURIComponent(learnerId)}/consent`} backLabel={t("backToConsent")} />
 
+      <div className="grid gap-6 lg:grid-cols-12">
+      <main className="space-y-5 lg:col-span-8">
       {pending.length === 0 && (
         <>
           <EmptyState title={t("nonePendingTitle")} body={t("nonePendingBody")} />
@@ -158,7 +160,7 @@ export function FamilyConsentDecline({
               onClick={() => setSelectedId(c.id)}
               className={`min-h-[48px] rounded-lg border-2 p-3 text-left ${
                 selectedId === c.id ? "border-[#5E5750] bg-surface" : "border-default bg-card"
-              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2`}
+              } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action`}
             >
               <span className="block text-sm font-extrabold text-ink">{CONSENT_KIND_LABEL[c.kind] ?? c.kind}</span>
               {fmtDateTime(c.requestedAt) && (
@@ -180,18 +182,6 @@ export function FamilyConsentDecline({
             <p className="mt-1.5 rounded-md bg-surface px-3 py-2 text-sm leading-relaxed text-ink-2">
               {selected.consentText}
             </p>
-          </section>
-
-          <section aria-labelledby="decline-facts-heading" className="rounded-lg border border-default bg-surface p-4">
-            <h2 id="decline-facts-heading" className="text-xs font-extrabold uppercase tracking-wide text-muted">
-              {t("whatHappensHeading")}
-            </h2>
-            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm font-semibold leading-relaxed text-ink-2">
-              <li>{t("fact1")}</li>
-              <li>{t("fact2")}</li>
-              <li>{t("fact3")}</li>
-              <li>{t("fact4")}</li>
-            </ul>
           </section>
 
           {error && (
@@ -223,7 +213,7 @@ export function FamilyConsentDecline({
                   });
                 })();
               }}
-              className="inline-flex min-h-[48px] items-center rounded-pill bg-[#5E5750] px-6 text-sm font-extrabold text-white hover:bg-[#4c463f] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center rounded-sm bg-action px-4 text-sm font-semibold text-action-fg hover:bg-action-hover disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {busy ? t("declining") : t("declineCta")}
             </button>
@@ -231,6 +221,23 @@ export function FamilyConsentDecline({
           </div>
         </>
       )}
+      </main>
+      {selected && (
+        <aside className="lg:col-span-4">
+          <section aria-labelledby="decline-facts-heading" className="rounded-md border border-subtle bg-card p-5 sm:p-6">
+            <h2 id="decline-facts-heading" className="text-xs font-extrabold uppercase !tracking-[0.06em] text-muted">
+              {t("whatHappensHeading")}
+            </h2>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm font-semibold leading-relaxed text-ink-2">
+              <li>{t("fact1")}</li>
+              <li>{t("fact2")}</li>
+              <li>{t("fact3")}</li>
+              <li>{t("fact4")}</li>
+            </ul>
+          </section>
+        </aside>
+      )}
+      </div>
     </div>
   );
 }
@@ -239,8 +246,9 @@ function BackToConsentLink({ learnerId, label }: { learnerId: string; label: str
   return (
     <Link
       href={`/family/${encodeURIComponent(learnerId)}/consent`}
-      className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-default bg-card px-4 text-sm font-semibold text-ink hover:bg-canvas-cool focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
     >
+      <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
       {label}
     </Link>
   );

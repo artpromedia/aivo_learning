@@ -1433,5 +1433,11 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  [
+    "wholeLearnerShareRequests",
+    "whole_learner_share_requests",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
   ["xpEvents", "xp_events", ["learner_id"], "review_required"],
 ] as const;

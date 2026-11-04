@@ -14,6 +14,7 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
 import { useToast } from "@/components/primitives/Toast";
+import { careButtonClass } from "@/components/care-workspace/CarePage";
 
 export function AcknowledgeCard({ learnerId }: { learnerId: string }) {
   const { toast } = useToast();
@@ -43,7 +44,7 @@ export function AcknowledgeCard({ learnerId }: { learnerId: string }) {
   return (
     <Card className="rounded-lg">
       <div className="flex items-center gap-2">
-        <BookOpenCheck className="size-[18px] text-primary" aria-hidden />
+        <BookOpenCheck className="size-[18px] text-ink-2" aria-hidden />
         <h3 className="font-heading text-lg font-semibold text-ink">Acknowledge you&rsquo;ve read this plan</h3>
       </div>
       <p className="mt-1.5 text-sm leading-[1.65] text-ink-2">
@@ -59,9 +60,9 @@ export function AcknowledgeCard({ learnerId }: { learnerId: string }) {
           type="button"
           disabled={busy}
           onClick={() => void acknowledge()}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-primary-light/60 bg-card px-5 text-sm font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className={"mt-3 " + careButtonClass("secondary")}
         >
-          <BookOpenCheck className="size-4" aria-hidden /> Acknowledge
+          <BookOpenCheck className="size-4 text-ink" aria-hidden /> Acknowledge
         </button>
       )}
       {error && (

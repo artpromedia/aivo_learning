@@ -1,3 +1,4 @@
+import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -140,6 +141,7 @@ export default async function AivoPadPage() {
   ];
 
   return (
+    <MarketingSurface variant="product">
     <PadColorProvider>
       <JsonLd graph={graph} />
       <PadAnnouncementBar />
@@ -388,16 +390,17 @@ export default async function AivoPadPage() {
       {/* FINAL CTA */}
       <section aria-labelledby="pad-final" className="pb-[76px]">
         <div className="mx-auto max-w-[1200px] px-6">
-          <div className="relative overflow-hidden rounded-lg bg-[linear-gradient(120deg,var(--brand-600),var(--brand-700))] px-12 py-14 text-center shadow-[0_24px_60px_rgb(var(--brand-600-rgb)/0.3)]">
-            <h2 id="pad-final" className="mb-3.5 font-heading text-4xl font-bold text-white">{t("finalCta.title")}</h2>
-            <p className="mx-auto mb-[30px] max-w-[520px] text-lg leading-relaxed text-[#EADCFB]">{t("finalCta.sub")}</p>
+          <div className="relative overflow-hidden rounded-lg border border-default bg-surface px-12 py-14 text-center">
+            <h2 id="pad-final" className="mb-3.5 font-heading text-4xl font-bold text-ink">{t("finalCta.title")}</h2>
+            <p className="mx-auto mb-[30px] max-w-[520px] text-lg leading-relaxed text-muted-strong">{t("finalCta.sub")}</p>
             <PadFinalCtaButtons />
-            <img src="/assets/cloud-coach.png" alt="" aria-hidden loading="lazy" className="absolute -bottom-2.5 right-6 w-[120px]" />
+            <img src="/assets/cloud-coach.png" alt="" aria-hidden loading="lazy" className="pointer-events-none absolute -bottom-2.5 right-6 hidden w-[120px] xl:block" />
           </div>
         </div>
       </section>
 
       <PadStickyCta />
     </PadColorProvider>
+    </MarketingSurface>
   );
 }

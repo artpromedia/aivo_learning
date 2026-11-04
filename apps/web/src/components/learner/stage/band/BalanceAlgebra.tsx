@@ -19,12 +19,14 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface BalanceAlgebraProps {
   scene: ClientSceneSpec;
+  register?: AgeBand;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -35,7 +37,7 @@ export interface BalanceAlgebraProps {
   ladder: SupportLadder;
 }
 
-export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: BalanceAlgebraProps) {
+export function BalanceAlgebra({ scene, register, tutor, awaitingNext, sound, ladder }: BalanceAlgebraProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "balance" ? scene.bandActivity : null;
   const startLeft = activity?.leftUnits ?? 3;
@@ -55,7 +57,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
   const left = startLeft - removed;
   const right = startRight - removed;
   const xAlone = left === 0;
-  const quiet = scene.band === "9-12";
+  const quiet = REGISTER_PROFILES[register ?? registerFallbackForContentBand(scene.band)].quietMotion;
   const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const removeOne = () => {
@@ -123,7 +125,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
       {/* the beam stays level always — removals are paired by construction.
           The row pans on narrow phones instead of squeezing the pans. */}
       <div className="overflow-x-auto">
-      <div className="mx-auto flex w-max items-end gap-6 sm:gap-8">
+      <div className="mx-auto flex max-w-full flex-wrap items-end justify-center gap-6 sm:gap-8">
         <div className="flex flex-col items-center">
           <div className="mb-1 h-1.5 w-[240px] rounded-pill" style={{ background: "rgba(255,255,255,.5)" }} aria-hidden />
           {pan(left, true, "left")}
@@ -138,7 +140,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
       </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <span className="font-heading text-lg font-semibold text-amber-200" role="status">
+        <span className="max-w-full font-heading text-lg font-semibold text-amber-200 [overflow-wrap:anywhere]" role="status">
           x + {left} = {right}
         </span>
         <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>

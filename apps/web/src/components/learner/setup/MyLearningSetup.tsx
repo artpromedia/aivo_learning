@@ -452,13 +452,15 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
 
   return (
     <main
-      className="mx-auto w-full max-w-[1180px] px-5 pb-16 pt-2 sm:px-7"
+      className="mx-auto w-full max-w-[1120px] px-4 pb-16 pt-6 sm:px-6"
       style={{ ...readingPrefCssVars(effective) } as React.CSSProperties}
     >
+      <header className="mb-6 border-b border-subtle pb-6">
       <h1 id={headingId} className="font-heading text-2xl font-bold text-ink">
         {t("title")}
       </h1>
-      <p className="mt-0.5 text-sm font-semibold text-muted">{t("subtitle")}</p>
+      <p className="mt-2 max-w-prose text-sm text-muted">{t("subtitle")}</p>
+      </header>
 
       {/* One honest line for every state change on this page. */}
       <p
@@ -476,14 +478,14 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
         <section
           aria-labelledby={prefsHeadingId}
           data-testid="setup-prefs"
-          className="rounded-lg border border-slate-100 bg-white p-5 sm:p-[22px]"
+          className="rounded-lg border border-subtle bg-white p-5 sm:p-[22px]"
         >
           <h2 id={prefsHeadingId} className="font-heading text-base font-bold text-ink">
             {t("prefs.title")}
           </h2>
           <p className="mt-1 text-xs font-semibold text-muted">{t("prefs.body")}</p>
 
-          {/* De-emphasized lines below use text-muted, not text-muted-faint:
+          {/* De-emphasized lines below use text-muted, not text-muted:
               the faint tone (--fg-4) is 3.63:1 on these white cards, under the
               4.5:1 AA floor at this size. --fg-3 stays visibly secondary. */}
           {readState === "loading" ? (
@@ -494,8 +496,8 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
               <button
                 type="button"
                 onClick={() => void loadPreferences()}
-                className="mt-2 inline-flex items-center rounded-pill border-[1.5px] border-subtle px-4  font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
-                style={{ minHeight: Math.max(44, hitTarget) }}
+                className="mt-2 inline-flex items-center rounded-input border-[1.5px] border-subtle px-4  font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                style={{ minHeight: Math.max(48, hitTarget) }}
               >
                 {t("retry")}
               </button>
@@ -542,7 +544,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                     value={effective.aacInputMethod}
                     onChange={(e) => onAacMethod(e.target.value as AacInputMethod)}
                     className="mt-2 w-full rounded-lg border border-subtle bg-white px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
-                    style={{ minHeight: Math.max(44, hitTarget) }}
+                    style={{ minHeight: Math.max(48, hitTarget) }}
                   >
                     {AAC_INPUT_METHODS.map((method) => (
                       <option key={method} value={method}>

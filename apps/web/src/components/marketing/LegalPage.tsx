@@ -61,7 +61,7 @@ async function UnavailableDocument({ pageKey, reason }: { pageKey: LegalKey; rea
       <div className="mx-auto max-w-[800px] px-6 pb-20 pt-2">
         <div className="rounded-lg border border-[#EAE4F7] bg-white p-8 text-center">
           <span className="inline-grid size-12 place-items-center rounded-full bg-slate-100 text-xl" aria-hidden>
-            📄
+            <FileText className="size-6" aria-hidden />
           </span>
           <p className="mx-auto mt-3 max-w-[46ch] text-base leading-relaxed text-muted">
             {t("body", { email: "compliance@aivolearning.com" })}
@@ -159,7 +159,7 @@ async function PrivacyLead() {
           className="pointer-events-none absolute -top-36 end-[-60px] size-[420px] rounded-full bg-[rgb(var(--brand-600-rgb)/0.35)] blur-[70px]"
         />
         <div className="relative mx-auto max-w-[1080px] px-6 pb-12 pt-14">
-          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-muted-strong">{t("eyebrow")}</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-white/85">{t("eyebrow")}</p>
           <h1 className="mt-3 max-w-[22ch] font-heading text-[clamp(28px,3.6vw,44px)] font-bold leading-[1.1] text-white">
             {t("headline")}
           </h1>
@@ -218,7 +218,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
     return <UnavailableDocument pageKey={pageKey} reason={violations.join("; ")} />;
   }
 
-  const { title, meta, toc, body } = parseLegalMarkdown(md);
+  const { title, meta, toc, body } = parseLegalMarkdown(md, { tableRegionLabel: tMeta("tableRegionLabel") });
   const isPrivacy = pageKey === "privacy";
 
   return (
@@ -242,7 +242,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
         </>
       )}
 
-      <div className="mx-auto grid max-w-[1180px] gap-10 px-6 pb-20 pt-8 lg:grid-cols-[232px_minmax(0,1fr)]">
+      <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1180px] gap-10 px-6 pb-20 pt-8 lg:grid-cols-[232px_minmax(0,1fr)]">
         {/* Sticky section nav (desktop); logical properties keep it RTL-safe. */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
@@ -273,6 +273,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
 
           {/* Machine-readable governed-claim ids (dev/test builds only). */}
           <article
+            className="[overflow-wrap:anywhere]"
             data-claim-ids={
               process.env.NODE_ENV !== "production" && publication.claimIds.length > 0
                 ? publication.claimIds.join(" ")
@@ -283,7 +284,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
           </article>
 
           <div className="mt-10 flex items-start gap-3 rounded-lg border border-[#EAE4F7] bg-[#F4F1FB] p-5 text-sm leading-relaxed text-muted">
-            <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+            <FileText className="mt-0.5 size-5 shrink-0 text-action" aria-hidden />
             <p>{tm.rich("common.legalTransparency", {
               legal: (c) => <a href="mailto:legal@aivolearning.com" className="font-semibold text-ink hover:underline">{c}</a>,
               privacy: (c) => <a href="mailto:privacy@aivolearning.com" className="font-semibold text-ink hover:underline">{c}</a>,

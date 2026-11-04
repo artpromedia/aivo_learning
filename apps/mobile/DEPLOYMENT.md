@@ -124,7 +124,7 @@ You said the Expo account exists — these are the values to wire in:
 
 4. **First native build** so there's a binary the OTA channel can update:
    ```bash
-   eas build --profile production --platform all
+   EXPO_NO_CAPABILITY_SYNC=1 eas build --profile production --platform all
    eas submit --profile production --platform all   # or upload manually
    ```
    After this, a gated OTA dispatch (above) can update that binary.
@@ -147,7 +147,11 @@ publish the same commit through the gated dispatch.
 ## Triggering a native build
 
 GitHub → Actions → **Mobile** → Run workflow → set **build** = true and pick a
-**profile**. Or locally: `eas build --profile production --platform all`.
+**profile**. Or locally:
+`EXPO_NO_CAPABILITY_SYNC=1 eas build --profile production --platform all`.
+After any v1 iOS build, verify the main App ID still has Family Controls
+Distribution and the Focus App Group enabled in the Apple Developer portal.
+See [the capability-preservation runbook](../../docs/mobile-app/22-ios-family-controls.md#3b-preserve-apples-capabilities-during-v1-builds).
 
 ## iOS purpose strings (App Review 2.5.1 / 5.1.1)
 

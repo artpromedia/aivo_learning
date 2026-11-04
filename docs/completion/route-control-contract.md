@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 368 | 283 | 725 |
+| apps/web | 371 | 283 | 725 |
 | apps/platform-admin | 81 | 15 | 656 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 105 (105 registered) | — | 292 |
-| **Repo** | **464 + 105 screens** | **308** | **1743** |
+| apps/mobile | 107 (107 registered) | — | 290 |
+| **Repo** | **467 + 107 screens** | **308** | **1741** |
 
 ## apps/web
 
@@ -70,6 +70,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/staff/[id]` | district_admin | deactivateDistrictStaff (service → services/identity-svc)<br>deactivateSchoolTeacher (service → services/identity-svc)<br>getDistrictStaffMember (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc) |
 | `/admin/district/teachers/import` | district_admin | — |
 | `/admin/district/usage` | district_admin | getDistrictUsage (service → services/identity-svc)<br>listSeatRequests (service → services/identity-svc)<br>requestSeats (service → services/identity-svc) |
+| `/admin/district/whole-learner-content` | district_admin | — |
 | `/admin/evidence` | org_admin | — |
 | `/admin/receipts/[operationId]` | org_admin | — |
 | `/admin/safety` | org_admin | getTrustSafety (next-local → web-bff)<br>resolveSafetyReview (next-local → web-bff) |
@@ -121,6 +122,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/coppa` | public | — |
 | `/delete-account` | public | — |
 | `/design-system` | internal | — |
+| `/design-system/adaptive-approvals` | internal | — |
+| `/design-system/learning-patterns` | internal | — |
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |
@@ -591,10 +594,12 @@ this contract — drift means an unreviewed surface shipped.
 | ParentFocus | yes | getFocusEntitlement (next-local → web-bff)<br>listFocusDevices (next-local → web-bff)<br>listFocusPairings (next-local → web-bff)<br>listFocusReleases (next-local → web-bff)<br>listFocusSessions (next-local → web-bff)<br>mintFocusPairingCode (next-local → web-bff)<br>requestFocusRelease (next-local → web-bff)<br>resolveFocusPairing (next-local → web-bff)<br>restoreApplePurchases (service → services/billing-svc)<br>restoreGooglePurchases (service → services/billing-svc)<br>verifyAppleAddonPurchase (service → services/billing-svc)<br>verifyGoogleAddonPurchase (service → services/billing-svc) |
 | ParentHome | yes | getBaselineReadiness (service → services/assessment-svc)<br>getBrainCloneReadiness (next-local → web-bff)<br>getIEPForLearner (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>getLearnerDashboard (service → services/family-svc)<br>listBrainTasks (service → services/comms-svc)<br>listConversations (service → services/comms-svc)<br>listFindings (service → services/recommendations-svc)<br>listHomework (service → services/tutor-svc)<br>listLearnersForParent (service → services/family-svc)<br>listRecommendations (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | ParentIepReviewCanonical | yes | — |
-| ParentNotifications | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listNotifications (service → services/comms-svc)<br>listParentTasks (next-local → web-bff)<br>listRecommendations (service → services/family-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>markNotificationRead (service → services/comms-svc)<br>respondToRecommendation (service → services/family-svc) |
+| ParentNotifications | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listNotifications (service → services/comms-svc)<br>listParentTasks (next-local → web-bff)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>markNotificationRead (service → services/comms-svc) |
 | ParentPortfolio | yes | — |
 | ParentReports | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>requestReport (next-local → web-bff) |
 | ParentSessions | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc) |
+| ParentSuggestionDetail | yes | — |
+| ParentSuggestions | yes | — |
 | ParentSupportRequests | yes | — |
 | Path | yes | getLearnerLevels (service → services/engagement-svc) |
 | PinGate | yes | — |

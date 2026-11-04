@@ -4,8 +4,8 @@ import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
 import { SearchX, ArrowRight, LifeBuoy } from "lucide-react";
 import { Container } from "@/components/ui";
+import { PageHeader } from "@/components/page-kit";
 import { SearchBox } from "@/components/SearchBox";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SearchTelemetry } from "@/components/SearchTelemetry";
 import { CategoryCard } from "@/components/Cards";
 import { search, suggestedCategories } from "@/lib/search";
@@ -26,10 +26,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const results = query ? search(query, { locale, limit: 30 }) : [];
 
   return (
+    <>
+    <PageHeader crumbs={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} title={t("title")}>
+      <div className="max-w-2xl"><SearchBox size="lg" defaultValue={query} autoFocus={!query} /></div>
+    </PageHeader>
     <Container className="py-8">
-      <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} />
-      <h1 className="mt-4 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <div className="mt-4 max-w-2xl"><SearchBox size="lg" defaultValue={query} autoFocus={!query} /></div>
 
       {query ? <SearchTelemetry query={query} resultCount={results.length} locale={locale} /> : null}
 
@@ -43,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <ol className="flex flex-col gap-3">
             {results.map((r) => (
               <li key={r.slug}>
-                <Link href={`/articles/${r.slug}`} className="group block rounded-lg border border-default bg-canvas p-4 transition hover:border-default  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <Link href={`/articles/${r.slug}`} className="group block rounded-md border border-default bg-canvas p-4 transition hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-muted">
                     <span className="text-primary">{r.categoryTitle}</span>
                     {r.updatedAt ? <span>· {r.updatedAt.slice(0, 10)}</span> : null}
@@ -57,6 +58,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </div>
       )}
     </Container>
+    </>
   );
 }
 

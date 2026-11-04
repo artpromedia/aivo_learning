@@ -2,7 +2,7 @@ import * as React from "react";
 import { getTranslations } from "next-intl/server";
 
 /** Numbered-chip tints in card order — the same AA triples StatusChip uses for violet/cyan/emerald. */
-const TINTS = ["bg-violet-100 text-primary", "bg-cyan-50 text-cyan-700", "bg-emerald-50 text-emerald-700"];
+const TINTS = ["bg-[var(--workspace-warm-panel)] text-ink", "bg-[var(--workspace-warm-panel)] text-ink", "bg-[var(--workspace-warm-panel)] text-ink"];
 
 /**
  * First-journey strip: profile → adapted session → plain-language summary.
@@ -16,18 +16,18 @@ export async function JourneyStrip() {
   return (
     <section className="@container border-b border-subtle bg-card">
       <div className="mx-auto max-w-marketing-page px-6 py-9 sm:px-10">
-        <p className="font-body text-sm font-extrabold uppercase tracking-[0.12em] text-muted-strong">{t("eyebrow")}</p>
+        <p className="font-body text-sm font-semibold tracking-wide text-muted-strong">{t("eyebrow")}</p>
         <h2 className="mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h2>
         <ol className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4">
           {cards.map((card, i) => (
-            <li key={card.title} className="rounded-xl border border-subtle bg-slate-50 p-5">
+            <li key={card.title} className="rounded-lg border border-default bg-card p-6">
               <span
                 aria-hidden
                 className={`flex size-9 items-center justify-center rounded-md font-heading text-base font-bold ${TINTS[i] ?? TINTS[0]}`}
               >
                 {i + 1}
               </span>
-              <h3 className="mt-3.5 font-body text-base font-bold text-ink">{card.title}</h3>
+              <h3 className="mt-3.5 font-heading text-lg font-semibold text-ink">{card.title}</h3>
               <p className="mt-1.5 font-body text-sm leading-relaxed text-muted">{card.body}</p>
             </li>
           ))}

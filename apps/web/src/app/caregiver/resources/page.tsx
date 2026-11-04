@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { BookOpen, Heart, Leaf, MessageSquare, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
+import { CarePage, CarePageHeader, CareSection } from "@/components/care-workspace/CarePage";
 
-const CARD_BG = ["bg-primary/5", "bg-amber-50", "bg-teal-50", "bg-sky-50"];
+const RESOURCE_ICONS = [BookOpen, Heart, Leaf, Sparkles];
 
 function slugify(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -32,31 +34,32 @@ export default function CaregiverResourcesPage() {
   }));
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle", { learner: learnerName, inviter: inviterName })} />
 
-      <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {cards.map((c, i) => (
-          <div key={c.title} className={`rounded-lg border border-subtle p-5 ${CARD_BG[i % CARD_BG.length]}`}>
-            <div className="grid size-11 place-items-center rounded-lg bg-white text-xl">{c.emoji}</div>
+          <div key={c.title} className="min-w-0 rounded-md border border-default bg-card p-4">
+            <div className="grid size-10 place-items-center rounded-sm border border-default bg-surface">
+              {React.createElement(RESOURCE_ICONS[i % RESOURCE_ICONS.length], { className: "size-5 text-ink-2", "aria-hidden": true })}
+            </div>
             <div className="mt-3 font-heading text-base font-bold text-ink">{c.title}</div>
             <p className="mt-1 text-sm leading-relaxed text-muted">{c.body}</p>
-            <Link href={`/caregiver/resources/${slugify(c.title)}`} className="mt-2.5 inline-block text-xs font-extrabold text-primary hover:underline">{c.cta} →</Link>
+            <Link href={`/caregiver/resources/${slugify(c.title)}`} className="mt-2.5 inline-flex min-h-10 items-center text-sm font-bold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{c.cta} →</Link>
           </div>
         ))}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3.5 rounded-lg border border-amber-200 bg-amber-50/70 px-[18px] py-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-white text-xl">💬</span>
+      <div className="flex flex-wrap items-center gap-3 rounded-md border border-default bg-surface px-4 py-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-default bg-card"><MessageSquare className="size-5 text-ink-2" aria-hidden /></span>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-extrabold text-amber-800">{t("helpTitle")}</div>
-          <div className="text-xs text-amber-900/80">{t("helpBody", { inviter: inviterName })}</div>
+          <div className="text-sm font-bold text-ink">{t("helpTitle")}</div>
+          <div className="text-sm text-ink-2">{t("helpBody", { inviter: inviterName })}</div>
         </div>
-        <Link href="/caregiver/messages" className="rounded-md border border-amber-300 bg-card px-4 py-2.5 text-sm font-extrabold text-amber-800 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <Link href="/caregiver/messages" className="inline-flex min-h-10 items-center rounded-sm border border-default bg-card px-4 text-sm font-bold text-action hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           {t("openMessages")}
         </Link>
       </div>
-    </div>
+    </CarePage>
   );
 }

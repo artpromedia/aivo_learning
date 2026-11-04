@@ -39,7 +39,7 @@ export function FindingCard({ finding }: { finding: MainBrainFinding }) {
   const t = useTranslations("brain.findings");
   const window = period(finding);
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-3.5">
+    <li className="rounded-md border border-default bg-card p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <FindingTypeChip type={finding.findingType} />
         <span className="text-xs font-bold uppercase tracking-wide text-muted-faint">
@@ -86,7 +86,7 @@ export function FindingsFeed({
   );
 
   if (findings.status === "loading") {
-    return <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-hidden />;
+    return <div className="h-24 animate-pulse rounded-md bg-surface" aria-hidden />;
   }
   if (findings.status === "error") {
     return <HonestState kind="unavailable" name={learnerName} onRetry={findings.reload} />;
@@ -99,7 +99,7 @@ export function FindingsFeed({
   return (
     <Card padding="md">
       <div className="mb-2.5 flex items-center gap-2">
-        <Activity className="h-4 w-4 text-primary" aria-hidden />
+        <Activity className="h-4 w-4 text-action" aria-hidden />
         <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
           {t("title")}
         </h2>

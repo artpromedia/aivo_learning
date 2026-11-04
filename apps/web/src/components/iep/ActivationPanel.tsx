@@ -52,21 +52,21 @@ export function ActivationPanel({
     <div className="rounded-lg border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="mb-1.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 font-heading text-base font-bold text-slate-900">
-          <ShieldCheck className="size-[18px] text-primary" aria-hidden /> Activation
+          <ShieldCheck className="size-[18px] text-ink-2" aria-hidden /> Activation
         </div>
         {report?.canActivate && (
           <button type="button" disabled={busy} onClick={() => void onActivate()}
-            className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-extrabold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
             <CheckCircle2 className="size-[15px]" aria-hidden /> Activate IEP
           </button>
         )}
       </div>
-      <p className="mb-2.5 text-xs leading-relaxed text-slate-400">
+      <p className="mb-2.5 text-xs leading-relaxed text-slate-700">
         The only path from approved to active. Every condition below must hold — there is no bypass.
       </p>
       <div aria-live="polite">
-        {loading && !report && <div className="text-xs text-slate-400">Checking the activation gate…</div>}
-        {!loading && !report && <div className="text-xs text-slate-400">The activation gate could not be evaluated right now.</div>}
+        {loading && !report && <div className="text-xs text-slate-700">Checking the activation gate…</div>}
+        {!loading && !report && <div className="text-xs text-slate-700">The activation gate could not be evaluated right now.</div>}
         {report && (
           <div className="flex flex-col">
             {report.checks.map((c) => <CheckRow key={c.key} passed={c.passed} label={c.label} detail={c.detail} />)}

@@ -1,6 +1,6 @@
-# AIVO Trust Center
+# Aivo Trust Center
 
-**Version:** 3.1 · **Last updated:** September 18, 2026
+**Version:** 3.2 · **Last updated:** November 2, 2026
 
 One page, every assurance claim, each with its real status. We never show a completion badge before completion, and we say what is still underway instead of implying it is done.
 
@@ -43,11 +43,11 @@ These are the vendors that process service data on our behalf. We give schools a
 <a id="ai-governance"></a>
 ## AI and data governance
 
-- The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. The AIVO tutors turn that decision into a clear, encouraging learning experience.
-- AIVO does not operate a proprietary foundation model in production.
+- The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. The Aivo tutors turn that decision into a clear, encouraging learning experience.
+- Aivo does not operate a proprietary foundation model in production.
 - Model providers are contractually barred from training on learner data.
 - Private learner records and content derived from them are never used to train shared systems or to personalize another learner's experience; removing names does not lift this rule.
-- AIVO never infers emotions and never makes diagnoses. It works from observable learning signals: practice results, response patterns, chosen breaks, and supports adults approve.
+- Aivo never infers emotions and never makes diagnoses. It works from observable learning signals: practice results, response patterns, chosen breaks, and supports adults approve.
 - Solo work and helped work are never blended into one score.
 
 <a id="your-controls"></a>
@@ -63,7 +63,7 @@ Live service status, incidents, and maintenance windows are published on the [st
 <a id="research"></a>
 ## Research grounding
 
-AIVO's methodology draws on published, peer-reviewed learning-science research. We do not claim institutional partnerships or endorsements, and we will name a research relationship only when a formal agreement exists.
+Aivo's methodology draws on published, peer-reviewed learning-science research. We do not claim institutional partnerships or endorsements, and we will name a research relationship only when a formal agreement exists.
 
 <a id="dpa"></a>
 ## Data processing agreements

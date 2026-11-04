@@ -429,7 +429,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
         </p>
         <Link
           href={backHref}
-          className="inline-flex min-h-[44px] items-center rounded-input border-[1.5px] border-[#DDD1F5] px-5 text-sm font-extrabold text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center rounded-input border border-default px-5 text-sm font-bold text-ink-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           Back to caseload
         </Link>
@@ -444,9 +444,9 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
   const currentSourceKey = current?.response ? (current.response.turnId ?? current.turnRequestKey) : current?.turnRequestKey;
 
   return (
-    <div className="flex h-[calc(100vh-64px)] min-h-[560px] flex-col">
+    <div className="flex min-h-[calc(100vh-64px)] flex-col lg:h-[calc(100vh-64px)] lg:min-h-[560px]">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-default px-4 py-2.5">
-        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-xs font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2">
+        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
         <div className="ml-2 min-w-0">
@@ -470,19 +470,19 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[252px_1fr_312px]">
+      <div className={`grid min-h-0 flex-1 grid-cols-1 ${drawerCites ? "lg:grid-cols-[minmax(220px,260px)_minmax(0,1fr)_minmax(280px,312px)]" : "lg:grid-cols-[minmax(220px,260px)_minmax(0,1fr)]"}`}>
         {/* Left: mode selector + conversation */}
         <nav aria-label="Agent modes and conversation" className="flex min-h-0 flex-col border-b border-default lg:border-b-0 lg:border-r">
           <div className="overflow-y-auto p-2.5">
-            <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-muted">Mode</h2>
+            <h2 className="px-1 text-xs font-bold uppercase tracking-wide text-muted">Mode</h2>
             <ul className="mt-1.5 space-y-0.5" role="radiogroup" aria-label="Agent mode">
               {MODES.map((m) => (
-                <li key={m}>
+                <li key={m} role="presentation">
                   <button
                     type="button"
                     role="radio"
                     aria-checked={mode === m}
-                    className={`min-h-[44px] w-full rounded-input px-2.5 py-1.5 text-left text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${mode === m ? "bg-primary/10 text-primary" : "text-ink-2 hover:bg-surface"}`}
+                    className={`min-h-[44px] w-full rounded-input px-2.5 py-1.5 text-left text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-action ${mode === m ? "bg-surface text-ink-2" : "text-ink-2 hover:bg-surface"}`}
                     onClick={() => setMode(m)}
                   >
                     {AGENT_MODE_LABELS[m]}
@@ -493,13 +493,13 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
 
             {transcript.length > 0 && (
               <>
-                <h2 className="mt-4 px-1 text-xs font-extrabold uppercase tracking-wide text-muted">Conversation</h2>
+                <h2 className="mt-4 px-1 text-xs font-bold uppercase tracking-wide text-muted">Conversation</h2>
                 <ul className="mt-1.5 space-y-0.5">
                   {transcript.map((t, i) => (
                     <li key={t.id}>
                       <button
                         type="button"
-                        className={`min-h-[44px] w-full truncate rounded-input px-2.5 py-1.5 text-left text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${selected === i ? "bg-surface text-ink" : "text-muted hover:bg-surface"}`}
+                        className={`min-h-[44px] w-full truncate rounded-input px-2.5 py-1.5 text-left text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-action ${selected === i ? "bg-surface text-ink" : "text-muted hover:bg-surface"}`}
                         onClick={() => setSelected(i)}
                       >
                         {t.inputText}
@@ -531,8 +531,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
             )}
             <button
               type="button"
-              className="mt-1.5 min-h-[44px] w-full rounded-input px-3 py-2 text-xs font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
-              style={{ backgroundColor: "var(--brand-600)" }}
+              className="mt-1.5 min-h-[44px] w-full rounded-input bg-action px-3 py-2 text-xs font-bold text-action-fg disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               onClick={() => void send()}
               disabled={!composerText.trim() || !!pendingPhase}
             >
@@ -578,7 +577,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
         </main>
 
         {/* Right: evidence drawer */}
-        <div className="min-h-0 overflow-y-auto">
+        {drawerCites && <div className="min-h-0 overflow-y-auto">
           <EvidenceDrawer
             cites={drawerCites?.cites ?? null}
             learnerId={learnerId}
@@ -586,7 +585,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
             onClose={() => setDrawerCites(null)}
             restoreFocusRef={lastCitationButtonRef}
           />
-        </div>
+        </div>}
       </div>
     </div>
   );

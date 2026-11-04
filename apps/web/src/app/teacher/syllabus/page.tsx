@@ -1,3 +1,4 @@
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { TeacherCurriculumPageClient } from "@/components/teacher/curriculum/TeacherCurriculumPageClient";
 
@@ -10,8 +11,8 @@ import { TeacherCurriculumPageClient } from "@/components/teacher/curriculum/Tea
 export default function TeacherCurriculumPage() {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
   return (
-    <TeacherCurriculumPageClient
+    <TeacherSurface><TeacherCurriculumPageClient
       assistantEnabled={Boolean(flags.planningAssistant && flags.syllabusAssistant)}
-    />
+    /></TeacherSurface>
   );
 }

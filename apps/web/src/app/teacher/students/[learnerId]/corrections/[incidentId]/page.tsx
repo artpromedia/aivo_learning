@@ -1,5 +1,8 @@
 "use client";
 
+import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
+
+
 import { useParams } from "next/navigation";
 import { CorrectionNoticeClient } from "@/components/corrections/CorrectionNotice";
 
@@ -8,5 +11,5 @@ export default function TeacherCorrectionNoticePage() {
     learnerId: string;
     incidentId: string;
   }>();
-  return <CorrectionNoticeClient learnerId={learnerId} incidentId={incidentId} />;
+  return <TeacherSurface><CorrectionNoticeClient learnerId={learnerId} incidentId={incidentId} /></TeacherSurface>;
 }

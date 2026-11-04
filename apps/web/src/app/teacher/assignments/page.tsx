@@ -1,18 +1,17 @@
 "use client";
 
 import * as React from "react";
+import { TEACHER_SECONDARY_BUTTON, TeacherPage, TeacherPageHeader, TeacherSection, TeacherStateFrame, TeacherStatePanel, TeacherSkeleton, TEACHER_PRIMARY_BUTTON, TEACHER_ICON_BUTTON, TEACHER_INPUT, TEACHER_FIELD, TEACHER_LABEL, TEACHER_ROW, TEACHER_MODAL, TEACHER_TABLE_WRAP, TEACHER_TH, TEACHER_TD, teacherMasteryTone } from "@/components/teacher/ui/TeacherPage";
 import { useTranslations } from "next-intl";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import type { GradeAssignment, GradeScoreRow } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { masteryColor } from "@/lib/grade";
+import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
-import { Loading } from "@/components/states/Loading";
-import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
 import { TeacherStateRegion } from "@/components/states/TeacherStateRegion";
 import { CategoryEditorRow } from "@/components/teacher/CategoryEditorRow";
@@ -101,44 +100,41 @@ export default function TeacherAssignmentsPage() {
   const pg = grades.data ?? { categories: [], learners: [] };
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">
-        {t("title")}
-      </h1>
-      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
+    <TeacherPage>
+      <TeacherPageHeader title={t("title")} description={t("subtitle")} />
 
-      <div className="mt-5">
+      <TeacherStateFrame>
         <TeacherStateRegion
           area="assignments"
           status={assignments.status}
           errorCode={assignments.error?.code}
           empty={false}
-          loading={<Loading label={tc("states.loading")} />}
+          loading={<TeacherSkeleton label={tc("states.loading")} />}
           unavailable={
-            <ErrorState
+            <TeacherStateFrame><ErrorState
               title={tc("states.errorTitle")}
               onRetry={reloadAll}
               retryLabel={tc("actions.tryAgain")}
               helpLabel={tc("actions.getHelp")}
               retryTestId="teacher-assignments-retry"
-            />
+            /></TeacherStateFrame>
           }
           emptyView={null}
         >
-          <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <div className="grid items-start gap-4 min-[1100px]:grid-cols-[340px_minmax(0,1fr)]">
             {/* categories */}
-            <div className="rounded-lg border border-default bg-card p-[18px] shadow-card">
+            <TeacherSection>
               <div className="mb-3 font-heading text-base font-bold text-ink">
                 {t("categories")}
               </div>
               {policy.status === "error" && (
-                <ErrorState
+                <TeacherStateFrame><ErrorState
                   className="mb-2 px-4 py-5"
                   title={tc("states.errorTitle")}
                   onRetry={policy.reload}
                   retryLabel={tc("actions.tryAgain")}
                   helpLabel={tc("actions.getHelp")}
-                />
+                /></TeacherStateFrame>
               )}
               <div className="flex flex-col gap-2">
                 {cats.map((c) => (
@@ -165,7 +161,7 @@ export default function TeacherAssignmentsPage() {
                   />
                 ))}
                 {cats.length === 0 && (
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-ink-2">
                     {t("categoriesEmpty")}
                   </p>
                 )}
@@ -180,9 +176,9 @@ export default function TeacherAssignmentsPage() {
                 />
               )}
               <div className="mt-3 flex items-end gap-2">
-                <div className="min-w-0 flex-1">
-                  <Label htmlFor="cat-name">{t("addCategory")}</Label>
-                  <Input
+                <div className="min-w-0 flex-1 basis-32">
+                  <Label className={TEACHER_LABEL} htmlFor="cat-name">{t("addCategory")}</Label>
+                  <Input containerClassName={TEACHER_FIELD}
                     id="cat-name"
                     value={catName2}
                     onChange={(e) => setCatName(e.target.value)}
@@ -190,8 +186,8 @@ export default function TeacherAssignmentsPage() {
                   />
                 </div>
                 <div className="w-16">
-                  <Label htmlFor="cat-weight">{t("weight")}</Label>
-                  <Input
+                  <Label className={TEACHER_LABEL} htmlFor="cat-weight">{t("weight")}</Label>
+                  <Input containerClassName={TEACHER_FIELD}
                     id="cat-weight"
                     type="number"
                     value={catWeight}
@@ -202,61 +198,61 @@ export default function TeacherAssignmentsPage() {
                   type="button"
                   onClick={addCategory}
                   aria-label={t("addCategory")}
-                  className="mb-px grid size-[48px] shrink-0 place-items-center rounded-input bg-gradient-primary text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className={TEACHER_ICON_BUTTON}
                 >
                   <Plus className="size-5" aria-hidden />
                 </button>
               </div>
-            </div>
+            </TeacherSection>
 
             {/* assignments */}
-            <div className="rounded-lg border border-default bg-card p-[18px] shadow-card">
-              <div className="mb-3 flex items-center justify-between">
+            <TeacherSection>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="font-heading text-base font-bold text-ink">
                   {t("panelAssignments")}
                 </div>
                 <button
                   type="button"
                   onClick={() => setNewOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-primary px-3.5 py-2 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className={TEACHER_PRIMARY_BUTTON}
                 >
                   <Plus className="size-4" aria-hidden /> {t("newAssignment")}
                 </button>
               </div>
               {assignments.status === "loading" && (
-                <Loading label={tc("states.loading")} card={false} />
+                <TeacherSkeleton label={tc("states.loading")} />
               )}
               {assignments.status === "error" && (
-                <ErrorState
+                <TeacherStateFrame><ErrorState
                   title={tc("states.errorTitle")}
                   onRetry={assignments.reload}
                   retryLabel={tc("actions.tryAgain")}
                   helpLabel={tc("actions.getHelp")}
-                />
+                /></TeacherStateFrame>
               )}
               {assignments.status === "success" && asgs.length === 0 && (
-                <EmptyState title={t("noAssignments")} variant="compact" />
+                <TeacherStatePanel kind="empty" title={t("noAssignments")} />
               )}
               {asgs.length > 0 && (
                 <div className="flex flex-col gap-2">
                   {asgs.map((a) => (
                     <div
                       key={a.id}
-                      className="flex items-center gap-3 rounded-lg border border-subtle px-3.5 py-3"
+                      className={cn(TEACHER_ROW, "flex flex-wrap items-center gap-3")}
                     >
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 basis-full min-[834px]:flex-1 min-[834px]:basis-32">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-sm font-extrabold text-ink">
+                          <span className="break-words text-sm font-bold text-ink">
                             {a.title}
                           </span>
                           {a.status === "closed" && (
-                            <span className="shrink-0 rounded-pill bg-slate-100 px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide text-muted-strong">
+                            <span className="shrink-0 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-ink-2">
                               {t("closedChip")}
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-muted">
-                          {catName(a.categoryId)} · {a.maxPoints} pts
+                        <div className="text-xs text-ink-2">
+                          {catName(a.categoryId)} · {t("pointsValue", { points: a.maxPoints })}
                           {a.dueDate ? ` · ${formatDate(a.dueDate)}` : ""} ·{" "}
                           {t("gradedCount", { count: a.scoredCount ?? 0 })}
                         </div>
@@ -264,7 +260,7 @@ export default function TeacherAssignmentsPage() {
                       <button
                         type="button"
                         onClick={() => setScoreFor(a)}
-                        className="shrink-0 rounded-md border border-subtle bg-card px-3 py-1.5 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="shrink-0 rounded-md border border-default bg-card px-3 py-1.5 text-xs font-bold text-ink hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                       >
                         {t("enterScores")}
                       </button>
@@ -272,7 +268,7 @@ export default function TeacherAssignmentsPage() {
                         type="button"
                         onClick={() => setEditFor(a)}
                         aria-label={t("editAssignmentA11y", { title: a.title })}
-                        className="shrink-0 text-muted-faint hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className={TEACHER_ICON_BUTTON}
                       >
                         <Pencil className="size-4" aria-hidden />
                       </button>
@@ -282,7 +278,7 @@ export default function TeacherAssignmentsPage() {
                         aria-label={t("deleteAssignmentA11y", {
                           title: a.title,
                         })}
-                        className="shrink-0 text-muted-faint hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className={TEACHER_ICON_BUTTON}
                       >
                         <Trash2 className="size-4" aria-hidden />
                       </button>
@@ -298,38 +294,32 @@ export default function TeacherAssignmentsPage() {
               {grades.status === "success" &&
               pg.learners.length > 0 &&
               pg.learners.some((l) => l.scoredCount > 0) ? (
-                <div className="overflow-x-auto rounded-lg border border-subtle">
+                <div className={TEACHER_TABLE_WRAP + " focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"} tabIndex={0} role="region" aria-label={t("gradesTitle")}>
                   <table className="w-full border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-subtle bg-surface/50 text-left text-xs font-extrabold uppercase tracking-wide text-muted-faint">
-                        <th className="px-3 py-2">{t("student")}</th>
+                      <tr className="border-b border-default bg-surface/50 text-left text-xs font-bold uppercase tracking-wide text-ink-2">
+                        <th className={TEACHER_TH}>{t("student")}</th>
                         {pg.categories.map((c) => (
-                          <th key={c.id} className="px-3 py-2">
+                          <th key={c.id} className={TEACHER_TH}>
                             {c.name}
                           </th>
                         ))}
-                        <th className="px-3 py-2">{t("grade")}</th>
+                        <th className={TEACHER_TH}>{t("grade")}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {pg.learners.map((l) => (
                         <tr
                           key={l.learnerId}
-                          className="border-b border-subtle last:border-0"
+                          className="border-b border-default last:border-0"
                         >
-                          <td className="px-3 py-2 font-extrabold text-ink">
+                          <td className={TEACHER_TD}>
                             {l.name}
                           </td>
                           {pg.categories.map((c) => (
                             <td
                               key={c.id}
-                              className="px-3 py-2 font-bold"
-                              style={{
-                                color:
-                                  l.categoryAverages[c.name] != null
-                                    ? masteryColor(l.categoryAverages[c.name])
-                                    : undefined,
-                              }}
+                              className={cn(TEACHER_TD, "font-bold", l.categoryAverages[c.name] != null && teacherMasteryTone(l.categoryAverages[c.name]))}
                             >
                               {l.categoryAverages[c.name] != null
                                 ? `${l.categoryAverages[c.name]}%`
@@ -337,13 +327,7 @@ export default function TeacherAssignmentsPage() {
                             </td>
                           ))}
                           <td
-                            className="px-3 py-2 font-extrabold"
-                            style={{
-                              color:
-                                l.scoredCount > 0
-                                  ? masteryColor(l.weightedGrade)
-                                  : undefined,
-                            }}
+                            className={cn(TEACHER_TD, "font-bold", l.scoredCount > 0 && teacherMasteryTone(l.weightedGrade))}
                           >
                             {l.scoredCount > 0
                               ? `${l.weightedGrade}% ${l.letterGrade}`
@@ -355,22 +339,22 @@ export default function TeacherAssignmentsPage() {
                   </table>
                 </div>
               ) : grades.status === "success" ? (
-                <p className="text-sm text-muted">{t("noGrades")}</p>
+                <p className="text-sm text-ink-2">{t("noGrades")}</p>
               ) : grades.status === "error" ? (
-                <ErrorState
+                <TeacherStateFrame><ErrorState
                   title={tc("states.errorTitle")}
                   onRetry={grades.reload}
                   retryLabel={tc("actions.tryAgain")}
                   helpLabel={tc("actions.getHelp")}
-                />
+                /></TeacherStateFrame>
               ) : null}
-            </div>
+            </TeacherSection>
           </div>
         </TeacherStateRegion>
         {/* D05: versioned adaptive assignments (teacher_lesson_assignments) —
             separate feature from the points gradebook above. */}
         <AdaptiveAssignmentsSection />
-      </div>
+      </TeacherStateFrame>
 
       {newOpen && (
         <NewAssignmentModal
@@ -395,7 +379,7 @@ export default function TeacherAssignmentsPage() {
         />
       )}
       <UnsavedGuardDialog guard={rowGuard} />
-    </div>
+    </TeacherPage>
   );
 }
 
@@ -438,6 +422,7 @@ function NewAssignmentModal({
 
   return (
     <Modal
+      className={TEACHER_MODAL}
       open
       onClose={onClose}
       title={t("newAssignment")}
@@ -448,14 +433,14 @@ function NewAssignmentModal({
             type="button"
             onClick={submit}
             disabled={saving}
-            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={TEACHER_PRIMARY_BUTTON}
           >
             {saving ? tc("states.loading") : tc("actions.save")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={TEACHER_SECONDARY_BUTTON}
           >
             {tc("actions.cancel")}
           </button>
@@ -464,8 +449,8 @@ function NewAssignmentModal({
     >
       <div className="flex flex-col gap-3.5">
         <div>
-          <Label htmlFor="a-title">{t("titleLabel")}</Label>
-          <Input
+          <Label className={TEACHER_LABEL} htmlFor="a-title">{t("titleLabel")}</Label>
+          <Input containerClassName={TEACHER_FIELD}
             id="a-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -473,12 +458,12 @@ function NewAssignmentModal({
           />
         </div>
         <div>
-          <Label htmlFor="a-cat">{t("category")}</Label>
+          <Label className={TEACHER_LABEL} htmlFor="a-cat">{t("category")}</Label>
           <select
             id="a-cat"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+            className={TEACHER_INPUT}
           >
             <option value="">{t("uncategorized")}</option>
             {categories.map((c) => (
@@ -488,10 +473,10 @@ function NewAssignmentModal({
             ))}
           </select>
         </div>
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 gap-3.5 min-[834px]:grid-cols-2">
           <div>
-            <Label htmlFor="a-max">{t("maxPoints")}</Label>
-            <Input
+            <Label className={TEACHER_LABEL} htmlFor="a-max">{t("maxPoints")}</Label>
+            <Input containerClassName={TEACHER_FIELD}
               id="a-max"
               type="number"
               value={maxPoints}
@@ -499,8 +484,8 @@ function NewAssignmentModal({
             />
           </div>
           <div>
-            <Label htmlFor="a-due">{t("dueDate")}</Label>
-            <Input
+            <Label className={TEACHER_LABEL} htmlFor="a-due">{t("dueDate")}</Label>
+            <Input containerClassName={TEACHER_FIELD}
               id="a-due"
               type="date"
               value={dueDate}
@@ -575,6 +560,7 @@ function ScoreModal({
 
   return (
     <Modal
+      className={TEACHER_MODAL}
       open
       onClose={onClose}
       title={assignment.title}
@@ -586,14 +572,14 @@ function ScoreModal({
             type="button"
             onClick={save}
             disabled={saving || data.status !== "success"}
-            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={TEACHER_PRIMARY_BUTTON}
           >
             {saving ? tc("states.loading") : t("saveScores")}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={TEACHER_SECONDARY_BUTTON}
           >
             {tc("actions.cancel")}
           </button>
@@ -601,10 +587,10 @@ function ScoreModal({
       }
     >
       {data.status === "loading" && (
-        <Loading label={tc("states.loading")} card={false} />
+        <TeacherSkeleton label={tc("states.loading")} />
       )}
       {data.status === "success" && rows.length === 0 && (
-        <p className="py-3 text-center text-sm text-muted">
+        <p className="py-3 text-center text-sm text-ink-2">
           {t("noRoster")}
         </p>
       )}
@@ -612,20 +598,20 @@ function ScoreModal({
         <div className="flex flex-col gap-2">
           {rows.map((r) => (
             <div key={r.learnerId} className="flex items-center gap-3">
-              <span className="flex-1 truncate text-sm font-extrabold text-ink">
+              <span className="flex-1 truncate text-sm font-bold text-ink">
                 {r.name}
               </span>
-              <Input
+              <Input containerClassName={TEACHER_FIELD}
                 type="number"
                 value={draft[r.learnerId] ?? ""}
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, [r.learnerId]: e.target.value }))
                 }
-                className="w-24 text-right"
+                className="min-w-0 w-full text-right text-sm placeholder:text-ink-2"
                 placeholder="—"
                 aria-label={t("pointsFor", { name: r.name })}
               />
-              <span className="w-12 text-xs text-muted">/ {max}</span>
+              <span className="w-12 text-xs text-ink-2">/ {max}</span>
             </div>
           ))}
         </div>

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { switchScanKeyboardAction } from "./switchScanKeyboard";
-import { View, Text, Pressable, Platform, StyleSheet } from "react-native";
+import { View, Text, Pressable, Platform, StyleSheet, type PressableProps } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
@@ -192,9 +192,11 @@ export function ScanControlBar({ inline }: { inline?: boolean }) {
  * awaits "Next"): a switch user must never burn a scan pass — or a platform
  * focus step — on a control that would no-op.
  */
-export function ScanTarget({ onActivate, label, radius = 16, enabled = true, children, style }: {
-  onActivate: () => void; label?: string; radius?: number; enabled?: boolean; children: React.ReactNode; style?: object;
+export function ScanTarget({ onActivate, label, radius = 16, enabled = true, children, style, asChild = false }: {
+  onActivate: () => void; label?: string; radius?: number; enabled?: boolean; children: React.ReactNode; style?: object; asChild?: boolean;
 }) {
+  const child = asChild ? React.Children.only(children) as React.ReactElement<PressableProps> : null;
+  const targetEnabled = enabled && !child?.props.disabled && !child?.props.accessibilityState?.disabled;
   const ctx = React.useContext(Ctx);
   const scanEnabled = ctx?.enabled;
   const register = ctx?.register;
@@ -202,12 +204,34 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
   const fnRef = React.useRef(onActivate); fnRef.current = onActivate;
 
   React.useEffect(() => {
-    if (!scanEnabled || !enabled) return;
+    if (!scanEnabled || !targetEnabled) return;
     return register?.(id, () => fnRef.current(), label);
-  }, [scanEnabled, register, id, enabled, label]);
+  }, [scanEnabled, register, id, targetEnabled, label]);
 
-  const active = ctx?.enabled && enabled && ctx.activeId === id;
+  const active = ctx?.enabled && targetEnabled && ctx.activeId === id;
   const activate = React.useCallback(() => fnRef.current(), []);
+
+  if (child) {
+    const childStyle = child.props.style;
+    const ring = active && { borderRadius: radius + 4, ...s.activeRing };
+    return React.cloneElement(child, {
+      accessible: targetEnabled && child.props.accessible !== false,
+      accessibilityRole: child.props.accessibilityRole ?? "button",
+      accessibilityLabel: child.props.accessibilityLabel ?? label,
+      accessibilityState: { selected: !!active, ...child.props.accessibilityState, disabled: !targetEnabled },
+      disabled: !targetEnabled,
+      onPress: targetEnabled ? child.props.onPress ?? activate : undefined,
+      onAccessibilityTap: targetEnabled ? child.props.onAccessibilityTap ?? activate : undefined,
+      accessibilityActions: targetEnabled ? [...(child.props.accessibilityActions ?? []).filter((action) => action.name !== "activate"), ...ACTIVATE_ACTION] : undefined,
+      onAccessibilityAction: targetEnabled ? (event) => {
+        if (event.nativeEvent.actionName === "activate") {
+          if (child.props.onAccessibilityAction) child.props.onAccessibilityAction(event);
+          else activate();
+        } else child.props.onAccessibilityAction?.(event);
+      } : undefined,
+      style: !style && !active ? childStyle : typeof childStyle === "function" ? (state) => [style, childStyle(state), ring] : [style, childStyle, ring],
+    });
+  }
 
   return (
     <View

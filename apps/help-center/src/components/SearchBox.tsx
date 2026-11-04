@@ -86,7 +86,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
           onFocus={() => { if (suggestions.length) setOpen(true); }}
           role="combobox"
           aria-expanded={open}
-          aria-controls={listId}
+          aria-controls={open && suggestions.length > 0 ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-opt-${active}` : undefined}
           aria-label={t("label")}

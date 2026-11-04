@@ -28,14 +28,12 @@ import { LearnerSwitcher } from "./LearnerSwitcher";
 import { PermissionGuarded } from "./PermissionGuarded";
 import { useCaregiverScope } from "./CaregiverScope";
 import { LessonShellSummariesSection } from "@/components/parent/views/LessonShellSummaryCard";
+import { CarePage, CarePageHeader, CareSection, CareState } from "@/components/care-workspace/CarePage";
 
 function NoAccessSplash() {
   const t = useTranslations("caregiver");
   return (
-    <div className="rounded-lg border border-default bg-card p-6 shadow-card">
-      <div className="text-sm font-extrabold text-ink">{t("noAccessTitle")}</div>
-      <p className="mt-1 text-sm text-muted">{t("noAccessBody")}</p>
-    </div>
+    <CareState kind="denied" title={t("noAccessTitle")} body={t("noAccessBody")} />
   );
 }
 
@@ -171,35 +169,38 @@ function PageFrame({
     nameFor,
     reload,
   } = useCaregiverScope();
-  if (status === "loading" || selectionLoading) {
-    return <Loading label={tc("states.loading")} card />;
-  }
-  if (status === "error") {
-    return <ErrorState title={tc("states.errorTitle")} onRetry={reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
-  }
-  if (selectionUnavailable) {
-    return (
-      <div>
-        <LearnerSwitcher onSelect={onLearnerSelect} />
-        <h1 className="font-heading text-2xl font-bold text-ink">
-          {title} · {nameFor(learnerId ?? "") ?? tc("nameUnavailable")}
-        </h1>
-        <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} />
-      </div>
-    );
-  }
-  if (status === "no-access") return <NoAccessSplash />;
   const learnerName = learnerId ? nameFor(learnerId) ?? tc("nameUnavailable") : null;
   return (
-    <div>
-      <CaregiverAccessBanner learnerLabel={learnerId ? (nameFor(learnerId) ?? tc("aLearner")) : activeLearner?.learnerId} />
-      <LearnerSwitcher onSelect={onLearnerSelect} />
-      <h1 className="font-heading  font-bold text-ink">
-        {learnerName ? `${title} · ${learnerName}` : title}
-      </h1>
-      {subtitle && <p className="mt-1  text-muted">{subtitle}</p>}
-      <div className="mt-5">{children}</div>
-    </div>
+    <CarePage>
+      <CarePageHeader
+        title={
+          selectionUnavailable
+            ? `${title} · ${nameFor(learnerId ?? "") ?? tc("nameUnavailable")}`
+            : learnerName
+              ? `${title} · ${learnerName}`
+              : title
+        }
+        description={subtitle}
+      />
+      {status === "loading" || selectionLoading ? (
+        <Loading label={tc("states.loading")} card />
+      ) : status === "error" ? (
+        <ErrorState title={tc("states.errorTitle")} onRetry={reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+      ) : selectionUnavailable ? (
+        <>
+          <LearnerSwitcher onSelect={onLearnerSelect} />
+          <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} />
+        </>
+      ) : status === "no-access" ? (
+        <NoAccessSplash />
+      ) : (
+        <>
+          <CaregiverAccessBanner learnerLabel={learnerId ? (nameFor(learnerId) ?? tc("aLearner")) : activeLearner?.learnerId} />
+          <LearnerSwitcher onSelect={onLearnerSelect} />
+          <div>{children}</div>
+        </>
+      )}
+    </CarePage>
   );
 }
 
@@ -263,13 +264,13 @@ function ProgressContent() {
   if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   if (!mastery.data) return <EmptyState title={t("empty")} body="" />;
   return (
-    <div className="rounded-lg border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 ">
       <div className="mb-3 font-heading text-base font-bold text-ink">{t("masteryTitle")}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {(mastery.data as any).bySubject?.map((s: any) => (
-          <div key={s.subject} className="rounded-lg border border-default bg-surface px-4 py-3">
+          <div key={s.subject} className="rounded-lg border border-default bg-card px-4 py-3">
             <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{s.subject}</div>
-            <div className="mt-1 text-xl font-bold text-primary">{s.pct}%</div>
+            <div className="mt-1 text-xl font-bold text-action">{s.pct}%</div>
           </div>
         ))}
       </div>
@@ -313,12 +314,28 @@ function AssignmentsContent({ requestedLearnerId, requestedAssignmentId }: { req
   if (exact.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
     <ul className="space-y-3">
-      {exact.map((a: any) => (
-        <li key={a.id} className="rounded-lg border border-default bg-card p-4">
-          <div className="text-sm font-bold text-ink">{a.title}</div>
-          <div className="text-xs text-muted">{a.subject} · due {a.dueDate}</div>
-        </li>
-      ))}
+      {exact.map((a: any) => {
+        const status = String(a.status ?? "").replaceAll("_", " ");
+        const details = Number.isFinite(a.problemCount)
+          ? `${a.problemCount} problems${a.adaptedCount != null ? ` · ${a.adaptedCount} adapted` : ""}`
+          : [a.subject, a.dueDate ? `due ${a.dueDate}` : ""].filter(Boolean).join(" · ");
+        return (
+          <li
+            key={a.id}
+            className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-default bg-card p-4"
+          >
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-ink">{a.title || a.subject}</h2>
+              <p className="mt-1 text-xs text-ink-2">{details}</p>
+            </div>
+            {status ? (
+              <span className="inline-flex shrink-0 items-center rounded-sm border border-default bg-surface px-2 py-1 text-xs font-semibold capitalize text-ink-2">
+                {status}
+              </span>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -343,14 +360,34 @@ function GoalsContent() {
   const list = (goals.data as any)?.goals ?? [];
   if (list.length === 0) return <EmptyState title={t("empty")} body="" />;
   return (
-    <ul className="space-y-3">
-      {list.map((g: any) => (
-        <li key={g.id} className="rounded-lg border border-default bg-card p-4">
-          <div className="text-sm font-bold text-ink">{g.title}</div>
-          <div className="text-xs text-muted">{g.area} · {g.progressPct}%</div>
-        </li>
-      ))}
-    </ul>
+    <CareSection title={t("sectionTitle")}>
+      <ul className="space-y-2">
+        {list.map((g: any) => {
+          const hasNumericProgress = typeof g.progressPct === "number";
+          const status = String(g.status ?? "unknown").replaceAll("_", " ");
+          return (
+            <li key={g.id} className="rounded-md border border-default bg-card p-4">
+              <div className="text-sm font-bold text-ink">{g.title}</div>
+              <div className="mt-1 text-xs text-ink-2">{g.area}</div>
+              {hasNumericProgress ? (
+                <div className="mt-3 flex items-center gap-2.5">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+                    <div className="h-full rounded-full bg-action" style={{ width: `${g.progressPct}%` }} />
+                  </div>
+                  <span className="text-xs font-bold text-ink-2">{g.progressPct}%</span>
+                </div>
+              ) : status.toLowerCase() === "unknown" ? (
+                <span className="mt-2 inline-flex rounded-sm border border-default bg-surface px-2 py-1 text-xs font-semibold text-ink-2">
+                  {t("statusUnknown")}
+                </span>
+              ) : (
+                <div className="mt-1 text-xs text-ink-2">{status}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </CareSection>
   );
 }
 
@@ -458,7 +495,7 @@ function ReportsContent() {
           <button
             disabled={!canDownload}
             onClick={() => void downloadReport(r)}
-            className="rounded-md border border-default bg-surface px-3 py-1.5 text-sm font-bold text-ink enabled:hover:bg-card disabled:opacity-50"
+            className="rounded-md border border-default bg-card px-3 py-1.5 text-sm font-bold text-ink enabled:hover:bg-surface disabled:opacity-50"
           >
             {tc("actions.download")}
           </button>
@@ -475,7 +512,7 @@ export function CaregiverNotificationsView({ userId }: { userId: string }) {
   return (
     <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.notifications.receive">
-        <div className="rounded-lg border border-default bg-card p-5 shadow-card">
+        <div className="rounded-lg border border-default bg-card p-5 ">
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("preferences")}</div>
           {has("caregiver.notifications.manage") ? (
             <NotificationPreferencesEditor userId={userId} />
@@ -513,9 +550,10 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
     setPrefs((p) => ({ ...(p ?? {}), push: { ...(p?.push ?? {}), ...patch } }));
 
   const Row = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
-    <label className="flex items-center justify-between border-b border-subtle py-3 text-sm text-ink last:border-0">
-      {label}
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="size-4" />
+    <label className="flex items-center justify-between gap-3 rounded-md border border-default bg-card px-4 py-3 text-sm text-ink">
+      <span className="min-w-0">{label}</span>
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+      <span aria-hidden className="relative h-6 w-11 shrink-0 rounded-full border border-default bg-card after:absolute after:start-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:transition-all peer-checked:bg-action peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action" />
     </label>
   );
 
@@ -545,7 +583,7 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
         type="button"
         disabled={saving}
         onClick={() => void save()}
-        className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-60"
+        className="mt-4 rounded-md bg-action px-4 py-2 text-sm font-extrabold text-white hover:bg-action-hover disabled:opacity-60"
       >
         {saving ? t("saving") : t("save")}
       </button>
@@ -561,17 +599,16 @@ export function CaregiverLearnersView() {
   if (status === "loading") return <Loading label={tc("states.loading")} card />;
   if (status === "no-access") return <NoAccessSplash />;
   return (
-    <div>
+    <CarePage>
       <CaregiverAccessBanner />
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
+      <CarePageHeader title={t("title")} description={t("subtitle")} />
       <ul className="mt-5 space-y-3">
         {learners.map((l) => (
           <li
             key={l.learnerId}
             className={
               "rounded-lg border transition " +
-              (l.learnerId === activeLearnerId ? "border-primary bg-primary/5" : "border-default bg-card")
+              (l.learnerId === activeLearnerId ? "border-action bg-surface" : "border-default bg-card")
             }
           >
             <button
@@ -586,7 +623,7 @@ export function CaregiverLearnersView() {
               <div className="border-t border-default px-4 py-2.5">
                 <Link
                   href={`/assessment/${encodeURIComponent(l.learnerId)}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-extrabold text-action hover:underline"
                 >
                   <ClipboardCheck className="size-3.5" aria-hidden /> {t("completeAssessment")}
                 </Link>
@@ -595,6 +632,6 @@ export function CaregiverLearnersView() {
           </li>
         ))}
       </ul>
-    </div>
+    </CarePage>
   );
 }

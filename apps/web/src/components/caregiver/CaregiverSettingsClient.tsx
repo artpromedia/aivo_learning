@@ -12,6 +12,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 import { useCaregiverScope } from "./CaregiverScope";
+import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 export function CaregiverSettingsClient({ user }: { user: User }) {
   const t = useTranslations("caregiver.settings");
@@ -60,12 +61,11 @@ export function CaregiverSettingsClient({ user }: { user: User }) {
   ];
 
   return (
-    <div>
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
+    <CarePage>
+      <CarePageHeader title={t("title")} description={t("subtitle")} />
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
+        <div className="rounded-lg border border-default bg-card p-[22px] ">
           <div className="mb-[18px] flex items-start justify-between gap-3">
             <div>
               <div className="font-heading text-lg font-bold text-ink">{t("profileTitle")}</div>
@@ -88,7 +88,7 @@ export function CaregiverSettingsClient({ user }: { user: User }) {
           </div>
         </div>
 
-        <div className="rounded-lg border border-default bg-card p-5 shadow-card">
+        <div className="rounded-lg border border-default bg-card p-5 ">
           <div className="font-heading text-base font-bold text-ink">{t("accessHeading")}</div>
           <p className="mb-3.5 mt-0.5 text-xs text-muted">Care-team access is resolved by the family collaboration service.</p>
           <div className="flex flex-col gap-2.5">
@@ -117,24 +117,24 @@ export function CaregiverSettingsClient({ user }: { user: User }) {
         footer={
           <>
             <button type="button" onClick={() => setEditing(false)} className="rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface">{tc("actions.cancel")}</button>
-            <button type="button" onClick={saveProfile} disabled={saving} className="rounded-md bg-amber-500 px-4 py-2 text-sm font-extrabold text-white hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
+            <button type="button" onClick={saveProfile} disabled={saving} className="rounded-sm bg-action px-4 py-2 text-sm font-bold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-not-allowed disabled:opacity-60">{tc("actions.save")}</button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
           <div>
             <Label htmlFor="caregiver-name">{t("name")}</Label>
-            <Input id="caregiver-name" value={draft.name} onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))} />
+            <Input id="caregiver-name" containerClassName="border-default bg-card focus-within:border-action focus-within:ring-0" value={draft.name} onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))} />
           </div>
           <div>
             <Label htmlFor="caregiver-email">Email</Label>
-            <Input id="caregiver-email" type="email" value={draft.email} onChange={(e) => setDraft((p) => ({ ...p, email: e.target.value }))} />
+            <Input id="caregiver-email" type="email" containerClassName="border-default bg-card focus-within:border-action focus-within:ring-0" value={draft.email} onChange={(e) => setDraft((p) => ({ ...p, email: e.target.value }))} />
           </div>
         </div>
       </Modal>
 
       {/* Linked sign-in identities — same surface as mobile Settings */}
       <ConnectedAccountsPanel />
-    </div>
+    </CarePage>
   );
 }

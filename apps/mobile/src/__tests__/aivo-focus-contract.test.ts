@@ -169,6 +169,90 @@ test("plugin is registered in app.json and identities are preserved", () => {
   assert.equal(appJson.expo.android.package, "com.aivo.mobile");
 });
 
+for (const [nativeFlag, jsFlag] of [
+  ["", "false"],
+  ["1", "false"],
+  ["", "true"],
+  ["1", "true"],
+]) {
+  test(`EAS extension metadata is gated by both Focus flags (${nativeFlag}, ${jsFlag})`, (t) => {
+    const previousNative = process.env.AIVO_FOCUS_IOS;
+    const previousJs = process.env.EXPO_PUBLIC_FOCUS_ENABLED;
+    t.after(() => {
+      if (previousNative === undefined) delete process.env.AIVO_FOCUS_IOS;
+      else process.env.AIVO_FOCUS_IOS = previousNative;
+      if (previousJs === undefined) delete process.env.EXPO_PUBLIC_FOCUS_ENABLED;
+      else process.env.EXPO_PUBLIC_FOCUS_ENABLED = previousJs;
+    });
+    process.env.AIVO_FOCUS_IOS = nativeFlag;
+    process.env.EXPO_PUBLIC_FOCUS_ENABLED = jsFlag;
+    const config = {
+      name: "AIVO",
+      slug: "aivo",
+      ios: { bundleIdentifier: "com.aivolearning.aivo" },
+      extra: { eas: { projectId: "existing-project-id" } },
+    };
+    if ((nativeFlag === "1") !== (jsFlag === "true")) {
+      assert.throws(() => plugin(config), /withAivoFocus:/);
+      assert.deepEqual(config.extra, { eas: { projectId: "existing-project-id" } });
+      return;
+    }
+    const result = plugin(config);
+    assert.equal(result.extra.eas.projectId, "existing-project-id");
+    if (nativeFlag !== "1") {
+      assert.equal(result, config);
+      assert.equal(result.extra.eas.build, undefined);
+      return;
+    }
+    assert.deepEqual(
+      result.extra.eas.build.experimental.ios.appExtensions,
+      ["DeviceActivityMonitor", "ShieldConfiguration", "ShieldAction"].map((suffix) => ({
+        targetName: `AivoFocus${suffix}`,
+        bundleIdentifier: `com.aivolearning.aivo.${suffix}`,
+        entitlements: {
+          "com.apple.developer.family-controls": true,
+          "com.apple.security.application-groups": ["group.com.aivolearning.aivo.focus"],
+        },
+      })),
+    );
+    assert.equal(result.ios.appExtensions, undefined);
+
+    const unrelatedExtension = { targetName: "OtherExtension", bundleIdentifier: "com.example.other" };
+    result.extra.other = "preserved";
+    result.extra.eas.build.other = "preserved";
+    result.extra.eas.build.experimental.other = "preserved";
+    result.extra.eas.build.experimental.ios.other = "preserved";
+    result.extra.eas.build.experimental.ios.appExtensions.push(unrelatedExtension);
+    const repeated = plugin(result);
+    assert.equal(repeated.extra.eas.projectId, "existing-project-id");
+    assert.equal(repeated.extra.other, "preserved");
+    assert.equal(repeated.extra.eas.build.other, "preserved");
+    assert.equal(repeated.extra.eas.build.experimental.other, "preserved");
+    assert.equal(repeated.extra.eas.build.experimental.ios.other, "preserved");
+    assert.equal(repeated.extra.eas.build.experimental.ios.appExtensions.length, 4);
+    assert.deepEqual(repeated.extra.eas.build.experimental.ios.appExtensions[0], unrelatedExtension);
+    const expectedExtensions = structuredClone(repeated.extra.eas.build.experimental.ios.appExtensions);
+    assert.deepEqual(
+      plugin(repeated).extra.eas.build.experimental.ios.appExtensions,
+      expectedExtensions,
+    );
+
+    const withoutExtra = plugin({
+      name: "AIVO",
+      slug: "aivo",
+      ios: { bundleIdentifier: "com.example.custom" },
+    });
+    assert.deepEqual(
+      withoutExtra.extra.eas.build.experimental.ios.appExtensions.map(
+        (extension: { bundleIdentifier: string }) => extension.bundleIdentifier,
+      ),
+      ["DeviceActivityMonitor", "ShieldConfiguration", "ShieldAction"].map(
+        (suffix) => `com.example.custom.${suffix}`,
+      ),
+    );
+  });
+}
+
 /* --------------------------- Privacy invariants --------------------------- */
 
 test("JS surface never mentions selection identities — counts only cross the bridge", () => {

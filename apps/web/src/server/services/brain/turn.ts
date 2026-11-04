@@ -13,14 +13,14 @@
  * reacts to what actually happened. The per-signal deterministic mapping
  * remains as the no-session fallback (legacy Stage chips, mobile).
  */
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { CHAT_SAFETY_PATTERN, CHAT_SAFETY_REPLY } from "@aivo/aivo-intelligence-contracts";
 import type { LessonShellState } from "@aivo/lesson-shell";
 import type { Db } from "../../db/client";
-import { brainStates, guardrailEvents, guardrailReviews, learners, safetyCounters, webLessonShellSessions } from "../../db/schema";
+import { brainStates, learners, webLessonShellSessions } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
-import { appendAudit } from "../../core/audit";
 import { logEvent } from "../../core/observability";
+import { openCrisisReview, recordCrisisEscalation } from "../safety/crisis-review";
 import { assertCanReadLearner } from "../../core/scope";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
@@ -230,58 +230,27 @@ async function sessionTurnContext(
  * operator's queue derives "notified" from those rows instead.
  */
 export async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: string, message: string): Promise<void> {
-  const excerptRedacted = redactPii(message).slice(0, 120);
-  const reason = "Safety language in learner chat — deterministic safe line served";
-  const [ev] = await db
-    .insert(guardrailEvents)
-    .values({
-      tenantId: actor.tenantId,
-      learnerId,
-      guardrailKey: "crisis_detection",
-      severity: "critical",
-      outcome: "escalate",
-      reason,
-      excerptRedacted,
-    })
-    .returning();
-  const [review] = await db
-    .insert(guardrailReviews)
-    .values({
-      tenantId: actor.tenantId,
-      learnerId,
-      eventId: ev.id,
-      kind: "crisis",
-      status: "open",
-      notifiedGuardian: false,
-      notifiedCounselor: false,
-      note: reason,
-    })
-    .returning();
-  await publish(db, { type: EVENTS.GUARDRAIL_TRIGGERED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { key: "crisis_detection", severity: "critical", outcome: "escalate" } });
+  // The case is opened by the shared safety-owner helper (services/safety/
+  // crisis-review.ts) — the same rows the spine bridge writes for a
+  // backend-service escalation, so every crisis route looks alike to the
+  // operator queue, the notice page and the audit chain.
+  const { reviewId } = await openCrisisReview(db, {
+    tenantId: actor.tenantId,
+    learnerId,
+    reason: "Safety language in learner chat — deterministic safe line served",
+    excerptRedacted: redactPii(message).slice(0, 120),
+  });
   // reviewId travels with the event so the notifier stamps it on every
   // delivery intent — that is the key the operator queue joins the evidence on.
-  await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { reason: "chat_safety_route", reviewId: review.id } });
-  await appendAudit(db, {
+  await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { reason: "chat_safety_route", reviewId } });
+  await recordCrisisEscalation(db, {
     tenantId: actor.tenantId,
+    learnerId,
     actorId: actor.id,
     actorRole: actor.role,
-    action: "crisis_escalation",
     resource: "chat/safety-route",
-    subjectId: learnerId,
-    outcome: "Blocked",
-    details: { note: "Deterministic safe line served; crisis review opened, adult notification enqueued" },
+    note: "Deterministic safe line served; crisis review opened, adult notification enqueued",
   });
-  await db
-    .insert(safetyCounters)
-    .values({ tenantId: actor.tenantId, screened: 1, blocked: 0, escalated: 1, redacted: 0, ungrounded: 0 })
-    .onConflictDoUpdate({
-      target: safetyCounters.tenantId,
-      set: {
-        screened: sql`${safetyCounters.screened} + 1`,
-        escalated: sql`${safetyCounters.escalated} + 1`,
-        updatedAt: new Date(),
-      },
-    });
 }
 
 interface DeterministicRoute {

@@ -119,7 +119,9 @@ describe("projectLessonForClient strips every server-held key, including inside 
       expect(keyLeaks({ steps: [wire] }), scene.sceneId).toEqual([]);
       // The stored step still leaks exactly its keys (the scanner is not blind).
       const storedLeaks = keyLeaks({ steps: [stored] });
-      const expectedSceneKeys = SCENE_SERVER_HELD_ANSWER_FIELDS[scene.answer.kind].map((f) => `steps[0].scene.answer.${f}`);
+      const expectedSceneKeys = SCENE_SERVER_HELD_ANSWER_FIELDS[scene.answer.kind]
+        .filter((field) => Object.prototype.hasOwnProperty.call(scene.answer, field))
+        .map((f) => `steps[0].scene.answer.${f}`);
       if (scene.bandActivity?.kind === "coordplot") expectedSceneKeys.unshift("steps[0].scene.bandActivity.missing");
       for (const key of expectedSceneKeys) expect(storedLeaks, scene.sceneId).toContain(key);
     }
@@ -264,7 +266,7 @@ describe("projectLessonForClient strips every server-held key, including inside 
         expect(outcome.masteryDelta).toBe(0);
       }
     }
-    expect([...keyedKinds].sort()).toEqual(["choice", "count", "values"]);
+    expect([...keyedKinds].sort()).toEqual(["assign", "assignments", "choice", "count", "path", "program", "sequence", "values"]);
   });
 
   it("names the visible teaching targets explicitly — and nothing else survives on a keyed answer", () => {

@@ -24,11 +24,14 @@ export interface InkLayerProps {
   onStrokes: (strokes: InkStroke[]) => void;
   /** Answer-box hint copy ("Write your answer here — Nova reads it"). */
   answerBoxLabel: string;
+  targetScale: number;
   disabled?: boolean;
 }
 
-export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, disabled }: InkLayerProps) {
+export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, targetScale, disabled }: InkLayerProps) {
   const t = useTranslations("learner.lesson.stage");
+  const minimumTarget = Math.max(44, 32 / targetScale);
+  const iconSize = Math.max(20, 20 / targetScale);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const strokesRef = React.useRef<InkStroke[]>([]);
   const currentRef = React.useRef<InkStroke | null>(null);
@@ -132,9 +135,9 @@ export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, d
           aria-pressed={inkOn}
           onClick={() => onToggle(!inkOn)}
           className={cn("grid size-11 place-items-center rounded-full text-white", FOCUS_RING)}
-          style={{ background: inkOn ? "var(--brand-600)" : "rgba(255,255,255,.15)" }}
+          style={{ background: inkOn ? "var(--brand-600)" : "rgba(255,255,255,.15)", minWidth: minimumTarget, minHeight: minimumTarget }}
         >
-          <Pencil className="size-5" aria-hidden />
+          <Pencil style={{ width: iconSize, height: iconSize }} aria-hidden />
         </button>
         {inkOn && (
           <>
@@ -149,7 +152,7 @@ export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, d
                   setEraser(false);
                 }}
                 className={cn("size-11 rounded-full", FOCUS_RING)}
-                style={{ background: color, border: colorIndex === i && !eraser ? "3px solid #fff" : "3px solid rgba(255,255,255,.25)" }}
+                style={{ background: color, border: colorIndex === i && !eraser ? "3px solid #fff" : "3px solid rgba(255,255,255,.25)", minWidth: minimumTarget, minHeight: minimumTarget }}
               />
             ))}
             <button
@@ -158,9 +161,9 @@ export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, d
               aria-pressed={eraser}
               onClick={() => setEraser((e) => !e)}
               className={cn("grid size-11 place-items-center rounded-full", FOCUS_RING)}
-              style={{ background: eraser ? "#fff" : "rgba(255,255,255,.15)", color: eraser ? "#1E293B" : "#fff" }}
+              style={{ background: eraser ? "#fff" : "rgba(255,255,255,.15)", color: eraser ? "#1E293B" : "#fff", minWidth: minimumTarget, minHeight: minimumTarget }}
             >
-              <Eraser className="size-5" aria-hidden />
+              <Eraser style={{ width: iconSize, height: iconSize }} aria-hidden />
             </button>
             <button
               type="button"
@@ -168,18 +171,18 @@ export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, d
               disabled={strokeCount === 0}
               onClick={undo}
               className={cn("grid size-11 place-items-center rounded-full text-white", FOCUS_RING)}
-              style={{ background: "rgba(255,255,255,.15)", opacity: strokeCount === 0 ? 0.45 : 1 }}
+              style={{ background: "rgba(255,255,255,.15)", opacity: strokeCount === 0 ? 0.45 : 1, minWidth: minimumTarget, minHeight: minimumTarget }}
             >
-              <Undo2 className="size-5" aria-hidden />
+              <Undo2 style={{ width: iconSize, height: iconSize }} aria-hidden />
             </button>
             <button
               type="button"
               aria-label={t("a11yInkDone")}
               onClick={() => onToggle(false)}
               className={cn("grid size-11 place-items-center rounded-full text-white", FOCUS_RING)}
-              style={{ background: "#10B981" }}
+              style={{ background: "#10B981", minWidth: minimumTarget, minHeight: minimumTarget }}
             >
-              <Check className="size-5" aria-hidden />
+              <Check style={{ width: iconSize, height: iconSize }} aria-hidden />
             </button>
           </>
         )}

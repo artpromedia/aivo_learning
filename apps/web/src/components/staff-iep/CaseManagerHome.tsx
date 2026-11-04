@@ -27,30 +27,36 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
+  STAFF_LINK,
+  STAFF_PRIMARY_BUTTON,
+  STAFF_SECONDARY_BUTTON,
+  StaffChip,
+  StaffNotice,
+  StaffPage,
+  StaffPageHeader,
+  StaffSection,
+  StaffStateBlock,
+  type StaffTone,
+} from "@/components/staff-iep/ui/StaffPage";
+import {
   getStaffCaseload,
   getStaffCaseloadActions,
   isCanonicalNotEnabled,
   type StaffCaseloadActionWire,
   type StaffCaseloadRowWire,
 } from "@/lib/api/iepCanonical";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { LifecycleStateChip } from "@/components/iep-canonical/LifecycleStateChip";
+import { Freshness } from "@/components/iep-canonical/Freshness";
 import { WorkQueueTile } from "@/components/iep-canonical/WorkQueueTile";
 import {
-  DuePill,
-  HomeSkeleton,
-  PartialReadBanner,
-  StaffHomeHeader,
   StaffKpiGrid,
-  StaffQueueHeader,
 } from "./StaffHomeChrome";
 
-const SEVERITY_COLOR: Record<string, { text: string; bg: string }> = {
-  blocking: { text: "#B91C1C", bg: "#FEECEB" },
-  required: { text: "#B45309", bg: "#FEF7E6" },
-  advisory: { text: "#075985", bg: "#E0F2FE" },
+const SEVERITY_TONE: Record<string, StaffTone> = {
+  blocking: "danger",
+  required: "warning",
+  advisory: "info",
 };
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -61,6 +67,7 @@ export function CaseManagerHome() {
   const t = useTranslations("staffIep.homes.caseload");
   const errorText = useErrorText();
   const tCommon = useTranslations("staffIep.homes.common");
+  const tGlobal = useTranslations("common");
   const [boot, setBoot] = React.useState<Boot>("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
   const [caseload, setCaseload] = React.useState<StaffCaseloadRowWire[]>([]);
@@ -108,29 +115,34 @@ export function CaseManagerHome() {
 
   if (boot === "loading") {
     return (
-      <div className="mx-auto max-w-[1040px] p-5">
-        <HomeSkeleton />
-      </div>
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffStateBlock kind="loading" title={t("title")} />
+      </StaffPage>
     );
   }
   // The honest states keep the page's identity: users should always know
   // WHERE they are, even when the answer is "not enabled here yet".
   if (boot === "not_enabled") {
     return (
-      <div className="mx-auto max-w-[1040px] p-5">
-        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+      <StaffPage>
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
         <NotEnabledState />
-      </div>
+      </StaffPage>
     );
   }
   if (boot === "error") {
     return (
-      <div className="mx-auto max-w-lg p-5">
-        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-        <div className="mt-4">
-          <ErrorState title={t("loadErrorTitle")} body={bootError ?? undefined} onRetry={load} />
-        </div>
-      </div>
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffStateBlock
+          kind="unavailable"
+          title={t("loadErrorTitle")}
+          body={bootError ?? undefined}
+          retryLabel={tGlobal("actions.tryAgain")}
+          onRetry={load}
+        />
+      </StaffPage>
     );
   }
 
@@ -146,27 +158,30 @@ export function CaseManagerHome() {
   const rowByLearner = new Map(caseload.map((r) => [r.learnerId, r]));
 
   return (
-    <div className="mx-auto flex max-w-[1040px] flex-col gap-5 p-5">
-      <StaffHomeHeader
+    <StaffPage>
+      <StaffPageHeader
         title={t("title")}
-        subtitle={
+        purpose={
           openCount === null
             ? t("subtitleActionsUnavailable", { learners: caseload.length })
             : t("subtitle", { learners: caseload.length, actions: openCount })
         }
-        fetchedAt={fetchedAt}
-        onRefresh={load}
+        meta={<Freshness fetchedAt={fetchedAt} onRefresh={load} />}
+        actions={<button type="button" className={STAFF_SECONDARY_BUTTON} onClick={load}>{tGlobal("actions.tryAgain")}</button>}
       />
 
       {actionsUnavailable && (
-        <PartialReadBanner
-          text={t("actionsUnavailable", { reason: actionsUnavailable })}
-          retryLabel={tCommon("retry")}
-          onRetry={load}
-        />
+        <StaffNotice
+          tone="warning"
+          role="alert"
+          action={<button type="button" className={STAFF_SECONDARY_BUTTON} onClick={load}>{tGlobal("actions.tryAgain")}</button>}
+        >
+          {t("actionsUnavailable", { reason: actionsUnavailable })}
+        </StaffNotice>
       )}
 
-      <StaffKpiGrid>
+      <StaffSection bodyClassName="min-w-0">
+        <StaffKpiGrid>
         <WorkQueueTile
           label={t("kpi.openActions")}
           count={openCount}
@@ -189,34 +204,34 @@ export function CaseManagerHome() {
           tone={dueSoonCount !== null && dueSoonCount > 0 ? "amber" : "neutral"}
         />
         <WorkQueueTile label={t("kpi.caseload")} count={caseload.length} deepLink="#staff-cm-queue" />
-      </StaffKpiGrid>
+        </StaffKpiGrid>
+      </StaffSection>
 
-      <section aria-labelledby="staff-cm-queue" className="flex flex-col gap-2.5">
-        <StaffQueueHeader id="staff-cm-queue" title={t("queueTitle")} subtitle={t("queueSubtitle")} />
+      <StaffSection id="staff-cm-queue" headingId="staff-cm-queue-heading" title={t("queueTitle")} description={t("queueSubtitle")} bodyClassName="min-w-0">
 
         {caseload.length === 0 ? (
-          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
+          <StaffStateBlock kind="empty" title={t("emptyTitle")} body={t("emptyBody")} />
         ) : actions !== null && actions.length === 0 ? (
-          <EmptyState title={t("allClearTitle")} body={t("allClearBody", { count: caseload.length })} />
+          <StaffStateBlock kind="empty" title={t("allClearTitle")} body={t("allClearBody", { count: caseload.length })} />
         ) : actions === null ? null : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex min-w-0 flex-col gap-2">
             {actions.map((a, i) => (
               <ActionRow key={`${a.learnerId}-${a.kind}-${i}`} action={a} caseloadRow={rowByLearner.get(a.learnerId)} now={now} />
             ))}
           </ul>
         )}
-      </section>
+      </StaffSection>
 
       <p className="text-xs text-muted-strong">
         <Link
           href="/staff/me/caseload"
-          className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className={STAFF_LINK}
         >
           {t("fullCenterLink")}
         </Link>{" "}
         {t("fullCenterNote")}
       </p>
-    </div>
+    </StaffPage>
   );
 }
 
@@ -232,50 +247,43 @@ function ActionRow({
   const t = useTranslations("staffIep.homes.caseload");
   const tCm = useTranslations("iep.canonical.caseManager");
   const tName = useTranslations("iep.canonical");
-  const sev = SEVERITY_COLOR[action.severity] ?? SEVERITY_COLOR.advisory;
   const dueMs = action.dueAt === null ? null : new Date(action.dueAt).getTime();
   const urgent = dueMs !== null && dueMs - now <= WEEK_MS;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
+    <li className="flex min-w-0 flex-wrap items-center gap-3 rounded-card border border-default bg-card p-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-extrabold text-ink">
+          <span className="text-sm font-bold text-ink">
             {action.learnerName ?? caseloadRow?.learnerName ?? tName("nameUnavailable")}
           </span>
           {caseloadRow ? (
             <LifecycleStateChip state={caseloadRow.lifecycleState} />
           ) : (
-            <span className="text-xs font-bold text-muted-faint">{tCm("lifecycleUnavailable")}</span>
+            <span className="text-xs font-bold text-muted-strong">{tCm("lifecycleUnavailable")}</span>
           )}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-          <span
-            className="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-extrabold"
-            style={{ color: sev.text, backgroundColor: sev.bg }}
-          >
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-xs">
+          <StaffChip tone={SEVERITY_TONE[action.severity] ?? "info"}>
             {tCm(`severity.${action.severity}` as "severity.advisory")}
-          </span>
-          <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
+          </StaffChip>
+          <span className="min-w-0 break-words text-xs font-bold text-muted-strong">
             {tCm(`kind.${action.kind}` as "kind.deadline")}
           </span>
-          <span className="text-ink-2">{action.description}</span>
+          <span className="min-w-0 break-words text-ink-2">{action.description}</span>
         </div>
       </div>
-      <div className="flex items-center gap-2.5">
-        <DuePill
-          label={
-            dueMs === null
-              ? t("noDueDate")
-              : dueMs < now
-                ? t("overdue", { date: new Date(dueMs).toLocaleDateString() })
-                : t("dueBy", { date: new Date(dueMs).toLocaleDateString() })
-          }
-          urgent={urgent}
-        />
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+        <StaffChip tone={dueMs !== null && dueMs < now ? "danger" : urgent ? "warning" : "neutral"}>
+          {dueMs === null
+            ? t("noDueDate")
+            : dueMs < now
+              ? t("overdue", { date: new Date(dueMs).toLocaleDateString() })
+              : t("dueBy", { date: new Date(dueMs).toLocaleDateString() })}
+        </StaffChip>
         <Link
           href={`/learners/${encodeURIComponent(action.learnerId)}/iep`}
-          className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className={STAFF_PRIMARY_BUTTON}
         >
           {t("openCase")}
         </Link>

@@ -167,7 +167,7 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
       data-lowstim={lowStim ? "on" : "off"}
       data-testid="regulation-hub"
       aria-labelledby="calm-hub-title"
-      className="relative isolate mx-auto max-w-[680px] px-5 pb-16 pt-2 sm:px-8"
+      className="relative isolate mx-auto max-w-[960px] px-5 pb-16 pt-2 sm:px-8"
     >
       {/* The page ground. Teal-50 is board 3b's default; low-stimulation swaps
           it for the --lowstim-page token and stills the decorative motion. */}
@@ -183,14 +183,14 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
           <button
             type="button"
             onClick={() => setTool(null)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-input border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <ChevronLeft className="size-4" aria-hidden /> {t("hub.title")}
           </button>
         ) : (
           <Link
             href="/learner"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-input border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <ChevronLeft className="size-4" aria-hidden /> {t("hub.home")}
           </Link>
@@ -201,13 +201,14 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
           onClick={toggleLowStim}
           aria-pressed={lowStim}
           data-testid="lowstim-chip"
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-pill border-2 border-subtle bg-white px-5 py-2.5 text-sm font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-input border border-subtle bg-white px-5 py-2.5 text-sm font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <LearnerUiIcon name="moon" className="size-4" />
           {lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")}
         </button>
       </div>
 
+      <header className="mb-6 border-b border-subtle pb-6">
       <h1 id="calm-hub-title" className="mt-6 font-heading text-2xl font-bold text-ink">
         {t("hub.title")}{" "}
         <LearnerUiIcon name="waves" className="ml-1 inline size-5 align-text-bottom" />
@@ -215,15 +216,16 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
       <p className="mt-1.5 text-base font-semibold text-muted">
         {backHref ? t("hub.subtitleSaved") : t("hub.subtitle")}
       </p>
+      </header>
       {offline ? (
-        <p data-testid="calm-offline" className="mt-2 text-sm font-bold text-muted-faint">
+        <p data-testid="calm-offline" className="mt-2 text-sm font-bold text-muted">
           {t("hub.offline")}
         </p>
       ) : null}
 
       <div className="mt-6">
         {active === null ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="group" aria-label={t("hub.toolsAria")}>
+          <div className="grid grid-cols-1 gap-3 min-[375px]:grid-cols-2 sm:grid-cols-3" role="group" aria-label={t("hub.toolsAria")}>
             {tools.map((entry) => (
               <button
                 key={entry.id}
@@ -231,7 +233,7 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
                 data-tool={entry.id}
                 aria-pressed={entry.id === "low_stim" ? lowStim : undefined}
                 onClick={() => openTool(entry.id)}
-                className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border-2 border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-[128px]"
               >
                 <LearnerUiIcon name={entry.icon} className="size-6" />
                 <span className="text-base font-bold text-ink">{t(entry.labelKey)}</span>
@@ -260,7 +262,7 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
           href={backHref ?? "/learner"}
           onClick={onReturn}
           data-testid="calm-return-cta"
-          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-primary px-9 py-3 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-primary px-9 py-3 font-heading text-lg font-semibold text-white shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {backHref ? t("hub.returnLesson") : t("hub.returnHome")}
           <span aria-hidden>→</span>

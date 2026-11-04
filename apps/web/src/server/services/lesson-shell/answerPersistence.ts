@@ -25,6 +25,7 @@ import {
   revealFor,
   verdictClientEventId,
   type AnswerReceipt,
+  type AnswerRequest,
   type AnswerResponse,
   type AnswerResult,
   type LessonShellState,
@@ -247,6 +248,26 @@ export class AnswerReject extends Error {
     super(`answer_rejected:${status}:${code}`);
     this.name = "AnswerReject";
   }
+}
+
+/**
+ * BH-10 (fail closed): the web-local runtime has NO domain scorer — the
+ * banked and whole-learner scorer registries, the task-support evaluators
+ * and their district-approval checks exist only in learning-svc. An answer
+ * that carries a domain response, or that lands on a domain-task step, is
+ * therefore REFUSED here with this typed 409 (`retryable: false`): scored
+ * from nothing, persisted as nothing. Before this, the route ignored
+ * `domainResponse` and graded `body.response` — which every domain surface
+ * sends as `{}` — so a P8 answer that reached the fallback read as WRONG.
+ * The client renders the code as a neutral "not checked here" status and
+ * keeps the learner's work (lib/lesson-shell/attemptSync.ts); learning-svc
+ * never emits it.
+ */
+export const DOMAIN_TASK_REQUIRES_LEARNING_SVC = "domain_task_requires_learning_svc" as const;
+
+/** Whether an answer is a domain-task answer this runtime must never score or record. */
+export function isDomainTaskAnswer(step: Pick<Step, "domainTask">, body: Pick<AnswerRequest, "domainResponse">): boolean {
+  return body.domainResponse != null || step.domainTask != null;
 }
 
 const isoOf = (v: unknown): string => (v instanceof Date ? v.toISOString() : new Date(String(v)).toISOString());
