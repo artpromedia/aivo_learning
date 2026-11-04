@@ -554,5 +554,16 @@ export {
   type AssertBootEnvOptions,
 } from "./boot-env.js";
 
+export {
+  resolveDeployEnv,
+  isProductionDeploy,
+  enabledTestModeFlags,
+  testModeProblems,
+  assertNoTestModeInProduction,
+  TestModeInProductionError,
+  NON_PRODUCTION_DEPLOY_ENVS,
+  type DeployEnv,
+} from "./deploy-env.js";
+
 export { supportReadRequestAllowed, SupportReadUnavailable } from "./support-read.js";
 export type { SupportReadRequest } from "./support-read.js";

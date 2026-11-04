@@ -12,7 +12,12 @@
  *   - required backing stores (Postgres/Redis/NATS/object storage) present
  *   - no mock/deterministic providers in production-like envs
  *   - required peer service URLs present
+ *   - no `*_TEST_MODE` flag enabled in a production deployment (SEC-3:
+ *     every service that calls assertBootEnv gets this refusal; see
+ *     deploy-env.ts for how "production" is resolved)
  */
+
+import { testModeProblems } from "./deploy-env.js";
 
 export type BootEnvKind =
   | "string"
@@ -162,6 +167,11 @@ export function assertBootEnv(
       }
     }
   }
+
+  // Fixture/test-mode routes are staging- and local-only. In a production
+  // deployment (NODE_ENV=production with AIVO_DEPLOY_ENV unset or not an
+  // explicit non-production value) any truthy *_TEST_MODE refuses boot.
+  problems.push(...testModeProblems(env, nodeEnv));
 
   if (problems.length > 0 && !opts.collect) {
     if (prodLike) throw new BootEnvError(contract.service, problems);

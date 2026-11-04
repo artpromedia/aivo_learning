@@ -317,6 +317,11 @@ async function main() {
         ...process.env,
         DATABASE_URL: webDbUrl,
         NODE_ENV: "production",
+        // The production BUILD on a local stack: an explicit non-production
+        // deploy marker, because an unset AIVO_DEPLOY_ENV under
+        // NODE_ENV=production now resolves to production (SEC-3) and would
+        // refuse boot if a *_TEST_MODE flag is inherited from the runner.
+        AIVO_DEPLOY_ENV: "test",
         COOKIE_SECRET,
         AUTH_SECRET: COOKIE_SECRET,
         JWT_PRIVATE_KEY: privateKey,
