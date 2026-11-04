@@ -554,6 +554,8 @@ export {
   type AssertBootEnvOptions,
 } from "./boot-env.js";
 
+export { emailLogHash } from "./log-redaction.js";
+
 export {
   resolveDeployEnv,
   isProductionDeploy,

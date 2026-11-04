@@ -11,7 +11,7 @@ import {
 } from "@aivo/db";
 import { and, count, desc, eq, getTableColumns, ilike, isNull, or, sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
-import { verifyJWT } from "@aivo/security";
+import { emailLogHash, verifyJWT } from "@aivo/security";
 import { adminSvcLeadsSchema, adminSvcNewsletterSchema } from "./schemas.js";
 import { logAuditEvent } from "./audit.js";
 import { type NormalizedLead, deliverLeadToCrm } from "../lib/crm-webhook.js";
@@ -117,7 +117,7 @@ async function sendNewsletterConfirmation(email: string): Promise<void> {
     });
   } catch (err) {
     // Fail-soft: subscription is already stored; email failure is non-fatal.
-    logger.warn({ err: String(err), email }, "Newsletter confirmation email failed");
+    logger.warn({ err: String(err), emailHash: emailLogHash(email) }, "Newsletter confirmation email failed");
   }
 }
 

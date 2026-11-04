@@ -421,6 +421,14 @@ jobs:
             scripts/env/__tests__/boot-contract-parity.test.mjs \
             scripts/env/__tests__/check-env.test.mjs
 
+      # SEC-3: no email values in admin-svc / identity-svc log calls (log the
+      # user id or emailLogHash), and no debug/trace LOG_LEVEL committed for a
+      # staging or production deploy (docs/devops/log-retention.md).
+      - name: Log hygiene (no emails in admin/identity logs, no debug LOG_LEVEL in deploy files)
+        run: |
+          node scripts/ci/check-log-pii.mjs
+          node --test scripts/ci/__tests__/check-log-pii.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside

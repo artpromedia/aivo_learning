@@ -57,7 +57,11 @@ env:
   # URL is a secret delivered via externalSecrets below (Vault
   # aivo-staging/platform → NATS_URL). An explicit env entry would override the
   # envFrom copy (k8s precedence) with an unauthenticated URL.
-  LOG_LEVEL: debug
+  # SEC-3: info, not debug — debug lines carry request bodies and
+  # identifiers, and staging holds real fixture accounts. Raise it per pod
+  # for a bounded investigation, never in the committed values
+  # (scripts/ci/check-log-pii.mjs; docs/devops/log-retention.md).
+  LOG_LEVEL: info
   LOG_FORMAT: json
   OTEL_ENABLED: "true"
   OTEL_SERVICE_NAME: "{{ .Values.serviceName }}"

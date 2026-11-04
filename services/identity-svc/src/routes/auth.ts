@@ -35,6 +35,7 @@ import {
   isProvisionableOperatorRole,
   internalServiceToken,
   internalServiceTokenCandidates,
+  emailLogHash,
 } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
@@ -2497,10 +2498,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }).catch(() => null);
 
         if (!commsRes || !commsRes.ok) {
-          request.log.error({ email: normalizedEmail }, "Failed to send password reset email");
+          request.log.error({ userId: user.id }, "Failed to send password reset email");
         }
       } catch (err) {
-        request.log.error({ err, email: normalizedEmail }, "forgot-password handler error");
+        request.log.error({ err, emailHash: emailLogHash(normalizedEmail) }, "forgot-password handler error");
       }
 
       return genericResponse;
@@ -2728,7 +2729,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           await issueAndSendEmailVerification(db, user, request);
         }
       } catch (err) {
-        request.log.error({ err, email: normalizedEmail }, "send-verification-email handler error");
+        request.log.error(
+          { err, emailHash: emailLogHash(normalizedEmail) },
+          "send-verification-email handler error",
+        );
       }
 
       return genericResponse;

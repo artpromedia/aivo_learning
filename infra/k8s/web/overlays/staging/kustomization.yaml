@@ -112,4 +112,5 @@ configMapGenerator:
   - name: web-env
     literals:
       - NODE_ENV=staging
-      - LOG_LEVEL=debug
+      # SEC-3: info, not debug (scripts/ci/check-log-pii.mjs).
+      - LOG_LEVEL=info
