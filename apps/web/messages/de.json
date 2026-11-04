@@ -32497,6 +32497,15 @@
       "neutral": "neutral Atom",
       "ion": "geladenes Ion",
       "periodicDescription": "{element} ({symbol}), Ordnungszahl {atomicNumber}, Periode {period}, Gruppe {group}; {trend}: {value}.",
+      "elementSummary": "{symbol}, {atomicNumber}, Periode {period}, Gruppe {group}, {radius} pm",
+      "figures": {
+        "gasChamber": "Gasteilchen in einer Volumenkammer",
+        "circuit": "Stromkreis mit drei Widerständen",
+        "wave": "Welle mit Wellenlängenmarkierung",
+        "collision": "Zwei Blöcke bei einem Stoß",
+        "trajectory": "Flugbahn",
+        "outputTrend": "Trend der Modellausgabe"
+      },
       "tableView": "Tabelle Ansicht",
       "bondingStateDescription": "{central} im Zentrum, {bonds} Bindungen zu {ligands}, {lone} freie Elektronenpaare; {shape}, idealer Winkel {angle}.",
       "valenceTally": "Valenzelektronen: {used} von {needed} benötigten verwendet.",

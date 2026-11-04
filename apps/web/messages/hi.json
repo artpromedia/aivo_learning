@@ -32497,6 +32497,15 @@
       "neutral": "उदासीन परमाणु",
       "ion": "आवेशित आयन",
       "periodicDescription": "{element} ({symbol}), परमाणु क्रमांक {atomicNumber}, आवर्त {period}, समूह {group}; {trend}: {value}।",
+      "elementSummary": "{symbol}, {atomicNumber}, आवर्त {period}, समूह {group}, {radius} pm",
+      "figures": {
+        "gasChamber": "आयतन कक्ष में गैस के कण",
+        "circuit": "तीन प्रतिरोधकों वाला परिपथ",
+        "wave": "तरंगदैर्ध्य चिह्न सहित तरंग",
+        "collision": "टक्कर में दो ब्लॉक",
+        "trajectory": "प्रक्षेप पथ",
+        "outputTrend": "मॉडल आउटपुट की प्रवृत्ति"
+      },
       "tableView": "तालिका दृश्य",
       "bondingStateDescription": "केंद्र में {central}, {ligands} से {bonds} बंध, {lone} एकाकी युग्म; {shape}, आदर्श कोण {angle}।",
       "valenceTally": "संयोजक इलेक्ट्रॉन: आवश्यक {needed} में से {used} उपयोग किए गए।",

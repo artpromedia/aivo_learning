@@ -32495,6 +32495,15 @@
       "neutral": "neutral atom",
       "ion": "ion",
       "periodicDescription": "{element} ({symbol}), atomic number {atomicNumber}, period {period}, group {group}; {trend}: {value}.",
+      "elementSummary": "{symbol}, {atomicNumber}, period {period}, group {group}, {radius} pm",
+      "figures": {
+        "gasChamber": "Gas particles in a volume chamber",
+        "circuit": "Circuit with three resistors",
+        "wave": "Wave with wavelength marker",
+        "collision": "Two blocks in a collision",
+        "trajectory": "Trajectory path",
+        "outputTrend": "Model output trend"
+      },
       "tableView": "Table view",
       "bondingStateDescription": "{central} in the center, {bonds} bonds to {ligands}, {lone} lone pairs; {shape}, ideal angle {angle}.",
       "valenceTally": "Valence electrons: {used} used of {needed} needed.",

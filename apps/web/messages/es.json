@@ -32497,6 +32497,15 @@
       "neutral": "neutro átomo",
       "ion": "especie cargada",
       "periodicDescription": "{element} ({symbol}), número atómico {atomicNumber}, período {period}, grupo {group}; {trend}: {value}.",
+      "elementSummary": "{symbol}, {atomicNumber}, periodo {period}, grupo {group}, {radius} pm",
+      "figures": {
+        "gasChamber": "Partículas de gas en una cámara de volumen",
+        "circuit": "Circuito con tres resistencias",
+        "wave": "Onda con marcador de longitud de onda",
+        "collision": "Dos bloques en una colisión",
+        "trajectory": "Trayectoria",
+        "outputTrend": "Tendencia de la salida del modelo"
+      },
       "tableView": "tabla vista",
       "bondingStateDescription": "{central} en el centro, {bonds} enlaces con {ligands}, {lone} pares libres; {shape}, ángulo ideal {angle}.",
       "valenceTally": "Electrones de valencia: se usan {used} de los {needed} necesarios.",

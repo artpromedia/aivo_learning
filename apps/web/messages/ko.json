@@ -32497,6 +32497,15 @@
       "neutral": "중성 원자",
       "ion": "이온",
       "periodicDescription": "{element}({symbol}), 원자 번호 {atomicNumber}, 주기 {period}, 족 {group}; {trend}: {value}.",
+      "elementSummary": "{symbol}, {atomicNumber}, 주기 {period}, 족 {group}, {radius} pm",
+      "figures": {
+        "gasChamber": "부피 챔버 안의 기체 입자",
+        "circuit": "저항 세 개가 있는 회로",
+        "wave": "파장 표시가 있는 파동",
+        "collision": "충돌하는 두 블록",
+        "trajectory": "궤적 경로",
+        "outputTrend": "모델 출력 추세"
+      },
       "tableView": "표 보기",
       "bondingStateDescription": "중심 원자 {central}, {ligands}와 결합 {bonds}개, 비공유 전자쌍 {lone}개; {shape}, 이상적인 각도 {angle}.",
       "valenceTally": "원자가 전자: 필요한 {needed}개 중 {used}개 사용.",

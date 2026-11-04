@@ -32497,6 +32497,15 @@
       "neutral": "中性原子",
       "ion": "离子",
       "periodicDescription": "{element}（{symbol}），原子序数 {atomicNumber}，周期 {period}，族 {group}；{trend}：{value}。",
+      "elementSummary": "{symbol}，{atomicNumber}，周期 {period}，族 {group}，{radius} pm",
+      "figures": {
+        "gasChamber": "体积容器中的气体粒子",
+        "circuit": "含三个电阻的电路",
+        "wave": "带波长标记的波",
+        "collision": "碰撞中的两个物块",
+        "trajectory": "轨迹路径",
+        "outputTrend": "模型输出趋势"
+      },
       "tableView": "表视图",
       "bondingStateDescription": "{central} 位于中心，与 {ligands} 形成 {bonds} 个键，有 {lone} 对孤电子；{shape}，理想键角 {angle}。",
       "valenceTally": "价电子：需要 {needed} 个，已使用 {used} 个。",
