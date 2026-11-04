@@ -1196,6 +1196,19 @@ export function buildLiveApi(
         }
         return rows.filter((row): row is { sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } } => Boolean(row?.sessionId));
       },
+      async parentSessions(session, learnerId) {
+        // family-svc: the learner's 20 most recent lesson sessions — the exact
+        // read the parent Sessions screen (ParentSessions.tsx → listSessions)
+        // renders `sessions-row-<id>` from.
+        const r = await req("GET", `/api/bff/family/api/family/learners/${encodeURIComponent(learnerId)}/sessions`, undefined, session);
+        const rows = r.json as Array<{ id?: string; kind?: string }> | null;
+        if (r.status !== 200 || !Array.isArray(rows)) {
+          throw new Error(`family learner sessions read failed: HTTP ${r.status}`);
+        }
+        return rows
+          .filter((row): row is { id: string; kind?: string } => typeof row?.id === "string" && row.id.length > 0)
+          .map((row) => ({ id: row.id, ...(typeof row.kind === "string" ? { kind: row.kind } : {}) }));
+      },
       async prepare(session, input) {
         const r = await req("POST", "/api/bff/learning/api/learning/lesson-shell/prepare", {
           learnerId: input.learnerId,
@@ -1305,6 +1318,29 @@ export function buildLiveApi(
         if (r.status === 404 && error === "Grant not found") return;
         if (r.status === 409 && /in state REVOKED\b/.test(error)) return;
         throw new Error(`grant revoke failed: HTTP ${r.status} ${error}`.trim());
+      },
+    },
+    // tutor-svc through the BFF: the two reads the Tutors screen makes before
+    // it enables a card's start button (TutorPreview/Tutors.tsx →
+    // useEffectiveAvailability with the learner detail's gradeBand).
+    tutors: {
+      async learnerGradeBand(session, learnerId) {
+        const r = await req("GET", `/api/bff/family/api/family/learners/${encodeURIComponent(learnerId)}/detail`, undefined, session);
+        const j = r.json as { gradeBand?: unknown; learner?: { gradeBand?: unknown } } | null;
+        if (r.status !== 200 || !j) throw new Error(`family learner detail read failed: HTTP ${r.status}`);
+        const raw = j.gradeBand ?? j.learner?.gradeBand;
+        return typeof raw === "string" && raw.trim().length > 0 ? raw.trim() : null;
+      },
+      async availability(session, input) {
+        const query = new URLSearchParams({ learnerId: input.learnerId });
+        if (input.gradeBand) query.set("gradeBand", input.gradeBand);
+        const r = await req("GET", `/api/bff/tutor/api/tutors/${encodeURIComponent(input.tutorKey)}/availability?${query.toString()}`, undefined, session);
+        const j = r.json as { content?: { state?: unknown; sources?: unknown } } | null;
+        if (r.status !== 200 || typeof j?.content?.state !== "string") {
+          throw new Error(`tutor availability read failed: HTTP ${r.status}`);
+        }
+        const sources = Array.isArray(j.content.sources) ? j.content.sources.filter((v): v is string => typeof v === "string") : [];
+        return { content: { state: j.content.state, sources } };
       },
     },
     billing: {

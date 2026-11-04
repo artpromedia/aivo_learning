@@ -33,6 +33,7 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
+import { mintOperationKey } from "./operation-key";
 export { correctHomeworkAssignment } from "./homework-correction";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
@@ -518,8 +519,16 @@ export const createLearner = (input: {
   /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
   zipCode?: string;
   country?: string;
-}) =>
-  call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
+  /** Operation reference for THIS save (see mintOperationKey); minted per call when absent. */
+  idempotencyKey?: string;
+}) => {
+  const { idempotencyKey, ...body } = input;
+  return call<Learner>("/api/parent/learners", {
+    method: "POST",
+    headers: { "idempotency-key": idempotencyKey ?? mintOperationKey("learner-create") },
+    body: JSON.stringify(body),
+  });
+};
 /** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
 export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(

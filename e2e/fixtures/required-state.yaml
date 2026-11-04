@@ -204,7 +204,14 @@ canonical:
   # "Meet .*" first-match), and the semantic health gate proves the slug is
   # UNLOCKED through the SAME learner-facing entitlement endpoint the mobile
   # client renders from (tutor-svc GET /api/tutors/entitlements/:learnerId) —
-  # the read that failed silent-locked on iOS run 33433327407.
+  # the read that failed silent-locked on iOS run 33433327407. The alias that
+  # publishes the slug also proves the tutor's CONTENT is qualified for this
+  # learner's level through tutor-svc's D02 availability read with the family
+  # learner detail's gradeBand (postcondition lesson-tutor.content-qualified):
+  # `unavailable` is the "Lessons for your level are still being checked"
+  # gate that exact-release run 41819158346's lesson lanes died behind — every
+  # seeded Nova pack is PreK–2 while learner.alpha is grades 3–5, so until a
+  # math pack covers that band this contract fails at the fixture, by design.
   lessonTutor:
     slug: nova
     learner: learner.alpha
@@ -493,9 +500,13 @@ aliases:
     kind: content
     writes: [learner.alpha.progress]
     converge:
-      - one completed lesson-shell session for learner.alpha
+      - one completed lesson-shell session for learner.alpha that the parent
+        Sessions screen LISTS (family sessions read, 20 most recent) — a
+        completed session newer lesson runs pushed out of that window is
+        replaced by a fresh one, never bridged (exact-release 41819158346)
     verify:
       - completed summary route resolves for the bridged session id
+      - the bridged session id is in the family sessions list the screen renders
 
   focus.entitlement:
     kind: entitlement

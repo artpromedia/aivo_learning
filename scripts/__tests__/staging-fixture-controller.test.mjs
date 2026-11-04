@@ -116,6 +116,14 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     planCanonicalByLearner: new Map(),
     planLocalByLearner: new Map(),
     focusGranted: new Set(seed.state?.focusGranted ?? []),
+    // family-svc lists a learner's 20 most recent lesson sessions, newest
+    // first — the parent Sessions screen renders exactly that window.
+    parentSessionsWindow: seed.state?.parentSessionsWindow ?? 20,
+    // tutor-svc effective availability per tutor key (D02 content state);
+    // production-like default: the contract tutor's content is qualified.
+    tutorContent: {},
+    // The gradeBand the family learner detail reports (what the app sends).
+    learnerGradeBand: seed.state?.learnerGradeBand ?? "3-5",
     subjectCatalog: [
       // The canonical contract selects music so cadence (the expansion tutor
       // the entry-check journey opens) is unlocked for learner.alpha.
@@ -176,6 +184,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     lessonSession: [],
     lessonShellPrepare: [],
     lessonShellComplete: [],
+    tutorAvailability: [],
     notification: [],
     brainState: [],
     baselineProfile: [],
@@ -767,6 +776,12 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         summary: { completed: row.completed },
       })) ?? [];
     },
+    async parentSessions(session, learnerId) {
+      // Newest first, bounded like family-svc's `.orderBy(desc(startedAt)).limit(20)`:
+      // sessions are appended in creation order, so the window is the tail.
+      const mine = (state.lessonShellSessions ?? []).filter((row) => row.learnerId === learnerId);
+      return mine.slice(-state.parentSessionsWindow).reverse().map((row) => ({ id: row.sessionId, kind: "ai_lesson" }));
+    },
     async prepare(session, input) {
       calls.lessonShellPrepare.push({ ...input });
       const sessionId = id("shell");
@@ -779,6 +794,16 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       if (!row) throw new Error("fake: unknown lesson-shell session");
       row.completed = true;
       return { sessionId, status: "completed" };
+    },
+  };
+  api.tutors = {
+    async learnerGradeBand() {
+      return state.learnerGradeBand;
+    },
+    async availability(session, input) {
+      calls.tutorAvailability.push({ ...input });
+      const content = state.tutorContent?.[input.tutorKey] ?? { state: "available", sources: ["default:math-3-fall-2026"] };
+      return { content };
     },
   };
   if (capabilities.darkFixtures) {
@@ -4155,6 +4180,22 @@ test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shel
     if (u.endsWith("/api/bff/learning/api/learning/lesson-shell/summaries/l-1")) {
       return json([{ sessionId: "s-1", tutorSlug: "nova", summary: { completed: true } }]);
     }
+    // family-svc: the parent Sessions screen's list (newest first, 20 max).
+    if (u.endsWith("/api/bff/family/api/family/learners/l-1/sessions")) {
+      return json([{ id: "s-1", learnerId: "l-1", title: "math session", kind: "ai_lesson" }, { id: "", kind: "ai_lesson" }]);
+    }
+    if (u.endsWith("/api/bff/family/api/family/learners/l-1/detail")) {
+      return json({ id: "l-1", firstName: "Alpha", gradeBand: "Grade 4" });
+    }
+    if (u.includes("/api/bff/tutor/api/tutors/nova/availability?")) {
+      const q = new URL(u).searchParams;
+      return json({
+        tutorKey: "nova",
+        gradeBand: q.get("gradeBand"),
+        content: q.get("gradeBand") === "Grade 4" ? { state: "unavailable", sources: [] } : { state: "available", sources: ["default:math-k-fall-2026", 7] },
+        agenticSession: { state: "disabled", reason: "x", stage: null, rolloutPercent: null },
+      });
+    }
     return json({ error: "unexpected" }, 500);
   };
   try {
@@ -4168,6 +4209,14 @@ test("Deploy-Staging #917: Focus entitlement reads the web envelope; lesson-shel
     await assert.rejects(() => live.lessonShell.prepare(parent, { learnerId: "l-1", tutorSlug: "nova" }), /prepare failed: HTTP 200 baseline_required/);
     await assert.rejects(() => live.lessonShell.complete(parent, "s-2"), /HTTP 500 completion_not_saved stage=brain_fold sqlstate=23505 correlationId=c-9/);
     assert.ok(seen.filter((s) => s.includes("lesson-shell")).every((s) => s.includes("/api/bff/learning/api/learning/lesson-shell/")));
+    // The parent-facing sessions list (family-svc) and the two tutor reads
+    // behind the Tutors card's start gate, all through the BFF.
+    assert.deepEqual(await live.lessonShell.parentSessions(parent, "l-1"), [{ id: "s-1", kind: "ai_lesson" }], "rows without an id are dropped");
+    assert.equal(await live.tutors.learnerGradeBand(parent, "l-1"), "Grade 4");
+    assert.deepEqual(await live.tutors.availability(parent, { tutorKey: "nova", learnerId: "l-1", gradeBand: "Grade 4" }), { content: { state: "unavailable", sources: [] } });
+    assert.deepEqual(await live.tutors.availability(parent, { tutorKey: "nova", learnerId: "l-1", gradeBand: "K" }), { content: { state: "available", sources: ["default:math-k-fall-2026"] } });
+    assert.ok(seen.includes("GET /api/bff/tutor/api/tutors/nova/availability?learnerId=l-1&gradeBand=Grade+4"), seen.join("\n"));
+    await assert.rejects(() => live.tutors.availability(parent, { tutorKey: "sage", learnerId: "l-1", gradeBand: null }), /tutor availability read failed: HTTP 500/);
   } finally {
     globalThis.fetch = realFetch;
   }
@@ -4977,4 +5026,92 @@ test("buildFixturesApi preserves string and PostgreSQL error diagnostics", async
       return true;
     },
   );
+});
+
+// ── exact-release run 41819158346: the three staging fixture gaps ───────────
+
+test("session.completed_alpha: a completed session that aged out of the parent Sessions list is re-armed, not republished", async () => {
+  // The summaries route still reports the old session COMPLETED, but the
+  // parent Sessions screen renders family-svc's 20 most recent sessions and
+  // 25 newer lesson runs pushed it out — scrollUntilVisible sessions-row-<id>
+  // could never find it. The fixture must bridge an id the screen lists.
+  const { api, state, calls, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(first.verification.status, "verified");
+  const stale = first.resolvedIds.sessionId;
+  assert.ok(stale);
+  const learnerId = first.resolvedIds.learnerId;
+  for (let i = 0; i < 25; i++) {
+    state.lessonShellSessions.push({ sessionId: `later-${i}`, learnerId, tutorSlug: "nova", completed: false });
+  }
+  const listedBefore = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.ok(!listedBefore.includes(stale), "precondition: the completed session is outside the 20-row window");
+
+  // A non-mutating verb must NOT silently republish the unreachable id.
+  const preflight = entryOf((await runController(...opts("preflight", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(preflight.verification.status, "failed");
+  assert.match(preflight.verification.detail, /none is among the 20 session\(s\) the parent Sessions screen lists/);
+  assert.match(preflight.verification.detail, /verb=preflight does not re-arm it/);
+
+  const prepares = calls.lessonShellPrepare.length;
+  const converged = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(converged.verification.status, "verified");
+  assert.equal(converged.action, "reset", "re-armed: a fresh completed session replaces the aged-out one");
+  assert.equal(calls.lessonShellPrepare.length, prepares + 1, "exactly one fresh session, never one per run while a listed one exists");
+  assert.notEqual(converged.resolvedIds.sessionId, stale);
+  const listedAfter = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.ok(listedAfter.includes(converged.resolvedIds.sessionId), "the bridged id is one the Sessions screen renders");
+  assert.match(converged.verification.detail, /listed by the parent sessions read/);
+
+  // Idempotent while the fresh one is still listed: reused, no new session.
+  const again = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(again.action, "reused");
+  assert.equal(again.resolvedIds.sessionId, converged.resolvedIds.sessionId);
+  assert.equal(calls.lessonShellPrepare.length, prepares + 1);
+});
+
+test("lesson tutor content: an unqualified tutor fails the alias that publishes MAESTRO_LESSON_TUTOR_SLUG, with the gap named", async () => {
+  // tutor-svc's D02 availability for nova at the learner's band answers
+  // content.state=unavailable (every seeded Nova pack is PreK–2; learner.alpha
+  // is grades 3–5): the Tutors card would render "Lessons for your level are
+  // still being checked" and learner-lesson-complete would die 3 minutes in.
+  const { api: unqualified } = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { state: { tutorContent: { nova: { state: "unavailable", sources: [] } }, learnerGradeBand: "Grade 3" } },
+  });
+  const env2 = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  const result = await runController(...opts("converge", unqualified, { env: env2 }));
+  const billing = entryOf(result.manifest, "billing.pro_upgrade_subject");
+  assert.equal(billing.verification.status, "failed");
+  assert.match(billing.verification.detail, /lesson tutor content is not qualified/);
+  assert.match(billing.verification.detail, /tutor "nova" reports content.state=unavailable for learner.alpha at gradeBand Grade 3/);
+  assert.match(billing.verification.detail, /still being checked/);
+  assert.equal(billing.expectedState.lessonTutorContentQualified, false);
+  const pc = pcOf(result, "lesson-tutor.content-qualified");
+  assert.equal(pc.status, "fail");
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, undefined, "no slug is published for a tutor the learner cannot start");
+  assert.ok(result.blockingFailures.some((f) => f.alias === "billing.pro_upgrade_subject"));
+});
+
+test("lesson tutor content: a qualified tutor passes the content postcondition and publishes the slug (starter floor counts)", async () => {
+  const { api, env, calls } = await convergedFixture();
+  const result = await runController(...opts("converge", api, { env }));
+  const pc = pcOf(result, "lesson-tutor.content-qualified");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /tutor "nova" content is available for learner.alpha at gradeBand 3-5/);
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, "nova");
+  assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").expectedState.lessonTutorContentQualified, true);
+  const read = calls.tutorAvailability.at(-1);
+  assert.equal(read.tutorKey, "nova");
+  assert.equal(read.gradeBand, "3-5", "the availability read carries the gradeBand the app sends (family learner detail)");
+  assert.equal(read.learnerId, entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId);
+
+  const starter = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { state: { tutorContent: { nova: { state: "starter_floor_only", sources: ["starter"] } } } },
+  });
+  const starterResult = await runController(...opts("converge", starter.api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" }) }));
+  assert.equal(pcOf(starterResult, "lesson-tutor.content-qualified").status, "pass");
+  assert.equal(starterResult.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, "nova");
 });
