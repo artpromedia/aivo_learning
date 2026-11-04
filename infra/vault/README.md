@@ -48,7 +48,7 @@ are relative to the mount, e.g. `aivo-prod/billing`.
 | `storage/dgov` | `DGOV_EXPORT_S3_ACCESS_KEY_ID`, `DGOV_EXPORT_S3_SECRET_ACCESS_KEY` | DGOV-002 | **terraform** |
 | `storage/app-shared` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | STORE-009/005 (creds), AI-020 evidence upload | **terraform** |
 | `storage/backup` | `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY` | STORE-006/007 | **terraform** |
-| `service-keys/<service>` | `SERVICE_SIGNING_KEY`, `SERVICE_PUBLIC_KEY` | SEC-2 | vault-seed-paths.sh (one Ed25519 pair per service in `SERVICE_KEY_SERVICES`, both-or-neither, never regenerated while present; `SERVICE_SIGNING_KEY` reaches only that service, `SERVICE_PUBLIC_KEY` is public and is assembled into `SERVICE_PUBLIC_KEYS_JSON` — docs/security/secret-rotation-2026-11.md) |
+| `service-keys/<service>` | `SERVICE_SIGNING_KEY`, `SERVICE_SIGNING_KEY_PENDING`, `SERVICE_PUBLIC_KEY` | SEC-2 | vault-seed-paths.sh (one Ed25519 pair per service in `SERVICE_KEY_SERVICES`, never regenerated while present). Two phases: seeding writes the public half, the private half as `SERVICE_SIGNING_KEY_PENDING` and an EMPTY `SERVICE_SIGNING_KEY` (the service's ExternalSecret resolves, the service does not sign yet); `--activate-service-keys` moves the pending key into `SERVICE_SIGNING_KEY` only after every receiver runs with `SERVICE_PUBLIC_KEYS_JSON` (a receiver refuses a signed token it cannot verify). `SERVICE_SIGNING_KEY` reaches only that service; `SERVICE_PUBLIC_KEY` is public — docs/security/secret-rotation-2026-11.md §4 |
 
 Fields a service's own ExternalSecret names but the operator may not have
 supplied are seeded as EMPTY strings (`operator-or-empty`) so the sync never

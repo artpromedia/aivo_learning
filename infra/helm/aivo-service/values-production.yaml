@@ -384,7 +384,10 @@ env:
 #       it today, so none receives it
 #   storage/*                              per service (object-store users)
 #   service-keys/<service> (SEC-2)         SERVICE_SIGNING_KEY, each service its
-#       own Ed25519 key, for every service that depends on @aivo/security
+#       own Ed25519 key, for every service that depends on @aivo/security.
+#       Seeded EMPTY (the key waits as SERVICE_SIGNING_KEY_PENDING) until every
+#       receiver has SERVICE_PUBLIC_KEYS_JSON; then activated
+#       (docs/security/secret-rotation-2026-11.md §4).
 #
 # Deliberately NOT here (scoped to their own ExternalSecrets instead):
 #   PAGERDUTY_DIRECT_ROUTING_KEY / OPSGENIE_DIRECT_API_KEY -> platform-ops

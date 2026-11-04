@@ -21,10 +21,15 @@
 # see infra/terraform/README.md.
 #
 # Usage:
-#   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh <staging|production> [--check]
+#   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh <staging|production> [--check | --activate-service-keys]
 #
 #   --check   report FOUND/MISSING per field (names only), write nothing;
 #             exit 1 if any REQUIRED field for the environment is missing.
+#   --activate-service-keys
+#             seed as usual, then move each service's PENDING signing key into
+#             SERVICE_SIGNING_KEY (SEC-2 phase 3 — ONLY after every receiver
+#             runs with SERVICE_PUBLIC_KEYS_JSON; see the service-keys section
+#             and docs/security/secret-rotation-2026-11.md §4).
 #
 # Exit code: 0 on success (or check-pass), 1 on check-fail/validation error.
 # =============================================================================
@@ -32,20 +37,26 @@ set -euo pipefail
 
 ENVIRONMENT=""
 MODE="seed"
+ACTIVATE_SERVICE_KEYS=0
 for arg in "$@"; do
   case "${arg}" in
     staging | production) ENVIRONMENT="${arg}" ;;
     --check) MODE="check" ;;
+    --activate-service-keys) ACTIVATE_SERVICE_KEYS=1 ;;
     *)
-      echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+      echo "usage: vault-seed-paths.sh <staging|production> [--check | --activate-service-keys]" >&2
       exit 1
       ;;
   esac
 done
 [ -n "${ENVIRONMENT}" ] || {
-  echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+  echo "usage: vault-seed-paths.sh <staging|production> [--check | --activate-service-keys]" >&2
   exit 1
 }
+if [ "${MODE}" = "check" ] && [ "${ACTIVATE_SERVICE_KEYS}" -eq 1 ]; then
+  echo "--check writes nothing; it cannot be combined with --activate-service-keys" >&2
+  exit 1
+fi
 
 case "${ENVIRONMENT}" in
   staging) PREFIX="aivo-staging" ;;
@@ -589,13 +600,30 @@ seed_field platform-admin PLATFORM_SESSION_KEY hex32 required
 # --- service-keys/<service> (SEC-2 signed service tokens) ---------------------------
 # One Ed25519 key pair per calling service, in its OWN document so a service's
 # ExternalSecret can read its private key and nothing else:
-#   SERVICE_SIGNING_KEY  PKCS8 PEM — secret; delivered ONLY to that service
-#                        (values-<env>-<service>.yaml externalSecrets.data)
-#   SERVICE_PUBLIC_KEY   SPKI PEM — public; the operator assembles every
-#                        service's into SERVICE_PUBLIC_KEYS_JSON
-#                        (docs/security/secret-rotation-2026-11.md §4)
-# Both-or-neither and never regenerated while present: rotating a service key
-# is the runbook's publish-new-then-switch order, not a re-run of this script.
+#   SERVICE_SIGNING_KEY          PKCS8 PEM — secret; delivered ONLY to that
+#                                service (values-<env>-<service>.yaml
+#                                externalSecrets.data). EMPTY until activated.
+#   SERVICE_SIGNING_KEY_PENDING  the same private key, parked until activation;
+#                                no ExternalSecret reads it.
+#   SERVICE_PUBLIC_KEY           SPKI PEM — public; the operator assembles every
+#                                service's into SERVICE_PUBLIC_KEYS_JSON
+#                                (docs/security/secret-rotation-2026-11.md §4).
+#
+# TWO PHASES, because a receiver REFUSES a signed token it cannot verify
+# (packages/security resolveServiceIdentity never falls back to the static
+# secret): no caller may hold a usable signing key before every receiver
+# runs with the published public keys.
+#   seed (default)            generate the pair; write the public half and the
+#                             PENDING private half; write SERVICE_SIGNING_KEY
+#                             EMPTY, so each service's ExternalSecret resolves
+#                             (a missing field would stall its whole sync) while
+#                             callers keep sending only the static token.
+#   --activate-service-keys   after SERVICE_PUBLIC_KEYS_JSON is deployed: move
+#                             PENDING into SERVICE_SIGNING_KEY (stdin to stdin,
+#                             never printed) and clear PENDING; ESO + the
+#                             reloader then roll the callers onto signed tokens.
+# Never regenerated while a key exists: rotating a service key is the runbook's
+# publish-next-then-switch order, not a re-run of this script.
 # Keep this list equal to the services whose values files reference
 # service-keys/<service> (scripts/ci/check-secret-scoping.mjs fails on a
 # reference this list does not cover — SCOPE-UNSEEDED-FIELD).
@@ -604,28 +632,38 @@ for svc in "${SERVICE_KEY_SERVICES[@]}"; do
   area="service-keys/${svc}"
   ensure_doc "${area}"
   put_doc_metadata "${area}" "Platform/Security" "SEC-2"
-  SK_PRIV="$(get_field "${area}" SERVICE_SIGNING_KEY)"
+  SK_ACTIVE="$(get_field "${area}" SERVICE_SIGNING_KEY)"
+  SK_PENDING="$(get_field "${area}" SERVICE_SIGNING_KEY_PENDING)"
   SK_PUB="$(get_field "${area}" SERVICE_PUBLIC_KEY)"
-  if is_placeholder "${SK_PRIV}" && is_placeholder "${SK_PUB}"; then
+  if ! is_placeholder "${SK_ACTIVE}" && ! is_placeholder "${SK_PUB}"; then
+    say "present" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — active"
+  elif ! is_placeholder "${SK_PENDING}" && ! is_placeholder "${SK_PUB}"; then
+    if [ "${ACTIVATE_SERVICE_KEYS}" -eq 1 ]; then
+      write_field "${area}" SERVICE_SIGNING_KEY "${SK_PENDING}"
+      write_field "${area}" SERVICE_SIGNING_KEY_PENDING ""
+      say "activated" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — pending key moved into place"
+    else
+      say "pending" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — generated, not active (run --activate-service-keys after SERVICE_PUBLIC_KEYS_JSON is deployed)"
+    fi
+  elif is_placeholder "${SK_ACTIVE}" && is_placeholder "${SK_PENDING}" && is_placeholder "${SK_PUB}"; then
     if [ "${MODE}" = "check" ]; then
-      say "MISSING" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — required"
+      say "MISSING" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — required (the service's ExternalSecret names it)"
       FAIL=1
     else
       TMPD="$(mktemp -d)"
       trap 'rm -rf "${TMPD}"' EXIT
       openssl genpkey -algorithm ed25519 -out "${TMPD}/svc.pem" 2>/dev/null
       openssl pkey -in "${TMPD}/svc.pem" -pubout -out "${TMPD}/svc.pub" 2>/dev/null
-      write_field "${area}" SERVICE_SIGNING_KEY "$(cat "${TMPD}/svc.pem")"
       write_field "${area}" SERVICE_PUBLIC_KEY "$(cat "${TMPD}/svc.pub")"
+      write_field "${area}" SERVICE_SIGNING_KEY_PENDING "$(cat "${TMPD}/svc.pem")"
+      write_field "${area}" SERVICE_SIGNING_KEY ""
       rm -rf "${TMPD}"
       trap - EXIT
-      say "generated" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — Ed25519, public half in SERVICE_PUBLIC_KEY"
+      say "generated" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — Ed25519, PENDING (inactive until --activate-service-keys)"
     fi
-  elif is_placeholder "${SK_PRIV}" || is_placeholder "${SK_PUB}"; then
-    say "ERROR" "SERVICE_SIGNING_KEY/SERVICE_PUBLIC_KEY" "(${PREFIX}/${area}) half-pair present — refusing to generate; fix or clear both"
-    FAIL=1
   else
-    say "present" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area})"
+    say "ERROR" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) inconsistent key fields — refusing to touch them; fix or clear all three"
+    FAIL=1
   fi
 done
 
