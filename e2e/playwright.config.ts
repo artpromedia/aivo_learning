@@ -126,11 +126,20 @@ export default defineConfig({
       // the full suite is collected.
       // Parent session review is also isolated: shard 6 in run 40533012355
       // restarted Next for memory pressure during its back navigation.
+      // The W4 staff role-home and a11y specs are isolated too: once the
+      // redesign landed the staff/IEP/admin route families (#364–#367), the
+      // shard carrying them cold-compiled /staff/iep, caseload, teacher,
+      // provider, /staff/district → /admin/district/sped and /staff/school →
+      // /admin/school/[schoolId]/sped on one server (55s for a single route)
+      // and the runner was reclaimed right after — runs 41720770620 (attempt
+      // 2) and 41743382508 (attempt 1), every executed test green.
       testIgnore: process.env.E2E_UI_ISOLATE_HEAVY
         ? [
             /learner-redesign-a11y\.ui\.spec\.ts$/,
             /learner-signin-journey\.ui\.spec\.ts$/,
             /parent-session-review\.ui\.spec\.ts$/,
+            /aivo-redesign-w4-role-homes\.ui\.spec\.ts$/,
+            /aivo-redesign-w4-a11y\.ui\.spec\.ts$/,
           ]
         : [],
       use: {
