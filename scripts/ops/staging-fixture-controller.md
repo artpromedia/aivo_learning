@@ -46,7 +46,9 @@ node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew
 The deployment's web convergence subset includes `billing.pro_upgrade_subject`
 so it can reset subjects left selected by a previous mobile run to the exact
 canonical contract. Omitting that alias leaves subject mutation unauthorized
-and the readiness gate correctly fails; do not bypass the postcondition.
+and the readiness gate correctly fails; do not bypass the postcondition. The
+web subset does NOT select `lesson_tutor.content_qualified`: no web journey
+taps a tutor card, and the lesson-content gate belongs to the lanes that do.
 The deployment maps `MAESTRO_PARENT_*` into `E2E_STAGING_PARENT_*` for these
 journeys. The standalone provisioning workflow instead uses its
 `E2E_STAGING_PARENT_*` secrets directly, so it is not a reset for the same
@@ -89,6 +91,15 @@ endpoints update only the named learner's assignment. The exclusive
 invitation/grant lifecycle, without sharing Alpha's billing mutation domain.
 The fixture revision changed to `r2026-10-23.1`; older manifests must be
 reconverged, not reused.
+
+`r2026-11-04.1` split the lesson tutor content gate out of
+`billing.pro_upgrade_subject` into its own alias, `lesson_tutor.content_qualified`
+(depends on the entitlement alias; publishes `MAESTRO_LESSON_TUTOR_SLUG`). The
+alias↔env bridge selects it only for lanes whose flows read that slug — the
+lesson journeys — so a content gap at learner.alpha's band stops those lanes at
+the fixture and never the deployment's web convergence subset (Deploy #1095,
+run 41894826937, failed journey-evidence while the check lived inside the
+entitlement alias).
 
 ## Verbs
 
@@ -303,6 +314,7 @@ existing provisioner — plus the staging fixture routes (next section):
 | `resource.article` | `GET /api/parent/resources` slug resolution (content is code-shipped; read-only contract) |
 | `billing.catalog` | `GET /api/bff/billing/api/billing/plans` — asserts plan **ids** `free/pro/premium` (never copy) |
 | `billing.pro_upgrade_subject` | the ordinary subjects surface the app uses: `GET/PUT /api/bff/billing/api/billing/learners/:id/subjects` (billing-svc), web-local fallback only when the BFF hop is unavailable. Wire shape is `{planId, eligibleSubjects: [{id,name}], selectedSubjects: [{id,name}]}`; `MAESTRO_PRO_SUBJECT` matches by display NAME or id, deselects by id, and resolves to the display name the flow taps. When `planId !== "pro"`, converge establishes the non-chargeable entitlement via the two `pro-entitlement` fixture routes and RE-READS this ordinary API. |
+| `lesson_tutor.content_qualified` | the two reads the Tutors card makes before it enables start: the family learner detail (`GET /api/bff/family/api/family/learners/:id/detail` → `gradeBand`, the label the app sends) and tutor-svc's D02 effective availability (`GET /api/bff/tutor/api/tutors/:key/availability?learnerId=&gradeBand=`) for `canonical.lessonTutor.slug`. `available` / `starter_floor_only` verify; anything else fails postcondition `lesson-tutor.content-qualified` with the content gap named (seed registry + CMS packs). Read-only — content is a property of the release, never of the fixture account. Publishes `MAESTRO_LESSON_TUTOR_SLUG` only when verified. |
 
 ## The `fixtures` capability group (staging fixture routes)
 

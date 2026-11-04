@@ -5070,7 +5070,21 @@ test("session.completed_alpha: a completed session that aged out of the parent S
   assert.equal(calls.lessonShellPrepare.length, prepares + 1);
 });
 
-test("lesson tutor content: an unqualified tutor fails the alias that publishes MAESTRO_LESSON_TUTOR_SLUG, with the gap named", async () => {
+const WEB_LANE_ALIASES = [
+  // deploy-staging.yml "Converge the journey fixture manifest (web lane)" --only set
+  "parent.primary",
+  "learner.alpha",
+  "learner.collaboration",
+  "billing.pro_upgrade_subject",
+  "brain.approved",
+  "session.completed_alpha",
+  "notification.destination_rows",
+  "focus.entitlement",
+  "invite.identity_new_account",
+  "invite.collaboration_existing_account",
+];
+
+test("lesson tutor content: an unqualified tutor fails lesson_tutor.content_qualified (the alias that publishes MAESTRO_LESSON_TUTOR_SLUG) with the gap named, and leaves the entitlement alias verified", async () => {
   // tutor-svc's D02 availability for nova at the learner's band answers
   // content.state=unavailable (every seeded Nova pack is PreK–2; learner.alpha
   // is grades 3–5): the Tutors card would render "Lessons for your level are
@@ -5082,16 +5096,21 @@ test("lesson tutor content: an unqualified tutor fails the alias that publishes 
   const env2 = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
 
   const result = await runController(...opts("converge", unqualified, { env: env2 }));
-  const billing = entryOf(result.manifest, "billing.pro_upgrade_subject");
-  assert.equal(billing.verification.status, "failed");
-  assert.match(billing.verification.detail, /lesson tutor content is not qualified/);
-  assert.match(billing.verification.detail, /tutor "nova" reports content.state=unavailable for learner.alpha at gradeBand Grade 3/);
-  assert.match(billing.verification.detail, /still being checked/);
-  assert.equal(billing.expectedState.lessonTutorContentQualified, false);
+  const content = entryOf(result.manifest, "lesson_tutor.content_qualified");
+  assert.equal(content.verification.status, "failed");
+  assert.match(content.verification.detail, /tutor "nova" reports content.state=unavailable for learner.alpha at gradeBand Grade 3/);
+  assert.match(content.verification.detail, /still being checked/);
+  assert.equal(content.expectedState.contentQualified, false);
   const pc = pcOf(result, "lesson-tutor.content-qualified");
   assert.equal(pc.status, "fail");
   assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, undefined, "no slug is published for a tutor the learner cannot start");
-  assert.ok(result.blockingFailures.some((f) => f.alias === "billing.pro_upgrade_subject"));
+  assert.ok(result.blockingFailures.some((f) => f.alias === "lesson_tutor.content_qualified"));
+  // The entitlement + subject-selection contract is a different fact and stays verified.
+  const billing = entryOf(result.manifest, "billing.pro_upgrade_subject");
+  assert.equal(billing.verification.status, "verified");
+  assert.equal(billing.expectedState.lessonTutorContentQualified, undefined);
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_PRO_SUBJECT, "Science");
+  assert.ok(!result.blockingFailures.some((f) => f.alias === "billing.pro_upgrade_subject"));
 });
 
 test("lesson tutor content: a qualified tutor passes the content postcondition and publishes the slug (starter floor counts)", async () => {
@@ -5101,7 +5120,11 @@ test("lesson tutor content: a qualified tutor passes the content postcondition a
   assert.equal(pc.status, "pass");
   assert.match(pc.detail, /tutor "nova" content is available for learner.alpha at gradeBand 3-5/);
   assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, "nova");
-  assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").expectedState.lessonTutorContentQualified, true);
+  const content = entryOf(result.manifest, "lesson_tutor.content_qualified");
+  assert.equal(content.verification.status, "verified");
+  assert.equal(content.expectedState.contentQualified, true);
+  assert.equal(content.resolvedIds.tutorSlug, "nova");
+  assert.equal(content.resolvedIds.learnerId, entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId);
   const read = calls.tutorAvailability.at(-1);
   assert.equal(read.tutorKey, "nova");
   assert.equal(read.gradeBand, "3-5", "the availability read carries the gradeBand the app sends (family learner detail)");
@@ -5114,4 +5137,36 @@ test("lesson tutor content: a qualified tutor passes the content postcondition a
   const starterResult = await runController(...opts("converge", starter.api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" }) }));
   assert.equal(pcOf(starterResult, "lesson-tutor.content-qualified").status, "pass");
   assert.equal(starterResult.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, "nova");
+});
+
+test("lesson tutor content: the deploy's web convergence subset never selects the content gate, so a content gap cannot block staging certification (Deploy #1095)", async () => {
+  // Deploy — Staging #1095 (run 41894826937) failed journey-evidence at the
+  // web lane's converge because the content check lived inside
+  // billing.pro_upgrade_subject, which that lane selects for the Pro
+  // subject-selection journey. With the same gap, the web subset must converge.
+  const { api } = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { state: { tutorContent: { nova: { state: "unavailable", sources: [] } }, learnerGradeBand: "Grade 4" } },
+  });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const result = await runController(...opts("converge", api, { env, platform: "web", namespace: "web-424242-1", only: WEB_LANE_ALIASES }));
+  assert.deepEqual(result.blockingFailures, [], "the web lane converges despite the lesson-content gap");
+  assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status, "verified");
+  assert.equal(entryOf(result.manifest, "lesson_tutor.content_qualified").verification.status, "not-selected");
+  assert.equal(pcOf(result, "lesson-tutor.content-qualified"), undefined, "no content postcondition is evaluated for a lane that selects no lesson flow");
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, undefined);
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_PRO_SUBJECT, "Science");
+});
+
+test("lesson tutor content: selected without the entitlement alias it depends on, the gate is blocked (never a pass by omission)", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const result = await runController(
+    ...opts("converge", api, { env, only: ["parent.primary", "learner.alpha", "brain.approved", "baseline.completed", "lesson_tutor.content_qualified"] }),
+  );
+  const content = entryOf(result.manifest, "lesson_tutor.content_qualified");
+  assert.equal(content.verification.status, "failed");
+  assert.match(content.verification.detail, /blocked: billing.pro_upgrade_subject must verify before the lesson tutor content check/);
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, undefined);
+  assert.equal(pcOf(result, "lesson-tutor.content-qualified"), undefined);
 });

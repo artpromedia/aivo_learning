@@ -238,6 +238,7 @@
               "resource.article",
               "caregiver.restricted",
               "billing.pro_upgrade_subject",
+              "lesson_tutor.content_qualified",
               "billing.catalog",
               "teacher.primary",
               "classroom.teacher_primary",
