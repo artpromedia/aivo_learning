@@ -84,7 +84,7 @@ export default function AddLearnerPage() {
       grade,
       iep,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
-    }, api.createLearner);
+    }, (input) => api.createLearner(input));
     pendingCreateRef.current = pending;
     if (res.status === "success" && res.data) {
       setLearnerId(res.data.id);
