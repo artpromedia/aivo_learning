@@ -38,7 +38,7 @@ test("every browser spec file runs in exactly one explicit ui-journeys lane, hea
   assert.equal(ui.strategy["fail-fast"], false, "one lane's failure must not cancel the others' evidence");
   const lanes = ui.strategy.matrix.include;
   assert.ok(lanes.length >= 16, `the browser suite stays split across at least 16 lanes (got ${lanes.length})`);
-  assert.equal(new Set(lanes.map((lane) => lane.id)).size, lanes.length, "lane ids are unique (they key the PGlite namespace, the dev cache and the report artifact)");
+  assert.equal(new Set(lanes.map((lane) => lane.id)).size, lanes.length, "lane ids are unique (they key the PGlite namespace and the report artifact)");
 
   const seen = new Map();
   for (const lane of lanes) {
