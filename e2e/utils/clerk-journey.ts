@@ -275,6 +275,17 @@ export async function captureExchange(
   // response, so the navigation can never evict it.
   const pattern = `**${EXCHANGE_PATH}`;
   let attempts = 0;
+  // The client's own attempt ceiling (apps/web/src/lib/auth/clerk-exchange-client.ts):
+  // the first attempt plus three automatic retries for transient failures,
+  // plus at most one extra attempt after a first-attempt 401 (token refresh)
+  // and one after a 429 (bounded Retry-After) — neither consumes a retry.
+  // Once the client has spent its last attempt on a retryable status it
+  // renders its failed card and never calls again, so the capture resolves
+  // with THAT status instead of waiting out its whole timeout: Deploy —
+  // Staging #1089 J10 burned 2 × 200 s on four Cloudflare 502s before the
+  // status could be read from the trace.
+  let refreshAttempt = false;
+  let rateLimitAttempt = false;
   let settled = false;
   let resolveTerminal!: (v: ExchangeCapture) => void;
   let rejectTerminal!: (err: Error) => void;
@@ -315,8 +326,11 @@ export async function captureExchange(
       await route.fallback().catch(() => {});
       return;
     }
+    if (status === 401 && attempts === 1) refreshAttempt = true;
+    if (status === 429) rateLimitAttempt = true;
     const retryable = status === 429 || status >= 500 || (status === 401 && attempts === 1);
-    if (retryable && attempts < 5) return; // the client will retry — wait for its verdict
+    const ceiling = 4 + (refreshAttempt ? 1 : 0) + (rateLimitAttempt ? 1 : 0);
+    if (retryable && attempts < ceiling) return; // the client will retry — wait for its verdict
     if (settled) return;
     cleanup();
     resolveTerminal({ status, body });
