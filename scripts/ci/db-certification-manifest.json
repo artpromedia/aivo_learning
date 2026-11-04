@@ -28,7 +28,8 @@
         "probeTables": [
           "learners",
           "users"
-        ]
+        ],
+        "isolation": "packages/db/rls/runtime-role-slices.json"
       },
       "concurrency": 3,
       "runnerEnv": {
@@ -541,7 +542,8 @@
           "sped_goal_observations",
           "sped_consents",
           "sped_outbox"
-        ]
+        ],
+        "isolation": "packages/db/rls/runtime-role-slices.json"
       },
       "fileParallelism": false,
       "timeoutMinutes": 25,
