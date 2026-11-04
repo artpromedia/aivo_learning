@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import type { Role } from "@/lib/contracts/types";
 import { roleHome } from "./roles";
-import { SESSION_COOKIE, getSession, writeSession } from "./session";
+import { SESSION_COOKIE, endCurrentSession, getSession, writeSession } from "./session";
 import {
   loginWithIdentity,
   verifyMfa,
@@ -780,6 +780,9 @@ export async function signOutAction() {
       /* ignore — local signout still happens below */
     }
   }
+  // Server-side revocation (red team 4 Nov 2026, S6): the session id is
+  // refused from now on, so a copied cookie stops working at sign-out.
+  await endCurrentSession();
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   store.delete(IMPERSONATOR_COOKIE);

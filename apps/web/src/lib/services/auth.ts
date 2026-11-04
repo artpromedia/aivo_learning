@@ -20,6 +20,7 @@ import { headers } from "next/headers";
 import { getSession, type SessionData } from "@/lib/auth/session";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import type { Role } from "@/lib/contracts/types";
+import { carriesImpersonationClaims, decodeJwtPayload } from "@/lib/auth/session-policy";
 
 let cachedKey: jose.CryptoKey | Uint8Array | null | undefined;
 
@@ -63,7 +64,20 @@ function sessionContextClaims(accessToken: string | undefined): Record<string, u
   }
 }
 
+/**
+ * True when a session must never get a BFF-minted token: a "View As"
+ * session, or any session whose stored token carries impersonation claims.
+ * Minting copies only sid/amr/acr, so a re-mint would silently turn a
+ * read-only, time-boxed impersonation into an ordinary token for the subject
+ * (red team 4 Nov 2026, S1). Impersonation tokens come only from
+ * identity-svc and end at their imp_exp.
+ */
+export function isImpersonationSession(session: SessionData): boolean {
+  return !!session.impersonator || !!session.impSessionId || carriesImpersonationClaims(decodeJwtPayload(session.accessToken));
+}
+
 export async function mintServiceToken(session: SessionData): Promise<string | null> {
+  if (isImpersonationSession(session)) return null;
   const key = await loadPrivateKey();
   if (!key) return null;
   const tenantId = session.tenantId;

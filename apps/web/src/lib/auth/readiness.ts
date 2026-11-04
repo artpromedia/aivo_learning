@@ -88,6 +88,16 @@ export async function sessionBridgeReadiness(
     );
   }
 
+  // Session revocation (red team 4 Nov 2026, S6): production sessions are
+  // checked against a shared store on every read and fail CLOSED without
+  // one, so a pod with no REDIS_URL would sign every user out. Refuse
+  // readiness instead. Applies in every mode.
+  if (prodLike(env) && !env.REDIS_URL) {
+    problems.push(
+      "session_revocation_store_missing: REDIS_URL is unset — production sessions are revocable only through the shared store and fail closed without it",
+    );
+  }
+
   if (mode !== "legacy") {
     if (!parseableHttpUrl(env.IDENTITY_SVC_URL)) {
       problems.push(

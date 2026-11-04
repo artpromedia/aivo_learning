@@ -86,7 +86,7 @@ describe("sessionBridgeReadiness", () => {
   it("production clerk mode without a capability manifest refuses readiness", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const report = await sessionBridgeReadiness(
-      dualEnv({ AUTH_PROVIDER: "clerk", NODE_ENV: "production", CLERK_METHOD_CAPABILITIES: undefined }),
+      dualEnv({ AUTH_PROVIDER: "clerk", NODE_ENV: "production", REDIS_URL: "redis://redis:6379", CLERK_METHOD_CAPABILITIES: undefined }),
     );
     expect(report.ok).toBe(false);
     expect(report.problems).toEqual([expect.stringContaining("capability_manifest_missing")]);
@@ -120,10 +120,19 @@ describe("sessionBridgeReadiness", () => {
     expect(report.problems).toEqual([]);
   });
 
+  it("production without a session revocation store (REDIS_URL) refuses readiness (red team 4 Nov 2026, S6)", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const report = await sessionBridgeReadiness(env({ AUTH_PROVIDER: "legacy", NODE_ENV: "production" }));
+    expect(report.ok).toBe(false);
+    expect(report.problems).toEqual([expect.stringContaining("session_revocation_store_missing")]);
+    const withStore = await sessionBridgeReadiness(env({ AUTH_PROVIDER: "legacy", NODE_ENV: "production", REDIS_URL: "redis://redis:6379" }));
+    expect(withStore.ok).toBe(true);
+  });
+
   it("production with a placeholder COOKIE_SECRET fails the seal probe (fail closed)", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("COOKIE_SECRET", "aivo-dev-cookie-secret-do-not-use-in-prod-0000");
-    const report = await sessionBridgeReadiness(env({ NODE_ENV: "production" }));
+    const report = await sessionBridgeReadiness(env({ NODE_ENV: "production", REDIS_URL: "redis://redis:6379" }));
     expect(report.ok).toBe(false);
     expect(report.problems).toEqual([expect.stringContaining("cookie_secret_missing")]);
     // Problems name the variable, never its content.

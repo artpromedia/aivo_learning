@@ -62,6 +62,80 @@ export async function sealSession(data: unknown): Promise<string> {
 }
 
 /**
+ * Server-side lifetime of a sealed SESSION cookie (red team 4 Nov 2026, S6).
+ * `sid` is a random session id (the JWS `jti`) that revocation keys on;
+ * `exp` is the absolute expiry jose enforces on every open; `lastSeenAt`
+ * (`lst`) drives the idle timeout. All epoch seconds.
+ */
+export interface SessionEnvelopeMeta {
+  sid: string;
+  issuedAt: number;
+  expiresAt: number;
+  lastSeenAt: number;
+}
+
+export function newSessionId(): string {
+  // Web Crypto + hex so this also runs in the edge middleware (no Buffer).
+  const bytes = new Uint8Array(18);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Seal a session payload with its lifetime claims. Unlike `sealSession`
+ * (used for short-lived notice/probe cookies) the result carries `jti`,
+ * `exp` and `lst`, so a stolen or forgotten cookie stops working on the
+ * server at `expiresAt` no matter what the browser does with it.
+ */
+export async function sealSessionEnvelope(data: unknown, meta: SessionEnvelopeMeta): Promise<string> {
+  const key = sessionSecret();
+  return new jose.SignJWT({ s: data as jose.JWTPayload, lst: meta.lastSeenAt })
+    .setProtectedHeader({ alg: ALG })
+    .setJti(meta.sid)
+    .setIssuedAt(meta.issuedAt)
+    .setExpirationTime(meta.expiresAt)
+    .sign(key);
+}
+
+/**
+ * Verify a sealed session cookie and return the payload with its lifetime
+ * claims. Cookies sealed before the envelope existed have no `jti`/`exp`;
+ * they come back with `sid: null` so the caller can apply the legacy rule
+ * (accepted only within one absolute lifetime of their `iat`). An `exp` in
+ * the past is rejected here by jose.
+ */
+export async function openSessionEnvelope<T>(token: string | undefined): Promise<{
+  data: T;
+  sid: string | null;
+  issuedAt: number | null;
+  expiresAt: number | null;
+  lastSeenAt: number | null;
+} | null> {
+  if (!token) return null;
+  let key: Uint8Array;
+  try {
+    key = sessionSecret();
+  } catch {
+    return null;
+  }
+  try {
+    const { payload } = await jose.jwtVerify(token, key, { algorithms: [ALG] });
+    const inner = (payload as { s?: unknown }).s;
+    if (inner == null) return null;
+    const lst = (payload as { lst?: unknown }).lst;
+    return {
+      data: inner as T,
+      sid: typeof payload.jti === "string" && payload.jti ? payload.jti : null,
+      issuedAt: typeof payload.iat === "number" ? payload.iat : null,
+      expiresAt: typeof payload.exp === "number" ? payload.exp : null,
+      lastSeenAt: typeof lst === "number" ? lst : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Verify + unwrap a sealed session cookie. Returns the original payload, or
  * `null` on any failure (bad/absent signature, tamper, malformed, wrong key).
  */

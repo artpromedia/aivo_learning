@@ -2,8 +2,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { displayNameFor, initialsFrom } from "@aivo/identity-display";
 import type { Role, User } from "@/lib/contracts/types";
-import { sealSession, openSession } from "./cookie-crypto";
+import { newSessionId, openSessionEnvelope, sealSessionEnvelope, type SessionEnvelopeMeta } from "./cookie-crypto";
 import { authProviderMode } from "./provider-mode";
+import { evaluateEnvelope, impersonationExpired, sessionLifetime } from "./session-policy";
+import { isSessionRevoked, revokeSessionId } from "./session-revocation";
 
 export const SESSION_COOKIE = "aivo_session";
 
@@ -106,64 +108,306 @@ export interface SessionData {
 }
 
 /**
+ * The admin's own session while they are in "View As" (red team 4 Nov 2026,
+ * S1). Written at impersonation start with the ADMIN's lifetime, so when the
+ * impersonation cookie dies at `imp_exp` the admin can be restored instead of
+ * being left holding the subject's identity or signed out. Only
+ * resolveSession() reads it, and only to restore the admin; it never
+ * authorizes a request by itself.
+ */
+export const IMPERSONATOR_RESTORE_COOKIE = "aivo_impersonator";
+
+interface ImpersonatorRestore {
+  admin: SessionData;
+  impEndsAt: number;
+  impSessionId?: string;
+  subjectUserId: string;
+}
+
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+type CookieStore = Awaited<ReturnType<typeof cookies>>;
+
+export interface WriteSessionOptions {
+  /**
+   * Cookie lifetime override. Clerk-backed sessions pass the identity token
+   * TTL + a short re-exchange grace so the cookie can never outlive its token
+   * authority by more than minutes. Never extends past the envelope expiry.
+   */
+  maxAgeSeconds?: number;
+  /**
+   * Continue an existing login session (idle-stamp refresh, workspace
+   * switch, Clerk re-exchange of the same Clerk session, admin restore):
+   * keep its sid, issue time and absolute expiry instead of starting a new
+   * lifetime. Omitted → a new session with a new sid.
+   */
+  continueFrom?: Pick<SessionEnvelopeMeta, "sid" | "issuedAt" | "expiresAt">;
+  /** Hard cap on the envelope expiry (impersonation: the token's imp_exp). */
+  expiresAtMost?: number;
+}
+
+function cookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: Math.max(0, Math.floor(maxAge)),
+  };
+}
+
+function envelopeFor(data: SessionData, opts: WriteSessionOptions | undefined): SessionEnvelopeMeta {
+  const now = nowSeconds();
+  const meta: SessionEnvelopeMeta = opts?.continueFrom
+    ? { ...opts.continueFrom, lastSeenAt: now }
+    : { sid: newSessionId(), issuedAt: now, expiresAt: now + sessionLifetime(data.role).absoluteSeconds, lastSeenAt: now };
+  if (opts?.expiresAtMost != null) meta.expiresAt = Math.min(meta.expiresAt, opts.expiresAtMost);
+  return meta;
+}
+
+/**
  * Write the session cookie. Signed (HS256 JWS via cookie-crypto) so it cannot be
  * forged/tampered — `getSession` rejects anything whose signature doesn't verify
  * (F-01). httpOnly always; `secure` in production so it never rides plain HTTP
- * (F-51). Shared by the mock actions and the real login route.
+ * (F-51). Every cookie carries a session id, an absolute expiry and an idle
+ * stamp that the server checks on each read (S6). Returns the envelope.
  */
-export async function writeSession(
-  data: SessionData,
-  opts?: {
-    /**
-     * Cookie lifetime override. Clerk-backed sessions pass the identity token
-     * TTL + a short re-exchange grace (NOT the 7-day default) so the cookie
-     * can never outlive its token authority by more than minutes.
-     */
-    maxAgeSeconds?: number;
-  },
-): Promise<void> {
+export async function writeSession(data: SessionData, opts?: WriteSessionOptions): Promise<SessionEnvelopeMeta> {
   const store = await cookies();
-  const sealed = await sealSession(data);
-  store.set(SESSION_COOKIE, sealed, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: opts?.maxAgeSeconds ?? 60 * 60 * 24 * 7,
-  });
+  const meta = envelopeFor(data, opts);
+  const sealed = await sealSessionEnvelope(data, meta);
+  const remaining = meta.expiresAt - nowSeconds();
+  store.set(SESSION_COOKIE, sealed, cookieOptions(Math.min(opts?.maxAgeSeconds ?? remaining, remaining)));
+  return meta;
 }
 
 /**
  * Read + VERIFY the session cookie (server components / actions). Returns null on
  * any signature/verification failure so a forged or tampered cookie is rejected
- * (F-01, fail closed).
+ * (F-01, fail closed), and on an expired, idle, or revoked session (S6).
  */
 export async function getSession(): Promise<SessionData | null> {
-  const store = await cookies();
-  const raw = store.get(SESSION_COOKIE)?.value;
-  const parsed = await openSession<SessionData>(raw);
-  if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-    if (parsed.provider === "clerk") {
-      const verified = await verifyClerkBackedSession(parsed);
-      // A Clerk-backed cookie that failed verification (Clerk gone, wrong
-      // identity, failed re-exchange, rollback) is DEAD — clear it wherever
-      // cookie mutation is allowed so it stops riding every request
-      // (red-team round 4, gap C). Null already fails closed either way.
-      if (!verified) await clearStaleSessionCookie(store);
-      return verified;
-    }
-    return parsed;
-  }
-  return null;
+  return (await resolveSession()).session;
 }
 
-async function clearStaleSessionCookie(store: Awaited<ReturnType<typeof cookies>>): Promise<void> {
-  try {
-    store.delete(SESSION_COOKIE);
-  } catch {
-    // Server components may not mutate cookies — this request still sees
-    // null (fail closed); the next route-handler/action call clears it.
+export interface SessionResolution {
+  session: SessionData | null;
+  meta: SessionEnvelopeMeta | null;
+  /**
+   * True when THIS read ended a "View As" session at its hard expiry and
+   * restored the admin. Callers that were acting for the subject (the BFF,
+   * getActor) must refuse the in-flight request rather than run it as the
+   * admin; the next request runs as the admin.
+   */
+  impersonationEnded: boolean;
+}
+
+/**
+ * The single validation path for the session cookie: signature, absolute
+ * expiry, idle timeout, revocation, impersonation hard expiry, and (unless
+ * `verifyClerk: false`) the live Clerk binding.
+ */
+export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Promise<SessionResolution> {
+  const store = await cookies();
+  const raw = store.get(SESSION_COOKIE)?.value;
+  const opened = await openSessionEnvelope<SessionData>(raw);
+  const now = nowSeconds();
+
+  if (!opened || typeof opened.data?.userId !== "string" || typeof opened.data?.role !== "string") {
+    // No usable aivo_session. If an impersonation cookie just died at its
+    // hard expiry, the admin's restore cookie is what is left: restore them.
+    const restored = await restoreImpersonator(store, null);
+    if (restored) return { session: restored.session, meta: restored.meta, impersonationEnded: true };
+    if (raw) clearCookie(store, SESSION_COOKIE);
+    return { session: null, meta: null, impersonationEnded: false };
   }
+
+  const parsed = opened.data;
+  const verdict = evaluateEnvelope(opened, parsed.role, now);
+  if (!verdict.ok) {
+    clearCookie(store, SESSION_COOKIE);
+    if (parsed.impersonator) {
+      const restored = await restoreImpersonator(store, parsed);
+      if (restored) return { session: restored.session, meta: restored.meta, impersonationEnded: true };
+    }
+    return { session: null, meta: null, impersonationEnded: false };
+  }
+
+  if (await isSessionRevoked({ sid: opened.sid, userId: parsed.userId, issuedAt: opened.issuedAt })) {
+    clearCookie(store, SESSION_COOKIE);
+    return { session: null, meta: null, impersonationEnded: false };
+  }
+
+  // A cookie sealed before envelopes existed is upgraded in place: it keeps
+  // its original issue time, so the absolute limit still counts from login.
+  const meta: SessionEnvelopeMeta = opened.sid
+    ? { sid: opened.sid, issuedAt: opened.issuedAt!, expiresAt: opened.expiresAt!, lastSeenAt: opened.lastSeenAt ?? opened.issuedAt! }
+    : {
+        sid: newSessionId(),
+        issuedAt: opened.issuedAt!,
+        expiresAt: opened.issuedAt! + sessionLifetime(parsed.role).absoluteSeconds,
+        lastSeenAt: now,
+      };
+
+  if (parsed.impersonator && impersonationExpired(parsed.accessToken, now)) {
+    await revokeQuietly(meta.sid);
+    clearCookie(store, SESSION_COOKIE);
+    const restored = await restoreImpersonator(store, parsed);
+    return { session: restored?.session ?? null, meta: restored?.meta ?? null, impersonationEnded: true };
+  }
+
+  if (parsed.provider === "clerk" && opts.verifyClerk !== false) {
+    const verified = await verifyClerkBackedSession(parsed, meta);
+    // A Clerk-backed cookie that failed verification (Clerk gone, wrong
+    // identity, failed re-exchange, rollback) is DEAD — clear it wherever
+    // cookie mutation is allowed so it stops riding every request
+    // (red-team round 4, gap C). Null already fails closed either way.
+    if (!verified) {
+      await clearStaleSessionCookie(store);
+      return { session: null, meta: null, impersonationEnded: false };
+    }
+    return { session: verified.session, meta: verified.meta, impersonationEnded: false };
+  }
+
+  if (verdict.touch) {
+    await rewriteQuietly(store, parsed, meta);
+  }
+  return { session: parsed, meta: { ...meta, lastSeenAt: verdict.touch ? now : meta.lastSeenAt }, impersonationEnded: false };
+}
+
+/** Server components may not mutate cookies; the next route call does it. */
+function clearCookie(store: CookieStore, name: string): void {
+  try {
+    store.delete(name);
+  } catch {
+    /* read-only cookie context */
+  }
+}
+
+async function rewriteQuietly(store: CookieStore, data: SessionData, meta: SessionEnvelopeMeta): Promise<void> {
+  try {
+    const next = { ...meta, lastSeenAt: nowSeconds() };
+    const sealed = await sealSessionEnvelope(data, next);
+    store.set(SESSION_COOKIE, sealed, cookieOptions(next.expiresAt - nowSeconds()));
+  } catch {
+    /* read-only cookie context: the stamp is refreshed on the next writable request */
+  }
+}
+
+async function revokeQuietly(sid: string): Promise<void> {
+  try {
+    await revokeSessionId(sid);
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "session_revoke_failed", err: String(err) }));
+  }
+}
+
+async function clearStaleSessionCookie(store: CookieStore): Promise<void> {
+  clearCookie(store, SESSION_COOKIE);
+}
+
+/**
+ * Write the admin's restore cookie at impersonation start. It carries the
+ * admin's own envelope (sid, issue time, absolute expiry), so a restore
+ * continues the admin's original login session and never extends it.
+ */
+export async function writeImpersonatorRestore(
+  admin: SessionData,
+  adminMeta: SessionEnvelopeMeta,
+  impersonation: { impEndsAt: number; impSessionId?: string; subjectUserId: string },
+): Promise<void> {
+  const store = await cookies();
+  const payload: ImpersonatorRestore = { admin, ...impersonation };
+  const sealed = await sealSessionEnvelope(payload, { ...adminMeta, lastSeenAt: nowSeconds() });
+  store.set(IMPERSONATOR_RESTORE_COOKIE, sealed, cookieOptions(adminMeta.expiresAt - nowSeconds()));
+}
+
+/**
+ * End a "View As" session and put the admin's own session back. Used at the
+ * hard expiry (from resolveSession) and by the explicit stop route. Sources,
+ * in order: the restore cookie (keeps the admin's envelope), then the
+ * snapshot inside an impersonation cookie sealed before restore cookies
+ * existed (starts a fresh admin lifetime). Returns null when there is no
+ * admin to restore or the admin's own session is revoked or expired.
+ */
+export async function restoreImpersonator(
+  store: CookieStore,
+  impersonationSession: SessionData | null,
+  opts: { audit?: boolean } = {},
+): Promise<{ session: SessionData; meta: SessionEnvelopeMeta } | null> {
+  const opened = await openSessionEnvelope<ImpersonatorRestore>(store.get(IMPERSONATOR_RESTORE_COOKIE)?.value);
+  const now = nowSeconds();
+  let admin: SessionData | null = null;
+  let continueFrom: WriteSessionOptions["continueFrom"];
+  let subjectUserId = impersonationSession?.userId ?? "";
+  let impSessionId = impersonationSession?.impSessionId;
+
+  if (opened?.data?.admin && typeof opened.data.admin.userId === "string" && opened.sid && opened.expiresAt) {
+    const verdict = evaluateEnvelope(opened, opened.data.admin.role, now);
+    const revoked = await isSessionRevoked({ sid: opened.sid, userId: opened.data.admin.userId, issuedAt: opened.issuedAt });
+    if (verdict.ok && !revoked) {
+      admin = opened.data.admin;
+      continueFrom = { sid: opened.sid, issuedAt: opened.issuedAt!, expiresAt: opened.expiresAt };
+      subjectUserId = opened.data.subjectUserId || subjectUserId;
+      impSessionId = opened.data.impSessionId ?? impSessionId;
+    }
+  } else if (impersonationSession?.impersonator) {
+    const snap = impersonationSession.impersonator;
+    admin = {
+      userId: snap.userId,
+      role: snap.role,
+      accessToken: snap.accessToken,
+      tenantId: snap.tenantId,
+      ...(snap.permissions != null ? { permissions: snap.permissions } : {}),
+    };
+  }
+  clearCookie(store, IMPERSONATOR_RESTORE_COOKIE);
+  if (!admin) return null;
+
+  let meta: SessionEnvelopeMeta;
+  try {
+    meta = await writeSession(admin, continueFrom ? { continueFrom } : undefined);
+  } catch {
+    // Read-only cookie context (server component): serve nothing for the
+    // subject; a route handler or action on the next request restores.
+    return null;
+  }
+  // The stop route writes its own impersonate.stop row; expiry is audited here.
+  if (opts.audit !== false) await auditImpersonationExpired(admin, subjectUserId, impSessionId);
+  return { session: admin, meta };
+}
+
+async function auditImpersonationExpired(admin: SessionData, subjectUserId: string, impSessionId: string | undefined): Promise<void> {
+  if (!admin.tenantId) return;
+  try {
+    const { getDb } = await import("@/server/db/client");
+    const { appendAudit } = await import("@/server/core/audit");
+    const db = await getDb();
+    await appendAudit(db, {
+      tenantId: admin.tenantId,
+      actorId: admin.userId,
+      actorRole: admin.role,
+      action: "impersonate.expired",
+      resource: `user/${subjectUserId}`,
+      subjectId: subjectUserId,
+      outcome: "OK",
+      details: { impSessionId: impSessionId ?? "" },
+    });
+  } catch {
+    /* audit append must never strand the admin in the subject session */
+  }
+}
+
+/** Revoke the current cookie's session id and clear both session cookies (sign-out). */
+export async function endCurrentSession(): Promise<SessionResolution> {
+  const resolution = await resolveSession({ verifyClerk: false });
+  const store = await cookies();
+  if (resolution.meta?.sid) await revokeQuietly(resolution.meta.sid);
+  const restore = await openSessionEnvelope<ImpersonatorRestore>(store.get(IMPERSONATOR_RESTORE_COOKIE)?.value);
+  if (restore?.sid) await revokeQuietly(restore.sid);
+  clearCookie(store, SESSION_COOKIE);
+  clearCookie(store, IMPERSONATOR_RESTORE_COOKIE);
+  return resolution;
 }
 
 /**
@@ -187,7 +431,10 @@ async function clearStaleSessionCookie(store: Awaited<ReturnType<typeof cookies>
  * through the legacy door. Plain legacy cookies (no provider field) are
  * untouched by this function.
  */
-async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionData | null> {
+async function verifyClerkBackedSession(
+  parsed: SessionData,
+  meta: SessionEnvelopeMeta,
+): Promise<{ session: SessionData; meta: SessionEnvelopeMeta } | null> {
   if (authProviderMode() === "legacy") return null;
 
   let clerkUserId: string | null = null;
@@ -228,7 +475,7 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
     parsed.accessToken &&
     !isAccessTokenExpired(parsed.accessToken)
   ) {
-    return parsed;
+    return { session: parsed, meta };
   }
 
   // Expired token, foreign/absent binding: one re-exchange as the CURRENT
@@ -252,15 +499,25 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
       // always exact and complete.
       clerk: { subject: clerkUserId, sessionId: clerkSessionId },
     };
+    // Same Clerk identity and session → the same AIVO login session
+    // continues (its sid and absolute expiry are kept); a different binding
+    // starts a new one.
+    const continueFrom = boundToCurrentIdentity
+      ? { sid: meta.sid, issuedAt: meta.issuedAt, expiresAt: meta.expiresAt }
+      : undefined;
+    let refreshedMeta: SessionEnvelopeMeta = continueFrom
+      ? { ...continueFrom, lastSeenAt: Math.floor(Date.now() / 1000) }
+      : meta;
     try {
-      await writeSession(refreshed, {
+      refreshedMeta = await writeSession(refreshed, {
         maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),
+        ...(continueFrom ? { continueFrom } : {}),
       });
     } catch {
       // Server components may not write cookies — the refreshed session still
       // serves THIS request; the next route-handler/action call persists it.
     }
-    return refreshed;
+    return { session: refreshed, meta: refreshedMeta };
   } catch {
     return null;
   }
