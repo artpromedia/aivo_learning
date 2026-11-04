@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const workflow = new URL("../../../.github/workflows/e2e.yml", import.meta.url);
 const config = readFileSync(new URL("../../../e2e/playwright.config.ts", import.meta.url), "utf8");
+const uiDir = new URL("../../../e2e/tests/ui/", import.meta.url);
 
-// The heavy browser files that must run on their own dev server (and their own
-// runner): each is a named spec path in the ui-journeys matrix, excluded from
-// the shard split through E2E_UI_ISOLATE_HEAVY in playwright.config.ts.
-const ISOLATED = [
+// The single heavy files that measured heaviest on their own (each still runs
+// alone on its own dev server); the remaining lanes group the other files by
+// the route family they compile.
+const ALONE = [
   "learner-redesign-a11y",
   "learner-signin-journey",
   "parent-session-review",
@@ -29,36 +30,47 @@ function loadWorkflow() {
   return JSON.parse(parsed.stdout);
 }
 
-test("heavy browser journeys remain blocking, isolated on their own lanes, and excluded only from shared shards", () => {
+test("every browser spec file runs in exactly one explicit ui-journeys lane, heavy files alone, no shard filter", () => {
   const jobs = loadWorkflow().jobs;
   const ui = jobs["ui-journeys"];
   assert.ok(ui, "the browser lanes run as the ui-journeys matrix job");
   assert.equal(ui["continue-on-error"], undefined);
   assert.equal(ui.strategy["fail-fast"], false, "one lane's failure must not cancel the others' evidence");
   const lanes = ui.strategy.matrix.include;
-  const isolated = lanes.filter((lane) => lane.spec);
-  const shards = lanes.filter((lane) => lane.shard);
-  assert.equal(isolated.length, ISOLATED.length);
-  assert.equal(new Set(lanes.map((lane) => lane.id)).size, lanes.length, "lane ids are unique (they key the PGlite namespace and the report artifact)");
-  for (const file of ISOLATED) {
-    const lane = isolated.find((item) => item.spec === `tests/ui/${file}.ui.spec.ts`);
-    assert.ok(lane, `${file} must run explicitly, not disappear from CI`);
-    assert.equal(lane.shard, undefined, `${file} runs whole, never through the shard filter`);
-    assert.ok(config.includes(`/${file}\\.ui\\.spec\\.ts$/`), `${file} is excluded from the shard split`);
+  assert.ok(lanes.length >= 16, `the browser suite stays split across at least 16 lanes (got ${lanes.length})`);
+  assert.equal(new Set(lanes.map((lane) => lane.id)).size, lanes.length, "lane ids are unique (they key the PGlite namespace, the dev cache and the report artifact)");
+
+  const seen = new Map();
+  for (const lane of lanes) {
+    assert.equal(lane.shard, undefined, `${lane.id}: lanes are explicit spec lists, never a count-based shard`);
+    assert.equal(typeof lane.specs, "string", `${lane.id} lists its spec files`);
+    const specs = lane.specs.split(/\s+/).filter(Boolean);
+    assert.ok(specs.length >= 1, `${lane.id} lists at least one spec file`);
+    for (const spec of specs) {
+      assert.match(spec, /^tests\/ui\/[a-z0-9-]+\.ui\.spec\.ts$/, `${lane.id}: ${spec} is a repo-relative ui spec path`);
+      assert.ok(existsSync(new URL(`../../../e2e/${spec}`, import.meta.url)), `${lane.id}: ${spec} exists (a rename must update the lane)`);
+      assert.equal(seen.get(spec), undefined, `${spec} runs in exactly one lane (also in ${seen.get(spec)})`);
+      seen.set(spec, lane.id);
+    }
   }
-  assert.match(config, /testIgnore: process\.env\.E2E_UI_ISOLATE_HEAVY\s*\? \[[\s\S]*?\]\s*: \[\]/);
-  assert.ok(shards.length >= 8, `the shard split stays at least 8-way (got ${shards.length})`);
-  for (const [index, lane] of shards.entries()) assert.equal(lane.shard, `${index + 1}/${shards.length}`);
+  const onDisk = readdirSync(uiDir).filter((name) => name.endsWith(".ui.spec.ts")).map((name) => `tests/ui/${name}`).sort();
+  assert.deepEqual([...seen.keys()].sort(), onDisk, "the lanes cover every tests/ui/*.ui.spec.ts file and nothing else");
+
+  for (const file of ALONE) {
+    const lane = lanes.find((item) => item.specs.trim() === `tests/ui/${file}.ui.spec.ts`);
+    assert.ok(lane, `${file} runs alone on its own dev server`);
+  }
+  assert.ok(!config.includes("E2E_UI_ISOLATE_HEAVY"), "the config no longer carries a shard exclusion flag");
+  assert.ok(!/testIgnore:\s*process\.env/.test(config), "the ui project collects the full suite outside CI");
 
   const run = ui.steps.find((step) => step.name === "Run the lane (fresh dev server, blocking)");
   assert.ok(run, "every lane runs through the one named blocking step");
   assert.equal(run["continue-on-error"], undefined);
   assert.equal(run.if, undefined);
-  // The isolated branch must not carry the exclusion flag (it would exclude the
-  // very file it runs); the shard branch must carry it.
-  assert.match(run.run, /if \[ -n "\$\{LANE_SPEC:-\}" \]; then[\s\S]*?npx playwright test "\$\{LANE_SPEC\}" --project=ui-chromium/);
-  assert.match(run.run, /else\s+E2E_UI_ISOLATE_HEAVY=1 npx playwright test --project=ui-chromium --shard="\$\{LANE_SHARD\}"/);
-  assert.equal(run.env.E2E_UI_ISOLATE_HEAVY, undefined, "the flag is set per branch inside the step, never for the whole step");
+  assert.equal(run.env.LANE_SPECS, "${{ matrix.specs }}");
+  assert.match(run.run, /npx playwright test \$\{LANE_SPECS\} --project=ui-chromium/);
+  assert.ok(!/--shard/.test(run.run), "no shard filter on the browser lanes");
+  assert.match(run.run, /\[ -n "\$\{LANE_SPECS:-\}" \] \|\|[^\n]*exit 1/, "an empty lane fails loudly instead of running nothing");
   assert.equal(run.env.E2E_DB_NAMESPACE, "${{ github.run_id }}-${{ github.run_attempt }}-ui-${{ matrix.id }}");
 });
 

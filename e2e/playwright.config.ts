@@ -110,46 +110,17 @@ export default defineConfig({
     {
       name: "ui-chromium",
       testMatch: /tests[\\/]ui[\\/].*\.ui\.spec\.ts/,
-      // The learner-redesign a11y matrix and the PIN sign-in journey are the
-      // suite's two heaviest single-server loads: between them one dev server
-      // pays first-compiles for every learner route family PLUS
-      // /signin/learner (~6k modules). File-granular sharding sorts both into
-      // the same tail shard, and that one server degraded to 45–93s responses
-      // until the VM was reclaimed mid-run — main run 33381643353 and branch
-      // run 33388509234 both died there ("The runner has received a shutdown
-      // signal", exit 143). E2E_UI_ISOLATE_HEAVY=1 (set ONLY by e2e.yml's
-      // sharded UI steps) excludes the two files from the shard split; the
-      // same workflow runs each file as its own named blocking invocation on
-      // a FRESH dev server — exactly the load model the sign-in spec's 300s
-      // cold-compile budget was sized for. Unset (local dev, the district
-      // certification step, staging lanes, e2e:* scripts) nothing changes:
-      // the full suite is collected.
-      // Parent session review is also isolated: shard 6 in run 40533012355
-      // restarted Next for memory pressure during its back navigation.
-      // The W4 staff role-home and a11y specs are isolated too: once the
-      // redesign landed the staff/IEP/admin route families (#364–#367), the
-      // shard carrying them cold-compiled /staff/iep, caseload, teacher,
-      // provider, /staff/district → /admin/district/sped and /staff/school →
-      // /admin/school/[schoolId]/sped on one server (55s for a single route)
-      // and the runner was reclaimed right after — runs 41720770620 (attempt
-      // 2) and 41743382508 (attempt 1), every executed test green.
-      testIgnore: process.env.E2E_UI_ISOLATE_HEAVY
-        ? [
-            /learner-redesign-a11y\.ui\.spec\.ts$/,
-            /learner-signin-journey\.ui\.spec\.ts$/,
-            /parent-session-review\.ui\.spec\.ts$/,
-            /aivo-redesign-w4-role-homes\.ui\.spec\.ts$/,
-            /aivo-redesign-w4-a11y\.ui\.spec\.ts$/,
-            // With those out, shard 6/8 bundled the language-picker journeys
-            // (marketing, sign-in, learner shell + settings, family, locale-
-            // prefixed routes) with the learner Today captures and quiz specs
-            // on one server: 49 minutes in, still compiling, the job hit its
-            // ceiling (run 41754943312) with every executed test green. The
-            // two cross-route files get their own servers.
-            /language-picker\.ui\.spec\.ts$/,
-            /learner-today-captures\.ui\.spec\.ts$/,
-          ]
-        : [],
+      // CI (e2e.yml ui-journeys) runs this project as explicit lanes, each an
+      // enumerated list of spec files grouped by the route family they
+      // compile, on its own runner with its own fresh dev server: one `next
+      // dev` holding many distinct route families is what exhausted the 7 GB
+      // runners (runs 33381643353, 40533012355, 41743382508, 41754943312,
+      // 41789574867 — Next restarting itself at 80 % of its heap or the VM
+      // reclaimed, every executed test green). No shard filter and no
+      // exclusion flag any more: locally (e2e:* scripts, the district
+      // certification step, staging lanes) the full suite is collected, and
+      // scripts/ci/__tests__/e2e-heavy-isolation.test.mjs proves every
+      // tests/ui/*.ui.spec.ts file sits in exactly one CI lane.
       use: {
         ...devices["Desktop Chrome"],
         // UI specs drive forms/navigation — the JSON default would corrupt

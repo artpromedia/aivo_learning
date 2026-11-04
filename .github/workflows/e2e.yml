@@ -35,8 +35,8 @@ permissions:
 
 jobs:
   # The web E2E gate is three jobs. `api-lanes` (API shards, real-infra suites,
-  # district certification) and `ui-journeys` (a matrix: every heavy browser
-  # file on its own runner plus the shard split) run in PARALLEL, and `api-e2e`
+  # district certification) and `ui-journeys` (a matrix of explicit route-
+  # family lanes, one dev server per runner) run in PARALLEL, and `api-e2e`
   # — the check the branch ruleset and the candidate-evidence policy pin by
   # name — fans them in and fails unless every lane succeeded. Why a matrix:
   # one `next dev` accumulates live-referenced compile memory across every
@@ -361,13 +361,22 @@ jobs:
       # the app's own sign-in surfaces (learner profile tile + PIN pad; adult
       # form fails closed without identity-svc), never by the harness. A
       # separate named step so it can't be silently dropped.
-  # Every lane boots its OWN fresh dev server on its OWN runner. The isolated
-  # entries are the files that measured heaviest (each is a named spec path, so
-  # a rename fails loudly on "no tests found" instead of silently dropping a
-  # suite); the shard entries split the rest with E2E_UI_ISOLATE_HEAVY, which
-  # excludes the isolated files from the shard split (playwright.config.ts),
-  # so every ui-chromium test runs exactly once. fail-fast is off so one
-  # lane's failure never hides another's evidence.
+  # Every lane boots its OWN fresh dev server on its OWN runner, and every lane
+  # is an EXPLICIT list of spec files grouped by the route family they compile
+  # (marketing, /admin, /learner, /parent, /teacher, …). The dev server's memory
+  # and compile time grow with the number of DISTINCT route families one
+  # server has to build, not with the test count: Playwright's count-based
+  # --shard split groups alphabetical neighbours, so shard 9/12 in run
+  # 41789574867 compiled the quiz, Today review, lesson shell, teacher-locale
+  # and marketing families on one server (~9,100 modules) and Next restarted
+  # itself at 80 % of its heap mid-test (ERR_CONNECTION_REFUSED in
+  # marketing-home); every earlier re-split just moved the heavy mix to
+  # another shard. Grouping by family keeps each server to one or two
+  # families and makes the mix deterministic. A renamed or deleted file fails
+  # loudly here ("no tests found") instead of silently dropping a suite, and
+  # scripts/ci/__tests__/e2e-heavy-isolation.test.mjs proves every
+  # tests/ui/*.ui.spec.ts file is listed in exactly one lane. fail-fast is off
+  # so one lane's failure never hides another's evidence.
   ui-journeys:
     name: ui-journeys (${{ matrix.id }})
     runs-on: ubuntu-latest
@@ -376,44 +385,72 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Single heavy files (each measured heaviest on its own in earlier runs).
           - id: learner-a11y
-            spec: tests/ui/learner-redesign-a11y.ui.spec.ts
+            specs: tests/ui/learner-redesign-a11y.ui.spec.ts
           - id: learner-signin
-            spec: tests/ui/learner-signin-journey.ui.spec.ts
+            specs: tests/ui/learner-signin-journey.ui.spec.ts
           - id: parent-session-review
-            spec: tests/ui/parent-session-review.ui.spec.ts
+            specs: tests/ui/parent-session-review.ui.spec.ts
           - id: w4-role-homes
-            spec: tests/ui/aivo-redesign-w4-role-homes.ui.spec.ts
+            specs: tests/ui/aivo-redesign-w4-role-homes.ui.spec.ts
           - id: w4-a11y
-            spec: tests/ui/aivo-redesign-w4-a11y.ui.spec.ts
+            specs: tests/ui/aivo-redesign-w4-a11y.ui.spec.ts
           - id: language-picker
-            spec: tests/ui/language-picker.ui.spec.ts
+            specs: tests/ui/language-picker.ui.spec.ts
           - id: learner-today-captures
-            spec: tests/ui/learner-today-captures.ui.spec.ts
-          - id: shard-1
-            shard: 1/12
-          - id: shard-2
-            shard: 2/12
-          - id: shard-3
-            shard: 3/12
-          - id: shard-4
-            shard: 4/12
-          - id: shard-5
-            shard: 5/12
-          - id: shard-6
-            shard: 6/12
-          - id: shard-7
-            shard: 7/12
-          - id: shard-8
-            shard: 8/12
-          - id: shard-9
-            shard: 9/12
-          - id: shard-10
-            shard: 10/12
-          - id: shard-11
-            shard: 11/12
-          - id: shard-12
-            shard: 12/12
+            specs: tests/ui/learner-today-captures.ui.spec.ts
+          # Route-family lanes (file order = run order inside the lane).
+          - id: marketing-a11y
+            specs: tests/ui/a11y-marketing.ui.spec.ts
+          - id: marketing-home
+            specs: tests/ui/marketing-home.ui.spec.ts
+          - id: marketing-pricing
+            specs: tests/ui/pricing-app-download.ui.spec.ts
+          - id: admin-visual
+            specs: >-
+              tests/ui/admin-a11y-matrix.ui.spec.ts
+              tests/ui/admin-visual-matrix.ui.spec.ts
+              tests/ui/admin-dashboard-visual.ui.spec.ts
+          - id: admin-console
+            specs: >-
+              tests/ui/admin-dashboard.ui.spec.ts
+              tests/ui/admin-school-learners.ui.spec.ts
+              tests/ui/district-failure-model.ui.spec.ts
+          - id: admin-journeys
+            specs: tests/ui/admin-journeys.ui.spec.ts
+          - id: district-certification
+            specs: tests/ui/district-certification.ui.spec.ts
+          - id: learner-redesign-w1
+            specs: >-
+              tests/ui/aivo-redesign-w1-a11y.ui.spec.ts
+              tests/ui/aivo-redesign-w1-visual.ui.spec.ts
+          - id: learner-redesign-w2-w3
+            specs: >-
+              tests/ui/aivo-redesign-w2-a11y.ui.spec.ts
+              tests/ui/aivo-redesign-w2-visual.ui.spec.ts
+              tests/ui/aivo-redesign-w3-homework.ui.spec.ts
+          - id: learner-stage
+            specs: >-
+              tests/ui/learner-quiz-take.ui.spec.ts
+              tests/ui/learner-today-review.ui.spec.ts
+              tests/ui/lesson-shell-state-contract.ui.spec.ts
+              tests/ui/tutor-entitlement-states.ui.spec.ts
+              tests/ui/slow-network.ui.spec.ts
+          - id: family-roles
+            specs: >-
+              tests/ui/aivo-redesign-w5-a11y.ui.spec.ts
+              tests/ui/caregiver-restricted-section.ui.spec.ts
+              tests/ui/therapist-learner-access.ui.spec.ts
+              tests/ui/billing-locale.ui.spec.ts
+          - id: parent
+            specs: >-
+              tests/ui/parent-resource-detail.ui.spec.ts
+              tests/ui/role-home-captures.ui.spec.ts
+          - id: teacher
+            specs: >-
+              tests/ui/teacher-parity.ui.spec.ts
+              tests/ui/locale-actor-isolation.ui.spec.ts
     env:
       # Store LISTING URLs for the web app under test. Playwright's webServer
       # inherits this env, so every ui-chromium shard exercises the "both
@@ -499,18 +536,15 @@ jobs:
           # Env indirection, not inline ${{ }} in the run block (zizmor's
           # template-injection audit is blocking repo-wide).
           LANE_ID: ${{ matrix.id }}
-          LANE_SPEC: ${{ matrix.spec }}
-          LANE_SHARD: ${{ matrix.shard }}
+          LANE_SPECS: ${{ matrix.specs }}
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-${{ matrix.id }}
         run: |
           set -euo pipefail
-          if [ -n "${LANE_SPEC:-}" ]; then
-            # An isolated heavy file: the explicit path, no shard filter, and
-            # NOT under E2E_UI_ISOLATE_HEAVY (that flag would exclude it).
-            npx playwright test "${LANE_SPEC}" --project=ui-chromium
-          else
-            E2E_UI_ISOLATE_HEAVY=1 npx playwright test --project=ui-chromium --shard="${LANE_SHARD}"
-          fi
+          [ -n "${LANE_SPECS:-}" ] || { echo "::error::lane ${LANE_ID} lists no spec files"; exit 1; }
+          # Deliberately unquoted: LANE_SPECS is a space-separated list of
+          # repo-relative spec paths (no spaces in any path), one argument each.
+          # shellcheck disable=SC2086
+          npx playwright test ${LANE_SPECS} --project=ui-chromium
 
       # Evidence survives EVERY outcome, cancellation included (Prompt 2):
       # partial reports/traces from an interrupted run are exactly what a
