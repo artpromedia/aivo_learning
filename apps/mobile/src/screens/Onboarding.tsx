@@ -24,6 +24,7 @@ import {
 } from "@mobile/components/onboarding/onboardingProgress";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
@@ -91,6 +92,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
+  const pendingLearnerCreateRef = React.useRef<PendingLearnerCreate | null>(null);
   // True while the stored cursor is being read + revalidated against server
   // truth. Nothing user-visible is claimed during this window.
   const [restoring, setRestoring] = React.useState(true);
@@ -188,12 +190,13 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     if (!name.trim() || !placeOk || busy) return;
     setBusy(true);
     setErr(false);
-    const res = await api.createLearner({
+    const { result: res, pending } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
       firstName: name.trim(),
       grade: grade ?? undefined,
       iep: iep ?? undefined,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
-    });
+    }, api.createLearner);
+    pendingLearnerCreateRef.current = pending;
     if (res.status === "success" && res.data && !outsideUs && zip5) {
       const next = districtChoiceOf((await api.resolveAffiliation({ country: "US", postalCode: zip5, ...(grade ? { gradeLevel: grade } : {}) })).data);
       if (next.kind !== "none") {
