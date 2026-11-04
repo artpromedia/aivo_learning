@@ -72,7 +72,6 @@ const STUB_UNAVAILABLE_ALLOW = new Set([
 // `${Date.now()}` id, it is classified — and flagged — normally).
 const PURE_HELPER_ALLOW = new Set([
   "isAuthoritativePolicyDenial",
-  "mintOperationKey", // creates the idempotency key used by createLearner when a caller has no key
   "normalizeDistrictSettings", // fills DistrictSettings wire defaults; getDistrictSettings (a real viaService method) calls it
   "iepArtifactUrl", // pure same-origin URL builder for the signed-artifact download <a href> (the GET route streams the attachment; an anchor, not a fetch)
   "adaptRecommendation", // pure brain_recommendations row → Recommendation mapper; listRecommendations (a real viaService method) maps every row through it, and it is exported only so its mapping table is unit-tested
