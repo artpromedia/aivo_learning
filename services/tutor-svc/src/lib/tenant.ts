@@ -10,6 +10,8 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
   SIGNED_SERVICE_TOKEN_HEADER,
   SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+  SERVICE_TOKEN_UNVERIFIABLE_EVENT,
+  isSignedTokenRolloutGap,
   matchesLegacyInternalSecret,
   resolveServiceIdentity,
   serviceAuthMode,
@@ -70,25 +72,35 @@ export function resolveServicePrincipal(
   options: { expectedLegacyToken?: string; logUnverifiedTenant?: boolean } = {},
 ): ServicePrincipalResult {
   const headers = req.headers as Record<string, unknown>;
+  let rolloutGap: string | null = null;
   if (firstHeader(headers[SIGNED_SERVICE_TOKEN_HEADER])) {
-    const resolved = resolveServiceIdentity(headers, { audience: TUTOR_SERVICE_AUDIENCE });
-    if (resolved.kind !== "service") {
-      return { kind: "invalid", reason: resolved.kind === "invalid" ? resolved.reason : "service_token_invalid" };
+    const resolved = resolveServiceIdentity(headers, { audience: TUTOR_SERVICE_AUDIENCE, legacyFallback: false });
+    if (resolved.kind === "service") {
+      return {
+        kind: "service",
+        principal: {
+          sub: "service",
+          role: "service",
+          tenantId: resolved.identity.tenantId ?? "",
+          serviceName: resolved.identity.serviceName,
+          tenantVerified: true,
+        },
+      };
     }
-    return {
-      kind: "service",
-      principal: {
-        sub: "service",
-        role: "service",
-        tenantId: resolved.identity.tenantId ?? "",
-        serviceName: resolved.identity.serviceName,
-        tenantVerified: true,
-      },
-    };
+    const reason = resolved.kind === "invalid" ? resolved.reason : "service_token_invalid";
+    // Key distribution: this receiver cannot verify the caller's signed token
+    // YET (its key is not in SERVICE_PUBLIC_KEYS_JSON). In accept mode only,
+    // the legacy secret sent alongside decides, exactly as it would alone.
+    if (!isSignedTokenRolloutGap(reason) || serviceAuthMode() !== "accept") return { kind: "invalid", reason };
+    rolloutGap = reason;
+    req.log?.warn?.(
+      { event: SERVICE_TOKEN_UNVERIFIABLE_EVENT, reason, route: req.url },
+      "signed service token cannot be verified here yet; falling back to the legacy service secret",
+    );
   }
 
   const serviceToken = firstHeader(headers["x-service-token"]);
-  if (!serviceToken) return { kind: "none" };
+  if (!serviceToken) return rolloutGap ? { kind: "invalid", reason: rolloutGap } : { kind: "none" };
   if (serviceAuthMode() === "enforce") return { kind: "invalid", reason: "legacy_service_token_refused" };
   const expected =
     options.expectedLegacyToken ??

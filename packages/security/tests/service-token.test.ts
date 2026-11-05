@@ -13,6 +13,7 @@ import {
 import {
   callInternalService,
   internalServiceHeaders,
+  isSignedTokenRolloutGap,
   resolveServiceIdentity,
 } from "../src/service-client.js";
 
@@ -226,6 +227,54 @@ describe("resolveServiceIdentity with signed tokens", () => {
       { audience: "tutor-svc" },
     );
     assert.deepEqual(r, { kind: "invalid", reason: "service_token_wrong_audience" });
+  });
+
+  it("key distribution: a signed token this receiver cannot verify yet falls back to the legacy secret in accept mode only", () => {
+    // The integration rollout ships SERVICE_SIGNING_KEY to callers before
+    // SERVICE_PUBLIC_KEYS_JSON is filled in (an empty placeholder).
+    for (const placeholder of ["", "{}"]) {
+      configure();
+      process.env.SERVICE_PUBLIC_KEYS_JSON = placeholder;
+      const headers = {
+        ...signedHeaders("tenant-1"),
+        "x-service-token": "legacy-shared-secret",
+        "x-internal-service": "learning-svc",
+        "x-tenant-id": "tenant-1",
+      };
+      const r = resolveServiceIdentity(headers, { audience: "tutor-svc" });
+      assert.equal(r.kind, "service", `placeholder ${JSON.stringify(placeholder)}`);
+      if (r.kind === "service") {
+        assert.equal(r.identity.credential, "legacy_secret");
+        assert.equal(r.identity.tenantVerified, false);
+        assert.equal(r.identity.signedTokenUnverifiable, "service_token_unknown_issuer");
+      }
+      // Without the legacy secret alongside, or when the receiver opts out, it is refused.
+      const { "x-service-token": _legacy, ...signedOnly } = headers;
+      assert.deepEqual(resolveServiceIdentity(signedOnly, { audience: "tutor-svc" }), {
+        kind: "invalid",
+        reason: "service_token_unknown_issuer",
+      });
+      assert.equal(resolveServiceIdentity(headers, { audience: "tutor-svc", legacyFallback: false }).kind, "invalid");
+      // Enforce mode never falls back.
+      process.env.AIVO_SERVICE_AUTH_MODE = "enforce";
+      assert.deepEqual(resolveServiceIdentity(headers, { audience: "tutor-svc" }), {
+        kind: "invalid",
+        reason: "service_token_unknown_issuer",
+      });
+    }
+    // A token the receiver CAN check and that fails (bad signature) never falls back.
+    configure();
+    const forged = {
+      [SIGNED_SERVICE_TOKEN_HEADER]: signServiceToken({ caller: "tutor-svc", audience: "tutor-svc", privateKeyPem: A.privateKeyPem }),
+      "x-service-token": "legacy-shared-secret",
+      "x-internal-service": "tutor-svc",
+    };
+    assert.deepEqual(resolveServiceIdentity(forged, { audience: "tutor-svc" }), {
+      kind: "invalid",
+      reason: "service_token_bad_signature",
+    });
+    assert.equal(isSignedTokenRolloutGap("service_token_unknown_issuer"), true);
+    assert.equal(isSignedTokenRolloutGap("service_token_bad_signature"), false);
   });
 
   it("legacy secret: accepted in accept mode (tenant unverified), refused in enforce mode", () => {

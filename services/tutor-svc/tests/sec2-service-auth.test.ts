@@ -115,6 +115,29 @@ describe("tutor-svc legacy service secret (rollout)", () => {
     assert.equal(warn.service, "web-bff");
   });
 
+  it("key distribution: a caller whose key is not published here yet is decided by the legacy secret (accept only)", async () => {
+    const published = process.env.SERVICE_PUBLIC_KEYS_JSON;
+    process.env.SERVICE_PUBLIC_KEYS_JSON = ""; // the empty placeholder the rollout ships
+    try {
+      const headers = {
+        "x-aivo-service-token": signed(T1),
+        "x-service-token": LEGACY,
+        "x-internal-service": "learning-svc",
+        "x-tenant-id": T1,
+      };
+      const res = await probe(headers);
+      assert.equal(res.statusCode, 200, res.body);
+      assert.equal(res.json().auth.tenantVerified, false, "an unverifiable token vouches for nothing");
+      assert.ok(logLines.some((l) => l.event === "service_token_unverifiable"), "the gap is logged");
+      const { "x-service-token": _legacy, ...signedOnly } = headers;
+      assert.equal((await probe(signedOnly)).statusCode, 401, "no legacy secret: refused");
+      process.env.AIVO_SERVICE_AUTH_MODE = "enforce";
+      assert.equal((await probe(headers)).statusCode, 401, "enforce never falls back");
+    } finally {
+      process.env.SERVICE_PUBLIC_KEYS_JSON = published;
+    }
+  });
+
   it("enforce mode: the legacy secret is refused, a signed token still works", async () => {
     process.env.AIVO_SERVICE_AUTH_MODE = "enforce";
     const legacy = await probe({ "x-service-token": LEGACY, "x-internal-service": "web-bff", "x-tenant-id": T2 });

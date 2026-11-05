@@ -81,6 +81,12 @@ export interface ServiceIdentity {
   credential: "signed_token" | "legacy_secret";
   /** True only when `tenantId` (and `serviceName`) come from verified claims. */
   tenantVerified: boolean;
+  /**
+   * Set when a signed token was presented but this receiver could not verify
+   * it yet (no published key for the caller, or an unreadable key map) and
+   * accept mode fell back to the legacy secret. Receivers should log it.
+   */
+  signedTokenUnverifiable?: string;
   correlationId?: string;
   causationId?: string;
   idempotencyKey?: string;
@@ -90,6 +96,23 @@ export type ServiceIdentityResult =
   | { kind: "none" }
   | { kind: "invalid"; reason: string }
   | { kind: "service"; identity: ServiceIdentity };
+
+/** Structured log event for a signed token this receiver cannot verify yet. */
+export const SERVICE_TOKEN_UNVERIFIABLE_EVENT = "service_token_unverifiable";
+
+const ROLLOUT_GAP_REASONS = new Set(["service_token_unknown_issuer", "service_token_public_keys_invalid"]);
+
+/**
+ * True for a signed-token refusal that means "this receiver cannot verify
+ * signed tokens from that caller YET" (its key is not in
+ * SERVICE_PUBLIC_KEYS_JSON, or that map is unreadable) rather than "this
+ * token is bad". Only these may fall back to the legacy secret, and only in
+ * accept mode: a bad signature, wrong audience, expiry, or a header that
+ * disagrees with the claims never does.
+ */
+export function isSignedTokenRolloutGap(reason: string): boolean {
+  return ROLLOUT_GAP_REASONS.has(reason);
+}
 
 function headerValue(headers: Record<string, unknown>, name: string): string | undefined {
   const raw = headers[name];
@@ -122,10 +145,16 @@ export function hasServiceCredential(headers: Record<string, unknown>): boolean 
  * alongside is ignored. Without a signed token, the legacy secret is
  * accepted only in accept mode, compared in constant time, and the tenant is
  * the caller-stated header (`tenantVerified: false`).
+ *
+ * Key distribution (accept mode only): a signed token this receiver cannot
+ * verify YET (isSignedTokenRolloutGap: its caller's key is not published
+ * here) falls back to the legacy secret sent alongside it, flagged
+ * `signedTokenUnverifiable`. Pass `legacyFallback: false` to get the refusal
+ * instead (receivers with their own legacy check handle the gap themselves).
  */
 export function resolveServiceIdentity(
   headers: Record<string, unknown>,
-  options: { audience: string },
+  options: { audience: string; legacyFallback?: boolean },
 ): ServiceIdentityResult {
   const metadata = {
     correlationId: headerValue(headers, CORRELATION_ID_HEADER),
@@ -136,37 +165,46 @@ export function resolveServiceIdentity(
   const audienceMismatch = !!statedAudience && statedAudience !== options.audience;
 
   const signed = headerValue(headers, SIGNED_SERVICE_TOKEN_HEADER);
+  let signedTokenUnverifiable: string | undefined;
   if (signed) {
-    let verified: ReturnType<typeof verifyServiceToken>;
+    let verified: ReturnType<typeof verifyServiceToken> | null = null;
     try {
       verified = verifyServiceToken(signed, { expectedAudience: options.audience });
     } catch (err) {
-      const code = err instanceof ServiceTokenError ? err.code : "invalid";
-      return { kind: "invalid", reason: `service_token_${code}` };
+      const reason = `service_token_${err instanceof ServiceTokenError ? err.code : "invalid"}`;
+      const canFallBack =
+        options.legacyFallback !== false &&
+        isSignedTokenRolloutGap(reason) &&
+        serviceAuthMode() === "accept" &&
+        !!headerValue(headers, SERVICE_TOKEN_HEADER);
+      if (!canFallBack) return { kind: "invalid", reason };
+      signedTokenUnverifiable = reason;
     }
-    const statedName = headerValue(headers, SERVICE_NAME_HEADER);
-    if (statedName && statedName !== verified.serviceName) {
-      return { kind: "invalid", reason: "service_name_mismatch" };
+    if (verified) {
+      const statedName = headerValue(headers, SERVICE_NAME_HEADER);
+      if (statedName && statedName !== verified.serviceName) {
+        return { kind: "invalid", reason: "service_name_mismatch" };
+      }
+      if (audienceMismatch) return { kind: "invalid", reason: "service_audience_mismatch" };
+      // The tenant is the signed claim. A caller-stated x-tenant-id must agree
+      // with it exactly; one the token does not vouch for is refused.
+      const statedTenant = headerValue(headers, SERVICE_TENANT_HEADER);
+      if (statedTenant !== undefined && statedTenant !== verified.tenantId) {
+        return { kind: "invalid", reason: "service_tenant_mismatch" };
+      }
+      return {
+        kind: "service",
+        identity: {
+          role: "service",
+          serviceName: verified.serviceName,
+          actorId: `service:${verified.serviceName}`,
+          tenantId: verified.tenantId,
+          credential: "signed_token",
+          tenantVerified: true,
+          ...metadata,
+        },
+      };
     }
-    if (audienceMismatch) return { kind: "invalid", reason: "service_audience_mismatch" };
-    // The tenant is the signed claim. A caller-stated x-tenant-id must agree
-    // with it exactly; one the token does not vouch for is refused.
-    const statedTenant = headerValue(headers, SERVICE_TENANT_HEADER);
-    if (statedTenant !== undefined && statedTenant !== verified.tenantId) {
-      return { kind: "invalid", reason: "service_tenant_mismatch" };
-    }
-    return {
-      kind: "service",
-      identity: {
-        role: "service",
-        serviceName: verified.serviceName,
-        actorId: `service:${verified.serviceName}`,
-        tenantId: verified.tenantId,
-        credential: "signed_token",
-        tenantVerified: true,
-        ...metadata,
-      },
-    };
   }
 
   const presented = headerValue(headers, SERVICE_TOKEN_HEADER);
@@ -191,6 +229,7 @@ export function resolveServiceIdentity(
       tenantId: headerValue(headers, SERVICE_TENANT_HEADER),
       credential: "legacy_secret",
       tenantVerified: false,
+      ...(signedTokenUnverifiable ? { signedTokenUnverifiable } : {}),
       ...metadata,
     },
   };

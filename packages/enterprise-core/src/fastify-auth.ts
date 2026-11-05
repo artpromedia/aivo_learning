@@ -69,6 +69,7 @@ export type ServiceIdentityResolution =
         tenantId?: string;
         credential?: "signed_token" | "legacy_secret";
         tenantVerified?: boolean;
+        signedTokenUnverifiable?: string;
         correlationId?: string;
         causationId?: string;
         idempotencyKey?: string;
@@ -286,6 +287,14 @@ export function registerEnterpriseAuthHook(
         }
         if (resolved.kind === "service") {
           const identity = resolved.identity;
+          if (identity.signedTokenUnverifiable) {
+            // Key distribution (accept mode): the caller signed, but its key is
+            // not published here yet; the legacy secret decided.
+            request.log?.warn?.(
+              { event: "service_token_unverifiable", reason: identity.signedTokenUnverifiable, service: identity.serviceName },
+              "signed service token cannot be verified here yet; the legacy service secret was used",
+            );
+          }
           const tenant: TenantContext | undefined = identity.tenantId
             ? { tenantId: identity.tenantId, role: "service" }
             : undefined;
