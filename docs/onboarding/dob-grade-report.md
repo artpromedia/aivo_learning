@@ -179,25 +179,48 @@
   supported retests, which are deliberately not counted as items. The spec
   had never run in CI, so the expectation was stale. It now checks that every
   independent answer is preserved, and that the total is at least that.
-- `learning-svc` `whole-learner`-style tests were not touched.
 
 ## Tests and commands
 
-See "Test output" at the end. Summary:
+All suites ran on the combined branch, one at a time, against a local
+Postgres 16 where they need one. Each new test was run against the code
+before its change and failed there; the exceptions are noted below.
 
 | Check | Result |
 |---|---|
 | `@aivo/grade-placement` unit tests | 53/53 |
-| identity-svc full suite (Postgres 16), 30 new tests | see below |
-| identity-svc new date tests under `TZ=America/Los_Angeles`, `UTC` and `Asia/Kolkata` | 14/14 each (agent run) |
-| web: full `pnpm --filter @aivo/web test` (agent run, before the last commit) | 938 files passed, 7 skipped, 8,882 tests; the 21 related files rerun after the last commit, 205 tests |
-| learning-svc, assessment-svc and family-svc suites | see below |
-| `e2e/tests/onboarding-dob-grade.e2e.spec.ts` (real BFF, local dev server) | 5/5 (agent run) |
+| identity-svc full suite (Postgres) | 906/906. Its 30 new tests fail on the old code. |
+| identity-svc new date tests under `TZ=America/Los_Angeles`, `UTC` and `Asia/Kolkata` | 14/14 each |
+| learning-svc full suite (Postgres) | 1099/1099 |
+| assessment-svc full suite (Postgres) | 726/726 once the v1 and v2 banks are imported (`pnpm assessment:bank:import`, `:v2`) |
+| family-svc full suite (Postgres) | 819 pass, 5 skipped. The 3 failures need a provisioned `app_runtime` role (`AIVO_RLS_RUNTIME_DATABASE_URL`); they predate this branch. |
+| web: full `pnpm --filter @aivo/web test` | 938 files passed, 7 skipped, 8,882 tests (before the last web commit). The 21 related files were rerun after it: 205 tests. |
+| web `tsc --noEmit` | clean |
+| eslint on the 37 web files this PR changes | 0 errors, 8 warnings (hook dependencies, in existing large files) |
+| `e2e/tests/onboarding-dob-grade.e2e.spec.ts` (real BFF, local dev server) | 5/5. With only a name, a date of birth and a ZIP: grade, `suggested_auto`, under-13 consent and the age band; an invalid date is 400. |
 | `e2e/tests/baseline-readiness.e2e.spec.ts` (`pnpm e2e:baseline-readiness`, real stack) | 16/16 |
 | `pnpm db:check:down` | OK |
-| `pnpm db:verify:reversibility 3` | passes (agent run) |
+| `pnpm db:verify:reversibility 3` | passes |
 | `pnpm assessment:baseline:coverage --check` | current |
-| Typecheck: grade-placement, identity-svc, learning-svc, assessment-svc, family-svc, web | see below |
+| Typecheck: grade-placement, identity-svc, learning-svc, assessment-svc, family-svc, lesson-shell, ui-state-contracts | clean |
+
+**Fail-before exceptions.**
+- **Regression pins:** two web privacy tests (the identity-path request and
+  the IEP snapshot) and two baseline guard tests (covered grade, consent
+  lock) already passed on the old code. They pin behaviour that must not
+  change.
+- **New modules:** some new test files import modules that didn't exist
+  before, so they can't run on the old code. Their call-site tests were run
+  with the source change reverted instead.
+
+**Environment notes.**
+- **Shared test database:** assessment-svc's
+  `n5-document-retention.test.ts` inserts fixed storage keys, so a second run
+  in the same database fails until those rows are removed. This is
+  pre-existing and not caused by this branch.
+- **Stale builds:** a checkout that built packages on another branch must
+  rebuild them (or clear their `dist` folders), because `tsc` does not delete
+  stale outputs.
 
 **Not run here:**
 - a repo-wide `pnpm typecheck` and `pnpm lint` (touched packages only);
@@ -209,10 +232,9 @@ See "Test output" at the end. Summary:
 **CI:**
 - **New job:** a `baseline-readiness` job in `e2e.yml` runs the real stack
   and fails on any skip or fewer than 16 passes. It is not a required check
-  yet; adding it is a repository-settings step.
-- **Dependency review:** the PR adds a workspace package. Dependency review
-  will flag nothing new, since `@aivo/grade-placement` has no runtime
-  dependencies.
+  yet; making it one is a repository setting.
+- **Dependencies:** the PR adds one workspace package,
+  `@aivo/grade-placement`, with no runtime dependencies.
 
 ## Operator steps (not performed)
 
@@ -246,4 +268,3 @@ See "Test output" at the end. Summary:
    co-parents. Learners placed two or more years ago are listed for review
    rather than moved.
 
-## Test output
