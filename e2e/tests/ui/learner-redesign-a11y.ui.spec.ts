@@ -24,9 +24,10 @@ import { mintCookie, type Role } from "../../utils/session";
  *   5. /learner/rewards  axe scan; no streak vocabulary in the rendered body.
  *   6. /learner/stages   axe scan post-redesign; the interest overflow
  *                        control, when present, carries its named label.
- *   7. Support tray      the FAB keeps its aria-expanded contract, the open
- *                        tray shows every floor item by its real EN label,
- *                        and Escape returns focus to the FAB.
+ *   7. Support tray      lives in learner-redesign-support-tray.ui.spec.ts
+ *                        (its own lane: the stage route is the heaviest
+ *                        compile in this family and pushed this lane's dev
+ *                        server over Next's heap-restart threshold).
  *
  * Copy assertions read the REAL catalog (apps/web/messages/en.json), so the
  * spec cannot drift from what the app actually says. Automated checks
@@ -39,26 +40,10 @@ const EN: any = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "../../../apps/web/messages/en.json"), "utf8"),
 );
 
-/**
- * The nine floor items of the support tray (board 2a order), each matched on
- * the exact EN copy the tray renders. ask_tutor interpolates the tutor name;
- * this suite opens Nova.
- */
-const TRAY_FLOOR: { id: string; label: string }[] = [
-  { id: "read_aloud", label: EN.learner.lesson.support.readAloud },
-  { id: "show_differently", label: EN.learner.lesson.support.showDifferently },
-  { id: "hint", label: EN.learner.lesson.support.hint },
-  { id: "scratchpad", label: EN.learner.lesson.support.scratchpad },
-  { id: "ask_tutor", label: String(EN.learner.lesson.support.askTutor).replace("{tutor}", "Nova") },
-  { id: "break", label: EN.learner.lesson.support.takeBreak },
-  { id: "repeat", label: EN.learner.lesson.support.repeat },
-  { id: "aac_input", label: EN.learner.lesson.support.aacInput },
-  { id: "save_exit", label: EN.learner.lesson.support.saveExit },
-];
-
 let appUp = false;
 
-test.beforeAll(async ({ request, baseURL }) => {
+test.beforeAll(async ({ request, baseURL, browser }) => {
+  test.setTimeout(300_000);
   try {
     appUp = (await request.get("/api/health")).ok();
   } catch {
@@ -67,12 +52,31 @@ test.beforeAll(async ({ request, baseURL }) => {
   if (!appUp) return;
   // Idempotent seeding, exactly as the w2 spec does it: prepare resumes an
   // existing in_progress Nova session for liam or creates one. This is what
-  // makes the mission card's "continue" rung and the tray session real.
+  // makes the mission card's "continue" rung real.
   const [name, value] = mintCookie("learner", "liam").split("=");
   await request.post(`${baseURL}/api/lesson-shell/prepare`, {
     headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
     data: { learnerId: "liam", tutorSlug: "nova", mode: "lesson" },
   });
+  // Warm the mission home in a real browser before the first scan. On a cold
+  // runner /learner and its API routes compile for 40s+ while the page's own
+  // fetches wait; the client's read timeout is shorter, so the first paint is
+  // the slow-network ErrorState with no mission card (E2E run 41942629958:
+  // the first scan expired on it, its retry passed). Revisit until the card
+  // renders; a page that still shows no card on compiled routes fails here.
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  let warmed = false;
+  for (let visit = 1; visit <= 4 && !warmed; visit += 1) {
+    await page.goto("/learner", { timeout: 120_000 });
+    await Promise.race([
+      page.getByTestId("mission-card").waitFor({ timeout: 120_000 }),
+      page.locator("main [role='alert']").first().waitFor({ timeout: 120_000 }),
+    ]).catch(() => undefined);
+    warmed = await page.getByTestId("mission-card").isVisible();
+  }
+  await context.close();
+  expect(warmed, "/learner never rendered its mission card after warm-up visits").toBeTruthy();
 });
 
 test.beforeEach(() => {
@@ -491,65 +495,4 @@ test.describe("/learner/stages", () => {
     }
     await context.close();
   });
-});
-
-/* ------------------------------------------------------------------------ */
-/* 7. Support tray (lesson shell, board 2a)                                 */
-/* ------------------------------------------------------------------------ */
-
-/** Opens Nova's lesson, taking the resume offer when the runtime shows one. */
-async function openLesson(page: Page): Promise<void> {
-  await page.goto("/learner/stage/nova");
-  // Semantic state contract: lifecycle waits ride stable ids, never copy.
-  const keepGoing = page.getByTestId("lesson-resume-keep-going");
-  try {
-    await keepGoing.waitFor({ timeout: 8_000 });
-    await keepGoing.click();
-  } catch {
-    // No resume gate: the session opened straight into the shell.
-  }
-  await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
-}
-
-test("the support tray keeps its FAB contract, shows every floor item, and Escape returns focus", async ({
-  browser,
-  baseURL,
-}) => {
-  // First visit to the stage route on a cold dev server pays for three
-  // on-demand compiles (the page, prepare, focus session: 45s+ together),
-  // which alone exhausts the 60s test budget before the shell settles.
-  test.slow();
-  const context = await learnerContext(browser, baseURL!);
-  const page = await context.newPage();
-  await openLesson(page);
-
-  const fab = page.getByRole("button", { name: /support/i }).first();
-  await expect(fab).toBeVisible();
-  await expect(fab).toHaveAttribute("aria-expanded", "false");
-
-  await fab.click();
-  await expect(fab).toHaveAttribute("aria-expanded", "true");
-
-  // AT LEAST the nine floor items, each on its canonical tray id and each
-  // carrying the real EN copy. Labels are always words, never emoji alone.
-  for (const item of TRAY_FLOOR) {
-    const row = page.locator(`[data-tray-id="${item.id}"]`);
-    await expect(row, `floor item ${item.id} renders`).toBeVisible();
-    await expect(row, `floor item ${item.id} carries its EN label`).toContainText(item.label);
-  }
-  // The pinned emergency row rides along, never gated.
-  await expect(page.locator('[data-tray-id="emergency_help"]')).toBeVisible();
-  await expect(page.locator('[data-tray-id="emergency_help"]')).toContainText(
-    EN.learner.focus.emergency,
-  );
-
-  await page.keyboard.press("Escape");
-  await expect(fab).toHaveAttribute("aria-expanded", "false");
-  const focusReturned = await page.evaluate(() => {
-    const el = document.activeElement as HTMLElement | null;
-    const name = (el?.getAttribute("aria-label") ?? el?.textContent ?? "").trim();
-    return Boolean(el && el.tagName === "BUTTON" && /support/i.test(name));
-  });
-  expect(focusReturned, "Escape returns focus to the Support FAB").toBe(true);
-  await context.close();
 });
