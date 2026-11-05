@@ -29,7 +29,8 @@ export interface LearnerSummary {
   schoolId: string | null;
   curriculumFramework: string | null;
   name: string;
-  dateOfBirth: Date | null;
+  /** `YYYY-MM-DD` (learners.date_of_birth is a calendar date since migration 0382). */
+  dateOfBirth: string | null;
   externalSchool: unknown;
 }
 

@@ -443,7 +443,7 @@ test(
         method: "POST",
         url: "/api/users/learners",
         headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentJwt}` },
-        payload: { name: "Separated Kid", pin: "1234" },
+        payload: { name: "Separated Kid", gradeLevel: "3", pin: "1234" },
       });
       assert.equal(created.statusCode, 200, created.body);
       const learner = (created.json() as any).learner;

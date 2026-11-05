@@ -422,6 +422,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0382: the yearly grade move-up ledger (identity-svc governance export/erase).
+  ["gradeRollovers", "grade_rollovers", ["learner_id"], "identity-svc/export+erase"],
   ["gradeScores", "grade_scores", ["learner_id"], "review_required"],
   [
     "gradebookEntries",

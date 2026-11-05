@@ -46,7 +46,7 @@ test("P6: consent evidence read is reviewer-gated, subject-bound and revocation-
     userId: child.id,
     parentId: parent.id,
     name: "P6 Child",
-    dateOfBirth: new Date("2015-01-01"),
+    dateOfBirth: "2015-01-01",
   });
   const [operatorLogin, parentLogin] = await db!
     .insert(sessions)

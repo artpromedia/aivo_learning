@@ -30,8 +30,24 @@ export const learners = pgTable("learners", {
     .references(() => users.id)
     .notNull(),
   name: varchar("name", { length: 255 }).notNull(),
-  dateOfBirth: timestamp("date_of_birth"),
+  // A calendar day (migration 0382: was a timestamp). Read and written as a
+  // `YYYY-MM-DD` string — never through `Date`, which is how a birthday
+  // became the day before in US time zones. Only the learner's guardians
+  // ever see it; everything else gets the age band (@aivo/grade-placement).
+  dateOfBirth: date("date_of_birth", { mode: "string" }),
   gradeLevel: varchar("grade_level", { length: 20 }),
+  // ---- Grade placement (migration 0382, docs/onboarding/dob-grade-design.md) ----
+  // How the stored grade was chosen: suggested_auto | suggested_confirmed |
+  // parent_selected | parent_override | legacy_band | legacy_default.
+  // NULL = unknown (written before 0382).
+  gradeSource: varchar("grade_source", { length: 32 }),
+  // The school year the grade was placed for (`2026-27`).
+  gradeSchoolYear: varchar("grade_school_year", { length: 9 }),
+  // The @aivo/grade-placement rule + cutoff table version behind the grade.
+  gradeRuleVersion: varchar("grade_rule_version", { length: 128 }),
+  // Ask the parent once (near-cutoff / default-rule suggestion, legacy band).
+  // NULL = never computed: reads derive it from grade_source.
+  gradeNeedsConfirmation: boolean("grade_needs_confirmation"),
   functioningLevel: functioningLevelEnum("functioning_level").default("STANDARD"),
   communicationMode: varchar("communication_mode", { length: 50 }),
   diagnoses: jsonb("diagnoses").default([]),

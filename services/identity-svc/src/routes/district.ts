@@ -58,6 +58,7 @@ import {
   runLearnerRelease,
 } from "../lib/learner-release.js";
 import { notFullyReleasedParent } from "../lib/released-family.js";
+import { presentLearner } from "../lib/learner-grade.js";
 import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
@@ -939,7 +940,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .orderBy(desc(interventions.createdAt));
 
       return {
-        learner,
+        // District admins get the age band and placement fields; the date of
+        // birth stays with the learner's guardians.
+        learner: presentLearner(learner, { includeDateOfBirth: false }),
         parent: parent || null,
         school: school || null,
         sensoryProfile: sensory || null,

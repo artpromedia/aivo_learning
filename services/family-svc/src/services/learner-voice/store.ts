@@ -58,7 +58,8 @@ export interface VoiceSubject {
   learnerId: string;
   tenantId: string;
   parentId: string | null;
-  dateOfBirth: Date | null;
+  /** `YYYY-MM-DD` calendar day (learners.date_of_birth is a date since 0382); a Date is read as its UTC day. */
+  dateOfBirth: string | Date | null;
   /** The verified caller: the learner's own user, or the helping adult. */
   actorUserId: string;
   actorRole: string;
@@ -69,11 +70,20 @@ export const POLICY_ADULT_INVOLVEMENT_AGE = 13;
 
 /** Age policy: a learner under 13 (by stored date of birth) involves a guardian. Unknown DOB → not asserted. */
 export function adultInvolvementPolicy(subject: Pick<VoiceSubject, "dateOfBirth">, now = new Date()): { required: boolean; basis: "under_13" | "13_or_over" | "date_of_birth_unknown" } {
-  if (!subject.dateOfBirth || Number.isNaN(subject.dateOfBirth.getTime())) return { required: false, basis: "date_of_birth_unknown" };
-  const dob = subject.dateOfBirth;
-  let age = now.getUTCFullYear() - dob.getUTCFullYear();
-  const beforeBirthday =
-    now.getUTCMonth() < dob.getUTCMonth() || (now.getUTCMonth() === dob.getUTCMonth() && now.getUTCDate() < dob.getUTCDate());
+  // Calendar arithmetic on the stored day (never `new Date("YYYY-MM-DD")`
+  // read in a local zone): year, month (1-12) and day of the birthday.
+  const raw = subject.dateOfBirth;
+  let birth: { y: number; m: number; d: number } | null = null;
+  if (raw instanceof Date) {
+    if (!Number.isNaN(raw.getTime())) birth = { y: raw.getUTCFullYear(), m: raw.getUTCMonth() + 1, d: raw.getUTCDate() };
+  } else if (typeof raw === "string") {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+    if (match) birth = { y: Number(match[1]), m: Number(match[2]), d: Number(match[3]) };
+  }
+  if (!birth) return { required: false, basis: "date_of_birth_unknown" };
+  const nowM = now.getUTCMonth() + 1;
+  let age = now.getUTCFullYear() - birth.y;
+  const beforeBirthday = nowM < birth.m || (nowM === birth.m && now.getUTCDate() < birth.d);
   if (beforeBirthday) age -= 1;
   return age < POLICY_ADULT_INVOLVEMENT_AGE ? { required: true, basis: "under_13" } : { required: false, basis: "13_or_over" };
 }
