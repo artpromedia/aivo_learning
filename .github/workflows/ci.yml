@@ -429,6 +429,12 @@ jobs:
           node scripts/ci/check-log-pii.mjs
           node --test scripts/ci/__tests__/check-log-pii.test.mjs
 
+      # SEC-3: .gitleaks.toml loads the default ruleset ([extend] useDefault —
+      # without it the config had NO rules) and allowlists only real test
+      # fixtures and named non-secret data, not every path containing "test".
+      - name: gitleaks config self-test
+        run: node --test scripts/ci/__tests__/gitleaks-config.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside
