@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
+import { anonymousRequest, authHeaders, expectOk, LEARNER_ID } from "../utils/session";
 
 /**
  * Scratch pad system — durable learner work sessions.
@@ -281,22 +281,25 @@ test("teacher reviews authorized work via history", async ({ request }) => {
   expect(Array.isArray(data.history)).toBe(true);
 });
 
-test("anonymous and unauthorized users cannot access scratch pad artifacts", async ({ request }) => {
+test("anonymous and unauthorized users cannot access scratch pad artifacts", async ({ request, playwright, baseURL }) => {
   const created = await createSession(request, {
     mode: "free_draw",
     prompt: "Private drawing.",
     gradeBand: "3",
   });
 
-  // Anonymous → 401.
-  const anonCreate = await request.post(`/api/learn/scratch-pad/sessions`, {
+  // Anonymous → 401, from an empty cookie jar: `request` kept the session
+  // cookie the app upgraded in place while creating the session above.
+  const anonymous = await anonymousRequest(playwright, baseURL);
+  const anonCreate = await anonymous.post(`/api/learn/scratch-pad/sessions`, {
     data: { learnerId: LEARNER_ID, mode: "free_draw", prompt: "nope" },
   });
   expect(anonCreate.status()).toBe(401);
-  const anonDetail = await request.get(`/api/learn/scratch-pad/sessions/${created.session.id}`);
+  const anonDetail = await anonymous.get(`/api/learn/scratch-pad/sessions/${created.session.id}`);
   expect(anonDetail.status()).toBe(401);
-  const anonPreview = await request.get(`/api/learn/scratch-pad/sessions/${created.session.id}/preview`);
+  const anonPreview = await anonymous.get(`/api/learn/scratch-pad/sessions/${created.session.id}/preview`);
   expect(anonPreview.status()).toBe(401);
+  await anonymous.dispose();
 });
 
 test("invalid mode/template combinations are rejected", async ({ request }) => {

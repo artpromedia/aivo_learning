@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import type { APIRequestContext, Browser, BrowserContext } from "@playwright/test";
+import type { APIRequestContext, Browser, BrowserContext, PlaywrightWorkerArgs } from "@playwright/test";
 
 /**
  * Mint the same session cookie the BFF reads (see apps/web/src/server/core/http.ts getActor):
@@ -130,6 +130,22 @@ export function schoolAuthHeaders(
   opts: Parameters<typeof mintSchoolCookie>[1],
 ): Record<string, string> {
   return { Cookie: mintSchoolCookie(role, opts) };
+}
+
+/**
+ * A request context with an EMPTY cookie jar, for "anonymous → 401" probes.
+ *
+ * The test's shared `request` fixture keeps every Set-Cookie it receives. The
+ * web app upgrades a minted pre-envelope session cookie in place (SEC-1:
+ * session id, expiry, idle stamp) and returns it, so a later request on that
+ * fixture with no headers still carries a real session and is not anonymous.
+ * Dispose the returned context when done.
+ */
+export async function anonymousRequest(
+  playwright: PlaywrightWorkerArgs["playwright"],
+  baseURL: string | undefined,
+): Promise<APIRequestContext> {
+  return playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
 }
 
 /** Cookie header for an authenticated actor of `role`. */
