@@ -276,6 +276,13 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-Math", code: "4.OA.A.3" }],
       prerequisites: ["ccss-math.3.OA.A.1"],
+      subDomain: "operations-algebraic-thinking",
+      universeRefs: ["u.math.ccss.4-oa-a-3"],
+      evidenceStatements: [
+        "Solves a multistep whole-number story using two or more of the four operations, recording equations with a letter for the unknown",
+        "Interprets a remainder in context, such as deciding whether to round up for the number of buses needed",
+        "Checks an answer's reasonableness with rounding or another mental estimate",
+      ],
     },
     {
       id: "ccss-math.4.NBT.B.4",
@@ -286,6 +293,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-Math", code: "4.NBT.B.4" }],
       prerequisites: ["ccss-math.2.NBT.A.1"],
+      subDomain: "place-value-base-ten",
+      universeRefs: ["u.math.ccss.4-nbt-b-4"],
+      evidenceStatements: [
+        "Adds multi-digit whole numbers with the standard algorithm, lining up places and regrouping correctly, at the learner's own pace",
+        "Subtracts multi-digit whole numbers with the standard algorithm, including across zeros, and shows one regrouping step with place-value language",
+      ],
     },
     {
       id: "ccss-math.4.NF.B.3",
@@ -295,6 +308,17 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-Math", code: "4.NF.B.3" }],
       prerequisites: ["ccss-math.3.NF.A.1"],
+      subDomain: "fractions-decimals",
+      // Covers 4.NF.B.3a too: joining and separating same-whole parts IS
+      // what this skill's like-denominator adding and subtracting means.
+      // The umbrella entry's decompose-into-unit-fractions claim is the
+      // draft skill ccss-math.4.NF.B.3b's scope (scope_conflict in the
+      // SME sheet); the umbrella is listed on both.
+      universeRefs: ["u.math.ccss.4-nf-b-3", "u.math.ccss.4-nf-b-3a"],
+      evidenceStatements: [
+        "Adds two like-denominator fractions by joining parts of the same whole, showing the joined amount on one model",
+        "Subtracts like-denominator fractions by separating parts of the same whole and names what remains",
+      ],
     },
 
     // ---- Grade 5 ----

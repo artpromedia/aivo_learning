@@ -233,3 +233,62 @@ in all.
 | `ccss-math.3.MD.D.8` | `u.math.ccss.3-md-d-8` | 3.MD.D.8 | 3 | measurement-data | 2.MD.B.5, 3.MD.C.6 | perimeter and unknown side; same perimeter, different areas built | |
 | `ccss-math.3.G.A.1` | `u.math.ccss.3-g-a-1` | 3.G.A.1 | 3 | geometry-k5 | 1.G.A.1 | sorts rhombus/rectangle/square into quadrilaterals; draws a non-member quadrilateral | true prereq `ccss-math.2.G.A.1` in attested graph (in-graph prereq is gr.1 attributes) |
 | `ccss-math.3.G.A.2` | `u.math.ccss.3-g-a-2` | 3.G.A.2 | 3 | geometry-k5 | 2.G.A.3, 3.MD.C.5 | partitions into equal-area parts; names one part as unit fraction of whole | |
+
+### Grade 4 (37 entries)
+
+3 existing skills completed (annotation fields only), 4 parent-standard
+judgment calls (1 parent extension, 3 new lettered skills), 31 unjoined
+entries covered by 28 new skills (4.NF.B.4 umbrella rides 4b;
+4.MD.C.5/5a/5b share one lesson) — 31 new draft skills in all.
+
+#### Parent-standard decisions
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.math.ccss.4-nf-b-3a` | `ccss-math.4.NF.B.3` | extend parent universeRefs | Joining/separating same-whole parts IS what the parent's like-denominator adding and subtracting means. |
+| `u.math.ccss.4-nf-b-3b` | `ccss-math.4.NF.B.3` | new lettered skill | Multi-way decomposition with justification is its own lesson beyond computing sums; also carries the umbrella (see scope_conflict below). |
+| `u.math.ccss.4-nf-b-3c` | `ccss-math.4.NF.B.3` | new lettered skill | Mixed numbers (regrouping wholes and parts) are a new case the parent's description does not teach. |
+| `u.math.ccss.4-nf-b-3d` | `ccss-math.4.NF.B.3` | new lettered skill | Word problems with models and equations are a distinct application lesson. |
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.4.OA.A.3` | `u.math.ccss.4-oa-a-3` | 4.OA.A.3 | 4 | operations-algebraic-thinking | 3.OA.A.1 | multistep story, letter for unknown; interprets remainder; estimate check | |
+| `ccss-math.4.NBT.B.4` | `u.math.ccss.4-nbt-b-4` | 4.NBT.B.4 | 4 | place-value-base-ten | 2.NBT.A.1 | standard algorithm add/subtract incl. across zeros, own pace; regrouping explained once | fluency stated without timed pressure |
+| `ccss-math.4.NF.B.3` | `u.math.ccss.4-nf-b-3`, `4-nf-b-3a` | 4.NF.B.3 | 4 | fractions-decimals | 3.NF.A.1 | joins/separates like-denominator parts of same whole on one model | parent extension covers 3a; **scope_conflict**: umbrella's decompose-into-unit-fractions claim is the draft skill `ccss-math.4.NF.B.3b` (both list the umbrella) |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.4.OA.A.1` | `u.math.ccss.4-oa-a-1` | 4.OA.A.1 | 4 | operations-algebraic-thinking | 3.OA.A.3 | reads 35 = 5 x 7 as times-as-many; writes matching equation | |
+| `ccss-math.4.OA.A.2` | `u.math.ccss.4-oa-a-2` | 4.OA.A.2 | 4 | operations-algebraic-thinking | 4.OA.A.1 | solves times-as-many stories; sorts additive vs multiplicative comparisons | |
+| `ccss-math.4.OA.B.4` | `u.math.ccss.4-oa-b-4` | 4.OA.B.4 | 4 | operations-algebraic-thinking | 3.OA.C.7 | all factor pairs 1-100; multiple test; prime/composite justified | |
+| `ccss-math.4.OA.C.5` | `u.math.ccss.4-oa-c-5` | 4.OA.C.5 | 4 | operations-algebraic-thinking | 3.OA.D.9 | generates pattern from rule; names unstated feature and checks it | |
+| `ccss-math.4.NBT.A.1` | `u.math.ccss.4-nbt-a-1` | 4.NBT.A.1 | 4 | place-value-base-ten | 3.NBT.A.3 | hundred = ten tens, thousand = ten hundreds; same digit in two places compared | |
+| `ccss-math.4.NBT.A.2` | `u.math.ccss.4-nbt-a-2` | 4.NBT.A.2 | 4 | place-value-base-ten | 4.NBT.A.1, 2.NBT.A.3 | numerals/words/expanded for multi-digit; compares from the left with >, =, < | |
+| `ccss-math.4.NBT.A.3` | `u.math.ccss.4-nbt-a-3` | 4.NBT.A.3 | 4 | place-value-base-ten | 4.NBT.A.2, 3.NBT.A.1 | rounds to any named place, shows candidates; deciding digit explained | |
+| `ccss-math.4.NBT.B.5` | `u.math.ccss.4-nbt-b-5` | 4.NBT.B.5 | 4 | place-value-base-ten | 3.NBT.A.3, 3.OA.C.7 | 4-digit x 1-digit by place value; 2x2 with area model/partial products | |
+| `ccss-math.4.NBT.B.6` | `u.math.ccss.4-nbt-b-6` | 4.NBT.B.6 | 4 | place-value-base-ten | 4.NBT.B.5, 3.OA.B.6 | up-to-4-digit / 1-digit with quotient+remainder; remainder located on model | |
+| `ccss-math.4.NF.A.1` | `u.math.ccss.4-nf-a-1` | 4.NF.A.1 | 4 | fractions-decimals | 3.NF.A.3b | (n x a)/(n x b) shown as same amount; generates/verifies equivalents | |
+| `ccss-math.4.NF.A.2` | `u.math.ccss.4-nf-a-2` | 4.NF.A.2 | 4 | fractions-decimals | 4.NF.A.1, 3.NF.A.3d | unlike comparisons via common denominator or 1/2 benchmark; same-whole caveat | |
+| `ccss-math.4.NF.B.3b` | `u.math.ccss.4-nf-b-3`, `4-nf-b-3b` | 4.NF.B.3b | 4 | fractions-decimals | 3.NF.A.2b | decomposes 5/8 two ways with equations; >1 as whole + unit fractions | scope-remainder of attested `ccss-math.4.NF.B.3` (carries umbrella) |
+| `ccss-math.4.NF.B.3c` | `u.math.ccss.4-nf-b-3c` | 4.NF.B.3c | 4 | fractions-decimals | 4.NF.B.3b | mixed-number +/- with like denominators; trades a whole for parts | |
+| `ccss-math.4.NF.B.3d` | `u.math.ccss.4-nf-b-3d` | 4.NF.B.3d | 4 | fractions-decimals | 4.NF.B.3b | same-whole fraction stories with model; equation and unit-labeled answer | |
+| `ccss-math.4.NF.B.4a` | `u.math.ccss.4-nf-b-4a` | 4.NF.B.4a | 4 | fractions-decimals | 4.NF.B.3b | 5/4 as 5 copies of 1/4, recorded as multiplication | |
+| `ccss-math.4.NF.B.4b` | `u.math.ccss.4-nf-b-4`, `4-nf-b-4b` | 4.NF.B.4b | 4 | fractions-decimals | 4.NF.B.4a | 3 x (2/5) as 6 copies of 1/5; whole x fraction = (n x a)/b | carries umbrella 4.NF.B.4 |
+| `ccss-math.4.NF.B.4c` | `u.math.ccss.4-nf-b-4c` | 4.NF.B.4c | 4 | fractions-decimals | 4.NF.B.4b | fraction-multiple stories with model and equation; interprets total in context | |
+| `ccss-math.4.NF.C.5` | `u.math.ccss.4-nf-c-5` | 4.NF.C.5 | 4 | fractions-decimals | 4.NF.A.1 | renames tenths as hundredths with grid/money; 3/10 + 4/100 | |
+| `ccss-math.4.NF.C.6` | `u.math.ccss.4-nf-c-6` | 4.NF.C.6 | 4 | fractions-decimals | 4.NF.C.5 | decimal <-> fraction for 10ths/100ths; locates 0.62 on line | |
+| `ccss-math.4.NF.C.7` | `u.math.ccss.4-nf-c-7` | 4.NF.C.7 | 4 | fractions-decimals | 4.NF.C.6 | compares decimals by place value with >, =, <; rejects different-whole comparisons | |
+| `ccss-math.4.MD.A.1` | `u.math.ccss.4-md-a-1` | 4.MD.A.1 | 4 | measurement-data | 3.MD.A.2, 3.NBT.A.3 | orders units in a system, states equivalence; larger-to-smaller conversion table | |
+| `ccss-math.4.MD.A.2` | `u.math.ccss.4-md-a-2` | 4.MD.A.2 | 4 | measurement-data | 4.MD.A.1, 3.OA.D.8 | measurement stories with simple fractions/decimals and conversions; scale diagram | |
+| `ccss-math.4.MD.A.3` | `u.math.ccss.4-md-a-3` | 4.MD.A.3 | 4 | measurement-data | 3.MD.D.8, 3.MD.C.7a | picks and applies rectangle formula; unknown side from given area/perimeter | |
+| `ccss-math.4.MD.B.4` | `u.math.ccss.4-md-b-4` | 4.MD.B.4 | 4 | measurement-data | 3.MD.B.4, 4.NF.B.3d | line plot in halves/fourths/eighths; +/- question answered from plot | |
+| `ccss-math.4.MD.C.5` | `u.math.ccss.4-md-c-5`, `5a`, `5b` | 4.MD.C.5 | 4 | measurement-data | 4.G.A.1, 3.G.A.2 | angle = turn between rays; degree = 1/360 of circle; n one-degree turns = n degrees | one lesson honestly teaches umbrella + 5a + 5b |
+| `ccss-math.4.MD.C.6` | `u.math.ccss.4-md-c-6` | 4.MD.C.6 | 4 | measurement-data | 4.MD.C.5 | protractor measure in whole degrees, correct scale; sketches given measure | |
+| `ccss-math.4.MD.C.7` | `u.math.ccss.4-md-c-7` | 4.MD.C.7 | 4 | measurement-data | 4.MD.C.6 | parts of a split angle add to whole; unknown angle via equation | |
+| `ccss-math.4.G.A.1` | `u.math.ccss.4-g-a-1` | 4.G.A.1 | 4 | geometry-k5 | 3.G.A.1 | draws named objects (segment, ray, angle kinds, parallel/perpendicular); finds them in figures | |
+| `ccss-math.4.G.A.2` | `u.math.ccss.4-g-a-2` | 4.G.A.2 | 4 | geometry-k5 | 4.G.A.1, 3.G.A.1 | sorts figures by parallel/perpendicular sides and angle types; right triangles as own category | |
+| `ccss-math.4.G.A.3` | `u.math.ccss.4-g-a-3` | 4.G.A.3 | 4 | geometry-k5 | 4.G.A.1 | finds/draws symmetry lines by folding or tracing; sorts by number of lines | |
