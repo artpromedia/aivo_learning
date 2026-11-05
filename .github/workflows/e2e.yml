@@ -360,6 +360,8 @@ jobs:
           # Single heavy files (each measured heaviest on its own in earlier runs).
           - id: learner-a11y
             specs: tests/ui/learner-redesign-a11y.ui.spec.ts
+          - id: learner-support-tray
+            specs: tests/ui/learner-redesign-support-tray.ui.spec.ts
           - id: learner-signin
             specs: tests/ui/learner-signin-journey.ui.spec.ts
           - id: parent-session-review
