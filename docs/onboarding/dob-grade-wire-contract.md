@@ -49,9 +49,11 @@ Every typed error from these routes has this shape:
 | `GRADE_OR_DOB_REQUIRED` | 400 | false | | BFF and identity-svc |
 | `INVALID_GRADE` | 400 | false | | BFF and identity-svc |
 | `GRADE_RANGE_NOT_ACCEPTED` | 400 | false | the range code, for example `g3_5` | BFF and identity-svc |
-| `INVALID_LOCATION` | 400 | false | `zip_format`, `country_format` | BFF and identity-svc |
-| `INVALID_SCHOOLING_MODE` | 400 | false | | BFF |
-| `INVALID_CONFIRMATION` | 400 | false | `empty`, `kind`, `document_version`, `duplicate_kind` | BFF |
+| `INVALID_LOCATION` | 400 | false | `zip_format`, `country_format`, `location_shape` | BFF and identity-svc |
+| `INVALID_SCHOOLING_MODE` | 400 | false | | BFF and identity-svc |
+| `INVALID_CONFIRMATION_KIND` | 400 | false | `duplicate` only for the BFF list shape (one kind twice) | BFF and identity-svc |
+| `INVALID_DOCUMENT_VERSION` | 400 | false | | BFF and identity-svc |
+| `PARENT_ONLY` | 403 | false | | BFF and identity-svc (confirmations) |
 | `IDEMPOTENCY_KEY_REQUIRED` | 428 | (not sent, legacy `fail`) | | BFF |
 | `IDEMPOTENCY_CONFLICT` | 409 | (not sent, legacy `fail`) | | identity-svc 409 `idempotency_conflict` |
 | `LEARNER_LIMIT` | 409 | (not sent, legacy `fail`) | | identity-svc 409 seat limit |
@@ -121,11 +123,11 @@ Body:
 | `lastName` | optional, local store only |
 | `dateOfBirth` | `YYYY-MM-DD`: a real date, not in the future, age 2 to 22 today (UTC) |
 | `grade` | exact `PreK`, `K`, `1`…`12`; or the stored spelling `Grade 6`; or a legacy band `preK`, `k2`, `g35`, `g68`, `g912`. Activation v2 ranges (`preK_k`, `g1_2`, `g3_5`, `g6_8`, `g9_12`, `unsure`) are refused. Optional when `dateOfBirth` is present. |
-| `zipCode` (or `zip`, or `location.zip`) | US 5-digit ZIP or ZIP+4. A ZIP wins over a country. |
-| `country` (or `location.country`) | ISO 3166-1 alpha-2 country code, used outside the US |
+| `location` | `{ zip }` or `{ country }`, strict: a wrong shape is `INVALID_LOCATION`/`location_shape`, a malformed value `zip_format` or `country_format`. A ZIP wins over a country. |
+| `zipCode` (or `zip`), `country` | The add-learner form's fields, used when there is no `location`. As in identity-svc, they count only when they are a US ZIP (5 digits or ZIP+4) or a two-letter country code; otherwise they are ignored for the grade (the default rule applies) and still forwarded for the curriculum lookup. |
 | `iep` | `yes`, `no` or `unsure`; mapped to `reportedIepStatus` |
 | `reportedIepStatus` | optional override, sent as-is |
-| `schoolingMode` | `in_school`, `homeschool`, `hybrid`, `not_in_school` or `unknown` |
+| `schoolingMode` | `in_school`, `homeschool`, `hybrid`, `not_in_school` or `unknown`. `unknown` is forwarded as given and stored as NULL, as identity-svc stores it. |
 | `supportPreferences`, `region` | forwarded unchanged |
 
 Order of checks:
@@ -233,7 +235,8 @@ Response:
   without a cited statewide cutoff).
 
 Errors: `INVALID_DATE_OF_BIRTH` (a missing date is `detail: "format"`) and
-`INVALID_LOCATION`, both 400 with `retryable: false`.
+`INVALID_LOCATION`, both 400 with `retryable: false`. The location is read
+exactly as for the create.
 
 ### `GET /api/parent/onboarding-context`
 
@@ -290,9 +293,15 @@ Permissions: `brain:write` for POST, `progress:read` for GET.
 Body: `{ kind, documentVersion }` or
 `{ confirmations: [{ kind, documentVersion }, …] }`.
 
-- `kind` is `terms` or `guardian_attestation`.
-- `documentVersion` matches `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`.
-- Each kind may appear at most once per request.
+- `kind` is `terms` or `guardian_attestation`; anything else is
+  `400 INVALID_CONFIRMATION_KIND`.
+- `documentVersion` matches `^[A-Za-z0-9][A-Za-z0-9._:+-]{0,63}$` after
+  trimming (identity-svc's rule); anything else is
+  `400 INVALID_DOCUMENT_VERSION`.
+- Each kind may appear at most once per request
+  (`INVALID_CONFIRMATION_KIND`, `detail: "duplicate"`).
+- Only a signed-in parent records or reads confirmations: any other role is
+  `403 PARENT_ONLY`, on both stores.
 
 Each kind is its own record. Recording the same user, kind and version again
 is idempotent; a new version is a new record.
@@ -302,10 +311,15 @@ Response: `{ confirmations: [{ kind, documentVersion, acceptedAt }] }`.
 Where the records live:
 
 - **identity-svc configured.** Each kind is one
-  `POST /api/users/me/onboarding-confirmations { kind, documentVersion }`.
-  GET reads `GET /api/users/me/onboarding-confirmations`. A 4xx passes
-  through with `retryable: false`. A 5xx or no answer is the retryable 503.
-  Retrying is safe because the records are idempotent.
+  `POST /api/users/me/onboarding-confirmations { kind, documentVersion }`,
+  which answers `201 { confirmation, created: true }` the first time and
+  `200` with the same record on a repeat. GET reads
+  `GET /api/users/me/onboarding-confirmations` (`{ confirmations: [{ id,
+  kind, documentVersion, acceptedAt }] }`; the BFF answer leaves out `id`).
+  A 4xx passes through with `retryable: false`. A 5xx or no answer is the
+  retryable 503. Retrying is safe because the records are idempotent. The
+  BFF calls identity-svc server-side, so no generic BFF allowlist entry is
+  involved.
 - **identity-svc not configured (dev and e2e).** The records live in the web
   table `user_onboarding_confirmations` (migration 0071), audited as
   `onboarding_confirmation_recorded`. In production this case is
@@ -380,14 +394,32 @@ that learner instead of retrying. The baseline readiness gate
 
 ## identity-svc (what the BFF relies on)
 
-- `POST /api/users/learners` accepts `dateOfBirth`, `gradeLevel` (an exact
-  grade, the stored spelling or a legacy band code), `location { zip? |
-  country? }` and `schoolingMode`. It runs `resolveGradeForCreate` itself.
-  On bad input it answers `400 { code, error, detail?, retryable: false }`
-  with the codes in the table above.
-- Learner reads add `gradeSource`, `gradeSchoolYear`, `gradeRuleVersion`,
-  `ageYears`, `ageBand`, `needsGradeConfirmation` and `needsDateOfBirth`.
-  `dateOfBirth` is added for guardians only. The create response carries
-  `requiresParentConsent`.
-- `POST /api/users/me/onboarding-confirmations { kind, documentVersion }` and
-  `GET /api/users/me/onboarding-confirmations`.
+- `POST /api/users/learners` reads the `idempotency-key` header. Its body
+  takes `dateOfBirth`, `gradeLevel` (an exact grade, the stored spelling
+  `Grade 6` or a legacy band code), `location { zip } | { country }`,
+  `schoolingMode` (`in_school`, `homeschool`, `hybrid`, `not_in_school` or
+  `unknown`; `unknown` is stored as NULL) and `reportedIepStatus` (`hasIep`
+  is ignored). It runs `resolveGradeForCreate` itself. On bad input it
+  answers `400 { code, error, detail?, retryable: false }` with
+  `INVALID_DATE_OF_BIRTH`, `GRADE_OR_DOB_REQUIRED`, `INVALID_GRADE`,
+  `GRADE_RANGE_NOT_ACCEPTED` (detail: the range code), `INVALID_LOCATION`
+  (`zip_format`, `country_format` or `location_shape`) or
+  `INVALID_SCHOOLING_MODE`. The BFF passes all of them through. The response
+  is `{ learner, requiresParentConsent, … }`.
+- `PUT /api/users/learners/:id` (there is no PATCH) also accepts
+  `dateOfBirth`, `gradeLevel` and `location`, with the same validation, and
+  answers `{ success, learnerId, learner }`. The web BFF has no route of its
+  own for this update yet. The existing `updateLearner` client call goes
+  through the generic BFF proxy and does not refresh the web's local mirror.
+- Learner objects carry `gradeSource`, `gradeSchoolYear`,
+  `gradeRuleVersion`, `ageYears` and `ageBand` (both null without a date),
+  and `needsGradeConfirmation` and `needsDateOfBirth`. `dateOfBirth` is
+  included for guardians only.
+- `POST /api/users/me/onboarding-confirmations { kind, documentVersion }`
+  answers `201 { confirmation, created: true }` the first time and `200`
+  with the same record on a repeat. `GET` answers
+  `{ confirmations: [{ id, kind, documentVersion, acceptedAt }] }`. Errors:
+  `400 INVALID_CONFIRMATION_KIND`, `400 INVALID_DOCUMENT_VERSION` and
+  `403 PARENT_ONLY`.
+- Platform migration 0382 changed `learners.date_of_birth` to a `date`,
+  read as `YYYY-MM-DD` strings.

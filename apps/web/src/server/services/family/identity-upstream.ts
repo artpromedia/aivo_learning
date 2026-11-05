@@ -66,7 +66,8 @@ export interface IdentityRejection {
 }
 
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
-const DETAIL = /^[a-z][a-z0-9_]{0,63}$/;
+/** A token, never free text: `not_a_date`, `location_shape`, or a range code such as `preK_k`. */
+const DETAIL = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 
 /**
  * Read identity-svc's 4xx body. The onboarding contract sends

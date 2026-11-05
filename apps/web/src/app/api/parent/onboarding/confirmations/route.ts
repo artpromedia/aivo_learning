@@ -21,6 +21,13 @@ export const dynamic = "force-dynamic";
 
 const UNAVAILABLE = "We could not confirm this yet. Try again.";
 
+/** identity-svc's rule on both stores: only a signed-in parent records or reads these. */
+function parentOnly(role: string) {
+  return role === "parent"
+    ? null
+    : failTyped("PARENT_ONLY", "Only a signed-in parent can record onboarding confirmations.", 403, { retryable: false });
+}
+
 /**
  * POST /api/parent/onboarding/confirmations — record the welcome screen's
  * confirmations. Body: `{ kind, documentVersion }` or `{ confirmations:
@@ -35,12 +42,11 @@ export async function POST(req: Request) {
   return guard(async () => {
     const auth = await authorize("brain:write");
     if (auth instanceof NextResponse) return auth;
+    const denied = parentOnly(auth.actor.role);
+    if (denied) return denied;
     const parsed = parseConfirmations(await req.json().catch(() => null));
     if (!parsed.ok) {
-      return failTyped("INVALID_CONFIRMATION", "Send kind (terms or guardian_attestation) and the documentVersion that was shown, once per kind.", 400, {
-        retryable: false,
-        detail: parsed.detail,
-      });
+      return failTyped(parsed.code, parsed.message, 400, { retryable: false, ...(parsed.detail ? { detail: parsed.detail } : {}) });
     }
 
     const recorded: ConfirmationRecord[] = [];
@@ -66,6 +72,8 @@ export async function GET() {
   return guard(async () => {
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
+    const denied = parentOnly(auth.actor.role);
+    if (denied) return denied;
     const call = await callIdentity(auth.actor, "GET", ["api", "users", "me", "onboarding-confirmations"]);
     if (call.kind === "unconfigured") {
       if (process.env.NODE_ENV === "production") return identityUnavailableResponse(UNAVAILABLE);

@@ -29,7 +29,9 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => null)) as
       | { dateOfBirth?: unknown; zipCode?: unknown; zip?: unknown; country?: unknown; location?: unknown }
       | null;
-    const result = suggestGrade({ dateOfBirth: body?.dateOfBirth as string, location: locationFromBody(body) });
+    const located = locationFromBody(body);
+    if (!located.ok) return gradeErrorResponse(located.error);
+    const result = suggestGrade({ dateOfBirth: body?.dateOfBirth as string, location: located.location });
     if (!result.ok) {
       return gradeErrorResponse(
         result.code === "INVALID_DATE_OF_BIRTH"

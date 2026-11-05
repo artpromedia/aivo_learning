@@ -95,9 +95,13 @@ describe("POST /api/parent/learners/grade-suggestion", () => {
   it("refuses a bad date or location with a typed, non-retryable 400", async () => {
     expect((await suggest({ dateOfBirth: "2020-02-30" })).json.error).toMatchObject({ code: "INVALID_DATE_OF_BIRTH", detail: "not_a_date", retryable: false });
     expect((await suggest({})).json.error).toMatchObject({ code: "INVALID_DATE_OF_BIRTH", detail: "format", retryable: false });
-    const badZip = await suggest({ dateOfBirth: "2020-03-10", zipCode: "abcde" });
+    const badZip = await suggest({ dateOfBirth: "2020-03-10", location: { zip: "abcde" } });
     expect(badZip.status).toBe(400);
     expect(badZip.json.error).toMatchObject({ code: "INVALID_LOCATION", detail: "zip_format", retryable: false });
+    const badShape = await suggest({ dateOfBirth: "2020-03-10", location: ["90210"] });
+    expect(badShape.json.error).toMatchObject({ code: "INVALID_LOCATION", detail: "location_shape", retryable: false });
+    // The legacy form field is read as identity-svc reads it: ignored unless it is a ZIP.
+    expect((await suggest({ dateOfBirth: "2020-03-10", zipCode: "abcde" })).json.data).toMatchObject({ confidence: "default_rule" });
   });
 
   it("has no side effects: nothing stored, nothing audited, nothing logged", async () => {
@@ -232,15 +236,30 @@ describe("POST/GET /api/parent/onboarding/confirmations", () => {
   });
 
   it.each([
-    [{}, "empty"],
-    [{ kind: "cookies", documentVersion: "v1" }, "kind"],
-    [{ kind: "terms" }, "document_version"],
-    [{ kind: "terms", documentVersion: "has spaces" }, "document_version"],
-    [{ confirmations: [{ kind: "terms", documentVersion: "a" }, { kind: "terms", documentVersion: "b" }] }, "duplicate_kind"],
-  ])("refuses %j with 400 INVALID_CONFIRMATION/%s", async (body, detail) => {
+    [{}, "INVALID_CONFIRMATION_KIND"],
+    [{ kind: "cookies", documentVersion: "v1" }, "INVALID_CONFIRMATION_KIND"],
+    [{ confirmations: [] }, "INVALID_CONFIRMATION_KIND"],
+    [{ kind: "terms" }, "INVALID_DOCUMENT_VERSION"],
+    [{ kind: "terms", documentVersion: "has spaces" }, "INVALID_DOCUMENT_VERSION"],
+  ])("refuses %j with 400 %s (identity-svc's codes), non-retryable", async (body, code) => {
     const res = await record(body);
     expect(res.status).toBe(400);
-    expect(res.json.error).toMatchObject({ code: "INVALID_CONFIRMATION", detail, retryable: false });
+    expect(res.json.error).toMatchObject({ code, retryable: false });
+  });
+
+  it("refuses the same kind twice in one request, and accepts identity-svc's version alphabet", async () => {
+    const dup = await record({ confirmations: [{ kind: "terms", documentVersion: "a" }, { kind: "terms", documentVersion: "b" }] });
+    expect(dup.json.error).toMatchObject({ code: "INVALID_CONFIRMATION_KIND", detail: "duplicate", retryable: false });
+    expect((await record({ kind: "terms", documentVersion: "terms+2026.11:r1" })).status).toBe(200);
+  });
+
+  it("only a parent records or reads them (403 PARENT_ONLY), as identity-svc enforces", async () => {
+    actor = { ...actor, role: "district_admin" };
+    const post = await record({ kind: "terms", documentVersion: "t1" });
+    expect(post.status).toBe(403);
+    expect(post.json.error).toMatchObject({ code: "PARENT_ONLY", retryable: false });
+    expect((await list()).status).toBe(403);
+    expect(await db.select().from(schema.userOnboardingConfirmations).where(eq(schema.userOnboardingConfirmations.userId, actor.id))).toHaveLength(0);
   });
 
   it("identity-svc: forwards each kind as its own call, passes a 4xx through, and a 5xx is the retryable 503", async () => {
@@ -248,10 +267,11 @@ describe("POST/GET /api/parent/onboarding/confirmations", () => {
     const sent: unknown[] = [];
     vi.stubGlobal("fetch", vi.fn(async (input: unknown, init?: RequestInit) => {
       expect(String(input)).toBe("http://identity.test/api/users/me/onboarding-confirmations");
-      if (init?.method === "GET") return json(200, { confirmations: [{ kind: "terms", documentVersion: "t1", acceptedAt: "2026-11-05T12:00:00.000Z" }] });
+      if (init?.method === "GET") return json(200, { confirmations: [{ id: "c-1", kind: "terms", documentVersion: "t1", acceptedAt: "2026-11-05T12:00:00.000Z" }] });
       const body = JSON.parse(String(init?.body));
       sent.push(body);
-      return json(201, { confirmation: { ...body, acceptedAt: "2026-11-05T12:00:00.000Z" } });
+      // 201 + created:true the first time; a repeat is 200 with the same record.
+      return json(201, { confirmation: { id: `c-${body.kind}`, ...body, acceptedAt: "2026-11-05T12:00:00.000Z" }, created: true });
     }));
     const ok = await record({ confirmations: [{ kind: "terms", documentVersion: "t1" }, { kind: "guardian_attestation", documentVersion: "g1" }] });
     expect(ok.status).toBe(200);
@@ -259,10 +279,15 @@ describe("POST/GET /api/parent/onboarding/confirmations", () => {
     expect(ok.json.data.confirmations).toHaveLength(2);
     expect((await list()).json.data.confirmations).toEqual([{ kind: "terms", documentVersion: "t1", acceptedAt: "2026-11-05T12:00:00.000Z" }]);
 
-    vi.stubGlobal("fetch", vi.fn(async () => json(422, { code: "UNKNOWN_DOCUMENT_VERSION", error: "No such version" })));
+    vi.stubGlobal("fetch", vi.fn(async () => json(200, { confirmation: { id: "c-terms", kind: "terms", documentVersion: "t1", acceptedAt: "2026-11-05T12:00:00.000Z" }, created: false })));
+    expect((await record({ kind: "terms", documentVersion: "t1" })).json.data.confirmations).toEqual([
+      { kind: "terms", documentVersion: "t1", acceptedAt: "2026-11-05T12:00:00.000Z" },
+    ]);
+
+    vi.stubGlobal("fetch", vi.fn(async () => json(403, { code: "PARENT_ONLY", error: "Only a signed-in parent can record onboarding confirmations.", retryable: false })));
     const refused = await record({ kind: "terms", documentVersion: "t9" });
-    expect(refused.status).toBe(422);
-    expect(refused.json.error).toMatchObject({ code: "UNKNOWN_DOCUMENT_VERSION", retryable: false });
+    expect(refused.status).toBe(403);
+    expect(refused.json.error).toMatchObject({ code: "PARENT_ONLY", retryable: false });
 
     vi.stubGlobal("fetch", vi.fn(async () => json(500, {})));
     const down = await record({ kind: "terms", documentVersion: "t1" });

@@ -28,28 +28,44 @@ export interface ConfirmationRecord {
   acceptedAt: string | null;
 }
 
-const VERSION = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
+/** identity-svc's rule (routes/onboarding-confirmations.ts), so both stores accept the same versions. */
+const VERSION = /^[A-Za-z0-9][A-Za-z0-9._:+-]{0,63}$/;
 
-export type ParsedConfirmations =
-  | { ok: true; items: ConfirmationInput[] }
-  | { ok: false; detail: "kind" | "document_version" | "empty" | "duplicate_kind" };
+export type ConfirmationRefusal = {
+  code: "INVALID_CONFIRMATION_KIND" | "INVALID_DOCUMENT_VERSION";
+  message: string;
+  /** Only for the BFF-only list shape: the same kind twice in one request. */
+  detail?: "duplicate";
+};
+
+export type ParsedConfirmations = { ok: true; items: ConfirmationInput[] } | ({ ok: false } & ConfirmationRefusal);
+
+const KIND_MESSAGE = `kind must be one of ${CONFIRMATION_KINDS.join(", ")}.`;
+const VERSION_MESSAGE = "documentVersion is required: up to 64 letters, digits, dots, dashes, underscores, colons or pluses.";
 
 function isKind(v: unknown): v is ConfirmationKind {
   return typeof v === "string" && (CONFIRMATION_KINDS as readonly string[]).includes(v);
 }
 
-/** `{ kind, documentVersion }` or `{ confirmations: [{ kind, documentVersion }, …] }`. */
+/**
+ * `{ kind, documentVersion }` (identity-svc's shape) or `{ confirmations:
+ * [{ kind, documentVersion }, …] }`. Refusals use identity-svc's codes,
+ * INVALID_CONFIRMATION_KIND and INVALID_DOCUMENT_VERSION.
+ */
 export function parseConfirmations(body: unknown): ParsedConfirmations {
   const b = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-  const raw = Array.isArray(b.confirmations) ? b.confirmations : b.kind !== undefined || b.documentVersion !== undefined ? [b] : [];
-  if (raw.length === 0) return { ok: false, detail: "empty" };
+  const raw = Array.isArray(b.confirmations) ? b.confirmations : [b];
+  if (raw.length === 0) return { ok: false, code: "INVALID_CONFIRMATION_KIND", message: KIND_MESSAGE };
   const items: ConfirmationInput[] = [];
   for (const entry of raw) {
     const e = entry && typeof entry === "object" ? (entry as Record<string, unknown>) : {};
-    if (!isKind(e.kind)) return { ok: false, detail: "kind" };
-    if (typeof e.documentVersion !== "string" || !VERSION.test(e.documentVersion.trim())) return { ok: false, detail: "document_version" };
-    if (items.some((i) => i.kind === e.kind)) return { ok: false, detail: "duplicate_kind" };
-    items.push({ kind: e.kind, documentVersion: e.documentVersion.trim() });
+    if (!isKind(e.kind)) return { ok: false, code: "INVALID_CONFIRMATION_KIND", message: KIND_MESSAGE };
+    const version = typeof e.documentVersion === "string" ? e.documentVersion.trim() : "";
+    if (!VERSION.test(version)) return { ok: false, code: "INVALID_DOCUMENT_VERSION", message: VERSION_MESSAGE };
+    if (items.some((i) => i.kind === e.kind)) {
+      return { ok: false, code: "INVALID_CONFIRMATION_KIND", message: "Send each kind once per request.", detail: "duplicate" };
+    }
+    items.push({ kind: e.kind, documentVersion: version });
   }
   return { ok: true, items };
 }

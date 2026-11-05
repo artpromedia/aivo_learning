@@ -320,7 +320,9 @@ export async function POST(req: Request) {
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
 
     // The one grade rule (shared with identity-svc), before any store.
-    const location = locationFromBody(body);
+    const located = locationFromBody(body);
+    if (!located.ok) return gradeErrorResponse(located.error);
+    const location = located.location;
     const resolved = resolveGradeForCreate({ dateOfBirth: body?.dateOfBirth, grade: body?.grade, location });
     if (!resolved.ok) return gradeErrorResponse(resolved.error);
     const resolution = resolved.value;
@@ -335,7 +337,7 @@ export async function POST(req: Request) {
     const postalCode = location && "zip" in location && location.zip ? location.zip.trim().slice(0, 5) : null;
     const country = postalCode ? "US" : location && "country" in location && location.country ? location.country.trim().toUpperCase() : null;
     const forwardLocation = postalCode ? { zip: postalCode } : country ? { country } : null;
-    const columns = provenanceColumns(resolution, { schoolingMode: schoolingMode.value, postalCode, country });
+    const columns = provenanceColumns(resolution, { schoolingMode: schoolingMode.stored, postalCode, country });
     const auditDetails = (store: "identity" | "local", gradeLevel: string, gradeSource: string | null) => ({
       // Never the date of birth, never the ZIP: grade provenance only.
       gradeLevel,

@@ -60,19 +60,47 @@ const nonEmpty = (v: unknown): string | undefined => {
   return t ? t : undefined;
 };
 
+const LEGACY_ZIP = /^\d{5}(?:-\d{4})?$/;
+const LEGACY_COUNTRY = /^[A-Za-z]{2}$/;
+
+export type LocationFromBody =
+  | { ok: true; location: LocationInput | null }
+  | { ok: false; error: Extract<GradeResolutionError, { code: "INVALID_LOCATION" }> };
+
 /**
- * The location the grade rule uses. The add-learner form sends `zipCode`
- * (with `country: "US"`) or, outside the US, `country` alone; newer clients
- * may send the identity-svc shape `location: { zip } | { country }`. A ZIP
- * always wins over a country, matching the package's resolveLocation.
+ * The location the grade rule uses, read exactly as identity-svc reads it
+ * (placementLocation in services/identity-svc/src/lib/learner-grade.ts):
+ *
+ *   - an explicit `location: { zip } | { country }` is strict: a wrong shape
+ *     is INVALID_LOCATION/location_shape, and a malformed ZIP or country is
+ *     INVALID_LOCATION/zip_format or country_format (from the package);
+ *   - without one, the add-learner form's `zipCode` (also `zip`) and
+ *     `country` are used only when they are a US ZIP or a two-letter code,
+ *     and otherwise ignored, so older clients are never newly refused for a
+ *     field that only fed the curriculum lookup before.
+ *
+ * A ZIP always wins over a country, matching the package's resolveLocation.
  */
-export function locationFromBody(body: LocationBody | null | undefined): LocationInput | null {
-  const loc = body?.location && typeof body.location === "object" ? (body.location as Record<string, unknown>) : null;
-  const zip = nonEmpty(body?.zipCode) ?? nonEmpty(body?.zip) ?? nonEmpty(loc?.zip);
-  if (zip !== undefined) return { zip };
-  const country = nonEmpty(body?.country) ?? nonEmpty(loc?.country);
-  if (country !== undefined) return { country };
-  return null;
+export function locationFromBody(body: LocationBody | null | undefined): LocationFromBody {
+  const raw = body?.location;
+  if (raw !== undefined && raw !== null) {
+    const loc = raw as Record<string, unknown>;
+    const shapeOk =
+      typeof raw === "object" &&
+      !Array.isArray(raw) &&
+      (loc.zip === undefined || loc.zip === null || typeof loc.zip === "string") &&
+      (loc.country === undefined || loc.country === null || typeof loc.country === "string");
+    if (!shapeOk) return { ok: false, error: { code: "INVALID_LOCATION", detail: "location_shape" } };
+    const zip = nonEmpty(loc.zip);
+    if (zip !== undefined) return { ok: true, location: { zip } };
+    const country = nonEmpty(loc.country);
+    return { ok: true, location: country !== undefined ? { country } : null };
+  }
+  const zip = nonEmpty(body?.zipCode) ?? nonEmpty(body?.zip);
+  if (zip !== undefined && LEGACY_ZIP.test(zip)) return { ok: true, location: { zip } };
+  const country = nonEmpty(body?.country);
+  if (country !== undefined && LEGACY_COUNTRY.test(country)) return { ok: true, location: { country } };
+  return { ok: true, location: null };
 }
 
 const DOB_DETAIL_MESSAGE: Record<string, string> = {
@@ -107,12 +135,18 @@ export function gradeErrorResponse(error: GradeResolutionError) {
   });
 }
 
-export type SchoolingModeInput = { ok: true; value: string | null } | { ok: false };
+export type SchoolingModeInput = { ok: true; value: string | null; stored: string | null } | { ok: false };
 
-/** The closed vocabulary the education-context section and identity-svc use. */
+/**
+ * The closed vocabulary the education-context section and identity-svc use.
+ * `value` is what is forwarded; `stored` is what the web keeps, which, as in
+ * identity-svc, is null for `unknown` (an answer that says nothing yet).
+ */
 export function parseSchoolingMode(raw: unknown): SchoolingModeInput {
-  if (raw === undefined || raw === null || raw === "") return { ok: true, value: null };
-  if (typeof raw === "string" && (EDUCATION_SCHOOLING_MODES as readonly string[]).includes(raw)) return { ok: true, value: raw };
+  if (raw === undefined || raw === null || raw === "") return { ok: true, value: null, stored: null };
+  if (typeof raw === "string" && (EDUCATION_SCHOOLING_MODES as readonly string[]).includes(raw)) {
+    return { ok: true, value: raw, stored: raw === "unknown" ? null : raw };
+  }
   return { ok: false };
 }
 

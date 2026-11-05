@@ -140,10 +140,29 @@ describe("local store (identity-svc not configured)", () => {
     expect((await post({ firstName: "Ada", grade: "4", schoolingMode: "boarding" })).json.error).toMatchObject({ code: "INVALID_SCHOOLING_MODE", retryable: false });
   });
 
-  it("a malformed ZIP → 400 INVALID_LOCATION", async () => {
+  it("an explicit location is strict: a malformed ZIP or a wrong shape → 400 INVALID_LOCATION", async () => {
+    const badZip = await post({ firstName: "Ada", dateOfBirth: "2020-03-10", location: { zip: "9021" } });
+    expect(badZip.status).toBe(400);
+    expect(badZip.json.error).toMatchObject({ code: "INVALID_LOCATION", detail: "zip_format", retryable: false });
+    const badShape = await post({ firstName: "Ada", dateOfBirth: "2020-03-10", location: { zip: 90210 } });
+    expect(badShape.status).toBe(400);
+    expect(badShape.json.error).toMatchObject({ code: "INVALID_LOCATION", detail: "location_shape", retryable: false });
+    expect(await rowsFor(actor.tenantId)).toHaveLength(0);
+  });
+
+  it("the form's legacy zipCode is used only when it is a ZIP (as identity-svc reads it), otherwise ignored", async () => {
     const res = await post({ firstName: "Ada", dateOfBirth: "2020-03-10", zipCode: "9021" });
-    expect(res.status).toBe(400);
-    expect(res.json.error).toMatchObject({ code: "INVALID_LOCATION", detail: "zip_format", retryable: false });
+    expect(res.status).toBe(200);
+    expect(res.json.data).toMatchObject({ gradeLevel: "Grade 1", gradeSource: "suggested_auto", needsGradeConfirmation: true });
+    const [row] = await rowsFor(actor.tenantId);
+    expect(row.postalCode).toBeNull();
+  });
+
+  it("schoolingMode unknown is accepted and stored as null, as identity-svc stores it", async () => {
+    const res = await post({ firstName: "Ada", grade: "2", schoolingMode: "unknown" });
+    expect(res.status).toBe(200);
+    const [row] = await rowsFor(actor.tenantId);
+    expect(row.schoolingMode).toBeNull();
   });
 
   it("a name, a date of birth and a ZIP choose the grade automatically and store the calendar date unchanged", async () => {
@@ -261,6 +280,29 @@ describe("identity-svc store", () => {
     expect(res.status).toBe(400);
     expect(res.json.error).toMatchObject({ code: "INVALID_DATE_OF_BIRTH", detail: "too_old", retryable: false });
     expect(await rowsFor(actor.tenantId)).toHaveLength(0);
+  });
+
+  it.each([
+    ["GRADE_RANGE_NOT_ACCEPTED", "preK_k"],
+    ["INVALID_LOCATION", "location_shape"],
+    ["INVALID_LOCATION", "country_format"],
+    ["INVALID_GRADE", undefined],
+    ["INVALID_SCHOOLING_MODE", undefined],
+  ])("identity-svc 400 %s (detail %s) passes through, non-retryable", async (code, detail) => {
+    stubIdentity(() => json(400, { code, error: "refused", ...(detail ? { detail } : {}), retryable: false }));
+    const res = await post({ firstName: "Ada", grade: "3", schoolingMode: "hybrid" });
+    expect(res.status).toBe(400);
+    expect(res.json.error).toMatchObject({ code, retryable: false, ...(detail ? { detail } : {}) });
+    if (!detail) expect(res.json.error).not.toHaveProperty("detail");
+  });
+
+  it("forwards schoolingMode unknown to identity-svc (it stores NULL) and keeps NULL locally", async () => {
+    const id = "33333333-3333-4333-8333-333333333333";
+    stubIdentity(() => json(201, { learner: { id, name: "Ada", gradeLevel: "Grade 2" }, requiresParentConsent: true }));
+    await post({ firstName: "Ada", grade: "2", schoolingMode: "unknown" });
+    expect(JSON.parse(String(calls[0].init?.body))).toMatchObject({ schoolingMode: "unknown", gradeLevel: "Grade 2" });
+    const [row] = await db.select().from(schema.learners).where(eq(schema.learners.id, id));
+    expect(row.schoolingMode).toBeNull();
   });
 
   it.each([
