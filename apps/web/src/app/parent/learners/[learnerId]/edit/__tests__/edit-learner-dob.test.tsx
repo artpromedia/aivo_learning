@@ -70,7 +70,7 @@ describe("edit learner — date of birth and grade", () => {
   it("prefills the exact grade and saves name and grade without a date when none is entered", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
     await flush();
-    expect(view.container.textContent).toContain("Add a date of birth so we can suggest the right grade.");
+    expect(view.container.textContent).toContain("Add the date of birth so we can suggest the right grade and apply age-based protections.");
     expect(q('[data-testid="exact-grade-4"]')?.getAttribute("aria-pressed")).toBe("true");
     await act(async () => save().click());
     expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 4" });

@@ -627,7 +627,7 @@ export function TutorStage() {
           testID="lesson-placement-deferred"
           style={{ fontSize: 14, color: C.ink2, fontFamily: FONT.adultBold, paddingHorizontal: 16, paddingTop: 8 }}
         >
-          {t("placementDeferred")}
+          {t("placementDeferred.note")}
         </Text>
       ) : null}
       {/* Curriculum transparency ("Why this lesson?"): reads the run's REAL

@@ -5645,7 +5645,7 @@
       "preparationReady": "This lesson is available",
       "preparationFailed": "We couldn't prepare this lesson",
       "preparationOutdated": "This lesson's setup needs an update",
-      "placementDeferred": "Starting at your grade for now — we’ll find your just-right level later"
+      "placementDeferred": "Starting at your grade for now. We’ll find your just-right level later"
     },
     "topicIntake": {
       "title": "What do you want to learn?",

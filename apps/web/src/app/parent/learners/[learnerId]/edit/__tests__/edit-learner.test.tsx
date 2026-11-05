@@ -11,9 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl, messagesFor, WEB_LOCALES, type IntlRender } from "@/test/render-with-intl";
 
 const getLearner = vi.fn();
+const getParentOnboardingContext = vi.fn();
+const suggestLearnerGrade = vi.fn();
 const updateLearner = vi.fn();
 vi.mock("@/lib/api", () => ({
   getLearner: (...a: unknown[]) => getLearner(...a),
+  getParentOnboardingContext: (...a: unknown[]) => getParentOnboardingContext(...a),
+  suggestLearnerGrade: (...a: unknown[]) => suggestLearnerGrade(...a),
   updateLearner: (...a: unknown[]) => updateLearner(...a),
 }));
 const push = vi.fn();
@@ -37,6 +41,15 @@ const typeInto = async (sel: string, value: string) => {
     setter.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
+};
+const typeDob = async (day: string, month: string, year: string) => {
+  await typeInto("#edit-dob-day", day);
+  const select = q("#edit-dob-month") as HTMLSelectElement;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, month);
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await typeInto("#edit-dob-year", year);
 };
 const saveButton = () =>
   Array.from(view!.container.querySelectorAll("button")).find((b) => /Save/i.test(b.textContent ?? "")) as HTMLButtonElement;
@@ -65,6 +78,10 @@ beforeEach(() => {
   push.mockReset();
   getLearner.mockReset();
   getLearner.mockResolvedValue(learner());
+  getParentOnboardingContext.mockReset();
+  getParentOnboardingContext.mockResolvedValue({ status: "success", data: { learners: [] } });
+  suggestLearnerGrade.mockReset();
+  suggestLearnerGrade.mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "offline" } });
   updateLearner.mockReset();
   updateLearner.mockResolvedValue({ status: "success", data: { success: true } });
 });
@@ -76,21 +93,21 @@ afterEach(() => {
 describe("child settings edit — date of birth and exact grade", () => {
   it("offers all 14 exact grades, prefilled from the stored spelling, and no band codes", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
-    const chips = view.container.querySelectorAll('[data-testid^="edit-grade-"]');
+    const chips = view.container.querySelectorAll('[data-testid^="exact-grade-"]:not([data-testid="exact-grade-grid"])');
     expect(chips).toHaveLength(14);
-    expect(q('[data-testid="edit-grade-2"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(q('[data-testid="exact-grade-2"]')?.getAttribute("aria-pressed")).toBe("true");
     expect(view.container.textContent).not.toContain("K–2");
     expect(view.intlErrors).toEqual([]);
   });
 
   it("sends the new date of birth and the exact grade through updateLearner", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
-    await typeInto("#edit-dob", "2019-04-12");
-    await click(q('[data-testid="edit-grade-3"]'));
+    await typeDob("12", "4", "2019");
+    await click(q('[data-testid="exact-grade-3"]'));
     await click(saveButton());
     expect(updateLearner).toHaveBeenCalledWith("l-1", {
       name: "Maya",
-      gradeLevel: "3",
+      gradeLevel: "Grade 3",
       dateOfBirth: "2019-04-12",
     });
     expect(push).toHaveBeenCalledWith("/parent/learners/l-1");
@@ -99,7 +116,7 @@ describe("child settings edit — date of birth and exact grade", () => {
   it("leaves the date out when the field was not touched", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
     await click(saveButton());
-    expect(updateLearner).toHaveBeenCalledWith("l-1", { name: "Maya", gradeLevel: "2" });
+    expect(updateLearner).toHaveBeenCalledWith("l-1", { name: "Maya", gradeLevel: "Grade 2" });
   });
 
   it("asks for the date of birth when it is missing, and shows the grade-confirmation hint", async () => {
@@ -107,7 +124,7 @@ describe("child settings edit — date of birth and exact grade", () => {
     view = await renderWithIntl(<EditLearnerPage />);
     expect(view.container.textContent).toContain("Add the date of birth");
     expect(q('[data-testid="edit-grade-confirm-hint"]')).not.toBeNull();
-    expect(q('[data-testid="edit-grade-K"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(q('[data-testid="exact-grade-K"]')?.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("maps an INVALID_DATE_OF_BIRTH refusal to the date error, not the generic one", async () => {
@@ -116,21 +133,19 @@ describe("child settings edit — date of birth and exact grade", () => {
       error: { code: "INVALID_DATE_OF_BIRTH", message: "bad date", retryable: false },
     });
     view = await renderWithIntl(<EditLearnerPage />);
-    await typeInto("#edit-dob", "2019-04-12");
+    await typeDob("12", "4", "2019");
     await click(saveButton());
-    expect(view.container.textContent).toContain("date of birth was not accepted");
+    expect(q("#edit-dob-error")?.textContent).toBe("Check the date. It should be a real day in the past.");
+    expect(q("#edit-dob-day")?.getAttribute("aria-invalid")).toBe("true");
     expect(push).not.toHaveBeenCalled();
   });
 
   it("refuses a future date client-side with the shared rule", async () => {
     view = await renderWithIntl(<EditLearnerPage />);
-    await typeInto("#edit-dob", "2031-01-01");
-    await act(async () => {
-      q("#edit-dob")!.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
-    });
+    await typeDob("1", "1", "2031");
     expect(saveButton().disabled).toBe(true);
     expect(updateLearner).not.toHaveBeenCalled();
-    expect(view.container.textContent).toContain("can’t be in the future");
+    expect(q("#edit-dob-error")?.textContent).toBe("Check the date. It should be a real day in the past.");
   });
 
   it.each(WEB_LOCALES)("renders with no missing copy in %s", async (locale) => {
