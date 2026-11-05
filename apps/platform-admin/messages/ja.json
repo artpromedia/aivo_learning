@@ -1790,13 +1790,7 @@
         "delivered": "配信サービスがメールの引き渡しを確認しました。",
         "failed": "メールの送信に失敗しました（{reason}）。アカウントの変更自体は保存されています。",
         "retry": "オペレーターの行から招待を再送信できます。",
-        "unknownReason": "理由の記載なし",
-        "reasons": {
-          "timeout": "メールサービスがタイムアウトしました",
-          "unreachable": "メールサービスに接続できませんでした",
-          "providerNotConfigured": "この環境ではメール配信が設定されていません",
-          "providerError": "メールサービスがエラーを返しました"
-        }
+        "unknownReason": "理由の記載なし"
       },
       "sessions": {
         "revoked": "終了したアクティブなセッション: {count}。",
@@ -1804,7 +1798,13 @@
         "failed": "セッションを終了できませんでした — まだサインインしている可能性があります。"
       },
       "reference": "参照 {operationId}",
-      "dismiss": "閉じる"
+      "dismiss": "閉じる",
+      "deliveryReasons": {
+        "timeout": "メールサービスがタイムアウトしました",
+        "unreachable": "メールサービスに接続できませんでした",
+        "providerNotConfigured": "この環境ではメール配信が設定されていません",
+        "providerError": "メールサービスがエラーを返しました"
+      }
     },
     "row": {
       "privilegedSeat": "特権シート — ID サービスの許可がある場合のみ変更できます。"

@@ -299,7 +299,7 @@ function deliveryReasonLabel(reason: string | null, t: (key: string) => string):
   const key = reason
     ? DELIVERY_REASON_KEYS[reason] ?? (reason.startsWith("comms_http_") ? "providerError" : null)
     : null;
-  return key ? t(`receipt.delivery.reasons.${key}`) : t("receipt.delivery.unknownReason");
+  return key ? t(`receipt.deliveryReasons.${key}`) : t("receipt.delivery.unknownReason");
 }
 
 export function ReceiptPanel({

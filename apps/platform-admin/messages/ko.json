@@ -1790,13 +1790,7 @@
         "delivered": "전송 서비스에서 이메일 전달을 확인했습니다.",
         "failed": "이메일 실패({reason}). 계정 변경 자체는 저장되었습니다.",
         "retry": "운영자 행에서 초대를 다시 보낼 수 있습니다.",
-        "unknownReason": "사유 없음",
-        "reasons": {
-          "timeout": "메일 서비스가 시간 초과되었습니다",
-          "unreachable": "메일 서비스에 연결할 수 없습니다",
-          "providerNotConfigured": "이 환경에는 메일 발송이 구성되어 있지 않습니다",
-          "providerError": "메일 서비스가 오류를 보고했습니다"
-        }
+        "unknownReason": "사유 없음"
       },
       "sessions": {
         "revoked": "종료된 활성 세션: {count}.",
@@ -1804,7 +1798,13 @@
         "failed": "세션을 종료하지 못했습니다 — 아직 로그인되어 있을 수 있습니다."
       },
       "reference": "참조 {operationId}",
-      "dismiss": "닫기"
+      "dismiss": "닫기",
+      "deliveryReasons": {
+        "timeout": "메일 서비스가 시간 초과되었습니다",
+        "unreachable": "메일 서비스에 연결할 수 없습니다",
+        "providerNotConfigured": "이 환경에는 메일 발송이 구성되어 있지 않습니다",
+        "providerError": "메일 서비스가 오류를 보고했습니다"
+      }
     },
     "row": {
       "privilegedSeat": "권한 좌석 — ID 서비스의 허가가 있어야만 변경할 수 있습니다."

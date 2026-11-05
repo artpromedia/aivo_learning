@@ -1790,13 +1790,7 @@
         "delivered": "The delivery service confirmed the email was handed off.",
         "failed": "The email failed ({reason}). The account change itself was saved.",
         "retry": "You can resend the invitation from the operator’s row.",
-        "unknownReason": "no reason given",
-        "reasons": {
-          "timeout": "the email service timed out",
-          "unreachable": "the email service could not be reached",
-          "providerNotConfigured": "email delivery is not configured in this environment",
-          "providerError": "the email service reported an error"
-        }
+        "unknownReason": "no reason given"
       },
       "sessions": {
         "revoked": "Active sessions ended: {count}.",
@@ -1804,7 +1798,13 @@
         "failed": "Their sessions couldn’t be ended — they may still be signed in."
       },
       "reference": "Reference {operationId}",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "deliveryReasons": {
+        "timeout": "the email service timed out",
+        "unreachable": "the email service could not be reached",
+        "providerNotConfigured": "email delivery is not configured in this environment",
+        "providerError": "the email service reported an error"
+      }
     },
     "row": {
       "privilegedSeat": "Privileged seat — only the identity service’s grants allow changes."

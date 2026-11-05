@@ -1790,13 +1790,7 @@
         "delivered": "投递服务已确认邮件已交付。",
         "failed": "邮件发送失败（{reason}）。账户更改本身已保存。",
         "retry": "您可以在该操作员所在行重新发送邀请。",
-        "unknownReason": "未提供原因",
-        "reasons": {
-          "timeout": "邮件服务超时",
-          "unreachable": "无法连接邮件服务",
-          "providerNotConfigured": "此环境未配置邮件发送",
-          "providerError": "邮件服务返回了错误"
-        }
+        "unknownReason": "未提供原因"
       },
       "sessions": {
         "revoked": "已结束的活动会话：{count}。",
@@ -1804,7 +1798,13 @@
         "failed": "无法结束其会话——对方可能仍处于登录状态。"
       },
       "reference": "引用 {operationId}",
-      "dismiss": "关闭"
+      "dismiss": "关闭",
+      "deliveryReasons": {
+        "timeout": "邮件服务超时",
+        "unreachable": "无法连接邮件服务",
+        "providerNotConfigured": "此环境未配置邮件发送",
+        "providerError": "邮件服务返回了错误"
+      }
     },
     "row": {
       "privilegedSeat": "特权席位——仅身份服务授予的权限可进行更改。"

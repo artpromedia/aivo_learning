@@ -1790,13 +1790,7 @@
         "delivered": "Le service de distribution a confirmé la transmission de l’e-mail.",
         "failed": "L’e-mail a échoué ({reason}). La modification du compte a bien été enregistrée.",
         "retry": "Vous pouvez renvoyer l’invitation depuis la ligne de l’opérateur.",
-        "unknownReason": "aucun motif indiqué",
-        "reasons": {
-          "timeout": "le service d'e-mail n'a pas répondu à temps",
-          "unreachable": "le service d'e-mail est injoignable",
-          "providerNotConfigured": "l'envoi d'e-mails n'est pas configuré dans cet environnement",
-          "providerError": "le service d'e-mail a signalé une erreur"
-        }
+        "unknownReason": "aucun motif indiqué"
       },
       "sessions": {
         "revoked": "Sessions actives fermées : {count}.",
@@ -1804,7 +1798,13 @@
         "failed": "Ses sessions n’ont pas pu être fermées — il est peut-être encore connecté."
       },
       "reference": "Référence {operationId}",
-      "dismiss": "Masquer"
+      "dismiss": "Masquer",
+      "deliveryReasons": {
+        "timeout": "le service d'e-mail n'a pas répondu à temps",
+        "unreachable": "le service d'e-mail est injoignable",
+        "providerNotConfigured": "l'envoi d'e-mails n'est pas configuré dans cet environnement",
+        "providerError": "le service d'e-mail a signalé une erreur"
+      }
     },
     "row": {
       "privilegedSeat": "Siège privilégié — seules les autorisations du service d’identité permettent des changements."

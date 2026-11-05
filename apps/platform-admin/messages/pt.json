@@ -1790,13 +1790,7 @@
         "delivered": "O serviço de entrega confirmou o envio do e-mail.",
         "failed": "O e-mail falhou ({reason}). A alteração da conta em si foi salva.",
         "retry": "Você pode reenviar o convite pela linha do operador.",
-        "unknownReason": "nenhum motivo informado",
-        "reasons": {
-          "timeout": "o serviço de e-mail excedeu o tempo limite",
-          "unreachable": "não foi possível contatar o serviço de e-mail",
-          "providerNotConfigured": "o envio de e-mail não está configurado neste ambiente",
-          "providerError": "o serviço de e-mail retornou um erro"
-        }
+        "unknownReason": "nenhum motivo informado"
       },
       "sessions": {
         "revoked": "Sessões ativas encerradas: {count}.",
@@ -1804,7 +1798,13 @@
         "failed": "Não foi possível encerrar as sessões — ele ainda pode estar conectado."
       },
       "reference": "Referência {operationId}",
-      "dismiss": "Dispensar"
+      "dismiss": "Dispensar",
+      "deliveryReasons": {
+        "timeout": "o serviço de e-mail excedeu o tempo limite",
+        "unreachable": "não foi possível contatar o serviço de e-mail",
+        "providerNotConfigured": "o envio de e-mail não está configurado neste ambiente",
+        "providerError": "o serviço de e-mail retornou um erro"
+      }
     },
     "row": {
       "privilegedSeat": "Assento privilegiado — só as permissões do serviço de identidade permitem alterações."

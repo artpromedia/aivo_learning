@@ -1790,13 +1790,7 @@
         "delivered": "El servicio de entrega confirmó el envío del correo.",
         "failed": "Falló el correo ({reason}). El cambio de cuenta sí se guardó.",
         "retry": "Puedes reenviar la invitación desde la fila del operador.",
-        "unknownReason": "sin motivo indicado",
-        "reasons": {
-          "timeout": "el servicio de correo agotó el tiempo de espera",
-          "unreachable": "no se pudo contactar con el servicio de correo",
-          "providerNotConfigured": "el envío de correo no está configurado en este entorno",
-          "providerError": "el servicio de correo devolvió un error"
-        }
+        "unknownReason": "sin motivo indicado"
       },
       "sessions": {
         "revoked": "Sesiones activas cerradas: {count}.",
@@ -1804,7 +1798,13 @@
         "failed": "No se pudieron cerrar sus sesiones: puede que siga conectado."
       },
       "reference": "Referencia {operationId}",
-      "dismiss": "Descartar"
+      "dismiss": "Descartar",
+      "deliveryReasons": {
+        "timeout": "el servicio de correo agotó el tiempo de espera",
+        "unreachable": "no se pudo contactar con el servicio de correo",
+        "providerNotConfigured": "el envío de correo no está configurado en este entorno",
+        "providerError": "el servicio de correo devolvió un error"
+      }
     },
     "row": {
       "privilegedSeat": "Puesto privilegiado: solo los permisos del servicio de identidad permiten cambios."

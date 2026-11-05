@@ -1790,13 +1790,7 @@
         "delivered": "Der Zustelldienst hat die Übergabe der E-Mail bestätigt.",
         "failed": "Die E-Mail ist fehlgeschlagen ({reason}). Die Kontoänderung selbst wurde gespeichert.",
         "retry": "Sie können die Einladung in der Zeile des Operators erneut senden.",
-        "unknownReason": "keine Begründung angegeben",
-        "reasons": {
-          "timeout": "der E-Mail-Dienst hat das Zeitlimit überschritten",
-          "unreachable": "der E-Mail-Dienst war nicht erreichbar",
-          "providerNotConfigured": "der E-Mail-Versand ist in dieser Umgebung nicht konfiguriert",
-          "providerError": "der E-Mail-Dienst hat einen Fehler gemeldet"
-        }
+        "unknownReason": "keine Begründung angegeben"
       },
       "sessions": {
         "revoked": "Beendete aktive Sitzungen: {count}.",
@@ -1804,7 +1798,13 @@
         "failed": "Die Sitzungen konnten nicht beendet werden – der Operator ist eventuell noch angemeldet."
       },
       "reference": "Referenz {operationId}",
-      "dismiss": "Ausblenden"
+      "dismiss": "Ausblenden",
+      "deliveryReasons": {
+        "timeout": "der E-Mail-Dienst hat das Zeitlimit überschritten",
+        "unreachable": "der E-Mail-Dienst war nicht erreichbar",
+        "providerNotConfigured": "der E-Mail-Versand ist in dieser Umgebung nicht konfiguriert",
+        "providerError": "der E-Mail-Dienst hat einen Fehler gemeldet"
+      }
     },
     "row": {
       "privilegedSeat": "Privilegierter Platz – nur Freigaben des Identitätsdienstes erlauben Änderungen."
