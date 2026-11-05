@@ -88,7 +88,14 @@ before(async () => {
           : { response: "What do you already know about 6 groups of 7?", model: "aivo-tutor", answer_withholding: { version: "answer-withholding/1", outcome: "rewrite", codes: ["expected_answer_stated"] } };
       return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
     }
-    // Brain, curriculum, recognizers and responsible-AI are unreachable here.
+    // responsible-ai-svc answers "allowed" so the reply reaches the
+    // answer-withholding layer this file pins. Since SEC-3 an unreachable
+    // evaluator withholds the reply first (fail closed), which is pinned by
+    // its own tests; it would hide the contract asserted here.
+    if (url.endsWith("/api/responsible-ai/evaluate")) {
+      return new Response(JSON.stringify({ allowed: true }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    // Brain, curriculum and recognizers are unreachable here.
     throw new Error(`unreachable in test: ${url}`);
   }) as typeof fetch;
 });
