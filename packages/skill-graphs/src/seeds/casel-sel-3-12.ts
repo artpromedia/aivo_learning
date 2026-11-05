@@ -86,6 +86,13 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Management" }],
       prerequisites: ["casel.sa.strengths.6"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "self-management",
+      universeRefs: ["u.social.aivo.self-management.7.two-week-habit-data"],
+      evidenceStatements: [
+        "Tracks one chosen habit for two weeks with a simple count or checklist",
+        "Reads the tracked numbers at the end of each week and keeps or adjusts one step of the plan",
+      ],
     },
     {
       id: "casel.sm.stress.10",

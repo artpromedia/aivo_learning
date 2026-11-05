@@ -169,3 +169,123 @@ appended to `k12w1-sel-k-8`.
 | `aivo.sel.5.compare-without-ranking` | social-awareness.5.compare-without-ranking | 5 | social-awareness | 3.compare-setting-rules | describes two ways of one everyday practice from synthetic cards; keeps it rank-free | synthetic scenarios, no named cultures, no stereotypes |
 | `aivo.sel.5.intent-vs-impact` | social-awareness.5.intent-vs-impact | 5 | social-awareness | 3.state-both-sides | labels intent and impact separately; picks move that tends the impact | |
 | `aivo.sel.5.spot-unfair-generalization` | social-awareness.5.spot-unfair-generalization | 5 | social-awareness | 4.spot-exclusion | points out whole-group claim; names who it leaves out | |
+
+## Grades 6-8
+
+Scope: the 45 social universe entries with grade 6, 7 or 8. 1 existing
+skill completed by meaning (annotation fields only); 44 new draft skills
+appended to `k12w1-sel-k-8`, completing the wave.
+
+### Adoption decisions
+
+| entry | existing skill | decision | reason |
+|---|---|---|---|
+| `u.social.aivo.self-management.7.two-week-habit-data` | `casel.sm.goals.7` | adopt | "Set a goal, break it into steps, and track my progress" ("Set and pursue goals") honestly includes tracking a habit with simple data and adjusting the pursuit. |
+| `u.social.aivo.social-awareness.8.counter-a-stereotype` | `casel.soa.diversity.8` | NOT adopted | The attested description reaches "notice when bias is at play"; the entry also requires describing a counter-move, which is the grade-8 deepening. Widening the attested skill's evidence would exceed its reviewed scope, so the entry got the new skill `aivo.sel.8.counter-a-stereotype` instead. |
+| all other 6-8 rows (43) | (various candidates) | new skill | `casel.sa.strengths.6` was the suggested candidate for most grade-6 rows and teaches none of them (values, stress analysis, group norms, exit plans…); likewise `casel.rs.conflict.7` resolves OWN disagreements and does not teach third-party mediation (`aivo.sel.7.mediate-peer-dispute`). |
+
+### Skills completed in existing graphs — annotation fields only
+
+| skill id | universe entries | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `casel.sm.goals.7` | `…self-management.7.two-week-habit-data` | 7 | self-management | casel.sa.strengths.6 | tracks one habit two weeks with count/checklist; reads numbers weekly, keeps or adjusts a step | |
+
+### New draft skills — expansion graph `k12w1-sel-k-8` (status draft, v0.1.0)
+
+| skill id | universe entry | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `aivo.sel.6.cool-down-group-chat` | relationship-skills.6.cool-down-group-chat | 6 | relationship-skills | 5.intent-vs-impact | picks fitting cool-down move for synthetic transcript; writes meaning-check message | |
+| `aivo.sel.6.openers-and-followups` | relationship-skills.6.openers-and-followups | 6 | relationship-skills | 3.agreed-listening-signal | opener + ≥2 connected follow-ups (speech/typing/AAC); picks connected follow-up | |
+| `aivo.sel.6.refuse-and-stay-friends` | relationship-skills.6.refuse-and-stay-friends | 6 | relationship-skills | 4.friendship-checkin | declines with reason + alternative; sorts refusals keeps/damages | |
+| `aivo.sel.6.check-before-sharing` | responsible-decision-making.6.check-before-sharing | 6 | responsible-decision-making | 4.block-report-tell | two-question source test before sharing; sorts share/check/don't | |
+| `aivo.sel.6.group-decision-method` | responsible-decision-making.6.group-decision-method | 6 | responsible-decision-making | 5.score-options-criteria | agrees method first and follows it; accepts result or uses agreed channel | |
+| `aivo.sel.6.plan-exit-moves` | responsible-decision-making.6.plan-exit-moves | 6 | responsible-decision-making | 4.pressure-decision-steps | exit line + backup per risky-offer scenario; rehearses one exit | scenarios synthetic (dare, vaping, shoplifting as named by the universe entry) |
+| `aivo.sel.6.choose-personal-values` | self-awareness.6.choose-personal-values | 6 | self-awareness | 5.strengths-profile-page | three values from deck, own-words meaning; links one to a neutral real choice | |
+| `aivo.sel.6.four-part-stress-story` | self-awareness.6.four-part-stress-story | 6 | self-awareness | 4.think-feel-do-triangle | maps learner-CHOSEN stress moment onto 4 parts; finds the pivot part | learner picks the moment — no required disclosure |
+| `aivo.sel.6.identity-profile` | self-awareness.6.identity-profile | 6 | self-awareness | 5.strengths-profile-page | profile of interests/background/communication style; learner controls sharing | learner decides what is shared with whom |
+| `aivo.sel.6.plan-week-downtime` | self-management.6.plan-week-downtime | 6 | self-management | 3.split-assignment-dates | calendar with daily protected downtime; adjusts without deleting all downtime | |
+| `aivo.sel.6.rate-stress-technique` | self-management.6.rate-stress-technique | 6 | self-management | 5.pre-test-routine | technique before stressor; before/after rating drives keep-or-swap | |
+| `aivo.sel.6.self-requested-break` | self-management.6.self-requested-break | 6 | self-management | 3.try-strategy-first | starts break on agreed signal unprompted; returns in window | |
+| `aivo.sel.6.list-group-norms` | social-awareness.6.list-group-norms | 6 | social-awareness | 4.find-hidden-expectations | ≥3 unwritten norms after one observed session; flags easiest-to-miss norm | |
+| `aivo.sel.6.name-pressure-moves` | social-awareness.6.name-pressure-moves | 6 | social-awareness | 4.pressure-decision-steps | labels pressure tactics in scripted scene; matches counters | cross-competency prereq (walking pressure scenarios feeds tactic analysis) |
+| `aivo.sel.6.three-viewpoint-analysis` | social-awareness.6.three-viewpoint-analysis | 6 | social-awareness | 3.state-both-sides, 5.intent-vs-impact | two participants + bystander: saw/wanted/felt; bystander-only detail | |
+| `aivo.sel.7.keep-distant-friendship` | relationship-skills.7.keep-distant-friendship | 7 | relationship-skills | 4.friendship-checkin | contact plan with channel + rhythm; drafts first post-change check-in | |
+| `aivo.sel.7.mediate-peer-dispute` | relationship-skills.7.mediate-peer-dispute | 7 | relationship-skills | 6.three-viewpoint-analysis | runs mediation steps as neutral third party; restates to each side's satisfaction | distinct from attested `casel.rs.conflict.7` (own conflicts) |
+| `aivo.sel.7.pick-the-channel` | relationship-skills.7.pick-the-channel | 7 | relationship-skills | 6.cool-down-group-chat | picks channel per hard-talk scenario and defends it; plans opening line | |
+| `aivo.sel.7.loyalty-versus-rules` | responsible-decision-making.7.loyalty-versus-rules | 7 | responsible-decision-making | 5.fairness-check | decides synthetic dilemma, states values/outcomes; answers one challenge | |
+| `aivo.sel.7.short-vs-long-term` | responsible-decision-making.7.short-vs-long-term | 7 | responsible-decision-making | 5.score-options-criteria | now/later grid ≥2 each side; names the outweighing consequence | |
+| `aivo.sel.7.spot-skew-and-delay` | responsible-decision-making.7.spot-skew-and-delay | 7 | responsible-decision-making | 6.name-pressure-moves | names skewing force; applies delay tactic with revised decision point | |
+| `aivo.sel.7.feeling-shaped-decision` | self-awareness.7.feeling-shaped-decision | 7 | self-awareness | 6.four-part-stress-story | traces neutral own decision to its feeling; counterfactual version | |
+| `aivo.sel.7.rank-top-stressors` | self-awareness.7.rank-top-stressors | 7 | self-awareness | 5.week-feelings-log | ranks logged stressors; marks changeable vs not + one action | |
+| `aivo.sel.7.rewrite-fixed-statement` | self-awareness.7.rewrite-fixed-statement | 7 | self-awareness | 5.sort-self-talk | rewrites fixed ability claim into evidence-based one; attaches real evidence | |
+| `aivo.sel.7.counter-procrastination` | self-management.7.counter-procrastination | 7 | self-management | 5.if-then-trigger-plan | describes own stall pattern; five-minute starter / self-chosen sprint at own pace | "sprint" is self-chosen work chunking, not assessment speed (see flags) |
+| `aivo.sel.7.exit-and-return` | self-management.7.exit-and-return | 7 | self-management | 6.self-requested-break | exits heated moment with planned line/signal; returns regulated and restarts | |
+| `aivo.sel.7.include-communication-styles` | social-awareness.7.include-communication-styles | 7 | social-awareness | 4.adapt-game-rules | describes styles (speech/writing/AAC/signing) rank-free; one include move per style | |
+| `aivo.sel.7.steelman-restate` | social-awareness.7.steelman-restate | 7 | social-awareness | 6.three-viewpoint-analysis | restates opposed opinion to holder's satisfaction; no loaded words/straw-manning | |
+| `aivo.sel.7.two-tone-rewrite` | social-awareness.7.two-tone-rewrite | 7 | social-awareness | 5.intent-vs-impact | same message in two tones; predicts each landing, names the difference | |
+| `aivo.sel.8.raise-missed-work` | relationship-skills.8.raise-missed-work | 8 | relationship-skills | 5.keep-change-feedback, 7.pick-the-channel | raises missed work directly per team norm; escalates only after | |
+| `aivo.sel.8.sort-relationship-patterns` | relationship-skills.8.sort-relationship-patterns | 8 | relationship-skills | 6.name-pressure-moves | sorts synthetic relationships healthy/unhealthy; highlights control behaviors | scenarios synthetic |
+| `aivo.sel.8.state-and-honor-boundaries` | relationship-skills.8.state-and-honor-boundaries | 8 | relationship-skills | 6.refuse-and-stay-friends | states + holds a boundary (speech/writing/AAC); backs off from others' boundaries | |
+| `aivo.sel.8.bystander-four-d` | responsible-decision-making.8.bystander-four-d | 8 | responsible-decision-making | 5.stand-up-safely | matches direct/distract/delegate/delay to scenario safety level; scripts one move | scenarios synthetic |
+| `aivo.sel.8.data-driven-course-choice` | responsible-decision-making.8.data-driven-course-choice | 8 | responsible-decision-making | 6.plan-week-downtime, 7.short-vs-long-term | plan cites goals/workload/prereqs/recovery; defends one trade-off with data | |
+| `aivo.sel.8.digital-footprint-audit` | responsible-decision-making.8.digital-footprint-audit | 8 | responsible-decision-making | 6.check-before-sharing | audit vs who-could-read-this checklist; keep/adjust/remove with named reader | own accounts OR synthetic profile set — no forced account disclosure |
+| `aivo.sel.8.compare-feedback-selfview` | self-awareness.8.compare-feedback-selfview | 8 | self-awareness | 5.keep-change-feedback, 7.rewrite-fixed-statement | feedback items vs self-ratings; one match + one surprise with next step | |
+| `aivo.sel.8.learning-sensory-profile` | self-awareness.8.learning-sensory-profile | 8 | self-awareness | 4.name-learning-needs, 6.identity-profile | builds learning/sensory profile; per-class support list, rehearses one request | |
+| `aivo.sel.8.media-mood-tracking` | self-awareness.8.media-mood-tracking | 8 | self-awareness | 5.week-feelings-log | week of before/after mood ratings around media; one pattern + one change to test | |
+| `aivo.sel.8.commitment-audit` | self-management.8.commitment-audit | 8 | self-management | 6.plan-week-downtime | maps week of commitments vs sleep; drops/shrinks/reschedules ≥1 | |
+| `aivo.sel.8.high-pressure-plan` | self-management.8.high-pressure-plan | 8 | self-management | 6.rate-stress-technique | plan for chosen high-stakes moment; rehearses once, reports the day | |
+| `aivo.sel.8.pause-before-sending` | self-management.8.pause-before-sending | 8 | self-management | 7.exit-and-return | draft, agreed wait, then send/edit/delete; compares draft to final action | |
+| `aivo.sel.8.counter-a-stereotype` | social-awareness.8.counter-a-stereotype | 8 | social-awareness | 5.spot-unfair-generalization | identifies bias and who it costs; one concrete counter-move | see adoption table: deliberately NOT folded into `casel.soa.diversity.8` |
+| `aivo.sel.8.find-missing-voices` | social-awareness.8.find-missing-voices | 8 | social-awareness | 6.three-viewpoint-analysis | lists consulted vs not; what one missing voice would change | |
+| `aivo.sel.8.read-group-signals` | social-awareness.8.read-group-signals | 8 | social-awareness | 3.feeling-clue-checklist, 7.two-tone-rewrite | observable-signals checklist while presenting; one signal-tied adjustment | checklist uses observable behavior only — no mind-reading claims |
+
+## Open flags for the SME (whole wave)
+
+- **graph_local_entry_point** (10 skills): `validateGraph` rejects
+  cross-graph prerequisites, so skills whose true prerequisite lives in the
+  attested CASEL seed graphs carry `entryPoint: true` as a graph-scoped
+  marker with a code comment, not a claim that a learner needs nothing
+  first. In `k12w1-sel-k-8`: `aivo.sel.k.sort-situation-feelings`,
+  `k.ask-break-with-card`, `k.choose-helping-action`,
+  `1.split-partner-task`, `1.explain-class-rule`, `1.wider-feeling-words`,
+  `1.decode-common-gestures`. In completed existing graphs:
+  `casel.g1.self_awareness.body_clues` (true prereq in `casel-sel-k2`),
+  `casel.sa.feelings.3` (true prereqs in `casel-sel-k2`/`sel-k12-depth`).
+  `casel.k2.self_awareness.feelings` is a deliberate K strand opener, not
+  graph-local. Cross-graph sequencing is noted here so a future graph
+  merge or cross-graph edge mechanism can restore it.
+- **Duration-based engagement evidence** (`aivo.sel.1.ten-minute-work-block`,
+  `aivo.sel.3.focus-tool-fifteen`): the minutes come from the universe
+  descriptors and measure sustained engagement with planned breaks and
+  visual timers — they are NOT speed or fluency pressure. An SME should
+  confirm this framing, and that the durations suit learners whose
+  regulation profiles need shorter blocks (the skills tolerate adapted
+  block lengths).
+- **"Timed sprint" in `aivo.sel.7.counter-procrastination`**: the universe
+  descriptor names a timed sprint; the evidence frames it as a self-chosen
+  work-chunking tactic at the learner's own pace, never an assessment
+  timer. SME to confirm.
+- **No trauma disclosure**: every evidence statement that references the
+  learner's own life is bounded to neutral school moments, learner-chosen
+  examples, or synthetic scenarios (`feeling-when-frame`,
+  `four-part-stress-story`, `week-feelings-log`, `media-mood-tracking`,
+  `digital-footprint-audit` offer synthetic alternatives or learner
+  choice). SME to confirm the boundaries hold in item writing (K12-3).
+- **Sensitive-topic entries authored as given**: the universe descriptors
+  for `plan-exit-moves` (vaping, shoplifting), `sort-relationship-patterns`
+  (control behaviors) and `bystander-four-d` (harassment) name
+  risk/safeguarding content. The skills keep all scenarios synthetic and
+  behavioral; a counselor-credentialed SME should review these four
+  especially before any runtime serving beyond `scaffold`.
+- **Cross-competency prerequisites** (flagged per row above, e.g.
+  SA rating → SM strategy matching, RDM pressure steps → SOA tactic
+  naming): used only where the dependency is honest; the dominant chains
+  stay within each CASEL competency across grades.
+- **Adoption restraint**: 12 existing skills were completed by meaning;
+  every other candidate suggestion was rejected as token overlap. The two
+  deliberate near-misses worth SME eyes: `casel.soa.diversity.8` vs
+  `aivo.sel.8.counter-a-stereotype` (scope kept inside the attested
+  description), and `casel.rdm.choices.5`, `casel.soa.empathy.5`,
+  `casel.sa.strengths.6`, `casel.rs.conflict.7`, `casel.sa.identity.9`
+  (grade-9, out of wave scope) left without universeRefs because no K-8
+  entry matches their meaning at their grade.
