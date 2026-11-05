@@ -435,6 +435,12 @@ jobs:
       - name: gitleaks config self-test
         run: node --test scripts/ci/__tests__/gitleaks-config.test.mjs
 
+      # SEC-3: CloudNativePG barman WAL + base backups request server-side
+      # encryption and cannot be configured unencrypted
+      # (docs/devops/backup-encryption.md).
+      - name: Backup encryption pin (CNPG barman object store)
+        run: node --test scripts/ci/__tests__/cnpg-backup-encryption.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside

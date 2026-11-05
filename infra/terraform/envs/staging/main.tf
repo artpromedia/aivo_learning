@@ -76,6 +76,8 @@ module "postgres" {
     s3_secret_name = kubernetes_secret_v1.pg_backup_s3.metadata[0].name
     retention      = "14d"
     schedule       = "0 0 3 * * *"
+    # SEC-3: SSE for every WAL segment and base backup (docs/devops/backup-encryption.md).
+    encryption = "AES256"
   }
 
   tags = local.tags

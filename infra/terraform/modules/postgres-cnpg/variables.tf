@@ -79,6 +79,10 @@ variable "backup" {
     s3_secret_name = string
     retention      = string
     schedule       = string
+    # SEC-3: server-side encryption for barman WAL + base backups. CNPG
+    # accepts "AES256" (SSE-S3) or "aws:kms"; there is deliberately no way
+    # to turn it off. Key custody: docs/devops/backup-encryption.md.
+    encryption = optional(string, "AES256")
   })
   default = {
     enabled        = false
@@ -87,8 +91,14 @@ variable "backup" {
     s3_secret_name = ""
     retention      = "30d"
     schedule       = "0 0 2 * * *"
+    encryption     = "AES256"
   }
-  description = "Barman object-store backups to the per-env aivo-<env>-pg-backups MinIO bucket. s3_secret_name must hold ACCESS_KEY_ID / ACCESS_SECRET_KEY keys (created by the env root from module.object_storage outputs)."
+  description = "Barman object-store backups to the per-env aivo-<env>-pg-backups MinIO bucket. s3_secret_name must hold ACCESS_KEY_ID / ACCESS_SECRET_KEY keys (created by the env root from module.object_storage outputs). encryption is the server-side encryption barman requests for WAL and data (AES256 or aws:kms)."
+
+  validation {
+    condition     = contains(["AES256", "aws:kms"], var.backup.encryption)
+    error_message = "backup.encryption must be \"AES256\" or \"aws:kms\" — backups are never written unencrypted."
+  }
 }
 
 variable "tags" {
