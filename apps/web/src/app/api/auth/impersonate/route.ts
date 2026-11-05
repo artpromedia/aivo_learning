@@ -149,12 +149,13 @@ export async function POST(req: Request) {
     // An explicitly EMPTY subject bag is preserved: `[]` means "no
     // permissions" under the canonical policy, never "fall back to the role".
     ...(subjectPermissions != null ? { permissions: subjectPermissions } : {}),
+    // Identity only: the admin's token and permissions live in the restore
+    // cookie written above. Carrying a second access token here pushed the
+    // sealed cookie past the browser's 4 KB limit once tokens carry `aud`.
     impersonator: {
       userId: session.userId,
       role: session.role,
-      accessToken: session.accessToken,
       tenantId: session.tenantId,
-      ...(session.permissions != null ? { permissions: session.permissions } : {}),
     },
     impSessionId: body.session?.id,
   }, { expiresAtMost: impEndsAt });

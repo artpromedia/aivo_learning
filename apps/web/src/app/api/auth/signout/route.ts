@@ -19,9 +19,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST() {
-  const { session } = await endCurrentSession();
+  const { session, admin } = await endCurrentSession();
   const baseUrl = process.env.IDENTITY_SVC_URL;
-  const token = session?.impersonator?.accessToken ?? session?.accessToken;
+  const token = admin?.accessToken ?? session?.impersonator?.accessToken ?? session?.accessToken;
   if (baseUrl && token) {
     try {
       await fetch(`${baseUrl.replace(/\/+$/, "")}/api/auth/logout`, {

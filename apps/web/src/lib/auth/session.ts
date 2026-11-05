@@ -399,7 +399,7 @@ async function auditImpersonationExpired(admin: SessionData, subjectUserId: stri
 }
 
 /** Revoke the current cookie's session id and clear both session cookies (sign-out). */
-export async function endCurrentSession(): Promise<SessionResolution> {
+export async function endCurrentSession(): Promise<SessionResolution & { admin: SessionData | null }> {
   const resolution = await resolveSession({ verifyClerk: false });
   const store = await cookies();
   if (resolution.meta?.sid) await revokeQuietly(resolution.meta.sid);
@@ -407,7 +407,9 @@ export async function endCurrentSession(): Promise<SessionResolution> {
   if (restore?.sid) await revokeQuietly(restore.sid);
   clearCookie(store, SESSION_COOKIE);
   clearCookie(store, IMPERSONATOR_RESTORE_COOKIE);
-  return resolution;
+  // While viewing as someone, the admin's own login (and its identity-svc
+  // refresh family) is in the restore cookie, not in the session cookie.
+  return { ...resolution, admin: restore?.data?.admin ?? null };
 }
 
 /**
