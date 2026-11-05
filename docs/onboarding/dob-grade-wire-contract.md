@@ -460,9 +460,11 @@ the date and the ZIP (or country) are valid, then shows the result:
 - Adding a date to an existing child clears `needsDateOfBirth` and recomputes
   `needsGradeConfirmation`. A grade change records `suggested_confirmed`,
   `parent_selected` or `parent_override` against the date on file.
-- The existing `updateLearner` helper in `apps/web/src/lib/api/index.ts` only
-  sends `name` and `gradeLevel`. Extend it, or add a sibling, for
-  `dateOfBirth`. It does not refresh the web's local learner copy.
+- The `updateLearner` helper in `apps/web/src/lib/api/index.ts` accepts the
+  exported `LearnerProfileUpdate` type: `name`, `gradeLevel`, `dateOfBirth`
+  and `location: { zip } | { country }` (not `location.zipCode`). Web and
+  mobile learner-create retries use this same contract for corrections.
+  It does not refresh the web's local learner copy.
 
 ### One-time cards for existing children
 

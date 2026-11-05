@@ -593,6 +593,14 @@ export const recordOnboardingConfirmations = (confirmations: Array<Pick<Onboardi
   });
 export const getOnboardingConfirmations = () =>
   call<{ confirmations: OnboardingConfirmation[] }>("/api/parent/onboarding/confirmations");
+
+export interface LearnerProfileUpdate {
+  name?: string;
+  gradeLevel?: string;
+  dateOfBirth?: string;
+  location?: { zip: string } | { country: string };
+}
+
 /**
  * Edit a learner's profile. Parent-owned; identity-svc enforces ownership and
  * validates `dateOfBirth` / `gradeLevel` with the same shared rules as the
@@ -601,7 +609,7 @@ export const getOnboardingConfirmations = () =>
  * against the date on file. Note: this does not refresh the web's local
  * learner copy — callers re-read the learner or the onboarding context.
  */
-export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string; dateOfBirth?: string; location?: { zipCode?: string; country?: string } }) =>
+export const updateLearner = (id: ID, input: LearnerProfileUpdate) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(
     "identity",
     `/api/users/learners/${encodeURIComponent(id)}`,
