@@ -591,7 +591,7 @@ function Chip({ label, active, onPress, testID }: { label: string; active: boole
 }
 function Cta({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
+    <Pressable onPress={disabled ? undefined : onPress} disabled={!!disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
       <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}><Text style={s.ctaText}>{label}</Text></LinearGradient>
     </Pressable>
   );
