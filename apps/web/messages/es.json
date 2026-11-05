@@ -1003,7 +1003,8 @@
       "terms": "Acepto los <termsLink>Términos de uso</termsLink> y la <privacyLink>Política de privacidad</privacyLink>.",
       "guardianAttest": "Soy padre, madre o tutor legal, mayor de 18 años, y estoy configurando Aivo para mi familia.",
       "childDataNote": "Después te preguntaremos por tu estudiante — sus datos se quedan seguros en Aivo, nunca en tu perfil de inicio de sesión.",
-      "cta": "Continuar"
+      "cta": "Continuar",
+      "confirmFailed": "No pudimos guardar tus confirmaciones. Inténtalo de nuevo."
     },
     "context": {
       "multiTitle": "¿Cómo vas a entrar hoy?",
@@ -1238,7 +1239,7 @@
       "dobDay": "Día",
       "dobMonth": "Mes",
       "dobYear": "Año",
-      "dobDayPlaceholder": "DD",
+      "dobDayPlaceholder": "dd",
       "dobYearPlaceholder": "AAAA",
       "dobMonthPlaceholder": "Elige el mes",
       "dobWhy": "Usamos el cumpleaños de tu hijo para sugerir su grado. Se mantiene privado para tu familia.",
@@ -3625,7 +3626,8 @@
       "savedWorkBack": "Volver a las etapas",
       "savedWorkKeepSaved": "Tu trabajo está guardado.",
       "savedWorkTryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
-      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará."
+      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará.",
+      "placementDeferred": "Empecemos aquí. Más adelante encontraremos tu nivel justo."
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",

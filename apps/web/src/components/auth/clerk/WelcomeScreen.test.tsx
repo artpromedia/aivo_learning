@@ -22,6 +22,10 @@ vi.mock("next-intl", () => {
 });
 
 const push = vi.fn();
+const recordOnboardingConfirmations = vi.fn();
+vi.mock("@/lib/api", () => ({
+  recordOnboardingConfirmations: (...a: unknown[]) => recordOnboardingConfirmations(...a),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => React.createElement("a", { href }, children),
@@ -29,6 +33,7 @@ vi.mock("next/link", () => ({
 
 import { WelcomeScreen, welcomeContinueHref } from "./WelcomeScreen";
 import { SIGNUP_PLAN_STORAGE_KEY } from "@/lib/api/signupPlan";
+import { GUARDIAN_ATTESTATION_VERSION, TERMS_DOCUMENT_VERSION } from "@/lib/legal/document-versions";
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -39,8 +44,12 @@ afterEach(() => {
   root = null;
   container = null;
   push.mockReset();
+  recordOnboardingConfirmations.mockReset();
+  recordOnboardingConfirmations.mockResolvedValue({ status: "success", data: { confirmations: [] } });
   window.sessionStorage.clear();
 });
+
+recordOnboardingConfirmations.mockResolvedValue({ status: "success", data: { confirmations: [] } });
 
 async function mount(props: React.ComponentProps<typeof WelcomeScreen>) {
   container = document.createElement("div");
@@ -94,5 +103,22 @@ describe("WelcomeScreen plan handoff", () => {
     await act(async () => button.click());
     expect(push).not.toHaveBeenCalled();
     expect(container!.textContent).toContain("consentMissing");
+  });
+
+  it("records terms and guardian attestation as two separate versioned confirmations", async () => {
+    await mount({ plan: null, carriedPlan: null, maskedEmail: null });
+    await consentAndContinue();
+    expect(recordOnboardingConfirmations).toHaveBeenCalledWith([
+      { kind: "terms", documentVersion: TERMS_DOCUMENT_VERSION },
+      { kind: "guardian_attestation", documentVersion: GUARDIAN_ATTESTATION_VERSION },
+    ]);
+  });
+
+  it("stays on the page with an error when the confirmations could not be saved", async () => {
+    recordOnboardingConfirmations.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "down" } });
+    await mount({ plan: null, carriedPlan: null, maskedEmail: null });
+    await consentAndContinue();
+    expect(push).not.toHaveBeenCalled();
+    expect(container!.textContent).toContain("confirmFailed");
   });
 });

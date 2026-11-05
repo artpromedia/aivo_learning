@@ -621,6 +621,15 @@ export function TutorStage() {
       {/* Honest reduced-protection note when platform protection degraded. */}
       <FocusDegradedBanner />
       {saveNotice}
+      {session.placementDeferral ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          testID="lesson-placement-deferred"
+          style={{ fontSize: 14, color: C.ink2, fontFamily: FONT.adultBold, paddingHorizontal: 16, paddingTop: 8 }}
+        >
+          {t("placementDeferred")}
+        </Text>
+      ) : null}
       {/* Curriculum transparency ("Why this lesson?"): reads the run's REAL
           persisted provenance + the session's adaptation decision when one is
           recorded. Renders nothing until the read answers, and never for

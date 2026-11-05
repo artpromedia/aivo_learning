@@ -1003,7 +1003,8 @@
       "terms": "أوافق على <termsLink>شروط الاستخدام</termsLink> و<privacyLink>سياسة الخصوصية</privacyLink>.",
       "guardianAttest": "أنا أحد الوالدين أو وصي قانوني، عمري 18 عامًا أو أكثر، وأجهّز Aivo لعائلتي.",
       "childDataNote": "سنسألك عن المتعلّم بعد قليل — تبقى بياناته محفوظة بأمان داخل Aivo، ولا تدخل أبدًا في ملف تسجيل دخولك.",
-      "cta": "متابعة"
+      "cta": "متابعة",
+      "confirmFailed": "تعذّر حفظ تأكيداتك. يُرجى المحاولة مرة أخرى."
     },
     "context": {
       "multiTitle": "كيف ستسجّل الدخول اليوم؟",
@@ -3625,7 +3626,8 @@
       "savedWorkBack": "العودة إلى المراحل",
       "savedWorkKeepSaved": "عملك محفوظ.",
       "savedWorkTryUpdated": "عملك محفوظ. يمكنك تجربة الدرس المحدّث.",
-      "savedWorkTeacherReview": "عملك محفوظ. سيلقي معلم نظرة عليه."
+      "savedWorkTeacherReview": "عملك محفوظ. سيلقي معلم نظرة عليه.",
+      "placementDeferred": "لنبدأ من هنا. سنجد المستوى المناسب لك بعد قليل."
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",

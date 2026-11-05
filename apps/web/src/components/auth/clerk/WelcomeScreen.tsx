@@ -4,7 +4,8 @@
  * Parent bootstrap landing (design contract screen E). The server has ALREADY
  * assigned PARENT (no role UI); this screen collects the guardian attestation
  * + terms consent, shows the plan-preserved banner and the child-data note,
- * then continues into the EXISTING onboarding flow — it posts nothing new.
+ * records terms and guardian attestation as two separate versioned
+ * confirmations, then continues into the EXISTING onboarding flow.
  * States: default, plan-preserved, phone-only, consent-missing.
  */
 import * as React from "react";
@@ -17,6 +18,8 @@ import { Banner } from "./Banner";
 import { ConsentCheck } from "./ConsentCheck";
 import { FocusHeading } from "./FocusHeading";
 import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
+import { recordOnboardingConfirmations } from "@/lib/api";
+import { GUARDIAN_ATTESTATION_VERSION, TERMS_DOCUMENT_VERSION } from "@/lib/legal/document-versions";
 
 /**
  * Where Continue goes. With a carried plan the parent enters the canonical
@@ -48,13 +51,25 @@ export function WelcomeScreen({
   const [guardian, setGuardian] = React.useState(false);
   const [missing, setMissing] = React.useState(false);
   const [pending, setPending] = React.useState(false);
+  const [saveFailed, setSaveFailed] = React.useState(false);
 
-  const continueOn = () => {
+  const continueOn = async () => {
     if (!terms || !guardian) {
       setMissing(true);
       return;
     }
     setPending(true);
+    setSaveFailed(false);
+    // Legally distinct confirmations: each kind is its own versioned record.
+    const res = await recordOnboardingConfirmations([
+      { kind: "terms", documentVersion: TERMS_DOCUMENT_VERSION },
+      { kind: "guardian_attestation", documentVersion: GUARDIAN_ATTESTATION_VERSION },
+    ]);
+    if (res.status !== "success") {
+      setPending(false);
+      setSaveFailed(true);
+      return;
+    }
     // No learner/tenant/subscription is created here (canonical flows own
     // that). A carried plan also rides sessionStorage, the same fallback the
     // legacy SignupForm uses, so plan selection preselects it even if the
@@ -89,6 +104,11 @@ export function WelcomeScreen({
         )}
       </div>
 
+      {saveFailed && (
+        <Banner tone="error" className="mt-4">
+          {t("confirmFailed")}
+        </Banner>
+      )}
       {missing && (
         <Banner tone="error" className="mt-4">
           {t("consentMissing")}

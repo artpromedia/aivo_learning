@@ -56,6 +56,8 @@ export function DobGradeNative({
   // Uncontrolled text fields with a stable defaultValue: a state-bound value
   // makes iOS reorder typed digits (see .maestro/helpers/type-verified.yaml).
   const initialDob = React.useRef(dob);
+  const initialDay = initialDob.current.day;
+  const initialYear = initialDob.current.year;
   const dobRef = React.useRef(dob);
   dobRef.current = dob;
   const [monthOpen, setMonthOpen] = React.useState(false);
@@ -130,18 +132,33 @@ export function DobGradeNative({
     return (
       <View key={part} style={{ flex: part === "year" ? 1.2 : 1 }}>
         <Text style={st.small}>{label}</Text>
-        <TextInput
-          testID={`onboarding-dob-${part}`}
-          accessibilityLabel={label}
-          defaultValue={part === "day" ? initialDob.current.day : initialDob.current.year}
-          onChangeText={(v) => onDob({ ...dobRef.current, [part]: v.replace(/\D/g, "") })}
-          keyboardType="number-pad"
-          maxLength={part === "day" ? 2 : 4}
-          autoComplete={part === "day" ? "birthdate-day" : "birthdate-year"}
-          placeholder={part === "day" ? tal("dobDayPlaceholder") : tal("dobYearPlaceholder")}
-          placeholderTextColor={C.muted}
-          style={[st.input, problem && st.inputBad]}
-        />
+        {part === "day" ? (
+          <TextInput
+            testID="onboarding-dob-day"
+            defaultValue={initialDay}
+            maxLength={2}
+            autoComplete="birthdate-day"
+            placeholder={tal("dobDayPlaceholder")}
+            accessibilityLabel={label}
+            onChangeText={(v) => onDob({ ...dobRef.current, [part]: v.replace(/\D/g, "") })}
+            keyboardType="number-pad"
+            placeholderTextColor={C.muted}
+            style={[st.input, problem && st.inputBad]}
+          />
+        ) : (
+          <TextInput
+            testID="onboarding-dob-year"
+            defaultValue={initialYear}
+            maxLength={4}
+            autoComplete="birthdate-year"
+            placeholder={tal("dobYearPlaceholder")}
+            accessibilityLabel={label}
+            onChangeText={(v) => onDob({ ...dobRef.current, [part]: v.replace(/\D/g, "") })}
+            keyboardType="number-pad"
+            placeholderTextColor={C.muted}
+            style={[st.input, problem && st.inputBad]}
+          />
+        )}
       </View>
     );
   };

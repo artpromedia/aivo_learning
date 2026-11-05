@@ -1003,7 +1003,8 @@
       "terms": "J'accepte les <termsLink>Conditions d'utilisation</termsLink> et la <privacyLink>Politique de confidentialité</privacyLink>.",
       "guardianAttest": "Je suis un parent ou un tuteur légal, âgé de 18 ans ou plus, et je configure Aivo pour ma famille.",
       "childDataNote": "Nous vous poserons ensuite quelques questions sur votre élève — ses informations restent en sécurité dans Aivo, jamais dans votre profil de connexion.",
-      "cta": "Continuer"
+      "cta": "Continuer",
+      "confirmFailed": "Nous n’avons pas pu enregistrer vos confirmations. Veuillez réessayer."
     },
     "context": {
       "multiTitle": "Comment vous connectez-vous aujourd'hui ?",
@@ -3625,7 +3626,8 @@
       "savedWorkBack": "Retour aux étapes",
       "savedWorkKeepSaved": "Ton travail est sauvegardé.",
       "savedWorkTryUpdated": "Ton travail est sauvegardé. Tu peux essayer la leçon mise à jour.",
-      "savedWorkTeacherReview": "Ton travail est sauvegardé. Un enseignant va le regarder."
+      "savedWorkTeacherReview": "Ton travail est sauvegardé. Un enseignant va le regarder.",
+      "placementDeferred": "Commençons ici. Nous trouverons ton niveau idéal un peu plus tard."
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",

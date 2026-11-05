@@ -1003,7 +1003,8 @@
       "terms": "Ich akzeptiere die <termsLink>Nutzungsbedingungen</termsLink> und die <privacyLink>Datenschutzerklärung</privacyLink>.",
       "guardianAttest": "Ich bin Elternteil oder Erziehungsberechtigte:r, mindestens 18 Jahre alt, und richte Aivo für meine Familie ein.",
       "childDataNote": "Als Nächstes fragen wir nach Ihrem Kind — seine Angaben bleiben sicher in Aivo und landen nie in Ihrem Anmeldeprofil.",
-      "cta": "Weiter"
+      "cta": "Weiter",
+      "confirmFailed": "Ihre Bestätigungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
     "context": {
       "multiTitle": "Wie möchten Sie sich heute anmelden?",
@@ -3625,7 +3626,8 @@
       "savedWorkBack": "Zurück zu den Stufen",
       "savedWorkKeepSaved": "Deine Arbeit ist gespeichert.",
       "savedWorkTryUpdated": "Deine Arbeit ist gespeichert. Du kannst die aktualisierte Lektion ausprobieren.",
-      "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an."
+      "savedWorkTeacherReview": "Deine Arbeit ist gespeichert. Eine Lehrkraft schaut sie sich an.",
+      "placementDeferred": "Wir fangen hier an. Dein passendes Niveau finden wir etwas später."
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

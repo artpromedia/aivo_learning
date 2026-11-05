@@ -1207,7 +1207,8 @@
       "terms": "I agree to the <termsLink>Terms of Use</termsLink> and <privacyLink>Privacy Policy</privacyLink>.",
       "guardianAttest": "I'm a parent or legal guardian, 18 or older, setting up Aivo for my family.",
       "childDataNote": "We'll ask about your learner next — their details stay safely in Aivo, never in your sign-in profile.",
-      "cta": "Continue"
+      "cta": "Continue",
+      "confirmFailed": "We couldn’t save your confirmations. Please try again."
     },
     "context": {
       "multiTitle": "How are you signing in today?",
@@ -7352,7 +7353,8 @@
       "savedWorkBack": "Back to stages",
       "savedWorkKeepSaved": "Your work is saved.",
       "savedWorkTryUpdated": "Your work is saved. You can try the updated lesson.",
-      "savedWorkTeacherReview": "Your work is saved. A teacher will take a look."
+      "savedWorkTeacherReview": "Your work is saved. A teacher will take a look.",
+      "placementDeferred": "Let’s start here. We’ll find your just-right level a bit later."
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

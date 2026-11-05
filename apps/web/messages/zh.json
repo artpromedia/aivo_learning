@@ -1003,7 +1003,8 @@
       "terms": "我同意<termsLink>使用条款</termsLink>和<privacyLink>隐私政策</privacyLink>。",
       "guardianAttest": "我是家长或法定监护人，已年满 18 岁，正在为我的家庭设置 Aivo。",
       "childDataNote": "接下来我们会询问您的学习者的情况——这些信息会安全地保存在 Aivo 中，绝不会进入您的登录资料。",
-      "cta": "继续"
+      "cta": "继续",
+      "confirmFailed": "无法保存你的确认，请重试。"
     },
     "context": {
       "multiTitle": "您今天以什么身份登录？",
@@ -3625,7 +3626,8 @@
       "savedWorkBack": "返回阶段列表",
       "savedWorkKeepSaved": "你的学习进度已保存。",
       "savedWorkTryUpdated": "。。",
-      "savedWorkTeacherReview": "。。"
+      "savedWorkTeacherReview": "。。",
+      "placementDeferred": "我们先从这里开始。稍后再找到最适合你的水平。"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

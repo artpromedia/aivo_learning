@@ -1003,7 +1003,8 @@
       "terms": "<termsLink>利用規約</termsLink>と<privacyLink>プライバシーポリシー</privacyLink>に同意します。",
       "guardianAttest": "私は 18 歳以上の親または法的保護者であり、家族のために Aivo を設定しています。",
       "childDataNote": "次に学習者についてお伺いします — その情報は Aivo の中に安全に保管され、あなたのサインインプロフィールには入りません。",
-      "cta": "続行"
+      "cta": "続行",
+      "confirmFailed": "確認内容を保存できませんでした。もう一度お試しください。"
     },
     "context": {
       "multiTitle": "今日はどの立場でサインインしますか？",
@@ -3625,7 +3626,8 @@
       "savedWorkBack": "ステージにる",
       "savedWorkKeepSaved": "あなたのはされています。",
       "savedWorkTryUpdated": "あなたのはされています。されたレッスンをすことができます。",
-      "savedWorkTeacherReview": "あなたのはされています。がします。"
+      "savedWorkTeacherReview": "あなたのはされています。がします。",
+      "placementDeferred": "ここから始めよう。ぴったりのレベルは、あとで見つけるね。"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
