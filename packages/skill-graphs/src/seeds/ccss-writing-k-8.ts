@@ -115,6 +115,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.W.1" }],
       prerequisites: ["ccss-writing.1.W.2"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-2-1"],
+      evidenceStatements: [
+        "Writes, types, or dictates an opinion piece that names its topic or book, states an opinion, and gives supporting reasons",
+        "Joins the opinion and reasons with linking words such as because and also, and ends with a concluding sentence",
+      ],
     },
     {
       id: "ccss-writing.2.W.3",
@@ -125,6 +131,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.W.3" }],
       prerequisites: ["ccss-writing.K.W.3"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-2-3"],
+      evidenceStatements: [
+        "Writes, types, or dictates a story about one elaborated event or a short series, in the order it happened",
+        "Includes details about actions, thoughts, and feelings, uses time-order words, and closes the story",
+      ],
     },
 
     // ---- Grade 3 ----
@@ -137,6 +149,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "3.W.4" }],
       prerequisites: ["ccss-writing.2.W.1"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-3-4"],
+      evidenceStatements: [
+        "With adult guidance, produces a piece whose development and organization match the given task and purpose",
+        "Adjusts a draft's structure or level of detail when the task or intended reader changes",
+      ],
     },
 
     // ---- Grade 4 ----

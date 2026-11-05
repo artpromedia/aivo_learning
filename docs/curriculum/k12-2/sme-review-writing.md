@@ -122,3 +122,112 @@ design — no code exists and none was invented.
 - aivoScope rows (8 in K-1) carry empty `frameworkRefs` by design — no
   CCSS code exists for handwriting/typing mechanics and none was
   invented.
+
+## Grades 2-3
+
+Scope: the 71 writing universe entries with grade 2 or 3 (25 + 46).
+3 existing skills completed (annotation fields only), no parent-standard
+rows in these grades, 7 aivoScope skills, 68 new draft skills in
+`k12w1-writing-k-8`.
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-writing.2.W.1` | `u.writing.ccss.w-2-1` | 2.W.1 | 2 | opinion-argument | ccss-writing.1.W.2 | opinion + reasons, linking words (because/also), concluding sentence | attested prereq is the grade-1 INFORMATIVE skill — sequencing quirk preserved (prerequisites untouchable); noted for future graph merge |
+| `ccss-writing.2.W.3` | `u.writing.ccss.w-2-3` | 2.W.3 | 2 | narrative | ccss-writing.K.W.3 | elaborated event/series in order; actions/thoughts/feelings details, time-order words, closure | |
+| `ccss-writing.3.W.4` | `u.writing.ccss.w-3-4` | 3.W.4 | 3 | revision | ccss-writing.2.W.1 | development/organization fit task+purpose with guidance; adjusts structure when reader changes | |
+
+### New draft skills — grades 2-3 (expansion graph `k12w1-writing-k-8`)
+
+Prerequisite ids abbreviated to their tail (all in-graph). Evidence
+abbreviated.
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `aivo.writing.2.write-dictated-sentences` | `…2.write-dictated-sentences` | — | 2 | handwriting-transcription | 1 print-letters-memory, 1 space-between-words | dictated sentence legible, no model, consistent size/spacing; type/assemble alternative | aivoScope |
+| `aivo.writing.2.timed-legible-copy` | `…2.timed-legible-copy` | — | 2 | handwriting-transcription | 1 print-letters-memory, 1 space-between-words | copies paragraph in one sitting, every word readable, own pace; steady formation first-to-last line | aivoScope; **no_timed_pressure**: universe descriptor says "within a set time" — evidenced as sustained one-sitting legibility at own pace per program rules; SME to confirm framing |
+| `aivo.writing.2.type-full-sentence` | `…2.type-full-sentence` | — | 2 | handwriting-transcription | 1 type-short-words | two-handed sentence, shift-key capital; correct end-punctuation key | aivoScope |
+| `ccss-writing.2.L.1a` | `l-2-1a` | L.2.1a | 2 | sentence-construction | 1.L.1b | collective noun in sentence; matches flock→birds | |
+| `ccss-writing.2.L.1b` | `l-2-1b` | L.2.1b | 2 | sentence-construction | K.L.1c | irregular plurals (feet/children/mice); fixes 'foots' | |
+| `ccss-writing.2.L.1c` | `l-2-1c` | L.2.1c | 2 | sentence-construction | 1.L.1d | reflexive pronoun completion; me vs myself choice | |
+| `ccss-writing.2.L.1d` | `l-2-1d` | L.2.1d | 2 | sentence-construction | 1.L.1e | irregular pasts (sat/hid/told); fixes 'sitted' | |
+| `ccss-writing.2.L.1e` | `l-2-1e` | L.2.1e | 2 | sentence-construction | 1.L.1f | quick vs quickly by target word; shows which word is described | |
+| `ccss-writing.2.L.1f` | `l-2-1f` | L.2.1f | 2 | sentence-construction | 1.L.1j | expands/rearranges keeping completeness; combines + splits compounds | |
+| `ccss-writing.2.L.1` | `l-2-1` | L.2.1 | 2 | sentence-construction | 2.L.1b, 2.L.1d, 2.L.1f | irregular forms stay correct in longer sentences; finds mixed slip | umbrella integration skill |
+| `ccss-writing.2.L.2a` | `l-2-2a` | L.2.2a | 2 | sentence-construction | 1.L.2a | capitals on holidays/products/places; sorts with reason | |
+| `ccss-writing.2.L.2b` | `l-2-2b` | L.2.2b | 2 | sentence-construction | 1.L.2c | commas after greeting + closing; adds missing | |
+| `ccss-writing.2.L.2c` | `l-2-2c` | L.2.2c | 2 | sentence-construction | 1.L.1b | contractions from pairs; single-owner possessive | |
+| `ccss-writing.2.L.2d` | `l-2-2d` | L.2.2d | 2 | sentence-construction | 1.L.2d | boy→boil pattern borrowing; names source word | |
+| `ccss-writing.2.L.2e` | `l-2-2e` | L.2.2e | 2 | sentence-construction | 1.L.2d | checks attempt against dictionary/word wall; fixes to match | |
+| `ccss-writing.2.L.2` | `l-2-2` | L.2.2 | 2 | sentence-construction | 2.L.2a, 2.L.2c, 2.L.2d | applies conventions across own piece; edit pass fixes ≥2 planted slips | umbrella integration skill |
+| `ccss-writing.2.L.3a` | `l-2-3a` | L.2.3a | 2 | sentence-construction | 1.L.1j | sorts formal vs informal; picks version for setting | |
+| `ccss-writing.2.L.3` | `l-2-3` | L.2.3 | 2 | sentence-construction | 2.L.3a, 2.L.1f | same message two ways (formal/friend); picks fit for audience | umbrella integration skill |
+| `ccss-writing.2.W.2` | `w-2-2` | W.2.2 | 2 | informative | K.W.2 | opening introduces topic; facts + ≥1 definition; concluding return | new vs gr.1: introduction + definitions + development |
+| `ccss-writing.2.W.5` | `w-2-5` | W.2.5 | 2 | revision | K.W.5 | revises IDEAS after feedback, then separate convention edit, topic held | new vs K/1: editing added; works with peers; true gr.1 step (1.W.5) attested — in-graph chain leans on K.W.5 |
+| `ccss-writing.2.W.6` | `w-2-6` | W.2.6 | 2 | revision | 1.W.6 | draft→published with digital tool; shared piece with classmate | |
+| `ccss-writing.2.W.7` | `w-2-7` | W.2.7 | 2 | research | 1.W.7 | finding from several books/observations into group report; records observation | new vs gr.1: reports + science records |
+| `ccss-writing.2.W.8` | `w-2-8` | W.2.8 | 2 | research | 1.W.8 | gathers from source + experience WITHOUT step-by-step prompting; own sentences | new vs gr.1: adult scaffold removed |
+| `aivo.writing.3.home-row-typing` | `…3.home-row-typing` | — | 3 | handwriting-transcription | 2 type-full-sentence | hands on home row, returns after reaches; types home-row words eyes-on-screen, own pace | aivoScope |
+| `aivo.writing.3.join-cursive-letters` | `…3.join-cursive-letters` | — | 3 | handwriting-transcription | 1 print-letters-memory | lowercase cursive forms nameable; joins into 2-5 letter words | aivoScope |
+| `aivo.writing.3.legible-full-paragraph` | `…3.legible-full-paragraph` | — | 3 | handwriting-transcription | 2 timed-legible-copy, 2 write-dictated-sentences | peer reads own paragraph aloud without asking; consistent through, own pace | aivoScope |
+| `aivo.writing.3.use-word-prediction` | `…3.use-word-prediction` | — | 3 | handwriting-transcription | 1 type-short-words | types opening letters, scans predictions on keyboard/AAC; selects intended or keeps typing | aivoScope |
+| `ccss-writing.3.L.1a` | `l-3-1a` | L.3.1a | 3 | sentence-construction | 2.L.1e, 1.L.1d | labels five word classes in sentence; explains a word's job in THAT sentence | |
+| `ccss-writing.3.L.1b` | `l-3-1b` | L.3.1b | 3 | sentence-construction | 2.L.1b | mixed regular+irregular plural list; both kinds in own sentences | |
+| `ccss-writing.3.L.1c` | `l-3-1c` | L.3.1c | 3 | sentence-construction | 1.L.1b | sorts touchable vs idea nouns; abstract noun in own sentence | |
+| `ccss-writing.3.L.1d` | `l-3-1d` | L.3.1d | 3 | sentence-construction | 2.L.1d | correct regular/irregular forms across sentences; fixes wrong form | |
+| `ccss-writing.3.L.1e` | `l-3-1e` | L.3.1e | 3 | sentence-construction | 1.L.1e, 3.L.1d | forms all three simple tenses; matches tense to time clues | |
+| `ccss-writing.3.L.1f` | `l-3-1f` | L.3.1f | 3 | sentence-construction | 1.L.1c, 1.L.1d | fixes S-V and pronoun-antecedent mismatches; own sentences agree | |
+| `ccss-writing.3.L.1g` | `l-3-1g` | L.3.1g | 3 | sentence-construction | 2.L.1e | -er/-est vs more/most; two vs three+ things | |
+| `ccss-writing.3.L.1h` | `l-3-1h` | L.3.1h | 3 | sentence-construction | 1.L.1g | coordinating AND subordinating joins; meaning-fit choice (although/because) | |
+| `ccss-writing.3.L.1i` | `l-3-1i` | L.3.1i | 3 | sentence-construction | 2.L.1f, 3.L.1h | produces all three kinds on one topic; identifies kind + joiner | |
+| `ccss-writing.3.L.1` | `l-3-1` | L.3.1 | 3 | sentence-construction | 3.L.1f, 3.L.1i | mixed-kind passage, agreement+tense consistent; edits flawed passage | umbrella integration skill |
+| `ccss-writing.3.L.2a` | `l-3-2a` | L.3.2a | 3 | sentence-construction | 2.L.2a | title capitals on important words; which little words stay lowercase | |
+| `ccss-writing.3.L.2b` | `l-3-2b` | L.3.2b | 3 | sentence-construction | 2.L.2b | comma between city and state; fixes addresses in sentences | |
+| `ccss-writing.3.L.2c` | `l-3-2c` | L.3.2c | 3 | sentence-construction | 2.L.2b | dialogue quotes + speaker-tag comma; fixes misplaced | |
+| `ccss-writing.3.L.2d` | `l-3-2d` | L.3.2d | 3 | sentence-construction | 2.L.2c | singular vs plural possessive apostrophe placement; dogs vs dog's | |
+| `ccss-writing.3.L.2e` | `l-3-2e` | L.3.2e | 3 | sentence-construction | 2.L.2d | studied words in own writing; doubling/drop-e/y-to-i suffix rules | |
+| `ccss-writing.3.L.2f` | `l-3-2f` | L.3.2f | 3 | sentence-construction | 2.L.2d | word families/position/syllable patterns on unfamiliar words; word-part reuse | |
+| `ccss-writing.3.L.2g` | `l-3-2g` | L.3.2g | 3 | sentence-construction | 2.L.2e | flags own doubtfuls BEFORE checking; guide words/digital tool to settle | |
+| `ccss-writing.3.L.2` | `l-3-2` | L.3.2 | 3 | sentence-construction | 3.L.2a, 3.L.2c, 3.L.2e | applies gr-3 convention set across own piece; proofreading pass on planted errors | umbrella integration skill |
+| `ccss-writing.3.L.3a` | `l-3-3a` | L.3.3a | 3 | sentence-construction | 2.L.3a | vivid swap + effect change; picks word for stated effect | |
+| `ccss-writing.3.L.3b` | `l-3-3b` | L.3.3b | 3 | sentence-construction | 2.L.3a | gonna→going to conversions; sorts talk-like vs writing-like | |
+| `ccss-writing.3.L.3` | `l-3-3` | L.3.3 | 3 | sentence-construction | 3.L.3a, 3.L.3b | revises own sentences for effect + register; justifies fit to audience | umbrella integration skill |
+| `ccss-writing.3.W.1a` | `w-3-1a` | W.3.1a | 3 | opinion-argument | 1.W.1 | opening names topic/text + clear opinion; reason-order plan | gr-2 opinion step (2.W.1) attested — in-graph chain leans on 1.W.1 |
+| `ccss-writing.3.W.1b` | `w-3-1b` | W.3.1b | 3 | opinion-argument | 3.W.1a | ≥2 distinct supporting reasons; sorts supports vs not | |
+| `ccss-writing.3.W.1c` | `w-3-1c` | W.3.1c | 3 | opinion-argument | 3.W.1b | because/therefore/since/for example links; logic-fit insertion | |
+| `ccss-writing.3.W.1d` | `w-3-1d` | W.3.1d | 3 | opinion-argument | 3.W.1a | conclusion follows from reasons; picks stronger ending | |
+| `ccss-writing.3.W.1` | `w-3-1` | W.3.1 | 3 | opinion-argument | 3.W.1a-d | complete opinion piece, all parts; every paragraph serves the stance | umbrella composition skill |
+| `ccss-writing.3.W.2a` | `w-3-2a` | W.3.2a | 3 | informative | 2.W.2 | related facts grouped per section; illustration where it aids | |
+| `ccss-writing.3.W.2b` | `w-3-2b` | W.3.2b | 3 | informative | 3.W.2a | facts + key-term definition + details per section; on-topic vs wandering | |
+| `ccss-writing.3.W.2c` | `w-3-2c` | W.3.2c | 3 | informative | 3.W.2b | also/another/more/but within sections; relation-fit choice | |
+| `ccss-writing.3.W.2d` | `w-3-2d` | W.3.2d | 3 | informative | 3.W.2a | conclusion gathers what piece explained; improves weak ending | |
+| `ccss-writing.3.W.2` | `w-3-2` | W.3.2 | 3 | informative | 3.W.2a-d | complete informative piece; accurate + on-topic throughout | umbrella composition skill |
+| `ccss-writing.3.W.3a` | `w-3-3a` | W.3.3a | 3 | narrative | 1.W.3 | opening establishes situation + narrator/characters; natural event order | gr-2 narrative step (2.W.3) attested — in-graph chain leans on 1.W.3 |
+| `ccss-writing.3.W.3b` | `w-3-3b` | W.3.3b | 3 | narrative | 3.W.3a, 3.L.2c | dialogue line + action/thought/feeling description; character response shown | |
+| `ccss-writing.3.W.3c` | `w-3-3c` | W.3.3c | 3 | narrative | 3.W.3a | temporal phrases beyond first/next/then; placing phrases restores scrambled order | |
+| `ccss-writing.3.W.3d` | `w-3-3d` | W.3.3d | 3 | narrative | 3.W.3a | closing resolves events; picks closure-giving ending | |
+| `ccss-writing.3.W.3` | `w-3-3` | W.3.3 | 3 | narrative | 3.W.3a-d | complete narrative, technique + details + sequence; consistent narrator/timeline | umbrella composition skill |
+| `ccss-writing.3.W.5` | `w-3-5` | W.3.5 | 3 | revision | 2.W.5 | plans with organizer BEFORE draft; revision then separate convention edit | new vs gr.2: planning joins the cycle |
+| `ccss-writing.3.W.6` | `w-3-6` | W.3.6 | 3 | revision | 2.W.6, aivo 3 home-row-typing | drafts via keyboarding/accessible input; publishes + interacts on shared doc | new vs gr.2: keyboarding + collaboration online |
+| `ccss-writing.3.W.7` | `w-3-7` | W.3.7 | 3 | research | 2.W.7 | solo short project question→information→product; names something newly known | new vs gr.2: independent, not shared |
+| `ccss-writing.3.W.8` | `w-3-8` | W.3.8 | 3 | research | 2.W.8 | brief notes in own words from print/digital/experience; sorts into categories | new vs gr.2: note-taking + categorizing |
+| `ccss-writing.3.W.10` | `w-3-10` | W.3.10 | 3 | revision | 3.W.1, 3.W.2, 3.W.3 | sustains piece across sessions (research/reflect/revise); single-sitting piece own pace | manifest flag subdomain_mapping_soft (routine-writing standard filed under revision); no timed pressure in evidence |
+
+### Open flags for the SME (grades 2-3)
+
+- **no_timed_pressure**: `aivo.writing.2.timed-legible-copy`'s universe
+  descriptor asks for copying "within a set time". Per the program's
+  neurodiversity rules the skill is evidenced as sustained one-sitting
+  legibility at the learner's own pace (stamina, not speed). SME should
+  confirm this satisfies the intent, as with the math fluency framing.
+- **Attested-graph sequencing quirks** (noted, untouched):
+  `ccss-writing.2.W.1`'s attested prerequisite is the grade-1
+  informative skill; grade-2/3 steps of some strands live in the
+  attested graph, so in-graph chains lean on the nearest in-graph
+  earlier skill (e.g. 3.W.1a on 1.W.1, 2.W.5 on K.W.5). Cross-graph
+  sequencing to the attested skills is recorded here for a future
+  graph-merge mechanism.
+- W.3.10 (routine writing) is developed as the integration of the three
+  grade-3 genre umbrellas; its manifest `subdomain_mapping_soft` flag is
+  carried through (filed under `revision`).
