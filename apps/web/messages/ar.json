@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "تجاوز {name} العمر المعتاد للصف الثاني عشر. الصف الثاني عشر هو أقرب صف نقدمه.",
       "gradeFarNote": "لا بأس. كثير من الأطفال في صف مختلف عما يوحي به عمرهم.",
       "gradeSuggestionFailed": "لم نتمكن من اقتراح صف الآن. اختر الصف الذي فيه {name}.",
-      "gradeBackToSuggestion": "استخدام الصف المقترح ({grade})"
+      "gradeBackToSuggestion": "استخدام الصف المقترح ({grade})",
+      "correctionsNotApplied": "تمت إضافة {name}، لكن لم تُحفظ تغييراتك الأخيرة.",
+      "correctionsFix": "مراجعة بيانات {name}"
     },
     "assessment": {
       "sections": {

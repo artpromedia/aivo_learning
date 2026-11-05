@@ -31,3 +31,10 @@ Frontend for `docs/onboarding/dob-grade-wire-contract.md` (web + mobile).
    deferral today; a flag on the learner dashboard would let the parent home
    show "lessons begin at the start of the grade while the level check becomes
    available".
+4. **Local-store create ignores `Idempotency-Key`.** With identity-svc
+   unconfigured (dev/PGlite), `POST /api/parent/learners` inserts a new learner
+   for every call, so replaying the same body with the same key creates a
+   duplicate. The production path forwards the key to identity-svc, which
+   dedupes. The local insert should record the key and return the first
+   learner on a same-key, same-body replay (and 409 on a different body), or
+   the retry flow can't be exercised locally.

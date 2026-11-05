@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name} 已超过 12 年级的通常年龄。12 年级是我们提供的最接近的年级。",
       "gradeFarNote": "没关系。很多孩子所在的年级与年龄推算的不同。",
       "gradeSuggestionFailed": "暂时无法建议年级。请选择 {name} 所在的年级。",
-      "gradeBackToSuggestion": "使用建议的年级（{grade}）"
+      "gradeBackToSuggestion": "使用建议的年级（{grade}）",
+      "correctionsNotApplied": "已添加 {name}，但你最近的更改未保存。",
+      "correctionsFix": "查看 {name} 的信息"
     },
     "assessment": {
       "sections": {

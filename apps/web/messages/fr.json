@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name} a dépassé l'âge habituel de la 12e année. La 12e année est la classe la plus proche que nous proposons.",
       "gradeFarNote": "Aucun souci. Beaucoup d'enfants sont dans une autre classe que celle suggérée par leur âge.",
       "gradeSuggestionFailed": "Nous n'avons pas pu suggérer de classe pour le moment. Choisissez la classe de {name}.",
-      "gradeBackToSuggestion": "Utiliser la classe suggérée ({grade})"
+      "gradeBackToSuggestion": "Utiliser la classe suggérée ({grade})",
+      "correctionsNotApplied": "{name} a été ajouté, mais vos dernières modifications n’ont pas été enregistrées.",
+      "correctionsFix": "Vérifier les informations de {name}"
     },
     "assessment": {
       "sections": {

@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name} supera la edad habitual del grado 12. El grado 12 es el más cercano que ofrecemos.",
       "gradeFarNote": "Está bien. Muchos niños están en un grado distinto al que sugiere su edad.",
       "gradeSuggestionFailed": "Ahora no pudimos sugerir un grado. Elige el grado en el que está {name}.",
-      "gradeBackToSuggestion": "Usar el grado sugerido ({grade})"
+      "gradeBackToSuggestion": "Usar el grado sugerido ({grade})",
+      "correctionsNotApplied": "{name} se ha añadido, pero tus últimos cambios no se guardaron.",
+      "correctionsFix": "Revisar los datos de {name}"
     },
     "assessment": {
       "sections": {

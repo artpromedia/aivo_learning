@@ -13,9 +13,11 @@ import { renderWithIntl, messagesFor, WEB_LOCALES, type IntlRender } from "@/tes
 const createLearner = vi.fn();
 const resolveAffiliation = vi.fn();
 const suggestLearnerGrade = vi.fn();
+const updateLearner = vi.fn();
 vi.mock("@/lib/api", () => ({
   createLearner: (...a: unknown[]) => createLearner(...a),
   suggestLearnerGrade: (...a: unknown[]) => suggestLearnerGrade(...a),
+  updateLearner: (...a: unknown[]) => updateLearner(...a),
   mintOperationKey: (prefix = "op") => `${prefix}.test-operation-key-00000001`,
   resolveAffiliation: (...a: unknown[]) => resolveAffiliation(...a),
   getAffiliation: vi.fn(),
@@ -223,6 +225,31 @@ describe("add learner — date of birth and grade suggestion", () => {
     const [secondInput] = createLearner.mock.calls[1]!;
     expect(firstInput).toEqual(secondInput);
     expect(firstInput.idempotencyKey).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/);
+  });
+
+  it("tells the parent when a correction after an uncertain save could not be written", async () => {
+    createLearner
+      .mockResolvedValueOnce({ status: "error", error: { code: "NETWORK", message: "offline" } })
+      .mockResolvedValueOnce({ status: "success", data: { id: "l-1", firstName: "Ada" } });
+    updateLearner.mockResolvedValueOnce({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "down" } });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillBasics();
+    await typeDob("4", "6", "2018");
+    await click(q('[data-testid="grade-confirm"]'));
+    await click(cta());
+
+    const nameInput = q("#ln-name") as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(nameInput, "Kofi");
+      nameInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await click(cta());
+
+    expect(updateLearner).toHaveBeenCalledWith("l-1", { name: "Kofi" });
+    expect(view.container.querySelector("h1")?.textContent).toContain("Ada is added");
+    const notice = q('[data-testid="corrections-not-applied"]');
+    expect(notice?.textContent).toContain("latest changes weren’t saved");
+    expect(notice?.querySelector("a")?.getAttribute("href")).toBe("/parent/learners/l-1/edit");
   });
 
   it("'unsure' about an IEP shows the short explainer", async () => {

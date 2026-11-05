@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name}さんは通常の12年生の年齢を超えています。12年生が提供している最も近い学年です。",
       "gradeFarNote": "大丈夫です。年齢から想定される学年と違う学年の子どもはたくさんいます。",
       "gradeSuggestionFailed": "現在、学年を提案できませんでした。{name}さんの学年を選んでください。",
-      "gradeBackToSuggestion": "提案された学年を使う（{grade}）"
+      "gradeBackToSuggestion": "提案された学年を使う（{grade}）",
+      "correctionsNotApplied": "{name}さんを追加しましたが、最新の変更は保存されませんでした。",
+      "correctionsFix": "{name}さんの情報を確認"
     },
     "assessment": {
       "sections": {

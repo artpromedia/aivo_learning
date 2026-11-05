@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name} passou da idade habitual da 12ª série. A 12ª série é a mais próxima que oferecemos.",
       "gradeFarNote": "Tudo bem. Muitas crianças estão em uma série diferente da que a idade sugere.",
       "gradeSuggestionFailed": "Não conseguimos sugerir uma série agora. Escolha a série em que {name} está.",
-      "gradeBackToSuggestion": "Usar a série sugerida ({grade})"
+      "gradeBackToSuggestion": "Usar a série sugerida ({grade})",
+      "correctionsNotApplied": "{name} foi adicionado, mas suas últimas alterações não foram salvas.",
+      "correctionsFix": "Revisar os dados de {name}"
     },
     "assessment": {
       "sections": {

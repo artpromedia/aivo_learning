@@ -77,7 +77,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
   // The signed-in guardian is the respondent — their session role is what the
   // assessment submission's `relationship` is attributed to.
-  const { role } = useApp();
+  const { role, navigate } = useApp();
   // Fail-closed identity (RS-P1-04): onboarding only renders inside an
   // authenticated parent session, so a missing user is a fabricated session
   // and must throw to the ErrorBoundary — never issue backend calls with "".
@@ -96,6 +96,8 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const canCreate = !!name.trim() && dobState.kind === "ok" && !serverDobProblem && !!grade && placeOk;
   const [iep, setIep] = React.useState<string | null>(null);
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
+  // After a replayed save whose later edits could not be written: the stored name.
+  const [correctionNotice, setCorrectionNotice] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
   const pendingLearnerCreateRef = React.useRef<PendingLearnerCreate | null>(null);
@@ -196,7 +198,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     if (!canCreate || busy) return;
     setBusy(true);
     setErr(false);
-    const { result: res, pending } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
+    const { result: res, pending, unappliedCorrections } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
       firstName: name.trim(),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade: grade ?? undefined,
@@ -204,6 +206,9 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
+    if (res.status === "success" && res.data && unappliedCorrections?.length) {
+      setCorrectionNotice(unappliedCorrections.includes("firstName") ? res.data.firstName : name.trim());
+    }
     if (res.status === "success" && res.data && !outsideUs && zip5) {
       const next = districtChoiceOf((await api.resolveAffiliation({ country: "US", postalCode: zip5, ...(grade ? { gradeLevel: grade } : {}) })).data);
       if (next.kind !== "none") {
@@ -241,6 +246,19 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <StationBar phase={phase} stages={stationStages} />
+          {correctionNotice ? (
+            <View style={s.correctionBox} accessibilityLiveRegion="polite" testID="onboarding-corrections-not-applied">
+              <Text style={s.correctionText}>{tz("correctionsNotApplied", { name: correctionNotice })}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => navigate("learner-edit", { detail: { kind: "learner", id: learnerId, title: correctionNotice } })}
+                style={s.correctionLink}
+                testID="onboarding-corrections-review"
+              >
+                <Text style={s.correctionLinkText}>{tz("correctionsFix", { name: correctionNotice })}</Text>
+              </Pressable>
+            </View>
+          ) : null}
           <View style={s.card}>
             <PlanStep
               learnerId={learnerId}
@@ -618,6 +636,10 @@ function Back({ onPress }: { onPress: () => void }) {
 }
 
 const s = StyleSheet.create({
+  correctionBox: { borderWidth: 1, borderColor: C.border, backgroundColor: C.primaryWash, borderRadius: 12, padding: 12, marginBottom: 12 },
+  correctionText: { fontSize: 14, color: C.ink, fontFamily: FONT.adultBold },
+  correctionLink: { minHeight: 44, justifyContent: "center" },
+  correctionLinkText: { fontSize: 14, color: C.ink, fontFamily: FONT.adultExtraBold, textDecorationLine: "underline" },
   scroll: { flexGrow: 1, padding: 18, paddingBottom: 36 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
   later: { fontWeight: "800", fontSize: 13.5, color: C.muted },

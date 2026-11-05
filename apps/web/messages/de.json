@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name} hat das übliche Alter der 12. Klasse überschritten. Die 12. Klasse ist die nächstliegende Stufe, die wir anbieten.",
       "gradeFarNote": "Kein Problem. Viele Kinder sind in einer anderen Klassenstufe, als ihr Alter vermuten lässt.",
       "gradeSuggestionFailed": "Wir konnten gerade keine Klassenstufe vorschlagen. Wählen Sie die Klassenstufe von {name}.",
-      "gradeBackToSuggestion": "Vorgeschlagene Klassenstufe verwenden ({grade})"
+      "gradeBackToSuggestion": "Vorgeschlagene Klassenstufe verwenden ({grade})",
+      "correctionsNotApplied": "{name} wurde hinzugefügt, aber Ihre letzten Änderungen wurden nicht gespeichert.",
+      "correctionsFix": "Angaben zu {name} prüfen"
     },
     "assessment": {
       "sections": {

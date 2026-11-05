@@ -1259,7 +1259,9 @@
       "gradePastTwelveNote": "{name} कक्षा 12 की सामान्य आयु से आगे है। कक्षा 12 हमारी सबसे निकट उपलब्ध कक्षा है।",
       "gradeFarNote": "कोई बात नहीं। कई बच्चे अपनी आयु से सुझाई गई कक्षा से अलग कक्षा में होते हैं।",
       "gradeSuggestionFailed": "हम अभी कक्षा नहीं सुझा सके। वह कक्षा चुनें जिसमें {name} है।",
-      "gradeBackToSuggestion": "सुझाई गई कक्षा इस्तेमाल करें ({grade})"
+      "gradeBackToSuggestion": "सुझाई गई कक्षा इस्तेमाल करें ({grade})",
+      "correctionsNotApplied": "{name} जोड़ा गया, लेकिन आपके हाल के बदलाव सहेजे नहीं गए।",
+      "correctionsFix": "{name} की जानकारी देखें"
     },
     "assessment": {
       "sections": {

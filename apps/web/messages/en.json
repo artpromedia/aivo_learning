@@ -1463,7 +1463,9 @@
       "gradePastTwelveNote": "{name} is past the usual Grade 12 age. Grade 12 is the closest grade we offer.",
       "gradeFarNote": "That's fine. Many children are in a different grade than their age suggests.",
       "gradeSuggestionFailed": "We couldn't suggest a grade right now. Pick the grade {name} is in.",
-      "gradeBackToSuggestion": "Use the suggested grade ({grade})"
+      "gradeBackToSuggestion": "Use the suggested grade ({grade})",
+      "correctionsNotApplied": "{name} is added, but your latest changes weren’t saved.",
+      "correctionsFix": "Review {name}’s details"
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",

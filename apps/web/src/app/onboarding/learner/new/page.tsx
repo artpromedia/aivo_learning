@@ -51,6 +51,9 @@ export default function AddLearnerPage() {
   const [touched, setTouched] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [learnerId, setLearnerId] = React.useState<string | null>(null);
+  // After a replayed save: the name actually stored, and edits that could not be written.
+  const [savedName, setSavedName] = React.useState<string | null>(null);
+  const [unapplied, setUnapplied] = React.useState<readonly string[]>([]);
   const pendingCreateRef = React.useRef<PendingLearnerCreate | null>(null);
   // "generic" = create failed; "limit" = a seat-licensed (school/district)
   // contract's seat limit was reached (409 LEARNER_LIMIT). Family accounts
@@ -80,7 +83,7 @@ export default function AddLearnerPage() {
     if (!canSubmit || busy) return;
     setBusy(true);
     setSubmitError(null);
-    const { result: res, pending } = await submitLearnerCreate(pendingCreateRef.current, {
+    const { result: res, pending, unappliedCorrections } = await submitLearnerCreate(pendingCreateRef.current, {
       firstName: name.trim(),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade,
@@ -90,6 +93,8 @@ export default function AddLearnerPage() {
     pendingCreateRef.current = pending;
     if (res.status === "success" && res.data) {
       setLearnerId(res.data.id);
+      setUnapplied(unappliedCorrections ?? []);
+      setSavedName(unappliedCorrections?.includes("firstName") ? res.data.firstName : null);
       // FX10: a ZIP that spans districts (or a PO-box ZIP) asks the parent;
       // a lookup failure leaves the affiliation unconfirmed, never guessed.
       const next =
@@ -391,8 +396,16 @@ export default function AddLearnerPage() {
           <div className="rounded-3xl border border-default bg-card px-8 py-9 text-center shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
             <img src="/assets/cloud-coach.png" alt="" className="ph-mask mx-auto mb-1 h-[140px] w-auto" aria-hidden />
             <h1 className="font-heading text-2xl font-bold text-ink">
-              {ta("doneTitle", { name: name.trim() })}
+              {ta("doneTitle", { name: savedName ?? name.trim() })}
             </h1>
+            {unapplied.length > 0 && learnerId && (
+              <div role="status" data-testid="corrections-not-applied" className="mx-auto mt-3 max-w-sm rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <p className="font-bold">{ta("correctionsNotApplied", { name: savedName ?? name.trim() })}</p>
+                <Link href={`/parent/learners/${learnerId}/edit`} className="mt-1 inline-block font-extrabold underline">
+                  {ta("correctionsFix", { name: savedName ?? name.trim() })}
+                </Link>
+              </div>
+            )}
             <p className="mx-auto mb-6 mt-2 max-w-sm text-sm leading-relaxed text-muted">
               {ta("doneBody")}
             </p>
