@@ -342,3 +342,76 @@ umbrellas ride both of their lettered skills; 5.NF.B.4 rides 4a;
 | `ccss-math.5.G.A.2` | `u.math.ccss.5-g-a-2` | 5.G.A.2 | 5 | geometry-k5 | 2.MD.B.6 | plots first-quadrant points for a situation; interprets coordinates in context | true prereq `ccss-math.5.G.A.1` in attested graph (in-graph prereq is number-line placement) |
 | `ccss-math.5.G.B.3` | `u.math.ccss.5-g-b-3` | 5.G.B.3 | 5 | geometry-k5 | 4.G.A.2 | category attributes inherited by subcategories; must-be-true decisions | |
 | `ccss-math.5.G.B.4` | `u.math.ccss.5-g-b-4` | 5.G.B.4 | 5 | geometry-k5 | 5.G.B.3 | quadrilateral hierarchy with justified placement; classifies at every level | |
+
+### Grade 6 (47 entries)
+
+3 existing skills completed (annotation fields only), 8 parent-standard
+judgment calls (1 parent extension, 6 new skills covering 7 lettered
+entries — 5a+5b share one lesson), 36 unjoined entries covered by 33 new
+skills (the 6.NS.C.6, 6.NS.C.7 and 6.EE.A.2 umbrellas ride their
+lettered skills) — 39 new draft skills in all.
+
+#### Parent-standard decisions
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.math.ccss.6-rp-a-3a` | `ccss-math.6.RP.A.3` | new lettered skill | Ratio tables and coordinate plots are their own representational lesson. |
+| `u.math.ccss.6-rp-a-3b` | `ccss-math.6.RP.A.3` | extend parent universeRefs | Unit-rate price/speed problems ARE the parent's attested "recipes, prices, speeds" description. |
+| `u.math.ccss.6-rp-a-3c` | `ccss-math.6.RP.A.3` | new lettered skill | Percent as rate per 100, incl. finding the whole, is new content beyond the parent's description. |
+| `u.math.ccss.6-rp-a-3d` | `ccss-math.6.RP.A.3` | new lettered skill | Unit-tracking conversions are a distinct technique the parent does not teach. |
+| `u.math.ccss.6-sp-b-5a` | `ccss-math.6.SP.B.5` | new skill (shared with 5b) | Reporting observation counts and measurement context is not in the parent's mean/median/mode/range description; 5a+5b are one honest lesson (`ccss-math.6.SP.B.5.context`, variant-suffix id per the regrouping precedent). |
+| `u.math.ccss.6-sp-b-5b` | `ccss-math.6.SP.B.5` | new skill (shared with 5a) | See 5a. |
+| `u.math.ccss.6-sp-b-5c` | `ccss-math.6.SP.B.5` | new lettered skill | IQR and MAD plus pattern/deviation description exceed the parent's mean/median/mode/range scope. |
+| `u.math.ccss.6-sp-b-5d` | `ccss-math.6.SP.B.5` | new lettered skill | Choosing measures from distribution shape is its own judgment lesson. |
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.6.RP.A.3` | `u.math.ccss.6-rp-a-3`, `6-rp-a-3b` | 6.RP.A.3 | 6 | ratios-proportional-relationships | 5.NF.A.1 | solves ratio/rate problems with tables, tape diagrams, double number lines, equations; unit-rate price/speed problems | parent extension covers 3b |
+| `ccss-math.6.EE.B.5` | `u.math.ccss.6-ee-b-5` | 6.EE.B.5 | 6 | expressions-equations | (none, EP) | substitution testing of equation/inequality candidate values | graph_local_entry_point (true prereq `ccss-math.6.EE.A.2c` in k12w1 graph) |
+| `ccss-math.6.SP.B.5` | `u.math.ccss.6-sp-b-5` | 6.SP.B.5 | 6 | statistics-probability-6-8 | (none, EP) | mean/median/mode/range with context meaning; picks the summary a question needs | graph_local_entry_point (true prereq `ccss-math.6.SP.B.4` in k12w1 graph) |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.6.RP.A.1` | `u.math.ccss.6-rp-a-1` | 6.RP.A.1 | 6 | ratios-proportional-relationships | 4.OA.A.2 | ratio language for real pairs; matches 3:2 notation to quantities | |
+| `ccss-math.6.RP.A.2` | `u.math.ccss.6-rp-a-2` | 6.RP.A.2 | 6 | ratios-proportional-relationships | 6.RP.A.1, 5.NF.B.3 | computes a/b unit rate; describes with per language | |
+| `ccss-math.6.RP.A.3a` | `u.math.ccss.6-rp-a-3a` | 6.RP.A.3a | 6 | ratios-proportional-relationships | 6.RP.A.1, 5.OA.B.3 | completes ratio tables, plots pairs; compares ratios via common column | |
+| `ccss-math.6.RP.A.3c` | `u.math.ccss.6-rp-a-3c` | 6.RP.A.3c | 6 | ratios-proportional-relationships | 6.RP.A.2, 4.NF.C.6 | percent of quantity as rate/100; whole from part and percent | |
+| `ccss-math.6.RP.A.3d` | `u.math.ccss.6-rp-a-3d` | 6.RP.A.3d | 6 | ratios-proportional-relationships | 6.RP.A.2, 5.MD.A.1 | ratio-based conversions with units shown; unit tracking through x and / | |
+| `ccss-math.6.NS.A.1` | `u.math.ccss.6-ns-a-1` | 6.NS.A.1 | 6 | the-number-system | 5.NF.B.7a, 5.NF.B.7b | fraction / fraction with model and interpretation; multiplication check; story | |
+| `ccss-math.6.NS.B.2` | `u.math.ccss.6-ns-b-2` | 6.NS.B.2 | 6 | the-number-system | 5.NBT.B.6 | standard-algorithm long division, own pace; step explained | fluency stated without timed pressure |
+| `ccss-math.6.NS.B.3` | `u.math.ccss.6-ns-b-3` | 6.NS.B.3 | 6 | the-number-system | 5.NBT.B.7, 6.NS.B.2 | four decimal operations by algorithm, own pace; point placement explained | fluency stated without timed pressure |
+| `ccss-math.6.NS.B.4` | `u.math.ccss.6-ns-b-4` | 6.NS.B.4 | 6 | the-number-system | 4.OA.B.4 | GCF <=100, LCM <=12; distributive rewrite 36 + 8 = 4(9 + 2) | |
+| `ccss-math.6.NS.C.5` | `u.math.ccss.6-ns-c-5` | 6.NS.C.5 | 6 | the-number-system | 2.MD.B.6 | signed numbers for opposite-direction quantities; meaning of 0 in context | |
+| `ccss-math.6.NS.C.6a` | `u.math.ccss.6-ns-c-6a` | 6.NS.C.6a | 6 | the-number-system | 6.NS.C.5 | opposites equidistant across 0; -(-3) = 3; 0 its own opposite | |
+| `ccss-math.6.NS.C.6c` | `u.math.ccss.6-ns-c-6`, `6c` | 6.NS.C.6c | 6 | the-number-system | 6.NS.C.6a, 5.G.A.2 | plots rationals on horizontal/vertical lines and the plane | carries umbrella 6.NS.C.6 |
+| `ccss-math.6.NS.C.6b` | `u.math.ccss.6-ns-c-6b` | 6.NS.C.6b | 6 | the-number-system | 6.NS.C.6c | quadrant from signs without plotting; sign flips as axis reflections | |
+| `ccss-math.6.NS.C.7a` | `u.math.ccss.6-ns-c-7`, `7a` | 6.NS.C.7a | 6 | the-number-system | 6.NS.C.6c | inequality as number-line position; orders rationals incl. negatives | carries umbrella jointly with 7c |
+| `ccss-math.6.NS.C.7b` | `u.math.ccss.6-ns-c-7b` | 6.NS.C.7b | 6 | the-number-system | 6.NS.C.7a | real-world signed inequalities interpreted (warmer at -3 than -7) | |
+| `ccss-math.6.NS.C.7c` | `u.math.ccss.6-ns-c-7`, `7c` | 6.NS.C.7c | 6 | the-number-system | 6.NS.C.6a | absolute value as distance from 0; magnitude of debt/depth | carries umbrella jointly with 7a |
+| `ccss-math.6.NS.C.7d` | `u.math.ccss.6-ns-c-7d` | 6.NS.C.7d | 6 | the-number-system | 6.NS.C.7b, 6.NS.C.7c | size vs order kept straight (-30 debt larger, -30 < -20); picks right comparison | |
+| `ccss-math.6.NS.C.8` | `u.math.ccss.6-ns-c-8` | 6.NS.C.8 | 6 | the-number-system | 6.NS.C.6b, 6.NS.C.7c | four-quadrant problem graphing; aligned-point distances via absolute value | |
+| `ccss-math.6.EE.A.1` | `u.math.ccss.6-ee-a-1` | 6.EE.A.1 | 6 | expressions-equations | 5.NBT.A.2 | exponent form <-> repeated product; evaluates with exponents first | |
+| `ccss-math.6.EE.A.2a` | `u.math.ccss.6-ee-a-2`, `2a` | 6.EE.A.2a | 6 | expressions-equations | 5.OA.A.2 | words -> variable expression (y less than 5); reads expression back | carries umbrella jointly with 2c |
+| `ccss-math.6.EE.A.2b` | `u.math.ccss.6-ee-a-2b` | 6.EE.A.2b | 6 | expressions-equations | 6.EE.A.2a | names terms/factors/coefficients; grouped part as one chunk | |
+| `ccss-math.6.EE.A.2c` | `u.math.ccss.6-ee-a-2`, `2c` | 6.EE.A.2c | 6 | expressions-equations | 6.EE.A.2a, 6.EE.A.1 | substitutes and evaluates in order incl. exponents; real-world formulas | carries umbrella jointly with 2a |
+| `ccss-math.6.EE.A.3` | `u.math.ccss.6-ee-a-3` | 6.EE.A.3 | 6 | expressions-equations | 6.EE.A.2b, 6.NS.B.4 | distributive expand/factor with variables; combines like terms | |
+| `ccss-math.6.EE.A.4` | `u.math.ccss.6-ee-a-4` | 6.EE.A.4 | 6 | expressions-equations | 6.EE.A.3, 6.EE.A.2c | equivalence by rewriting or value-testing; counterexample for non-equivalent | |
+| `ccss-math.6.EE.B.6` | `u.math.ccss.6-ee-b-6` | 6.EE.B.6 | 6 | expressions-equations | 6.EE.A.2a | variable expression models situation; unknown vs any-number-in-set | |
+| `ccss-math.6.EE.B.7` | `u.math.ccss.6-ee-b-7` | 6.EE.B.7 | 6 | expressions-equations | 6.EE.B.6 | writes/solves x + p = q and px = q; checks in story | |
+| `ccss-math.6.EE.B.8` | `u.math.ccss.6-ee-b-8` | 6.EE.B.8 | 6 | expressions-equations | 6.EE.B.6, 6.NS.C.7a | x > c / x < c for constraints; number-line solutions, infinitely many | |
+| `ccss-math.6.EE.C.9` | `u.math.ccss.6-ee-c-9` | 6.EE.C.9 | 6 | expressions-equations | 6.EE.B.7, 5.OA.B.3 | dependent/independent equation; table-point-equation connection | |
+| `ccss-math.6.G.A.1` | `u.math.ccss.6-g-a-1` | 6.G.A.1 | 6 | geometry-6-8 | 4.MD.A.3, 3.MD.C.7d | triangle area by composing; polygon area by decomposing, real-world | |
+| `ccss-math.6.G.A.2` | `u.math.ccss.6-g-a-2` | 6.G.A.2 | 6 | geometry-6-8 | 5.MD.C.5b, 5.NF.B.4b | unit-fraction-cube packing matches lwh; formulas with fractional edges | |
+| `ccss-math.6.G.A.3` | `u.math.ccss.6-g-a-3` | 6.G.A.3 | 6 | geometry-6-8 | 6.NS.C.8 | draws polygon from vertices; aligned side lengths in real problems | |
+| `ccss-math.6.G.A.4` | `u.math.ccss.6-g-a-4` | 6.G.A.4 | 6 | geometry-6-8 | 6.G.A.1 | nets matched/built; surface area from net, real-world | |
+| `ccss-math.6.SP.A.1` | `u.math.ccss.6-sp-a-1` | 6.SP.A.1 | 6 | statistics-probability-6-8 | 5.MD.B.2 | statistical vs non-statistical by variability; rewrites a question | |
+| `ccss-math.6.SP.B.4` | `u.math.ccss.6-sp-b-4` | 6.SP.B.4 | 6 | statistics-probability-6-8 | 6.SP.A.1, 5.MD.B.2 | builds dot plot/histogram/box plot; reads each display | |
+| `ccss-math.6.SP.A.2` | `u.math.ccss.6-sp-a-2` | 6.SP.A.2 | 6 | statistics-probability-6-8 | 6.SP.A.1, 6.SP.B.4 | center/spread/shape in plain language; compares two distributions | |
+| `ccss-math.6.SP.A.3` | `u.math.ccss.6-sp-a-3` | 6.SP.A.3 | 6 | statistics-probability-6-8 | 6.SP.A.2 | center summarizes, variation describes differences; same-center different-spread example | |
+| `ccss-math.6.SP.B.5.context` | `u.math.ccss.6-sp-b-5a`, `5b` | 6.SP.B.5a + 5b | 6 | statistics-probability-6-8 | 6.SP.B.4 | reports observation count; attribute, method, units | variant-suffix id; one lesson honestly teaches 5a + 5b |
+| `ccss-math.6.SP.B.5c` | `u.math.ccss.6-sp-b-5c` | 6.SP.B.5c | 6 | statistics-probability-6-8 | 6.SP.A.3, 6.SP.B.4 | median/mean + IQR/MAD computed; pattern and deviations in context | |
+| `ccss-math.6.SP.B.5d` | `u.math.ccss.6-sp-b-5d` | 6.SP.B.5d | 6 | statistics-probability-6-8 | 6.SP.B.5c, 6.SP.A.2 | chooses median+IQR vs mean+MAD from shape, justified | |

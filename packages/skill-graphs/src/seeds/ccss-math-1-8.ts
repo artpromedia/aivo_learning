@@ -382,6 +382,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-Math", code: "6.RP.A.3" }],
       prerequisites: ["ccss-math.5.NF.A.1"],
+      subDomain: "ratios-proportional-relationships",
+      // Covers 6.RP.A.3b too: unit-rate problems about prices and speeds
+      // ARE this skill's attested description. The other lettered parts
+      // (3a tables/plots, 3c percent, 3d conversions) are draft skills in
+      // the k12w1-math-k-8 graph.
+      universeRefs: ["u.math.ccss.6-rp-a-3", "u.math.ccss.6-rp-a-3b"],
+      evidenceStatements: [
+        "Solves a real-world ratio or rate problem using a table of equivalent ratios, a tape diagram, a double number line, or an equation",
+        "Solves a unit-rate problem, such as a price per item or a constant speed, and uses the unit rate to answer a follow-up question",
+      ],
     },
     {
       id: "ccss-math.6.EE.B.5",
@@ -391,6 +401,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-Math", code: "6.EE.B.5" }],
       prerequisites: [],
+      subDomain: "expressions-equations",
+      universeRefs: ["u.math.ccss.6-ee-b-5"],
+      evidenceStatements: [
+        "Tests each value from a given set by substitution to decide which, if any, make an equation true",
+        "Tests values from a set against an inequality and names the ones that satisfy it",
+      ],
+      // Graph-local entry point: the true prerequisites (evaluating
+      // variable expressions, ccss-math.6.EE.A.2c) live in the
+      // k12w1-math-k-8 graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-math.6.SP.B.5",
@@ -400,6 +420,18 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-Math", code: "6.SP.B.5" }],
       prerequisites: [],
+      subDomain: "statistics-probability-6-8",
+      // The lettered parts are draft skills in the k12w1-math-k-8 graph
+      // (5a+5b as 6.SP.B.5.context, 5c, 5d).
+      universeRefs: ["u.math.ccss.6-sp-b-5"],
+      evidenceStatements: [
+        "Summarizes a numerical data set with its mean, median, mode, and range and states what each says about the data in context",
+        "Chooses which of those summaries best answers a context question, such as a typical value versus how far apart values sit",
+      ],
+      // Graph-local entry point: the true prerequisites (data displays,
+      // ccss-math.6.SP.B.4) live in the k12w1-math-k-8 graph, which this
+      // graph cannot reference.
+      entryPoint: true,
     },
 
     // ---- Grade 7 ----
