@@ -2,6 +2,11 @@
 # (values-production-identity-svc.yaml): /ready carries the Clerk schema gate
 # for migration 0228_clerk_adult_authentication, so staging rehearses the
 # exact missing-migration deployment refusal production enforces.
+# Red team 4 Nov 2026 (S6): where identity-svc sends web session revocations.
+# Set for this release only; admin-svc's own WEB_INTERNAL_URL use is unchanged.
+env:
+  WEB_INTERNAL_URL: "http://web-learner:3000"
+
 readinessProbe:
   httpGet:
     path: /ready
@@ -120,3 +125,6 @@ networkPolicy:
       - brain-svc
       - comms-svc
       - curriculum-svc
+      # Red team 4 Nov 2026 (S6): identity-svc tells the web app to revoke a
+      # user's sessions (POST /api/internal/sessions/revoke on WEB_INTERNAL_URL).
+      - web-learner
