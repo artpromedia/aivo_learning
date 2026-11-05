@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { authorize, fail, guard, ok } from "@/server/core/http";
+import { authorize, fail, failTyped, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { learnerBaselines } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
@@ -46,7 +46,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     // must exist BEFORE the write — the flow collects it ahead of the child
     // activities, and this gate enforces it whatever the client did.
     if (!(await hasActiveConsent(db, auth.actor.tenantId, learnerId))) {
-      return fail("COPPA_CONSENT_REQUIRED", "A guardian's consent is required before the child's baseline responses can be processed.", 409);
+      // Typed next step (record_consent, not retryable): the client opens the
+      // consent step for this learner rather than retrying the write.
+      return failTyped("COPPA_CONSENT_REQUIRED", "A guardian's consent is required before the child's baseline responses can be processed.", 409, {
+        retryable: false,
+        action: "record_consent",
+        extra: { learnerId },
+      });
     }
 
     const body = (await req.json().catch(() => null)) as
