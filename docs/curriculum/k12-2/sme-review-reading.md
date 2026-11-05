@@ -166,3 +166,139 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 - `RL.K.10`/`RI.K.10` (group-reading engagement) are modeled as
   deliberate entry points because they are participation skills that run
   alongside the strands; they have no skill prerequisite in any graph.
+
+## Grades 2-3
+
+Scope: the 78 reading universe entries with grade 2 or 3. 5 existing
+skills completed (annotation fields only; 2 with parent extensions),
+8 parent-standard judgment calls (2 parent extensions, 6 new lettered
+skills), and 71 new draft skills (one of them a scope-remainder
+variant). Umbrella entries carried by related skills: the attested
+`ccss-ela.2.RF.4` carries RF.2.4b, the attested `ccss-ela.2.L.4`
+carries L.2.4a, and RF.3.4a carries the RF.3.4 umbrella.
+
+### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.reading.ccss.rf-2-4a` | `ccss-ela.2.RF.4` | new lettered skill | Purpose-setting and whole-text comprehension is its own lesson; the parent's description is the oral-smoothness side. |
+| `u.reading.ccss.rf-2-4b` | `ccss-ela.2.RF.4` | extend parent universeRefs | Parent's attested description IS reading aloud smoothly in support of comprehension — exactly 4b. |
+| `u.reading.ccss.rf-2-4c` | `ccss-ela.2.RF.4` | new lettered skill | Context-based self-correction is a distinct monitoring skill the parent's description does not teach. |
+| `u.reading.ccss.l-2-4a` | `ccss-ela.2.L.4` | extend parent universeRefs | Parent's attested description IS sentence-context clues ("use the words around a new word") — exactly 4a. |
+| `u.reading.ccss.l-2-4b`–`4e` | `ccss-ela.2.L.4` | new lettered skills (4) | Prefix composition, root families, compounds, and reference lookup are each their own strategy lesson beyond context clues. |
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-ela.2.RF.4` | `u.reading.ccss.rf-2-4`, `rf-2-4b` | 2.RF.4 | 2 | fluency | 1.RF.3 | reads aloud/device, few errors, natural phrasing, own pace, improves across rereads; comprehension check | parent extension covers 4b; fluency without timed pressure |
+| `ccss-ela.2.RI.2` | `u.reading.ccss.ri-2-2` | 2.RI.2 | 2 | informational-text | (none, EP) | names main topic of multi-paragraph text; tells each paragraph's focus | graph_local_entry_point (true prereq `ccss-ela.1.RI.2` in `k12w1-reading-k-8`) |
+| `ccss-ela.2.L.4` | `u.reading.ccss.l-2-4`, `l-2-4a` | 2.L.4 | 2 | vocabulary | (none, EP) | uses rest of sentence for unknown word's meaning; points to clue words | parent extension covers 4a; **scope_conflict**: umbrella's "mix of strategies" remainder is draft `ccss-ela.2.L.4.strategies`; graph_local_entry_point (true prereq `ccss-ela.1.L.4a`) |
+| `ccss-ela.3.RL.2` | `u.reading.ccss.rl-3-2` | 3.RL.2 | 3 | literature | 1.RL.2 | recounts fable/folktale/myth; states moral and points to conveying details | |
+| `ccss-ela.3.RI.7` | `u.reading.ccss.ri-3-7` | 3.RI.7 | 3 | informational-text | 2.RI.2 | combines maps/photos with words for where/when/why/how; attributes answer parts | |
+
+### New draft skills — grades 2-3 (expansion graph `k12w1-reading-k-8`)
+
+All ids below are `ccss-ela.<grade>.<code>`; subDomain and universe
+entry follow the manifest row; prerequisites abbreviated (same-graph
+ids). Evidence abbreviated.
+
+| skill id | code | grade | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|
+| `2.RF.3a` | RF.2.3a | 2 | 1.RF.2a, 1.RF.3c | long vs short vowel while reading; hop/hope pairs | |
+| `2.RF.3b` | RF.2.3b | 2 | 1.RF.3c | decodes new vowel teams (oo/ou/ow/oy/au/aw); sorts by team sound | |
+| `2.RF.3c` | RF.2.3c | 2 | 1.RF.3e, 2.RF.3b | decodes 2-syllable long-vowel words; shows split + long chunk | |
+| `2.RF.3d` | RF.2.3d | 2 | 1.RF.3f | decodes prefix+base+suffix words; marks the parts | |
+| `2.RF.3e` | RF.2.3e | 2 | 2.RF.3b | reads almost-regular patterns (bread); sorts same-letters/different-sound | |
+| `2.RF.3f` | RF.2.3f | 2 | 1.RF.3g | reads gr-2 irregular words; in-sentence accuracy | |
+| `2.RF.3` | RF.2.3 | 2 | 3c, 3d, 3e | picks decoding strategy per word shape; explains choice | umbrella capstone |
+| `2.RF.4a` | RF.2.4a | 2 | 2.RF.3 | multi-paragraph text, own pace (silent/device ok), whole-text questions | no timed pressure |
+| `2.RF.4c` | RF.2.4c | 2 | 1.RF.4c | self-corrects unprompted; rereads at meaning breakdown | new at gr-2: habitual monitoring |
+| `2.RL.1` | RL.2.1 | 2 | 1.RL.1 | why/how questions with cited detail; full wh-range | |
+| `2.RL.2` | RL.2.2 | 2 | 2.RL.1 | recounts fable/folktale; states moral, points to teaching events | true prereq attested `ccss-ela.1.RL.2` (in-graph chain used) |
+| `2.RL.3` | RL.2.3 | 2 | 1.RL.3 | character's response to challenge; contrasts two reactions | |
+| `2.RL.4` | RL.2.4 | 2 | 1.RL.4 | finds beat/rhyme/repetition/alliteration and what it adds; taps rhythm | |
+| `2.RL.5` | RL.2.5 | 2 | 2.RL.2 | beginning introduces / ending concludes; events on story arc | |
+| `2.RL.6` | RL.2.6 | 2 | 1.RL.6 | two characters view same event differently; distinct voices (AAC persona ok) | |
+| `2.RL.7` | RL.2.7 | 2 | 1.RL.7 | image clue + word clue prove plot point; print or digital | |
+| `2.RL.9` | RL.2.9 | 2 | 1.RL.9 | compares two versions of one tale; culture/author shapes difference | |
+| `2.RL.10` | RL.2.10 | 2 | 1.RL.10 | 2-3 band stories/poetry, help only at high end; tracks across chapters | no timed pressure |
+| `2.RI.1` | RI.2.1 | 2 | 1.RI.1 | why/how questions on info text with cited detail; full wh-range | |
+| `2.RI.3` | RI.2.3 | 2 | 1.RI.3 | links each step/event to the next; shows breakage if reordered | |
+| `2.RI.4` | RI.2.4 | 2 | 1.RI.4 | subject-area word meaning unscaffolded; shows the clue | |
+| `2.RI.5` | RI.2.5 | 2 | 1.RI.5 | captions/bold/subheads/index efficiently; why feature was fastest | |
+| `2.RI.6` | RI.2.6 | 2 | 1.RI.2 | states main purpose (answer/explain/describe); backs with detail | |
+| `2.RI.7` | RI.2.7 | 2 | 1.RI.7 | what a diagram adds/clarifies; what's harder without it | |
+| `2.RI.8` | RI.2.8 | 2 | 1.RI.8 | links each reason to its specific point; how reason strengthens | |
+| `2.RI.9` | RI.2.9 | 2 | 1.RI.9 | compares the texts' most important points; agree/differ | |
+| `2.RI.10` | RI.2.10 | 2 | 1.RI.10 | 2-3 band info texts incl. history/science/technical | no timed pressure |
+| `2.L.4b` | L.2.4b | 2 | 1.L.4b | known prefix + known base → new word's meaning; builds from cards | |
+| `2.L.4c` | L.2.4c | 2 | 1.L.4c | known root unlocks same-root unknown (addition/additional) | |
+| `2.L.4d` | L.2.4d | 2 | 1.L.4b | splits compound, predicts meaning; matches/builds compounds | |
+| `2.L.4e` | L.2.4e | 2 | 1.RI.5 | glossary/dictionary lookup, print or digital; confirms a guess | cross-strand prereq (text features) |
+| `2.L.4.strategies` | L.2.4 | 2 | 4b, 4c, 4d, 4e | flexible strategy choice; switches when first fails | scope-remainder of attested `ccss-ela.2.L.4` (see its scope_conflict flag) |
+| `2.L.5a` | L.2.5a | 2 | 1.L.5c | sensory words on real items (spicy/juicy); applies + one non-example | |
+| `2.L.5b` | L.2.5b | 2 | 1.L.5d | orders toss/throw/hurl, thin...scrawny by shade; justifies | |
+| `2.L.5` | L.2.5 | 2 | 5a, 5b | demonstrates relationships without adult coaching; fixes wrong-shade sentence | new at gr-2: independent (no "with guidance") |
+| `2.L.6` | L.2.6 | 2 | 1.L.6 | uses acquired adjectives/adverbs to describe; upgrades plain sentence | |
+| `3.RF.3a` | RF.3.3a | 3 | 2.RF.3d | identifies common prefixes/derivational suffixes + meanings | |
+| `3.RF.3b` | RF.3.3b | 3 | 3.RF.3a | decodes Latin suffixes (-tion/-ity/-ment) | |
+| `3.RF.3c` | RF.3.3c | 3 | 2.RF.3c | decodes 3+ syllable words; marks breaks | |
+| `3.RF.3d` | RF.3.3d | 3 | 2.RF.3f | gr-3 irregular words, in sentences | |
+| `3.RF.3` | RF.3.3 | 3 | 3b, 3c, 3d | combines strategies per word shape; shows steps | umbrella capstone |
+| `3.RF.4a` | RF.3.4a | 3 | 3.RF.3, 2.RF.4a | purpose-driven on-level reading, own pace; adjusts skim/slow | carries RF.3.4 umbrella; no timed pressure |
+| `3.RF.4b` | RF.3.4b | 3 | 3.RF.4a | prose AND poetry aloud/device, expression per form; stanza vs paragraph phrasing | new at gr-3: poetry named; no timed pressure |
+| `3.RF.4c` | RF.3.4c | 3 | 2.RF.4c | repairs word AND meaning; restates corrected understanding | |
+| `3.RL.1` | RL.3.1 | 3 | 2.RL.1 | answers with explicit text reference (quote/point); checkable questions | new at gr-3: explicit textual basis |
+| `3.RL.3` | RL.3.3 | 3 | 2.RL.3 | traits/motivations/feelings; action → next event | |
+| `3.RL.4` | RL.3.4 | 3 | 2.RL.4 | in-text word meanings; literal vs nonliteral sort | |
+| `3.RL.5` | RL.3.5 | 3 | 2.RL.5 | uses chapter/scene/stanza terms; later part builds on earlier | |
+| `3.RL.6` | RL.3.6 | 3 | 2.RL.6 | separates own view from narrator's/characters'; labels both | |
+| `3.RL.7` | RL.3.7 | 3 | 2.RL.7 | how art creates mood/emphasis; names art's contribution | |
+| `3.RL.9` | RL.3.9 | 3 | 2.RL.9 | theme/setting/plot across series books by one author | |
+| `3.RL.10` | RL.3.10 | 3 | 2.RL.10 | high end of 2-3 band independently, incl. drama | no timed pressure |
+| `3.RI.1` | RI.3.1 | 3 | 2.RI.1 | explicit text reference for answers; rejects unsupported answer | |
+| `3.RI.2` | RI.3.2 | 3 | 3.RI.1 | main idea + how details support it (not just list) | true prereq attested `ccss-ela.2.RI.2` (in-graph chain used) |
+| `3.RI.3` | RI.3.3 | 3 | 2.RI.3 | relates series using time/sequence/cause-effect language; labels type | |
+| `3.RI.4` | RI.3.4 | 3 | 2.RI.4 | academic + domain word meanings; classifies kind, shows clue | |
+| `3.RI.5` | RI.3.5 | 3 | 2.RI.5 | key words/sidebars/hyperlinks for topic search; shows search path | |
+| `3.RI.6` | RI.3.6 | 3 | 2.RI.6 | author's view vs own view, labeled; agree/disagree moment | |
+| `3.RI.8` | RI.3.8 | 3 | 2.RI.8 | names logical connection (comparison/cause/sequence); signal words | |
+| `3.RI.9` | RI.3.9 | 3 | 2.RI.9 | compares points AND key details; differing detail's effect | |
+| `3.RI.10` | RI.3.10 | 3 | 2.RI.10 | high end of 2-3 band info texts independently | no timed pressure |
+| `3.L.4a` | L.3.4a | 3 | 1.L.4a | gr-3 context clues; multiple-meaning word sense choice | true prereq attested `ccss-ela.2.L.4` (in-graph chain used) |
+| `3.L.4b` | L.3.4b | 3 | 2.L.4b | both prefixes and suffixes (agreeable/disagreeable, careless) | |
+| `3.L.4c` | L.3.4c | 3 | 2.L.4c | farther root relatives (company/companion); root's thread | |
+| `3.L.4d` | L.3.4d | 3 | 2.L.4e | PRECISE meaning; picks right sense among several | |
+| `3.L.4` | L.3.4 | 3 | 4a-4d | flexible range of strategies; narrates fallback sequence | |
+| `3.L.5a` | L.3.5a | 3 | 2.L.5 | literal vs nonliteral in context (take steps); restates intent | |
+| `3.L.5b` | L.3.5b | 3 | 2.L.5a | trait words on people with earning behavior | new at gr-3: abstract/social traits |
+| `3.L.5c` | L.3.5c | 3 | 2.L.5b | certainty ladder (knew/believed/suspected/wondered); evidence-based pick | |
+| `3.L.5` | L.3.5 | 3 | 5a, 5c | shows how figurative/trait/certainty words change meaning; swap test | |
+| `3.L.6` | L.3.6 | 3 | 2.L.6 | conversational/academic/domain words; spatial-temporal signals | |
+
+### Open flags for the SME (grades 2-3)
+
+- **scope_conflict** (`ccss-ela.2.L.4`): attested description teaches
+  sentence-context clues only; the L.2.4 umbrella's "choosing flexibly
+  from an array of strategies" remainder lives in the draft
+  `ccss-ela.2.L.4.strategies`, and both list `u.reading.ccss.l-2-4`.
+- **graph_local_entry_point**: `ccss-ela.2.RI.2` and `ccss-ela.2.L.4`
+  (attested, empty prerequisites) are marked entry points; their true
+  prerequisites are grade-1 skills in `k12w1-reading-k-8`, which
+  `ccss-ela-1-8` cannot reference.
+- **Attested-grade gaps bridged in-graph**: `2.RL.2`→`2.RL.1` (true
+  prereq attested `1.RL.2`), `3.RI.2`→`3.RI.1` (true prereq attested
+  `2.RI.2`), `3.L.4a`→`1.L.4a` (true prereq attested `2.L.4`). The
+  in-graph chains are honest but skip the attested skill a learner
+  would normally pass through; noted for a future cross-graph edge
+  mechanism.
+- **Fluency without timed pressure** (`2.RF.4` completion, `2.RF.4a`,
+  `3.RF.4a`, `3.RF.4b`, and the band-proficiency skills `2.RL.10`,
+  `2.RI.10`, `3.RL.10`, `3.RI.10`): "appropriate rate" and "proficiently"
+  are evidenced at the learner's own pace with no words-per-minute
+  target; SME to confirm the framing.
+- **RL.2.6 / RF.3.4b oral performance**: evidence offers signed or
+  AAC-persona alternatives to "speaking in a different voice" and to
+  oral expression; SME to confirm device delivery satisfies the
+  standards' oral intent.
