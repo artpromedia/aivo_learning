@@ -6,7 +6,7 @@
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
     "entries": 230,
-    "descriptorPending": 86,
+    "descriptorPending": 0,
     "byGrade": {
       "1": 21,
       "2": 21,
@@ -370,10 +370,8 @@
         "code": "SL.K.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe familiar people, places, things, and events, and add more detail with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -386,10 +384,8 @@
         "code": "SL.K.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add drawings or other visual displays to your descriptions when it helps give more detail",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -402,10 +398,8 @@
         "code": "SL.K.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Speak loudly enough to be heard and share thoughts, feelings, and ideas clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -454,10 +448,8 @@
         "code": "SL.K.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Join conversations about kindergarten topics and texts with different partners and adults, in small and larger groups",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -470,10 +462,8 @@
         "code": "SL.K.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the group's agreed rules for talking, like listening to others and taking turns to speak about the topic or text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -486,10 +476,8 @@
         "code": "SL.K.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Keep a conversation going back and forth through multiple exchanges",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -502,10 +490,8 @@
         "code": "SL.K.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understood a read-aloud or other presented information by asking and answering questions about key details and asking when confused",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -518,10 +504,8 @@
         "code": "SL.K.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions to get help, get information, or clear up something you do not understand",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -642,10 +626,8 @@
         "code": "SL.1.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe people, places, things, and events with details that matter, sharing ideas and feelings clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -658,10 +640,8 @@
         "code": "SL.1.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add drawings or other visual displays to descriptions when they help make ideas, thoughts, and feelings clear",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -674,10 +654,8 @@
         "code": "SL.1.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Speak in complete sentences when the task and situation call for them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -726,10 +704,8 @@
         "code": "SL.1.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Join conversations about grade 1 topics and texts with different partners and adults, in small and larger groups",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -742,10 +718,8 @@
         "code": "SL.1.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the group's agreed rules for discussion, like listening with care and speaking one at a time about the topic or text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -758,10 +732,8 @@
         "code": "SL.1.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build on what others say in a conversation by responding to their comments through multiple exchanges",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -774,10 +746,8 @@
         "code": "SL.1.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask questions that clear up confusion about the topics and texts being discussed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -790,10 +760,8 @@
         "code": "SL.1.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about key details in a read-aloud or in information shared out loud or through other media",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -806,10 +774,8 @@
         "code": "SL.1.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about what a speaker says to gather more information or clear up something confusing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -930,10 +896,8 @@
         "code": "SL.2.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell a story or an experience with fitting facts and relevant descriptive details, speaking clearly in sentences that flow together",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -946,10 +910,8 @@
         "code": "SL.2.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Record audio of stories or poems, and add drawings or other visuals to stories or retellings when they make ideas and feelings clearer",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -962,10 +924,8 @@
         "code": "SL.2.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Speak in complete sentences when the task and situation call for them, to give the detail or explanation asked for",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1014,10 +974,8 @@
         "code": "SL.2.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Join conversations about grade 2 topics and texts with different partners and adults, in small and larger groups",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1030,10 +988,8 @@
         "code": "SL.2.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the group's agreed rules for discussion, like getting a turn respectfully, listening with care, and speaking one at a time",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1046,10 +1002,8 @@
         "code": "SL.2.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build on what others say in a conversation by linking your comments to their remarks",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1062,10 +1016,8 @@
         "code": "SL.2.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask for clarification and more explanation when you need it about the topics and texts being discussed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1078,10 +1030,8 @@
         "code": "SL.2.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Retell or describe key ideas or details from a read-aloud or from information shared out loud or through other media",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1094,10 +1044,8 @@
         "code": "SL.2.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about what a speaker says to check understanding, gather more information, or go deeper into a topic or issue",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1218,10 +1166,8 @@
         "code": "SL.3.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Report on a topic or text, tell a story, or retell an experience with fitting facts and relevant details, speaking clearly at a steady pace",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1234,10 +1180,8 @@
         "code": "SL.3.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Record engaging audio of stories or poems that shows smooth reading at a clear pace, and add visuals that highlight certain facts or details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1250,10 +1194,8 @@
         "code": "SL.3.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Speak in complete sentences when the task and situation call for them, to give the detail or explanation asked for",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1302,10 +1244,8 @@
         "code": "SL.3.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part well in one-on-one, group, and teacher-led talks on grade 3 topics and texts, building on others' ideas and speaking clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1318,10 +1258,8 @@
         "code": "SL.3.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Come prepared to discussions by reading the required material, and use it and other knowledge to explore the ideas being discussed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1334,10 +1272,8 @@
         "code": "SL.3.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the group's agreed rules for discussion, like getting a turn respectfully, listening with care, and speaking one at a time",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1350,10 +1286,8 @@
         "code": "SL.3.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask questions that check understanding of what was presented, stay on topic, and link your comments to what others have said",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1366,10 +1300,8 @@
         "code": "SL.3.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain your own ideas and understanding based on what came up in the discussion",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1382,10 +1314,8 @@
         "code": "SL.3.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the main ideas and supporting details of a read-aloud or of information shared visually, with numbers, or out loud in different media",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1398,10 +1328,8 @@
         "code": "SL.3.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about a speaker's information, adding fitting elaboration and detail",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1498,10 +1426,8 @@
         "code": "SL.4.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Report on a topic, tell a story, or retell an experience in an organized way, with facts and details backing main ideas, at a good pace",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1514,10 +1440,8 @@
         "code": "SL.4.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add audio recordings and visual displays to presentations when they strengthen the main ideas or themes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1530,10 +1454,8 @@
         "code": "SL.4.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart situations that call for formal English from ones where informal talk fits, and use formal English when the task calls for it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1570,10 +1492,8 @@
         "code": "SL.4.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part well in one-on-one, group, and teacher-led talks on grade 4 topics and texts, building on others' ideas and speaking clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1586,10 +1506,8 @@
         "code": "SL.4.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Come prepared to discussions by reading the required material, and use it and other knowledge to explore the ideas being discussed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1602,10 +1520,8 @@
         "code": "SL.4.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the group's agreed rules for discussion and carry out the role you are assigned",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1618,10 +1534,8 @@
         "code": "SL.4.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer specific questions to clarify or follow up, and make comments that add to the discussion and link to what others said",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1634,10 +1548,8 @@
         "code": "SL.4.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Go back over the key ideas shared and explain your own ideas and understanding based on the discussion",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1650,10 +1562,8 @@
         "code": "SL.4.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Paraphrase parts of a read-aloud or of information shared visually, with numbers, or out loud in different media and formats",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1666,10 +1576,8 @@
         "code": "SL.4.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point out the reasons and evidence a speaker gives to back up particular points",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1766,10 +1674,8 @@
         "code": "SL.5.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Report on a topic or text or share an opinion with ideas in logical order, backing main points with facts and details, at a clear pace",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1782,10 +1688,8 @@
         "code": "SL.5.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add multimedia parts like graphics and sound, plus visual displays, to presentations when they strengthen the main ideas or themes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1798,10 +1702,8 @@
         "code": "SL.5.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Adjust your speech to fit different contexts and tasks, using formal English when the task and situation call for it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1838,10 +1740,8 @@
         "code": "SL.5.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part well in one-on-one, group, and teacher-led talks on grade 5 topics and texts, building on others' ideas and speaking clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1854,10 +1754,8 @@
         "code": "SL.5.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Come prepared to discussions by reading the required material, and use it and other knowledge to explore the ideas being discussed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1870,10 +1768,8 @@
         "code": "SL.5.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the group's agreed rules for discussion and carry out the role you are assigned",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1886,10 +1782,8 @@
         "code": "SL.5.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer specific questions with comments that add to the discussion and build on what others have said",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1902,10 +1796,8 @@
         "code": "SL.5.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Go back over the key ideas shared and draw conclusions from the information and knowledge the discussion gave you",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1918,10 +1810,8 @@
         "code": "SL.5.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Summarize a written text read aloud, or information shared in different media and formats, including visually, with numbers, and out loud",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1934,10 +1824,8 @@
         "code": "SL.5.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Summarize the points a speaker makes and explain how reasons and evidence back up each claim",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2034,10 +1922,8 @@
         "code": "SL.6.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Present claims and findings in logical order, with fitting facts and details stressing main ideas, eye contact, volume, and clear speech",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2050,10 +1936,8 @@
         "code": "SL.6.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add multimedia parts like graphics, images, music, and sound, plus visual displays, to presentations to make information clearer",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2066,10 +1950,8 @@
         "code": "SL.6.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Adjust your speech to fit different contexts and tasks, showing command of formal English when it is called for",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2106,10 +1988,8 @@
         "code": "SL.6.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part well in paired, group, and teacher-led talks on grade 6 topics, texts, and issues, building on others' ideas and speaking clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2122,10 +2002,8 @@
         "code": "SL.6.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Come prepared by studying the required material, and point to evidence on the topic, text, or issue to probe and reflect on ideas",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2138,10 +2016,8 @@
         "code": "SL.6.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for collegial discussions, set specific goals and deadlines, and define individual roles as needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2154,10 +2030,8 @@
         "code": "SL.6.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer specific questions with elaboration and detail, making comments that add to the topic, text, or issue being discussed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2170,10 +2044,8 @@
         "code": "SL.6.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Go back over the key ideas shared and show you understand multiple perspectives through reflection and paraphrasing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2186,10 +2058,8 @@
         "code": "SL.6.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Interpret information shared in different media, like visuals, numbers, and speech, and explain how it adds to a topic, text, or issue",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2202,10 +2072,8 @@
         "code": "SL.6.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Lay out a speaker's argument and specific claims, separating claims backed by reasons and evidence from claims that are not",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2302,10 +2170,8 @@
         "code": "SL.7.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Present claims and findings in a focused way that stresses key points, with fitting facts, details, examples, eye contact, and clear speech",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2318,10 +2184,8 @@
         "code": "SL.7.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add multimedia parts and visual displays to presentations to clarify claims and findings and stress the key points",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2334,10 +2198,8 @@
         "code": "SL.7.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Adjust your speech to fit different contexts and tasks, showing command of formal English when it is called for",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2374,10 +2236,8 @@
         "code": "SL.7.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part well in paired, group, and teacher-led talks on grade 7 topics, texts, and issues, building on others' ideas and speaking clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2390,10 +2250,8 @@
         "code": "SL.7.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Come prepared by reading or researching the material, and point to evidence on the topic, text, or issue to probe and reflect on ideas",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2406,10 +2264,8 @@
         "code": "SL.7.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for collegial discussions, track progress toward goals and deadlines, and define individual roles as needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2422,10 +2278,8 @@
         "code": "SL.7.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask questions that draw out detail, and answer others' questions and comments with observations and ideas that bring the talk back on topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2438,10 +2292,8 @@
         "code": "SL.7.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Acknowledge new information others share and, when it is warranted, adjust your own views",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2454,10 +2306,8 @@
         "code": "SL.7.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze main ideas and details shared in different media, like visuals, numbers, and speech, and explain how they clarify a topic or issue",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2470,10 +2320,8 @@
         "code": "SL.7.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Lay out a speaker's argument and claims, judging how sound the reasoning is and how relevant and sufficient the evidence is",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2558,10 +2406,8 @@
         "code": "SL.8.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Present claims and findings, stressing key points with relevant evidence, sound reasoning, good details, eye contact, and clear speech",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2574,10 +2420,8 @@
         "code": "SL.8.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Weave multimedia and visual displays into presentations to clarify information, strengthen claims and evidence, and add interest",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2590,10 +2434,8 @@
         "code": "SL.8.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Adjust your speech to fit different contexts and tasks, showing command of formal English when it is called for",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2630,10 +2472,8 @@
         "code": "SL.8.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part well in paired, group, and teacher-led talks on grade 8 topics, texts, and issues, building on others' ideas and speaking clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2646,10 +2486,8 @@
         "code": "SL.8.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Come prepared by reading or researching the material, and point to evidence on the topic, text, or issue to probe and reflect on ideas",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2662,10 +2500,8 @@
         "code": "SL.8.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for collegial discussion and decision-making, track progress toward goals and deadlines, and define roles as needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2678,10 +2514,8 @@
         "code": "SL.8.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask questions that connect several speakers' ideas, and answer others' questions and comments with relevant evidence and observations",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2694,10 +2528,8 @@
         "code": "SL.8.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Acknowledge new information others share and, when it is warranted, qualify or justify your own views in light of the evidence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2710,10 +2542,8 @@
         "code": "SL.8.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze the purpose of information shared in different media and judge the social, commercial, or political motives behind presenting it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2726,10 +2556,8 @@
         "code": "SL.8.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Lay out a speaker's argument and claims, judging the reasoning and the relevance and sufficiency of evidence, and spot irrelevant evidence",
+      "flags": [],
       "status": "proposed"
     },
     {

@@ -5,7 +5,7 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 317,
+    "entries": 357,
     "descriptorPending": 0,
     "byGrade": {
       "1": 24,
@@ -16,13 +16,16 @@
       "6": 47,
       "7": 43,
       "8": 36,
+      "11": 12,
+      "12": 12,
+      "PreK": 16,
       "K": 25
     },
     "bySubDomain": {
-      "counting-cardinality": 10,
-      "geometry-k5": 21,
-      "measurement-data": 50,
-      "operations-algebraic-thinking": 34,
+      "counting-cardinality": 14,
+      "geometry-k5": 25,
+      "measurement-data": 54,
+      "operations-algebraic-thinking": 38,
       "place-value-base-ten": 39,
       "fractions-decimals": 37,
       "expressions-equations": 31,
@@ -30,12 +33,206 @@
       "ratios-proportional-relationships": 14,
       "statistics-probability-6-8": 26,
       "the-number-system": 28,
-      "functions-8": 5
+      "functions-8": 5,
+      "ap-statistics": 12,
+      "calculus": 12
     },
-    "gapsWithReason": 0,
-    "cellsMissingReason": 28
+    "gapsWithReason": 20,
+    "cellsMissingReason": 0
   },
   "entries": [
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.count-three-by-touch",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count a row of up to 3 objects by touching each one exactly once and stopping at the last object",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.give-one-each",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Give each of 3 toy animals exactly one cup, matching one object to one animal with none left over",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.point-more-fewer",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the tray that has more objects, then the tray that has fewer, when the two amounts clearly differ",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.subitize-to-three",
+      "subject": "math",
+      "subDomain": "counting-cardinality",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show how many dots are on a 1 to 3 card at a glance by holding up fingers or picking the matching dot card, without counting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.copy-block-structure",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a simple structure of 2 to 3 blocks by stacking and lining up blocks to match a model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.follow-position-words",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place a toy in, on and under a box by following a spoken or picture direction",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.match-shapes-outlines",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match circle, square and triangle pieces to their outlines in a shape puzzle or shape sorter",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.sort-shape-blocks",
+      "subject": "math",
+      "subDomain": "geometry-k5",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort blocks into circles and triangles even when the blocks differ in size and color",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.compare-length-directly",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare the lengths of two objects directly by lining up their ends side by side and pointing to the longer one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.full-empty-containers",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show which of two clear containers is full and which is empty by pointing or placing a matching picture card",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.pick-heavier-object",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick the heavier of two objects after holding one in each hand",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.sort-by-one-feature",
+      "subject": "math",
+      "subDomain": "measurement-data",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort everyday objects into two trays by one feature, such as big and little, and show where a new object goes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.copy-two-step-pattern",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a two-step repeating pattern, such as red-blue-red-blue, by placing blocks in the same order as a model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.extend-pattern-next",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Extend a two-step repeating pattern by choosing and placing the block that comes next",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.show-one-more",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show one more by adding a single block to a group of up to 4 and showing the new total on fingers or a dot card",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.take-one-away",
+      "subject": "math",
+      "subDomain": "operations-algebraic-thinking",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show how many are left after taking one object away from a group of up to 3 by pointing to or displaying the remaining amount",
+      "flags": [],
+      "status": "proposed"
+    },
     {
       "id": "u.math.ccss.k-cc-a-1",
       "subject": "math",
@@ -4473,121 +4670,445 @@
       "descriptor": "Approximate irrational numbers with rationals to compare them, place them on a number line, and estimate expressions like π².",
       "flags": [],
       "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.compare-with-boxplots",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two groups' distributions using medians, interquartile ranges and side-by-side boxplots, in context",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.conditional-probability",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute conditional probabilities of events from two-way tables and tree diagrams",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.describe-distributions",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe the shape, center and spread of a quantitative distribution from a dotplot, histogram or boxplot, noting outliers",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.design-random-samples",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a simple random sample or a randomized experiment and explain how randomization reduces bias",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.discrete-random-variables",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Calculate the mean and standard deviation of a discrete random variable and interpret them in context",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.fit-regression-line",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fit a least-squares regression line with technology and interpret its slope, intercept and correlation in context",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.11.basic-derivative-rules",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Differentiate polynomials and sine and cosine functions using the power, sum and constant-multiple rules",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.11.classify-discontinuities",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify where a graphed function is continuous and classify discontinuities as removable, jump or infinite",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.11.derivative-as-limit",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compute average rates of change over shrinking intervals and interpret the derivative as their limit at a point",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.11.estimate-limits",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Estimate the limit of a function at a point from tables and graphs, including one-sided limits and limits that do not exist",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.11.product-quotient-chain",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply the product, quotient and chain rules to differentiate combined and composite functions",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.11.tangent-line-equation",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find the equation of the tangent line to a curve at a point using the derivative as the slope",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.chi-square-association",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply a chi-square test to a two-way table to decide whether two categorical variables are associated",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.construct-confidence-intervals",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Construct a confidence interval for a proportion or a mean, checking conditions and interpreting it in context",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.errors-and-power",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Distinguish Type I and Type II errors and describe how sample size and significance level affect power",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.run-significance-tests",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out a significance test for a proportion or a mean, stating hypotheses, the p-value and a conclusion in context",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.sampling-distributions-clt",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe the sampling distribution of a sample proportion or mean and apply the Central Limit Theorem",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.two-sample-inference",
+      "subject": "math",
+      "subDomain": "ap-statistics",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two proportions or two means with a two-sample interval or test and state a conclusion in context",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.12.evaluate-definite-integrals",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate definite integrals of polynomial functions with the Fundamental Theorem of Calculus and interpret the result",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.12.first-derivative-test",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find critical points and use the first derivative test to locate a function's local maxima and minima",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.12.motion-derivatives",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Relate the position, velocity and acceleration of a moving object using first and second derivatives",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.12.riemann-sum-estimates",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Estimate the area under a curve with left, right and midpoint Riemann sums and compare the estimates",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.12.solve-optimization",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Solve an optimization problem by modeling a situation with a function and using derivatives to find the best value",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.math.aivo.calculus.12.write-antiderivatives",
+      "subject": "math",
+      "subDomain": "calculus",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write antiderivatives of polynomial, sine and cosine functions, including the constant of integration",
+      "flags": [
+        "proposed_exclusion_owner_pending"
+      ],
+      "status": "proposed"
     }
   ],
-  "gaps": [],
-  "cellsMissingReason": [
+  "gaps": [
     {
-      "subDomain": "counting-cardinality",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "operations-algebraic-thinking",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "measurement-data",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "geometry-k5",
-      "grade": "PreK"
+      "subDomain": "number-quantity-hs",
+      "grade": "9",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "number-quantity-hs",
-      "grade": "9"
+      "grade": "10",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "number-quantity-hs",
-      "grade": "10"
+      "grade": "11",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "number-quantity-hs",
-      "grade": "11"
-    },
-    {
-      "subDomain": "number-quantity-hs",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "algebra-hs",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "algebra-hs",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "algebra-hs",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "algebra-hs",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "functions-hs",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "functions-hs",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "functions-hs",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "functions-hs",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "geometry-hs",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "geometry-hs",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "geometry-hs",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "geometry-hs",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "statistics-probability-hs",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "statistics-probability-hs",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "statistics-probability-hs",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS high-school codes pending official retrieval"
     },
     {
       "subDomain": "statistics-probability-hs",
-      "grade": "12"
-    },
-    {
-      "subDomain": "calculus",
-      "grade": "11"
-    },
-    {
-      "subDomain": "calculus",
-      "grade": "12"
-    },
-    {
-      "subDomain": "ap-statistics",
-      "grade": "11"
-    },
-    {
-      "subDomain": "ap-statistics",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS high-school codes pending official retrieval"
     }
-  ]
+  ],
+  "cellsMissingReason": []
 }

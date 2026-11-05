@@ -40,7 +40,11 @@ export const SUBJECTS = [
   "world-languages", "engineering", "executive-function", "life", "art",
 ];
 
-const PLACEHOLDER_RE = /\bTODO\b|\bTBD\b|lorem|\[insert|example item|\bsample\b/i;
+// Matches k12-quality-check.mjs: the placeholder tokens are FILLER
+// phrases, not the bare word "sample" — statistics descriptors must be
+// able to say "random sample".
+const PLACEHOLDER_RE =
+  /\bTODO\b|\bTBD\b|lorem|\[insert|example item|sample (item|question|answer|stem|content|lesson|entry|descriptor|placeholder)/i;
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 

@@ -1,0 +1,206 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "writing",
+  "entries": [
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.make-purposeful-marks",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "descriptor": "Make purposeful marks, dots and lines on paper with a chunky crayon or marker held in the fingers rather than a full fist"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.imitate-basic-strokes",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "descriptor": "Imitate a vertical line, a horizontal line and a circle on paper right after watching each stroke drawn"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.tap-large-keys",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "descriptor": "Tap large on-screen keys or switch targets, landing on the intended one on at least 4 of 5 tries"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.mark-for-name",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "descriptor": "Make the same personal mark or letter-like shape to stand for own name on each piece of work"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.three-finger-grip",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "descriptor": "Hold a pencil, crayon or stylus with a three-finger grip while the other hand keeps the paper or tablet still"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.copy-letters-top-down",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "descriptor": "Copy uppercase and lowercase letters from a model, starting most strokes at the top and moving down"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.print-first-name",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "descriptor": "Print own first name with a capital first letter only, readable without a model to copy"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.type-own-name",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "descriptor": "Find and press the letter keys in order to type own first name on a keyboard or AAC letter board"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.print-letters-memory",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "descriptor": "Print all uppercase and lowercase letters from memory, placing tall, small and tail letters correctly between the lines"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.space-between-words",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "descriptor": "Write a sentence leaving a clear finger-width space between every pair of words"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.type-short-words",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "descriptor": "Type short words letter by letter on a keyboard, pressing the space bar once between words"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.fix-wrong-letter",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "descriptor": "Fix a wrong letter by erasing or backspacing and rewriting it, instead of starting the whole word again"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.2.write-dictated-sentences",
+      "subDomain": "handwriting-transcription",
+      "grade": "2",
+      "descriptor": "Write dictated sentences legibly without a letter model, keeping letter size and spacing consistent"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.2.type-full-sentence",
+      "subDomain": "handwriting-transcription",
+      "grade": "2",
+      "descriptor": "Type a full sentence using both hands, with the shift key for the capital and the correct end punctuation key"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.2.timed-legible-copy",
+      "subDomain": "handwriting-transcription",
+      "grade": "2",
+      "descriptor": "Copy a short paragraph within a set time so that every word stays readable at the end"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.join-cursive-letters",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "descriptor": "Form lowercase cursive letters and join them into short words"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.home-row-typing",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "descriptor": "Place both hands on the home row and type the home-row letters without looking at the keys"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.use-word-prediction",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "descriptor": "Type the first letters of a word and pick the intended word from a prediction list on a keyboard or AAC device"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.legible-full-paragraph",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "descriptor": "Handwrite a full paragraph that a classmate can read aloud without stopping to ask what a word says"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.4.joined-cursive-sentences",
+      "subDomain": "handwriting-transcription",
+      "grade": "4",
+      "descriptor": "Write full sentences in joined cursive, including capitals, fast enough to keep up when copying notes from the board"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.4.sustained-typing",
+      "subDomain": "handwriting-transcription",
+      "grade": "4",
+      "descriptor": "Type steadily for ten minutes, keeping eyes mostly on the screen or source text instead of the keys"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.4.choose-writing-tool",
+      "subDomain": "handwriting-transcription",
+      "grade": "4",
+      "descriptor": "Pick handwriting, keyboard or AAC for a given writing task and show or say why that tool fits the job"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.5.fast-usable-notes",
+      "subDomain": "handwriting-transcription",
+      "grade": "5",
+      "descriptor": "Take notes by hand on a short spoken passage fast enough to keep up, using abbreviations that can be reread later"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.5.type-twenty-wpm",
+      "subDomain": "handwriting-transcription",
+      "grade": "5",
+      "descriptor": "Type about 20 words per minute from a printed source with spelling errors only in unfamiliar words"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.5.format-typed-piece",
+      "subDomain": "handwriting-transcription",
+      "grade": "5",
+      "descriptor": "Format a typed piece with a title line, paragraph breaks and even spacing using editor controls, leaving the wording unchanged"
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.combine-two-symbols",
+      "subDomain": "sentence-construction",
+      "grade": "PreK",
+      "descriptor": "Combine two words or symbols, such as an action with a thing, to send one message by speech, sign or AAC"
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.three-word-message",
+      "subDomain": "sentence-construction",
+      "grade": "PreK",
+      "descriptor": "Tell a three-word message such as 'want more juice' using speech, sign or AAC symbol buttons"
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.order-message-cards",
+      "subDomain": "sentence-construction",
+      "grade": "PreK",
+      "descriptor": "Arrange picture cards for who, action and what in order so they show a simple message"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "opinion-argument",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+    },
+    {
+      "subDomain": "informative",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+    },
+    {
+      "subDomain": "narrative",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+    },
+    {
+      "subDomain": "revision",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+    },
+    {
+      "subDomain": "research",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+    },
+    {
+      "subDomain": "sentence-construction",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
+    }
+  ]
+}

@@ -5,8 +5,8 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 326,
-    "descriptorPending": 326,
+    "entries": 341,
+    "descriptorPending": 0,
     "byGrade": {
       "1": 48,
       "2": 40,
@@ -16,21 +16,202 @@
       "6": 29,
       "7": 29,
       "8": 29,
+      "PreK": 15,
       "K": 45
     },
     "bySubDomain": {
+      "informational-text": 93,
+      "literature": 84,
+      "phonological-awareness": 14,
+      "print-concepts": 10,
+      "vocabulary": 90,
       "fluency": 21,
-      "informational-text": 90,
-      "literature": 81,
-      "phonics-word-recognition": 29,
-      "phonological-awareness": 11,
-      "print-concepts": 7,
-      "vocabulary": 87
+      "phonics-word-recognition": 29
     },
-    "gapsWithReason": 0,
-    "cellsMissingReason": 22
+    "gapsWithReason": 17,
+    "cellsMissingReason": 0
   },
   "entries": [
+    {
+      "id": "u.reading.aivo.informational-text.prek.answer-by-pointing",
+      "subject": "reading",
+      "subDomain": "informational-text",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the picture that answers a simple question about an information book read aloud",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.match-photo-to-object",
+      "subject": "reading",
+      "subDomain": "informational-text",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match a photo in an information book to the real object or body part it shows",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.pick-topic-book",
+      "subject": "reading",
+      "subDomain": "informational-text",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Select the book about a named topic, such as dogs or trucks, from a choice of two books",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.find-the-character",
+      "subject": "reading",
+      "subDomain": "literature",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to a named character in the picture while listening to a familiar story",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.join-repeated-line",
+      "subject": "reading",
+      "subDomain": "literature",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Join in the repeated line of a familiar story using a gesture, prop, sign, or AAC button",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.show-what-happened",
+      "subject": "reading",
+      "subDomain": "literature",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Select the picture that shows something that happened in a story just read aloud, from a choice of two",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.clap-word-beats",
+      "subject": "reading",
+      "subDomain": "phonological-awareness",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clap, tap, or press a switch along with the syllables of familiar names and words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.finish-the-rhyme",
+      "subject": "reading",
+      "subDomain": "phonological-awareness",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a familiar rhyme or song by selecting the picture of the missing rhyming word",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.pick-the-rhyme",
+      "subject": "reading",
+      "subDomain": "phonological-awareness",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Select the picture that rhymes with a spoken word from a choice of two pictures",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.book-right-side-up",
+      "subject": "reading",
+      "subDomain": "print-concepts",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a familiar book right side up and turn pages one at a time from front to back",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.find-front-cover",
+      "subject": "reading",
+      "subDomain": "print-concepts",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the front of a book and open it to start a shared reading when asked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.find-the-words",
+      "subject": "reading",
+      "subDomain": "print-concepts",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the print, not the picture, when asked where the words are on a page",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.find-named-pictures",
+      "subject": "reading",
+      "subDomain": "vocabulary",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to pictures of familiar objects, animals, and actions in a book when each is named",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.name-book-pictures",
+      "subject": "reading",
+      "subDomain": "vocabulary",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name familiar pictures in a book by speaking, signing, or selecting a symbol on an AAC device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.show-big-and-little",
+      "subject": "reading",
+      "subDomain": "vocabulary",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the big one and the little one when two familiar objects are compared",
+      "flags": [],
+      "status": "proposed"
+    },
     {
       "id": "u.reading.ccss.rf-k-4",
       "subject": "reading",
@@ -41,10 +222,8 @@
         "code": "RF.K.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read beginner-level books with a goal in mind and show you understand what they say",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -57,10 +236,8 @@
         "code": "RI.K.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about key details in an information text, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -73,10 +250,8 @@
         "code": "RI.K.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Join in group reading of information texts with purpose and understanding",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -89,10 +264,8 @@
         "code": "RI.K.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell the main topic of an information text and retell its key details, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -105,10 +278,8 @@
         "code": "RI.K.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how two people, events, ideas, or facts in an information text go together, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -121,10 +292,8 @@
         "code": "RI.K.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about words you do not know in an information text, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -137,10 +306,8 @@
         "code": "RI.K.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point out a book's front cover, back cover, and title page",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -153,10 +320,8 @@
         "code": "RI.K.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name who wrote and who illustrated an information text, and tell what job each one does",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -169,10 +334,8 @@
         "code": "RI.K.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how a picture goes with the words in an information text, such as what person, place, or idea it shows, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -185,10 +348,8 @@
         "code": "RI.K.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point out the reasons an author gives to back up points in an information text, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -201,10 +362,8 @@
         "code": "RI.K.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell basic ways two texts on the same topic are alike and different, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -217,10 +376,8 @@
         "code": "RL.K.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about key details in a story, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -233,10 +390,8 @@
         "code": "RL.K.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Join in group reading of stories and poems with purpose and understanding",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -249,10 +404,8 @@
         "code": "RL.K.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Retell a familiar story and include its key details, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -265,10 +418,8 @@
         "code": "RL.K.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name the characters, settings, and major events in a story, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -281,10 +432,8 @@
         "code": "RL.K.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about words you do not know in a story",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -297,10 +446,8 @@
         "code": "RL.K.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell what kind of text a book is, such as a storybook or a poem",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -313,10 +460,8 @@
         "code": "RL.K.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name who wrote a story and who drew its pictures, and tell what job each one does, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -329,10 +474,8 @@
         "code": "RL.K.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how a picture matches the moment of the story where it appears, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -345,10 +488,8 @@
         "code": "RL.K.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how the adventures and experiences of characters in familiar stories are alike and different, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -361,10 +502,8 @@
         "code": "RF.K.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use kindergarten phonics and word-study skills to figure out words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -377,10 +516,8 @@
         "code": "RF.K.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say the main sound, or the most common sounds, for each consonant letter",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -393,10 +530,8 @@
         "code": "RF.K.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Match the long and short sounds of the five major vowels to their common spellings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -409,10 +544,8 @@
         "code": "RF.K.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read common sight words such as the, of, to, you, she, my, is, are, do, and does",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -425,10 +558,8 @@
         "code": "RF.K.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart words that look almost the same by naming the sounds of the letters that differ",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -441,10 +572,8 @@
         "code": "RF.K.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you hear the words, syllables, and single sounds (phonemes) in spoken language",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -457,10 +586,8 @@
         "code": "RF.K.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick out rhyming words and make rhymes of your own",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -473,10 +600,8 @@
         "code": "RF.K.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count, say, put together, and break apart the syllables in spoken words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -489,10 +614,8 @@
         "code": "RF.K.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put together and break apart the onset and rime of one-syllable spoken words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -505,10 +628,8 @@
         "code": "RF.K.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say the first, middle vowel, and last sounds in three-sound CVC words, not counting ones that end in /l/, /r/, or /x/",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -521,10 +642,8 @@
         "code": "RF.K.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make new words by adding or swapping single sounds in simple one-syllable words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -537,10 +656,8 @@
         "code": "RF.K.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you know how print is set up and how its basic features work",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -553,10 +670,8 @@
         "code": "RF.K.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Move through a book the right way: left to right, top to bottom, and page by page",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -569,10 +684,8 @@
         "code": "RF.K.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that each spoken word is written with its own specific sequence of letters",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -585,10 +698,8 @@
         "code": "RF.K.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that spaces in print mark where one word ends and the next begins",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -601,10 +712,8 @@
         "code": "RF.K.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name every uppercase and lowercase letter of the alphabet",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -617,10 +726,8 @@
         "code": "L.K.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in kindergarten reading and topics",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -633,10 +740,8 @@
         "code": "L.K.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot a new meaning for a word you already know and use it correctly, like duck the bird and to duck down",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -649,10 +754,8 @@
         "code": "L.K.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the most common endings and prefixes, like -ed, -s, re-, un-, pre-, -ful, and -less, as clues to a new word's meaning",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -665,10 +768,8 @@
         "code": "L.K.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explore how words relate to each other and how their meanings differ, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -681,10 +782,8 @@
         "code": "L.K.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort everyday objects into categories, like shapes or foods, to learn what each category means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -697,10 +796,8 @@
         "code": "L.K.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Match common verbs and adjectives to their opposites to show what they mean",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -713,10 +810,8 @@
         "code": "L.K.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect words to real life, like naming places at school that are colorful",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -729,10 +824,8 @@
         "code": "L.K.5d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Act out verbs that name almost the same action, like walk, march, strut, and prance, to show how they differ",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -745,10 +838,8 @@
         "code": "L.K.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use new words and phrases picked up from conversations, being read to, reading, and responding to texts",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -761,10 +852,8 @@
         "code": "RF.1.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read accurately and smoothly enough to understand what you read",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -777,10 +866,8 @@
         "code": "RF.1.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 1 level text with a goal in mind and show you understand it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -793,10 +880,8 @@
         "code": "RF.1.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 1 level text aloud correctly, at a good pace, and with expression after practice readings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -809,10 +894,8 @@
         "code": "RF.1.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -825,10 +908,8 @@
         "code": "RI.1.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about key details in an information text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -841,10 +922,8 @@
         "code": "RI.1.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read informational texts at the right level of difficulty for grade 1, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -857,10 +936,8 @@
         "code": "RI.1.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell the main topic of an information text and retell its key details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -873,10 +950,8 @@
         "code": "RI.1.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how two people, events, ideas, or facts in an information text connect",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -889,10 +964,8 @@
         "code": "RI.1.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions that help you figure out or clear up what words and phrases in a text mean",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -905,10 +978,8 @@
         "code": "RI.1.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find key facts in a text using features like headings, tables of contents, glossaries, electronic menus, and icons",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -921,10 +992,8 @@
         "code": "RI.1.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart what the pictures in a text show from what its words say",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -937,10 +1006,8 @@
         "code": "RI.1.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe the key ideas of a text using its pictures and details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -953,10 +1020,8 @@
         "code": "RI.1.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point out the reasons an author gives to back up points in a text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -969,10 +1034,8 @@
         "code": "RI.1.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell basic ways two texts on the same topic are alike and different, like in their pictures, descriptions, or steps",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -985,10 +1048,8 @@
         "code": "RL.1.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Ask and answer questions about key details in a story",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1001,10 +1062,8 @@
         "code": "RL.1.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read stories and poems at the right level of difficulty for grade 1, with prompting and support",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1017,10 +1076,8 @@
         "code": "RL.1.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Retell a story with its key details and show you understand its central message or lesson",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1033,10 +1090,8 @@
         "code": "RL.1.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a story's characters, settings, and major events using key details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1049,10 +1104,8 @@
         "code": "RL.1.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point out words and phrases in stories or poems that show feelings or speak to the senses",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1065,10 +1118,8 @@
         "code": "RL.1.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain the big differences between storybooks and information books, using many kinds of texts you have read",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1081,10 +1132,8 @@
         "code": "RL.1.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell who is telling the story at different points in a text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1097,10 +1146,8 @@
         "code": "RL.1.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a story's characters, setting, or events using its pictures and details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1113,10 +1160,8 @@
         "code": "RL.1.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how the adventures and experiences of characters in stories are alike and different",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1129,10 +1174,8 @@
         "code": "RF.1.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use grade 1 phonics and word-study skills to figure out words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1145,10 +1188,8 @@
         "code": "RF.1.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Match common consonant digraphs, like sh and ch, to the sounds they spell",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1161,10 +1202,8 @@
         "code": "RF.1.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sound out one-syllable words that are spelled the regular way",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1177,10 +1216,8 @@
         "code": "RF.1.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show how final -e and common vowel teams spell long vowel sounds",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1193,10 +1230,8 @@
         "code": "RF.1.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count the syllables in a printed word by remembering that every syllable needs a vowel sound",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1209,10 +1244,8 @@
         "code": "RF.1.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sound out two-syllable words with basic patterns by splitting them into syllables",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1225,10 +1258,8 @@
         "code": "RF.1.3f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read words that have endings added, like -s, -ed, and -ing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1241,10 +1272,8 @@
         "code": "RF.1.3g",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 1 words that are not spelled the way they sound",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1257,10 +1286,8 @@
         "code": "RF.1.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you hear the words, syllables, and single sounds (phonemes) in spoken language",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1273,10 +1300,8 @@
         "code": "RF.1.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell long vowel sounds from short ones in spoken one-syllable words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1289,10 +1314,8 @@
         "code": "RF.1.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say one-syllable words out loud by blending their sounds together, including consonant blends",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1305,10 +1328,8 @@
         "code": "RF.1.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say the first, middle vowel, and last sounds in spoken one-syllable words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1321,10 +1342,8 @@
         "code": "RF.1.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Break a spoken one-syllable word into its full sequence of single sounds",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1337,10 +1356,8 @@
         "code": "RF.1.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you know how print is organized and how its basic features work",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1353,10 +1370,8 @@
         "code": "RF.1.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point out what makes a sentence a sentence, like the first word, its capital letter, and its ending punctuation",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1369,10 +1384,8 @@
         "code": "L.1.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 1 reading and topics, using a mix of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1385,10 +1398,8 @@
         "code": "L.1.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rest of the sentence as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1401,10 +1412,8 @@
         "code": "L.1.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common prefixes and endings as clues to what a word means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1417,10 +1426,8 @@
         "code": "L.1.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot common root words, like look, and the forms made from them, like looks, looked, and looking",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1433,10 +1440,8 @@
         "code": "L.1.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand how words relate and how their meanings differ, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1449,10 +1454,8 @@
         "code": "L.1.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort words into categories, like colors or clothing, to learn what each category means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1465,10 +1468,8 @@
         "code": "L.1.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell what a word means by its category and a key trait or two, like a duck is a bird that swims",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1481,10 +1482,8 @@
         "code": "L.1.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect words to real life, like naming places at home that are cozy",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1497,10 +1496,8 @@
         "code": "L.1.5d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart verbs that differ in manner (peek, stare) and adjectives in strength (large, gigantic) by defining, choosing, or acting them out",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1513,10 +1510,8 @@
         "code": "L.1.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use words and phrases gained from talk, reading, read-alouds, and responding to texts, including conjunctions like because for simple links",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1529,10 +1524,8 @@
         "code": "RF.2.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read accurately and smoothly enough to understand what you read",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1545,10 +1538,8 @@
         "code": "RF.2.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 2 level text with a goal in mind and show you understand it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1561,10 +1552,8 @@
         "code": "RF.2.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 2 level text aloud correctly, at a good pace, and with expression after practice readings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1577,10 +1566,8 @@
         "code": "RF.2.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1593,10 +1580,8 @@
         "code": "RI.2.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand an information text's key details by asking and answering who, what, where, when, why, and how questions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1609,10 +1594,8 @@
         "code": "RI.2.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand informational texts (history, science, technical) in the grades 2-3 band by year's end, with help at the high end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1625,10 +1608,8 @@
         "code": "RI.2.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name the main topic of a text with several paragraphs and tell what each specific paragraph is about",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1641,10 +1622,8 @@
         "code": "RI.2.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how a series of historical events, science ideas, or steps in a technical procedure in a text connect",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1657,10 +1636,8 @@
         "code": "RI.2.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what words and phrases mean in a text about a grade 2 topic or subject",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1673,10 +1650,8 @@
         "code": "RI.2.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find key facts in a text quickly using features like captions, bold print, subheadings, glossaries, indexes, electronic menus, and icons",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1689,10 +1664,8 @@
         "code": "RI.2.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name the main purpose of a text, including what the author wants to answer, explain, or describe",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1705,10 +1678,8 @@
         "code": "RI.2.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how certain images, like a diagram of how a machine works, add to a text and make it clearer",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1721,10 +1692,8 @@
         "code": "RI.2.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how reasons back up the specific points an author makes in a text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1737,10 +1706,8 @@
         "code": "RI.2.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how the most important points in two texts on the same topic are alike and different",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1753,10 +1720,8 @@
         "code": "RL.2.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand a story's key details by asking and answering who, what, where, when, why, and how questions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1769,10 +1734,8 @@
         "code": "RL.2.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand stories and poetry in the grades 2-3 difficulty band by year's end, with help as needed at the top of the range",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1785,10 +1748,8 @@
         "code": "RL.2.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Retell stories, including fables and folktales from many cultures, and figure out their central message, lesson, or moral",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1801,10 +1762,8 @@
         "code": "RL.2.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe what characters in a story do when big events and challenges happen",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1817,10 +1776,8 @@
         "code": "RL.2.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how words and phrases like steady beats, alliteration, rhymes, and repeated lines give a story, poem, or song rhythm and meaning",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1833,10 +1790,8 @@
         "code": "RL.2.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how a whole story is built, including how the beginning opens it and the ending closes the action",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1849,10 +1804,8 @@
         "code": "RL.2.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that characters see things differently, including by using a different voice for each one when reading dialogue aloud",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1865,10 +1818,8 @@
         "code": "RL.2.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand a print or digital story's characters, setting, or plot using what its pictures and words tell you",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1881,10 +1832,8 @@
         "code": "RL.2.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how two or more versions of the same story, by different authors or from different cultures, are alike and different",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1897,10 +1846,8 @@
         "code": "RF.2.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use grade 2 phonics and word-study skills to figure out words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1913,10 +1860,8 @@
         "code": "RF.2.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell long vowels from short vowels while reading one-syllable words spelled the regular way",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1929,10 +1874,8 @@
         "code": "RF.2.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Match more common vowel teams to the sounds they spell",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1945,10 +1888,8 @@
         "code": "RF.2.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sound out regularly spelled two-syllable words that have long vowels",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1961,10 +1902,8 @@
         "code": "RF.2.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sound out words that have common prefixes and suffixes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1977,10 +1916,8 @@
         "code": "RF.2.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot words whose spellings match their sounds in common but not fully regular ways",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1993,10 +1930,8 @@
         "code": "RF.2.3f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 2 words that are not spelled the way they sound",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2009,10 +1944,8 @@
         "code": "L.2.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 2 reading and topics, using a mix of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2025,10 +1958,8 @@
         "code": "L.2.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rest of the sentence as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2041,10 +1972,8 @@
         "code": "L.2.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out what a new word means when a known prefix joins a known word, like happy and unhappy or tell and retell",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2057,10 +1986,8 @@
         "code": "L.2.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a root word you know as a clue to a new word with the same root, like addition and additional",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2073,10 +2000,8 @@
         "code": "L.2.4d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Predict what a compound word means from the meanings of its parts, like birdhouse, bookshelf, or notebook",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2089,10 +2014,8 @@
         "code": "L.2.4e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Look up or double-check what words and phrases mean using glossaries and beginning dictionaries, in print or digital form",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2105,10 +2028,8 @@
         "code": "L.2.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand how words relate to each other and how their meanings differ",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2121,10 +2042,8 @@
         "code": "L.2.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect words to real life, like describing foods that are spicy or juicy",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2137,10 +2056,8 @@
         "code": "L.2.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart shades of meaning in closely related verbs (toss, throw, hurl) and adjectives (thin, slender, skinny, scrawny)",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2153,10 +2070,8 @@
         "code": "L.2.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use words and phrases learned from talking, being read to, reading, and responding to texts, including adjectives and adverbs that describe",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2169,10 +2084,8 @@
         "code": "RF.3.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read accurately and smoothly enough to understand what you read",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2185,10 +2098,8 @@
         "code": "RF.3.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 3 level text with a goal in mind and show you understand it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2201,10 +2112,8 @@
         "code": "RF.3.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 3 level prose and poetry aloud correctly, at a good pace, and with expression after practice readings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2217,10 +2126,8 @@
         "code": "RF.3.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2233,10 +2140,8 @@
         "code": "RI.3.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand an information text by asking and answering questions and pointing straight to the text for your answers",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2249,10 +2154,8 @@
         "code": "RI.3.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand informational texts (history, science, technical) at the high end of the grades 2-3 band on your own by year's end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2265,10 +2168,8 @@
         "code": "RI.3.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out a text's main idea, retell its key details, and explain how they back up that main idea",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2281,10 +2182,8 @@
         "code": "RI.3.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how a text's series of historical events, science ideas, or technical steps relate, using time, sequence, and cause-effect words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2297,10 +2196,8 @@
         "code": "RI.3.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what general academic and subject-area words and phrases mean in a text about a grade 3 topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2313,10 +2210,8 @@
         "code": "RI.3.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find information on a topic quickly using text features and search tools like key words, sidebars, and hyperlinks",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2329,10 +2224,8 @@
         "code": "RI.3.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell your own point of view apart from the point of view of a text's author",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2345,10 +2238,8 @@
         "code": "RI.3.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Combine a text's words with its pictures, like maps and photos, to show understanding, such as where, when, why, and how key events happen",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2361,10 +2252,8 @@
         "code": "RI.3.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how particular sentences and paragraphs in a text connect logically, like comparison, cause and effect, or steps in a sequence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2377,10 +2266,8 @@
         "code": "RI.3.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how the most important points and key details in two texts on the same topic are alike and different",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2393,10 +2280,8 @@
         "code": "RL.3.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand a story by asking and answering questions and pointing straight to the text for your answers",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2409,10 +2294,8 @@
         "code": "RL.3.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand stories, dramas, and poetry at the high end of the grades 2-3 difficulty band on your own by year's end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2425,10 +2308,8 @@
         "code": "RL.3.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Retell stories, including fables, folktales, and myths from many cultures, and show how key details carry the message, lesson, or moral",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2441,10 +2322,8 @@
         "code": "RL.3.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a story's characters, like their traits, motivations, or feelings, and explain how what they do moves the events along",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2457,10 +2336,8 @@
         "code": "RL.3.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what words and phrases mean in a text and tell literal from nonliteral language",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2473,10 +2350,8 @@
         "code": "RL.3.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use terms like chapter, scene, and stanza when discussing stories, dramas, and poems, and describe how each part builds on earlier ones",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2489,10 +2364,8 @@
         "code": "RL.3.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell your own point of view apart from the narrator's or the characters' points of view",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2505,10 +2378,8 @@
         "code": "RL.3.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how certain parts of a story's pictures add to what the words say, like setting a mood or highlighting a character or setting",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2521,10 +2392,8 @@
         "code": "RL.3.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how themes, settings, and plots compare across stories by one author about the same or similar characters, like books in a series",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2537,10 +2406,8 @@
         "code": "RF.3.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use grade 3 phonics and word-study skills to figure out words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2553,10 +2420,8 @@
         "code": "RF.3.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot the most common prefixes and derivational suffixes and tell what they mean",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2569,10 +2434,8 @@
         "code": "RF.3.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sound out words that have common Latin suffixes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2585,10 +2448,8 @@
         "code": "RF.3.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sound out words with more than one syllable",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2601,10 +2462,8 @@
         "code": "RF.3.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 3 words that are not spelled the way they sound",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2617,10 +2476,8 @@
         "code": "L.3.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 3 reading and topics, using a range of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2633,10 +2490,8 @@
         "code": "L.3.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rest of the sentence as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2649,10 +2504,8 @@
         "code": "L.3.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out what a new word means when a known affix joins a known word, like agreeable and disagreeable or heat and preheat",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2665,10 +2518,8 @@
         "code": "L.3.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a root word you know as a clue to a new word with the same root, like company and companion",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2681,10 +2532,8 @@
         "code": "L.3.4d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pin down or double-check the exact meaning of key words and phrases using glossaries or beginning dictionaries, in print or digital form",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2697,10 +2546,8 @@
         "code": "L.3.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand how words relate to each other and how their meanings differ",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2713,10 +2560,8 @@
         "code": "L.3.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell the literal and nonliteral meanings of words and phrases apart in context, like take steps",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2729,10 +2574,8 @@
         "code": "L.3.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect words to real life, like describing people who are friendly or helpful",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2745,10 +2588,8 @@
         "code": "L.3.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart related words that describe states of mind or degrees of certainty, like knew, believed, suspected, heard, and wondered",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2761,10 +2602,8 @@
         "code": "L.3.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Learn and accurately use grade 3 conversational, academic, and subject words, including ones that signal where and when things happen",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2777,10 +2616,8 @@
         "code": "RF.4.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read accurately and smoothly enough to understand what you read",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2793,10 +2630,8 @@
         "code": "RF.4.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 4 level text with a goal in mind and show you understand it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2809,10 +2644,8 @@
         "code": "RF.4.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 4 level prose and poetry aloud correctly, at a good pace, and with expression after practice readings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2825,10 +2658,8 @@
         "code": "RF.4.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2841,10 +2672,8 @@
         "code": "RI.4.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point to details and examples in an information text when explaining what it says directly and when making inferences from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2857,10 +2686,8 @@
         "code": "RI.4.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand informational texts (history, science, technical) in the grades 4-5 band by year's end, with help at the high end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2873,10 +2700,8 @@
         "code": "RI.4.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out a text's main idea, explain how key details back it up, and summarize the text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2889,10 +2714,8 @@
         "code": "RI.4.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain events, procedures, ideas, or concepts in a history, science, or technical text, telling what happened and why from its details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2905,10 +2728,8 @@
         "code": "RI.4.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what general academic and subject-area words or phrases mean in a text about a grade 4 topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2921,10 +2742,8 @@
         "code": "RI.4.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how a text or section structures its events, ideas, or information, like time order, comparison, cause-effect, or problem-solution",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2937,10 +2756,8 @@
         "code": "RI.4.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare a firsthand and a secondhand account of the same event or topic, describing the differences in focus and information given",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2953,10 +2770,8 @@
         "code": "RI.4.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Interpret information shown visually, orally, or in numbers, like charts, diagrams, and time lines, and tell how it helps explain the text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2969,10 +2784,8 @@
         "code": "RI.4.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how an author uses reasons and evidence to back up particular points in a text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2985,10 +2798,8 @@
         "code": "RI.4.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull together information from two texts on the same topic so you can write or speak about the subject knowledgeably",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3001,10 +2812,8 @@
         "code": "RL.4.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point to details and examples in a story when explaining what it says directly and when making inferences from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3017,10 +2826,8 @@
         "code": "RL.4.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand stories, dramas, and poetry in the grades 4-5 difficulty band by year's end, with help as needed at the top of the range",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3033,10 +2840,8 @@
         "code": "RL.4.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out a theme of a story, drama, or poem from details in the text, and summarize the text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3049,10 +2854,8 @@
         "code": "RL.4.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a character, setting, or event in a story or drama in depth, using specific details like a character's thoughts, words, or actions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3065,10 +2868,8 @@
         "code": "RL.4.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what words and phrases mean in a text, including ones that nod to famous figures from mythology, like Herculean",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3081,10 +2882,8 @@
         "code": "RL.4.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain big differences among poems, drama, and prose, using structural terms like verse, meter, cast, dialogue, and stage directions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3097,10 +2896,8 @@
         "code": "RL.4.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare the points of view from which different stories are told, including first-person versus third-person narration",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3113,10 +2910,8 @@
         "code": "RL.4.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect a story or drama's text to a visual or spoken version of it, noting where each version reflects specific descriptions and directions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3129,10 +2924,8 @@
         "code": "RL.4.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare how stories, myths, and traditional tales from different cultures treat similar themes and event patterns, like the quest",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3145,10 +2938,8 @@
         "code": "RF.4.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use grade 4 phonics and word-study skills to figure out words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3161,10 +2952,8 @@
         "code": "RF.4.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read unfamiliar multisyllabic words accurately, in and out of context, using letter sounds, syllable patterns, and roots and affixes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3177,10 +2966,8 @@
         "code": "L.4.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 4 reading and topics, using a range of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3193,10 +2980,8 @@
         "code": "L.4.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use context, like definitions, examples, or restatements in the text, as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3209,10 +2994,8 @@
         "code": "L.4.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common grade 4 Greek and Latin affixes and roots as clues to a word's meaning, like telegraph, photograph, and autograph",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3225,10 +3008,8 @@
         "code": "L.4.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use print and digital references like dictionaries, glossaries, and thesauruses to find pronunciations and the exact meanings of key words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3241,10 +3022,8 @@
         "code": "L.4.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3257,10 +3036,8 @@
         "code": "L.4.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what simple similes and metaphors mean in context, like as pretty as a picture",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3273,10 +3050,8 @@
         "code": "L.4.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot common idioms, adages, and proverbs and explain what they mean",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3289,10 +3064,8 @@
         "code": "L.4.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show what words mean by connecting them to their opposites (antonyms) and to words with similar but not identical meanings (synonyms)",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3305,10 +3078,8 @@
         "code": "L.4.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Learn and accurately use grade 4 academic and subject words, including ones for precise actions or emotions and ones basic to a topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3321,10 +3092,8 @@
         "code": "RF.5.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read accurately and smoothly enough to understand what you read",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3337,10 +3106,8 @@
         "code": "RF.5.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 5 level text with a goal in mind and show you understand it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3353,10 +3120,8 @@
         "code": "RF.5.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read grade 5 level prose and poetry aloud correctly, at a good pace, and with expression after practice readings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3369,10 +3134,8 @@
         "code": "RF.5.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check a word against the rest of the sentence and fix mistakes, rereading when you need to",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3385,10 +3148,8 @@
         "code": "RI.5.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Quote an information text exactly when explaining what it says directly and when making inferences from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3401,10 +3162,8 @@
         "code": "RI.5.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand informational texts (history, science, technical) at the high end of the grades 4-5 band on your own by year's end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3417,10 +3176,8 @@
         "code": "RI.5.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out two or more main ideas of a text, explain how key details back them up, and summarize the text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3433,10 +3190,8 @@
         "code": "RI.5.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how two or more people, events, ideas, or concepts in a history, science, or technical text relate or interact, using its details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3449,10 +3204,8 @@
         "code": "RI.5.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what general academic and subject-area words and phrases mean in a text about a grade 5 topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3465,10 +3218,8 @@
         "code": "RI.5.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare how two or more texts structure their events, ideas, or information, like time order, comparison, cause-effect, or problem-solution",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3481,10 +3232,8 @@
         "code": "RI.5.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze several accounts of the same event or topic, noting important ways their points of view match and differ",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3497,10 +3246,8 @@
         "code": "RI.5.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull information from several print or digital sources, showing you can find an answer quickly or solve a problem efficiently",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3513,10 +3260,8 @@
         "code": "RI.5.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how an author backs up points with reasons and evidence, telling which reasons and evidence go with which point",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3529,10 +3274,8 @@
         "code": "RI.5.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull together information from several texts on the same topic so you can write or speak about the subject knowledgeably",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3545,10 +3288,8 @@
         "code": "RL.5.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Quote a story exactly when explaining what it says directly and when making inferences from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3561,10 +3302,8 @@
         "code": "RL.5.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand stories, dramas, and poetry at the high end of the grades 4-5 difficulty band on your own by year's end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3577,10 +3316,8 @@
         "code": "RL.5.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find a theme of a story, drama, or poem from its details, like how characters face challenges or a speaker reflects, and summarize the text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3593,10 +3330,8 @@
         "code": "RL.5.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two or more characters, settings, or events in a story or drama, drawing on specific details like how the characters interact",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3609,10 +3344,8 @@
         "code": "RL.5.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out what words and phrases mean in a text, including figurative language such as metaphors and similes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3625,10 +3358,8 @@
         "code": "RL.5.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how a series of chapters, scenes, or stanzas fits together to build the overall structure of a story, drama, or poem",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3641,10 +3372,8 @@
         "code": "RL.5.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how a narrator's or speaker's point of view shapes the way events are described",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3657,10 +3386,8 @@
         "code": "RL.5.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how visual and multimedia elements add meaning, tone, or beauty to a text like a graphic novel or a multimedia myth or poem",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3673,10 +3400,8 @@
         "code": "RL.5.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how stories in the same genre, like mysteries or adventure stories, handle similar themes and topics in alike and different ways",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3689,10 +3414,8 @@
         "code": "RF.5.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use grade 5 phonics and word-study skills to figure out words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3705,10 +3428,8 @@
         "code": "RF.5.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read unfamiliar multisyllabic words accurately, in and out of context, using letter sounds, syllable patterns, and roots and affixes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3721,10 +3442,8 @@
         "code": "L.5.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out or clear up what unknown and multiple-meaning words and phrases mean in grade 5 reading and topics, using a range of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3737,10 +3456,8 @@
         "code": "L.5.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use context, like cause-and-effect relationships and comparisons in the text, as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3753,10 +3470,8 @@
         "code": "L.5.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common grade 5 Greek and Latin affixes and roots as clues to a word's meaning, like photograph and photosynthesis",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3769,10 +3484,8 @@
         "code": "L.5.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use print and digital references like dictionaries, glossaries, and thesauruses to find pronunciations and the exact meanings of key words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3785,10 +3498,8 @@
         "code": "L.5.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3801,10 +3512,8 @@
         "code": "L.5.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make sense of figurative language in context, including similes and metaphors",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3817,10 +3526,8 @@
         "code": "L.5.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot common idioms, adages, and proverbs and explain what they mean",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3833,10 +3540,8 @@
         "code": "L.5.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use how particular words relate, like synonyms, antonyms, and homographs, to understand each word better",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3849,10 +3554,8 @@
         "code": "L.5.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Learn and accurately use grade 5 academic and subject words, including ones signaling contrast, addition, and other links, like however",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3865,10 +3568,8 @@
         "code": "RI.6.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Cite evidence from an information text to back up analysis of what it says directly and of inferences drawn from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3881,10 +3582,8 @@
         "code": "RI.6.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand literary nonfiction in the grades 6-8 band by year's end, with help as needed at the high end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3897,10 +3596,8 @@
         "code": "RI.6.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find a text's central idea and how particular details carry it, and summarize the text without personal opinions or judgments",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3913,10 +3610,8 @@
         "code": "RI.6.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze in detail how a text introduces, illustrates, and builds out a key individual, event, or idea, such as through examples or anecdotes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3929,10 +3624,8 @@
         "code": "RI.6.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out the meanings of words and phrases in a text, including figurative, connotative, and technical meanings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3945,10 +3638,8 @@
         "code": "RI.6.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how a sentence, paragraph, chapter, or section fits a text's overall structure and helps develop the ideas",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3961,10 +3652,8 @@
         "code": "RI.6.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out an author's point of view or purpose in a text and explain how the text conveys it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3977,10 +3666,8 @@
         "code": "RI.6.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull together information given in different media or formats, like visuals and numbers, and in words, to build a clear picture of a topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3993,10 +3680,8 @@
         "code": "RI.6.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Trace and judge the argument and specific claims in a text, separating claims backed by reasons and evidence from claims that are not",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4009,10 +3694,8 @@
         "code": "RI.6.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare one author's presentation of events with another's, like a memoir by a person versus a biography about them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4025,10 +3708,8 @@
         "code": "RL.6.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Cite evidence from a text to back up analysis of what it says directly and of inferences drawn from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4041,10 +3722,8 @@
         "code": "RL.6.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand stories, dramas, and poems in the grades 6-8 band by year's end, with help as needed at the high end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4057,10 +3736,8 @@
         "code": "RL.6.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find a theme or central idea of a text and how particular details carry it, and summarize the text without personal opinions or judgments",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4073,10 +3750,8 @@
         "code": "RL.6.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe how a story's or drama's plot unfolds in episodes and how the characters respond or change as it moves toward a resolution",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4089,10 +3764,8 @@
         "code": "RL.6.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out figurative and connotative word meanings in a text, and analyze how a specific word choice shapes meaning and tone",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4105,10 +3778,8 @@
         "code": "RL.6.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how a sentence, chapter, scene, or stanza fits a text's overall structure and helps develop the theme, setting, or plot",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4121,10 +3792,8 @@
         "code": "RL.6.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how an author develops the point of view of a text's narrator or speaker",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4137,10 +3806,8 @@
         "code": "RL.6.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare reading a story, drama, or poem with hearing or watching an audio, video, or live version, including what you see and hear each way",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4153,10 +3820,8 @@
         "code": "RL.6.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare texts in different forms or genres, like stories and poems or historical novels and fantasy, in how they treat similar themes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4169,10 +3834,8 @@
         "code": "L.6.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out or clear up what unknown and multiple-meaning words and phrases mean in grade 6 reading and topics, using a range of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4185,10 +3848,8 @@
         "code": "L.6.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use context, like the overall meaning of a sentence or a word's position and function, as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4201,10 +3862,8 @@
         "code": "L.6.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common grade 6 Greek or Latin affixes and roots as clues to a word's meaning, like audience, auditory, and audible",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4217,10 +3876,8 @@
         "code": "L.6.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use print and digital references like dictionaries and thesauruses to find a word's pronunciation, exact meaning, or part of speech",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4233,10 +3890,8 @@
         "code": "L.6.4d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Double-check your first guess at what a word or phrase means, like testing it against the context or a dictionary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4249,10 +3904,8 @@
         "code": "L.6.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4265,10 +3918,8 @@
         "code": "L.6.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make sense of figures of speech in context, like personification",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4281,10 +3932,8 @@
         "code": "L.6.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use how particular words relate, like cause-effect, part-whole, or item-category, to understand each word better",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4297,10 +3946,8 @@
         "code": "L.6.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart the connotations of words that share a definition, like stingy, scrimping, economical, unwasteful, and thrifty",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4313,10 +3960,8 @@
         "code": "L.6.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Learn and accurately use grade 6 academic and subject words, and build vocabulary when a word matters for understanding or expression",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4329,10 +3974,8 @@
         "code": "RI.7.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Cite several pieces of evidence from an information text to back up analysis of what it says directly and of inferences drawn from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4345,10 +3988,8 @@
         "code": "RI.7.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand literary nonfiction in the grades 6-8 band by year's end, with help as needed at the high end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4361,10 +4002,8 @@
         "code": "RI.7.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find two or more central ideas in a text, analyze how they develop across it, and give an objective summary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4377,10 +4016,8 @@
         "code": "RI.7.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how individuals, events, and ideas in a text interact, like how ideas influence people or people influence events",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4393,10 +4030,8 @@
         "code": "RI.7.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out figurative, connotative, and technical word meanings in a text, and analyze how a specific word choice shapes meaning and tone",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4409,10 +4044,8 @@
         "code": "RI.7.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze the structure an author uses to organize a text, including how the major sections add to the whole and develop the ideas",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4425,10 +4058,8 @@
         "code": "RI.7.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Figure out an author's point of view or purpose in a text and analyze how the author sets their position apart from others",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4441,10 +4072,8 @@
         "code": "RI.7.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare a text with its audio, video, or multimedia version, analyzing how each medium portrays the subject, like a speech's delivery",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4457,10 +4086,8 @@
         "code": "RI.7.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Trace and judge the argument and claims in a text, weighing whether the reasoning is sound and the evidence relevant and sufficient",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4473,10 +4100,8 @@
         "code": "RI.7.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how two or more authors on one topic shape key information by stressing different evidence or interpreting facts differently",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4489,10 +4114,8 @@
         "code": "RL.7.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Cite several pieces of evidence from a text to back up analysis of what it says directly and of inferences drawn from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4505,10 +4128,8 @@
         "code": "RL.7.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand literature in the grades 6-8 band by year's end, with help as needed at the high end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4521,10 +4142,8 @@
         "code": "RL.7.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find a theme or central idea of a text, analyze how it develops across the text, and give an objective summary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4537,10 +4156,8 @@
         "code": "RL.7.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how particular elements of a story or drama interact, like how setting shapes the characters or plot",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4553,10 +4170,8 @@
         "code": "RL.7.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out figurative and connotative word meanings in a text, and analyze how rhymes and repeated sounds affect a verse, stanza, or section",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4569,10 +4184,8 @@
         "code": "RL.7.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how a drama's or poem's form or structure, like a soliloquy or sonnet, adds to its meaning",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4585,10 +4198,8 @@
         "code": "RL.7.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how an author develops and contrasts the points of view of different characters or narrators in a text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4601,10 +4212,8 @@
         "code": "RL.7.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare a written story, drama, or poem with its audio, film, staged, or multimedia version, weighing techniques unique to each medium",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4617,10 +4226,8 @@
         "code": "RL.7.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare a fictional time, place, or character with a historical account of the same period to see how fiction writers use or alter history",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4633,10 +4240,8 @@
         "code": "L.7.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out or clear up what unknown and multiple-meaning words and phrases mean in grade 7 reading and topics, using a range of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4649,10 +4254,8 @@
         "code": "L.7.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use context, like the overall meaning of a sentence or a word's position and function, as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4665,10 +4268,8 @@
         "code": "L.7.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common grade 7 Greek or Latin affixes and roots as clues to a word's meaning, like belligerent, bellicose, and rebel",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4681,10 +4282,8 @@
         "code": "L.7.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use general and specialized references, print or digital, to find a word's pronunciation, exact meaning, or part of speech",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4697,10 +4296,8 @@
         "code": "L.7.4d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Double-check your first guess at what a word or phrase means, like testing it against the context or a dictionary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4713,10 +4310,8 @@
         "code": "L.7.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4729,10 +4324,8 @@
         "code": "L.7.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make sense of figures of speech in context, like literary, biblical, and mythological allusions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4745,10 +4338,8 @@
         "code": "L.7.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use how particular words relate, like synonym and antonym pairs or analogies, to understand each word better",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4761,10 +4352,8 @@
         "code": "L.7.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart the connotations of words that share a definition, like refined, respectful, polite, diplomatic, and condescending",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4777,10 +4366,8 @@
         "code": "L.7.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Learn and accurately use grade 7 academic and subject words, and build vocabulary when a word matters for understanding or expression",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4793,10 +4380,8 @@
         "code": "RI.8.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Cite the evidence from an information text that most strongly backs up analysis of what it says directly and of inferences drawn from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4809,10 +4394,8 @@
         "code": "RI.8.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand literary nonfiction at the high end of the grades 6-8 band on your own by year's end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4825,10 +4408,8 @@
         "code": "RI.8.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find a text's central idea, analyze how it develops and relates to supporting ideas across the text, and give an objective summary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4841,10 +4422,8 @@
         "code": "RI.8.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how a text connects and distinguishes individuals, ideas, or events, such as through comparisons, analogies, or categories",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4857,10 +4436,8 @@
         "code": "RI.8.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out figurative, connotative, and technical meanings in a text, and analyze how word choices, like analogies or allusions, shape tone",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4873,10 +4450,8 @@
         "code": "RI.8.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze in detail a specific paragraph's structure, including the role particular sentences play in developing and sharpening a key concept",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4889,10 +4464,8 @@
         "code": "RI.8.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find an author's point of view or purpose in a text and analyze how the author acknowledges and answers conflicting evidence or viewpoints",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4905,10 +4478,8 @@
         "code": "RI.8.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Weigh the advantages and disadvantages of different mediums, like print, digital text, video, and multimedia, for presenting a topic or idea",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4921,10 +4492,8 @@
         "code": "RI.8.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Lay out and judge a text's argument and claims, weighing the soundness of reasoning and sufficiency of evidence, flagging irrelevant proof",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4937,10 +4506,8 @@
         "code": "RI.8.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze a case where two or more texts give conflicting information on one topic, pinpointing where they disagree on facts or interpretation",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4953,10 +4520,8 @@
         "code": "RL.8.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Cite the evidence from a text that most strongly backs up analysis of what it says directly and of inferences drawn from it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4969,10 +4534,8 @@
         "code": "RL.8.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and understand stories, dramas, and poems at the high end of the grades 6-8 band on your own by year's end",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4985,10 +4548,8 @@
         "code": "RL.8.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find a theme or central idea of a text, analyze how it develops and ties to the characters, setting, and plot, and give an objective summary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5001,10 +4562,8 @@
         "code": "RL.8.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how particular lines of dialogue or incidents in a story or drama drive the action, reveal a character, or prompt a decision",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5017,10 +4576,8 @@
         "code": "RL.8.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out figurative and connotative meanings in a text, and analyze how word choices, like analogies or allusions, shape meaning and tone",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5033,10 +4590,8 @@
         "code": "RL.8.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare the structures of two or more texts and analyze how each text's differing structure adds to its meaning and style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5049,10 +4604,8 @@
         "code": "RL.8.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how gaps between what characters and the audience know, as in dramatic irony, create effects like suspense or humor",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5065,10 +4618,8 @@
         "code": "RL.8.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how far a filmed or live production stays true to or departs from the text or script, judging the director's and actors' choices",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5081,10 +4632,8 @@
         "code": "RL.8.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Analyze how modern fiction draws themes, event patterns, or character types from myths, traditional stories, or religious works, made new",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5097,10 +4646,8 @@
         "code": "L.8.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out or clear up what unknown and multiple-meaning words or phrases mean in grade 8 reading and topics, using a range of strategies",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5113,10 +4660,8 @@
         "code": "L.8.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use context, like the overall meaning of a sentence or a word's position and function, as a clue to what a word or phrase means",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5129,10 +4674,8 @@
         "code": "L.8.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common grade 8 Greek or Latin affixes and roots as clues to a word's meaning, like precede, recede, and secede",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5145,10 +4688,8 @@
         "code": "L.8.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use general and specialized references, print or digital, to find a word's pronunciation, exact meaning, or part of speech",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5161,10 +4702,8 @@
         "code": "L.8.4d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Double-check your first guess at what a word or phrase means, like testing it against the context or a dictionary",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5177,10 +4716,8 @@
         "code": "L.8.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand figurative language, how words relate, and the small differences in word meanings",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5193,10 +4730,8 @@
         "code": "L.8.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make sense of figures of speech in context, like verbal irony and puns",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5209,10 +4744,8 @@
         "code": "L.8.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use how particular words relate to each other to understand each word better",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5225,10 +4758,8 @@
         "code": "L.8.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart the connotations of words that share a definition, like bullheaded, willful, firm, persistent, and resolute",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5241,102 +4772,97 @@
         "code": "L.8.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Learn and accurately use grade 8 academic and subject words, and build vocabulary when a word matters for understanding or expression",
+      "flags": [],
       "status": "proposed"
     }
   ],
-  "gaps": [],
-  "cellsMissingReason": [
-    {
-      "subDomain": "print-concepts",
-      "grade": "PreK"
-    },
+  "gaps": [
     {
       "subDomain": "phonological-awareness",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "phonological-awareness",
-      "grade": "2"
+      "grade": "2",
+      "reason": "CCSS defines no grade-2 RF.2 standard (grade 2 has RF.2.3-4 only); the grade-2 phonological awareness extension is Aivo-scope, authored in a later pass"
     },
     {
       "subDomain": "literature",
-      "grade": "PreK"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "literature",
-      "grade": "9"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "literature",
-      "grade": "10"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "literature",
-      "grade": "11"
-    },
-    {
-      "subDomain": "literature",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informational-text",
-      "grade": "PreK"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informational-text",
-      "grade": "9"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informational-text",
-      "grade": "10"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informational-text",
-      "grade": "11"
-    },
-    {
-      "subDomain": "informational-text",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "vocabulary",
-      "grade": "PreK"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "vocabulary",
-      "grade": "9"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "vocabulary",
-      "grade": "10"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "vocabulary",
-      "grade": "11"
-    },
-    {
-      "subDomain": "vocabulary",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "argument-rhetoric",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "argument-rhetoric",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "argument-rhetoric",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "argument-rhetoric",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     }
-  ]
+  ],
+  "cellsMissingReason": []
 }

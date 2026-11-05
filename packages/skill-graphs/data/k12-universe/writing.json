@@ -5,31 +5,165 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 307,
-    "descriptorPending": 307,
+    "entries": 335,
+    "descriptorPending": 0,
     "byGrade": {
-      "1": 24,
-      "2": 22,
-      "3": 42,
-      "4": 43,
-      "5": 41,
+      "1": 28,
+      "2": 25,
+      "3": 46,
+      "4": 46,
+      "5": 44,
       "6": 40,
       "7": 37,
       "8": 39,
-      "K": 19
+      "PreK": 7,
+      "K": 23
     },
     "bySubDomain": {
+      "handwriting-transcription": 25,
+      "sentence-construction": 132,
       "informative": 41,
       "narrative": 38,
       "opinion-argument": 36,
       "research": 33,
-      "revision": 30,
-      "sentence-construction": 129
+      "revision": 30
     },
-    "gapsWithReason": 0,
-    "cellsMissingReason": 32
+    "gapsWithReason": 24,
+    "cellsMissingReason": 0
   },
   "entries": [
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.imitate-basic-strokes",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Imitate a vertical line, a horizontal line and a circle on paper right after watching each stroke drawn",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.make-purposeful-marks",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make purposeful marks, dots and lines on paper with a chunky crayon or marker held in the fingers rather than a full fist",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.mark-for-name",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make the same personal mark or letter-like shape to stand for own name on each piece of work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.tap-large-keys",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tap large on-screen keys or switch targets, landing on the intended one on at least 4 of 5 tries",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.combine-two-symbols",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine two words or symbols, such as an action with a thing, to send one message by speech, sign or AAC",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.order-message-cards",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange picture cards for who, action and what in order so they show a simple message",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.three-word-message",
+      "subject": "writing",
+      "subDomain": "sentence-construction",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell a three-word message such as 'want more juice' using speech, sign or AAC symbol buttons",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.copy-letters-top-down",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy uppercase and lowercase letters from a model, starting most strokes at the top and moving down",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.print-first-name",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Print own first name with a capital first letter only, readable without a model to copy",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.three-finger-grip",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a pencil, crayon or stylus with a three-finger grip while the other hand keeps the paper or tablet still",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.k.type-own-name",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find and press the letter keys in order to type own first name on a keyboard or AAC letter board",
+      "flags": [],
+      "status": "proposed"
+    },
     {
       "id": "u.writing.ccss.w-k-2",
       "subject": "writing",
@@ -40,10 +174,8 @@
         "code": "W.K.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make an informative piece through drawing, dictating, and writing that names a topic and gives some information about it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -56,10 +188,8 @@
         "code": "W.K.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell about one event or a few linked events in order through drawing, dictating, and writing, and add a reaction to what happened",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -72,10 +202,8 @@
         "code": "W.K.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Share an opinion piece through drawing, dictating, and writing that names the topic or book and tells what you think about it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -88,10 +216,8 @@
         "code": "W.K.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part in shared research and writing projects, like exploring books by one favorite author and sharing opinions about them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -104,10 +230,8 @@
         "code": "W.K.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Answer a question by recalling experiences or gathering facts from provided sources, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -120,10 +244,8 @@
         "code": "W.K.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add details that make writing stronger after hearing questions and ideas from classmates, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -136,10 +258,8 @@
         "code": "W.K.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Try a variety of digital tools to make and publish writing, alone or with classmates, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -152,10 +272,8 @@
         "code": "L.K.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -168,10 +286,8 @@
         "code": "L.K.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Print many of the uppercase and lowercase letters",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -184,10 +300,8 @@
         "code": "L.K.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common, frequently occurring nouns and verbs",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -200,10 +314,8 @@
         "code": "L.K.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say regular plural nouns out loud by adding /s/ or /es/, like dog, dogs or wish, wishes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -216,10 +328,8 @@
         "code": "L.K.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show you understand question words like who, what, where, when, why, and how, and use them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -232,10 +342,8 @@
         "code": "L.K.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the most common prepositions, like to, from, in, out, on, off, for, of, by, and with",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -248,10 +356,8 @@
         "code": "L.K.1f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say complete sentences and stretch them longer during shared language activities",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -264,10 +370,8 @@
         "code": "L.K.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -280,10 +384,8 @@
         "code": "L.K.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Begin each sentence with a capital letter and always capitalize the word I",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -296,10 +398,8 @@
         "code": "L.K.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Point to and name the punctuation marks that end sentences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -312,10 +412,8 @@
         "code": "L.K.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Match most consonant and short-vowel sounds to a letter or letters and write them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -328,10 +426,56 @@
         "code": "L.K.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell simple words the way they sound, using what you know about letters and sounds",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.fix-wrong-letter",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fix a wrong letter by erasing or backspacing and rewriting it, instead of starting the whole word again",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.print-letters-memory",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Print all uppercase and lowercase letters from memory, placing tall, small and tail letters correctly between the lines",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.space-between-words",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a sentence leaving a clear finger-width space between every pair of words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.1.type-short-words",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Type short words letter by letter on a keyboard, pressing the space bar once between words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -344,10 +488,8 @@
         "code": "W.1.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that names a topic, gives some facts about it, and wraps up with some closure",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -360,10 +502,8 @@
         "code": "W.1.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story that retells two or more events in order, adds some details, uses time-order words, and wraps up with some closure",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -376,10 +516,8 @@
         "code": "W.1.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an opinion piece that introduces the topic or book, states an opinion, gives one reason for it, and wraps up with some closure",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -392,10 +530,8 @@
         "code": "W.1.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part in shared research and writing projects, like using several how-to books on a topic to write a set of instructions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -408,10 +544,8 @@
         "code": "W.1.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Answer a question by recalling experiences or gathering facts from provided sources, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -424,10 +558,8 @@
         "code": "W.1.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Stay focused on a topic and add details that strengthen writing after peer feedback, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -440,10 +572,8 @@
         "code": "W.1.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a variety of digital tools to make and publish writing, alone or with classmates, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -456,10 +586,8 @@
         "code": "L.1.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -472,10 +600,8 @@
         "code": "L.1.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Print all of the uppercase and lowercase letters",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -488,10 +614,8 @@
         "code": "L.1.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common nouns, proper nouns, and possessive nouns",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -504,10 +628,8 @@
         "code": "L.1.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Match singular and plural nouns with the right verbs in basic sentences, like He hops and We hop",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -520,10 +642,8 @@
         "code": "L.1.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use personal, possessive, and indefinite pronouns, like I, me, my, they, them, their, anyone, and everything",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -536,10 +656,8 @@
         "code": "L.1.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick verbs that show past, present, or future, like walked, walk, and will walk",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -552,10 +670,8 @@
         "code": "L.1.1f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common, frequently occurring adjectives",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -568,10 +684,8 @@
         "code": "L.1.1g",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common conjunctions like and, but, or, so, and because",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -584,10 +698,8 @@
         "code": "L.1.1h",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use determiners, like articles and words such as this and that",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -600,10 +712,8 @@
         "code": "L.1.1i",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use common prepositions, like during, beyond, and toward",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -616,10 +726,8 @@
         "code": "L.1.1j",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say and stretch complete simple and compound sentences that tell, ask, command, or exclaim, when given a prompt",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -632,10 +740,8 @@
         "code": "L.1.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -648,10 +754,8 @@
         "code": "L.1.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put capital letters on dates and people's names",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -664,10 +768,8 @@
         "code": "L.1.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End every sentence with the right punctuation mark",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -680,10 +782,8 @@
         "code": "L.1.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put commas in dates and between single words in a list",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -696,10 +796,8 @@
         "code": "L.1.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell words with common patterns correctly, along with common words that break the rules",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -712,10 +810,44 @@
         "code": "L.1.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell words you have not been taught the way they sound, using what you know about sounds and spelling rules",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.2.timed-legible-copy",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a short paragraph within a set time so that every word stays readable at the end",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.2.type-full-sentence",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Type a full sentence using both hands, with the shift key for the capital and the correct end punctuation key",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.2.write-dictated-sentences",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write dictated sentences legibly without a letter model, keeping letter size and spacing consistent",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -728,10 +860,8 @@
         "code": "W.2.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that introduces a topic, develops points with facts and definitions, and ends with a concluding part",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -744,10 +874,8 @@
         "code": "W.2.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about an elaborated event or short series, adding details on actions, thoughts, and feelings, time-order words, and closure",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -760,10 +888,8 @@
         "code": "W.2.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an opinion piece that names the topic or book, states an opinion, gives reasons, links them with words like because, and concludes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -776,10 +902,8 @@
         "code": "W.2.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Take part in shared research and writing projects, like reading books on one topic to make a report or recording science observations",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -792,10 +916,8 @@
         "code": "W.2.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Answer a question by recalling experiences or gathering facts from provided sources",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -808,10 +930,8 @@
         "code": "W.2.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Stay focused on a topic and make writing stronger by revising and editing, with guidance and support from adults and peers",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -824,10 +944,8 @@
         "code": "W.2.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a variety of digital tools to make and publish writing, alone or with classmates, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -840,10 +958,8 @@
         "code": "L.2.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -856,10 +972,8 @@
         "code": "L.2.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use collective nouns, like group",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -872,10 +986,8 @@
         "code": "L.2.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use common irregular plural nouns, like feet, children, teeth, mice, and fish",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -888,10 +1000,8 @@
         "code": "L.2.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use reflexive pronouns, like myself and ourselves",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -904,10 +1014,8 @@
         "code": "L.2.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use the past tense of common irregular verbs, like sat, hid, and told",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -920,10 +1028,8 @@
         "code": "L.2.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick correctly between adjectives and adverbs based on the word being described",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -936,10 +1042,8 @@
         "code": "L.2.1f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make, stretch, and rearrange complete simple and compound sentences, like The boy watched the movie and The little boy watched the movie",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -952,10 +1056,8 @@
         "code": "L.2.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -968,10 +1070,8 @@
         "code": "L.2.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put capital letters on holidays, product names, and place names",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -984,10 +1084,8 @@
         "code": "L.2.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put commas in the greetings and closings of letters",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1000,10 +1098,8 @@
         "code": "L.2.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use an apostrophe to make contractions and common possessives",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1016,10 +1112,8 @@
         "code": "L.2.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply spelling patterns you have learned to new words, like using cage to spell badge or boy to spell boil",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1032,10 +1126,8 @@
         "code": "L.2.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check and fix spellings using reference materials, including beginning dictionaries, when needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1048,10 +1140,8 @@
         "code": "L.2.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1064,10 +1154,56 @@
         "code": "L.2.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how formal and informal English compare",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.home-row-typing",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place both hands on the home row and type the home-row letters without looking at the keys",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.join-cursive-letters",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Form lowercase cursive letters and join them into short words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.legible-full-paragraph",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Handwrite a full paragraph that a classmate can read aloud without stopping to ask what a word says",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.3.use-word-prediction",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Type the first letters of a word and pick the intended word from a prediction list on a keyboard or AAC device",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1080,10 +1216,8 @@
         "code": "W.3.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that looks closely at a topic and shares ideas and information clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1096,10 +1230,8 @@
         "code": "W.3.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce a topic, group related information together, and add illustrations when they help readers understand",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1112,10 +1244,8 @@
         "code": "W.3.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out the topic with facts, definitions, and details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1128,10 +1258,8 @@
         "code": "W.3.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect ideas within groups of information using linking words and phrases like also, another, and, more, and but",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1144,10 +1272,8 @@
         "code": "W.3.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1160,10 +1286,8 @@
         "code": "W.3.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about real or imagined experiences using good technique, descriptive details, and a clear order of events",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1176,10 +1300,8 @@
         "code": "W.3.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up a situation, bring in a narrator or characters, and arrange events in an order that unfolds naturally",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1192,10 +1314,8 @@
         "code": "W.3.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Develop events with dialogue and descriptions of actions, thoughts, and feelings, or show how characters respond to situations",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1208,10 +1328,8 @@
         "code": "W.3.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Signal the order of events with time-order words and phrases",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1224,10 +1342,8 @@
         "code": "W.3.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Bring the story to a close",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1240,10 +1356,8 @@
         "code": "W.3.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an opinion piece about a topic or text that backs up a point of view with reasons",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1256,10 +1370,8 @@
         "code": "W.3.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce the topic or text, state an opinion, and set up a structure that lists your reasons",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1272,10 +1384,8 @@
         "code": "W.3.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Give reasons that back up the opinion",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1288,10 +1398,8 @@
         "code": "W.3.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect your opinion and reasons with linking words and phrases like because, therefore, since, and for example",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1304,10 +1412,8 @@
         "code": "W.3.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1320,10 +1426,8 @@
         "code": "W.3.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Carry out short research projects that build what you know about a topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1336,10 +1440,8 @@
         "code": "W.3.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Gather facts from experiences, print, and digital sources, take brief notes, and sort the evidence into provided categories",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1352,10 +1454,9 @@
         "code": "W.3.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
+      "descriptor": "Write routinely over long stretches with time to research and revise, and in short sittings, for varied tasks, purposes, and audiences",
       "flags": [
-        "subdomain_mapping_soft",
-        "descriptor_pending"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -1369,10 +1470,8 @@
         "code": "W.3.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce writing whose development and organization fit the task and purpose, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1385,10 +1484,8 @@
         "code": "W.3.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make writing better by planning, revising, and editing, with guidance and support from peers and adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1401,10 +1498,8 @@
         "code": "W.3.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use technology and keyboarding to make and publish writing and to work with others, with guidance and support from adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1417,10 +1512,8 @@
         "code": "L.3.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1433,10 +1526,8 @@
         "code": "L.3.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what nouns, pronouns, verbs, adjectives, and adverbs do in general and what job each does in a particular sentence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1449,10 +1540,8 @@
         "code": "L.3.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use regular and irregular plural nouns",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1465,10 +1554,8 @@
         "code": "L.3.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use abstract nouns, like childhood",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1481,10 +1568,8 @@
         "code": "L.3.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use regular and irregular verbs",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1497,10 +1582,8 @@
         "code": "L.3.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use the simple verb tenses, like I walked, I walk, and I will walk",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1513,10 +1596,8 @@
         "code": "L.3.1f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make subjects agree with their verbs and pronouns agree with their antecedents",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1529,10 +1610,8 @@
         "code": "L.3.1g",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use comparative and superlative adjectives and adverbs, picking the right one for the word being described",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1545,10 +1624,8 @@
         "code": "L.3.1h",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use coordinating and subordinating conjunctions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1561,10 +1638,8 @@
         "code": "L.3.1i",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce simple, compound, and complex sentences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1577,10 +1652,8 @@
         "code": "L.3.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1593,10 +1666,8 @@
         "code": "L.3.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put capital letters on the right words in titles",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1609,10 +1680,8 @@
         "code": "L.3.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put commas in addresses",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1625,10 +1694,8 @@
         "code": "L.3.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Punctuate dialogue with commas and quotation marks",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1641,10 +1708,8 @@
         "code": "L.3.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use possessives",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1657,10 +1722,8 @@
         "code": "L.3.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell high-frequency and studied words correctly, including adding suffixes to base words, like sitting, smiled, cries, and happiness",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1673,10 +1736,8 @@
         "code": "L.3.2f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell words using patterns and rules, like word families, position-based spellings, syllable patterns, ending rules, and word parts",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1689,10 +1750,8 @@
         "code": "L.3.2g",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Check and fix spellings using reference materials, including beginning dictionaries, when needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1705,10 +1764,8 @@
         "code": "L.3.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1721,10 +1778,8 @@
         "code": "L.3.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick words and phrases for the effect they create",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1737,10 +1792,44 @@
         "code": "L.3.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Notice and follow the ways spoken standard English differs from written standard English",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.4.choose-writing-tool",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick handwriting, keyboard or AAC for a given writing task and show or say why that tool fits the job",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.4.joined-cursive-sentences",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write full sentences in joined cursive, including capitals, fast enough to keep up when copying notes from the board",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.4.sustained-typing",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Type steadily for ten minutes, keeping eyes mostly on the screen or source text instead of the keys",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1753,10 +1842,8 @@
         "code": "W.4.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that looks closely at a topic and shares ideas and information clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1769,10 +1856,8 @@
         "code": "W.4.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce a topic clearly, group related information in paragraphs and sections, and add headings, pictures, and multimedia when they help",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1785,10 +1870,8 @@
         "code": "W.4.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out the topic with facts, definitions, concrete details, quotations, or other related information and examples",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1801,10 +1884,8 @@
         "code": "W.4.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect ideas within groups of information using words and phrases like another, for example, also, and because",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1817,10 +1898,8 @@
         "code": "W.4.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1833,10 +1912,8 @@
         "code": "W.4.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section tied to the information or explanation you presented",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1849,10 +1926,8 @@
         "code": "W.4.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about real or imagined experiences using good technique, descriptive details, and a clear order of events",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1865,10 +1940,8 @@
         "code": "W.4.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Orient the reader by setting up a situation and bringing in a narrator or characters, and arrange events in an order that unfolds naturally",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1881,10 +1954,8 @@
         "code": "W.4.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out experiences and events with dialogue and description, or show how characters respond to situations",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1897,10 +1968,8 @@
         "code": "W.4.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Manage the order of events with a variety of transition words and phrases",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1913,10 +1982,8 @@
         "code": "W.4.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Convey experiences and events precisely with concrete words and phrases and sensory details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1929,10 +1996,8 @@
         "code": "W.4.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a conclusion that follows from the experiences or events you narrated",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1945,10 +2010,8 @@
         "code": "W.4.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an opinion piece about a topic or text that backs up a point of view with reasons and information",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1961,10 +2024,8 @@
         "code": "W.4.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce the topic or text clearly, state an opinion, and build a structure that groups related ideas to serve your purpose",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1977,10 +2038,8 @@
         "code": "W.4.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Give reasons that are backed by facts and details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1993,10 +2052,8 @@
         "code": "W.4.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect your opinion and reasons with words and phrases like for instance, in order to, and in addition",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2009,10 +2066,8 @@
         "code": "W.4.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section tied to the opinion you presented",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2025,10 +2080,8 @@
         "code": "W.4.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Carry out short research projects that build knowledge by digging into different parts of a topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2041,10 +2094,8 @@
         "code": "W.4.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Gather relevant facts from experiences, print, and digital sources, take notes, sort the information into categories, and list your sources",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2057,10 +2108,8 @@
         "code": "W.4.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2073,10 +2122,8 @@
         "code": "W.4.9a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 4 reading standards for literature when writing about stories, dramas, and poems",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2089,10 +2136,8 @@
         "code": "W.4.9b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 4 reading standards for informational texts when writing about them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2105,10 +2150,9 @@
         "code": "W.4.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
+      "descriptor": "Write routinely over long stretches with time to research and revise, and in short sittings, for varied tasks, purposes, and audiences",
       "flags": [
-        "subdomain_mapping_soft",
-        "descriptor_pending"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -2122,10 +2166,8 @@
         "code": "W.4.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce clear, coherent writing whose development and organization fit the task, purpose, and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2138,10 +2180,8 @@
         "code": "W.4.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make writing better by planning, revising, and editing, with guidance and support from peers and adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2154,10 +2194,8 @@
         "code": "W.4.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use technology and the Internet to produce and share writing and work with others, typing a page or more per sitting, with some adult help",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2170,10 +2208,8 @@
         "code": "L.4.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2186,10 +2222,8 @@
         "code": "L.4.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use relative pronouns like who, whose, whom, which, and that, and relative adverbs like where, when, and why",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2202,10 +2236,8 @@
         "code": "L.4.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use the progressive verb tenses, like I was walking, I am walking, and I will be walking",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2218,10 +2250,8 @@
         "code": "L.4.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use modal auxiliaries like can, may, and must to express different conditions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2234,10 +2264,8 @@
         "code": "L.4.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put adjectives in their conventional order in sentences, like a small red bag rather than a red small bag",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2250,10 +2278,8 @@
         "code": "L.4.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use prepositional phrases",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2266,10 +2292,8 @@
         "code": "L.4.1f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce complete sentences, spotting and fixing fragments and run-ons that do not belong",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2282,10 +2306,8 @@
         "code": "L.4.1g",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use commonly confused words correctly, like to, too, and two, or there and their",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2298,10 +2320,8 @@
         "code": "L.4.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2314,10 +2334,8 @@
         "code": "L.4.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Capitalize words correctly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2330,10 +2348,8 @@
         "code": "L.4.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Mark direct speech and quotations from a text with commas and quotation marks",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2346,10 +2362,8 @@
         "code": "L.4.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put a comma before the coordinating conjunction in a compound sentence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2362,10 +2376,8 @@
         "code": "L.4.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell grade 4 words correctly, checking references when needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2378,10 +2390,8 @@
         "code": "L.4.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2394,10 +2404,8 @@
         "code": "L.4.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick words and phrases that express ideas precisely",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2410,10 +2418,8 @@
         "code": "L.4.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick punctuation for the effect it creates",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2426,10 +2432,44 @@
         "code": "L.4.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell apart situations that call for formal English, like presenting ideas, from ones where informal talk fits, like small-group discussion",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.5.fast-usable-notes",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take notes by hand on a short spoken passage fast enough to keep up, using abbreviations that can be reread later",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.5.format-typed-piece",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Format a typed piece with a title line, paragraph breaks and even spacing using editor controls, leaving the wording unchanged",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.5.type-twenty-wpm",
+      "subject": "writing",
+      "subDomain": "handwriting-transcription",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Type about 20 words per minute from a printed source with spelling errors only in unfamiliar words",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2442,10 +2482,8 @@
         "code": "W.5.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that looks closely at a topic and shares ideas and information clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2458,10 +2496,8 @@
         "code": "W.5.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce a topic clearly with a general observation and focus, group information logically, and add headings or multimedia when they help",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2474,10 +2510,8 @@
         "code": "W.5.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out the topic with facts, definitions, concrete details, quotations, or other related information and examples",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2490,10 +2524,8 @@
         "code": "W.5.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect ideas within and across groups of information using words, phrases, and clauses like in contrast and especially",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2506,10 +2538,8 @@
         "code": "W.5.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2522,10 +2552,8 @@
         "code": "W.5.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section tied to the information or explanation you presented",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2538,10 +2566,8 @@
         "code": "W.5.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about real or imagined experiences using good technique, descriptive details, and a clear order of events",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2554,10 +2580,8 @@
         "code": "W.5.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Orient the reader by setting up a situation and bringing in a narrator or characters, and arrange events in an order that unfolds naturally",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2570,10 +2594,8 @@
         "code": "W.5.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Develop events with narrative techniques like dialogue, description, and pacing, or show how characters respond to situations",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2586,10 +2608,8 @@
         "code": "W.5.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Manage the order of events with a variety of transition words, phrases, and clauses",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2602,10 +2622,8 @@
         "code": "W.5.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Convey experiences and events precisely with concrete words and phrases and sensory details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2618,10 +2636,8 @@
         "code": "W.5.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a conclusion that follows from the experiences or events you narrated",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2634,10 +2650,8 @@
         "code": "W.5.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an opinion piece about a topic or text that backs up a point of view with reasons and information",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2650,10 +2664,8 @@
         "code": "W.5.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce the topic or text clearly, state an opinion, and build a structure that groups ideas logically to serve your purpose",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2666,10 +2678,8 @@
         "code": "W.5.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Give reasons in a logical order that are backed by facts and details",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2682,10 +2692,8 @@
         "code": "W.5.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect your opinion and reasons with words, phrases, and clauses like consequently and specifically",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2698,10 +2706,8 @@
         "code": "W.5.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section tied to the opinion you presented",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2714,10 +2720,8 @@
         "code": "W.5.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Carry out short research projects that use several sources to build knowledge by digging into different parts of a topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2730,10 +2734,8 @@
         "code": "W.5.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Gather relevant facts from experiences, print, and digital sources, summarize or paraphrase them in notes and final work, and list sources",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2746,10 +2748,8 @@
         "code": "W.5.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2762,10 +2762,8 @@
         "code": "W.5.9a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 5 reading standards for literature when writing about stories, dramas, and poems",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2778,10 +2776,8 @@
         "code": "W.5.9b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 5 reading standards for informational texts when writing about them",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2794,10 +2790,9 @@
         "code": "W.5.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
+      "descriptor": "Write routinely over long stretches with time to research and revise, and in short sittings, for varied tasks, purposes, and audiences",
       "flags": [
-        "subdomain_mapping_soft",
-        "descriptor_pending"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -2811,10 +2806,8 @@
         "code": "W.5.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce clear, coherent writing whose development and organization fit the task, purpose, and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2827,10 +2820,8 @@
         "code": "W.5.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make writing better by planning, revising, editing, rewriting, or trying a new approach, with guidance and support from peers and adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2843,10 +2834,8 @@
         "code": "W.5.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use technology and the Internet to produce and share writing and work with others, typing two or more pages a sitting, with adult help",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2859,10 +2848,8 @@
         "code": "L.5.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2875,10 +2862,8 @@
         "code": "L.5.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what conjunctions, prepositions, and interjections do in general and what job each does in a particular sentence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2891,10 +2876,8 @@
         "code": "L.5.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and use the perfect verb tenses, like I had walked, I have walked, and I will have walked",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2907,10 +2890,8 @@
         "code": "L.5.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick verb tenses that express different times, sequences, states, and conditions",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2923,10 +2904,8 @@
         "code": "L.5.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot and fix shifts in verb tense that do not belong",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2939,10 +2918,8 @@
         "code": "L.5.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use correlative conjunctions, like either/or and neither/nor",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2955,10 +2932,8 @@
         "code": "L.5.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2971,10 +2946,8 @@
         "code": "L.5.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Separate items in a series with punctuation",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2987,10 +2960,8 @@
         "code": "L.5.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set off an introductory element from the rest of the sentence with a comma",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3003,10 +2974,8 @@
         "code": "L.5.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set off yes and no, tag questions, and direct address with commas, like Yes, thank you or Is that you, Steve?",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3019,10 +2988,8 @@
         "code": "L.5.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Mark the titles of works with underlining, quotation marks, or italics",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3035,10 +3002,8 @@
         "code": "L.5.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell grade 5 words correctly, checking references when needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3051,10 +3016,8 @@
         "code": "L.5.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3067,10 +3030,8 @@
         "code": "L.5.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Stretch, combine, and trim sentences to sharpen meaning, hold reader or listener interest, and improve style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3083,10 +3044,8 @@
         "code": "L.5.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell how varieties of English, like dialects and registers, compare in stories, dramas, or poems",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3099,10 +3058,8 @@
         "code": "W.6.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that examines a topic and conveys ideas and information by selecting, organizing, and analyzing relevant content",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3115,10 +3072,8 @@
         "code": "W.6.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce a topic, organize ideas by definition, classification, comparison, or cause-effect, and add headings or graphics when they help",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3131,10 +3086,8 @@
         "code": "W.6.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out the topic with relevant facts, definitions, concrete details, quotations, or other information and examples",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3147,10 +3100,8 @@
         "code": "W.6.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use fitting transitions to make the relationships among ideas and concepts clear",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3163,10 +3114,8 @@
         "code": "W.6.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3179,10 +3128,8 @@
         "code": "W.6.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up and keep a formal style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3195,10 +3142,8 @@
         "code": "W.6.2f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section that follows from the information or explanation",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3211,10 +3156,8 @@
         "code": "W.6.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about real or imagined experiences using good technique, relevant descriptive details, and well-structured event sequences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3227,10 +3170,8 @@
         "code": "W.6.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Hook and orient the reader with a context and a narrator or characters, and order events so they unfold naturally and logically",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3243,10 +3184,8 @@
         "code": "W.6.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Develop experiences, events, and characters with narrative techniques like dialogue, pacing, and description",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3259,10 +3198,8 @@
         "code": "W.6.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use varied transition words, phrases, and clauses to show sequence and signal shifts in time frame or setting",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3275,10 +3212,8 @@
         "code": "W.6.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Convey experiences and events with precise words, relevant descriptive details, and sensory language",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3291,10 +3226,8 @@
         "code": "W.6.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a conclusion that follows from the experiences or events you narrated",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3307,10 +3240,8 @@
         "code": "W.6.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an argument that backs up claims with clear reasons and relevant evidence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3323,10 +3254,8 @@
         "code": "W.6.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce your claims and lay out the reasons and evidence clearly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3339,10 +3268,8 @@
         "code": "W.6.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Back up claims with clear reasons and relevant evidence from credible sources, showing you understand the topic or text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3355,10 +3282,8 @@
         "code": "W.6.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use words, phrases, and clauses that make the links between claims and reasons clear",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3371,10 +3296,8 @@
         "code": "W.6.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up and keep a formal style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3387,10 +3310,8 @@
         "code": "W.6.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section that follows from the argument",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3403,10 +3324,8 @@
         "code": "W.6.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Carry out short research projects that answer a question, drawing on several sources and refocusing the search when it makes sense",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3419,10 +3338,8 @@
         "code": "W.6.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Gather facts from several print and digital sources, weigh their credibility, and quote or paraphrase without plagiarism, citing sources",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3435,10 +3352,8 @@
         "code": "W.6.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3451,10 +3366,8 @@
         "code": "W.6.9a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 6 reading standards for literature when writing about stories, dramas, and poems",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3467,10 +3380,8 @@
         "code": "W.6.9b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 6 reading standards for literary nonfiction when writing about it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3483,10 +3394,9 @@
         "code": "W.6.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
+      "descriptor": "Write routinely over long stretches with time to research and revise, and in short sittings, for varied tasks, purposes, and audiences",
       "flags": [
-        "subdomain_mapping_soft",
-        "descriptor_pending"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3500,10 +3410,8 @@
         "code": "W.6.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce clear, coherent writing whose development, organization, and style fit the task, purpose, and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3516,10 +3424,8 @@
         "code": "W.6.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Improve writing by planning, revising, editing, rewriting, or trying a new approach, with some guidance from peers and adults",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3532,10 +3438,8 @@
         "code": "W.6.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use technology, including the Internet, to produce and publish writing and work with others, typing three or more pages in one sitting",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3548,10 +3452,8 @@
         "code": "L.6.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3564,10 +3466,8 @@
         "code": "L.6.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put pronouns in the proper case: subjective, objective, or possessive",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3580,10 +3480,8 @@
         "code": "L.6.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use intensive pronouns, like myself and ourselves",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3596,10 +3494,8 @@
         "code": "L.6.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot and fix shifts in pronoun number and person that do not belong",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3612,10 +3508,8 @@
         "code": "L.6.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot and fix vague pronouns whose antecedents are unclear or ambiguous",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3628,10 +3522,8 @@
         "code": "L.6.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Notice departures from standard English in your own and others' language, and use strategies to improve expression in conventional English",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3644,10 +3536,8 @@
         "code": "L.6.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3660,10 +3550,8 @@
         "code": "L.6.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set off nonrestrictive or parenthetical elements with commas, parentheses, or dashes",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3676,10 +3564,8 @@
         "code": "L.6.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell words correctly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3692,10 +3578,8 @@
         "code": "L.6.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3708,10 +3592,8 @@
         "code": "L.6.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Vary your sentence patterns to sharpen meaning, hold interest, and improve style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3724,10 +3606,8 @@
         "code": "L.6.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Keep your style and tone consistent",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3740,10 +3620,8 @@
         "code": "W.7.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that examines a topic and conveys ideas and information by selecting, organizing, and analyzing relevant content",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3756,10 +3634,8 @@
         "code": "W.7.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce a topic with a preview, organize ideas by definition, classification, comparison, or cause-effect, adding headings as needed",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3772,10 +3648,8 @@
         "code": "W.7.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out the topic with relevant facts, definitions, concrete details, quotations, or other information and examples",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3788,10 +3662,8 @@
         "code": "W.7.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use fitting transitions that tie the piece together and clarify how ideas and concepts relate",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3804,10 +3676,8 @@
         "code": "W.7.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3820,10 +3690,8 @@
         "code": "W.7.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up and keep a formal style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3836,10 +3704,8 @@
         "code": "W.7.2f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section that follows from and supports the information or explanation",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3852,10 +3718,8 @@
         "code": "W.7.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about real or imagined experiences using good technique, relevant descriptive details, and well-structured event sequences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3868,10 +3732,8 @@
         "code": "W.7.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Hook and orient the reader with a context, point of view, and a narrator or characters, and order events naturally and logically",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3884,10 +3746,8 @@
         "code": "W.7.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Develop experiences, events, and characters with narrative techniques like dialogue, pacing, and description",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3900,10 +3760,8 @@
         "code": "W.7.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use varied transition words, phrases, and clauses to show sequence and signal shifts in time frame or setting",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3916,10 +3774,8 @@
         "code": "W.7.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Capture the action and convey experiences with precise words, relevant descriptive details, and sensory language",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3932,10 +3788,8 @@
         "code": "W.7.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a conclusion that follows from and reflects on the experiences or events you narrated",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3948,10 +3802,8 @@
         "code": "W.7.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an argument that backs up claims with clear reasons and relevant evidence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3964,10 +3816,8 @@
         "code": "W.7.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce your claims, acknowledge alternate or opposing claims, and lay out the reasons and evidence logically",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3980,10 +3830,8 @@
         "code": "W.7.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Back up claims with logical reasoning and relevant evidence from accurate, credible sources, showing you understand the topic or text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3996,10 +3844,8 @@
         "code": "W.7.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use words, phrases, and clauses that tie the piece together and clarify how claims, reasons, and evidence relate",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4012,10 +3858,8 @@
         "code": "W.7.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up and keep a formal style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4028,10 +3872,8 @@
         "code": "W.7.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section that follows from and supports the argument",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4044,10 +3886,8 @@
         "code": "W.7.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Carry out short research projects that answer a question, drawing on several sources and raising new focused questions for further research",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4060,10 +3900,8 @@
         "code": "W.7.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Gather facts from print and digital sources with strong search terms, weigh their credibility, and quote or cite without plagiarism",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4076,10 +3914,8 @@
         "code": "W.7.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4092,10 +3928,8 @@
         "code": "W.7.9a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 7 reading standards for literature when writing about stories, dramas, and poems",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4108,10 +3942,8 @@
         "code": "W.7.9b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 7 reading standards for literary nonfiction when writing about it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4124,10 +3956,9 @@
         "code": "W.7.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
+      "descriptor": "Write routinely over long stretches with time to research and revise, and in short sittings, for varied tasks, purposes, and audiences",
       "flags": [
-        "subdomain_mapping_soft",
-        "descriptor_pending"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4141,10 +3972,8 @@
         "code": "W.7.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce clear, coherent writing whose development, organization, and style fit the task, purpose, and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4157,10 +3986,8 @@
         "code": "W.7.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Improve writing by planning, revising, editing, or rewriting, with some peer and adult support, focusing on purpose and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4173,10 +4000,8 @@
         "code": "W.7.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use technology, including the Internet, to produce and publish writing, link to and cite sources, and interact and collaborate with others",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4189,10 +4014,8 @@
         "code": "L.7.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4205,10 +4028,8 @@
         "code": "L.7.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what phrases and clauses do in general and what job each does in specific sentences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4221,10 +4042,8 @@
         "code": "L.7.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Choose among simple, compound, complex, and compound-complex sentences to signal different relationships among ideas",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4237,10 +4056,8 @@
         "code": "L.7.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Place phrases and clauses well within a sentence, spotting and fixing misplaced and dangling modifiers",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4253,10 +4070,8 @@
         "code": "L.7.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4269,10 +4084,8 @@
         "code": "L.7.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put a comma between coordinate adjectives, like a fascinating, enjoyable movie, but not between ones like old green shirt",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4285,10 +4098,8 @@
         "code": "L.7.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell words correctly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4301,10 +4112,8 @@
         "code": "L.7.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4317,10 +4126,8 @@
         "code": "L.7.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Choose language that says things precisely and concisely, spotting and cutting wordiness and redundancy",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4333,10 +4140,8 @@
         "code": "W.8.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an informative piece that examines a topic and conveys ideas and information by selecting, organizing, and analyzing relevant content",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4349,10 +4154,8 @@
         "code": "W.8.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce a topic clearly with a preview, organize ideas into broader categories, and add headings, graphics, or multimedia when they help",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4365,10 +4168,8 @@
         "code": "W.8.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build out the topic with relevant, well-chosen facts, definitions, concrete details, quotations, or other information and examples",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4381,10 +4182,8 @@
         "code": "W.8.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use fitting, varied transitions that tie the piece together and clarify how ideas and concepts relate",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4397,10 +4196,8 @@
         "code": "W.8.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use precise language and subject-area vocabulary to inform about or explain the topic",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4413,10 +4210,8 @@
         "code": "W.8.2e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up and keep a formal style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4429,10 +4224,8 @@
         "code": "W.8.2f",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section that follows from and supports the information or explanation",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4445,10 +4238,8 @@
         "code": "W.8.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write a story about real or imagined experiences using good technique, relevant descriptive details, and well-structured event sequences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4461,10 +4252,8 @@
         "code": "W.8.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Hook and orient the reader with a context, point of view, and a narrator or characters, and order events naturally and logically",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4477,10 +4266,8 @@
         "code": "W.8.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Develop experiences, events, and characters with narrative techniques like dialogue, pacing, description, and reflection",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4493,10 +4280,8 @@
         "code": "W.8.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use varied transitions to show sequence, signal shifts in time frame or setting, and show how experiences and events relate",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4509,10 +4294,8 @@
         "code": "W.8.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Capture the action and convey experiences with precise words, relevant descriptive details, and sensory language",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4525,10 +4308,8 @@
         "code": "W.8.3e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a conclusion that follows from and reflects on the experiences or events you narrated",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4541,10 +4322,8 @@
         "code": "W.8.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write an argument that backs up claims with clear reasons and relevant evidence",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4557,10 +4336,8 @@
         "code": "W.8.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Introduce your claims, acknowledge opposing claims and set yours apart from them, and lay out the reasons and evidence logically",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4573,10 +4350,8 @@
         "code": "W.8.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Back up claims with logical reasoning and relevant evidence from accurate, credible sources, showing you understand the topic or text",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4589,10 +4364,8 @@
         "code": "W.8.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use words, phrases, and clauses that tie the piece together and clarify how claims, counterclaims, reasons, and evidence relate",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4605,10 +4378,8 @@
         "code": "W.8.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Set up and keep a formal style",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4621,10 +4392,8 @@
         "code": "W.8.1e",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "End with a concluding statement or section that follows from and supports the argument",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4637,10 +4406,8 @@
         "code": "W.8.7",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Carry out short research projects answering a question, including one you posed, using several sources and raising new questions to explore",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4653,10 +4420,8 @@
         "code": "W.8.8",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Gather facts from print and digital sources with strong search terms, weigh their credibility, and quote or cite without plagiarism",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4669,10 +4434,8 @@
         "code": "W.8.9",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pull evidence from literary or informational texts to back up analysis, reflection, and research",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4685,10 +4448,8 @@
         "code": "W.8.9a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 8 reading standards for literature when writing about stories, dramas, and poems",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4701,10 +4462,8 @@
         "code": "W.8.9b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the grade 8 reading standards for literary nonfiction when writing about it",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4717,10 +4476,9 @@
         "code": "W.8.10",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
+      "descriptor": "Write routinely over long stretches with time to research and revise, and in short sittings, for varied tasks, purposes, and audiences",
       "flags": [
-        "subdomain_mapping_soft",
-        "descriptor_pending"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4734,10 +4492,8 @@
         "code": "W.8.4",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Produce clear, coherent writing whose development, organization, and style fit the task, purpose, and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4750,10 +4506,8 @@
         "code": "W.8.5",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Improve writing by planning, revising, editing, or rewriting, with some peer and adult support, focusing on purpose and audience",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4766,10 +4520,8 @@
         "code": "W.8.6",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use technology, including the Internet, to produce and publish writing, show how information and ideas relate, and collaborate with others",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4782,10 +4534,8 @@
         "code": "L.8.1",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rules of standard English grammar and word use when you write or speak",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4798,10 +4548,8 @@
         "code": "L.8.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what verbals (gerunds, participles, infinitives) do in general and what job each does in particular sentences",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4814,10 +4562,8 @@
         "code": "L.8.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Form and use verbs in the active and passive voice",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4830,10 +4576,8 @@
         "code": "L.8.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Form and use verbs in the indicative, imperative, interrogative, conditional, and subjunctive moods",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4846,10 +4590,8 @@
         "code": "L.8.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot and fix shifts in verb voice and mood that do not belong",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4862,10 +4604,8 @@
         "code": "L.8.2",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Follow the rules for standard English capital letters, punctuation, and spelling in your writing",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4878,10 +4618,8 @@
         "code": "L.8.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Mark a pause or break with punctuation like a comma, ellipsis, or dash",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4894,10 +4632,8 @@
         "code": "L.8.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Mark an omission with an ellipsis",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4910,10 +4646,8 @@
         "code": "L.8.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spell words correctly",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4926,10 +4660,8 @@
         "code": "L.8.3",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply what you know about language and its rules when writing, speaking, reading, or listening",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4942,142 +4674,132 @@
         "code": "L.8.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/ela-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use active and passive voice and the conditional and subjunctive moods for effect, like stressing the actor or expressing uncertainty",
+      "flags": [],
       "status": "proposed"
     }
   ],
-  "gaps": [],
-  "cellsMissingReason": [
+  "gaps": [
     {
-      "subDomain": "handwriting-transcription",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "handwriting-transcription",
-      "grade": "K"
-    },
-    {
-      "subDomain": "handwriting-transcription",
-      "grade": "1"
-    },
-    {
-      "subDomain": "handwriting-transcription",
-      "grade": "2"
-    },
-    {
-      "subDomain": "handwriting-transcription",
-      "grade": "3"
-    },
-    {
-      "subDomain": "handwriting-transcription",
-      "grade": "4"
-    },
-    {
-      "subDomain": "handwriting-transcription",
-      "grade": "5"
+      "subDomain": "opinion-argument",
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "opinion-argument",
-      "grade": "9"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "opinion-argument",
-      "grade": "10"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "opinion-argument",
-      "grade": "11"
-    },
-    {
-      "subDomain": "opinion-argument",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informative",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informative",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informative",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "informative",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "narrative",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "narrative",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "narrative",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "narrative",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "revision",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "revision",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "revision",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "revision",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "research",
-      "grade": "9"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "research",
-      "grade": "10"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "research",
-      "grade": "11"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "research",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "sentence-construction",
-      "grade": "PreK"
+      "grade": "9",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "sentence-construction",
-      "grade": "9"
+      "grade": "10",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "sentence-construction",
-      "grade": "10"
+      "grade": "11",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     },
     {
       "subDomain": "sentence-construction",
-      "grade": "11"
-    },
-    {
-      "subDomain": "sentence-construction",
-      "grade": "12"
+      "grade": "12",
+      "reason": "CCSS 9-12 ELA codes pending official retrieval"
     }
-  ]
+  ],
+  "cellsMissingReason": []
 }

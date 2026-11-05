@@ -5,307 +5,920 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 0,
+    "entries": 49,
     "descriptorPending": 0,
-    "byGrade": {},
-    "bySubDomain": {},
-    "gapsWithReason": 0,
-    "cellsMissingReason": 73
+    "byGrade": {
+      "1": 4,
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4,
+      "6": 4,
+      "7": 4,
+      "8": 4,
+      "PreK": 13,
+      "K": 4
+    },
+    "bySubDomain": {
+      "earth-space-science": 3,
+      "life-science": 3,
+      "physical-science": 3,
+      "science-practices": 40
+    },
+    "gapsWithReason": 60,
+    "cellsMissingReason": 0
   },
-  "entries": [],
-  "gaps": [],
-  "cellsMissingReason": [
+  "entries": [
     {
-      "subDomain": "physical-science",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "K"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "1"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "2"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "3"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "4"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "5"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "6"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "7"
-    },
-    {
-      "subDomain": "physical-science",
-      "grade": "8"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "K"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "1"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "2"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "3"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "4"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "5"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "6"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "7"
-    },
-    {
-      "subDomain": "life-science",
-      "grade": "8"
-    },
-    {
+      "id": "u.science.aivo.earth-space-science.prek.explore-earth-materials",
+      "subject": "science",
       "subDomain": "earth-space-science",
-      "grade": "PreK"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explore water, sand and rocks at a sensory table and place each material in its matching picture bin at cleanup",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.earth-space-science.prek.find-sun-and-moon",
+      "subject": "science",
       "subDomain": "earth-space-science",
-      "grade": "K"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the sun or moon in the sky or in a picture when it is named during day-and-night talk",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.earth-space-science.prek.match-weather-card",
+      "subject": "science",
       "subDomain": "earth-space-science",
-      "grade": "1"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match today's weather to a picture card, such as sunny, rainy or snowy, after looking out the window",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "2"
+      "id": "u.science.aivo.life-science.prek.match-animal-families",
+      "subject": "science",
+      "subDomain": "life-science",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match pictures of animal parents to their babies, such as dog to puppy, from a small mixed set",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "3"
+      "id": "u.science.aivo.life-science.prek.sort-living-not-living",
+      "subject": "science",
+      "subDomain": "life-science",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort picture cards into living and not-living groups, such as a bird versus a rock, with every card placed",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "4"
+      "id": "u.science.aivo.life-science.prek.tend-a-plant",
+      "subject": "science",
+      "subDomain": "life-science",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Help water a classroom plant and point to its leaf, stem or flower when each part is named",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "5"
+      "id": "u.science.aivo.physical-science.prek.explore-light-and-dark",
+      "subject": "science",
+      "subDomain": "physical-science",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explore light by covering and uncovering a flashlight beam and point to where the light lands or where a shadow appears",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "6"
+      "id": "u.science.aivo.physical-science.prek.push-pull-and-watch",
+      "subject": "science",
+      "subDomain": "physical-science",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Push, pull, roll and drop safe objects and point to or place a card for what the object did, such as rolled or stopped",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "7"
+      "id": "u.science.aivo.physical-science.prek.sort-by-feel",
+      "subject": "science",
+      "subDomain": "physical-science",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort everyday materials into bins by how they feel, such as hard or soft, placing every item",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-science",
-      "grade": "8"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "K"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "1"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "2"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "3"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "4"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "5"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "6"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "7"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "8"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "9"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "10"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "11"
-    },
-    {
-      "subDomain": "engineering-in-science",
-      "grade": "12"
-    },
-    {
+      "id": "u.science.aivo.science-practices.prek.compare-side-by-side",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "PreK"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two familiar objects by holding or standing them side by side and point to the bigger or longer one",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.prek.explore-with-senses",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "K"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explore a safe material with eyes, hands and ears, then place it in the matching tray for rough or smooth",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.prek.pick-what-to-explore",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "1"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show what to find out next by reaching for, pointing to or picking up one of two offered objects to explore",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.prek.show-what-happened",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "2"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show a partner what happened after an action, such as pointing to the spilled water or the ball that rolled",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.k.ask-with-question-card",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "3"
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask a question about an object or event by pointing to a question picture card, signing or saying it during exploration",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.k.measure-with-cubes",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "4"
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure how long an object is by lining up snap cubes end to end and show the count with cubes or a number card",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.k.point-to-evidence",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "5"
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Answer 'how do you know' by pointing to the object, picture or drawing that shows what was observed",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.k.record-two-features",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "6"
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Observe one object closely with a hand lens and record two features by drawing or placing picture labels",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.1.chart-change-over-time",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "7"
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Observe the same object or spot at two different times and mark what changed and what stayed the same on a two-column chart",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.science.aivo.science-practices.1.measure-nonstandard-units",
+      "subject": "science",
       "subDomain": "science-practices",
-      "grade": "8"
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure an object with nonstandard units such as paper clips, record the count, and repeat to check it comes out the same",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "biology",
-      "grade": "9"
+      "id": "u.science.aivo.science-practices.1.model-a-real-thing",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build or draw a simple model of a real thing, such as a classroom map, and point out what each part stands for",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "biology",
-      "grade": "10"
+      "id": "u.science.aivo.science-practices.1.sort-testable-questions",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort question cards into ones the class can answer by observing or trying, and ones that need a book or an adult",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "biology",
-      "grade": "11"
+      "id": "u.science.aivo.science-practices.2.claim-with-one-support",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State a claim about what happened in a test and point to the recorded observation or count that supports it",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "biology",
-      "grade": "12"
+      "id": "u.science.aivo.science-practices.2.compare-model-to-real",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare a model with the real thing it represents and mark one way it matches and one way it differs",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "chemistry",
-      "grade": "9"
+      "id": "u.science.aivo.science-practices.2.keep-science-notebook",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record observations of an investigation in a picture-and-word science notebook entry a partner can understand",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "chemistry",
-      "grade": "10"
+      "id": "u.science.aivo.science-practices.2.measure-in-centimeters",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Measure length in centimeters with a ruler, record each measurement in a table, and compare across objects",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "chemistry",
-      "grade": "11"
+      "id": "u.science.aivo.science-practices.3.claim-because-evidence",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write or state a claim with 'because', citing one piece of recorded data as the evidence",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "chemistry",
-      "grade": "12"
+      "id": "u.science.aivo.science-practices.3.frame-testable-question",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Turn a wondering into a testable question by naming the one thing to change and the one thing to observe",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "physics",
-      "grade": "9"
+      "id": "u.science.aivo.science-practices.3.graph-collected-data",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Collect repeated measurements in a labeled data table and make a bar graph that shows the results",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "physics",
-      "grade": "10"
+      "id": "u.science.aivo.science-practices.3.predict-with-model",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a diagram or physical model to predict what happens next, then test and mark whether the prediction held",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "physics",
-      "grade": "11"
+      "id": "u.science.aivo.science-practices.4.choose-tools-and-units",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose the right tool and unit to measure mass, volume, length or temperature and record each value with its unit",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "physics",
-      "grade": "12"
+      "id": "u.science.aivo.science-practices.4.plan-a-fair-test",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a fair test by keeping all conditions the same except the one variable being changed, and list those conditions",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-hs",
-      "grade": "9"
+      "id": "u.science.aivo.science-practices.4.revise-a-model",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Revise a drawn model after new observations and label what changed in it and why",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-hs",
-      "grade": "10"
+      "id": "u.science.aivo.science-practices.4.weigh-a-classmates-claim",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain how specific evidence from a data table supports or does not support a classmate's claim",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-hs",
-      "grade": "11"
+      "id": "u.science.aivo.science-practices.5.average-repeated-trials",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Average repeated trials to smooth out small measurement differences and plot the averages on a graph",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "earth-space-hs",
-      "grade": "12"
+      "id": "u.science.aivo.science-practices.5.claim-evidence-reasoning",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a claim-evidence-reasoning paragraph that links data from an investigation to a science idea",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "environmental-science",
-      "grade": "9"
+      "id": "u.science.aivo.science-practices.5.model-unseen-process",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a model of a process that cannot be watched directly, such as the water cycle, and trace a full path through it",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "environmental-science",
-      "grade": "10"
+      "id": "u.science.aivo.science-practices.5.name-the-variables",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the independent and dependent variables in a planned investigation and state what will be kept constant",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "environmental-science",
-      "grade": "11"
+      "id": "u.science.aivo.science-practices.6.compute-from-data",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Organize collected data in a table or spreadsheet and compute totals, differences or rates that answer the question",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "environmental-science",
-      "grade": "12"
+      "id": "u.science.aivo.science-practices.6.model-system-parts",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Develop a model that identifies the inputs, outputs and parts of a system and use it to explain how the parts interact",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.6.refine-to-measurable",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Refine a research question so it names measurable quantities and a relationship that data could show",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.6.sort-evidence-from-opinion",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Distinguish evidence from opinion and inference when evaluating a science claim in a short article",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.argue-with-counterargument",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Construct a written argument that uses at least two pieces of evidence and answers one counterargument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.find-patterns-and-error",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify patterns, outliers and likely sources of error in a data set and describe how the error could change the conclusion",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.justify-trials-and-controls",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design an investigation that controls variables, states how many trials are needed and justifies that number",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.7.test-model-limits",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Test a model against new data and describe what the model predicts well and where it breaks down",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.compare-competing-models",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two competing models of the same phenomenon and argue from evidence which one explains more observations",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.evaluate-published-claims",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate the strength of evidence behind a claim in an article by checking sample size, controls and whether results repeat",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.question-to-decide",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Generate questions about a phenomenon, then pick the one whose answer would best decide between two explanations",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.science.aivo.science-practices.8.read-relationships-from-graphs",
+      "subject": "science",
+      "subDomain": "science-practices",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use graphs of collected data to decide whether a relationship is linear and estimate a value between measured points",
+      "flags": [],
+      "status": "proposed"
     }
-  ]
+  ],
+  "gaps": [
+    {
+      "subDomain": "physical-science",
+      "grade": "K",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "1",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "2",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "3",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "4",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "5",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "6",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "7",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "physical-science",
+      "grade": "8",
+      "reason": "K-8 cells come from the NGSS PS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "K",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "1",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "2",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "3",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "4",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "5",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "6",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "7",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "life-science",
+      "grade": "8",
+      "reason": "K-8 cells come from the NGSS LS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "K",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "1",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "2",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "3",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "4",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "5",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "6",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "7",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "earth-space-science",
+      "grade": "8",
+      "reason": "K-8 cells come from the NGSS ESS performance-expectation retrieval (sources/frameworks), not yet committed; only PreK is Aivo-scope"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "K",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "1",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "2",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "3",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "4",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "5",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "6",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "7",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "8",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "9",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "10",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "11",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "engineering-in-science",
+      "grade": "12",
+      "reason": "whole span comes from the NGSS ETS1 framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "9",
+      "reason": "whole span comes from the NGSS HS-LS framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "10",
+      "reason": "whole span comes from the NGSS HS-LS framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "11",
+      "reason": "whole span comes from the NGSS HS-LS framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "biology",
+      "grade": "12",
+      "reason": "whole span comes from the NGSS HS-LS framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "9",
+      "reason": "whole span comes from the NGSS HS-PS1 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "10",
+      "reason": "whole span comes from the NGSS HS-PS1 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "11",
+      "reason": "whole span comes from the NGSS HS-PS1 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "chemistry",
+      "grade": "12",
+      "reason": "whole span comes from the NGSS HS-PS1 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "9",
+      "reason": "whole span comes from the NGSS HS-PS2-4 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "10",
+      "reason": "whole span comes from the NGSS HS-PS2-4 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "11",
+      "reason": "whole span comes from the NGSS HS-PS2-4 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "physics",
+      "grade": "12",
+      "reason": "whole span comes from the NGSS HS-PS2-4 framework retrieval (sources/frameworks), not yet committed; PEs spanning chemistry and physics will carry needs_review"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "9",
+      "reason": "whole span comes from the NGSS HS-ESS1-2 framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "10",
+      "reason": "whole span comes from the NGSS HS-ESS1-2 framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "11",
+      "reason": "whole span comes from the NGSS HS-ESS1-2 framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "earth-space-hs",
+      "grade": "12",
+      "reason": "whole span comes from the NGSS HS-ESS1-2 framework retrieval (sources/frameworks), not yet committed"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "9",
+      "reason": "whole span comes from the NGSS HS-ESS3 framework retrieval (sources/frameworks, with cross-tagged HS-LS2/LS4), not yet committed"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "10",
+      "reason": "whole span comes from the NGSS HS-ESS3 framework retrieval (sources/frameworks, with cross-tagged HS-LS2/LS4), not yet committed"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "11",
+      "reason": "whole span comes from the NGSS HS-ESS3 framework retrieval (sources/frameworks, with cross-tagged HS-LS2/LS4), not yet committed"
+    },
+    {
+      "subDomain": "environmental-science",
+      "grade": "12",
+      "reason": "whole span comes from the NGSS HS-ESS3 framework retrieval (sources/frameworks, with cross-tagged HS-LS2/LS4), not yet committed"
+    }
+  ],
+  "cellsMissingReason": []
 }

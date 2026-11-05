@@ -5,291 +5,492 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 0,
+    "entries": 12,
     "descriptorPending": 0,
-    "byGrade": {},
-    "bySubDomain": {},
-    "gapsWithReason": 0,
-    "cellsMissingReason": 69
+    "byGrade": {
+      "PreK": 12
+    },
+    "bySubDomain": {
+      "algorithms-programming": 3,
+      "computing-systems": 3,
+      "data-analysis": 3,
+      "impacts-of-computing": 3
+    },
+    "gapsWithReason": 65,
+    "cellsMissingReason": 0
   },
-  "entries": [],
-  "gaps": [],
-  "cellsMissingReason": [
+  "entries": [
     {
+      "id": "u.coding.aivo.algorithms-programming.prek.copy-action-pattern",
+      "subject": "coding",
       "subDomain": "algorithms-programming",
-      "grade": "PreK"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a modeled two-action pattern, such as tap drum then shake bell, keeping the same order on a repeat",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
+      "subject": "coding",
       "subDomain": "algorithms-programming",
-      "grade": "K"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a two-card picture sequence by doing each shown action in order, such as get cup then pour",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
+      "subject": "coding",
       "subDomain": "algorithms-programming",
-      "grade": "1"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange three picture cards of a familiar routine, such as hand washing, into first-next-last order",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "algorithms-programming",
-      "grade": "2"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "3"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "4"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "5"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "6"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "7"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "8"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "9"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "10"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "11"
-    },
-    {
-      "subDomain": "algorithms-programming",
-      "grade": "12"
-    },
-    {
+      "id": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
+      "subject": "coding",
       "subDomain": "computing-systems",
-      "grade": "PreK"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Press a button or switch on a cause-effect toy on purpose to make it light up, move or play a sound",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.computing-systems.prek.find-the-go-part",
+      "subject": "coding",
       "subDomain": "computing-systems",
-      "grade": "K"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the part that makes a toy or device go when asked, such as its button, switch or screen",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
+      "subject": "coding",
       "subDomain": "computing-systems",
-      "grade": "1"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tap or swipe a tablet screen on purpose and look for what changes in a simple touch app",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "computing-systems",
-      "grade": "2"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "3"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "4"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "5"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "6"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "7"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "8"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "9"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "10"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "11"
-    },
-    {
-      "subDomain": "computing-systems",
-      "grade": "12"
-    },
-    {
+      "id": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
+      "subject": "coding",
       "subDomain": "data-analysis",
-      "grade": "PreK"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match identical objects or picture cards into pairs from a mixed set of up to six items",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.data-analysis.prek.point-to-more",
+      "subject": "coding",
       "subDomain": "data-analysis",
-      "grade": "K"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the group that has more when shown two clearly unequal groups of the same objects",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
+      "subject": "coding",
       "subDomain": "data-analysis",
-      "grade": "1"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort a mixed set of objects into two bins by one feature, such as color or size, placing every item",
+      "flags": [],
+      "status": "proposed"
     },
     {
-      "subDomain": "data-analysis",
-      "grade": "2"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "3"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "4"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "5"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "6"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "7"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "8"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "9"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "10"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "11"
-    },
-    {
-      "subDomain": "data-analysis",
-      "grade": "12"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "K"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "1"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "2"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "3"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "4"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "5"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "6"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "7"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "8"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "9"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "10"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "11"
-    },
-    {
-      "subDomain": "networks-internet",
-      "grade": "12"
-    },
-    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
+      "subject": "coding",
       "subDomain": "impacts-of-computing",
-      "grade": "PreK"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry a shared tablet with two hands and put it back in its storage spot when done",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
+      "subject": "coding",
       "subDomain": "impacts-of-computing",
-      "grade": "K"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match pictures of everyday devices to what they help people do, such as a phone to talking to someone",
+      "flags": [],
+      "status": "proposed"
     },
     {
+      "id": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
+      "subject": "coding",
       "subDomain": "impacts-of-computing",
-      "grade": "1"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "2"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "3"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "4"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "5"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "6"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "7"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "8"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "9"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "10"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "11"
-    },
-    {
-      "subDomain": "impacts-of-computing",
-      "grade": "12"
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hand over or set down a shared tablet or toy when a turn-ending cue is given, such as a timer or picture card",
+      "flags": [],
+      "status": "proposed"
     }
-  ]
+  ],
+  "gaps": [
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "K",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "1",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "2",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "3",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "4",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "5",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "6",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "7",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "8",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "9",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "10",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "11",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "algorithms-programming",
+      "grade": "12",
+      "reason": "K-12 cells come from the CSTA AP framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "K",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "1",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "2",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "3",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "4",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "5",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "6",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "7",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "8",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "9",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "10",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "11",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "computing-systems",
+      "grade": "12",
+      "reason": "K-12 cells come from the CSTA CS framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "K",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "1",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "2",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "3",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "4",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "5",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "6",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "7",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "8",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "9",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "10",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "11",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "data-analysis",
+      "grade": "12",
+      "reason": "K-12 cells come from the CSTA DA framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "K",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "1",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "2",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "3",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "4",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "5",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "6",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "7",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "8",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "9",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "10",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "11",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "networks-internet",
+      "grade": "12",
+      "reason": "whole span comes from the CSTA NI framework retrieval (sources/frameworks), not yet committed; the sub-domain starts at K, so there is no PreK cell"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "K",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "1",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "2",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "3",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "4",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "5",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "6",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "7",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "8",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "9",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "10",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "11",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    },
+    {
+      "subDomain": "impacts-of-computing",
+      "grade": "12",
+      "reason": "K-12 cells come from the CSTA IC framework retrieval (sources/frameworks), not yet committed; only PreK pre-coding is Aivo-scope"
+    }
+  ],
+  "cellsMissingReason": []
 }
