@@ -532,3 +532,62 @@ Prerequisite shorthand as before (`6.X` = `c3.6.X`).
 - Ancient-world content (Athens citizenship, law codes, Silk Road,
   river valleys) sticks to widely-taught claims; item writers should
   source any quoted rule or date rather than extend from the skill text.
+
+## Grades 7-8
+
+Scope: the 28 social-studies universe entries with grade 7 or 8 — all
+Aivo-scope (world history/civics year at 7, US history/civics year at
+8). 28 new draft skills, empty frameworkRefs, in
+`k12w1-social-studies-k-8`; all chain to grade-6-and-earlier skills
+in-graph. No existing-skill completions. This closes the manifest:
+all 339 social-studies entries are skill-layer complete; none were
+uncoverable.
+
+### New draft skills — expansion graph `k12w1-social-studies-k-8`
+
+| skill id | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|
+| `aivo.social-studies.7.bill-to-law-diagram` | 7 | civics | aivo:4.idea-to-rule | diagrams introduction→committee→votes→signature/veto; places stalled bill | |
+| `aivo.social-studies.7.checks-balances-examples` | 7 | civics | aivo:3.three-branches-jobs | labels actor+checked branch along veto/override/review chain; why power is split | distinct from attested c3.8.D2.Civ.4: chain-tracing + rationale vs single examples |
+| `aivo.social-studies.7.first-amendment-scenarios` | 7 | civics | aivo:5.bill-of-rights-match | names the freedom per scenario (4); sentence naming protected activity | |
+| `aivo.social-studies.7.banks-connect` | 7 | economics | aivo:6.checking-vs-savings | diagrams deposits/loans/two rates; why loan rate exceeds deposit rate | |
+| `aivo.social-studies.7.find-market-price` | 7 | economics | 6.D2.Eco.6.supply-demand-shifts | finds market-clearing price in schedule; shift effect on price+quantity | |
+| `aivo.social-studies.7.trade-winners-costs` | 7 | economics | 6.D2.Eco.15 | who gains / who bears costs in trade case; cushioning option | |
+| `aivo.social-studies.7.geography-spread-barriers` | 7 | geography-in-social-studies | aivo:6.trade-route-why-there | terrain speeding/blocking goods, people, disease; one crossed barrier | |
+| `aivo.social-studies.7.two-maps-one-conclusion` | 7 | geography-in-social-studies | 6.D2.Geo.3 | overlay → one supported settlement conclusion; rejects unsupported one | |
+| `aivo.social-studies.7.spread-trace-map` | 7 | history | aivo:6.silk-road-exchange | traces spread (Islam / Silk Road / trans-Saharan) with dated markers; names carrier | sme_accuracy: religious spread described factually and respectfully, no valuation of beliefs |
+| `aivo.social-studies.7.black-death-effects` | 7 | history | aivo:7.spread-trace-map | cause of spread + 2 effects with population/wage evidence; before/after table | sme_accuracy: mortality framed statistically, age-appropriate |
+| `aivo.social-studies.7.expansion-compare-1400s` | 7 | history | aivo:7.geography-spread-barriers | Ming/Ottoman/Portugal expansion goals+methods; one reason each, cited | sme_accuracy: "Ming withdrawal" historiography simplified; items should cite sources |
+| `aivo.social-studies.7.read-pay-stub` | 7 | personal-finance | aivo:6.scenario-budget | identifies gross, withholdings, net; why take-home < wage | |
+| `aivo.social-studies.7.debit-or-credit-when` | 7 | personal-finance | aivo:6.checking-vs-savings | debit vs credit per scenario (4); risk/benefit justification | |
+| `aivo.social-studies.7.credit-balance-cost` | 7 | personal-finance | aivo:6.compound-beats-simple | 3-month carried-balance cost at stated rate; vs paying off month one | |
+| `aivo.social-studies.8.federal-state-powers` | 8 | civics | aivo:4.state-government-parts, aivo:5.constitution-purpose | sorts 6 powers federal/state/shared; level for a new policy | |
+| `aivo.social-studies.8.landmark-case-effects` | 8 | civics | aivo:7.checks-balances-examples | question/ruling/effect for landmark case; legal question vs consequence | sme_accuracy: case summaries must be legally accurate; Brown v. Board example per descriptor |
+| `aivo.social-studies.8.voting-rights-amendments` | 8 | civics | 6.D2.Civ.8 | 15th/19th/26th: who gained the vote; ordered timeline with context | sme_accuracy: 15th Amendment's promise vs later disenfranchisement should not be flattened — context note expected in items |
+| `aivo.social-studies.8.technology-changes-work` | 8 | economics | 6.D2.Eco.13 | tech → production costs + workers' lives; helped vs harmed groups | sme_accuracy: cotton gin example must acknowledge its link to slavery's expansion |
+| `aivo.social-studies.8.read-economy-graphs` | 8 | economics | 6.D2.Eco.11 | pattern in 10-year graph; plausible cause + data to test it | |
+| `aivo.social-studies.8.policy-gains-costs` | 8 | economics | 6.D2.Eco.2 | gains/payers/side effect for tax/tariff/minimum wage; backed entries | minimum-wage effects are empirically contested; evidence requires reasons, not one "right" verdict |
+| `aivo.social-studies.8.territorial-growth-map` | 8 | geography-in-social-studies | aivo:5.migration-route-factors | maps Louisiana Purchase + Mexican Cession; documented effect on peoples already there | sme_accuracy: effects on Indigenous nations and Mexican residents stated factually, cited |
+| `aivo.social-studies.8.rails-redraw-map` | 8 | geography-in-social-studies | 6.D2.Geo.7 | before/after maps of canal+rail era; boom towns vs bypassed | |
+| `aivo.social-studies.8.constitution-from-articles` | 8 | history | aivo:5.constitution-purpose | 2 Articles weaknesses + constitutional fixes; matches 1780s crises | |
+| `aivo.social-studies.8.civil-war-causes` | 8 | history | 6.D2.His.16 | slavery's-expansion disputes → secession via 2 primary sources; quotes what authors defended | sme_accuracy: slavery kept central per the sources (secession declarations); no states-rights euphemism |
+| `aivo.social-studies.8.reconstruction-gains-rollbacks` | 8 | history | aivo:8.civil-war-causes | one concrete gain (amendments, office-holding); one rollback (Black codes, Jim Crow) + effect | sme_accuracy: violence behind rollbacks acknowledged age-appropriately |
+| `aivo.social-studies.8.credit-score-actions` | 8 | personal-finance | aivo:7.debit-or-credit-when | 3 raising + 3 lowering actions; why lenders track | |
+| `aivo.social-studies.8.loan-total-cost` | 8 | personal-finance | aivo:7.credit-balance-cost | total repayment from rate+term for 2 offers; defended pick | |
+| `aivo.social-studies.8.scam-red-flags` | 8 | personal-finance | aivo:4.ad-tricks-spot | red flags in 3 scam samples; safe next step | |
+
+## Closing summary (all grades)
+
+- 339/339 manifest entries skill-layer complete; **no uncoverable
+  entries**.
+- Existing skills completed (annotation fields only): 24 —
+  3 in `c3-social-studies-k2`, 6 in `social-studies-k12-depth`,
+  15 in `c3-social-studies-3-8`.
+- Existing matched skills deliberately left untouched: 5
+  (`code_match_content_mismatch`, grade-6 section) — their entries are
+  covered by new full draft skills.
+- New draft skills in `k12w1-social-studies-k-8`: 312
+  (K 71, gr1 14, gr2 14, gr3 82, gr4 15, gr5 14, gr6 85, gr7 14, gr8 14),
+  of which 131 are Aivo-scope with empty frameworkRefs and 6 are
+  scope-remainders/complements sharing an entry with an attested skill.
+- Everything is DRAFT, provenance `ai_drafted`, reviewer `null`.
