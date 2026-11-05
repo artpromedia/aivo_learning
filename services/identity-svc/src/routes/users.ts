@@ -48,6 +48,7 @@ import {
   requiresParentConsentFor,
   safeErrorForLog,
 } from "../lib/learner-grade.js";
+import { registerOnboardingConfirmationRoutes } from "./onboarding-confirmations.js";
 
 function clientIpOf(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -1292,4 +1293,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
       return { success: true, learnerId, curriculum: after };
     },
   );
+
+  // Welcome confirmations (terms, guardian attestation): /api/users/me/onboarding-confirmations.
+  await registerOnboardingConfirmationRoutes(app, { authenticate });
 }
