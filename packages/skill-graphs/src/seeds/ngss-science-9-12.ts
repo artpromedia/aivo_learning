@@ -42,6 +42,14 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-1" }],
       prerequisites: [],
+      subDomain: "chemistry",
+      universeRefs: ["u.science.ngss.hs-ps1-1"],
+      evidenceStatements: [
+        "Uses a supplied periodic table and outer-electron models to compare likely relative properties of selected main-group elements, citing the relevant row or column pattern.",
+        "Predicts a property comparison for a new set of elements and explains the pattern through an annotated table, text, sign, or AAC.",
+      ],
+      // Graph-local entry point: Periodic-table patterns build on earlier atom and element work in K–8 science; the existing graph has no internal predecessor for this strand.
+      entryPoint: true,
     },
     {
       id: "ngss.HS-PS1-7",
@@ -52,6 +60,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-7" }],
       prerequisites: ["ngss.HS-PS1-1"],
+      subDomain: "chemistry",
+      universeRefs: ["u.science.ngss.hs-ps1-7"],
+      evidenceStatements: [
+        "Balances a supplied chemical equation by counting each kind of atom and uses the coefficients and supplied quantities to compare total reactant and product mass.",
+        "Explains an apparent mass discrepancy by identifying material crossing the measured boundary or a measurement issue, using an atom-accounting display, text, sign, or AAC.",
+      ],
     },
     {
       id: "ngss.HS-PS2-1",
@@ -61,6 +75,14 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS2-1" }],
       prerequisites: [],
+      subDomain: "physics",
+      universeRefs: ["u.science.ngss.hs-ps2-1"],
+      evidenceStatements: [
+        "Analyzes supplied net-force, mass, and acceleration data using F = ma, with consistent units and a stated positive direction.",
+        "Predicts a motion change when net force or mass changes and checks the prediction against supplied data or a graph, explaining the relationship with text, annotations, sign, or AAC.",
+      ],
+      // Graph-local entry point: K–8 force and motion models are external foundations; the attested graph deliberately starts its quantitative motion strand here.
+      entryPoint: true,
     },
     {
       id: "ngss.HS-PS3-1",
@@ -71,6 +93,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS3-1" }],
       prerequisites: ["ngss.HS-PS2-1"],
+      subDomain: "physics",
+      universeRefs: ["u.science.ngss.hs-ps3-1"],
+      evidenceStatements: [
+        "Defines the objects inside a supplied closed-to-matter system and creates a quantitative model of energy transferred between those included objects, accounting for the relevant energy components.",
+        "Calculates an internal energy transfer or missing component change under explicitly stated boundary-energy conditions and checks the energy account with consistent units.",
+      ],
     },
     {
       id: "ngss.HS-PS4-1",
@@ -81,6 +109,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS4-1" }],
       prerequisites: ["ngss.HS-PS3-1"],
+      subDomain: "physics",
+      universeRefs: ["u.science.ngss.hs-ps4-1"],
+      evidenceStatements: [
+        "Uses v = fλ with supplied wave measurements to calculate a missing speed, frequency, or wavelength and compares the wave in two specified media.",
+        "Explains the supported relationship with units and a labeled representation, text, sign, or AAC, keeping a source frequency fixed when the stated boundary-crossing case requires it.",
+      ],
     },
     {
       id: "ngss.HS-PS1-8",
@@ -91,6 +125,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-8" }],
       prerequisites: ["ngss.HS-PS1-1"],
+      subDomain: "chemistry",
+      universeRefs: ["u.science.ngss.hs-ps1-8"],
+      evidenceStatements: [
+        "Builds labeled models for supplied energy-releasing fission, fusion, and radioactive-decay cases, tracking the nuclei and emitted particles with charge and nucleon accounting appropriate to each case.",
+        "Compares the nuclear changes and represented energy release through diagrams, text, sign, or AAC, distinguishing nuclear transformations from chemical rearrangements.",
+      ],
     },
 
     // ---- Life Sciences (HS-LS) ----
@@ -103,6 +143,14 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS1-1" }],
       prerequisites: [],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls1-1"],
+      evidenceStatements: [
+        "Uses supplied DNA, RNA, and amino-acid sequence information to explain how a gene’s sequence relates to a protein’s structure and a specified cellular function.",
+        "Connects a supported sequence or expression difference to a protein-function consequence, using a labeled model, text, sign, or AAC and identifying what the supplied evidence does not establish.",
+      ],
+      // Graph-local entry point: Earlier cell and inheritance foundations occur in K–8 science; the existing graph starts its local DNA-to-protein strand here.
+      entryPoint: true,
     },
     {
       id: "ngss.HS-LS1-5",
@@ -112,6 +160,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS1-5" }],
       prerequisites: ["ngss.HS-LS1-1"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls1-5"],
+      evidenceStatements: [
+        "Develops a photosynthesis model that labels light input and the transformation of carbon dioxide and water into carbohydrate and oxygen, with the source of the carbohydrate carbon identified.",
+        "Explains how the overall process stores transferred energy in the chemical system represented by its products, using an annotated model, text, sign, or AAC rather than claiming that breaking a bond by itself releases energy.",
+      ],
     },
     {
       id: "ngss.HS-LS2-4",
@@ -122,6 +176,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS2-4" }],
       prerequisites: ["ngss.HS-LS1-5"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls2-4"],
+      evidenceStatements: [
+        "Uses supplied quantities to account for biomass or matter transfers and available energy across trophic levels, identifying the stated inputs, outputs, and units.",
+        "Calculates a transfer fraction from the given data and explains why matter can cycle while energy is transferred and dispersed, using a flow diagram, text, sign, or AAC.",
+      ],
     },
     {
       id: "ngss.HS-LS3-2",
@@ -132,6 +192,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS3-2" }],
       prerequisites: ["ngss.HS-LS1-1"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls3-2"],
+      evidenceStatements: [
+        "Uses supplied chromosome and DNA models to distinguish new allele combinations from meiosis and fertilization from new variants arising through DNA changes.",
+        "For supplied viable replication-error and environmentally induced mutation examples, explains which genetic changes could pass to offspring under the stated reproductive conditions, using a model, text, sign or AAC without assuming every body-cell mutation is inherited.",
+      ],
     },
     {
       id: "ngss.HS-LS4-2",
@@ -142,6 +208,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-LS4-2" }],
       prerequisites: ["ngss.HS-LS3-2"],
+      subDomain: "biology",
+      universeRefs: ["u.science.ngss.hs-ls4-2"],
+      evidenceStatements: [
+        "Uses a supplied population case to connect potential population growth, heritable variation, limited resources, and unequal survival or reproduction in an evidence-based natural-selection explanation.",
+        "Traces how those conditions can change a population’s trait frequencies across generations and evaluates a counterclaim through an annotated model, text, sign, or AAC.",
+      ],
     },
 
     // ---- Earth & Space Sciences (HS-ESS) ----
@@ -154,6 +226,14 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS1-1" }],
       prerequisites: [],
+      subDomain: "earth-space-hs",
+      universeRefs: ["u.science.ngss.hs-ess1-1"],
+      evidenceStatements: [
+        "Develops a model using supplied nuclear-process evidence to show hydrogen nuclei participating in fusion that produces helium and releases energy in the Sun’s core.",
+        "Explains the model’s energy-production mechanism with labeled particles, text, sign, or AAC, distinguishing nuclear fusion from burning ordinary fuel in oxygen.",
+      ],
+      // Graph-local entry point: Earlier atom, energy, and star observations occur in K–8 science; the existing graph opens this local stellar-energy strand here.
+      entryPoint: true,
     },
     {
       id: "ngss.HS-ESS2-4",
@@ -164,6 +244,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS2-4" }],
       prerequisites: ["ngss.HS-PS3-1"],
+      subDomain: "earth-space-hs",
+      universeRefs: ["u.science.ngss.hs-ess2-4"],
+      evidenceStatements: [
+        "Uses a model with incoming and outgoing energy flows to analyze a supplied change in Earth’s climate system, keeping the modeled boundary and relevant timescale explicit.",
+        "Varies a stated factor, compares the resulting energy imbalance and climate response, and explains the causal relationship and a model limitation through text, a diagram, sign, or AAC.",
+      ],
     },
     {
       id: "ngss.HS-ESS3-5",
@@ -174,6 +260,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS3-5" }],
       prerequisites: ["ngss.HS-ESS2-4"],
+      subDomain: "environmental-science",
+      universeRefs: ["u.science.ngss.hs-ess3-5"],
+      evidenceStatements: [
+        "Analyzes supplied geoscience records and climate-model output to estimate a change rate over a stated interval and construct a conditional forecast with an uncertainty range.",
+        "Uses the forecast to describe a supported future effect on an Earth-system component and explains which scenario assumptions or model limits could change the result through text, annotations, sign, or AAC.",
+      ],
     },
     {
       id: "ngss.HS-ESS3-6",
@@ -184,6 +276,12 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS3-6" }],
       prerequisites: ["ngss.HS-ESS2-4", "ngss.HS-ESS3-5"],
+      subDomain: "environmental-science",
+      universeRefs: ["u.science.ngss.hs-ess3-6"],
+      evidenceStatements: [
+        "Uses a supplied computational Earth-system representation to trace interactions among specified components, records a baseline, and compares a run with a defined human-activity input changed.",
+        "Explains how the changed input modifies a modeled relationship or outcome and identifies an assumption or omitted process through annotated outputs, text, sign, or AAC.",
+      ],
     },
 
     // ---- Engineering Design (HS-ETS) ----
@@ -196,6 +294,11 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-2" }],
       prerequisites: [],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.engineering.ngss.hs-ets1-2", "u.science.ngss.hs-ets1-2"],
+      evidenceStatements: ["For a supplied global design challenge, divides the challenge into smaller engineering questions and identifies what each part would need to accomplish, using an annotated diagram, text or AAC.", "Checks whether the listed subproblems together address the stated challenge and identifies a missing or overlapping part."],
+      // Graph-local entry point: External foundations: ngss.MS-ETS1-1.g6 and ngss.MS-ETS1-2.g6 in the K–8 science graph; no cross-graph edge is added.
+      entryPoint: true,
     },
     {
       id: "ngss.HS-ETS1-3",
@@ -206,6 +309,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-3" }],
       prerequisites: ["ngss.HS-ETS1-2"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.engineering.ngss.hs-ets1-3", "u.science.ngss.hs-ets1-3"],
+      evidenceStatements: ["Using supplied results for a proposed solution, evaluates its cost, safety, reliability and environmental impact against the stated requirements, marking evidence for each judgment.", "Identifies a limit in the evaluation when a required measurement or impact estimate is unavailable, using text, an annotated table, sign or AAC."],
     },
     {
       id: "ngss.HS-ETS1-4",
@@ -216,6 +322,9 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-4" }],
       prerequisites: ["ngss.HS-ETS1-3"],
+      subDomain: "engineering-in-science",
+      universeRefs: ["u.engineering.ngss.hs-ets1-4", "u.science.ngss.hs-ets1-4"],
+      evidenceStatements: ["Sets up or interprets a computer simulation of a stated complex system, changes a design feature and records the modeled outcome under controlled input conditions.", "Compares the modeled result with the intended design goal and identifies one limitation or assumption of the simulation through an annotated display, text or AAC."],
     },
   ],
 };

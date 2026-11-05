@@ -248,10 +248,10 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "K-2-ETS1-1" }],
       prerequisites: [],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.k-2-ets1-1"],
+      universeRefs: ["u.engineering.ngss.k-2-ets1-1", "u.science.ngss.k-2-ets1-1"],
       evidenceStatements: [
         "After observing a situation, points to, draws, or tells the problem that needs solving",
-        "Asks a question or gathers one fact about the situation before settling on the problem",
+        "Asks a question through words, signs, pictures or AAC and gathers a relevant fact about the observed situation before settling on the problem",
       ],
       // Deliberate K entry point: opens the engineering-in-science strand.
       entryPoint: true,
@@ -266,7 +266,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "K-2-ETS1-2" }],
       prerequisites: ["ngss.K-2-ETS1-1"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.k-2-ets1-2"],
+      universeRefs: ["u.engineering.ngss.k-2-ets1-2", "u.science.ngss.k-2-ets1-2"],
       evidenceStatements: [
         "Sketches or builds a model of an object that could solve the given problem",
         "Points to the part of the model whose shape does the job, such as a wide base that stops tipping",
@@ -281,7 +281,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "K-2-ETS1-3" }],
       prerequisites: ["ngss.K-2-ETS1-2"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.k-2-ets1-3"],
+      universeRefs: ["u.engineering.ngss.k-2-ets1-3", "u.science.ngss.k-2-ets1-3"],
       evidenceStatements: [
         "After testing two built objects on the same task, uses a simple chart to show which did better on each part of the test",
         "Points to or tells one strength and one weakness of each tested object",
@@ -909,7 +909,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "3-5-ETS1-1" }],
       prerequisites: ["ngss.K-2-ETS1-1"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.3-5-ets1-1"],
+      universeRefs: ["u.engineering.ngss.3-5-ets1-1", "u.science.ngss.3-5-ets1-1"],
       evidenceStatements: [
         "States a design problem from a given need or want and lists at least two success criteria",
         "Names the limits on the design, such as allowed materials, time, or cost",
@@ -925,7 +925,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "3-5-ETS1-2" }],
       prerequisites: ["ngss.3-5-ETS1-1"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.3-5-ets1-2"],
+      universeRefs: ["u.engineering.ngss.3-5-ets1-2", "u.science.ngss.3-5-ets1-2"],
       evidenceStatements: [
         "Generates at least two different solutions to the same problem",
         "Scores or ranks each solution against the shared criteria and constraints and shows the comparison",
@@ -941,7 +941,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "3-5-ETS1-3" }],
       prerequisites: ["ngss.3-5-ETS1-2", "aivo.science.3.frame-testable-question"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.3-5-ets1-3"],
+      universeRefs: ["u.engineering.ngss.3-5-ets1-3", "u.science.ngss.3-5-ets1-3"],
       evidenceStatements: [
         "Plans a fair test of a prototype, changing one variable at a time",
         "Records where the model performed poorly or failed and names one improvement the results point to",
@@ -1577,10 +1577,10 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-1" }],
       prerequisites: ["ngss.3-5-ETS1-1"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.ms-ets1-1"],
+      universeRefs: ["u.engineering.ngss.ms-ets1-1", "u.science.ngss.ms-ets1-1"],
       evidenceStatements: [
         "Writes a problem definition with measurable criteria and constraints, naming the science principles that limit solutions",
-        "Identifies at least one potential impact of candidate solutions on people or the environment and folds it into the constraints",
+        "Identifies potential effects of candidate solutions on people and on the natural environment, and states how each relevant effect constrains the design",
       ],
     },
     {
@@ -1593,7 +1593,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-2" }],
       prerequisites: ["ngss.MS-ETS1-1.g6"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.ms-ets1-2"],
+      universeRefs: ["u.engineering.ngss.ms-ets1-2", "u.science.ngss.ms-ets1-2"],
       evidenceStatements: [
         "Builds a criteria-based matrix or checklist and scores each competing design with it",
         "Recommends a design, or none, from the scores and justifies the recommendation",
@@ -1609,7 +1609,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-3" }],
       prerequisites: ["ngss.MS-ETS1-2.g6"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.ms-ets1-3"],
+      universeRefs: ["u.engineering.ngss.ms-ets1-3", "u.science.ngss.ms-ets1-3"],
       evidenceStatements: [
         "Analyzes test data from several designs to find which performs best on each criterion",
         "Proposes a new design that combines the best-performing features and explains the expected gain",
@@ -1625,7 +1625,7 @@ export const k12w1ScienceK8: SkillGraph = {
       frameworkRefs: [{ framework: "NGSS", code: "MS-ETS1-4" }],
       prerequisites: ["ngss.MS-ETS1-3.g6"],
       subDomain: "engineering-in-science",
-      universeRefs: ["u.science.ngss.ms-ets1-4"],
+      universeRefs: ["u.engineering.ngss.ms-ets1-4", "u.science.ngss.ms-ets1-4"],
       evidenceStatements: [
         "Builds a physical or simulated model of a proposed design that produces test data",
         "Runs at least two test-and-modify cycles, recording what changed and how performance moved",

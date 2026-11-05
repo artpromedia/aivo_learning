@@ -1,3 +1,39 @@
+{"passage":"Answer a question with my communication system: I can choose a message that answers a question about what is here.","aliases":["aivo.speech.1.answer-with-device"]}
+{"passage":"Use my system to share a comment: I can put message parts together to tell what I notice or like.","aliases":["aivo.speech.1.comment-not-just-request"]}
+{"passage":"Try an easy start for a short message: I can choose a short message and practice a comfortable beginning.","aliases":["aivo.speech.1.easy-onset-sentences"]}
+{"passage":"Show where speaking felt effortful: I can use a body picture to show where I noticed effort or choose not sure.","aliases":["aivo.speech.1.find-tension-spots"]}
+{"passage":"Choose a comfortable alternative to throat scraping: I can use my voice-care picture to ask for a gentler choice.","aliases":["aivo.speech.1.gentle-throat-clear"]}
+{"passage":"Keep a message comfortable for the room: I can check my message level during an indoor activity.","aliases":["aivo.speech.1.hold-inside-voice"]}
+{"passage":"Explore a lighter speech contact: I can try my chosen sound with a light touch and show how it feels.","aliases":["aivo.speech.1.light-contact-sounds"]}
+{"passage":"Find a word and return to the main page: I can follow a page path to a word I need and come back.","aliases":["aivo.speech.1.navigate-to-folders"]}
+{"passage":"Practice a sound in different word places: I can use pictures to work on my s, z, and l sounds in different places.","aliases":["aivo.speech.1.produce-s-z-l"]}
+{"passage":"Compare and try three word sounds: I can use word pictures to show and try the sound I am working on.","aliases":["aivo.speech.1.produce-sh-ch-j"]}
+{"passage":"Keep both sounds in a word beginning: I can show and practice both parts of a sound pair at the start of a word.","aliases":["aivo.speech.1.say-blends-whole"]}
+{"passage":"Keep a private record of voice effort: I can use marks to notice when my voice needed more effort.","aliases":["aivo.speech.1.track-own-shouting"]}
+{"passage":"Notice comfortable breathing with a message: I can use a picture or movement cue to notice my breathing when I share a message.","aliases":["aivo.speech.2.belly-breath-speaking"]}
+{"passage":"Map situations by communication effort: I can use pictures to show which talking situations feel easier or harder for me.","aliases":["aivo.speech.2.chart-easy-hard-talks"]}
+{"passage":"Add a specific word to a useful message: I can join common words with a special word for what I mean.","aliases":["aivo.speech.2.core-plus-fringe"]}
+{"passage":"Explore a gentler way through a stuck moment: I can ask for time and try the support I chose for a stuck word.","aliases":["aivo.speech.2.ease-out-of-stuck"]}
+{"passage":"Try a comfortable hum-to-word transition: I can show when a short hum and word feel easy for me.","aliases":["aivo.speech.2.hum-into-words"]}
+{"passage":"Practice an individualized r target: I can use my word pictures to work on the r sound I chose with my teacher.","aliases":["aivo.speech.2.produce-r-words"]}
+{"passage":"Compare two th word sounds: I can use pictures to show which th sound is in my practice word.","aliases":["aivo.speech.2.produce-th-words"]}
+{"passage":"Use a private voice-feeling check: I can use pictures to show how my voice feels or ask for help.","aliases":["aivo.speech.2.rate-daily-voice"]}
+{"passage":"Try another way when a message is missed: I can change my message when my partner did not get it.","aliases":["aivo.speech.2.repair-misunderstood"]}
+{"passage":"Choose a piece of news to share: I can use my system to share one event I choose.","aliases":["aivo.speech.2.share-daily-news"]}
+{"passage":"Try a chosen start in a short reading: I can use my chosen word-start tool while sharing a short text.","aliases":["aivo.speech.2.stretch-in-reading"]}
+{"passage":"Carry a practiced sound into a sentence: I can use a short message to practice a sound I already know.","aliases":["aivo.speech.2.targets-in-sentences"]}
+{"passage":"Try a comfortable word beginning: I can choose a word and try a gentle beginning with support.","aliases":["aivo.speech.k.easy-first-sounds"]}
+{"passage":"Begin a voice trial without pushing: I can show when I am ready and try an easy voice start.","aliases":["aivo.speech.k.gentle-voice-start"]}
+{"passage":"Keep the parts of a two-beat word: I can use two markers to help with a word that has two parts.","aliases":["aivo.speech.k.keep-both-syllables"]}
+{"passage":"Match message words with spaces: I can use spaces on a board to keep track of a short message.","aliases":["aivo.speech.k.pacing-board-phrases"]}
+{"passage":"Practice chosen first sounds with pictures: I can use word pictures to help me try my chosen first sounds.","aliases":["aivo.speech.k.produce-k-g-f"]}
+{"passage":"Make a stop or no message available: I can choose a message that tells someone to stop or that I am done.","aliases":["aivo.speech.k.refuse-with-words"]}
+{"passage":"Group pictures by a first sound: I can match pictures whose names start alike.","aliases":["aivo.speech.k.sort-beginning-sounds"]}
+{"passage":"Choose a voice-care action: I can match a voice picture with a helpful choice.","aliases":["aivo.speech.k.sort-voice-habits"]}
+{"passage":"Notice a speech pattern without judging it: I can use pictures to show what I notice in a speech sample.","aliases":["aivo.speech.k.spot-own-bumps"]}
+{"passage":"Put two message parts together: I can join two pictures to show what I want.","aliases":["aivo.speech.k.two-symbol-messages"]}
+{"passage":"Find a useful word on my board: I can choose a word on my board or device to change what happens.","aliases":["aivo.speech.k.use-core-words"]}
+{"passage":"Choose an accessible message level: I can use our chart to help my message fit the place.","aliases":["aivo.speech.k.voice-level-chart"]}
 {"passage":"Request items via AAC: I can use a symbol, picture, or device to ask for something I want.","aliases":["asha.early.aac.request"]}
 {"passage":"Produce target initial sounds: I can say target sounds at the start of a word with a model.","aliases":["asha.early.artic.initial"]}
 {"passage":"Take a turn in a short conversation: I can take one turn back and forth with a partner.","aliases":["asha.early.convo.turn"]}
@@ -11,6 +47,32 @@
 {"passage":"Use opposites and related words: I can pair a word with its opposite and choose the word that best fits a sentence.","aliases":["asha.speech.2.vocabulary"]}
 {"passage":"Match beginning sounds and rhymes: I can tell when two words start with the same sound and pick words that rhyme.","aliases":["asha.speech.k.phonological-awareness"]}
 {"passage":"Name and sort everyday words: I can name common objects and tell which group a word belongs to, like animals or foods.","aliases":["asha.speech.k.vocabulary"]}
+{"passage":"Build a conversation with different partners: I can add an idea, respond, and ask a useful question in our discussion.","aliases":["ccss.ela.sl.1.1.speech"]}
+{"passage":"Coordinate turns in a group: I can use our signals so each person has a chance to share.","aliases":["ccss.ela.sl.1.1a.speech"]}
+{"passage":"Respond to a partner’s idea: I can connect my next message to what my partner shared.","aliases":["ccss.ela.sl.1.1b.speech"]}
+{"passage":"Ask about a confusing part: I can choose a question that helps our group understand the topic.","aliases":["ccss.ela.sl.1.1c.speech"]}
+{"passage":"Use questions to check a presented detail: I can find an important detail in something shared with me.","aliases":["ccss.ela.sl.1.2.speech"]}
+{"passage":"Find out more about a speaker’s message: I can ask a question that helps me learn more from someone’s message.","aliases":["ccss.ela.sl.1.3.speech"]}
+{"passage":"Choose details that help a partner understand: I can pick details that make my idea or feeling easier to understand.","aliases":["ccss.ela.sl.1.4.speech"]}
+{"passage":"Use a visual to explain a feeling or idea: I can choose a picture that makes one part of my message clearer.","aliases":["ccss.ela.sl.1.5.speech"]}
+{"passage":"Build a complete idea when it is needed: I can put words or symbols together to give a complete answer.","aliases":["ccss.ela.sl.1.6.speech"]}
+{"passage":"Develop an idea across a group exchange: I can help our discussion grow by linking ideas and asking for what is missing.","aliases":["ccss.ela.sl.2.1.speech"]}
+{"passage":"Manage a turn without losing another person’s message: I can use a turn cue and keep track of what someone else shares.","aliases":["ccss.ela.sl.2.1a.speech"]}
+{"passage":"Make the link between two comments clear: I can show how my idea fits with a partner’s idea.","aliases":["ccss.ela.sl.2.1b.speech"]}
+{"passage":"Ask for a fuller explanation: I can ask for another detail or example when I need it.","aliases":["ccss.ela.sl.2.1c.speech"]}
+{"passage":"Reconstruct the important information: I can show the main parts of a message in my own way.","aliases":["ccss.ela.sl.2.2.speech"]}
+{"passage":"Use a question to go beyond the first answer: I can ask a follow-up that checks or adds to what I understood.","aliases":["ccss.ela.sl.2.3.speech"]}
+{"passage":"Connect details in a recount: I can put a story or experience in order and include details that help it make sense.","aliases":["ccss.ela.sl.2.4.speech"]}
+{"passage":"Create an accessible story recording: I can make a story or poem recording and add a picture that helps the audience.","aliases":["ccss.ela.sl.2.5.speech"]}
+{"passage":"Give the requested explanation in complete messages: I can use complete sentences to give the detail a question asks for.","aliases":["ccss.ela.sl.2.6.speech"]}
+{"passage":"Join different kinds of conversations: I can share a message and respond when we talk about something together.","aliases":["ccss.ela.sl.k.1.speech"]}
+{"passage":"Use our conversation signals: I can use our turn signals and give a partner room to share.","aliases":["ccss.ela.sl.k.1a.speech"]}
+{"passage":"Keep a short exchange going: I can add another message after my partner shares.","aliases":["ccss.ela.sl.k.1b.speech"]}
+{"passage":"Check an important story or information detail: I can show what I learned and ask about a part that is unclear.","aliases":["ccss.ela.sl.k.2.speech"]}
+{"passage":"Ask for help or a missing detail: I can use a question when I need help or do not understand.","aliases":["ccss.ela.sl.k.3.speech"]}
+{"passage":"Add a detail to a familiar description: I can show something familiar and add a detail when someone asks.","aliases":["ccss.ela.sl.k.4.speech"]}
+{"passage":"Use a picture to add information: I can add a drawing or picture that helps my message.","aliases":["ccss.ela.sl.k.5.speech"]}
+{"passage":"Make a message available to a partner: I can help my partner notice and understand my message.","aliases":["ccss.ela.sl.k.6.speech"]}
 {"passage":"Take a communication turn: I can take a turn using words, sounds, signs, or AAC.","aliases":["prek.speech.take-turn"]}
 {"passage":"Practice the sss sound at the start of a word.","aliases":["lesson.echo.echo-say-it-sun.0"]}
 {"passage":"A strong sss makes lots of words easier to say.","aliases":["lesson.echo.echo-say-it-sun.1"]}

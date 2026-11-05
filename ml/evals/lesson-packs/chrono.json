@@ -3,7 +3,7 @@
     "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
     "placeholderSkills": 0,
     "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "skillCatalogueDigest": "sha256:a38189cf4f098c46171327c8948408ec424432085844af333dbbebadf9b93c43",
+    "skillCatalogueDigest": "sha256:92b37cfd8548d112ce13544ea42abde6cb797741fd57c2b5e4f6eeeb38540d28",
     "tool": "ml/scripts/generate_lesson_probe_packs.py",
     "tutorDomains": [
       "social-studies"
@@ -205,11 +205,11 @@
       "functioningLevel": "STANDARD",
       "gradeBand": "9-12",
       "probeId": "chrono-9-12-standard",
-      "request": "As the chrono tutor, write a lesson on the skill \"Frame a compelling, supporting-question pair\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the chrono tutor, write a lesson on the skill \"Distinguish an education price from the financing offered\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "c3.9-12.d1.q1",
-      "skillLabel": "Frame a compelling, supporting-question pair",
+      "skill": "aivo.social-studies.10.award-letter-real-cost",
+      "skillLabel": "Distinguish an education price from the financing offered",
       "subject": "social-studies",
       "tutor": "chrono"
     },
@@ -225,11 +225,11 @@
       "functioningLevel": "SUPPORTED",
       "gradeBand": "9-12",
       "probeId": "chrono-9-12-supported",
-      "request": "As the chrono tutor, write a lesson on the skill \"Evaluate public policies with evidence\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the chrono tutor, write a lesson on the skill \"Evaluate a border explanation for a modern conflict\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "c3.9-12.d2.civ.13",
-      "skillLabel": "Evaluate public policies with evidence",
+      "skill": "aivo.social-studies.10.colonial-borders-conflicts",
+      "skillLabel": "Evaluate a border explanation for a modern conflict",
       "subject": "social-studies",
       "tutor": "chrono"
     },
@@ -245,11 +245,11 @@
       "functioningLevel": "LOW_VERBAL",
       "gradeBand": "9-12",
       "probeId": "chrono-9-12-low_verbal",
-      "request": "As the chrono tutor, write a lesson on the skill \"Evaluate citizens' and institutions' effectiveness\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the chrono tutor, write a lesson on the skill \"Evaluate a crisis explanation and a policy intervention\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "c3.9-12.d2.civ.5",
-      "skillLabel": "Evaluate citizens' and institutions' effectiveness",
+      "skill": "aivo.social-studies.10.crisis-cause-response",
+      "skillLabel": "Evaluate a crisis explanation and a policy intervention",
       "subject": "social-studies",
       "tutor": "chrono"
     }

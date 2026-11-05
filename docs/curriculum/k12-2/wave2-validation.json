@@ -1,0 +1,423 @@
+{
+  "kind": "aivo.k12-wave2-local-validation/1",
+  "note": "Actual local command results; no CI success or human approval is inferred. Current-head CI is recorded on the draft PR.",
+  "toolchain": {
+    "node": "24.22.1",
+    "pnpm": "10.26.1",
+    "python": "3.11.17"
+  },
+  "results": [
+    {
+      "name": "skill-graphs-build",
+      "cwd": ".",
+      "command": [
+        "corepack",
+        "pnpm",
+        "--filter",
+        "@aivo/skill-graphs",
+        "build"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "skill-graphs-test",
+      "cwd": ".",
+      "command": [
+        "corepack",
+        "pnpm",
+        "--filter",
+        "@aivo/skill-graphs",
+        "test"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "catalogue-export",
+      "cwd": ".",
+      "command": [
+        "node",
+        "packages/skill-graphs/scripts/export-catalogue.mjs"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "crosswalk-write",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/build-skill-crosswalk.mjs"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "crosswalk-ratchet",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/build-skill-crosswalk.mjs",
+        "--check",
+        "--ratchet"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "manifests-write",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/k12-2-skill-manifest.mjs"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "manifests-check",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/k12-2-skill-manifest.mjs",
+        "--check"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "grounding-write",
+      "cwd": ".",
+      "command": [
+        "node",
+        "packages/content-pack/scripts/build-aivo-grounding-sources.mjs"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "snapshot-write",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/build_snapshot.py"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "golden-write",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/build_authority_golden_cases.py"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "coverage-matrix-write",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/build_coverage_matrix.py"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "lesson-probes-write",
+      "cwd": ".",
+      "command": [
+        "ml/.venv/bin/python",
+        "ml/scripts/generate_lesson_probe_packs.py"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "lti-catalogue-write",
+      "cwd": "services/integration-svc",
+      "command": [
+        "corepack",
+        "pnpm",
+        "vitest",
+        "run",
+        "__tests__/lti-activity-catalog.test.ts"
+      ],
+      "environment": {
+        "AIVO_UPDATE_LTI_ACTIVITY_CATALOG": "1"
+      },
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "k12-coverage-write",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/k12-coverage-report.mjs"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "k12-coverage-ratchet",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/k12-coverage-report.mjs",
+        "--check",
+        "--ratchet"
+      ],
+      "environment": {},
+      "exitCode": 0,
+      "stage": "cascade",
+      "status": "passed"
+    },
+    {
+      "name": "catalogue-check",
+      "cwd": ".",
+      "command": [
+        "node",
+        "packages/skill-graphs/scripts/export-catalogue.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "catalogue.generated.json is in sync with SEED_GRAPHS.",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "coverage-matrix-check",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/build_coverage_matrix.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "coverage matrix is up to date",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "curriculum-pytest",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_coverage_matrix_generator.py",
+        "tests/test_bx10_state_standards.py",
+        "tests/test_grade_schemes.py",
+        "tests/test_aivo_owned_grounding.py"
+      ],
+      "exitCode": 1,
+      "tail": "E       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['$REPO/services/identity-svc/node_modules/.bin/tsx', '/tmp...PERM',\\n  errno: -1,\\n  syscall: 'listen',\\n  address: '/tmp/tsx-1000/225.pipe',\\n  port: -1\\n}\\n\\nNode.js v24.22.1\\n\").returncode\n\ntests/test_bx10_state_standards.py:266: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_bx10_state_standards.py::test_zip_resolution_agrees_with_identity_svc_resolver\n1 failed, 72 passed in 10.35s",
+      "stage": "verification",
+      "status": "blocked_local_runtime",
+      "reason": "The unchanged TypeScript resolver parity test launches tsx, which cannot create its Unix socket in this local runtime (listen EPERM). Automatic approval rejected sandbox escalation. The suite reported 72 passed and 1 failed; CI must run this test normally."
+    },
+    {
+      "name": "curriculum-self-tests",
+      "cwd": ".",
+      "command": [
+        "node",
+        "--test",
+        "scripts/curriculum/__tests__/k12-universe.test.mjs",
+        "scripts/curriculum/__tests__/k12-quality-check.test.mjs",
+        "scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs"
+      ],
+      "exitCode": 0,
+      "tail": "ℹ suites 0\nℹ pass 26\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 410.611312",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "golden-check",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/build_authority_golden_cases.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "✓ authority_resolver_golden_cases.json is up to date.",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "grounding-check",
+      "cwd": ".",
+      "command": [
+        "node",
+        "packages/content-pack/scripts/build-aivo-grounding-sources.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "✓ aivo-owned grounding sources match their inputs (4531 passages, 14 subjects)",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "lesson-coverage-register",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/release/lesson-coverage-report.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "  \"servingSupported\": 0,\n  \"servingEvaluatedLimited\": 3,\n  \"servingUnsupported\": 205,\n  \"measuredEnforceObjectiveBound\": 23,\n  \"measuredEnforceRefused\": 185,\n  \"journeysExecuted\": 0\n}",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "lesson-probes-check",
+      "cwd": ".",
+      "command": [
+        "ml/.venv/bin/python",
+        "ml/scripts/generate_lesson_probe_packs.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "{\n  \"outcome\": \"in-sync\",\n  \"drift\": []\n}",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "lti-catalogue-test",
+      "cwd": "services/integration-svc",
+      "command": [
+        "corepack",
+        "pnpm",
+        "vitest",
+        "run",
+        "__tests__/lti-activity-catalog.test.ts"
+      ],
+      "exitCode": 0,
+      "tail": "RUN  v4.1.8 $REPO/services/integration-svc\n\n\n Test Files  1 passed (1)\n      Tests  5 passed (5)\n   Start at  17:05:13\n   Duration  7.26s (transform 4.66s, setup 104ms, import 6.71s, tests 64ms, environment 0ms)",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "quality-gate",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/k12-quality-check.mjs"
+      ],
+      "exitCode": 0,
+      "tail": "✓ k12 quality checks pass (4445 descriptors, 333 item stems; 118 pre-existing v1/v2 findings baselined pending K12-3)",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "snapshot-check",
+      "cwd": "services/curriculum-svc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/build_snapshot.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "✓ skill_graphs.json, the bundled band table and the NCES directory copy are up to date.",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "teaching-packs-pytest",
+      "cwd": "ml",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_teaching_packs.py"
+      ],
+      "exitCode": 0,
+      "tail": "................................................                         [100%]\n48 passed in 0.77s",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "tutor-coverage",
+      "cwd": ".",
+      "command": [
+        "node",
+        "--import",
+        "tsx",
+        "services/tutor-svc/scripts/curriculum-coverage-check.ts"
+      ],
+      "exitCode": 0,
+      "tail": "forge     PRE_K:·1 K:✓3 1:✓3 2:✓3 3:✓3 4:✓3 5:✓3 6:✓3 7:✓3 8:✓3 9:✓3 10:✓3 11:✓3 12:✓3\ncompass   PRE_K:·2 K:✓5 1:✓4 2:✓4 3:✓5 4:✓4 5:✓5 6:✓5 7:✓6 8:✓5 9:✓3 10:✓3 11:✓3 12:✓3 ADULT:?0\nmuse      PRE_K:·1 K:✓3 1:✓3 2:✓3 3:✓3 4:✓3 5:✓3 6:✓3 7:✓3 8:✓3 9:✓3 10:✓3 11:✓3 12:✓3\n\n✓ authored+proven  ✗ authored VIOLATION  △ promotable  · scaffold  ? not measurable\n\nContent depth: not_measurable, registered, seed_content — 0 band(s) production_qualified (no task-quality evidence store exists yet, so 0 is the only honest number).",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "universe-check",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/build-k12-universe.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "tail": "✓ k12 universe matches its sources (16 subjects)",
+      "stage": "verification",
+      "status": "passed"
+    },
+    {
+      "name": "universe-validator",
+      "cwd": ".",
+      "command": [
+        "node",
+        "scripts/curriculum/k12-universe-validate.mjs"
+      ],
+      "exitCode": 0,
+      "tail": "✓ k12 universe valid: 4445 entries, 0 descriptor_pending, every empty cell carries a reason",
+      "stage": "verification",
+      "status": "passed"
+    }
+  ],
+  "upstreamSynchronization": {
+    "mergeCommit": "984aaa717d89f8b4e782135f9a8d9213b2e98519",
+    "parents": [
+      "3e377506e5b859f21324d44cb847a7477e4b296c",
+      "32b0c17600649506cd87619ab013cc7ffe76417b"
+    ],
+    "reason": "Current main diverged from the unmerged parent PR, preventing PR-triggered CI until conflicts were reconciled.",
+    "verification": "Independent syntax and AST comparison preserved both branches’ meaningful onboarding assertions and strict API location union. The CCSS fixture test retains both exact directory accounting and pinned data.id checks. The main learner-edit test is restored. UI/fixture runtime suites await normal CI because those harnesses are not hydrated locally.",
+    "coverageRenderer": "Retained main’s single-trailing-newline correction, regenerated the coverage Markdown and passed its --check --ratchet plus all 26 curriculum self-tests again."
+  }
+}

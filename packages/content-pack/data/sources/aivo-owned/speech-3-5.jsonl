@@ -1,3 +1,32 @@
+{"passage":"Use a device’s word-form choices: I can change a word form on my system to show the meaning I need.","aliases":["aivo.speech.3.add-word-endings"]}
+{"passage":"Build a question on my system: I can choose question words to find out something I need.","aliases":["aivo.speech.3.ask-questions-device"]}
+{"passage":"Plan comfortable breath groups: I can break a passage into parts that let my voice stay comfortable.","aliases":["aivo.speech.3.breath-groups-reading"]}
+{"passage":"Plan a longer word’s sound sequence: I can keep the parts of a longer practice word in their intended order.","aliases":["aivo.speech.3.multisyllable-words"]}
+{"passage":"Identify different speech-pattern examples: I can use neutral labels to distinguish patterns I notice in speech.","aliases":["aivo.speech.3.name-disfluency-types"]}
+{"passage":"Use meaning groups to plan pauses: I can mark places where a pause would help me share a story comfortably.","aliases":["aivo.speech.3.phrase-pausing"]}
+{"passage":"Use practiced sounds in a short text: I can carry my selected sound targets into a passage I choose to share.","aliases":["aivo.speech.3.sounds-in-reading"]}
+{"passage":"Connect several AAC turns: I can keep my messages connected while a partner and I explore one topic.","aliases":["aivo.speech.3.stay-on-topic-turns"]}
+{"passage":"Compare a practice word with its target: I can use a simple record to check how my word matched the model.","aliases":["aivo.speech.3.tally-own-accuracy"]}
+{"passage":"Choose a support while answering: I can use a tool I chose when I answer in a small group.","aliases":["aivo.speech.3.tools-in-answers"]}
+{"passage":"Use a voice-care routine across a week: I can check whether my chosen voice-care supports are available and useful.","aliases":["aivo.speech.3.vocal-care-checklist"]}
+{"passage":"Choose an easier retry after a word: I can decide whether a gentle retry is a useful tool for me.","aliases":["aivo.speech.4.easy-redo-after-stutter"]}
+{"passage":"Initiate a chosen sound correction: I can notice a target mismatch and choose whether to try the word again.","aliases":["aivo.speech.4.fix-own-errors"]}
+{"passage":"Develop a longer AAC exchange: I can respond to a partner across several connected turns.","aliases":["aivo.speech.4.longer-conversations"]}
+{"passage":"Make a voice message reach the listener: I can choose a comfortable way for someone farther away to hear my message.","aliases":["aivo.speech.4.project-with-breath"]}
+{"passage":"Try a release strategy in conversation: I can choose a comfortable way to continue when a word feels stuck.","aliases":["aivo.speech.4.pullouts-in-conversation"]}
+{"passage":"Sequence a story with AAC messages: I can use my system to put a story’s important events in order.","aliases":["aivo.speech.4.retell-with-device"]}
+{"passage":"Use spelling when a symbol is missing: I can use letters to build a missing word and ask for access support.","aliases":["aivo.speech.4.spell-missing-words"]}
+{"passage":"Recognize a reason to rest the voice: I can notice a change in voice comfort and choose a support.","aliases":["aivo.speech.4.spot-vocal-fatigue"]}
+{"passage":"Use sound targets in connected narration: I can keep track of my chosen sound goal while sharing a story.","aliases":["aivo.speech.4.targets-in-retell"]}
+{"passage":"Plan a difficult course word: I can break a course word into useful parts before trying it in a message.","aliases":["aivo.speech.5.academic-word-clarity"]}
+{"passage":"Add vocabulary without losing a familiar layout: I can help put a needed word into my communication system.","aliases":["aivo.speech.5.add-own-words"]}
+{"passage":"Use AAC to explain an academic answer: I can use my system to share an answer and the idea behind it in class.","aliases":["aivo.speech.5.answer-in-class"]}
+{"passage":"Choose a word or situation to explore voluntarily: I can decide whether to practice a word I have been avoiding and choose the support I want.","aliases":["aivo.speech.5.face-avoided-words"]}
+{"passage":"Plan a voice-saving way to participate: I can prepare ways to join a loud event without forcing my voice.","aliases":["aivo.speech.5.plan-for-loud-events"]}
+{"passage":"Choose message-building shortcuts that help: I can use a shortcut when it makes my message easier to build.","aliases":["aivo.speech.5.speed-up-messages"]}
+{"passage":"Choose supports before a short report: I can prepare the tools that help me share a report comfortably.","aliases":["aivo.speech.5.strategies-in-reports"]}
+{"passage":"Carry a sound goal into voluntary conversation: I can try a chosen speech goal while having a conversation that matters to me.","aliases":["aivo.speech.5.targets-in-conversation"]}
+{"passage":"Use vocal or accessible emphasis deliberately: I can make the important part of a short presentation stand out.","aliases":["aivo.speech.5.vary-pitch-loudness"]}
 {"passage":"Use AAC for academic discussion: I can use my communication device to answer questions and share ideas in class.","aliases":["asha.school.aac.acad"]}
 {"passage":"Maintain clear speech in connected discourse: I can keep my speech sounds clear when I'm talking in long sentences or telling a story.","aliases":["asha.school.art.connected"]}
 {"passage":"Produce multisyllabic words accurately: I can say long words with many syllables clearly, like 'refrigerator' or 'vocabulary'.","aliases":["asha.school.art.multi"]}
@@ -7,3 +36,33 @@
 {"passage":"Understand and use figurative language: I can understand idioms, similes, and metaphors and use them when appropriate.","aliases":["asha.school.sem.figurative"]}
 {"passage":"Use academic vocabulary in context: I can use new academic words I learn in subjects like science and history when I talk or write.","aliases":["asha.school.sem.word"]}
 {"passage":"Use complex sentences with subordinate clauses: I can combine ideas using words like 'because', 'although', and 'while' to make complex sentences.","aliases":["asha.school.syn.complex"]}
+{"passage":"Contribute across different discussion settings: I can help a pair or group explore a topic and explain what I learned from the exchange.","aliases":["ccss.ela.sl.3.1.speech"]}
+{"passage":"Bring useful material to a discussion: I can arrive with a source idea ready to explore with others.","aliases":["ccss.ela.sl.3.1a.speech"]}
+{"passage":"Keep a shared discussion routine: I can help our group use the conversation rules we agreed on.","aliases":["ccss.ela.sl.3.1b.speech"]}
+{"passage":"Ask and connect within the topic: I can check an idea and connect my comment to the discussion.","aliases":["ccss.ela.sl.3.1c.speech"]}
+{"passage":"Explain how a discussion shaped my thinking: I can show what I now think and which discussion idea helped me.","aliases":["ccss.ela.sl.3.1d.speech"]}
+{"passage":"Separate a main idea from its support: I can show which details help explain the main point of a presentation.","aliases":["ccss.ela.sl.3.2.speech"]}
+{"passage":"Elaborate on a presented message: I can add a useful detail when I answer a question about someone’s message.","aliases":["ccss.ela.sl.3.3.speech"]}
+{"passage":"Organize a short report or story: I can guide an audience through a topic or event with details in a useful order.","aliases":["ccss.ela.sl.3.4.speech"]}
+{"passage":"Use a recording and visual for emphasis: I can make a recording that helps an audience notice the important parts.","aliases":["ccss.ela.sl.3.5.speech"]}
+{"passage":"Use complete sentences for an explanation: I can make a complete explanation when a task needs more than a short answer.","aliases":["ccss.ela.sl.3.6.speech"]}
+{"passage":"Use preparation and roles in a discussion: I can help a discussion move forward with evidence, a useful role, and connected responses.","aliases":["ccss.ela.sl.4.1.speech"]}
+{"passage":"Prepare a source-based discussion contribution: I can choose evidence from my preparation that will help our group explore a question.","aliases":["ccss.ela.sl.4.1a.speech"]}
+{"passage":"Use a discussion role with agreed rules: I can carry out my part in a discussion and help others contribute.","aliases":["ccss.ela.sl.4.1b.speech"]}
+{"passage":"Follow up with a precise question: I can ask for a specific missing detail and connect the answer to our topic.","aliases":["ccss.ela.sl.4.1c.speech"]}
+{"passage":"Review shared ideas and explain my view: I can put the main discussion ideas together before explaining my own understanding.","aliases":["ccss.ela.sl.4.1d.speech"]}
+{"passage":"Restate part of a presentation faithfully: I can put a section of presented information into my own words or symbols.","aliases":["ccss.ela.sl.4.2.speech"]}
+{"passage":"Match a point with its reasons and evidence: I can show what a speaker uses to support each main point.","aliases":["ccss.ela.sl.4.3.speech"]}
+{"passage":"Build a presentation around supported main ideas: I can arrange a report or story so the details help the audience follow the main ideas.","aliases":["ccss.ela.sl.4.4.speech"]}
+{"passage":"Choose media that strengthens a main idea: I can add a sound or visual that does a useful job in my presentation.","aliases":["ccss.ela.sl.4.5.speech"]}
+{"passage":"Choose a register for the setting: I can change my language style to fit a formal or informal task.","aliases":["ccss.ela.sl.4.6.speech"]}
+{"passage":"Develop a discussion toward a supported conclusion: I can help different discussion groups use ideas and evidence to reach a reasoned conclusion.","aliases":["ccss.ela.sl.5.1.speech"]}
+{"passage":"Use preparation to support a discussion idea: I can bring a well-chosen detail and explain why it belongs in our discussion.","aliases":["ccss.ela.sl.5.1a.speech"]}
+{"passage":"Carry a discussion role responsibly: I can use my role and our shared rules to support a productive exchange.","aliases":["ccss.ela.sl.5.1b.speech"]}
+{"passage":"Build on an idea with a focused exchange: I can use a question and response to develop an idea already in the discussion.","aliases":["ccss.ela.sl.5.1c.speech"]}
+{"passage":"Draw a conclusion from shared information: I can explain a conclusion that our discussion evidence supports.","aliases":["ccss.ela.sl.5.1d.speech"]}
+{"passage":"Compress presented information without losing the point: I can make a short account that keeps the main meaning of a presentation.","aliases":["ccss.ela.sl.5.2.speech"]}
+{"passage":"Explain how support serves a speaker’s claim: I can connect the main claims in a presentation to the reasons and evidence behind them.","aliases":["ccss.ela.sl.5.3.speech"]}
+{"passage":"Present a supported report or opinion: I can lead an audience through my main point and the evidence that makes it convincing.","aliases":["ccss.ela.sl.5.4.speech"]}
+{"passage":"Combine media for a clear purpose: I can choose different media that work together to support my main message.","aliases":["ccss.ela.sl.5.5.speech"]}
+{"passage":"Adapt one message for different audiences: I can reshape a message when the setting or task changes.","aliases":["ccss.ela.sl.5.6.speech"]}

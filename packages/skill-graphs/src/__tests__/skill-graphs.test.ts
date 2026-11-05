@@ -3,6 +3,8 @@ import {
   ccssMathKindergarten,
   ngssK2PhysicalScience,
   SEED_GRAPHS,
+  SERVING_GRAPHS,
+  isServableGraph,
   getSeedGraph,
   validateGraph,
   indexGraph,
@@ -40,6 +42,19 @@ describe("seed graphs", () => {
     for (const seed of SEED_GRAPHS) {
       expect(getSeedGraph(seed.id)).toBe(seed);
     }
+  });
+
+  it("keeps every Wave 2 expansion behind the draft serving boundary", () => {
+    const wave2 = SEED_GRAPHS.filter((graph) => graph.id.startsWith("k12w2-"));
+    // Ten K–8 subjects and all sixteen high-school subjects are registered.
+    expect(wave2).toHaveLength(26);
+    for (const graph of wave2) {
+      expect(graph.status, graph.id).toBe("draft");
+      expect(isServableGraph(graph), graph.id).toBe(false);
+      expect(SERVING_GRAPHS, graph.id).not.toContain(graph);
+    }
+    // The boundary must still retain inherited, servable curriculum.
+    expect(SERVING_GRAPHS).toContain(ccssMathKindergarten);
   });
 
   it("CCSS-Math K seed topo-sorts (no cycles)", () => {

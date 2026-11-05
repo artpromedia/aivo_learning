@@ -1,3 +1,59 @@
+{"passage":"Link a score cue to a scene's meaning: I can show how music changes the way a film or game event is understood.","aliases":["aivo.music.10.analyze-media-scoring"]}
+{"passage":"Distribute a melody across at least three parts: I can make an existing tune work for a particular performing group.","aliases":["aivo.music.10.arrange-for-ensemble"]}
+{"passage":"Read an extended mixed-meter route: I can keep track of the pulse relationship when long passages regroup their beats.","aliases":["aivo.music.10.changing-meter-passages"]}
+{"passage":"Make a qualified period attribution: I can support a historical-style guess with audible evidence and revise it when needed.","aliases":["aivo.music.10.hear-historical-periods"]}
+{"passage":"Reconstruct a melody from a bounded listening set: I can use a small number of careful listens to recover a tune's pitches and timing.","aliases":["aivo.music.10.melodic-dictation"]}
+{"passage":"Reserve the strongest dynamic arrival: I can plan a whole piece so its main climax has somewhere to grow from.","aliases":["aivo.music.10.pace-long-climaxes"]}
+{"passage":"Fit equal subdivisions into a shared span: I can make a tuplet fit exactly inside the time its notation assigns.","aliases":["aivo.music.10.perform-tuplets"]}
+{"passage":"Finish a structured digital production: I can bring a complete track from layered ideas to a controlled final mix.","aliases":["aivo.music.10.produce-full-track"]}
+{"passage":"Coordinate melody and chord symbols: I can turn a compact song chart into both its tune and its harmonic support.","aliases":["aivo.music.10.read-lead-sheets"]}
+{"passage":"Identify function and inversion in diatonic harmony: I can separate a chord's root and role from the note placed in its bass.","aliases":["aivo.music.10.roman-numeral-analysis"]}
+{"passage":"Read a raised leading tone in minor: I can keep a minor melody's tonal shape while responding to a changed seventh degree.","aliases":["aivo.music.10.sight-sing-minor"]}
+{"passage":"Apply an ornament within a documented style: I can let a style reference guide the way I decorate and articulate a melody.","aliases":["aivo.music.10.style-ornamentation"]}
+{"passage":"Prepare a checked digital transcription: I can turn eight heard measures into a score that reproduces their tune and rhythm.","aliases":["aivo.music.10.transcribe-to-software"]}
+{"passage":"Connect chords through continuing voices: I can make each voice move smoothly while the harmony changes.","aliases":["aivo.music.10.voice-leading-basics"]}
+{"passage":"Build a form map from an unfamiliar recording: I can organize a new piece by its audible sections, tonal shifts, and cadences.","aliases":["aivo.music.11.aural-form-diagram"]}
+{"passage":"Keep tonal direction through decorative alterations: I can let chromatic notes lead between stable notes without losing the key.","aliases":["aivo.music.11.chromatic-melodies"]}
+{"passage":"Revise a musical interpretation with context: I can show how reliable information changes the way I understand a recording.","aliases":["aivo.music.11.context-shapes-hearing"]}
+{"passage":"Track interacting parts on a full score: I can keep my place while several staves reveal different parts of the music.","aliases":["aivo.music.11.follow-full-score"]}
+{"passage":"Distinguish a new tonal center from a passing chord: I can show when music establishes a related key rather than briefly visiting one chord.","aliases":["aivo.music.11.hear-modulations"]}
+{"passage":"Defend a personal solo interpretation: I can support my own performance decisions with the score's possibilities.","aliases":["aivo.music.11.justify-interpretation"]}
+{"passage":"Direct shared starts, stops, and pulse: I can help a rhythm group agree on when and how its parts move together.","aliases":["aivo.music.11.lead-rhythm-group"]}
+{"passage":"Guide a focused sectional rehearsal: I can help a section hear a specific issue and try a useful correction.","aliases":["aivo.music.11.lead-sectional-feedback"]}
+{"passage":"Carry a duration relationship into a new tempo: I can use a shared rhythmic value to make sense of a tempo change.","aliases":["aivo.music.11.metric-modulation"]}
+{"passage":"Explain development through interval relationships: I can connect a transformed theme to the musical idea that generated it.","aliases":["aivo.music.11.motivic-transformations"]}
+{"passage":"Use a read-through as composition evidence: I can turn what performers reveal into traceable improvements to my score.","aliases":["aivo.music.11.revise-after-reading"]}
+{"passage":"Identify a chord pointing to a temporary goal: I can trace an applied dominant to the chord it tonicizes.","aliases":["aivo.music.11.secondary-dominants"]}
+{"passage":"Compose within a studied musical practice: I can make an original piece whose choices fit the style I have investigated.","aliases":["aivo.music.11.style-composition"]}
+{"passage":"Write parts that sound at the intended pitch: I can account for an instrument's written-to-sounding interval when preparing its part.","aliases":["aivo.music.11.transposing-instruments"]}
+{"passage":"Maintain a melodic line across register changes: I can keep a long solo coherent when its pitches move into different registers.","aliases":["aivo.music.12.advanced-melodic-performance"]}
+{"passage":"Account for expression throughout a program work: I can make my complete performance plan visible and audible.","aliases":["aivo.music.12.annotated-expressive-plan"]}
+{"passage":"Coordinate four voices under a given melody: I can keep four parts coherent while supporting a supplied tune.","aliases":["aivo.music.12.chorale-harmonization"]}
+{"passage":"Choose a listening sequence around a question: I can make every recording in a listening program contribute to a shared theme.","aliases":["aivo.music.12.curate-listening-program"]}
+{"passage":"Bring score and recording evidence into one argument: I can support a musical meaning claim with both written and heard details.","aliases":["aivo.music.12.defend-work-interpretation"]}
+{"passage":"Prepare an ensemble score and clean individual parts: I can make a complete arrangement readable for rehearsal and performance.","aliases":["aivo.music.12.engrave-arrangement"]}
+{"passage":"Diagnose and correct pitch agreement: I can locate an intonation problem and test a specific way to improve it.","aliases":["aivo.music.12.evaluate-own-intonation"]}
+{"passage":"Diagnose an ensemble's timing relationships: I can connect a heard timing problem to a practical rehearsal change.","aliases":["aivo.music.12.evaluate-rhythmic-precision"]}
+{"passage":"Account for chord extensions and borrowing: I can distinguish a chord's core, added tones, and relationship to the surrounding key.","aliases":["aivo.music.12.extended-chord-analysis"]}
+{"passage":"Realize a score with a stated nonstandard notation system: I can turn a graphic score's instructions into a defensible musical realization.","aliases":["aivo.music.12.interpret-graphic-scores"]}
+{"passage":"Document a successful rhythm practice process: I can choose strategies that help me realize a demanding rhythmic work accurately.","aliases":["aivo.music.12.master-complex-rhythms"]}
+{"passage":"Present contrasting original musical work: I can show different sides of my composing through three completed pieces.","aliases":["aivo.music.12.portfolio-three-works"]}
+{"passage":"Direct an extended work from idea to first performance: I can bring a substantial composition to a prepared first performance.","aliases":["aivo.music.12.premiere-extended-work"]}
+{"passage":"Use a recording to refine interpretation: I can hear where my own expressive plan needs a more convincing realization.","aliases":["aivo.music.12.revise-own-expression"]}
+{"passage":"Trace a complete movement's organization: I can follow how themes and instrumental roles shape an entire movement.","aliases":["aivo.music.9.analyze-large-work"]}
+{"passage":"Reconstruct the major-key signature system: I can use fifth relationships to find the written signature a major key needs.","aliases":["aivo.music.9.circle-of-fifths"]}
+{"passage":"Defend a preference between interpretations: I can explain why a performer's choices serve a reading I find persuasive.","aliases":["aivo.music.9.compare-performances"]}
+{"passage":"Transform a recognizable musical seed: I can make a small musical idea grow through changes a listener can follow.","aliases":["aivo.music.9.develop-a-motif"]}
+{"passage":"Account for an entire score's expression instructions: I can make every marked expressive change audible in my ensemble part.","aliases":["aivo.music.9.execute-all-markings"]}
+{"passage":"Keep ensemble alignment through changing speed: I can stay aligned with a moving tempo reference instead of holding yesterday's pulse.","aliases":["aivo.music.9.follow-tempo-changes"]}
+{"passage":"Choose four functional chords for a tune: I can support a melody with chord choices that make sense in its key.","aliases":["aivo.music.9.harmonize-a-melody"]}
+{"passage":"Recognize Dorian and Mixolydian contexts: I can use a tune's tonal center and characteristic notes to distinguish two modes.","aliases":["aivo.music.9.hear-common-modes"]}
+{"passage":"Recognize three harmonic endings: I can distinguish a full arrival, a plagal arrival, and an ending that waits on the dominant.","aliases":["aivo.music.9.identify-cadence-types"]}
+{"passage":"Coordinate a first reading with ensemble cues: I can follow a new ensemble part while attending to shared entrances and expression.","aliases":["aivo.music.9.read-ensemble-parts"]}
+{"passage":"Test competing readings of a phrase: I can use contrasting rehearsals to decide how a phrase should speak.","aliases":["aivo.music.9.rehearse-and-select"]}
+{"passage":"Prepare a major-key first reading independently: I can find the tonal home of an unfamiliar major-key melody before bringing it to sound.","aliases":["aivo.music.9.sight-sing-major"]}
+{"passage":"Compare three rhythmic feels in context: I can reshape one rhythmic pattern to match distinct taught groove examples.","aliases":["aivo.music.9.swing-versus-straight"]}
+{"passage":"Write a complete two-player ABA work: I can give two performers a clear score for a piece that returns after contrast.","aliases":["aivo.music.9.ternary-form-duo"]}
 {"passage":"Refine a performance: I can rehearse and refine a performance using feedback.","aliases":["ncas.music.10.create-perform-respond"]}
 {"passage":"Analyze musical choices: I can analyze how musical choices create meaning.","aliases":["ncas.music.11.create-perform-respond"]}
 {"passage":"Present an artistic portfolio: I can present and explain a portfolio of musical work.","aliases":["ncas.music.12.create-perform-respond"]}

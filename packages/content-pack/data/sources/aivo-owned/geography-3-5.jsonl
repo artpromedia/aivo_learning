@@ -1,3 +1,57 @@
+{"passage":"Choose a growing site from several kinds of evidence: I can select a garden location by checking what plants would receive there.","aliases":["aivo.geography.3.choose-garden-site"]}
+{"passage":"Build an evidence-based portrait of two regions: I can explain how life in two regions relates to their different surroundings.","aliases":["aivo.geography.3.compare-home-region"]}
+{"passage":"Compare two representations of the same landmass: I can notice what changes when the same place is shown on a flat sheet and a globe.","aliases":["aivo.geography.3.compare-map-globe"]}
+{"passage":"Connect climate patterns with living communities: I can compare two biomes by linking their long-term conditions with the living things found there.","aliases":["aivo.geography.3.compare-two-biomes"]}
+{"passage":"Use a common measure to compare mapped distances: I can use a map's distance guide to decide which destination is farther away.","aliases":["aivo.geography.3.compare-with-scale"]}
+{"passage":"Use local evidence to account for a change: I can build an account of one community change from records of the place.","aliases":["aivo.geography.3.explain-community-change"]}
+{"passage":"Follow the effects of holding back river water: I can use a river model to connect a dam with changes upstream and downstream.","aliases":["aivo.geography.3.explain-dam-changes"]}
+{"passage":"Connect river transport with changing land shapes: I can show how a river can remove material in one place and leave it in another.","aliases":["aivo.geography.3.explain-river-shaping"]}
+{"passage":"Draw a regional grouping from a stated feature: I can create a useful group of places by choosing a feature they share.","aliases":["aivo.geography.3.group-region-traits"]}
+{"passage":"Arrange activity areas for people using a shared space: I can use a space plan to help an event work for the people taking part.","aliases":["aivo.geography.3.lay-out-event"]}
+{"passage":"Show how a community uses its land: I can make a map that shows where different community activities take place.","aliases":["aivo.geography.3.map-community-land-use"]}
+{"passage":"Locate the main physical areas of a state: I can use a landform map to show the main shapes of a familiar state's surface.","aliases":["aivo.geography.3.map-state-landforms"]}
+{"passage":"Connect a building feature with a climate-related job: I can explain how one feature of a home helps it work in its surroundings.","aliases":["aivo.geography.3.match-homes-climate"]}
+{"passage":"Separate pressures to leave from attractions elsewhere: I can explain how conditions in one place and opportunities elsewhere shaped a person's decision to move.","aliases":["aivo.geography.3.sort-push-pull"]}
+{"passage":"Classify resources by how they are replenished: I can use a resource's replacement process to decide whether it can be renewed on a human time scale.","aliases":["aivo.geography.3.sort-renewable-nonrenewable"]}
+{"passage":"Separate a short observation from a long-term pattern: I can tell whether a statement describes one weather event or a usual pattern across many years.","aliases":["aivo.geography.3.sort-weather-climate"]}
+{"passage":"Follow one documented cultural connection: I can map how a shared practice reached another place through people's connections.","aliases":["aivo.geography.3.trace-culture-sharing"]}
+{"passage":"Describe a place between compass points: I can describe a location more precisely by using directions between north, south, east, and west.","aliases":["aivo.geography.3.use-intermediate-directions"]}
+{"passage":"Use matched maps to examine change and possible cause: I can compare two map dates without confusing a new symbol with a real change on the ground.","aliases":["aivo.geography.4.compare-past-present-maps"]}
+{"passage":"Compare accounts of the same place: I can explain why two people may notice different things in one place.","aliases":["aivo.geography.4.contrast-place-views"]}
+{"passage":"Describe a cultural grouping without making it uniform: I can use documented practices to describe a cultural region while noticing variation within it.","aliases":["aivo.geography.4.describe-cultural-region"]}
+{"passage":"Translate a map interval into real-world distance: I can turn a measured map gap into an estimate of the distance on the ground.","aliases":["aivo.geography.4.estimate-distance-scale"]}
+{"passage":"Connect an early settlement with its geographic setting: I can use place evidence to explain why a documented early community grew at one site.","aliases":["aivo.geography.4.explain-settlement-sites"]}
+{"passage":"Use a stated scheme to divide a country into regions: I can explain a country's regional map by connecting each area with the feature used to define it.","aliases":["aivo.geography.4.identify-country-regions"]}
+{"passage":"Trace a rainfall change through connected organisms: I can follow how less rain may affect more than one living thing in a biome.","aliases":["aivo.geography.4.link-climate-foodweb"]}
+{"passage":"Connect a traded product with regional conditions: I can explain why two regions exchange particular products using evidence about each place.","aliases":["aivo.geography.4.link-regions-trade"]}
+{"passage":"Investigate vegetation's role on a slope: I can use a controlled comparison to connect ground cover with the amount of soil water carries away.","aliases":["aivo.geography.4.link-trees-erosion"]}
+{"passage":"Use local guidance to plan a practiced response: I can turn verified emergency instructions into a practice plan that people in our group can follow.","aliases":["aivo.geography.4.make-hazard-plan"]}
+{"passage":"Recognize a geographic pattern in event locations: I can turn location data into a map that reveals a pattern around the Pacific.","aliases":["aivo.geography.4.map-quake-volcano-pattern"]}
+{"passage":"Represent migration into a region with historical context: I can map a documented movement of people and explain the conditions that drew or pushed them there.","aliases":["aivo.geography.4.map-settlement-growth"]}
+{"passage":"Locate land relative to Earth's reference circles: I can use Earth's reference lines to describe which halves contain a continent.","aliases":["aivo.geography.4.name-hemispheres"]}
+{"passage":"Choose a map whose information answers the question: I can choose a map by checking which features it actually shows.","aliases":["aivo.geography.4.pick-right-map"]}
+{"passage":"Estimate the legs of a day journey: I can make a route plan that shows how far each part of a day trip goes and how long it may take.","aliases":["aivo.geography.4.plan-trip-route"]}
+{"passage":"Read a population pattern before explaining it: I can use population information to locate concentrations and investigate a possible reason for them.","aliases":["aivo.geography.4.read-population-map"]}
+{"passage":"Identify where a region's production is concentrated: I can locate a region's main production areas and explain the symbols that identify their outputs.","aliases":["aivo.geography.4.read-resource-map"]}
+{"passage":"Connect runoff from several slopes with a common outlet: I can show how rain falling in different parts of a basin reaches a shared river.","aliases":["aivo.geography.4.trace-watershed-drainage"]}
+{"passage":"Distinguish land-building from material removal: I can classify a landscape process by what it does to land at the place being studied.","aliases":["aivo.geography.5.classify-earth-processes"]}
+{"passage":"Compare two documented periods of immigration: I can explain what two immigration periods shared and what made their journeys and destinations different.","aliases":["aivo.geography.5.compare-immigration-waves"]}
+{"passage":"Compare regions without reducing them to stereotypes: I can combine map features and community evidence into a balanced comparison of two regions.","aliases":["aivo.geography.5.compare-region-traits"]}
+{"passage":"Account for a deliberate transformation of land: I can explain what people changed in a land-recovery project and what the work required.","aliases":["aivo.geography.5.describe-land-reclamation"]}
+{"passage":"Build a two-factor account of a city's expansion: I can connect a city's growth with two advantages or changes documented in its history.","aliases":["aivo.geography.5.explain-city-growth"]}
+{"passage":"Explain why regional membership can overlap: I can show how one place may belong to more than one useful region.","aliases":["aivo.geography.5.explain-fuzzy-boundaries"]}
+{"passage":"Connect resource locations with places of demand: I can use two location patterns to explain why a resource moves between regions.","aliases":["aivo.geography.5.explain-resource-trade"]}
+{"passage":"Use geography as one part of a historical explanation: I can show how a place's features influenced a historical outcome without treating them as its only cause.","aliases":["aivo.geography.5.link-geography-history"]}
+{"passage":"Locate named world groupings and examples within them: I can connect a named world region with its location and some of its countries.","aliases":["aivo.geography.5.locate-world-regions"]}
+{"passage":"Turn school observations into a spatial pattern: I can collect location records that reveal where a school issue is concentrated.","aliases":["aivo.geography.5.map-school-issue"]}
+{"passage":"Choose a public-space site against shared criteria: I can use a common set of needs to compare possible places for a park.","aliases":["aivo.geography.5.rate-park-sites"]}
+{"passage":"Compare the heights crossed by two routes: I can use height information to distinguish a low route from one that crosses higher ground.","aliases":["aivo.geography.5.read-elevation-map"]}
+{"passage":"Investigate a latitude-temperature pattern: I can test a pattern between distance from the equator and the temperatures recorded in cities.","aliases":["aivo.geography.5.relate-latitude-climate"]}
+{"passage":"Organize a country from remembered relationships: I can make a remembered picture of a country and check how its important features fit together.","aliases":["aivo.geography.5.sketch-mental-map"]}
+{"passage":"Follow water movement to an affected coast: I can follow a major ocean flow and connect it with a coast influenced by that water.","aliases":["aivo.geography.5.trace-ocean-currents"]}
+{"passage":"Map the changing locations of a cultural form: I can follow a cultural form across regions and notice how people adapted it along the way.","aliases":["aivo.geography.5.track-cultural-diffusion"]}
+{"passage":"Locate a place from Earth coordinates: I can narrow a world-map search by following two geographic coordinate values.","aliases":["aivo.geography.5.use-latitude-longitude"]}
+{"passage":"Compare agricultural gains with environmental costs: I can explain what a farming practice makes possible and how one of its harms could be reduced.","aliases":["aivo.geography.5.weigh-farming-impacts"]}
 {"passage":"Use maps and spatial tools to find information: I can use maps, globes, and spatial tools to find places and patterns.","aliases":["ncge.std1.elem"]}
 {"passage":"Describe physical and human characteristics of places: I can describe what a place is like — its landforms, climate, and people.","aliases":["ncge.std4.elem"]}
 {"passage":"Explain how people change places: I can explain how people change a place by building, farming, or settling.","aliases":["ncge.std9.elem"]}

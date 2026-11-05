@@ -3,7 +3,7 @@
     "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
     "placeholderSkills": 0,
     "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "skillCatalogueDigest": "sha256:a38189cf4f098c46171327c8948408ec424432085844af333dbbebadf9b93c43",
+    "skillCatalogueDigest": "sha256:92b37cfd8548d112ce13544ea42abde6cb797741fd57c2b5e4f6eeeb38540d28",
     "tool": "ml/scripts/generate_lesson_probe_packs.py",
     "tutorDomains": [
       "math"
@@ -225,11 +225,11 @@
       "functioningLevel": "SUPPORTED",
       "gradeBand": "9-12",
       "probeId": "nova-9-12-supported",
-      "request": "As the nova tutor, write a lesson on the skill \"Identify zeros of polynomials and graph them\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the nova tutor, write a lesson on the skill \"Connect a polynomial value with a remainder\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ccss.math.hsa.apr.b.3",
-      "skillLabel": "Identify zeros of polynomials and graph them",
+      "skill": "ccss.math.hsa.apr.b.2",
+      "skillLabel": "Connect a polynomial value with a remainder",
       "subject": "math",
       "tutor": "nova"
     },
@@ -245,11 +245,11 @@
       "functioningLevel": "LOW_VERBAL",
       "gradeBand": "9-12",
       "probeId": "nova-9-12-low_verbal",
-      "request": "As the nova tutor, write a lesson on the skill \"Solve quadratic equations\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the nova tutor, write a lesson on the skill \"Identify zeros of polynomials and graph them\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ccss.math.hsa.rei.b.4",
-      "skillLabel": "Solve quadratic equations",
+      "skill": "ccss.math.hsa.apr.b.3",
+      "skillLabel": "Identify zeros of polynomials and graph them",
       "subject": "math",
       "tutor": "nova"
     }

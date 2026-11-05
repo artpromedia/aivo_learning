@@ -1,0 +1,2504 @@
+{
+  "kind": "aivo.k12-wave2-scope-audit/1",
+  "status": "draft",
+  "provenance": "ai_drafted",
+  "humanReviewer": null,
+  "basis": "Explicit K–8 and 9–12 membership in the unchanged 4,445-entry universe; skill completeness read from the regenerated coverage report.",
+  "totals": {
+    "universe": 4445,
+    "explicitK12": 4222,
+    "wave1Complete": 1618,
+    "wave1Total": 1618,
+    "wave2Complete": 2580,
+    "wave2Total": 2604,
+    "wave2K8": 1394,
+    "wave2HighSchool": 1210,
+    "deferred": 24,
+    "outsideExplicitK12": 223,
+    "outsideByGrade": {
+      "ADULT": 24,
+      "PreK": 199
+    }
+  },
+  "slices": [
+    {
+      "subject": "art",
+      "gradeScope": "K-8",
+      "complete": 154,
+      "total": 154,
+      "byGrade": {
+        "K": {
+          "complete": 14,
+          "total": 14
+        },
+        "1": {
+          "complete": 16,
+          "total": 16
+        },
+        "2": {
+          "complete": 17,
+          "total": 17
+        },
+        "3": {
+          "complete": 18,
+          "total": 18
+        },
+        "4": {
+          "complete": 18,
+          "total": 18
+        },
+        "5": {
+          "complete": 17,
+          "total": 17
+        },
+        "6": {
+          "complete": 18,
+          "total": 18
+        },
+        "7": {
+          "complete": 18,
+          "total": 18
+        },
+        "8": {
+          "complete": 18,
+          "total": 18
+        }
+      },
+      "newSkills": 154,
+      "evidenceStatements": 158,
+      "graph": "k12w2-art-k-8",
+      "smeSheet": "sme-review-art.md"
+    },
+    {
+      "subject": "art",
+      "gradeScope": "9-12",
+      "complete": 69,
+      "total": 69,
+      "byGrade": {
+        "9": {
+          "complete": 18,
+          "total": 18
+        },
+        "10": {
+          "complete": 18,
+          "total": 18
+        },
+        "11": {
+          "complete": 17,
+          "total": 17
+        },
+        "12": {
+          "complete": 16,
+          "total": 16
+        }
+      },
+      "newSkills": 69,
+      "evidenceStatements": 71,
+      "graph": "k12w2-art-9-12",
+      "smeSheet": "sme-review-art-9-12.md"
+    },
+    {
+      "subject": "coding",
+      "gradeScope": "K-8",
+      "complete": 62,
+      "total": 62,
+      "byGrade": {
+        "K": {
+          "complete": 18,
+          "total": 18
+        },
+        "1": {
+          "complete": 0,
+          "total": 0
+        },
+        "2": {
+          "complete": 0,
+          "total": 0
+        },
+        "3": {
+          "complete": 21,
+          "total": 21
+        },
+        "4": {
+          "complete": 0,
+          "total": 0
+        },
+        "5": {
+          "complete": 0,
+          "total": 0
+        },
+        "6": {
+          "complete": 23,
+          "total": 23
+        },
+        "7": {
+          "complete": 0,
+          "total": 0
+        },
+        "8": {
+          "complete": 0,
+          "total": 0
+        }
+      },
+      "newSkills": 50,
+      "evidenceStatements": 100,
+      "graph": "k12w2-coding-k-8",
+      "smeSheet": "sme-review-coding.md"
+    },
+    {
+      "subject": "coding",
+      "gradeScope": "9-12",
+      "complete": 58,
+      "total": 58,
+      "byGrade": {
+        "9": {
+          "complete": 30,
+          "total": 30
+        },
+        "10": {
+          "complete": 0,
+          "total": 0
+        },
+        "11": {
+          "complete": 28,
+          "total": 28
+        },
+        "12": {
+          "complete": 0,
+          "total": 0
+        }
+      },
+      "newSkills": 55,
+      "evidenceStatements": 110,
+      "graph": "k12w2-coding-9-12",
+      "smeSheet": "sme-review-coding-9-12.md"
+    },
+    {
+      "subject": "engineering",
+      "gradeScope": "K-8",
+      "complete": 79,
+      "total": 79,
+      "byGrade": {
+        "K": {
+          "complete": 6,
+          "total": 6
+        },
+        "1": {
+          "complete": 6,
+          "total": 6
+        },
+        "2": {
+          "complete": 6,
+          "total": 6
+        },
+        "3": {
+          "complete": 12,
+          "total": 12
+        },
+        "4": {
+          "complete": 9,
+          "total": 9
+        },
+        "5": {
+          "complete": 9,
+          "total": 9
+        },
+        "6": {
+          "complete": 13,
+          "total": 13
+        },
+        "7": {
+          "complete": 9,
+          "total": 9
+        },
+        "8": {
+          "complete": 9,
+          "total": 9
+        }
+      },
+      "newSkills": 69,
+      "evidenceStatements": 138,
+      "graph": "k12w2-engineering-k-8",
+      "smeSheet": "sme-review-engineering.md"
+    },
+    {
+      "subject": "engineering",
+      "gradeScope": "9-12",
+      "complete": 28,
+      "total": 28,
+      "byGrade": {
+        "9": {
+          "complete": 10,
+          "total": 10
+        },
+        "10": {
+          "complete": 6,
+          "total": 6
+        },
+        "11": {
+          "complete": 6,
+          "total": 6
+        },
+        "12": {
+          "complete": 6,
+          "total": 6
+        }
+      },
+      "newSkills": 27,
+      "evidenceStatements": 54,
+      "graph": "k12w2-engineering-9-12",
+      "smeSheet": "sme-review-engineering-9-12.md"
+    },
+    {
+      "subject": "executive-function",
+      "gradeScope": "K-8",
+      "complete": 126,
+      "total": 126,
+      "byGrade": {
+        "K": {
+          "complete": 14,
+          "total": 14
+        },
+        "1": {
+          "complete": 14,
+          "total": 14
+        },
+        "2": {
+          "complete": 14,
+          "total": 14
+        },
+        "3": {
+          "complete": 14,
+          "total": 14
+        },
+        "4": {
+          "complete": 14,
+          "total": 14
+        },
+        "5": {
+          "complete": 14,
+          "total": 14
+        },
+        "6": {
+          "complete": 14,
+          "total": 14
+        },
+        "7": {
+          "complete": 14,
+          "total": 14
+        },
+        "8": {
+          "complete": 14,
+          "total": 14
+        }
+      },
+      "newSkills": 126,
+      "evidenceStatements": 126,
+      "graph": "k12w2-executive-function-k-8",
+      "smeSheet": "sme-review-executive-function.md"
+    },
+    {
+      "subject": "executive-function",
+      "gradeScope": "9-12",
+      "complete": 56,
+      "total": 56,
+      "byGrade": {
+        "9": {
+          "complete": 14,
+          "total": 14
+        },
+        "10": {
+          "complete": 14,
+          "total": 14
+        },
+        "11": {
+          "complete": 14,
+          "total": 14
+        },
+        "12": {
+          "complete": 14,
+          "total": 14
+        }
+      },
+      "newSkills": 56,
+      "evidenceStatements": 56,
+      "graph": "k12w2-executive-function-9-12",
+      "smeSheet": "sme-review-executive-function-9-12.md"
+    },
+    {
+      "subject": "geography",
+      "gradeScope": "K-8",
+      "complete": 162,
+      "total": 162,
+      "byGrade": {
+        "K": {
+          "complete": 18,
+          "total": 18
+        },
+        "1": {
+          "complete": 18,
+          "total": 18
+        },
+        "2": {
+          "complete": 18,
+          "total": 18
+        },
+        "3": {
+          "complete": 18,
+          "total": 18
+        },
+        "4": {
+          "complete": 18,
+          "total": 18
+        },
+        "5": {
+          "complete": 18,
+          "total": 18
+        },
+        "6": {
+          "complete": 18,
+          "total": 18
+        },
+        "7": {
+          "complete": 18,
+          "total": 18
+        },
+        "8": {
+          "complete": 18,
+          "total": 18
+        }
+      },
+      "newSkills": 162,
+      "evidenceStatements": 225,
+      "graph": "k12w2-geography-k-8",
+      "smeSheet": "sme-review-geography.md"
+    },
+    {
+      "subject": "geography",
+      "gradeScope": "9-12",
+      "complete": 72,
+      "total": 72,
+      "byGrade": {
+        "9": {
+          "complete": 18,
+          "total": 18
+        },
+        "10": {
+          "complete": 18,
+          "total": 18
+        },
+        "11": {
+          "complete": 18,
+          "total": 18
+        },
+        "12": {
+          "complete": 18,
+          "total": 18
+        }
+      },
+      "newSkills": 72,
+      "evidenceStatements": 144,
+      "graph": "k12w2-geography-9-12",
+      "smeSheet": "sme-review-geography-9-12.md"
+    },
+    {
+      "subject": "life",
+      "gradeScope": "K-8",
+      "complete": 187,
+      "total": 187,
+      "byGrade": {
+        "K": {
+          "complete": 19,
+          "total": 19
+        },
+        "1": {
+          "complete": 21,
+          "total": 21
+        },
+        "2": {
+          "complete": 21,
+          "total": 21
+        },
+        "3": {
+          "complete": 21,
+          "total": 21
+        },
+        "4": {
+          "complete": 21,
+          "total": 21
+        },
+        "5": {
+          "complete": 21,
+          "total": 21
+        },
+        "6": {
+          "complete": 21,
+          "total": 21
+        },
+        "7": {
+          "complete": 21,
+          "total": 21
+        },
+        "8": {
+          "complete": 21,
+          "total": 21
+        }
+      },
+      "newSkills": 187,
+      "evidenceStatements": 187,
+      "graph": "k12w2-life-k-8",
+      "smeSheet": "sme-review-life.md"
+    },
+    {
+      "subject": "life",
+      "gradeScope": "9-12",
+      "complete": 92,
+      "total": 92,
+      "byGrade": {
+        "9": {
+          "complete": 21,
+          "total": 21
+        },
+        "10": {
+          "complete": 21,
+          "total": 21
+        },
+        "11": {
+          "complete": 25,
+          "total": 25
+        },
+        "12": {
+          "complete": 25,
+          "total": 25
+        }
+      },
+      "newSkills": 92,
+      "evidenceStatements": 93,
+      "graph": "k12w2-life-9-12",
+      "smeSheet": "sme-review-life-9-12.md"
+    },
+    {
+      "subject": "math",
+      "gradeScope": "9-12",
+      "complete": 192,
+      "total": 216,
+      "byGrade": {
+        "9": {
+          "complete": 192,
+          "total": 192
+        },
+        "10": {
+          "complete": 0,
+          "total": 0
+        },
+        "11": {
+          "complete": 0,
+          "total": 12
+        },
+        "12": {
+          "complete": 0,
+          "total": 12
+        }
+      },
+      "newSkills": 167,
+      "evidenceStatements": 344,
+      "graph": "k12w2-math-9-12",
+      "smeSheet": "sme-review-math-9-12.md"
+    },
+    {
+      "subject": "music",
+      "gradeScope": "K-8",
+      "complete": 166,
+      "total": 166,
+      "byGrade": {
+        "K": {
+          "complete": 16,
+          "total": 16
+        },
+        "1": {
+          "complete": 17,
+          "total": 17
+        },
+        "2": {
+          "complete": 18,
+          "total": 18
+        },
+        "3": {
+          "complete": 21,
+          "total": 21
+        },
+        "4": {
+          "complete": 21,
+          "total": 21
+        },
+        "5": {
+          "complete": 21,
+          "total": 21
+        },
+        "6": {
+          "complete": 19,
+          "total": 19
+        },
+        "7": {
+          "complete": 18,
+          "total": 18
+        },
+        "8": {
+          "complete": 15,
+          "total": 15
+        }
+      },
+      "newSkills": 166,
+      "evidenceStatements": 167,
+      "graph": "k12w2-music-k-8",
+      "smeSheet": "sme-review-music.md"
+    },
+    {
+      "subject": "music",
+      "gradeScope": "9-12",
+      "complete": 56,
+      "total": 56,
+      "byGrade": {
+        "9": {
+          "complete": 14,
+          "total": 14
+        },
+        "10": {
+          "complete": 14,
+          "total": 14
+        },
+        "11": {
+          "complete": 14,
+          "total": 14
+        },
+        "12": {
+          "complete": 14,
+          "total": 14
+        }
+      },
+      "newSkills": 56,
+      "evidenceStatements": 56,
+      "graph": "k12w2-music-9-12",
+      "smeSheet": "sme-review-music-9-12.md"
+    },
+    {
+      "subject": "physical-education",
+      "gradeScope": "K-8",
+      "complete": 143,
+      "total": 143,
+      "byGrade": {
+        "K": {
+          "complete": 16,
+          "total": 16
+        },
+        "1": {
+          "complete": 16,
+          "total": 16
+        },
+        "2": {
+          "complete": 15,
+          "total": 15
+        },
+        "3": {
+          "complete": 17,
+          "total": 17
+        },
+        "4": {
+          "complete": 16,
+          "total": 16
+        },
+        "5": {
+          "complete": 16,
+          "total": 16
+        },
+        "6": {
+          "complete": 16,
+          "total": 16
+        },
+        "7": {
+          "complete": 16,
+          "total": 16
+        },
+        "8": {
+          "complete": 15,
+          "total": 15
+        }
+      },
+      "newSkills": 143,
+      "evidenceStatements": 143,
+      "graph": "k12w2-physical-education-k-8",
+      "smeSheet": "sme-review-physical-education.md"
+    },
+    {
+      "subject": "physical-education",
+      "gradeScope": "9-12",
+      "complete": 56,
+      "total": 56,
+      "byGrade": {
+        "9": {
+          "complete": 14,
+          "total": 14
+        },
+        "10": {
+          "complete": 14,
+          "total": 14
+        },
+        "11": {
+          "complete": 14,
+          "total": 14
+        },
+        "12": {
+          "complete": 14,
+          "total": 14
+        }
+      },
+      "newSkills": 56,
+      "evidenceStatements": 56,
+      "graph": "k12w2-physical-education-9-12",
+      "smeSheet": "sme-review-physical-education-9-12.md"
+    },
+    {
+      "subject": "reading",
+      "gradeScope": "9-12",
+      "complete": 56,
+      "total": 56,
+      "byGrade": {
+        "9": {
+          "complete": 28,
+          "total": 28
+        },
+        "10": {
+          "complete": 0,
+          "total": 0
+        },
+        "11": {
+          "complete": 28,
+          "total": 28
+        },
+        "12": {
+          "complete": 0,
+          "total": 0
+        }
+      },
+      "newSkills": 52,
+      "evidenceStatements": 110,
+      "graph": "k12w2-reading-9-12",
+      "smeSheet": "sme-review-reading-9-12.md"
+    },
+    {
+      "subject": "science",
+      "gradeScope": "9-12",
+      "complete": 71,
+      "total": 71,
+      "byGrade": {
+        "9": {
+          "complete": 71,
+          "total": 71
+        },
+        "10": {
+          "complete": 0,
+          "total": 0
+        },
+        "11": {
+          "complete": 0,
+          "total": 0
+        },
+        "12": {
+          "complete": 0,
+          "total": 0
+        }
+      },
+      "newSkills": 54,
+      "evidenceStatements": 108,
+      "graph": "k12w2-science-9-12",
+      "smeSheet": "sme-review-science-9-12.md"
+    },
+    {
+      "subject": "social",
+      "gradeScope": "9-12",
+      "complete": 60,
+      "total": 60,
+      "byGrade": {
+        "9": {
+          "complete": 15,
+          "total": 15
+        },
+        "10": {
+          "complete": 15,
+          "total": 15
+        },
+        "11": {
+          "complete": 15,
+          "total": 15
+        },
+        "12": {
+          "complete": 15,
+          "total": 15
+        }
+      },
+      "newSkills": 60,
+      "evidenceStatements": 60,
+      "graph": "k12w2-sel-9-12",
+      "smeSheet": "sme-review-social-9-12.md"
+    },
+    {
+      "subject": "social-studies",
+      "gradeScope": "9-12",
+      "complete": 131,
+      "total": 131,
+      "byGrade": {
+        "9": {
+          "complete": 89,
+          "total": 89
+        },
+        "10": {
+          "complete": 14,
+          "total": 14
+        },
+        "11": {
+          "complete": 14,
+          "total": 14
+        },
+        "12": {
+          "complete": 14,
+          "total": 14
+        }
+      },
+      "newSkills": 127,
+      "evidenceStatements": 257,
+      "graph": "k12w2-social-studies-9-12",
+      "smeSheet": "sme-review-social-studies-9-12.md"
+    },
+    {
+      "subject": "speech",
+      "gradeScope": "K-8",
+      "complete": 177,
+      "total": 177,
+      "byGrade": {
+        "K": {
+          "complete": 20,
+          "total": 20
+        },
+        "1": {
+          "complete": 21,
+          "total": 21
+        },
+        "2": {
+          "complete": 21,
+          "total": 21
+        },
+        "3": {
+          "complete": 21,
+          "total": 21
+        },
+        "4": {
+          "complete": 19,
+          "total": 19
+        },
+        "5": {
+          "complete": 19,
+          "total": 19
+        },
+        "6": {
+          "complete": 19,
+          "total": 19
+        },
+        "7": {
+          "complete": 19,
+          "total": 19
+        },
+        "8": {
+          "complete": 18,
+          "total": 18
+        }
+      },
+      "newSkills": 177,
+      "evidenceStatements": 198,
+      "graph": "k12w2-speech-k-8",
+      "smeSheet": "sme-review-speech.md"
+    },
+    {
+      "subject": "speech",
+      "gradeScope": "9-12",
+      "complete": 52,
+      "total": 52,
+      "byGrade": {
+        "9": {
+          "complete": 18,
+          "total": 18
+        },
+        "10": {
+          "complete": 8,
+          "total": 8
+        },
+        "11": {
+          "complete": 18,
+          "total": 18
+        },
+        "12": {
+          "complete": 8,
+          "total": 8
+        }
+      },
+      "newSkills": 51,
+      "evidenceStatements": 70,
+      "graph": "k12w2-speech-9-12",
+      "smeSheet": "sme-review-speech-9-12.md"
+    },
+    {
+      "subject": "world-languages",
+      "gradeScope": "K-8",
+      "complete": 138,
+      "total": 138,
+      "byGrade": {
+        "K": {
+          "complete": 10,
+          "total": 10
+        },
+        "1": {
+          "complete": 16,
+          "total": 16
+        },
+        "2": {
+          "complete": 16,
+          "total": 16
+        },
+        "3": {
+          "complete": 16,
+          "total": 16
+        },
+        "4": {
+          "complete": 16,
+          "total": 16
+        },
+        "5": {
+          "complete": 16,
+          "total": 16
+        },
+        "6": {
+          "complete": 16,
+          "total": 16
+        },
+        "7": {
+          "complete": 16,
+          "total": 16
+        },
+        "8": {
+          "complete": 16,
+          "total": 16
+        }
+      },
+      "newSkills": 138,
+      "evidenceStatements": 138,
+      "graph": "k12w2-world-languages-k-8",
+      "smeSheet": "sme-review-world-languages.md"
+    },
+    {
+      "subject": "world-languages",
+      "gradeScope": "9-12",
+      "complete": 64,
+      "total": 64,
+      "byGrade": {
+        "9": {
+          "complete": 16,
+          "total": 16
+        },
+        "10": {
+          "complete": 16,
+          "total": 16
+        },
+        "11": {
+          "complete": 16,
+          "total": 16
+        },
+        "12": {
+          "complete": 16,
+          "total": 16
+        }
+      },
+      "newSkills": 64,
+      "evidenceStatements": 64,
+      "graph": "k12w2-world-languages-9-12",
+      "smeSheet": "sme-review-world-languages-9-12.md"
+    },
+    {
+      "subject": "writing",
+      "gradeScope": "9-12",
+      "complete": 73,
+      "total": 73,
+      "byGrade": {
+        "9": {
+          "complete": 37,
+          "total": 37
+        },
+        "10": {
+          "complete": 0,
+          "total": 0
+        },
+        "11": {
+          "complete": 36,
+          "total": 36
+        },
+        "12": {
+          "complete": 0,
+          "total": 0
+        }
+      },
+      "newSkills": 66,
+      "evidenceStatements": 81,
+      "graph": "k12w2-writing-9-12",
+      "smeSheet": "sme-review-writing-9-12.md"
+    }
+  ],
+  "outsideEntries": [
+    {
+      "id": "u.art.aivo.color.prek.match-color-objects",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.color.prek.point-named-color",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.color.prek.spread-chosen-color",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.creative-process.prek.choose-start-making",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.creative-process.prek.share-finished-work",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.creative-process.prek.stay-with-piece",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.elements-principles.prek.make-varied-marks",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.elements-principles.prek.match-basic-shapes",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.elements-principles.prek.sort-rough-smooth",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.media-making.prek.mark-with-tools",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.media-making.prek.squeeze-roll-dough",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.art.aivo.media-making.prek.tear-stick-paper",
+      "subject": "art",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.algorithms-programming.prek.copy-action-pattern",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.algorithms-programming.prek.follow-two-step-cards",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.algorithms-programming.prek.order-routine-cards",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.computing-systems.prek.activate-cause-effect-toy",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.computing-systems.prek.find-the-go-part",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.computing-systems.prek.tap-screen-on-purpose",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.data-analysis.prek.match-identical-pairs",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.data-analysis.prek.point-to-more",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.data-analysis.prek.sort-by-one-feature",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.handle-device-gently",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.match-device-to-use",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.coding.aivo.impacts-of-computing.prek.take-device-turns",
+      "subject": "coding",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.defining-problems.prek.point-to-problem",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.defining-problems.prek.signal-a-need",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.defining-problems.prek.spot-the-gap",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.developing-solutions.prek.choose-material-fix",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.developing-solutions.prek.imitate-modeled-fix",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.developing-solutions.prek.try-another-way",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.structures.prek.make-block-bridge",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.structures.prek.rebuild-wider-base",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.engineering.aivo.structures.prek.stack-five-tower",
+      "subject": "engineering",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.prek.accept-changed-card",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.flexible-thinking.prek.pretend-new-use",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.organization.prek.match-spot-cleanup",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.organization.prek.sort-two-bins",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.planning.prek.choice-board-pick",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.planning.prek.first-next-play-cards",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.prek.match-to-model",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.self-monitoring.prek.show-help-card",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.prek.first-then-start",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.task-initiation.prek.follow-transition-cue",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.prek.point-to-now",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.time-awareness.prek.stop-at-timer-end",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.prek.find-hidden-object",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.executive-function.aivo.working-memory.prek.follow-one-step",
+      "subject": "executive-function",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.environment-society.prek.pick-weather-gear",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.environment-society.prek.sort-trash-recycle",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.environment-society.prek.water-class-plant",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.human-systems.prek.match-helper-workplace",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.human-systems.prek.pair-people-places",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.human-systems.prek.pick-job-props",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.physical-systems.prek.place-animal-habitat",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.physical-systems.prek.show-todays-weather",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.physical-systems.prek.sort-weather-pictures",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.places-regions.prek.choose-place-activity",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.places-regions.prek.sort-place-photos",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.places-regions.prek.touch-room-features",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.uses-of-geography.prek.follow-picture-path",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.uses-of-geography.prek.pick-best-spot",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.uses-of-geography.prek.show-story-places",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.world-in-spatial-terms.prek.go-to-shown-spot",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.world-in-spatial-terms.prek.match-photo-place",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.geography.aivo.world-in-spatial-terms.prek.place-object-position",
+      "subject": "geography",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.arms-through-sleeves",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.drink-open-cup",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.remove-shoes-socks",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.wash-hands-pictures",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.first-then-board",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.order-two-pictures",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.two-step-routine",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.safety.prek.stay-in-boundaries",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.safety.prek.stop-on-signal",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.safety.prek.use-stair-railing",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.choose-between-two",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.request-preferred-item",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.signal-no-done",
+      "subject": "life",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.join-community-group",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.keep-weekly-routines",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.learn-new-route",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.keep-health-appointments",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.manage-own-medications",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.sustain-household-routines",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.keep-accounts-secure",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.learn-new-tech",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.run-life-online",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.money.adult.choose-banking-option",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.money.adult.pay-rent-utilities",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.money.adult.run-monthly-budget",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.safety.adult.check-unfamiliar-requests",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.safety.adult.maintain-alarm-checks",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.safety.adult.update-emergency-plan",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.direct-service-reviews",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.file-complaint-appeal",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.join-peer-group",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.transition.adult.organize-adult-paperwork",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.transition.adult.pursue-chosen-path",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.transition.adult.revisit-plan-choices",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.learn-new-task",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.meet-job-expectations",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.quarterly-work-goal",
+      "subject": "life",
+      "grade": "ADULT",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.count-three-by-touch",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.give-one-each",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.point-more-fewer",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.counting-cardinality.prek.subitize-to-three",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.copy-block-structure",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.follow-position-words",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.match-shapes-outlines",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.geometry-k5.prek.sort-shape-blocks",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.compare-length-directly",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.full-empty-containers",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.pick-heavier-object",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.measurement-data.prek.sort-by-one-feature",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.copy-two-step-pattern",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.extend-pattern-next",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.show-one-more",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.math.aivo.operations-algebraic-thinking.prek.take-one-away",
+      "subject": "math",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.prek.copy-loud-quiet",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.prek.move-to-volume",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.prek.stop-start-play",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.listening.prek.find-the-sound",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.listening.prek.match-sound-instrument",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.listening.prek.move-and-freeze",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.prek.match-high-low-picture",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.prek.show-high-low",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.prek.trace-sound-direction",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.prek.copy-one-move",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.prek.move-fast-slow",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.prek.pat-steady-beat",
+      "subject": "music",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.prek.hold-steady-balance",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.prek.roll-ball-target",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.motor-skills.prek.travel-open-space",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.prek.fast-slow-cues",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.movement-concepts.prek.stay-personal-space",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.prek.stop-look-adult",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.personal-social-responsibility.prek.take-turn-equipment",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.safety.prek.stay-inside-boundaries",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.physical-education.aivo.safety.prek.wait-go-signal",
+      "subject": "physical-education",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.answer-by-pointing",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.match-photo-to-object",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.informational-text.prek.pick-topic-book",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.find-the-character",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.join-repeated-line",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.literature.prek.show-what-happened",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.clap-word-beats",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.finish-the-rhyme",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.phonological-awareness.prek.pick-the-rhyme",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.book-right-side-up",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.find-front-cover",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.print-concepts.prek.find-the-words",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.find-named-pictures",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.name-book-pictures",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.reading.aivo.vocabulary.prek.show-big-and-little",
+      "subject": "reading",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.earth-space-science.prek.explore-earth-materials",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.earth-space-science.prek.find-sun-and-moon",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.earth-space-science.prek.match-weather-card",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.life-science.prek.match-animal-families",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.life-science.prek.sort-living-not-living",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.life-science.prek.tend-a-plant",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.physical-science.prek.explore-light-and-dark",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.physical-science.prek.push-pull-and-watch",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.physical-science.prek.sort-by-feel",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.compare-side-by-side",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.explore-with-senses",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.pick-what-to-explore",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.science.aivo.science-practices.prek.show-what-happened",
+      "subject": "science",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.prek.back-and-forth-turns",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.prek.exchange-toy-play",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.relationship-skills.prek.respond-to-greeting",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.prek.choose-between-two",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.prek.cleanup-when-cued",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.responsible-decision-making.prek.follow-safety-cue",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.self-awareness.prek.favorite-activity-photo",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.self-awareness.prek.feeling-symbol-checkin",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.self-awareness.prek.match-feeling-faces",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.self-management.prek.copy-slow-breathing",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.self-management.prek.use-calm-space",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.self-management.prek.wait-with-sand-timer",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.social-awareness.prek.caring-pretend-play",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.social-awareness.prek.point-to-feeling-child",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social.aivo.social-awareness.prek.return-dropped-toy",
+      "subject": "social",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.civics.prek.cleanup-matching-bins",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.civics.prek.follow-picture-rules",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.civics.prek.take-turns-signal",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.economics.prek.choose-and-give-up",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.economics.prek.match-worker-products",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.economics.prek.token-for-item",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.prek.move-toy-directions",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.geography-in-social-studies.prek.point-activity-places",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.history.prek.baby-now-sort",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.history.prek.order-daily-photos",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.history.prek.point-past-events",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.prek.object-box-explore",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.social-studies.aivo.inquiry-and-sources.prek.point-photo-answers",
+      "subject": "social-studies",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.choose-between-two",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.one-button-greetings",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.switch-makes-it-go",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.hear-minimal-pairs",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.imitate-early-sounds",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.keep-final-sounds",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.label-people-things",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.request-with-words",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.two-word-combos",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.hear-smooth-bumpy",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.imitate-turtle-talk",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.unhurried-turns",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.get-attention-first",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.greet-and-goodbye",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.share-interest",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.find-named-things",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.follow-one-step",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.show-position-words",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.imitate-high-low",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.inside-voice-cue",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.match-loud-quiet",
+      "subject": "speech",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.imitate-basic-strokes",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.make-purposeful-marks",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.mark-for-name",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.handwriting-transcription.prek.tap-large-keys",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.combine-two-symbols",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.order-message-cards",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    },
+    {
+      "id": "u.writing.aivo.sentence-construction.prek.three-word-message",
+      "subject": "writing",
+      "grade": "PreK",
+      "reason": "Outside the explicitly authorized K–12 grade slices; not an approved exclusion."
+    }
+  ],
+  "deferredEntries": [
+    {
+      "id": "u.math.aivo.ap-statistics.11.compare-with-boxplots",
+      "grade": "11",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.conditional-probability",
+      "grade": "11",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.describe-distributions",
+      "grade": "11",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.design-random-samples",
+      "grade": "11",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.discrete-random-variables",
+      "grade": "11",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.11.fit-regression-line",
+      "grade": "11",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.11.basic-derivative-rules",
+      "grade": "11",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.11.classify-discontinuities",
+      "grade": "11",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.11.derivative-as-limit",
+      "grade": "11",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.11.estimate-limits",
+      "grade": "11",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.11.product-quotient-chain",
+      "grade": "11",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.11.tangent-line-equation",
+      "grade": "11",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.chi-square-association",
+      "grade": "12",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.construct-confidence-intervals",
+      "grade": "12",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.errors-and-power",
+      "grade": "12",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.run-significance-tests",
+      "grade": "12",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.sampling-distributions-clt",
+      "grade": "12",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.ap-statistics.12.two-sample-inference",
+      "grade": "12",
+      "subDomain": "ap-statistics",
+      "reason": "owner decision pending — AP Statistics is a College Board course the matrix marks 'DEFERRED - owner decision'; Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.12.evaluate-definite-integrals",
+      "grade": "12",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.12.first-derivative-test",
+      "grade": "12",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.12.motion-derivatives",
+      "grade": "12",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.12.riemann-sum-estimates",
+      "grade": "12",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.12.solve-optimization",
+      "grade": "12",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    },
+    {
+      "id": "u.math.aivo.calculus.12.write-antiderivatives",
+      "grade": "12",
+      "subDomain": "calculus",
+      "reason": "owner decision pending — the repo's sub-domain matrix marks calculus 'DEFERRED - owner decision' (docs/subject-screens/coverage-matrix.csv); no CCSS calculus standards exist, so these are Aivo-scope entries",
+      "approvedExclusion": false,
+      "skillComplete": false
+    }
+  ],
+  "catalogue": {
+    "before": 1957,
+    "added": 2496,
+    "after": 4453
+  },
+  "snapshot": {
+    "baseUniqueSkills": 2823,
+    "newDraftSkills": 2496,
+    "newMath": 167,
+    "newOtherSubjects": 2329,
+    "addedSnapshotIds": 2496,
+    "removedSnapshotIds": [],
+    "currentUniqueSkills": 5319,
+    "allNewMathIdsNovel": true
+  },
+  "sourceIntegrity": "wave2-source-integrity.json",
+  "reviewFlags": "wave2-review-flags.json"
+}

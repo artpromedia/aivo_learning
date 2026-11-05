@@ -7,3 +7,51 @@
 {"passage":"Understand short familiar phrases (Novice-Mid): I can understand simple words and phrases about familiar topics when I read or hear them.","aliases":["actfl.nm.interp.7"]}
 {"passage":"Communicate with memorized expressions (Novice-Mid): I can ask and answer simple questions using memorized words and phrases.","aliases":["actfl.nm.inters.7"]}
 {"passage":"Present information using memorized phrases: I can introduce myself and describe familiar things using memorized phrases.","aliases":["actfl.nm.present.7"]}
+{"passage":"Connect a clip’s message with supporting details: I can separate what a recording is mainly saying from the details that explain it.","aliases":["aivo.world-languages.6.audio-main-details"]}
+{"passage":"Write a comparison grounded in two accounts: I can show a reader how two routines line up and where they differ.","aliases":["aivo.world-languages.6.blog-post-comparison"]}
+{"passage":"Understand a saying beyond its literal words: I can explain why two sayings may solve a similar communication problem in different ways.","aliases":["aivo.world-languages.6.compare-idioms-proverbs"]}
+{"passage":"Make several personal topics read as one paragraph: I can link ideas about a day so a reader sees how they belong together.","aliases":["aivo.world-languages.6.connected-paragraph-transitions"]}
+{"passage":"Compare two routines with respect for variation: I can help an audience see a similarity and a difference between two people’s days.","aliases":["aivo.world-languages.6.daily-life-comparison-talk"]}
+{"passage":"Carry a spoken process through several steps: I can keep a longer set of spoken instructions in an order that works.","aliases":["aivo.world-languages.6.follow-recipe-instructions"]}
+{"passage":"Use a written sequence to make a result: I can turn a practical text into a completed set of actions.","aliases":["aivo.world-languages.6.follow-written-recipe"]}
+{"passage":"Turn pictures into a connected account: I can carry a listener through a series of moments with words that show their order.","aliases":["aivo.world-languages.6.narrate-picture-sequence"]}
+{"passage":"Separate a daily-life observation from an assumption: I can describe differences in two everyday scenes without guessing what everyone does.","aliases":["aivo.world-languages.6.observe-daily-practices"]}
+{"passage":"Place an object inside a lived activity: I can show how an everyday object is used and why that context matters.","aliases":["aivo.world-languages.6.product-practice-link"]}
+{"passage":"Let questions build a useful profile: I can find out how a partner organizes school and free time by varying what I ask.","aliases":["aivo.world-languages.6.schedule-freetime-interview"]}
+{"passage":"Complete a small shopping exchange: I can work through what I want, what it costs, and how to close the exchange.","aliases":["aivo.world-languages.6.shopping-roleplay"]}
+{"passage":"Recover the substance of a short authentic text: I can state a short text’s main point and keep its details attached to that point.","aliases":["aivo.world-languages.6.social-post-details"]}
+{"passage":"Keep a passage readable across lines: I can maintain the writing system’s layout as my text grows longer.","aliases":["aivo.world-languages.6.sustain-writing-direction"]}
+{"passage":"Use language for a real shared purpose: I can take part in a small community exchange and explain what the language helped me do.","aliases":["aivo.world-languages.6.use-language-community"]}
+{"passage":"Find an entry through the script’s own ordering: I can work out where a word belongs in a reference that uses our writing system.","aliases":["aivo.world-languages.6.use-script-dictionary"]}
+{"passage":"Explain how a language choice fits its pattern: I can show why the same social meaning may need different grammatical choices in two languages.","aliases":["aivo.world-languages.7.analyze-formality-systems"]}
+{"passage":"Look for variation inside a shared celebration: I can compare two communities’ versions of an occasion without making either the only correct version.","aliases":["aivo.world-languages.7.compare-regional-holiday"]}
+{"passage":"Keep two accounts separate while comparing them: I can show what two short texts agree on and what each adds.","aliases":["aivo.world-languages.7.compare-two-texts"]}
+{"passage":"Recognize what a conversation is trying to do: I can tell who is involved in a conversation and what they are working out.","aliases":["aivo.world-languages.7.conversation-topic-purpose"]}
+{"passage":"Extend a subject inquiry through another language: I can bring a source from our new language into a question from another class.","aliases":["aivo.world-languages.7.crossclass-target-sources"]}
+{"passage":"Explain a researched cultural example in my own words: I can guide an audience through what my sources show about a cultural topic.","aliases":["aivo.world-languages.7.cultural-topic-presentation"]}
+{"passage":"Vary how a description develops: I can start sentences in different ways while keeping a place or event clear.","aliases":["aivo.world-languages.7.descriptive-place-paragraph"]}
+{"passage":"Recognize a word across different styles: I can find the same written forms even when their appearance changes.","aliases":["aivo.world-languages.7.distinguish-script-variants"]}
+{"passage":"Support an interpretation of a cultural practice: I can connect an action with a reason given by people who take part in it.","aliases":["aivo.world-languages.7.explain-practice-perspective"]}
+{"passage":"Help a partner reach a place: I can work out a route with someone by checking places and turns.","aliases":["aivo.world-languages.7.give-simple-directions"]}
+{"passage":"Test the meaning of a word heard in context: I can use a scene and its language to work out an unfamiliar expression.","aliases":["aivo.world-languages.7.infer-video-words"]}
+{"passage":"Work from a known word part to a new meaning: I can check whether a familiar part helps me understand a new word in a story.","aliases":["aivo.world-languages.7.infer-word-families"]}
+{"passage":"Make images and words develop a cultural account: I can let each caption add something that a picture alone cannot show.","aliases":["aivo.world-languages.7.photo-essay-captions"]}
+{"passage":"Introduce a place for a new audience: I can help language learners picture a school or town through an accessible recording.","aliases":["aivo.world-languages.7.record-town-video"]}
+{"passage":"Use a pattern to repair my own written form: I can find a spelling or character choice that does not fit what I meant.","aliases":["aivo.world-languages.7.self-correct-spelling"]}
+{"passage":"Create a reply that fits a developing plan: I can put familiar words together in new ways when a partner’s plans change.","aliases":["aivo.world-languages.7.weekend-plans-conversation"]}
+{"passage":"Adapt a greeting without losing my boundaries: I can choose a message and gesture that fit the people and setting in front of me.","aliases":["aivo.world-languages.8.adjust-cultural-register"]}
+{"passage":"Hear when an event belongs: I can place someone’s message before now, now, or after now using the language clues.","aliases":["aivo.world-languages.8.distinguish-time-frames"]}
+{"passage":"Keep an accurate record of a language connection: I can show what I learned through an exchange with people who use the language.","aliases":["aivo.world-languages.8.document-community-connections"]}
+{"passage":"Make disagreement understandable: I can respond to an opinion with a reason that shows why I agree or differ.","aliases":["aivo.world-languages.8.exchange-opinions-reasons"]}
+{"passage":"Connect a writing system with its development: I can show how a script changed or traveled and what its signs represent.","aliases":["aivo.world-languages.8.explain-script-history"]}
+{"passage":"Link a practice with its documented setting: I can explain a possible connection between a community’s history, place, and an activity or object.","aliases":["aivo.world-languages.8.geography-history-shapes"]}
+{"passage":"Make a past event clear to listeners: I can tell how an earlier event unfolded using words that keep its time clear.","aliases":["aivo.world-languages.8.narrate-past-story"]}
+{"passage":"Locate a story’s shifts in time: I can follow when a written story moves from a memory to the present or a plan.","aliases":["aivo.world-languages.8.narrative-time-frames"]}
+{"passage":"Write a position a reader can follow: I can put my choice and its support into one purposeful paragraph.","aliases":["aivo.world-languages.8.opinion-paragraph-reasons"]}
+{"passage":"Build a small case for a preference: I can give an audience two reasons for my choice and bring my message to a clear end.","aliases":["aivo.world-languages.8.opinion-talk-reasons"]}
+{"passage":"Keep past time clear in a written account: I can write about an earlier event without confusing when its actions happened.","aliases":["aivo.world-languages.8.past-event-narrative"]}
+{"passage":"Recover meaning from an unfamiliar hand or style: I can use context and stable letter features to understand someone else’s writing.","aliases":["aivo.world-languages.8.read-handwritten-script"]}
+{"passage":"Choose a next language goal from evidence: I can find a strategy that helped me and decide what I want to be able to do next.","aliases":["aivo.world-languages.8.set-proficiency-goal"]}
+{"passage":"Keep an article’s main information intact: I can make a shorter version that preserves an article’s important points.","aliases":["aivo.world-languages.8.summarize-article-points"]}
+{"passage":"Recover a segment’s main points: I can give a short account of what a recording says without adding my own facts.","aliases":["aivo.world-languages.8.summarize-podcast-segment"]}
+{"passage":"Work through a travel exchange in complete messages: I can get the details of a pretend journey or meal clear with another person.","aliases":["aivo.world-languages.8.travel-roleplay-sentences"]}

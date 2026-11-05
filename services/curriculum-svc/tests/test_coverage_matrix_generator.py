@@ -90,7 +90,13 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # Social-studies adversarial-review fixes: +3 scope-remainders
     # (D3.Src.1.pick-the-source, Geo.2.photographs,
     # Civ.4.officials-levels) (2820 -> 2823).
-    assert summary["uniqueSkills"] == 2823
+    # K12-2 Wave 2: +2,496 new draft IDs = 2,329 outside math +
+    # 167 HS math IDs (2823 -> 5319). The imported CCSS catalogue
+    # ingests the 18 K-8 source sets, not the seven HS reference sets,
+    # so these HS math IDs do not merge. A set-difference audit of the
+    # committed base snapshot and regenerated snapshot found exactly
+    # these 2,496 additions and no removed IDs.
+    assert summary["uniqueSkills"] == 5319
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

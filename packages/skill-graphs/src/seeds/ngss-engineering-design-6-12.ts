@@ -74,6 +74,14 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-1" }],
       prerequisites: ["ngss.MS-ETS1-1"],
+      subDomain: "defining-problems",
+      universeRefs: ["u.engineering.ngss.hs-ets1-1", "u.science.ngss.hs-ets1-1"],
+      evidenceStatements: [
+        "Uses supplied evidence about a major global challenge and affected people's needs to distinguish the desired outcomes from resource, scientific, or operational limits.",
+        "Records qualitative and numerical success conditions and constraints with a source or stated rationale for each, using a design brief, annotated table, or AAC-supported representation.",
+      ],
+      // Manual NGSS code-family linkage: legacy NGSS-Engineering refs stay unchanged. Both subject
+      // entries are covered; subDomain follows this engineering graph.
     },
     {
       id: "ngss.HS-ETS1-2.stem",
@@ -84,6 +92,15 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-2" }],
       prerequisites: ["ngss.HS-ETS1-1.stem"],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.hs-ets1-2", "u.science.ngss.hs-ets1-2"],
+      evidenceStatements: [
+        "Represents a major global challenge as a set of smaller engineering tasks with a defined purpose for each part.",
+        "Checks the decomposition against the original challenge, marks dependencies or overlaps between the parts, and refines a boundary where needed to ensure all necessary work is assigned.",
+      ],
+      // Manual NGSS code-family linkage: legacy NGSS-Engineering refs stay unchanged. Both subject
+      // entries are covered; subDomain follows this engineering graph. Narrow legacy scope is
+      // paired with the explicit remainder in k12w2-engineering-9-12.
     },
     {
       id: "ngss.HS-ETS1-3.stem",
@@ -94,6 +111,15 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-3" }],
       prerequisites: ["ngss.HS-ETS1-2.stem"],
+      subDomain: "testing-optimizing",
+      universeRefs: ["u.engineering.ngss.hs-ets1-3", "u.science.ngss.hs-ets1-3"],
+      evidenceStatements: [
+        "Uses supplied measurements and contextual evidence to judge a proposed solution against stated cost, safety, reliability, appearance, and impact criteria.",
+        "Records a supported judgment for each criterion and distinguishes an unresolved question from a demonstrated strength or weakness through an annotated table, text, signs, or AAC.",
+      ],
+      // Manual NGSS code-family linkage: legacy NGSS-Engineering refs stay unchanged. Both subject
+      // entries are covered; subDomain follows this engineering graph. Narrow legacy scope is
+      // paired with the explicit remainder in k12w2-engineering-9-12.
     },
     {
       id: "ngss.HS-ETS1-4.stem",
@@ -104,6 +130,15 @@ export const ngssEngineeringDesign6To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "NGSS-Engineering", code: "HS-ETS1-4" }],
       prerequisites: ["ngss.HS-ETS1-3.stem", "ngss.MS-ETS1-4"],
+      subDomain: "developing-solutions",
+      universeRefs: ["u.engineering.ngss.hs-ets1-4", "u.science.ngss.hs-ets1-4"],
+      evidenceStatements: [
+        "Sets up or adapts a computer model of a complex system, states its relevant assumptions, and records a baseline response.",
+        "Changes a design feature while holding the other chosen inputs consistent, compares the simulated response with the baseline, and identifies a limit on what the model can establish.",
+      ],
+      // Manual NGSS code-family linkage: legacy NGSS-Engineering refs stay unchanged. Both subject
+      // entries are covered; subDomain follows this engineering graph. Narrow legacy scope is
+      // paired with the explicit remainder in k12w2-engineering-9-12.
     },
 
     // ---- Capstone / cross-cutting ----
