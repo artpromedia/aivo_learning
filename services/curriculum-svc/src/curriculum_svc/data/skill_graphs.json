@@ -16066,6 +16066,360 @@
       "source": "CEC-LS — K12-2 Wave 2 — authored against data/k12-universe/life.json; ai_drafted, reviewer null (seed k12w2-life-k-8, original id aivo.life.K.wash-dry-hands-routine)"
     },
     {
+      "id": "aivo.math.11.basic-derivative-rules",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Differentiate one term at a time",
+      "summary": "I can find the slope rule of a polynomial or a sine-and-cosine sum by working with its terms.",
+      "prerequisites": [
+        "aivo.math.11.derivative-as-limit",
+        "ccss.math.hsf.tf.a.2"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.basic-derivative-rules)"
+    },
+    {
+      "id": "aivo.math.11.classify-discontinuities",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Diagnose a break in a graph",
+      "summary": "I can read a break in a curve and tell what would have to change to join the pieces.",
+      "prerequisites": [
+        "aivo.math.11.estimate-limits",
+        "ccss.math.hsf.if.c.7d"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.classify-discontinuities)"
+    },
+    {
+      "id": "aivo.math.11.compare-with-boxplots",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Compare groups from aligned box plots",
+      "summary": "I can use the middle halves of two box plots to decide which group tends higher and which group varies more.",
+      "prerequisites": [
+        "aivo.math.11.describe-distributions",
+        "ccss.math.hss.id.a.3"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.compare-with-boxplots)"
+    },
+    {
+      "id": "aivo.math.11.conditional-probability",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Choose the group a chance is based on",
+      "summary": "I can trace the group named in a probability question and show how reversing that condition changes the calculation.",
+      "prerequisites": [
+        "ccss.math.hss.cp.a.4",
+        "ccss.math.hss.cp.b.6"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.conditional-probability)"
+    },
+    {
+      "id": "aivo.math.11.derivative-as-limit",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Find a rate at one input",
+      "summary": "I can shrink the gap between two inputs and use the resulting slopes to estimate the slope at one point.",
+      "prerequisites": [
+        "aivo.math.11.estimate-limits",
+        "ccss.math.hsf.if.b.6"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.derivative-as-limit)"
+    },
+    {
+      "id": "aivo.math.11.describe-distributions",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Read a data display as a whole",
+      "summary": "I can back up a claim about what is typical or unusual by tracing the pattern in a graph.",
+      "prerequisites": [
+        "ccss.math.hss.id.a.1"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.describe-distributions)"
+    },
+    {
+      "id": "aivo.math.11.design-random-samples",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Build a fair selection or assignment plan",
+      "summary": "I can set up a fair draw for a survey or experiment and show what that draw lets me claim.",
+      "prerequisites": [
+        "ccss.math.hss.ic.b.3"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.design-random-samples)"
+    },
+    {
+      "id": "aivo.math.11.discrete-random-variables",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Find a chance model’s typical result and spread",
+      "summary": "I can use the chances of possible outcomes to predict a long-run average and describe how far results tend to vary.",
+      "prerequisites": [
+        "ccss.math.hss.md.a.2"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.discrete-random-variables)"
+    },
+    {
+      "id": "aivo.math.11.estimate-limits",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Read what nearby values approach",
+      "summary": "I can tell whether the two sides of a graph are heading to the same height.",
+      "prerequisites": [
+        "ccss.math.hsf.if.b.6"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.estimate-limits)"
+    },
+    {
+      "id": "aivo.math.11.fit-regression-line",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Fit and explain a least-squares model",
+      "summary": "I can fit a trend line from paired records and show what its numbers tell me about the measured relationship.",
+      "prerequisites": [
+        "ccss.math.hss.id.b.6c",
+        "ccss.math.hss.id.c.7",
+        "ccss.math.hss.id.c.8"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.fit-regression-line)"
+    },
+    {
+      "id": "aivo.math.11.product-quotient-chain",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Differentiate linked function rules",
+      "summary": "I can choose a derivative rule by looking at how the parts of a formula fit together.",
+      "prerequisites": [
+        "aivo.math.11.basic-derivative-rules",
+        "ccss.math.hsf.bf.a.1c"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.product-quotient-chain)"
+    },
+    {
+      "id": "aivo.math.11.tangent-line-equation",
+      "subject": "math",
+      "gradeBand": "11",
+      "normalizedGradeBands": [
+        "11"
+      ],
+      "label": "Build a tangent line",
+      "summary": "I can pin a straight line to a point on a curve and give it the curve's slope there.",
+      "prerequisites": [
+        "aivo.math.11.basic-derivative-rules",
+        "aivo.math.11.derivative-as-limit"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.11.tangent-line-equation)"
+    },
+    {
+      "id": "aivo.math.12.chi-square-association",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Test for a link between two categories",
+      "summary": "I can compare the counts in a table with what I would expect if the two labels were unrelated.",
+      "prerequisites": [
+        "aivo.math.11.conditional-probability",
+        "aivo.math.12.run-significance-tests"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.chi-square-association)"
+    },
+    {
+      "id": "aivo.math.12.construct-confidence-intervals",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Put an uncertainty range around an estimate",
+      "summary": "I can give a plausible range for a population value and show how the sample supports it.",
+      "prerequisites": [
+        "aivo.math.12.sampling-distributions-clt"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.construct-confidence-intervals)"
+    },
+    {
+      "id": "aivo.math.12.errors-and-power",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Track wrong decisions and chances to detect a change",
+      "summary": "I can match each test mistake to what is really true and decide how a change in the test plan affects what it can detect.",
+      "prerequisites": [
+        "aivo.math.12.run-significance-tests"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.errors-and-power)"
+    },
+    {
+      "id": "aivo.math.12.evaluate-definite-integrals",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Compute net accumulation over an interval",
+      "summary": "I can use two values of an antiderivative to find what builds up across an interval.",
+      "prerequisites": [
+        "aivo.math.12.riemann-sum-estimates",
+        "aivo.math.12.write-antiderivatives"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.evaluate-definite-integrals)"
+    },
+    {
+      "id": "aivo.math.12.first-derivative-test",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Find turns from slope signs",
+      "summary": "I can follow the signs of a slope rule to find where a curve turns or keeps going.",
+      "prerequisites": [
+        "aivo.math.11.basic-derivative-rules",
+        "aivo.math.11.classify-discontinuities"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.first-derivative-test)"
+    },
+    {
+      "id": "aivo.math.12.motion-derivatives",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Read direction and acceleration",
+      "summary": "I can turn a position rule into separate rules for how I am moving and how that motion changes.",
+      "prerequisites": [
+        "aivo.math.11.basic-derivative-rules",
+        "aivo.math.11.derivative-as-limit"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.motion-derivatives)"
+    },
+    {
+      "id": "aivo.math.12.riemann-sum-estimates",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Estimate area with rectangle strips",
+      "summary": "I can make several area estimates by moving the height marker within each rectangle strip.",
+      "prerequisites": [
+        "aivo.math.11.estimate-limits"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.riemann-sum-estimates)"
+    },
+    {
+      "id": "aivo.math.12.run-significance-tests",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Check a population claim against sample evidence",
+      "summary": "I can judge whether a sample result would be hard to get by chance if the starting claim held.",
+      "prerequisites": [
+        "aivo.math.12.sampling-distributions-clt",
+        "ccss.math.hss.ic.a.2"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.run-significance-tests)"
+    },
+    {
+      "id": "aivo.math.12.sampling-distributions-clt",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Predict what repeated samples would show",
+      "summary": "I can tell how averages or shares would vary across fresh samples and decide when a bell-shaped model is useful.",
+      "prerequisites": [
+        "aivo.math.11.design-random-samples",
+        "aivo.math.11.discrete-random-variables",
+        "ccss.math.hss.id.a.4"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.sampling-distributions-clt)"
+    },
+    {
+      "id": "aivo.math.12.solve-optimization",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Choose the best feasible design",
+      "summary": "I can turn a design choice into a function and check where it gives the best allowed result.",
+      "prerequisites": [
+        "aivo.math.12.first-derivative-test",
+        "ccss.math.hsf.bf.a.1a"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.solve-optimization)"
+    },
+    {
+      "id": "aivo.math.12.two-sample-inference",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Estimate or test a gap between independent groups",
+      "summary": "I can use separate samples to check how much two groups might differ while allowing for chance variation.",
+      "prerequisites": [
+        "aivo.math.12.construct-confidence-intervals",
+        "aivo.math.12.run-significance-tests"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.two-sample-inference)"
+    },
+    {
+      "id": "aivo.math.12.write-antiderivatives",
+      "subject": "math",
+      "gradeBand": "12",
+      "normalizedGradeBands": [
+        "12"
+      ],
+      "label": "Undo a slope rule",
+      "summary": "I can recover a family of curves that all have the same slope rule.",
+      "prerequisites": [
+        "aivo.math.11.basic-derivative-rules"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 2 — authored against data/k12-universe/math.json; ai_drafted, reviewer null (seed k12w2-math-9-12, original id aivo.math.12.write-antiderivatives)"
+    },
+    {
       "id": "aivo.music.1.answer-pattern-improv",
       "subject": "music",
       "gradeBand": "1",
@@ -77555,6 +77909,30 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "aivo.math.11.basic-derivative-rules",
+        "aivo.math.11.classify-discontinuities",
+        "aivo.math.11.compare-with-boxplots",
+        "aivo.math.11.conditional-probability",
+        "aivo.math.11.derivative-as-limit",
+        "aivo.math.11.describe-distributions",
+        "aivo.math.11.design-random-samples",
+        "aivo.math.11.discrete-random-variables",
+        "aivo.math.11.estimate-limits",
+        "aivo.math.11.fit-regression-line",
+        "aivo.math.11.product-quotient-chain",
+        "aivo.math.11.tangent-line-equation",
+        "aivo.math.12.chi-square-association",
+        "aivo.math.12.construct-confidence-intervals",
+        "aivo.math.12.errors-and-power",
+        "aivo.math.12.evaluate-definite-integrals",
+        "aivo.math.12.first-derivative-test",
+        "aivo.math.12.motion-derivatives",
+        "aivo.math.12.riemann-sum-estimates",
+        "aivo.math.12.run-significance-tests",
+        "aivo.math.12.sampling-distributions-clt",
+        "aivo.math.12.solve-optimization",
+        "aivo.math.12.two-sample-inference",
+        "aivo.math.12.write-antiderivatives",
         "ccss.math.1.g.a.1",
         "ccss.math.1.g.a.2",
         "ccss.math.1.g.a.3",
@@ -85817,5 +86195,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-0a1759483be2f0e7"
+  "curriculumVersion": "cv-73b207f37497996f"
 }

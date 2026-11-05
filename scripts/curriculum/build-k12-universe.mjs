@@ -28,7 +28,7 @@
  * The output records, per subject, every in-span cell with zero entries:
  * those with a reason (from sources/aivo gaps) under "gaps", and those
  * without one under "cellsMissingReason" — the validator and CI fail while
- * any cell lacks a reason. Exclusions (calculus, AP Statistics) live in
+ * any cell lacks a reason. Proposed exclusions live in
  * packages/skill-graphs/data/k12-exclusions.proposed.json; only the owner
  * moves entries to k12-exclusions.approved.json, and nothing here writes
  * to either.

@@ -1,11 +1,11 @@
 import type { SkillGraph } from "../types.js";
 
 /**
- * K12-2 Wave 2: CCSS high-school mathematics.
+ * K12-2 Wave 2: high-school mathematics.
  * Provenance: ai_drafted. Reviewer: null. Human SME review is pending.
  * The universe places these HS-band codes at grade 9 pending sequencing;
  * that inventory placement is not a recommendation to teach all of them in grade 9.
- * Calculus and AP Statistics Aivo-scope entries await the owner’s exclusion decision.
+ * Aivo-scope calculus and AP Statistics are included for grades 11–12.
  * All response construction may use accessible graphing tools, equation tiles,
  * annotated diagrams, selection, speech, sign or AAC as appropriate to the task.
  * No task imposes timed pressure.
@@ -4312,6 +4312,480 @@ export const k12w2Math9To12: SkillGraph = {
       evidenceStatements: [
         "Uses supplied conditional probabilities and base rates in a product-inspection or similar model to obtain the expected proportions of correct and incorrect decisions.",
         "Compares alternative rules against a stated objective, supports the choice with the calculated consequences and identifies the assumptions on which the conclusion depends."
+      ]
+    },
+    {
+      id: "aivo.math.11.estimate-limits",
+      title: "Read what nearby values approach",
+      description: "I can tell whether the two sides of a graph are heading to the same height.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "ccss-math.HSF.IF.B.6"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.11.estimate-limits"
+      ],
+      evidenceStatements: [
+        "Estimates a finite two-sided limit from a table or labeled graph features and distinguishes nearby outputs from the value at the target input.",
+        "Uses data from the left and right to estimate the two one-sided limits and decides whether a finite two-sided limit exists, marking the supporting values or linking reasons."
+      ]
+    },
+    {
+      id: "aivo.math.11.classify-discontinuities",
+      title: "Diagnose a break in a graph",
+      description: "I can read a break in a curve and tell what would have to change to join the pieces.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.estimate-limits",
+        "ccss-math.HSF.IF.C.7d"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.11.classify-discontinuities"
+      ],
+      evidenceStatements: [
+        "Checks continuity at a marked interior input by comparing the function value and the shared approach, identifying a removable break when a single point repair suffices.",
+        "Uses graph features to distinguish removable, jump and infinite discontinuities and marks a different diagnostic feature for each kind."
+      ]
+    },
+    {
+      id: "aivo.math.11.derivative-as-limit",
+      title: "Find a rate at one input",
+      description: "I can shrink the gap between two inputs and use the resulting slopes to estimate the slope at one point.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.estimate-limits",
+        "ccss-math.HSF.IF.B.6"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.11.derivative-as-limit"
+      ],
+      evidenceStatements: [
+        "Computes secant slopes for two or more smaller nonzero steps toward a target input and estimates a shared instantaneous rate, with units when supplied.",
+        "Simplifies a polynomial difference quotient for nonzero steps, finds its limit as the step tends to zero and interprets the resulting point rate."
+      ]
+    },
+    {
+      id: "aivo.math.11.basic-derivative-rules",
+      title: "Differentiate one term at a time",
+      description: "I can find the slope rule of a polynomial or a sine-and-cosine sum by working with its terms.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.derivative-as-limit",
+        "ccss-math.HSF.TF.A.2"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.11.basic-derivative-rules"
+      ],
+      evidenceStatements: [
+        "Differentiates a polynomial term by term using its coefficients and powers, including a constant term, and evaluates the derivative if a point is supplied.",
+        "Differentiates a sum or constant multiple of sine and cosine with input in radians and checks the resulting slope at a given input or against a supplied sign claim."
+      ]
+    },
+    {
+      id: "aivo.math.11.product-quotient-chain",
+      title: "Differentiate linked function rules",
+      description: "I can choose a derivative rule by looking at how the parts of a formula fit together.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.basic-derivative-rules",
+        "ccss-math.HSF.BF.A.1c"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.11.product-quotient-chain"
+      ],
+      evidenceStatements: [
+        "Differentiates a product and a quotient using the original factors and their derivatives, preserving the quotient's allowed inputs.",
+        "Identifies the layers of a composite function and multiplies their derivative factors in order, combining the chain rule with another rule when needed."
+      ]
+    },
+    {
+      id: "aivo.math.11.tangent-line-equation",
+      title: "Build a tangent line",
+      description: "I can pin a straight line to a point on a curve and give it the curve's slope there.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.derivative-as-limit",
+        "aivo.math.11.basic-derivative-rules"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.11.tangent-line-equation"
+      ],
+      evidenceStatements: [
+        "Finds or reads the curve's value and derivative at a named input, then constructs a tangent-line equation using that point and slope.",
+        "Checks that a proposed line passes through the named point and has the local derivative as its slope, repairing either error and checking any prediction requested."
+      ]
+    },
+    {
+      id: "aivo.math.11.describe-distributions",
+      title: "Read a data display as a whole",
+      description: "I can back up a claim about what is typical or unusual by tracing the pattern in a graph.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "ccss-math.HSS.ID.A.1"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.11.describe-distributions"
+      ],
+      evidenceStatements: [
+        "Uses a dot plot or histogram to support a description of shape, a typical value and spread, identifying an isolated value or explaining why the display cannot resolve one.",
+        "Reads center, middle-half spread and any flagged points from a box plot, distinguishing what the plot shows from hidden features such as the number of peaks."
+      ]
+    },
+    {
+      id: "aivo.math.11.compare-with-boxplots",
+      title: "Compare groups from aligned box plots",
+      description: "I can use the middle halves of two box plots to decide which group tends higher and which group varies more.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.describe-distributions",
+        "ccss-math.HSS.ID.A.3"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.11.compare-with-boxplots"
+      ],
+      evidenceStatements: [
+        "Uses two aligned box plots or their labeled coordinates to compare medians and compute both interquartile ranges in the measured units.",
+        "Uses box locations and overlap to check a contextual claim about two groups, separating a difference in summaries from a claim about every observation."
+      ]
+    },
+    {
+      id: "aivo.math.11.conditional-probability",
+      title: "Choose the group a chance is based on",
+      description: "I can trace the group named in a probability question and show how reversing that condition changes the calculation.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "ccss-math.HSS.CP.B.6",
+        "ccss-math.HSS.CP.A.4"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.11.conditional-probability"
+      ],
+      evidenceStatements: [
+        "Calculates and labels both directions of a conditional probability from a two-way table, using the appropriate total for each condition.",
+        "Follows or builds branches of a probability tree to find a joint chance, then adds the relevant paths and uses their total to reverse a condition."
+      ]
+    },
+    {
+      id: "aivo.math.11.design-random-samples",
+      title: "Build a fair selection or assignment plan",
+      description: "I can set up a fair draw for a survey or experiment and show what that draw lets me claim.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "ccss-math.HSS.IC.B.3"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.11.design-random-samples"
+      ],
+      evidenceStatements: [
+        "Designs a simple random sample from a defined list without replacement and identifies a selection or response problem that random drawing would or would not address.",
+        "Designs a randomized experiment with units, treatments, assignment and an outcome, then shows how chance assignment tends to balance prior differences without making the units representative."
+      ]
+    },
+    {
+      id: "aivo.math.11.discrete-random-variables",
+      title: "Find a chance model’s typical result and spread",
+      description: "I can use the chances of possible outcomes to predict a long-run average and describe how far results tend to vary.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "ccss-math.HSS.MD.A.2"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.11.discrete-random-variables"
+      ],
+      evidenceStatements: [
+        "Uses a finite probability table to compute a probability-weighted mean and link it to the long-run average in the stated units.",
+        "Computes standard deviation from weighted squared distances or an equivalent method and interprets it as a measure of spread around the model mean."
+      ]
+    },
+    {
+      id: "aivo.math.11.fit-regression-line",
+      title: "Fit and explain a least-squares model",
+      description: "I can fit a trend line from paired records and show what its numbers tell me about the measured relationship.",
+      subject: "math",
+      gradeBand: "11",
+      frameworkRefs: [],
+      prerequisites: [
+        "ccss-math.HSS.ID.B.6c",
+        "ccss-math.HSS.ID.C.7",
+        "ccss-math.HSS.ID.C.8"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.11.fit-regression-line"
+      ],
+      evidenceStatements: [
+        "Uses technology on a set of paired measurements to fit a least-squares equation, interprets its slope and fitted intercept in units, and explains whether input zero is useful in context.",
+        "Uses technology to compare Pearson correlations with and without a flagged observation, describes how the point changes the linear pattern, and distinguishes sensitivity from a reason to discard data."
+      ]
+    },
+    {
+      id: "aivo.math.12.first-derivative-test",
+      title: "Find turns from slope signs",
+      description: "I can follow the signs of a slope rule to find where a curve turns or keeps going.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.basic-derivative-rules",
+        "aivo.math.11.classify-discontinuities"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.12.first-derivative-test"
+      ],
+      evidenceStatements: [
+        "Finds interior domain points where the derivative is zero or fails to exist and checks derivative signs in the intervals they separate.",
+        "Classifies specified critical points of a continuous function using the signs on both sides and recognizes that a stationary point need not be a local extremum."
+      ]
+    },
+    {
+      id: "aivo.math.12.motion-derivatives",
+      title: "Read direction and acceleration",
+      description: "I can turn a position rule into separate rules for how I am moving and how that motion changes.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.basic-derivative-rules",
+        "aivo.math.11.derivative-as-limit"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.12.motion-derivatives"
+      ],
+      evidenceStatements: [
+        "Differentiates a position function once and twice, evaluating velocity and acceleration with correct units at a specified time.",
+        "Uses the signs of velocity and acceleration at a time when velocity is nonzero to identify motion direction and whether speed is increasing or decreasing."
+      ]
+    },
+    {
+      id: "aivo.math.12.riemann-sum-estimates",
+      title: "Estimate area with rectangle strips",
+      description: "I can make several area estimates by moving the height marker within each rectangle strip.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.estimate-limits"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.12.riemann-sum-estimates"
+      ],
+      evidenceStatements: [
+        "Computes left, right and midpoint rectangle sums from a rule or table over a supplied partition, using the stated widths and the correct height samples.",
+        "Uses rectangle estimates for a nonnegative monotone function to bracket its area and compares the brackets or estimates when sample points or strip widths change."
+      ]
+    },
+    {
+      id: "aivo.math.12.write-antiderivatives",
+      title: "Undo a slope rule",
+      description: "I can recover a family of curves that all have the same slope rule.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.basic-derivative-rules"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.12.write-antiderivatives"
+      ],
+      evidenceStatements: [
+        "Builds the general antiderivative of a polynomial, including an arbitrary constant, and checks the result by differentiation.",
+        "Builds the general antiderivative for a sine-and-cosine sum in radians, then differentiates to check or uses a given value to choose its constant."
+      ]
+    },
+    {
+      id: "aivo.math.12.evaluate-definite-integrals",
+      title: "Compute net accumulation over an interval",
+      description: "I can use two values of an antiderivative to find what builds up across an interval.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.12.write-antiderivatives",
+        "aivo.math.12.riemann-sum-estimates"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.12.evaluate-definite-integrals"
+      ],
+      evidenceStatements: [
+        "Evaluates a polynomial's definite integral using an antiderivative and correctly ordered endpoint substitution.",
+        "Interprets a polynomial rate's definite integral as a signed net change with units and distinguishes it from total magnitude when the rate reverses sign."
+      ]
+    },
+    {
+      id: "aivo.math.12.solve-optimization",
+      title: "Choose the best feasible design",
+      description: "I can turn a design choice into a function and check where it gives the best allowed result.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.12.first-derivative-test",
+        "ccss-math.HSF.BF.A.1a"
+      ],
+      subDomain: "calculus",
+      universeRefs: [
+        "u.math.aivo.calculus.12.solve-optimization"
+      ],
+      evidenceStatements: [
+        "Uses a stated constraint to express a design goal with one variable, gives the feasible domain and uses the derivative to locate possible interior optima.",
+        "Uses the derivative and any included endpoints to compare feasible candidates, identifies a global optimum and states the result in context with units."
+      ]
+    },
+    {
+      id: "aivo.math.12.sampling-distributions-clt",
+      title: "Predict what repeated samples would show",
+      description: "I can tell how averages or shares would vary across fresh samples and decide when a bell-shaped model is useful.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.design-random-samples",
+        "aivo.math.11.discrete-random-variables",
+        "ccss-math.HSS.ID.A.4"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.12.sampling-distributions-clt"
+      ],
+      evidenceStatements: [
+        "For repeated samples, checks independence within each sample, finds the center and standard error of a sample mean, and uses a normal approximation when justified.",
+        "For repeated samples, checks independence within each sample and expected success and failure counts, finds the center and standard error of a sample proportion, and uses a normal approximation when justified."
+      ]
+    },
+    {
+      id: "aivo.math.12.construct-confidence-intervals",
+      title: "Put an uncertainty range around an estimate",
+      description: "I can give a plausible range for a population value and show how the sample supports it.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.12.sampling-distributions-clt"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.12.construct-confidence-intervals"
+      ],
+      evidenceStatements: [
+        "Checks design and count conditions for a one-proportion z interval, computes its endpoints, and interprets the interval for the population proportion.",
+        "Checks design and shape or size conditions for a one-mean t interval, computes its endpoints, and interprets the interval for the population mean."
+      ]
+    },
+    {
+      id: "aivo.math.12.run-significance-tests",
+      title: "Check a population claim against sample evidence",
+      description: "I can judge whether a sample result would be hard to get by chance if the starting claim held.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.12.sampling-distributions-clt",
+        "ccss-math.HSS.IC.A.2"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.12.run-significance-tests"
+      ],
+      evidenceStatements: [
+        "Sets up and carries out a one-proportion z test from counts, checking conditions under the null and connecting the p-value to the chosen decision rule and context.",
+        "Sets up and carries out a one-mean t test from sample summaries, checking design and shape or size, and gives the p-value and a contextual decision."
+      ]
+    },
+    {
+      id: "aivo.math.12.errors-and-power",
+      title: "Track wrong decisions and chances to detect a change",
+      description: "I can match each test mistake to what is really true and decide how a change in the test plan affects what it can detect.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.12.run-significance-tests"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.12.errors-and-power"
+      ],
+      evidenceStatements: [
+        "Maps rejecting or not rejecting a null claim against the two possible states of that claim, and identifies both test errors in the given setting.",
+        "Compares the power of test plans at a stated alternative by reasoning about sample size or significance level while holding other design features fixed."
+      ]
+    },
+    {
+      id: "aivo.math.12.two-sample-inference",
+      title: "Estimate or test a gap between independent groups",
+      description: "I can use separate samples to check how much two groups might differ while allowing for chance variation.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.12.construct-confidence-intervals",
+        "aivo.math.12.run-significance-tests"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.12.two-sample-inference"
+      ],
+      evidenceStatements: [
+        "Checks conditions and uses a two-proportion interval or test to compare two independent groups, reporting the group order and a conclusion about the population proportions.",
+        "Checks conditions and uses a two-mean interval or test with independent samples, reporting the group order and a conclusion about the population means."
+      ]
+    },
+    {
+      id: "aivo.math.12.chi-square-association",
+      title: "Test for a link between two categories",
+      description: "I can compare the counts in a table with what I would expect if the two labels were unrelated.",
+      subject: "math",
+      gradeBand: "12",
+      frameworkRefs: [],
+      prerequisites: [
+        "aivo.math.11.conditional-probability",
+        "aivo.math.12.run-significance-tests"
+      ],
+      subDomain: "ap-statistics",
+      universeRefs: [
+        "u.math.aivo.ap-statistics.12.chi-square-association"
+      ],
+      evidenceStatements: [
+        "Uses marginal totals to find expected counts under independence and checks whether the sampling design and expected counts support a chi-square test.",
+        "Uses a two-way count table to compute a chi-square statistic and p-value with the correct degrees of freedom, and states whether the data support association in context."
       ]
     },
   ],

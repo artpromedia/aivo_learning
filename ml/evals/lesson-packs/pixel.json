@@ -3,7 +3,7 @@
     "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
     "placeholderSkills": 0,
     "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "skillCatalogueDigest": "sha256:23eade4ae4d52f0e92ecffcd2000bcc2d35b6a9c13906be5d821bb39dd64163b",
+    "skillCatalogueDigest": "sha256:a25f7e41425c9e4c36c0761e299bd63bc0c12eadc8f9915bea6e8e66d961e1b0",
     "tool": "ml/scripts/generate_lesson_probe_packs.py",
     "tutorDomains": [
       "coding"

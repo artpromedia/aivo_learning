@@ -1,9 +1,9 @@
 # K12-3 draft item bank
 
-The draft bank covers math from Kindergarten through Grade 8. All v3 records
-have provenance `ai_drafted` and reviewer `null`. Independent item checks
-support authoring coverage. Import, calibration and runtime delivery require
-separate decisions.
+The draft bank covers all 533 math universe entries from Kindergarten through
+Grade 12. All v3 records have provenance `ai_drafted` and reviewer `null`.
+Independent item checks support authoring coverage. Import, calibration and
+runtime delivery require separate decisions.
 
 ## K–8 math
 
@@ -21,7 +21,7 @@ separate decisions.
 | Total | 317 | 289 | 576 | 1,728 |
 
 The draft item layer is complete for the 317 K–8 math universe entries.
-Each statement has an easier, on-level and harder item. The bank contains
+Each statement has an easier, on-level and harder item. This tranche contains
 75 multiple-choice items and 1,653 constructed-response items. Constructed
 responses elicit work such as drawing an angle, building a model, or explaining
 a regrouping step. They require an import and scoring path that supports those
@@ -33,11 +33,34 @@ rounding and regrouping prompts with their rubrics, and made the assumptions
 for compound probability explicit. The full corpus check compares stems
 within v3 and against both legacy banks.
 
+## High school math
+
+| Catalogue grade | Skills | Evidence statements | Draft items |
+|---|---:|---:|---:|
+| 9 | 175 | 359 | 1,077 |
+| 10 | 5 | 10 | 30 |
+| 11 | 14 | 28 | 84 |
+| 12 | 14 | 28 | 84 |
+| Total | 208 | 425 | 1,275 |
+
+The high school draft item layer is complete for all 216 math universe entries.
+Bank grades follow the catalogue. The universe places 192 high school framework
+entries at Grade 9, and some link to skills in the Grade 10–12 catalogue. At
+the owner’s direction, calculus and AP Statistics contribute 12 Aivo-scope
+entries each across Grades 11 and 12, with 72 draft items per course.
+
+The high school items use constructed responses for work such as checking a
+function rule, building a probability table, or giving a geometric argument.
+Independent checks re-solved the items against their evidence statements.
+Revisions made function domains, diagram assumptions, and the conditions for
+probability comparisons explicit. Together the math tranches contain 75
+multiple-choice items and 2,928 constructed-response items.
+
 ## Work order
 
-`item-work-order.json` lists the current catalogue evidence and all 18,663
-v3 slots. The K–8 math tranche fills 1,728, leaving 16,935 open. The work order
-also lists 27 K–12 universe entries blocked at the skill layer. PreK and
+`item-work-order.json` lists the current catalogue evidence and all 18,807
+v3 slots. The math tranches fill 3,003, leaving 15,804 open. The work order
+also lists three science and engineering entries blocked at the skill layer. PreK and
 ADULT rows fall outside this K–12 work order.
 
 An item key has the form `k12.v3.<skillId>.e<index>.<difficulty>`. The

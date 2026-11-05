@@ -92,7 +92,9 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # Civ.4.officials-levels) (2820 -> 2823).
     # K12-2 Wave 2 adds 2,503 normalized seed ids. 0 merge with
     # existing source ids, so the Wave 1 snapshot grows from 2,823 to 5,326.
-    assert summary["uniqueSkills"] == 5326
+    # The owner included 12 calculus and 12 AP Statistics Aivo-native IDs.
+    # They are distinct from the imported source IDs (5,326 + 24 = 5,350).
+    assert summary["uniqueSkills"] == 5350
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

@@ -16,9 +16,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Compare two groups' distributions using medians, interquartile ranges and side-by-side boxplots, in context",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.id.a.2",
@@ -32,9 +29,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Compute conditional probabilities of events from two-way tables and tree diagrams",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsf.if.c.8",
@@ -48,9 +42,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Describe the shape, center and spread of a quantitative distribution from a dotplot, histogram or boxplot, noting outliers",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.id.a.2",
@@ -63,9 +54,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Design a simple random sample or a randomized experiment and explain how randomization reduces bias",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -78,9 +66,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Calculate the mean and standard deviation of a discrete random variable and interpret them in context",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -93,9 +78,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Fit a least-squares regression line with technology and interpret its slope, intercept and correlation in context",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -108,9 +90,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Apply a chi-square test to a two-way table to decide whether two categorical variables are associated",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11"
@@ -122,9 +101,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Construct a confidence interval for a proportion or a mean, checking conditions and interpreting it in context",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -137,9 +113,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Distinguish Type I and Type II errors and describe how sample size and significance level affect power",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -152,9 +125,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Carry out a significance test for a proportion or a mean, stating hypotheses, the p-value and a conclusion in context",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -167,9 +137,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Describe the sampling distribution of a sample proportion or mean and apply the Central Limit Theorem",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -182,9 +149,6 @@
       "subDomain": "ap-statistics",
       "descriptor": "Compare two proportions or two means with a two-sample interval or test and state a conclusion in context",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -197,9 +161,6 @@
       "subDomain": "calculus",
       "descriptor": "Differentiate polynomials and sine and cosine functions using the power, sum and constant-multiple rules",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -213,9 +174,6 @@
       "subDomain": "calculus",
       "descriptor": "Identify where a graphed function is continuous and classify discontinuities as removable, jump or infinite",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -228,9 +186,6 @@
       "subDomain": "calculus",
       "descriptor": "Compute average rates of change over shrinking intervals and interpret the derivative as their limit at a point",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -243,9 +198,6 @@
       "subDomain": "calculus",
       "descriptor": "Estimate the limit of a function at a point from tables and graphs, including one-sided limits and limits that do not exist",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -259,9 +211,6 @@
       "subDomain": "calculus",
       "descriptor": "Apply the product, quotient and chain rules to differentiate combined and composite functions",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4",
@@ -275,9 +224,6 @@
       "subDomain": "calculus",
       "descriptor": "Find the equation of the tangent line to a curve at a point using the derivative as the slope",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hss.ic.b.4"
@@ -289,9 +235,6 @@
       "subDomain": "calculus",
       "descriptor": "Evaluate definite integrals of polynomial functions with the Fundamental Theorem of Calculus and interpret the result",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -304,9 +247,6 @@
       "subDomain": "calculus",
       "descriptor": "Find critical points and use the first derivative test to locate a function's local maxima and minima",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -319,9 +259,6 @@
       "subDomain": "calculus",
       "descriptor": "Relate the position, velocity and acceleration of a moving object using first and second derivatives",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -334,9 +271,6 @@
       "subDomain": "calculus",
       "descriptor": "Estimate the area under a curve with left, right and midpoint Riemann sums and compare the estimates",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -349,9 +283,6 @@
       "subDomain": "calculus",
       "descriptor": "Solve an optimization problem by modeling a situation with a function and using derivatives to find the best value",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",
@@ -364,9 +295,6 @@
       "subDomain": "calculus",
       "descriptor": "Write antiderivatives of polynomial, sine and cosine functions, including the constant of integration",
       "aivoScope": true,
-      "flags": [
-        "proposed_exclusion_owner_pending"
-      ],
       "existingSkillIds": [],
       "candidates": [
         "ccss.math.hsa.rei.d.11",

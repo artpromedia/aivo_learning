@@ -6,7 +6,7 @@
     "entries": 4445,
     "complete": 6,
     "approvedExclusions": 0,
-    "proposedExclusions": 24,
+    "proposedExclusions": 0,
     "descriptorPending": 0
   },
   "bySubject": {
@@ -16995,8 +16995,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.a.1#0:easier, ccss.math.hsa.apr.a.1#0:on_level, ccss.math.hsa.apr.a.1#0:harder, ccss.math.hsa.apr.a.1#1:easier, ccss.math.hsa.apr.a.1#1:on_level, ccss.math.hsa.apr.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17023,8 +17022,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.b.2#0:easier, ccss.math.hsa.apr.b.2#0:on_level, ccss.math.hsa.apr.b.2#0:harder, ccss.math.hsa.apr.b.2#1:easier, ccss.math.hsa.apr.b.2#1:on_level, ccss.math.hsa.apr.b.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17051,8 +17049,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.b.3#0:easier, ccss.math.hsa.apr.b.3#0:on_level, ccss.math.hsa.apr.b.3#0:harder, ccss.math.hsa.apr.b.3#1:easier, ccss.math.hsa.apr.b.3#1:on_level, ccss.math.hsa.apr.b.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17079,8 +17076,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.c.4#0:easier, ccss.math.hsa.apr.c.4#0:on_level, ccss.math.hsa.apr.c.4#0:harder, ccss.math.hsa.apr.c.4#1:easier, ccss.math.hsa.apr.c.4#1:on_level, ccss.math.hsa.apr.c.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17107,8 +17103,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.c.5#0:easier, ccss.math.hsa.apr.c.5#0:on_level, ccss.math.hsa.apr.c.5#0:harder, ccss.math.hsa.apr.c.5#1:easier, ccss.math.hsa.apr.c.5#1:on_level, ccss.math.hsa.apr.c.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17135,8 +17130,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.d.6#0:easier, ccss.math.hsa.apr.d.6#0:on_level, ccss.math.hsa.apr.d.6#0:harder, ccss.math.hsa.apr.d.6#1:easier, ccss.math.hsa.apr.d.6#1:on_level, ccss.math.hsa.apr.d.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17163,8 +17157,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.apr.d.7#0:easier, ccss.math.hsa.apr.d.7#0:on_level, ccss.math.hsa.apr.d.7#0:harder, ccss.math.hsa.apr.d.7#1:easier, ccss.math.hsa.apr.d.7#1:on_level, ccss.math.hsa.apr.d.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17191,8 +17184,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.ced.a.1#0:easier, ccss.math.hsa.ced.a.1#0:on_level, ccss.math.hsa.ced.a.1#0:harder, ccss.math.hsa.ced.a.1#1:easier, ccss.math.hsa.ced.a.1#1:on_level, ccss.math.hsa.ced.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17219,8 +17211,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.ced.a.2#0:easier, ccss.math.hsa.ced.a.2#0:on_level, ccss.math.hsa.ced.a.2#0:harder, ccss.math.hsa.ced.a.2#1:easier, ccss.math.hsa.ced.a.2#1:on_level, ccss.math.hsa.ced.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17247,8 +17238,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.ced.a.3#0:easier, ccss.math.hsa.ced.a.3#0:on_level, ccss.math.hsa.ced.a.3#0:harder, ccss.math.hsa.ced.a.3#1:easier, ccss.math.hsa.ced.a.3#1:on_level, ccss.math.hsa.ced.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17275,8 +17265,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.ced.a.4#0:easier, ccss.math.hsa.ced.a.4#0:on_level, ccss.math.hsa.ced.a.4#0:harder, ccss.math.hsa.ced.a.4#1:easier, ccss.math.hsa.ced.a.4#1:on_level, ccss.math.hsa.ced.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17303,8 +17292,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.a.1#0:easier, ccss.math.hsa.rei.a.1#0:on_level, ccss.math.hsa.rei.a.1#0:harder, ccss.math.hsa.rei.a.1#1:easier, ccss.math.hsa.rei.a.1#1:on_level, ccss.math.hsa.rei.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17331,8 +17319,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.a.2#0:easier, ccss.math.hsa.rei.a.2#0:on_level, ccss.math.hsa.rei.a.2#0:harder, ccss.math.hsa.rei.a.2#1:easier, ccss.math.hsa.rei.a.2#1:on_level, ccss.math.hsa.rei.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17359,8 +17346,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.b.3#0:easier, ccss.math.hsa.rei.b.3#0:on_level, ccss.math.hsa.rei.b.3#0:harder, ccss.math.hsa.rei.b.3#1:easier, ccss.math.hsa.rei.b.3#1:on_level, ccss.math.hsa.rei.b.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17388,8 +17374,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.b.4#0:easier, ccss.math.hsa.rei.b.4#0:on_level, ccss.math.hsa.rei.b.4#0:harder, ccss.math.hsa.rei.b.4#1:easier, ccss.math.hsa.rei.b.4#1:on_level, ccss.math.hsa.rei.b.4#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17416,8 +17401,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.b.4a#0:easier, ccss.math.hsa.rei.b.4a#0:on_level, ccss.math.hsa.rei.b.4a#0:harder, ccss.math.hsa.rei.b.4a#1:easier, ccss.math.hsa.rei.b.4a#1:on_level, ccss.math.hsa.rei.b.4a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17445,8 +17429,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.b.4#0:easier, ccss.math.hsa.rei.b.4#0:on_level, ccss.math.hsa.rei.b.4#0:harder, ccss.math.hsa.rei.b.4#1:easier, ccss.math.hsa.rei.b.4#1:on_level, ccss.math.hsa.rei.b.4#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17473,8 +17456,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.c.5#0:easier, ccss.math.hsa.rei.c.5#0:on_level, ccss.math.hsa.rei.c.5#0:harder, ccss.math.hsa.rei.c.5#1:easier, ccss.math.hsa.rei.c.5#1:on_level, ccss.math.hsa.rei.c.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17501,8 +17483,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.c.6#0:easier, ccss.math.hsa.rei.c.6#0:on_level, ccss.math.hsa.rei.c.6#0:harder, ccss.math.hsa.rei.c.6#1:easier, ccss.math.hsa.rei.c.6#1:on_level, ccss.math.hsa.rei.c.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17529,8 +17510,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.c.7#0:easier, ccss.math.hsa.rei.c.7#0:on_level, ccss.math.hsa.rei.c.7#0:harder, ccss.math.hsa.rei.c.7#1:easier, ccss.math.hsa.rei.c.7#1:on_level, ccss.math.hsa.rei.c.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17557,8 +17537,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.c.8#0:easier, ccss.math.hsa.rei.c.8#0:on_level, ccss.math.hsa.rei.c.8#0:harder, ccss.math.hsa.rei.c.8#1:easier, ccss.math.hsa.rei.c.8#1:on_level, ccss.math.hsa.rei.c.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17585,8 +17564,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.c.9#0:easier, ccss.math.hsa.rei.c.9#0:on_level, ccss.math.hsa.rei.c.9#0:harder, ccss.math.hsa.rei.c.9#1:easier, ccss.math.hsa.rei.c.9#1:on_level, ccss.math.hsa.rei.c.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17613,8 +17591,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.d.10#0:easier, ccss.math.hsa.rei.d.10#0:on_level, ccss.math.hsa.rei.d.10#0:harder, ccss.math.hsa.rei.d.10#1:easier, ccss.math.hsa.rei.d.10#1:on_level, ccss.math.hsa.rei.d.10#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17642,8 +17619,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.d.11#0:easier, ccss.math.hsa.rei.d.11#0:on_level, ccss.math.hsa.rei.d.11#0:harder, ccss.math.hsa.rei.d.11#1:easier, ccss.math.hsa.rei.d.11#1:on_level, ccss.math.hsa.rei.d.11#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17670,8 +17646,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.rei.d.12#0:easier, ccss.math.hsa.rei.d.12#0:on_level, ccss.math.hsa.rei.d.12#0:harder, ccss.math.hsa.rei.d.12#1:easier, ccss.math.hsa.rei.d.12#1:on_level, ccss.math.hsa.rei.d.12#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17699,8 +17674,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.a.1a#0:easier, ccss.math.hsa.sse.a.1a#0:on_level, ccss.math.hsa.sse.a.1a#0:harder, ccss.math.hsa.sse.a.1a#1:easier, ccss.math.hsa.sse.a.1a#1:on_level, ccss.math.hsa.sse.a.1a#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17727,8 +17701,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.a.1a#0:easier, ccss.math.hsa.sse.a.1a#0:on_level, ccss.math.hsa.sse.a.1a#0:harder, ccss.math.hsa.sse.a.1a#1:easier, ccss.math.hsa.sse.a.1a#1:on_level, ccss.math.hsa.sse.a.1a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17755,8 +17728,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.a.1b#0:easier, ccss.math.hsa.sse.a.1b#0:on_level, ccss.math.hsa.sse.a.1b#0:harder, ccss.math.hsa.sse.a.1b#1:easier, ccss.math.hsa.sse.a.1b#1:on_level, ccss.math.hsa.sse.a.1b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17783,8 +17755,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.a.2#0:easier, ccss.math.hsa.sse.a.2#0:on_level, ccss.math.hsa.sse.a.2#0:harder, ccss.math.hsa.sse.a.2#1:easier, ccss.math.hsa.sse.a.2#1:on_level, ccss.math.hsa.sse.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17812,8 +17783,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.b.3#0:easier, ccss.math.hsa.sse.b.3#0:on_level, ccss.math.hsa.sse.b.3#0:harder, ccss.math.hsa.sse.b.3#1:easier, ccss.math.hsa.sse.b.3#1:on_level, ccss.math.hsa.sse.b.3#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17840,8 +17810,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.b.3#0:easier, ccss.math.hsa.sse.b.3#0:on_level, ccss.math.hsa.sse.b.3#0:harder, ccss.math.hsa.sse.b.3#1:easier, ccss.math.hsa.sse.b.3#1:on_level, ccss.math.hsa.sse.b.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17868,8 +17837,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.b.3#0:easier, ccss.math.hsa.sse.b.3#0:on_level, ccss.math.hsa.sse.b.3#0:harder, ccss.math.hsa.sse.b.3#1:easier, ccss.math.hsa.sse.b.3#1:on_level, ccss.math.hsa.sse.b.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17896,8 +17864,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.b.3c#0:easier, ccss.math.hsa.sse.b.3c#0:on_level, ccss.math.hsa.sse.b.3c#0:harder, ccss.math.hsa.sse.b.3c#1:easier, ccss.math.hsa.sse.b.3c#1:on_level, ccss.math.hsa.sse.b.3c#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17924,8 +17891,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsa.sse.b.4#0:easier, ccss.math.hsa.sse.b.4#0:on_level, ccss.math.hsa.sse.b.4#0:harder, ccss.math.hsa.sse.b.4#1:easier, ccss.math.hsa.sse.b.4#1:on_level, ccss.math.hsa.sse.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17955,8 +17921,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.a.1#0:easier, ccss.math.hsf.bf.a.1#0:on_level, ccss.math.hsf.bf.a.1#0:harder, ccss.math.hsf.bf.a.1a#0:easier, ccss.math.hsf.bf.a.1a#0:on_level, ccss.math.hsf.bf.a.1a#0:harder +15 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -17983,8 +17948,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.a.1a#0:easier, ccss.math.hsf.bf.a.1a#0:on_level, ccss.math.hsf.bf.a.1a#0:harder, ccss.math.hsf.bf.a.1a#1:easier, ccss.math.hsf.bf.a.1a#1:on_level, ccss.math.hsf.bf.a.1a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18011,8 +17975,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.a.1b#0:easier, ccss.math.hsf.bf.a.1b#0:on_level, ccss.math.hsf.bf.a.1b#0:harder, ccss.math.hsf.bf.a.1b#1:easier, ccss.math.hsf.bf.a.1b#1:on_level, ccss.math.hsf.bf.a.1b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18039,8 +18002,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.a.1c#0:easier, ccss.math.hsf.bf.a.1c#0:on_level, ccss.math.hsf.bf.a.1c#0:harder, ccss.math.hsf.bf.a.1c#1:easier, ccss.math.hsf.bf.a.1c#1:on_level, ccss.math.hsf.bf.a.1c#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18067,8 +18029,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.a.2#0:easier, ccss.math.hsf.bf.a.2#0:on_level, ccss.math.hsf.bf.a.2#0:harder, ccss.math.hsf.bf.a.2#1:easier, ccss.math.hsf.bf.a.2#1:on_level, ccss.math.hsf.bf.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18095,8 +18056,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.3#0:easier, ccss.math.hsf.bf.b.3#0:on_level, ccss.math.hsf.bf.b.3#0:harder, ccss.math.hsf.bf.b.3#1:easier, ccss.math.hsf.bf.b.3#1:on_level, ccss.math.hsf.bf.b.3#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18125,8 +18085,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.4#0:easier, ccss.math.hsf.bf.b.4#0:on_level, ccss.math.hsf.bf.b.4#0:harder, ccss.math.hsf.bf.b.4#1:easier, ccss.math.hsf.bf.b.4#1:on_level, ccss.math.hsf.bf.b.4#1:harder +12 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18153,8 +18112,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.4#0:easier, ccss.math.hsf.bf.b.4#0:on_level, ccss.math.hsf.bf.b.4#0:harder, ccss.math.hsf.bf.b.4#1:easier, ccss.math.hsf.bf.b.4#1:on_level, ccss.math.hsf.bf.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18181,8 +18139,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.4#0:easier, ccss.math.hsf.bf.b.4#0:on_level, ccss.math.hsf.bf.b.4#0:harder, ccss.math.hsf.bf.b.4#1:easier, ccss.math.hsf.bf.b.4#1:on_level, ccss.math.hsf.bf.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18209,8 +18166,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.4c#0:easier, ccss.math.hsf.bf.b.4c#0:on_level, ccss.math.hsf.bf.b.4c#0:harder, ccss.math.hsf.bf.b.4c#1:easier, ccss.math.hsf.bf.b.4c#1:on_level, ccss.math.hsf.bf.b.4c#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18237,8 +18193,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.4d#0:easier, ccss.math.hsf.bf.b.4d#0:on_level, ccss.math.hsf.bf.b.4d#0:harder, ccss.math.hsf.bf.b.4d#1:easier, ccss.math.hsf.bf.b.4d#1:on_level, ccss.math.hsf.bf.b.4d#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18265,8 +18220,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.bf.b.5#0:easier, ccss.math.hsf.bf.b.5#0:on_level, ccss.math.hsf.bf.b.5#0:harder, ccss.math.hsf.bf.b.5#1:easier, ccss.math.hsf.bf.b.5#1:on_level, ccss.math.hsf.bf.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18293,8 +18247,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.a.1#0:easier, ccss.math.hsf.if.a.1#0:on_level, ccss.math.hsf.if.a.1#0:harder, ccss.math.hsf.if.a.1#1:easier, ccss.math.hsf.if.a.1#1:on_level, ccss.math.hsf.if.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18321,8 +18274,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.a.2#0:easier, ccss.math.hsf.if.a.2#0:on_level, ccss.math.hsf.if.a.2#0:harder, ccss.math.hsf.if.a.2#1:easier, ccss.math.hsf.if.a.2#1:on_level, ccss.math.hsf.if.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18349,8 +18301,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.a.3#0:easier, ccss.math.hsf.if.a.3#0:on_level, ccss.math.hsf.if.a.3#0:harder, ccss.math.hsf.if.a.3#1:easier, ccss.math.hsf.if.a.3#1:on_level, ccss.math.hsf.if.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18378,8 +18329,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.b.4#0:easier, ccss.math.hsf.if.b.4#0:on_level, ccss.math.hsf.if.b.4#0:harder, ccss.math.hsf.if.b.4#1:easier, ccss.math.hsf.if.b.4#1:on_level, ccss.math.hsf.if.b.4#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18406,8 +18356,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.b.5#0:easier, ccss.math.hsf.if.b.5#0:on_level, ccss.math.hsf.if.b.5#0:harder, ccss.math.hsf.if.b.5#1:easier, ccss.math.hsf.if.b.5#1:on_level, ccss.math.hsf.if.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18434,8 +18383,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.b.6#0:easier, ccss.math.hsf.if.b.6#0:on_level, ccss.math.hsf.if.b.6#0:harder, ccss.math.hsf.if.b.6#1:easier, ccss.math.hsf.if.b.6#1:on_level, ccss.math.hsf.if.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18467,8 +18415,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.7#0:easier, ccss.math.hsf.if.c.7#0:on_level, ccss.math.hsf.if.c.7#0:harder, ccss.math.hsf.if.c.7#1:easier, ccss.math.hsf.if.c.7#1:on_level, ccss.math.hsf.if.c.7#1:harder +36 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18495,8 +18442,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.7#0:easier, ccss.math.hsf.if.c.7#0:on_level, ccss.math.hsf.if.c.7#0:harder, ccss.math.hsf.if.c.7#1:easier, ccss.math.hsf.if.c.7#1:on_level, ccss.math.hsf.if.c.7#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18524,8 +18470,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.7#0:easier, ccss.math.hsf.if.c.7#0:on_level, ccss.math.hsf.if.c.7#0:harder, ccss.math.hsf.if.c.7#1:easier, ccss.math.hsf.if.c.7#1:on_level, ccss.math.hsf.if.c.7#1:harder +9 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18552,8 +18497,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.7c#0:easier, ccss.math.hsf.if.c.7c#0:on_level, ccss.math.hsf.if.c.7c#0:harder, ccss.math.hsf.if.c.7c#1:easier, ccss.math.hsf.if.c.7c#1:on_level, ccss.math.hsf.if.c.7c#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18580,8 +18524,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.7d#0:easier, ccss.math.hsf.if.c.7d#0:on_level, ccss.math.hsf.if.c.7d#0:harder, ccss.math.hsf.if.c.7d#1:easier, ccss.math.hsf.if.c.7d#1:on_level, ccss.math.hsf.if.c.7d#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18610,8 +18553,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.7#0:easier, ccss.math.hsf.if.c.7#0:on_level, ccss.math.hsf.if.c.7#0:harder, ccss.math.hsf.if.c.7#1:easier, ccss.math.hsf.if.c.7#1:on_level, ccss.math.hsf.if.c.7#1:harder +18 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18639,8 +18581,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.8a#0:easier, ccss.math.hsf.if.c.8a#0:on_level, ccss.math.hsf.if.c.8a#0:harder, ccss.math.hsf.if.c.8a#1:easier, ccss.math.hsf.if.c.8a#1:on_level, ccss.math.hsf.if.c.8a#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18667,8 +18608,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.8a#0:easier, ccss.math.hsf.if.c.8a#0:on_level, ccss.math.hsf.if.c.8a#0:harder, ccss.math.hsf.if.c.8a#1:easier, ccss.math.hsf.if.c.8a#1:on_level, ccss.math.hsf.if.c.8a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18695,8 +18635,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.8b#0:easier, ccss.math.hsf.if.c.8b#0:on_level, ccss.math.hsf.if.c.8b#0:harder, ccss.math.hsf.if.c.8b#1:easier, ccss.math.hsf.if.c.8b#1:on_level, ccss.math.hsf.if.c.8b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18723,8 +18662,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.if.c.9#0:easier, ccss.math.hsf.if.c.9#0:on_level, ccss.math.hsf.if.c.9#0:harder, ccss.math.hsf.if.c.9#1:easier, ccss.math.hsf.if.c.9#1:on_level, ccss.math.hsf.if.c.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18753,8 +18691,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.1#0:easier, ccss.math.hsf.le.a.1#0:on_level, ccss.math.hsf.le.a.1#0:harder, ccss.math.hsf.le.a.1#1:easier, ccss.math.hsf.le.a.1#1:on_level, ccss.math.hsf.le.a.1#1:harder +12 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18781,8 +18718,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.1a#0:easier, ccss.math.hsf.le.a.1a#0:on_level, ccss.math.hsf.le.a.1a#0:harder, ccss.math.hsf.le.a.1a#1:easier, ccss.math.hsf.le.a.1a#1:on_level, ccss.math.hsf.le.a.1a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18810,8 +18746,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.1#0:easier, ccss.math.hsf.le.a.1#0:on_level, ccss.math.hsf.le.a.1#0:harder, ccss.math.hsf.le.a.1#1:easier, ccss.math.hsf.le.a.1#1:on_level, ccss.math.hsf.le.a.1#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18839,8 +18774,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.1#0:easier, ccss.math.hsf.le.a.1#0:on_level, ccss.math.hsf.le.a.1#0:harder, ccss.math.hsf.le.a.1#1:easier, ccss.math.hsf.le.a.1#1:on_level, ccss.math.hsf.le.a.1#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18867,8 +18801,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.2#0:easier, ccss.math.hsf.le.a.2#0:on_level, ccss.math.hsf.le.a.2#0:harder, ccss.math.hsf.le.a.2#1:easier, ccss.math.hsf.le.a.2#1:on_level, ccss.math.hsf.le.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18895,8 +18828,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.3#0:easier, ccss.math.hsf.le.a.3#0:on_level, ccss.math.hsf.le.a.3#0:harder, ccss.math.hsf.le.a.3#1:easier, ccss.math.hsf.le.a.3#1:on_level, ccss.math.hsf.le.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18923,8 +18855,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.a.4#0:easier, ccss.math.hsf.le.a.4#0:on_level, ccss.math.hsf.le.a.4#0:harder, ccss.math.hsf.le.a.4#1:easier, ccss.math.hsf.le.a.4#1:on_level, ccss.math.hsf.le.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18951,8 +18882,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.le.b.5#0:easier, ccss.math.hsf.le.b.5#0:on_level, ccss.math.hsf.le.b.5#0:harder, ccss.math.hsf.le.b.5#1:easier, ccss.math.hsf.le.b.5#1:on_level, ccss.math.hsf.le.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -18979,8 +18909,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.a.1#0:easier, ccss.math.hsf.tf.a.1#0:on_level, ccss.math.hsf.tf.a.1#0:harder, ccss.math.hsf.tf.a.1#1:easier, ccss.math.hsf.tf.a.1#1:on_level, ccss.math.hsf.tf.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19007,8 +18936,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.a.2#0:easier, ccss.math.hsf.tf.a.2#0:on_level, ccss.math.hsf.tf.a.2#0:harder, ccss.math.hsf.tf.a.2#1:easier, ccss.math.hsf.tf.a.2#1:on_level, ccss.math.hsf.tf.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19035,8 +18963,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.a.3#0:easier, ccss.math.hsf.tf.a.3#0:on_level, ccss.math.hsf.tf.a.3#0:harder, ccss.math.hsf.tf.a.3#1:easier, ccss.math.hsf.tf.a.3#1:on_level, ccss.math.hsf.tf.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19063,8 +18990,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.a.4#0:easier, ccss.math.hsf.tf.a.4#0:on_level, ccss.math.hsf.tf.a.4#0:harder, ccss.math.hsf.tf.a.4#1:easier, ccss.math.hsf.tf.a.4#1:on_level, ccss.math.hsf.tf.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19091,8 +19017,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.b.5#0:easier, ccss.math.hsf.tf.b.5#0:on_level, ccss.math.hsf.tf.b.5#0:harder, ccss.math.hsf.tf.b.5#1:easier, ccss.math.hsf.tf.b.5#1:on_level, ccss.math.hsf.tf.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19119,8 +19044,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.b.6#0:easier, ccss.math.hsf.tf.b.6#0:on_level, ccss.math.hsf.tf.b.6#0:harder, ccss.math.hsf.tf.b.6#1:easier, ccss.math.hsf.tf.b.6#1:on_level, ccss.math.hsf.tf.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19147,8 +19071,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.b.7#0:easier, ccss.math.hsf.tf.b.7#0:on_level, ccss.math.hsf.tf.b.7#0:harder, ccss.math.hsf.tf.b.7#1:easier, ccss.math.hsf.tf.b.7#1:on_level, ccss.math.hsf.tf.b.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19175,8 +19098,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.c.8#0:easier, ccss.math.hsf.tf.c.8#0:on_level, ccss.math.hsf.tf.c.8#0:harder, ccss.math.hsf.tf.c.8#1:easier, ccss.math.hsf.tf.c.8#1:on_level, ccss.math.hsf.tf.c.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19203,8 +19125,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsf.tf.c.9#0:easier, ccss.math.hsf.tf.c.9#0:on_level, ccss.math.hsf.tf.c.9#0:harder, ccss.math.hsf.tf.c.9#1:easier, ccss.math.hsf.tf.c.9#1:on_level, ccss.math.hsf.tf.c.9#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19231,8 +19152,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.c.a.1#0:easier, ccss.math.hsg.c.a.1#0:on_level, ccss.math.hsg.c.a.1#0:harder, ccss.math.hsg.c.a.1#1:easier, ccss.math.hsg.c.a.1#1:on_level, ccss.math.hsg.c.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19259,8 +19179,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.c.a.2#0:easier, ccss.math.hsg.c.a.2#0:on_level, ccss.math.hsg.c.a.2#0:harder, ccss.math.hsg.c.a.2#1:easier, ccss.math.hsg.c.a.2#1:on_level, ccss.math.hsg.c.a.2#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19287,8 +19206,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.c.a.3#0:easier, ccss.math.hsg.c.a.3#0:on_level, ccss.math.hsg.c.a.3#0:harder, ccss.math.hsg.c.a.3#1:easier, ccss.math.hsg.c.a.3#1:on_level, ccss.math.hsg.c.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19315,8 +19233,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.c.a.4#0:easier, ccss.math.hsg.c.a.4#0:on_level, ccss.math.hsg.c.a.4#0:harder, ccss.math.hsg.c.a.4#1:easier, ccss.math.hsg.c.a.4#1:on_level, ccss.math.hsg.c.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19343,8 +19260,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.c.b.5#0:easier, ccss.math.hsg.c.b.5#0:on_level, ccss.math.hsg.c.b.5#0:harder, ccss.math.hsg.c.b.5#1:easier, ccss.math.hsg.c.b.5#1:on_level, ccss.math.hsg.c.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19371,8 +19287,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.a.1#0:easier, ccss.math.hsg.co.a.1#0:on_level, ccss.math.hsg.co.a.1#0:harder, ccss.math.hsg.co.a.1#1:easier, ccss.math.hsg.co.a.1#1:on_level, ccss.math.hsg.co.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19399,8 +19314,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.a.2#0:easier, ccss.math.hsg.co.a.2#0:on_level, ccss.math.hsg.co.a.2#0:harder, ccss.math.hsg.co.a.2#1:easier, ccss.math.hsg.co.a.2#1:on_level, ccss.math.hsg.co.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19427,8 +19341,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.a.3#0:easier, ccss.math.hsg.co.a.3#0:on_level, ccss.math.hsg.co.a.3#0:harder, ccss.math.hsg.co.a.3#1:easier, ccss.math.hsg.co.a.3#1:on_level, ccss.math.hsg.co.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19455,8 +19368,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.a.4#0:easier, ccss.math.hsg.co.a.4#0:on_level, ccss.math.hsg.co.a.4#0:harder, ccss.math.hsg.co.a.4#1:easier, ccss.math.hsg.co.a.4#1:on_level, ccss.math.hsg.co.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19483,8 +19395,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.a.5#0:easier, ccss.math.hsg.co.a.5#0:on_level, ccss.math.hsg.co.a.5#0:harder, ccss.math.hsg.co.a.5#1:easier, ccss.math.hsg.co.a.5#1:on_level, ccss.math.hsg.co.a.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19511,8 +19422,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.b.6#0:easier, ccss.math.hsg.co.b.6#0:on_level, ccss.math.hsg.co.b.6#0:harder, ccss.math.hsg.co.b.6#1:easier, ccss.math.hsg.co.b.6#1:on_level, ccss.math.hsg.co.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19539,8 +19449,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.b.7.rigid#0:easier, ccss.math.hsg.co.b.7.rigid#0:on_level, ccss.math.hsg.co.b.7.rigid#0:harder, ccss.math.hsg.co.b.7.rigid#1:easier, ccss.math.hsg.co.b.7.rigid#1:on_level, ccss.math.hsg.co.b.7.rigid#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19567,8 +19476,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.b.8#0:easier, ccss.math.hsg.co.b.8#0:on_level, ccss.math.hsg.co.b.8#0:harder, ccss.math.hsg.co.b.8#1:easier, ccss.math.hsg.co.b.8#1:on_level, ccss.math.hsg.co.b.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19595,8 +19503,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.c.10#0:easier, ccss.math.hsg.co.c.10#0:on_level, ccss.math.hsg.co.c.10#0:harder, ccss.math.hsg.co.c.10#1:easier, ccss.math.hsg.co.c.10#1:on_level, ccss.math.hsg.co.c.10#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19623,8 +19530,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.c.11#0:easier, ccss.math.hsg.co.c.11#0:on_level, ccss.math.hsg.co.c.11#0:harder, ccss.math.hsg.co.c.11#1:easier, ccss.math.hsg.co.c.11#1:on_level, ccss.math.hsg.co.c.11#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19651,8 +19557,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.c.9#0:easier, ccss.math.hsg.co.c.9#0:on_level, ccss.math.hsg.co.c.9#0:harder, ccss.math.hsg.co.c.9#1:easier, ccss.math.hsg.co.c.9#1:on_level, ccss.math.hsg.co.c.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19679,8 +19584,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.d.12#0:easier, ccss.math.hsg.co.d.12#0:on_level, ccss.math.hsg.co.d.12#0:harder, ccss.math.hsg.co.d.12#1:easier, ccss.math.hsg.co.d.12#1:on_level, ccss.math.hsg.co.d.12#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19707,8 +19611,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.co.d.13#0:easier, ccss.math.hsg.co.d.13#0:on_level, ccss.math.hsg.co.d.13#0:harder, ccss.math.hsg.co.d.13#1:easier, ccss.math.hsg.co.d.13#1:on_level, ccss.math.hsg.co.d.13#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19735,8 +19638,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gmd.a.1#0:easier, ccss.math.hsg.gmd.a.1#0:on_level, ccss.math.hsg.gmd.a.1#0:harder, ccss.math.hsg.gmd.a.1#1:easier, ccss.math.hsg.gmd.a.1#1:on_level, ccss.math.hsg.gmd.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19763,8 +19665,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gmd.a.2#0:easier, ccss.math.hsg.gmd.a.2#0:on_level, ccss.math.hsg.gmd.a.2#0:harder, ccss.math.hsg.gmd.a.2#1:easier, ccss.math.hsg.gmd.a.2#1:on_level, ccss.math.hsg.gmd.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19791,8 +19692,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gmd.a.3#0:easier, ccss.math.hsg.gmd.a.3#0:on_level, ccss.math.hsg.gmd.a.3#0:harder, ccss.math.hsg.gmd.a.3#1:easier, ccss.math.hsg.gmd.a.3#1:on_level, ccss.math.hsg.gmd.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19819,8 +19719,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gmd.b.4#0:easier, ccss.math.hsg.gmd.b.4#0:on_level, ccss.math.hsg.gmd.b.4#0:harder, ccss.math.hsg.gmd.b.4#1:easier, ccss.math.hsg.gmd.b.4#1:on_level, ccss.math.hsg.gmd.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19847,8 +19746,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.a.1#0:easier, ccss.math.hsg.gpe.a.1#0:on_level, ccss.math.hsg.gpe.a.1#0:harder, ccss.math.hsg.gpe.a.1#1:easier, ccss.math.hsg.gpe.a.1#1:on_level, ccss.math.hsg.gpe.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19875,8 +19773,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.a.2#0:easier, ccss.math.hsg.gpe.a.2#0:on_level, ccss.math.hsg.gpe.a.2#0:harder, ccss.math.hsg.gpe.a.2#1:easier, ccss.math.hsg.gpe.a.2#1:on_level, ccss.math.hsg.gpe.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19903,8 +19800,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.a.3#0:easier, ccss.math.hsg.gpe.a.3#0:on_level, ccss.math.hsg.gpe.a.3#0:harder, ccss.math.hsg.gpe.a.3#1:easier, ccss.math.hsg.gpe.a.3#1:on_level, ccss.math.hsg.gpe.a.3#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19931,8 +19827,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.b.4#0:easier, ccss.math.hsg.gpe.b.4#0:on_level, ccss.math.hsg.gpe.b.4#0:harder, ccss.math.hsg.gpe.b.4#1:easier, ccss.math.hsg.gpe.b.4#1:on_level, ccss.math.hsg.gpe.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19959,8 +19854,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.b.5#0:easier, ccss.math.hsg.gpe.b.5#0:on_level, ccss.math.hsg.gpe.b.5#0:harder, ccss.math.hsg.gpe.b.5#1:easier, ccss.math.hsg.gpe.b.5#1:on_level, ccss.math.hsg.gpe.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -19987,8 +19881,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.b.6#0:easier, ccss.math.hsg.gpe.b.6#0:on_level, ccss.math.hsg.gpe.b.6#0:harder, ccss.math.hsg.gpe.b.6#1:easier, ccss.math.hsg.gpe.b.6#1:on_level, ccss.math.hsg.gpe.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20015,8 +19908,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.gpe.b.7#0:easier, ccss.math.hsg.gpe.b.7#0:on_level, ccss.math.hsg.gpe.b.7#0:harder, ccss.math.hsg.gpe.b.7#1:easier, ccss.math.hsg.gpe.b.7#1:on_level, ccss.math.hsg.gpe.b.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20043,8 +19935,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.mg.a.1#0:easier, ccss.math.hsg.mg.a.1#0:on_level, ccss.math.hsg.mg.a.1#0:harder, ccss.math.hsg.mg.a.1#1:easier, ccss.math.hsg.mg.a.1#1:on_level, ccss.math.hsg.mg.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20071,8 +19962,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.mg.a.2#0:easier, ccss.math.hsg.mg.a.2#0:on_level, ccss.math.hsg.mg.a.2#0:harder, ccss.math.hsg.mg.a.2#1:easier, ccss.math.hsg.mg.a.2#1:on_level, ccss.math.hsg.mg.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20099,8 +19989,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.mg.a.3#0:easier, ccss.math.hsg.mg.a.3#0:on_level, ccss.math.hsg.mg.a.3#0:harder, ccss.math.hsg.mg.a.3#1:easier, ccss.math.hsg.mg.a.3#1:on_level, ccss.math.hsg.mg.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20128,8 +20017,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.a.1a#0:easier, ccss.math.hsg.srt.a.1a#0:on_level, ccss.math.hsg.srt.a.1a#0:harder, ccss.math.hsg.srt.a.1a#1:easier, ccss.math.hsg.srt.a.1a#1:on_level, ccss.math.hsg.srt.a.1a#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20156,8 +20044,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.a.1a#0:easier, ccss.math.hsg.srt.a.1a#0:on_level, ccss.math.hsg.srt.a.1a#0:harder, ccss.math.hsg.srt.a.1a#1:easier, ccss.math.hsg.srt.a.1a#1:on_level, ccss.math.hsg.srt.a.1a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20184,8 +20071,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.a.1b#0:easier, ccss.math.hsg.srt.a.1b#0:on_level, ccss.math.hsg.srt.a.1b#0:harder, ccss.math.hsg.srt.a.1b#1:easier, ccss.math.hsg.srt.a.1b#1:on_level, ccss.math.hsg.srt.a.1b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20212,8 +20098,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.a.2#0:easier, ccss.math.hsg.srt.a.2#0:on_level, ccss.math.hsg.srt.a.2#0:harder, ccss.math.hsg.srt.a.2#1:easier, ccss.math.hsg.srt.a.2#1:on_level, ccss.math.hsg.srt.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20240,8 +20125,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.a.3#0:easier, ccss.math.hsg.srt.a.3#0:on_level, ccss.math.hsg.srt.a.3#0:harder, ccss.math.hsg.srt.a.3#1:easier, ccss.math.hsg.srt.a.3#1:on_level, ccss.math.hsg.srt.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20268,8 +20152,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.b.4#0:easier, ccss.math.hsg.srt.b.4#0:on_level, ccss.math.hsg.srt.b.4#0:harder, ccss.math.hsg.srt.b.4#1:easier, ccss.math.hsg.srt.b.4#1:on_level, ccss.math.hsg.srt.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20296,8 +20179,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.b.5#0:easier, ccss.math.hsg.srt.b.5#0:on_level, ccss.math.hsg.srt.b.5#0:harder, ccss.math.hsg.srt.b.5#1:easier, ccss.math.hsg.srt.b.5#1:on_level, ccss.math.hsg.srt.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20324,8 +20206,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.c.6#0:easier, ccss.math.hsg.srt.c.6#0:on_level, ccss.math.hsg.srt.c.6#0:harder, ccss.math.hsg.srt.c.6#1:easier, ccss.math.hsg.srt.c.6#1:on_level, ccss.math.hsg.srt.c.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20352,8 +20233,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.c.7#0:easier, ccss.math.hsg.srt.c.7#0:on_level, ccss.math.hsg.srt.c.7#0:harder, ccss.math.hsg.srt.c.7#1:easier, ccss.math.hsg.srt.c.7#1:on_level, ccss.math.hsg.srt.c.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20380,8 +20260,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.c.8#0:easier, ccss.math.hsg.srt.c.8#0:on_level, ccss.math.hsg.srt.c.8#0:harder, ccss.math.hsg.srt.c.8#1:easier, ccss.math.hsg.srt.c.8#1:on_level, ccss.math.hsg.srt.c.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20408,8 +20287,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.d.10#0:easier, ccss.math.hsg.srt.d.10#0:on_level, ccss.math.hsg.srt.d.10#0:harder, ccss.math.hsg.srt.d.10#1:easier, ccss.math.hsg.srt.d.10#1:on_level, ccss.math.hsg.srt.d.10#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20436,8 +20314,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.d.11#0:easier, ccss.math.hsg.srt.d.11#0:on_level, ccss.math.hsg.srt.d.11#0:harder, ccss.math.hsg.srt.d.11#1:easier, ccss.math.hsg.srt.d.11#1:on_level, ccss.math.hsg.srt.d.11#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20464,8 +20341,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsg.srt.d.9#0:easier, ccss.math.hsg.srt.d.9#0:on_level, ccss.math.hsg.srt.d.9#0:harder, ccss.math.hsg.srt.d.9#1:easier, ccss.math.hsg.srt.d.9#1:on_level, ccss.math.hsg.srt.d.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20492,8 +20368,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.a.1#0:easier, ccss.math.hsn.cn.a.1#0:on_level, ccss.math.hsn.cn.a.1#0:harder, ccss.math.hsn.cn.a.1#1:easier, ccss.math.hsn.cn.a.1#1:on_level, ccss.math.hsn.cn.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20520,8 +20395,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.a.2#0:easier, ccss.math.hsn.cn.a.2#0:on_level, ccss.math.hsn.cn.a.2#0:harder, ccss.math.hsn.cn.a.2#1:easier, ccss.math.hsn.cn.a.2#1:on_level, ccss.math.hsn.cn.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20548,8 +20422,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.a.3#0:easier, ccss.math.hsn.cn.a.3#0:on_level, ccss.math.hsn.cn.a.3#0:harder, ccss.math.hsn.cn.a.3#1:easier, ccss.math.hsn.cn.a.3#1:on_level, ccss.math.hsn.cn.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20576,8 +20449,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.b.4#0:easier, ccss.math.hsn.cn.b.4#0:on_level, ccss.math.hsn.cn.b.4#0:harder, ccss.math.hsn.cn.b.4#1:easier, ccss.math.hsn.cn.b.4#1:on_level, ccss.math.hsn.cn.b.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20604,8 +20476,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.b.5#0:easier, ccss.math.hsn.cn.b.5#0:on_level, ccss.math.hsn.cn.b.5#0:harder, ccss.math.hsn.cn.b.5#1:easier, ccss.math.hsn.cn.b.5#1:on_level, ccss.math.hsn.cn.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20632,8 +20503,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.b.6#0:easier, ccss.math.hsn.cn.b.6#0:on_level, ccss.math.hsn.cn.b.6#0:harder, ccss.math.hsn.cn.b.6#1:easier, ccss.math.hsn.cn.b.6#1:on_level, ccss.math.hsn.cn.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20660,8 +20530,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.c.7#0:easier, ccss.math.hsn.cn.c.7#0:on_level, ccss.math.hsn.cn.c.7#0:harder, ccss.math.hsn.cn.c.7#1:easier, ccss.math.hsn.cn.c.7#1:on_level, ccss.math.hsn.cn.c.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20688,8 +20557,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.c.8#0:easier, ccss.math.hsn.cn.c.8#0:on_level, ccss.math.hsn.cn.c.8#0:harder, ccss.math.hsn.cn.c.8#1:easier, ccss.math.hsn.cn.c.8#1:on_level, ccss.math.hsn.cn.c.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20716,8 +20584,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.cn.c.9#0:easier, ccss.math.hsn.cn.c.9#0:on_level, ccss.math.hsn.cn.c.9#0:harder, ccss.math.hsn.cn.c.9#1:easier, ccss.math.hsn.cn.c.9#1:on_level, ccss.math.hsn.cn.c.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20744,8 +20611,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.q.a.1#0:easier, ccss.math.hsn.q.a.1#0:on_level, ccss.math.hsn.q.a.1#0:harder, ccss.math.hsn.q.a.1#1:easier, ccss.math.hsn.q.a.1#1:on_level, ccss.math.hsn.q.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20772,8 +20638,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.q.a.2#0:easier, ccss.math.hsn.q.a.2#0:on_level, ccss.math.hsn.q.a.2#0:harder, ccss.math.hsn.q.a.2#1:easier, ccss.math.hsn.q.a.2#1:on_level, ccss.math.hsn.q.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20800,8 +20665,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.q.a.3#0:easier, ccss.math.hsn.q.a.3#0:on_level, ccss.math.hsn.q.a.3#0:harder, ccss.math.hsn.q.a.3#1:easier, ccss.math.hsn.q.a.3#1:on_level, ccss.math.hsn.q.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20829,8 +20693,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.rn.a.1#0:easier, ccss.math.hsn.rn.a.1#0:on_level, ccss.math.hsn.rn.a.1#0:harder, ccss.math.hsn.rn.a.1.laws#0:easier, ccss.math.hsn.rn.a.1.laws#0:on_level, ccss.math.hsn.rn.a.1.laws#0:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20857,8 +20720,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.rn.a.2#0:easier, ccss.math.hsn.rn.a.2#0:on_level, ccss.math.hsn.rn.a.2#0:harder, ccss.math.hsn.rn.a.2#1:easier, ccss.math.hsn.rn.a.2#1:on_level, ccss.math.hsn.rn.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20885,8 +20747,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.rn.b.3#0:easier, ccss.math.hsn.rn.b.3#0:on_level, ccss.math.hsn.rn.b.3#0:harder, ccss.math.hsn.rn.b.3#1:easier, ccss.math.hsn.rn.b.3#1:on_level, ccss.math.hsn.rn.b.3#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20913,8 +20774,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.a.1#0:easier, ccss.math.hsn.vm.a.1#0:on_level, ccss.math.hsn.vm.a.1#0:harder, ccss.math.hsn.vm.a.1#1:easier, ccss.math.hsn.vm.a.1#1:on_level, ccss.math.hsn.vm.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20941,8 +20801,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.a.2#0:easier, ccss.math.hsn.vm.a.2#0:on_level, ccss.math.hsn.vm.a.2#0:harder, ccss.math.hsn.vm.a.2#1:easier, ccss.math.hsn.vm.a.2#1:on_level, ccss.math.hsn.vm.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20969,8 +20828,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.a.3#0:easier, ccss.math.hsn.vm.a.3#0:on_level, ccss.math.hsn.vm.a.3#0:harder, ccss.math.hsn.vm.a.3#1:easier, ccss.math.hsn.vm.a.3#1:on_level, ccss.math.hsn.vm.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -20999,8 +20857,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.4a#0:easier, ccss.math.hsn.vm.b.4a#0:on_level, ccss.math.hsn.vm.b.4a#0:harder, ccss.math.hsn.vm.b.4a#1:easier, ccss.math.hsn.vm.b.4a#1:on_level, ccss.math.hsn.vm.b.4a#1:harder +12 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21027,8 +20884,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.4a#0:easier, ccss.math.hsn.vm.b.4a#0:on_level, ccss.math.hsn.vm.b.4a#0:harder, ccss.math.hsn.vm.b.4a#1:easier, ccss.math.hsn.vm.b.4a#1:on_level, ccss.math.hsn.vm.b.4a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21055,8 +20911,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.4b#0:easier, ccss.math.hsn.vm.b.4b#0:on_level, ccss.math.hsn.vm.b.4b#0:harder, ccss.math.hsn.vm.b.4b#1:easier, ccss.math.hsn.vm.b.4b#1:on_level, ccss.math.hsn.vm.b.4b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21083,8 +20938,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.4c#0:easier, ccss.math.hsn.vm.b.4c#0:on_level, ccss.math.hsn.vm.b.4c#0:harder, ccss.math.hsn.vm.b.4c#1:easier, ccss.math.hsn.vm.b.4c#1:on_level, ccss.math.hsn.vm.b.4c#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21112,8 +20966,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.5a#0:easier, ccss.math.hsn.vm.b.5a#0:on_level, ccss.math.hsn.vm.b.5a#0:harder, ccss.math.hsn.vm.b.5a#1:easier, ccss.math.hsn.vm.b.5a#1:on_level, ccss.math.hsn.vm.b.5a#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21140,8 +20993,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.5a#0:easier, ccss.math.hsn.vm.b.5a#0:on_level, ccss.math.hsn.vm.b.5a#0:harder, ccss.math.hsn.vm.b.5a#1:easier, ccss.math.hsn.vm.b.5a#1:on_level, ccss.math.hsn.vm.b.5a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21168,8 +21020,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.b.5b#0:easier, ccss.math.hsn.vm.b.5b#0:on_level, ccss.math.hsn.vm.b.5b#0:harder, ccss.math.hsn.vm.b.5b#1:easier, ccss.math.hsn.vm.b.5b#1:on_level, ccss.math.hsn.vm.b.5b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21196,8 +21047,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.10#0:easier, ccss.math.hsn.vm.c.10#0:on_level, ccss.math.hsn.vm.c.10#0:harder, ccss.math.hsn.vm.c.10#1:easier, ccss.math.hsn.vm.c.10#1:on_level, ccss.math.hsn.vm.c.10#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21224,8 +21074,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.11#0:easier, ccss.math.hsn.vm.c.11#0:on_level, ccss.math.hsn.vm.c.11#0:harder, ccss.math.hsn.vm.c.11#1:easier, ccss.math.hsn.vm.c.11#1:on_level, ccss.math.hsn.vm.c.11#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21252,8 +21101,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.12#0:easier, ccss.math.hsn.vm.c.12#0:on_level, ccss.math.hsn.vm.c.12#0:harder, ccss.math.hsn.vm.c.12#1:easier, ccss.math.hsn.vm.c.12#1:on_level, ccss.math.hsn.vm.c.12#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21280,8 +21128,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.6#0:easier, ccss.math.hsn.vm.c.6#0:on_level, ccss.math.hsn.vm.c.6#0:harder, ccss.math.hsn.vm.c.6#1:easier, ccss.math.hsn.vm.c.6#1:on_level, ccss.math.hsn.vm.c.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21308,8 +21155,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.7#0:easier, ccss.math.hsn.vm.c.7#0:on_level, ccss.math.hsn.vm.c.7#0:harder, ccss.math.hsn.vm.c.7#1:easier, ccss.math.hsn.vm.c.7#1:on_level, ccss.math.hsn.vm.c.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21336,8 +21182,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.8#0:easier, ccss.math.hsn.vm.c.8#0:on_level, ccss.math.hsn.vm.c.8#0:harder, ccss.math.hsn.vm.c.8#1:easier, ccss.math.hsn.vm.c.8#1:on_level, ccss.math.hsn.vm.c.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21364,8 +21209,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hsn.vm.c.9#0:easier, ccss.math.hsn.vm.c.9#0:on_level, ccss.math.hsn.vm.c.9#0:harder, ccss.math.hsn.vm.c.9#1:easier, ccss.math.hsn.vm.c.9#1:on_level, ccss.math.hsn.vm.c.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21392,8 +21236,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.a.1#0:easier, ccss.math.hss.cp.a.1#0:on_level, ccss.math.hss.cp.a.1#0:harder, ccss.math.hss.cp.a.1#1:easier, ccss.math.hss.cp.a.1#1:on_level, ccss.math.hss.cp.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21420,8 +21263,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.a.2#0:easier, ccss.math.hss.cp.a.2#0:on_level, ccss.math.hss.cp.a.2#0:harder, ccss.math.hss.cp.a.2#1:easier, ccss.math.hss.cp.a.2#1:on_level, ccss.math.hss.cp.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21448,8 +21290,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.a.3#0:easier, ccss.math.hss.cp.a.3#0:on_level, ccss.math.hss.cp.a.3#0:harder, ccss.math.hss.cp.a.3#1:easier, ccss.math.hss.cp.a.3#1:on_level, ccss.math.hss.cp.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21476,8 +21317,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.a.4#0:easier, ccss.math.hss.cp.a.4#0:on_level, ccss.math.hss.cp.a.4#0:harder, ccss.math.hss.cp.a.4#1:easier, ccss.math.hss.cp.a.4#1:on_level, ccss.math.hss.cp.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21504,8 +21344,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.a.5#0:easier, ccss.math.hss.cp.a.5#0:on_level, ccss.math.hss.cp.a.5#0:harder, ccss.math.hss.cp.a.5#1:easier, ccss.math.hss.cp.a.5#1:on_level, ccss.math.hss.cp.a.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21532,8 +21371,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.b.6#0:easier, ccss.math.hss.cp.b.6#0:on_level, ccss.math.hss.cp.b.6#0:harder, ccss.math.hss.cp.b.6#1:easier, ccss.math.hss.cp.b.6#1:on_level, ccss.math.hss.cp.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21560,8 +21398,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.b.7#0:easier, ccss.math.hss.cp.b.7#0:on_level, ccss.math.hss.cp.b.7#0:harder, ccss.math.hss.cp.b.7#1:easier, ccss.math.hss.cp.b.7#1:on_level, ccss.math.hss.cp.b.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21588,8 +21425,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.b.8#0:easier, ccss.math.hss.cp.b.8#0:on_level, ccss.math.hss.cp.b.8#0:harder, ccss.math.hss.cp.b.8#1:easier, ccss.math.hss.cp.b.8#1:on_level, ccss.math.hss.cp.b.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21616,8 +21452,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.cp.b.9#0:easier, ccss.math.hss.cp.b.9#0:on_level, ccss.math.hss.cp.b.9#0:harder, ccss.math.hss.cp.b.9#1:easier, ccss.math.hss.cp.b.9#1:on_level, ccss.math.hss.cp.b.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21644,8 +21479,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.ic.a.1#0:easier, ccss.math.hss.ic.a.1#0:on_level, ccss.math.hss.ic.a.1#0:harder, ccss.math.hss.ic.a.1#1:easier, ccss.math.hss.ic.a.1#1:on_level, ccss.math.hss.ic.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21672,8 +21506,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.ic.a.2#0:easier, ccss.math.hss.ic.a.2#0:on_level, ccss.math.hss.ic.a.2#0:harder, ccss.math.hss.ic.a.2#1:easier, ccss.math.hss.ic.a.2#1:on_level, ccss.math.hss.ic.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21700,8 +21533,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.ic.b.3#0:easier, ccss.math.hss.ic.b.3#0:on_level, ccss.math.hss.ic.b.3#0:harder, ccss.math.hss.ic.b.3#1:easier, ccss.math.hss.ic.b.3#1:on_level, ccss.math.hss.ic.b.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21729,8 +21561,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.ic.b.4#0:easier, ccss.math.hss.ic.b.4#0:on_level, ccss.math.hss.ic.b.4#0:harder, ccss.math.hss.ic.b.4#1:easier, ccss.math.hss.ic.b.4#1:on_level, ccss.math.hss.ic.b.4#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21757,8 +21588,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.ic.b.5#0:easier, ccss.math.hss.ic.b.5#0:on_level, ccss.math.hss.ic.b.5#0:harder, ccss.math.hss.ic.b.5#1:easier, ccss.math.hss.ic.b.5#1:on_level, ccss.math.hss.ic.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21785,8 +21615,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.ic.b.6#0:easier, ccss.math.hss.ic.b.6#0:on_level, ccss.math.hss.ic.b.6#0:harder, ccss.math.hss.ic.b.6#1:easier, ccss.math.hss.ic.b.6#1:on_level, ccss.math.hss.ic.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21813,8 +21642,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.a.1#0:easier, ccss.math.hss.id.a.1#0:on_level, ccss.math.hss.id.a.1#0:harder, ccss.math.hss.id.a.1#1:easier, ccss.math.hss.id.a.1#1:on_level, ccss.math.hss.id.a.1#1:harder +3 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21841,8 +21669,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.a.2#0:easier, ccss.math.hss.id.a.2#0:on_level, ccss.math.hss.id.a.2#0:harder, ccss.math.hss.id.a.2#1:easier, ccss.math.hss.id.a.2#1:on_level, ccss.math.hss.id.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21869,8 +21696,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.a.3#0:easier, ccss.math.hss.id.a.3#0:on_level, ccss.math.hss.id.a.3#0:harder, ccss.math.hss.id.a.3#1:easier, ccss.math.hss.id.a.3#1:on_level, ccss.math.hss.id.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21897,8 +21723,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.a.4#0:easier, ccss.math.hss.id.a.4#0:on_level, ccss.math.hss.id.a.4#0:harder, ccss.math.hss.id.a.4#1:easier, ccss.math.hss.id.a.4#1:on_level, ccss.math.hss.id.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21925,8 +21750,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.b.5#0:easier, ccss.math.hss.id.b.5#0:on_level, ccss.math.hss.id.b.5#0:harder, ccss.math.hss.id.b.5#1:easier, ccss.math.hss.id.b.5#1:on_level, ccss.math.hss.id.b.5#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21955,8 +21779,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.b.6a#0:easier, ccss.math.hss.id.b.6a#0:on_level, ccss.math.hss.id.b.6a#0:harder, ccss.math.hss.id.b.6a#1:easier, ccss.math.hss.id.b.6a#1:on_level, ccss.math.hss.id.b.6a#1:harder +12 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -21983,8 +21806,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.b.6a#0:easier, ccss.math.hss.id.b.6a#0:on_level, ccss.math.hss.id.b.6a#0:harder, ccss.math.hss.id.b.6a#1:easier, ccss.math.hss.id.b.6a#1:on_level, ccss.math.hss.id.b.6a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22011,8 +21833,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.b.6b#0:easier, ccss.math.hss.id.b.6b#0:on_level, ccss.math.hss.id.b.6b#0:harder, ccss.math.hss.id.b.6b#1:easier, ccss.math.hss.id.b.6b#1:on_level, ccss.math.hss.id.b.6b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22039,8 +21860,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.b.6c#0:easier, ccss.math.hss.id.b.6c#0:on_level, ccss.math.hss.id.b.6c#0:harder, ccss.math.hss.id.b.6c#1:easier, ccss.math.hss.id.b.6c#1:on_level, ccss.math.hss.id.b.6c#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22067,8 +21887,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.c.7#0:easier, ccss.math.hss.id.c.7#0:on_level, ccss.math.hss.id.c.7#0:harder, ccss.math.hss.id.c.7#1:easier, ccss.math.hss.id.c.7#1:on_level, ccss.math.hss.id.c.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22095,8 +21914,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.c.8#0:easier, ccss.math.hss.id.c.8#0:on_level, ccss.math.hss.id.c.8#0:harder, ccss.math.hss.id.c.8#1:easier, ccss.math.hss.id.c.8#1:on_level, ccss.math.hss.id.c.8#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22123,8 +21941,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.id.c.9#0:easier, ccss.math.hss.id.c.9#0:on_level, ccss.math.hss.id.c.9#0:harder, ccss.math.hss.id.c.9#1:easier, ccss.math.hss.id.c.9#1:on_level, ccss.math.hss.id.c.9#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22151,8 +21968,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.a.1#0:easier, ccss.math.hss.md.a.1#0:on_level, ccss.math.hss.md.a.1#0:harder, ccss.math.hss.md.a.1#1:easier, ccss.math.hss.md.a.1#1:on_level, ccss.math.hss.md.a.1#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22179,8 +21995,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.a.2#0:easier, ccss.math.hss.md.a.2#0:on_level, ccss.math.hss.md.a.2#0:harder, ccss.math.hss.md.a.2#1:easier, ccss.math.hss.md.a.2#1:on_level, ccss.math.hss.md.a.2#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22207,8 +22022,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.a.3#0:easier, ccss.math.hss.md.a.3#0:on_level, ccss.math.hss.md.a.3#0:harder, ccss.math.hss.md.a.3#1:easier, ccss.math.hss.md.a.3#1:on_level, ccss.math.hss.md.a.3#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22235,8 +22049,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.a.4#0:easier, ccss.math.hss.md.a.4#0:on_level, ccss.math.hss.md.a.4#0:harder, ccss.math.hss.md.a.4#1:easier, ccss.math.hss.md.a.4#1:on_level, ccss.math.hss.md.a.4#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22264,8 +22077,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.b.5a#0:easier, ccss.math.hss.md.b.5a#0:on_level, ccss.math.hss.md.b.5a#0:harder, ccss.math.hss.md.b.5a#1:easier, ccss.math.hss.md.b.5a#1:on_level, ccss.math.hss.md.b.5a#1:harder +6 more"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22292,8 +22104,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.b.5a#0:easier, ccss.math.hss.md.b.5a#0:on_level, ccss.math.hss.md.b.5a#0:harder, ccss.math.hss.md.b.5a#1:easier, ccss.math.hss.md.b.5a#1:on_level, ccss.math.hss.md.b.5a#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22320,8 +22131,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.b.5b#0:easier, ccss.math.hss.md.b.5b#0:on_level, ccss.math.hss.md.b.5b#0:harder, ccss.math.hss.md.b.5b#1:easier, ccss.math.hss.md.b.5b#1:on_level, ccss.math.hss.md.b.5b#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22348,8 +22158,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.b.6#0:easier, ccss.math.hss.md.b.6#0:on_level, ccss.math.hss.md.b.6#0:harder, ccss.math.hss.md.b.6#1:easier, ccss.math.hss.md.b.6#1:on_level, ccss.math.hss.md.b.6#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22376,8 +22185,7 @@
           ]
         },
         "items": {
-          "complete": false,
-          "reason": "missing items: ccss.math.hss.md.b.7#0:easier, ccss.math.hss.md.b.7#0:on_level, ccss.math.hss.md.b.7#0:harder, ccss.math.hss.md.b.7#1:easier, ccss.math.hss.md.b.7#1:on_level, ccss.math.hss.md.b.7#1:harder"
+          "complete": true
         },
         "lesson": {
           "complete": false,
@@ -22394,20 +22202,21 @@
       "subDomain": "ap-statistics",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.compare-with-boxplots"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22420,20 +22229,21 @@
       "subDomain": "ap-statistics",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.conditional-probability"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22446,20 +22256,21 @@
       "subDomain": "ap-statistics",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.describe-distributions"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22472,20 +22283,21 @@
       "subDomain": "ap-statistics",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.design-random-samples"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22498,20 +22310,21 @@
       "subDomain": "ap-statistics",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.discrete-random-variables"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22524,20 +22337,21 @@
       "subDomain": "ap-statistics",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.fit-regression-line"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22550,20 +22364,21 @@
       "subDomain": "calculus",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.basic-derivative-rules"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22576,20 +22391,21 @@
       "subDomain": "calculus",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.classify-discontinuities"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22602,20 +22418,21 @@
       "subDomain": "calculus",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.derivative-as-limit"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22628,20 +22445,21 @@
       "subDomain": "calculus",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.estimate-limits"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22654,20 +22472,21 @@
       "subDomain": "calculus",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.product-quotient-chain"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22680,20 +22499,21 @@
       "subDomain": "calculus",
       "grade": "11",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.11.tangent-line-equation"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22706,20 +22526,21 @@
       "subDomain": "ap-statistics",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.chi-square-association"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22732,20 +22553,21 @@
       "subDomain": "ap-statistics",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.construct-confidence-intervals"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22758,20 +22580,21 @@
       "subDomain": "ap-statistics",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.errors-and-power"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22784,20 +22607,21 @@
       "subDomain": "ap-statistics",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.run-significance-tests"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22810,20 +22634,21 @@
       "subDomain": "ap-statistics",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.sampling-distributions-clt"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22836,20 +22661,21 @@
       "subDomain": "ap-statistics",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.two-sample-inference"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22862,20 +22688,21 @@
       "subDomain": "calculus",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.evaluate-definite-integrals"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22888,20 +22715,21 @@
       "subDomain": "calculus",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.first-derivative-test"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22914,20 +22742,21 @@
       "subDomain": "calculus",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.motion-derivatives"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22940,20 +22769,21 @@
       "subDomain": "calculus",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.riemann-sum-estimates"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22966,20 +22796,21 @@
       "subDomain": "calculus",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.solve-optimization"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -22992,20 +22823,21 @@
       "subDomain": "calculus",
       "grade": "12",
       "excludedApproved": false,
-      "excludedProposed": true,
+      "excludedProposed": false,
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.math.12.write-antiderivatives"
+          ]
         },
         "items": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true

@@ -1,3 +1,27 @@
+{"passage":"Differentiate one term at a time: I can find the slope rule of a polynomial or a sine-and-cosine sum by working with its terms.","aliases":["aivo.math.11.basic-derivative-rules"]}
+{"passage":"Diagnose a break in a graph: I can read a break in a curve and tell what would have to change to join the pieces.","aliases":["aivo.math.11.classify-discontinuities"]}
+{"passage":"Compare groups from aligned box plots: I can use the middle halves of two box plots to decide which group tends higher and which group varies more.","aliases":["aivo.math.11.compare-with-boxplots"]}
+{"passage":"Choose the group a chance is based on: I can trace the group named in a probability question and show how reversing that condition changes the calculation.","aliases":["aivo.math.11.conditional-probability"]}
+{"passage":"Find a rate at one input: I can shrink the gap between two inputs and use the resulting slopes to estimate the slope at one point.","aliases":["aivo.math.11.derivative-as-limit"]}
+{"passage":"Read a data display as a whole: I can back up a claim about what is typical or unusual by tracing the pattern in a graph.","aliases":["aivo.math.11.describe-distributions"]}
+{"passage":"Build a fair selection or assignment plan: I can set up a fair draw for a survey or experiment and show what that draw lets me claim.","aliases":["aivo.math.11.design-random-samples"]}
+{"passage":"Find a chance model’s typical result and spread: I can use the chances of possible outcomes to predict a long-run average and describe how far results tend to vary.","aliases":["aivo.math.11.discrete-random-variables"]}
+{"passage":"Read what nearby values approach: I can tell whether the two sides of a graph are heading to the same height.","aliases":["aivo.math.11.estimate-limits"]}
+{"passage":"Fit and explain a least-squares model: I can fit a trend line from paired records and show what its numbers tell me about the measured relationship.","aliases":["aivo.math.11.fit-regression-line"]}
+{"passage":"Differentiate linked function rules: I can choose a derivative rule by looking at how the parts of a formula fit together.","aliases":["aivo.math.11.product-quotient-chain"]}
+{"passage":"Build a tangent line: I can pin a straight line to a point on a curve and give it the curve's slope there.","aliases":["aivo.math.11.tangent-line-equation"]}
+{"passage":"Test for a link between two categories: I can compare the counts in a table with what I would expect if the two labels were unrelated.","aliases":["aivo.math.12.chi-square-association"]}
+{"passage":"Put an uncertainty range around an estimate: I can give a plausible range for a population value and show how the sample supports it.","aliases":["aivo.math.12.construct-confidence-intervals"]}
+{"passage":"Track wrong decisions and chances to detect a change: I can match each test mistake to what is really true and decide how a change in the test plan affects what it can detect.","aliases":["aivo.math.12.errors-and-power"]}
+{"passage":"Compute net accumulation over an interval: I can use two values of an antiderivative to find what builds up across an interval.","aliases":["aivo.math.12.evaluate-definite-integrals"]}
+{"passage":"Find turns from slope signs: I can follow the signs of a slope rule to find where a curve turns or keeps going.","aliases":["aivo.math.12.first-derivative-test"]}
+{"passage":"Read direction and acceleration: I can turn a position rule into separate rules for how I am moving and how that motion changes.","aliases":["aivo.math.12.motion-derivatives"]}
+{"passage":"Estimate area with rectangle strips: I can make several area estimates by moving the height marker within each rectangle strip.","aliases":["aivo.math.12.riemann-sum-estimates"]}
+{"passage":"Check a population claim against sample evidence: I can judge whether a sample result would be hard to get by chance if the starting claim held.","aliases":["aivo.math.12.run-significance-tests"]}
+{"passage":"Predict what repeated samples would show: I can tell how averages or shares would vary across fresh samples and decide when a bell-shaped model is useful.","aliases":["aivo.math.12.sampling-distributions-clt"]}
+{"passage":"Choose the best feasible design: I can turn a design choice into a function and check where it gives the best allowed result.","aliases":["aivo.math.12.solve-optimization"]}
+{"passage":"Estimate or test a gap between independent groups: I can use separate samples to check how much two groups might differ while allowing for chance variation.","aliases":["aivo.math.12.two-sample-inference"]}
+{"passage":"Undo a slope rule: I can recover a family of curves that all have the same slope rule.","aliases":["aivo.math.12.write-antiderivatives"]}
 {"passage":"Add, subtract, and multiply polynomials: I can add, subtract, and multiply polynomials and explain that polynomials are closed under these operations.","aliases":["ccss.math.hsa.apr.a.1"]}
 {"passage":"Connect a polynomial value with a remainder: I can use the value of a polynomial at one input to test a proposed linear factor.","aliases":["ccss.math.hsa.apr.b.2"]}
 {"passage":"Identify zeros of polynomials and graph them: I can identify the zeros of a polynomial when it is factored and use them to sketch the graph.","aliases":["ccss.math.hsa.apr.b.3"]}

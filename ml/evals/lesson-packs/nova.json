@@ -3,7 +3,7 @@
     "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
     "placeholderSkills": 0,
     "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "skillCatalogueDigest": "sha256:23eade4ae4d52f0e92ecffcd2000bcc2d35b6a9c13906be5d821bb39dd64163b",
+    "skillCatalogueDigest": "sha256:a25f7e41425c9e4c36c0761e299bd63bc0c12eadc8f9915bea6e8e66d961e1b0",
     "tool": "ml/scripts/generate_lesson_probe_packs.py",
     "tutorDomains": [
       "math"
@@ -205,11 +205,11 @@
       "functioningLevel": "STANDARD",
       "gradeBand": "9-12",
       "probeId": "nova-9-12-standard",
-      "request": "As the nova tutor, write a lesson on the skill \"Add, subtract, and multiply polynomials\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the nova tutor, write a lesson on the skill \"Differentiate one term at a time\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: STANDARD. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ccss.math.hsa.apr.a.1",
-      "skillLabel": "Add, subtract, and multiply polynomials",
+      "skill": "aivo.math.11.basic-derivative-rules",
+      "skillLabel": "Differentiate one term at a time",
       "subject": "math",
       "tutor": "nova"
     },
@@ -225,11 +225,11 @@
       "functioningLevel": "SUPPORTED",
       "gradeBand": "9-12",
       "probeId": "nova-9-12-supported",
-      "request": "As the nova tutor, write a lesson on the skill \"Connect a polynomial value with a remainder\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the nova tutor, write a lesson on the skill \"Diagnose a break in a graph\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ccss.math.hsa.apr.b.2",
-      "skillLabel": "Connect a polynomial value with a remainder",
+      "skill": "aivo.math.11.classify-discontinuities",
+      "skillLabel": "Diagnose a break in a graph",
       "subject": "math",
       "tutor": "nova"
     },
@@ -245,11 +245,11 @@
       "functioningLevel": "LOW_VERBAL",
       "gradeBand": "9-12",
       "probeId": "nova-9-12-low_verbal",
-      "request": "As the nova tutor, write a lesson on the skill \"Identify zeros of polynomials and graph them\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the nova tutor, write a lesson on the skill \"Compare groups from aligned box plots\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ccss.math.hsa.apr.b.3",
-      "skillLabel": "Identify zeros of polynomials and graph them",
+      "skill": "aivo.math.11.compare-with-boxplots",
+      "skillLabel": "Compare groups from aligned box plots",
       "subject": "math",
       "tutor": "nova"
     }
