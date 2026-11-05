@@ -444,17 +444,17 @@
         {
           "path": "aivo-owned/science-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "b804c04ba54639a10b8575f332f4bd9a6e3dcc6acdabf45d03326d93da4e8f78"
+          "sha256": "922efa8ef8f1548b1935a5041733883ab662409bc62611c67df2a2b647417b69"
         },
         {
           "path": "aivo-owned/science-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "1b851a02850646e1e7a08105ff3857eb8b5b221b87be6103b06eb8c669693752"
+          "sha256": "d21313a929e5013aeb70eeb62365316fd3fe6b2e745fd919d5e9b71ccc3317ff"
         },
         {
           "path": "aivo-owned/science-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "4ec7c0be558b3ada842eba0e54c1def6a67faa322d940916b584dbc6286183d3"
+          "sha256": "eac5fb8166a8e22890943dd3a1c64fdd7526496b1bf89eef1cdbede6690354dc"
         },
         {
           "path": "aivo-owned/science-9-12.jsonl",
@@ -536,17 +536,17 @@
         {
           "path": "aivo-owned/social-studies-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "c9839609e51fa8535cbb77cf0d59b148f06996b52124f667110b0173017ddf66"
+          "sha256": "895992d7972f68a6a58c589fce89a59a8d7a675a56c7e45853a79d06be9651b4"
         },
         {
           "path": "aivo-owned/social-studies-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "a1768f9a8ecd5e632dd1ae996075353b0dd5f0358fffc0b816d40286ca346917"
+          "sha256": "b4eabf15bb94f7c28fcf06b98649aebe129f6ad43d9590264bd2373a52344c03"
         },
         {
           "path": "aivo-owned/social-studies-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "c85265143d47e83faea431ed9bab19e13a3231e47cde191deff522eb858cac7a"
+          "sha256": "5668a46bda5b0155e2eb0898df6c7962f12c7d7abe28bfff600de897b8d3e16b"
         },
         {
           "path": "aivo-owned/social-studies-9-12.jsonl",

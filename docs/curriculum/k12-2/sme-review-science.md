@@ -27,7 +27,7 @@ Science-specific framing carried through every section:
 
 Scope: the 45 science universe entries with grade K, 1 or 2. 12 existing
 skills completed (annotation fields only) in the attested
-`ngss-k2-physical-science` graph; 33 new draft skills (21 NGSS-coded, 12
+`ngss-k2-physical-science` graph; 34 new draft skills (22 NGSS-coded, 12
 Aivo-native science-practices) in the new expansion graph
 `k12w1-science-k-8` (`packages/skill-graphs/src/seeds/k12w1-science-k-8.ts`).
 
@@ -38,8 +38,8 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `ngss.K-PS2-1` | `u.science.ngss.k-ps2-1` | K-PS2-1 | K | physical-science | (none, EP) | sets up gentle-vs-strong push test; marks where object went each time | strand opener |
-| `ngss.K-PS2-2` | `u.science.ngss.k-ps2-2` | K-PS2-2 | K | physical-science | K-PS2-1 | points/sorts/says sped up, slowed, or turned; yes/no on whether design did what plan said | |
+| `ngss.K-PS2-1` | `u.science.ngss.k-ps2-1` | K-PS2-1 | K | physical-science | (none, EP) | sets up gentle-vs-strong push test; marks where object stopped after gentle vs strong pull and compares distances | strand opener; post-review fix: evidence trimmed to the attested strength-only description |
+| `ngss.K-PS2-2` | `u.science.ngss.k-ps2-2` | K-PS2-2 | K | physical-science | K-PS2-1 | pushes/pulls object so it moves a different way; marks the new direction against the one wanted | scope_conflict: analyze-data/speed remainder split to draft `ngss.K-PS2-2.analyze` (both list the entry) |
 | `ngss.K-PS3-1` | `u.science.ngss.k-ps3-1` | K-PS3-1 | K | physical-science | (none, EP) | compares matched sun/shade spots by touch or thermometer; sorts sunny/shady cards by warmth | strand opener |
 | `ngss.K-PS3-2` | `u.science.ngss.k-ps3-2` | K-PS3-2 | K | physical-science | K-PS3-1 | builds cover keeping spot cooler; shows cooler by touch/pictures/thermometer | |
 | `ngss.1-PS4-1` | `u.science.ngss.1-ps4-1` | 1-PS4-1 | 1 | physical-science | (none, EP) | makes sound and points to shaking part; sound moves rice on drumhead, stops when shaking stops | strand opener |
@@ -68,6 +68,7 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 | `ngss.K-2-ETS1-1` | `u.science.ngss.k-2-ets1-1` | K-2-ETS1-1 | K | engineering-in-science | (none, EP) | points to/draws/tells the problem; asks or gathers one fact first | band_scope_sequence_pending; strand opener |
 | `ngss.K-2-ETS1-2` | `u.science.ngss.k-2-ets1-2` | K-2-ETS1-2 | K | engineering-in-science | K-2-ETS1-1 | sketches/builds solution model; points to shape part doing the job | band_scope_sequence_pending |
 | `ngss.K-2-ETS1-3` | `u.science.ngss.k-2-ets1-3` | K-2-ETS1-3 | K | engineering-in-science | K-2-ETS1-2 | chart of two objects' test results; one strength and weakness each | band_scope_sequence_pending |
+| `ngss.K-PS2-2.analyze` | `u.science.ngss.k-ps2-2` | K-PS2-2 | K | physical-science | k.point-to-evidence | points/sorts/says sped up, slowed, or turned; yes/no on whether design did what plan said, and what to change | scope_conflict variant of attested `ngss.K-PS2-2` (both list the entry); true prereq attested K-PS2-2 (in-graph practice prereq used) |
 | `aivo.science.1.chart-change-over-time` | `...science-practices.1.chart-change-over-time` | — | 1 | science-practices | k.record-two-features | two-column changed/stayed chart from two observations; points to one of each | aivoScope |
 | `aivo.science.1.measure-nonstandard-units` | `...science-practices.1.measure-nonstandard-units` | — | 1 | science-practices | k.measure-with-cubes | measures with same-size units, records; repeats to check, fixes gaps/overlaps | aivoScope |
 | `aivo.science.1.model-a-real-thing` | `...science-practices.1.model-a-real-thing` | — | 1 | science-practices | k.record-two-features | builds/draws model (classroom map); points model part → real thing | aivoScope |
@@ -166,7 +167,7 @@ PEs, 4 Aivo-native practices) in `k12w1-science-k-8`.
 
 Scope: the 35 science universe entries with grade 4 or 5. 4 existing
 skills completed (annotation fields only) in the attested
-`ngss-science-3-8` graph; 31 new draft skills (23 NGSS-coded, 8
+`ngss-science-3-8` graph; 32 new draft skills (24 NGSS-coded, 8
 Aivo-native practices) in `k12w1-science-k-8`.
 
 ### Skills completed in existing (attested) graphs — annotation fields only
@@ -174,9 +175,9 @@ Aivo-native practices) in `k12w1-science-k-8`.
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
 | `ngss.4-PS3-1` | `u.science.ngss.4-ps3-1` | 4-PS3-1 | 4 | physical-science | 3-PS2-1 | faster ball moves target farther = more energy; compares two collisions with evidence | |
-| `ngss.4-ESS2-1` | `u.science.ngss.4-ess2-1` | 4-ESS2-1 | 4 | earth-space-science | (none, EP) | stream-table test of water/ice/wind/roots; before-after amounts matched to cause | graph_local_entry_point (K-2 earth grounding in `k12w1-science-k-8`) |
+| `ngss.4-ESS2-1` | `u.science.ngss.4-ess2-1` | 4-ESS2-1 | 4 | earth-space-science | (none, EP) | weathering tests (freeze-thaw, jar shaking, acid drip) on rock samples; before-after size/mass/surface matched to cause | graph_local_entry_point (K-2 earth grounding in `k12w1-science-k-8`); scope_conflict: erosion-rate remainder split to draft `ngss.4-ESS2-1.erosion` (both list the entry) |
 | `ngss.5-PS1-1` | `u.science.ngss.5-ps1-1` | 5-PS1-1 | 5 | physical-science | (none, EP) | dot/bead particle model for smell, dissolving, balloon; locates 'invisible' matter | graph_local_entry_point (K-2 matter grounding in attested `ngss-k2-physical-science`) |
-| `ngss.5-ESS1-1` | `u.science.ngss.5-ess1-1` | 5-ESS1-1 | 5 | earth-space-science | (none, EP) | sun-closest claim with near/far flashlight comparison; orders star cards distance→brightness | graph_local_entry_point (grade-1 sky grounding in `k12w1-science-k-8`) |
+| `ngss.5-ESS1-1` | `u.science.ngss.5-ess1-1` | 5-ESS1-1 | 5 | earth-space-science | (none, EP) | sun-closest claim with near/far identical-flashlight comparison; sun outshines farther stars that may emit more light | graph_local_entry_point (grade-1 sky grounding in `k12w1-science-k-8`); sme_accuracy (see post-review fixes: no monotonic distance→brightness rule across different stars) |
 
 ### New draft skills — expansion graph `k12w1-science-k-8`
 
@@ -195,6 +196,7 @@ Aivo-native practices) in `k12w1-science-k-8`.
 | `ngss.4-LS1-1` | `u.science.ngss.4-ls1-1` | 4-LS1-1 | 4 | life-science | 1-LS1-1 | structures matched to survival/growth/behavior/reproduction jobs; claim + evidence for one | |
 | `ngss.4-LS1-2` | `u.science.ngss.4-ls1-2` | 4-LS1-2 | 4 | life-science | 4-LS1-1 | stimulus→sense organ→brain→response model; compares reflex vs remembered choice | |
 | `ngss.4-ESS1-1` | `u.science.ngss.4-ess1-1` | 4-ESS1-1 | 4 | earth-space-science | 3-LS4-1 | orders rock layers oldest→newest; fossil-in-layer as landscape evidence | |
+| `ngss.4-ESS2-1.erosion` | `u.science.ngss.4-ess2-1` | 4-ESS2-1 | 4 | earth-space-science | 2-ESS2-1 | stream-table erosion-rate test; amount moved under different conditions matched to cause | scope_conflict variant of attested `ngss.4-ESS2-1` (both list the entry) |
 | `ngss.4-ESS2-2` | `u.science.ngss.4-ess2-2` | 4-ESS2-2 | 4 | earth-space-science | 2-ESS2-2 | marks clusters of mountains/volcanoes/quake zones; describes one pattern | |
 | `ngss.4-ESS3-1` | `u.science.ngss.4-ess3-1` | 4-ESS3-1 | 4 | earth-space-science | 4-PS3-2 | research chart: source, renewable?, one environmental effect; cites sources | |
 | `ngss.4-ESS3-2` | `u.science.ngss.4-ess3-2` | 4-ESS3-2 | 4 | earth-space-science | 3-ESS3-1, 3-5-ETS1-2 | 2+ hazard-impact-reduction solutions; compared on shared criteria | |
@@ -238,7 +240,7 @@ physical-science (19) universe entries, plus the six MS entries matched
 to existing skills across all sub-domains. **Every MS-coded row below
 carries `band_scope_sequence_pending`** (band-start placement at grade
 6). 6 existing skills completed (annotation fields only) in the attested
-`ngss-science-3-8` graph; 24 new draft skills in `k12w1-science-k-8`.
+`ngss-science-3-8` graph; 25 new draft skills in `k12w1-science-k-8`.
 
 ### Skills completed in existing (attested) graphs — annotation fields only
 
@@ -250,11 +252,11 @@ pending band scope-and-sequence decision.
 
 | skill id | universe entries | code | gradeBand | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `ngss.MS-PS1-1.g6` | `u.science.ngss.ms-ps1-1` | MS-PS1-1 | 6 | physical-science | 5-PS1-1 | ball-and-stick models of simple molecules; molecule vs extended structure | band_scope_sequence_pending |
+| `ngss.MS-PS1-1.g6` | `u.science.ngss.ms-ps1-1` | MS-PS1-1 | 6 | physical-science | 5-PS1-1 | ball-and-stick models of simple molecules; names kind and count of each atom in the model | band_scope_sequence_pending; scope_conflict: extended-structures remainder split to draft `ngss.MS-PS1-1.g6.extended` (both list the entry) |
 | `ngss.MS-LS1-1.g6` | `u.science.ngss.ms-ls1-1` | MS-LS1-1 | 6 | life-science | 3-LS1-1 | records cells on slides/micrographs; argues all living things have cells | band_scope_sequence_pending |
 | `ngss.MS-PS2-2.g7` | `u.science.ngss.ms-ps2-2` | MS-PS2-2 | 7 | physical-science | 4-PS3-1 | force/mass cart investigation with controls; motion change depends on force and mass | band_scope_sequence_pending; gradeBand 7 vs universe grade 6 |
 | `ngss.MS-LS2-4.g7` | `u.science.ngss.ms-ls2-4` | MS-LS2-4 | 7 | life-science | (none, EP) | argument from before/after ecosystem data; separates evidence from reasoning | band_scope_sequence_pending; gradeBand 7 vs universe grade 6; graph_local_entry_point (elementary ecosystems grounding in `k12w1-science-k-8`) |
-| `ngss.MS-ESS1-1.g8` | `u.science.ngss.ms-ess1-1` | MS-ESS1-1 | 8 | earth-space-science | 5-ESS1-1 | lamp-and-globe moon-phase cycle; eclipse alignments and tilted-orbit seasons | band_scope_sequence_pending; gradeBand 8 vs universe grade 6 |
+| `ngss.MS-ESS1-1.g8` | `u.science.ngss.ms-ess1-1` | MS-ESS1-1 | 8 | earth-space-science | 5-ESS1-1 | lamp-and-globe moon-phase cycle; eclipses from the Moon's tilted orbit, seasons from the tilt of Earth's rotation axis relative to its orbital plane | band_scope_sequence_pending; gradeBand 8 vs universe grade 6; post-review fix: seasons no longer attributed to Earth's "tilted orbit" |
 | `ngss.MS-PS3-1.g8` | `u.science.ngss.ms-ps3-1` | MS-PS3-1 | 8 | physical-science | MS-PS2-2.g7 | KE-vs-mass and KE-vs-speed graphs; proportional to mass, faster with speed | band_scope_sequence_pending; gradeBand 8 vs universe grade 6 |
 
 ### New draft skills — expansion graph `k12w1-science-k-8` (all gradeBand 6)
@@ -278,6 +280,7 @@ stem_engineering skills).
 | `ngss.MS-PS1-4.g6` | `u.science.ngss.ms-ps1-4` | MS-PS1-4 | physical-science | 6.model-system-parts | particle-motion model under heating/cooling; predicts state + temperature | band_scope_sequence_pending; true prereq `ngss.5-PS1-1` attested |
 | `ngss.MS-PS1-5.g6` | `u.science.ngss.ms-ps1-5` | MS-PS1-5 | physical-science | MS-PS1-2.g6 | atom-matched before/after reaction models; why mass cannot change | band_scope_sequence_pending; true conceptual sibling `ngss.MS-PS1-1.g6` attested |
 | `ngss.MS-PS1-6.g6` | `u.science.ngss.ms-ps1-6` | MS-PS1-6 | physical-science | MS-PS1-2.g6, MS-ETS1-1.g6 | hand-warmer/cold-pack device; tested + modified on temperature data | band_scope_sequence_pending |
+| `ngss.MS-PS1-1.g6.extended` | `u.science.ngss.ms-ps1-1` | MS-PS1-1 | physical-science | 5.model-unseen-process | molecule vs extended-structure lattice models; repeating atom pattern = no single countable molecule | band_scope_sequence_pending; scope_conflict variant of attested `ngss.MS-PS1-1.g6` (both list the entry); true prereq attested MS-PS1-1.g6 (in-graph practice prereq used) |
 | `ngss.MS-PS2-1.g6` | `u.science.ngss.ms-ps2-1` | MS-PS2-1 | physical-science | 4-PS3-3, MS-ETS1-1.g6 | third-law explanation of collision; defended protection design | band_scope_sequence_pending; true prereq `ngss.MS-PS2-2.g7` attested |
 | `ngss.MS-PS2-3.g6` | `u.science.ngss.ms-ps2-3` | MS-PS2-3 | physical-science | 3-PS2-3 | data-answerable questions on distance/current/turns; one strength factor identified | band_scope_sequence_pending |
 | `ngss.MS-PS2-4.g6` | `u.science.ngss.ms-ps2-4` | MS-PS2-4 | physical-science | 5-PS2-1 | orbit evidence that gravity attracts; mass comparisons for strength | band_scope_sequence_pending |
@@ -390,22 +393,102 @@ complete (`layers.skill.complete: true` in the coverage report):
 
 | grade | completed existing | new NGSS-coded | new aivoScope |
 |---|---|---|---|
-| K | 4 | 9 | 4 |
+| K | 4 | 10 | 4 |
 | 1 | 4 | 5 | 4 |
 | 2 | 4 | 7 | 4 |
 | 3 | 2 | 16 | 4 |
-| 4 | 2 | 12 | 4 |
+| 4 | 2 | 13 | 4 |
 | 5 | 2 | 11 | 4 |
-| 6 | 6 | 53 | 4 |
+| 6 | 6 | 54 | 4 |
 | 7 | 0 | 0 | 4 |
 | 8 | 0 | 0 | 4 |
-| **total** | **24** | **113** | **36** |
+| **total** | **24** | **116** | **36** |
 
-No entry was uncoverable; nothing was forced — the two deliberate
+(The three post-review scope_conflict variants — `ngss.K-PS2-2.analyze`,
+`ngss.4-ESS2-1.erosion`, `ngss.MS-PS1-1.g6.extended` — are counted in the
+new-NGSS-coded column; each shares its universe entry with the attested
+skill it splits from.)
+
+No entry was uncoverable; nothing was forced — the deliberate
 re-framings are flagged above (`5-PS2-1` gravity framing, `5-LS1-1`
-soil evidence) rather than asserted.
+soil evidence, and the post-review `5-ESS1-1` star-brightness evidence)
+rather than asserted.
 
-Totals for the expansion graph `k12w1-science-k-8`: 149 draft skills
-(113 NGSS-coded, 36 Aivo-native), grades authored ascending K→8, all
+Totals for the expansion graph `k12w1-science-k-8`: 152 draft skills
+(116 NGSS-coded, 36 Aivo-native), grades authored ascending K→8, all
 prerequisites within-graph, status draft v0.1.0, provenance
 `ai_drafted`, reviewer `null`.
+
+## Post-review fixes — adversarial review of the K12-2 science slice
+
+An adversarial review of this slice surfaced scope and accuracy defects;
+all were fixed as below. Attested skills were touched only in the
+annotation fields this slice itself added (evidenceStatements and peers);
+no attested id, title, description, frameworkRefs or prerequisites
+changed.
+
+### scope_conflict splits (evidence exceeded the attested description)
+
+Per the conventions' scope_conflict pattern: the attested skill's
+evidence was trimmed to what its description honestly teaches, a NEW
+draft skill with a variant-suffix id carries the remainder, BOTH skills
+list the shared universe entry, and the rows above carry the flag.
+
+| universe entry | attested skill (trimmed to) | new draft variant (carries) |
+|---|---|---|
+| `u.science.ngss.k-ps2-2` | `ngss.K-PS2-2` — changing an object's direction with a push or pull | `ngss.K-PS2-2.analyze` — analyzing test data on speed-or-direction change against the design's intent |
+| `u.science.ngss.4-ess2-1` | `ngss.4-ESS2-1` — observing/measuring weathering's effects on rocks | `ngss.4-ESS2-1.erosion` — measuring the rate of erosion (transport) by water, ice, wind, or vegetation |
+| `u.science.ngss.ms-ps1-1` | `ngss.MS-PS1-1.g6` — modeling the atomic composition of simple molecules | `ngss.MS-PS1-1.g6.extended` — modeling extended structures (e.g. a salt crystal lattice); the universe descriptor explicitly requires extended structures, so trimming alone would have left the entry's scope uncovered |
+
+### sme_accuracy addition
+
+- `ngss.5-ESS1-1` (attested completion): the original evidence 2 had the
+  learner ordering star cards by distance and matching each to apparent
+  brightness — a false monotonic distance→brightness rule across
+  different stars (intrinsic luminosity varies). Reframed to the PE's
+  actual claim: identical-source near/far comparison, and the sun versus
+  other stars that may emit more light. Flagged sme_accuracy.
+
+### Complete list of post-review fixes
+
+1. `ngss.K-PS2-2` (attested): evidence trimmed from speed-change and
+   design-evaluation-plus-revision to the description's direction-change
+   scope; remainder → `ngss.K-PS2-2.analyze` (scope_conflict, above).
+2. `ngss.4-ESS2-1` (attested): evidence trimmed from erosion transport
+   to the description's weathering scope; remainder →
+   `ngss.4-ESS2-1.erosion` (scope_conflict, above).
+3. `ngss.MS-ESS1-1.g8` (attested): evidence had seasons following
+   "Earth's tilted orbit" — the canonical misconception. Reworded:
+   seasons follow the tilt of Earth's rotation AXIS relative to its
+   orbital plane; the eclipse half is tied explicitly to the Moon's
+   tilted orbit so the two cannot be crossed again.
+4. `ngss.2-LS2-1` (new skill): description was a near-verbatim copy of
+   the universe descriptor; reworded with different structure and verbs.
+5. `ngss.MS-LS2-3.g6` (new skill): description was the descriptor/PE
+   with one word changed; reworded.
+6. `ngss.MS-PS1-1.g6` (attested): evidence reached extended structures
+   (salt crystal lattice) beyond the attested simple-molecules
+   description; trimmed, remainder → `ngss.MS-PS1-1.g6.extended`
+   (scope_conflict, above — the entry's descriptor requires extended
+   structures).
+7. `ngss.K-PS2-1` (attested): evidence 2 added direction comparisons
+   beyond the attested strength-only description; reworded to a
+   gentle-vs-strong (strength) comparison.
+8. `ngss.5-ESS1-1` (attested): false monotonic distance→brightness
+   evidence reframed; sme_accuracy flag added (above).
+9. PE-paraphrase descriptions reworded (structure and verbs now differ
+   from the PE/descriptor): `ngss.MS-ESS3-3.g6`, `ngss.4-PS3-2`,
+   `ngss.MS-PS2-1.g6`.
+10. Aivo-native descriptions that tracked their universe descriptors too
+    closely reworded (structure and verbs now differ):
+    `aivo.science.6.compute-from-data`,
+    `aivo.science.5.model-unseen-process`,
+    `aivo.science.6.refine-to-measurable`,
+    `aivo.science.7.test-model-limits`,
+    `aivo.science.8.read-relationships-from-graphs`.
+
+Counts in the sections above were corrected for the three new variant
+skills (K-2: 34 new drafts / 22 NGSS-coded; grades 4-5: 32 / 24;
+grade 6 part 1: 25 new drafts; totals: 152 draft skills / 116
+NGSS-coded). Everything remains DRAFT, provenance `ai_drafted`,
+reviewer `null`.

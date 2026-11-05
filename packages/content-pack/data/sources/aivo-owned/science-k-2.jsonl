@@ -23,7 +23,7 @@
 {"passage":"Slow down wind and water: I can compare different designs that stop wind or water from carrying land away.","aliases":["ngss.2-ess2-1"]}
 {"passage":"Map land and water: I can make a map or model of an area that shows its hills, flat places, and water.","aliases":["ngss.2-ess2-2"]}
 {"passage":"Where Earth's water is: I can find out where water is found on Earth and show it as liquid or solid.","aliases":["ngss.2-ess2-3"]}
-{"passage":"Do plants need light and water?: I can run a test to find out whether plants need sunlight and water to grow.","aliases":["ngss.2-ls2-1"]}
+{"passage":"Do plants need light and water?: I can grow matched plants, keep light or water away from one of them, and use what happens to show what every plant must have.","aliases":["ngss.2-ls2-1"]}
 {"passage":"Act like an animal that helps plants: I can build a model that spreads seeds or moves pollen the way an animal does.","aliases":["ngss.2-ls2-2"]}
 {"passage":"Who lives in each habitat?: I can observe different habitats and compare how many kinds of living things each one has.","aliases":["ngss.2-ls4-1"]}
 {"passage":"Describe and classify materials by properties: I can describe and group materials by how they look and feel.","aliases":["ngss.2-ps1-1"]}
@@ -41,6 +41,7 @@
 {"passage":"What living things need: I can tell or show what plants and animals, including people, need to live and grow.","aliases":["ngss.k-ls1-1"]}
 {"passage":"Plan investigations of pushes and pulls: I can plan a way to test how strong or weak a push or pull changes the way an object moves.","aliases":["ngss.k-ps2-1"]}
 {"passage":"Use forces to change an object's motion: I can use a push or a pull to make an object go in a different direction.","aliases":["ngss.k-ps2-2"]}
+{"passage":"Did our push-or-pull plan work?: I can look at what the object did in our test and decide whether our push-or-pull idea made it speed up, slow down, or turn the way we wanted.","aliases":["ngss.k-ps2-2.analyze"]}
 {"passage":"Observe sunlight's warming effect: I can show how sunlight makes things on Earth warmer.","aliases":["ngss.k-ps3-1"]}
 {"passage":"Reduce sunlight warming with shade: I can build a structure that keeps a spot cool by blocking sunlight.","aliases":["ngss.k-ps3-2"]}
 {"passage":"Observe the world: I can use my senses to notice and describe something.","aliases":["prek.science.observe"]}

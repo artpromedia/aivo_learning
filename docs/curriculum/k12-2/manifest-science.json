@@ -175,8 +175,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.science.4.choose-tools-and-units",
-        "ngss.4-ls1-1",
-        "aivo.science.4.plan-a-fair-test"
+        "ngss.4-ess2-1.erosion",
+        "ngss.4-ls1-1"
       ]
     },
     {
@@ -215,7 +215,7 @@
       "candidates": [
         "aivo.science.4.weigh-a-classmates-claim",
         "ngss.4-ess1-1",
-        "ngss.4-ess3-1"
+        "ngss.4-ess2-1.erosion"
       ]
     },
     {
@@ -227,8 +227,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.science.5.average-repeated-trials",
-        "ngss.5-ess1-2",
-        "aivo.science.5.claim-evidence-reasoning"
+        "aivo.science.5.model-unseen-process",
+        "ngss.5-ess1-2"
       ]
     },
     {
@@ -266,8 +266,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.science.5.name-the-variables",
-        "aivo.science.5.average-repeated-trials",
-        "aivo.science.5.claim-evidence-reasoning"
+        "aivo.science.5.model-unseen-process",
+        "aivo.science.5.average-repeated-trials"
       ]
     },
     {
@@ -278,9 +278,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "aivo.science.6.compute-from-data",
         "ngss.ms-ps2-3.g6",
-        "aivo.science.6.refine-to-measurable"
+        "aivo.science.6.refine-to-measurable",
+        "ngss.ms-ess1-3.g6"
       ]
     },
     {
@@ -305,8 +305,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.science.6.refine-to-measurable",
-        "aivo.science.6.compute-from-data",
-        "ngss.ms-ps2-3.g6"
+        "ngss.ms-ps2-3.g6",
+        "ngss.ms-ess3-2.g6"
       ]
     },
     {
@@ -344,8 +344,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.science.7.find-patterns-and-error",
-        "aivo.science.7.test-model-limits",
-        "aivo.science.7.justify-trials-and-controls"
+        "aivo.science.7.justify-trials-and-controls",
+        "aivo.science.7.test-model-limits"
       ]
     },
     {
@@ -384,7 +384,7 @@
       "candidates": [
         "aivo.science.8.compare-competing-models",
         "aivo.science.8.question-to-decide",
-        "aivo.science.8.read-relationships-from-graphs"
+        "aivo.science.8.evaluate-published-claims"
       ]
     },
     {
@@ -924,7 +924,8 @@
       "framework": "NGSS",
       "code": "4-ESS2-1",
       "existingSkillIds": [
-        "ngss.4-ess2-1"
+        "ngss.4-ess2-1",
+        "ngss.4-ess2-1.erosion"
       ]
     },
     {
@@ -1329,7 +1330,8 @@
       "framework": "NGSS",
       "code": "K-PS2-2",
       "existingSkillIds": [
-        "ngss.k-ps2-2"
+        "ngss.k-ps2-2",
+        "ngss.k-ps2-2.analyze"
       ]
     },
     {
@@ -1925,7 +1927,8 @@
         "band_scope_sequence_pending"
       ],
       "existingSkillIds": [
-        "ngss.ms-ps1-1.g6"
+        "ngss.ms-ps1-1.g6",
+        "ngss.ms-ps1-1.g6.extended"
       ]
     },
     {

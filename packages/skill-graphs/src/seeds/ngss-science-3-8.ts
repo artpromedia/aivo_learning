@@ -98,8 +98,8 @@ export const ngssScience3To8: SkillGraph = {
       subDomain: "earth-space-science",
       universeRefs: ["u.science.ngss.4-ess2-1"],
       evidenceStatements: [
-        "Runs a tray or stream-table test and records how moving water, ice, wind, or plant roots broke down or carried away material",
-        "Measures or compares before-and-after amounts of material moved and matches each change to its cause",
+        "Observes rock or mineral samples before and after freeze-thaw cycles, shaking in a jar, or dripping weak acid, and records how the pieces cracked, crumbled, or wore down",
+        "Measures or compares the size, mass, or surface of samples before and after a weathering test and matches each change to its cause",
       ],
       // Graph-local entry point: the K-2 earth-change grounding
       // (2-ESS1-1 and peers) lives in the k12w1-science-k-8 expansion
@@ -141,7 +141,7 @@ export const ngssScience3To8: SkillGraph = {
       universeRefs: ["u.science.ngss.5-ess1-1"],
       evidenceStatements: [
         "States the claim that the sun looks brightest because it is the closest star and supports it with a distance comparison, such as identical flashlights viewed near and far",
-        "Orders star cards by distance from Earth and matches each to how bright it would appear in our sky",
+        "Tells, writes, or selects why the sun looks far brighter than other stars even though many of those stars give off more light: the sun is enormously closer to Earth",
       ],
       // Graph-local entry point: the grade-1 sky-patterns grounding
       // (1-ESS1-1/2) lives in the k12w1-science-k-8 expansion graph,
@@ -163,7 +163,7 @@ export const ngssScience3To8: SkillGraph = {
       universeRefs: ["u.science.ngss.ms-ps1-1"],
       evidenceStatements: [
         "Builds ball-and-stick or drawn models of simple molecules such as water or carbon dioxide, showing which atoms each contains",
-        "Models the difference between a simple molecule and an extended structure, such as a salt crystal lattice",
+        "Names the kind and number of each atom in a modeled simple molecule and shows how the model represents the atoms joined together",
       ],
     },
     {
@@ -235,7 +235,7 @@ export const ngssScience3To8: SkillGraph = {
       universeRefs: ["u.science.ngss.ms-ess1-1"],
       evidenceStatements: [
         "Uses a lamp-and-globe or orbit-diagram model to reproduce the repeating cycle of moon phases",
-        "Uses the model to explain why eclipses happen only at some alignments and why seasons follow Earth's tilted orbit",
+        "Uses the model to explain why the Moon's tilted orbit lets eclipses happen only at some alignments, and why seasons follow the tilt of Earth's rotation axis relative to its orbital plane",
       ],
     },
     {

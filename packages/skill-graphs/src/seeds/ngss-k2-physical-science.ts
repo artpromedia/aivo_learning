@@ -38,7 +38,7 @@ export const ngssK2PhysicalScience: SkillGraph = {
       universeRefs: ["u.science.ngss.k-ps2-1"],
       evidenceStatements: [
         "Sets up a test where the same ball or cart gets a gentle push and a strong push, and shows or tells what to watch for",
-        "After trying pushes or pulls in two directions, points to or places a marker where the object went each time and compares the two results",
+        "After a gentle pull and a strong pull on the same object, points to or places a marker where it stopped each time and compares how far it moved",
       ],
       // Deliberate K entry point: opens the K-2 forces strand.
       entryPoint: true,
@@ -61,8 +61,8 @@ export const ngssK2PhysicalScience: SkillGraph = {
       subDomain: "physical-science",
       universeRefs: ["u.science.ngss.k-ps2-2"],
       evidenceStatements: [
-        "After a test, points to, sorts, or says whether the object sped up, slowed down, or changed direction",
-        "Decides with a yes/no card, sign, or words whether the push-or-pull setup did what the plan said, and shows what to change if it did not",
+        "Gives a rolling or resting object a push or a pull and shows, signs, or says that it now moves a different way",
+        "Points to or marks the new direction the object went after the push or pull, and matches it to the direction that was wanted",
       ],
     },
 

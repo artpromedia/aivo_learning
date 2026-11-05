@@ -74,8 +74,12 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # writing slices: +603 — the ELA seed id convention (grade-first,
     # ccss.ela.3.rf.4) differs from the CCSS import's spelling, so unlike
     # math none of the 604 new skills merge; the same asymmetry already
-    # held for the pre-K12-2 ELA seeds (1874 -> 2477).
-    assert summary["uniqueSkills"] == 2477
+    # held for the pre-K12-2 ELA seeds (1874 -> 2477). K12-2
+    # social-studies slice + science review fixes: +326 — 323 new
+    # social-studies draft skills (312 core + 11 split/replacement
+    # skills; C3 and aivo.social-studies.* ids have no import to merge
+    # into) and 3 science scope-remainder variants (2477 -> 2803).
+    assert summary["uniqueSkills"] == 2803
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

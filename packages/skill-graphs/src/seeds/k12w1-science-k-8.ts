@@ -110,6 +110,32 @@ export const k12w1ScienceK8: SkillGraph = {
       entryPoint: true,
     },
 
+    // Physical science — scope_conflict variant (adversarial review).
+    // The attested ngss.K-PS2-2 (ngss-k2-physical-science) only teaches
+    // changing an object's direction with a push or pull; the K-PS2-2
+    // universe entry also expects analyzing test data on speed OR
+    // direction against a design's intent. This draft skill carries
+    // that remainder; both skills list u.science.ngss.k-ps2-2.
+    {
+      id: "ngss.K-PS2-2.analyze",
+      title: "Did our push-or-pull plan work?",
+      description:
+        "I can look at what the object did in our test and decide whether our push-or-pull idea made it speed up, slow down, or turn the way we wanted.",
+      subject: "science",
+      gradeBand: "K",
+      frameworkRefs: [{ framework: "NGSS", code: "K-PS2-2" }],
+      // True disciplinary prerequisite is the attested ngss.K-PS2-2
+      // (cross-graph, not referenceable); the in-graph evidence practice
+      // grounds the data-checking half.
+      prerequisites: ["aivo.science.k.point-to-evidence"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.k-ps2-2"],
+      evidenceStatements: [
+        "After a test, points to, sorts, or says whether the object sped up, slowed down, or changed direction",
+        "Decides with a yes/no card, sign, or words whether the push-or-pull setup did what the plan said, and shows what to change if it did not",
+      ],
+    },
+
     // Life science
     {
       id: "ngss.K-LS1-1",
@@ -479,7 +505,8 @@ export const k12w1ScienceK8: SkillGraph = {
     {
       id: "ngss.2-LS2-1",
       title: "Do plants need light and water?",
-      description: "I can run a test to find out whether plants need sunlight and water to grow.",
+      description:
+        "I can grow matched plants, keep light or water away from one of them, and use what happens to show what every plant must have.",
       subject: "science",
       gradeBand: "2",
       frameworkRefs: [{ framework: "NGSS", code: "2-LS2-1" }],
@@ -993,7 +1020,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "ngss.4-PS3-2",
       title: "Energy on the move",
       description:
-        "I can gather evidence that sound, light, heat, and electric currents carry energy from place to place.",
+        "I can show with my own observations that energy travels: a sound, a light beam, something warm, or an electric current can each make something happen far from where it started.",
       subject: "science",
       gradeBand: "4",
       frameworkRefs: [{ framework: "NGSS", code: "4-PS3-2" }],
@@ -1147,6 +1174,27 @@ export const k12w1ScienceK8: SkillGraph = {
         "Uses a fossil found in a layer, such as a shell high in a canyon wall, as evidence for how the place once looked",
       ],
     },
+    // scope_conflict variant (adversarial review): the attested
+    // ngss.4-ESS2-1 (ngss-science-3-8) only teaches weathering; the
+    // 4-ESS2-1 universe entry also expects measuring the rate of
+    // erosion by water, ice, wind, or vegetation. This draft skill
+    // carries that remainder; both skills list u.science.ngss.4-ess2-1.
+    {
+      id: "ngss.4-ESS2-1.erosion",
+      title: "How fast does erosion move the land?",
+      description:
+        "I can measure how quickly water, ice, wind, or growing plants pick up earth materials and carry them somewhere new.",
+      subject: "science",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "NGSS", code: "4-ESS2-1" }],
+      prerequisites: ["ngss.2-ESS2-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.4-ess2-1"],
+      evidenceStatements: [
+        "Runs a tray or stream-table test and records how moving water, ice, wind, or plant roots carried loose material away",
+        "Measures or compares how much material moved under different conditions, such as faster water or a steeper slope, and matches each rate difference to its cause",
+      ],
+    },
     {
       id: "ngss.4-ESS2-2",
       title: "Patterns on Earth maps",
@@ -1234,7 +1282,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "aivo.science.5.model-unseen-process",
       title: "Model what you cannot watch",
       description:
-        "I can model a process that cannot be watched directly and trace a full path through it.",
+        "I can draw or build a picture of something nature does out of sight, like water traveling between sky and ground, and follow one bit of it the whole way around.",
       subject: "science",
       gradeBand: "5",
       frameworkRefs: [],
@@ -1455,7 +1503,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "aivo.science.6.compute-from-data",
       title: "Crunch the numbers",
       description:
-        "I can organize data in a table or spreadsheet and compute the totals, differences, or rates that answer my question.",
+        "I can turn a pile of measurements into labeled rows and columns, then calculate the one number — a total, a difference, or a rate — my investigation is really asking for.",
       subject: "science",
       gradeBand: "6",
       frameworkRefs: [],
@@ -1487,7 +1535,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "aivo.science.6.refine-to-measurable",
       title: "Make the question measurable",
       description:
-        "I can sharpen a research question until it names measurable quantities and a relationship data could show.",
+        "I can rewrite a fuzzy wondering into a question that says exactly what I would measure and how the measurements might be connected.",
       subject: "science",
       gradeBand: "6",
       frameworkRefs: [],
@@ -1668,10 +1716,35 @@ export const k12w1ScienceK8: SkillGraph = {
         "Tests the device against the design criteria and modifies it based on the measured temperature change",
       ],
     },
+    // scope_conflict variant (adversarial review): the attested
+    // ngss.MS-PS1-1.g6 (ngss-science-3-8) only teaches models of simple
+    // molecules; the MS-PS1-1 universe entry also expects modeling the
+    // atomic composition of extended structures. This draft skill
+    // carries that remainder; both skills list u.science.ngss.ms-ps1-1.
+    {
+      id: "ngss.MS-PS1-1.g6.extended",
+      title: "Model extended structures",
+      description:
+        "I can model a substance whose atoms repeat in one connected network, like a salt crystal, rather than forming separate molecules.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-PS1-1" }],
+      // True disciplinary prerequisite is the attested ngss.MS-PS1-1.g6
+      // (cross-graph, not referenceable); the in-graph modeling practice
+      // grounds the unseen-structure modeling.
+      prerequisites: ["aivo.science.5.model-unseen-process"],
+      subDomain: "physical-science",
+      universeRefs: ["u.science.ngss.ms-ps1-1"],
+      evidenceStatements: [
+        "Models the difference between a simple molecule and an extended structure, such as a salt crystal lattice",
+        "Points to the repeating pattern of atoms in the model to explain why an extended structure has no single countable molecule",
+      ],
+    },
     {
       id: "ngss.MS-PS2-1.g6",
       title: "Collisions by design",
-      description: "I can use Newton's third law to design a solution to a collision problem.",
+      description:
+        "I can protect people or objects when things crash together by designing around the idea that every force comes paired with an equal push back.",
       subject: "science",
       gradeBand: "6",
       frameworkRefs: [{ framework: "NGSS", code: "MS-PS2-1" }],
@@ -1996,7 +2069,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "ngss.MS-LS2-3.g6",
       title: "Ecosystem matter and energy loops",
       description:
-        "I can model how matter cycles and energy flows among the living and nonliving parts of an ecosystem.",
+        "I can build an ecosystem diagram that traces nutrients looping around and around while the energy that enters passes through once and moves on.",
       subject: "science",
       gradeBand: "6",
       frameworkRefs: [{ framework: "NGSS", code: "MS-LS2-3" }],
@@ -2338,7 +2411,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "ngss.MS-ESS3-3.g6",
       title: "Design a lighter footprint",
       description:
-        "I can design a method for monitoring and reducing one human impact on the environment.",
+        "I can plan a science-backed way to keep watch on one harm people cause to the environment and to shrink it over time.",
       subject: "science",
       gradeBand: "6",
       frameworkRefs: [{ framework: "NGSS", code: "MS-ESS3-3" }],
@@ -2437,7 +2510,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "aivo.science.7.test-model-limits",
       title: "Where the model breaks",
       description:
-        "I can test a model against new data and tell what it predicts well and where it fails.",
+        "I can put a model up against measurements it has never seen and map out which situations it handles well and which ones defeat it.",
       subject: "science",
       gradeBand: "7",
       frameworkRefs: [],
@@ -2504,7 +2577,7 @@ export const k12w1ScienceK8: SkillGraph = {
       id: "aivo.science.8.read-relationships-from-graphs",
       title: "What the graph is really saying",
       description:
-        "I can decide from a graph whether a relationship is linear and estimate values between measured points.",
+        "I can study plotted data, judge whether the pattern follows a straight line, and read off a sensible in-between value the measurements support.",
       subject: "science",
       gradeBand: "8",
       frameworkRefs: [],

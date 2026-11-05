@@ -1,15 +1,15 @@
-{"passage":"Crunch the numbers: I can organize data in a table or spreadsheet and compute the totals, differences, or rates that answer my question.","aliases":["aivo.science.6.compute-from-data"]}
+{"passage":"Crunch the numbers: I can turn a pile of measurements into labeled rows and columns, then calculate the one number — a total, a difference, or a rate — my investigation is really asking for.","aliases":["aivo.science.6.compute-from-data"]}
 {"passage":"Map the system: I can model a system's parts, inputs, and outputs and use it to explain how the parts interact.","aliases":["aivo.science.6.model-system-parts"]}
-{"passage":"Make the question measurable: I can sharpen a research question until it names measurable quantities and a relationship data could show.","aliases":["aivo.science.6.refine-to-measurable"]}
+{"passage":"Make the question measurable: I can rewrite a fuzzy wondering into a question that says exactly what I would measure and how the measurements might be connected.","aliases":["aivo.science.6.refine-to-measurable"]}
 {"passage":"Evidence or opinion?: I can tell apart evidence, opinion, and inference when I read a science claim in an article.","aliases":["aivo.science.6.sort-evidence-from-opinion"]}
 {"passage":"Argue and answer back: I can write an argument with at least two pieces of evidence that also answers a counterargument.","aliases":["aivo.science.7.argue-with-counterargument"]}
 {"passage":"Patterns, outliers, and error: I can find patterns and outliers in a data set and explain how possible errors could change the conclusion.","aliases":["aivo.science.7.find-patterns-and-error"]}
 {"passage":"How many trials is enough?: I can design an investigation that controls variables and justify how many trials it needs.","aliases":["aivo.science.7.justify-trials-and-controls"]}
-{"passage":"Where the model breaks: I can test a model against new data and tell what it predicts well and where it fails.","aliases":["aivo.science.7.test-model-limits"]}
+{"passage":"Where the model breaks: I can put a model up against measurements it has never seen and map out which situations it handles well and which ones defeat it.","aliases":["aivo.science.7.test-model-limits"]}
 {"passage":"Two models, one phenomenon: I can compare two competing models of the same thing and argue which explains more of the evidence.","aliases":["aivo.science.8.compare-competing-models"]}
 {"passage":"How strong is that study?: I can judge the strength of a claim in an article by checking its sample size, controls, and repeatability.","aliases":["aivo.science.8.evaluate-published-claims"]}
 {"passage":"The question that decides: I can generate questions about a phenomenon and pick the one whose answer best separates two explanations.","aliases":["aivo.science.8.question-to-decide"]}
-{"passage":"What the graph is really saying: I can decide from a graph whether a relationship is linear and estimate values between measured points.","aliases":["aivo.science.8.read-relationships-from-graphs"]}
+{"passage":"What the graph is really saying: I can study plotted data, judge whether the pattern follows a straight line, and read off a sensible in-between value the measurements support.","aliases":["aivo.science.8.read-relationships-from-graphs"]}
 {"passage":"Earth, Sun, and Moon system: I can use a model of the Earth-Sun-Moon system to explain lunar phases, eclipses, and seasons.","aliases":["ngss.ms-ess1-1.g8"]}
 {"passage":"Gravity builds the solar system's paths: I can model how gravity shapes the motions of planets, moons, and galaxies.","aliases":["ngss.ms-ess1-2.g6"]}
 {"passage":"How big, how far?: I can analyze data to compare the sizes, distances, and other scale properties of solar system objects.","aliases":["ngss.ms-ess1-3.g6"]}
@@ -22,7 +22,7 @@
 {"passage":"Why climates sit where they do: I can model how uneven heating and Earth's rotation move air and ocean water to set regional climates.","aliases":["ngss.ms-ess2-6.g6"]}
 {"passage":"Why resources are where they are: I can explain with evidence why minerals, energy sources, and groundwater are spread unevenly over Earth.","aliases":["ngss.ms-ess3-1.g6"]}
 {"passage":"Reading disaster's warning signs: I can analyze hazard data to forecast future events and inform technology that reduces their damage.","aliases":["ngss.ms-ess3-2.g6"]}
-{"passage":"Design a lighter footprint: I can design a method for monitoring and reducing one human impact on the environment.","aliases":["ngss.ms-ess3-3.g6"]}
+{"passage":"Design a lighter footprint: I can plan a science-backed way to keep watch on one harm people cause to the environment and to shrink it over time.","aliases":["ngss.ms-ess3-3.g6"]}
 {"passage":"More people, more pressure: I can argue from evidence how population growth and per-person consumption strain Earth's systems.","aliases":["ngss.ms-ess3-4.g6"]}
 {"passage":"Question the warming data: I can ask sharp questions about the evidence for what has raised global temperatures over the last century.","aliases":["ngss.ms-ess3-5.g6"]}
 {"passage":"Define a problem worth engineering: I can define a design problem precisely, including scientific limits and effects on people and nature.","aliases":["ngss.ms-ets1-1.g6"]}
@@ -39,7 +39,7 @@
 {"passage":"From senses to memories: I can gather information on how sense receptors send signals the brain uses right away or stores as memories.","aliases":["ngss.ms-ls1-8.g6"]}
 {"passage":"Resources rule populations: I can analyze data to show how the resources available shape organisms and their populations.","aliases":["ngss.ms-ls2-1.g6"]}
 {"passage":"Predators, partners, and competitors: I can describe the interaction patterns, like predation and mutualism, that repeat across ecosystems.","aliases":["ngss.ms-ls2-2.g6"]}
-{"passage":"Ecosystem matter and energy loops: I can model how matter cycles and energy flows among the living and nonliving parts of an ecosystem.","aliases":["ngss.ms-ls2-3.g6"]}
+{"passage":"Ecosystem matter and energy loops: I can build an ecosystem diagram that traces nutrients looping around and around while the energy that enters passes through once and moves on.","aliases":["ngss.ms-ls2-3.g6"]}
 {"passage":"Ecosystem disruption: I can argue from evidence that changes to physical or biological parts of an ecosystem affect its populations.","aliases":["ngss.ms-ls2-4.g7"]}
 {"passage":"Keep ecosystems serving: I can evaluate rival plans for protecting biodiversity and the services ecosystems give us.","aliases":["ngss.ms-ls2-5.g6"]}
 {"passage":"When genes change: I can model why changes to genes can alter proteins and help, harm, or not affect an organism.","aliases":["ngss.ms-ls3-1.g6"]}
@@ -51,12 +51,13 @@
 {"passage":"Choosing tomorrow's traits: I can research how technologies let people influence which traits organisms inherit.","aliases":["ngss.ms-ls4-5.g6"]}
 {"passage":"Natural selection, by the numbers: I can use math to show how natural selection shifts how common traits are over generations.","aliases":["ngss.ms-ls4-6.g6"]}
 {"passage":"Molecular models of substances: I can build a model that shows how atoms join to form molecules of a substance.","aliases":["ngss.ms-ps1-1.g6"]}
+{"passage":"Model extended structures: I can model a substance whose atoms repeat in one connected network, like a salt crystal, rather than forming separate molecules.","aliases":["ngss.ms-ps1-1.g6.extended"]}
 {"passage":"Reaction or not? Check the properties: I can compare substance properties before and after mixing to decide whether a chemical reaction happened.","aliases":["ngss.ms-ps1-2.g6"]}
 {"passage":"From nature to synthetic: I can gather information showing that synthetic materials begin as natural resources and affect society.","aliases":["ngss.ms-ps1-3.g6"]}
 {"passage":"Particles, heat, and states of matter: I can model how adding or removing heat changes particle motion, temperature, and state in a pure substance.","aliases":["ngss.ms-ps1-4.g6"]}
 {"passage":"Atoms in, atoms out: I can use a model to show a chemical reaction keeps every atom, so mass stays the same.","aliases":["ngss.ms-ps1-5.g6"]}
 {"passage":"Design with chemistry's heat: I can build, test, and improve a device that uses a chemical process to release or soak up heat.","aliases":["ngss.ms-ps1-6.g6"]}
-{"passage":"Collisions by design: I can use Newton's third law to design a solution to a collision problem.","aliases":["ngss.ms-ps2-1.g6"]}
+{"passage":"Collisions by design: I can protect people or objects when things crash together by designing around the idea that every force comes paired with an equal push back.","aliases":["ngss.ms-ps2-1.g6"]}
 {"passage":"Forces between interacting objects: I can plan an investigation showing that the motion of an object depends on the sum of forces on it and its mass.","aliases":["ngss.ms-ps2-2.g7"]}
 {"passage":"What strengthens electric and magnetic forces?: I can question data to find the factors that change the strength of electric and magnetic forces.","aliases":["ngss.ms-ps2-3.g6"]}
 {"passage":"Gravity everywhere, mass matters: I can argue from evidence that gravity always pulls objects together and grows with their masses.","aliases":["ngss.ms-ps2-4.g6"]}

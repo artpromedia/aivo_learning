@@ -1,7 +1,7 @@
 {
   "generator": "services/curriculum-svc/scripts/build_coverage_matrix.py",
   "generatedFrom": {
-    "curriculumVersion": "cv-fc398f9cdcb1f9b4",
+    "curriculumVersion": "cv-bbee6d2b7fc525ee",
     "graphVersion": "cag-f75e67554498d8f4",
     "snapshot": "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json",
     "authorityGraph": "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
@@ -42,7 +42,7 @@
       "ZA"
     ],
     "contentPacks": 62,
-    "uniqueSkills": 2477,
+    "uniqueSkills": 2803,
     "districts": 106,
     "cells": 248,
     "cellsByStatus": {
@@ -4976,8 +4976,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 18,
-        "skillsServed": 18,
+        "skillsIngested": 19,
+        "skillsServed": 19,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5040,8 +5040,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 59,
-        "skillsServed": 59,
+        "skillsIngested": 60,
+        "skillsServed": 60,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5168,8 +5168,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 17,
-        "skillsServed": 17,
+        "skillsIngested": 18,
+        "skillsServed": 18,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5680,8 +5680,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5808,8 +5808,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5840,8 +5840,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 86,
+        "skillsServed": 86,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5872,8 +5872,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 18,
+        "skillsServed": 18,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5904,8 +5904,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5936,8 +5936,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 88,
+        "skillsServed": 88,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -5968,8 +5968,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 3,
-        "skillsServed": 3,
+        "skillsIngested": 17,
+        "skillsServed": 17,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6000,8 +6000,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 4,
-        "skillsServed": 4,
+        "skillsIngested": 18,
+        "skillsServed": 18,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -6064,8 +6064,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 5,
-        "skillsServed": 5,
+        "skillsIngested": 76,
+        "skillsServed": 76,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
