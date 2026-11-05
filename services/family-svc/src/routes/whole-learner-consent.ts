@@ -376,7 +376,7 @@ export async function registerWholeLearnerConsentRoutes(app: any) {
     async (request: any, reply: any) => {
       const identity = resolveServiceIdentity(request.headers ?? {}, { audience: "family-svc" });
       if (identity.kind !== "service" || !INTERNAL_CALLERS.has(identity.identity.serviceName)) {
-        return reply.code(401).send({ error: "Service identity required" });
+        return reply.code(401).send({ error: "Service identity required", code: "service_identity_required" });
       }
       const tenantId = identity.identity.tenantId;
       const { learnerId } = (request.params ?? {}) as { learnerId?: string };

@@ -188,6 +188,7 @@ test("internal read: learning-svc's verified service identity only, tenant from 
 
   const noToken = await ctx.app.inject({ method: "GET", url: internalUrl(f.learnerId) });
   assert.equal(noToken.statusCode, 401);
+  assert.equal(noToken.json().code, "service_identity_required");
   const wrongToken = await ctx.app.inject({ method: "GET", url: internalUrl(f.learnerId), headers: { ...serviceHeaders(f.tenantId), "x-service-token": "nope" } });
   assert.equal(wrongToken.statusCode, 401);
   const otherService = await ctx.app.inject({ method: "GET", url: internalUrl(f.learnerId), headers: serviceHeaders(f.tenantId, "comms-svc") });
