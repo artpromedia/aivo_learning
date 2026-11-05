@@ -246,6 +246,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.RI.6" }],
       prerequisites: ["ccss-ela.4.RI.2"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-6-6"],
+      evidenceStatements: [
+        "Determines an author's point of view or purpose in a grade-6 information text",
+        "Explains how that point of view or purpose is conveyed, citing the word choices, selections, or framing that carry it",
+      ],
     },
     {
       id: "ccss-ela.6.RL.4",
@@ -256,6 +262,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.RL.4" }],
       prerequisites: ["ccss-ela.5.L.5"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-6-4"],
+      evidenceStatements: [
+        "Works out what a figurative or connotation-loaded word or phrase means in the passage, then explains how that choice shapes the meaning or tone",
+        "Contrasts the author's word with a neutral synonym and tells what the original choice adds to the mood",
+      ],
     },
 
     // ---- Grade 7 ----
@@ -267,6 +279,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "7.RI.8" }],
       prerequisites: ["ccss-ela.6.RI.6"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-7-8"],
+      evidenceStatements: [
+        "Traces the argument and specific claims of a grade-7 text, mapping claims to their reasons and evidence",
+        "Assesses whether the reasoning is sound and the evidence relevant and sufficient, flagging the weakest link",
+      ],
     },
     {
       id: "ccss-ela.7.SL.4",
@@ -288,6 +306,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.RL.5" }],
       prerequisites: ["ccss-ela.6.RL.4"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-8-5"],
+      evidenceStatements: [
+        "Compares and contrasts the structure of two or more texts, naming each one's organizing devices such as chapters, flashbacks, or scenes",
+        "Analyzes how each text's differing structure contributes to its meaning and style, with cited passages",
+      ],
     },
     {
       id: "ccss-ela.8.RI.9",
@@ -297,6 +321,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.RI.9" }],
       prerequisites: ["ccss-ela.7.RI.8"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-8-9"],
+      evidenceStatements: [
+        "Analyzes a case where two or more texts provide conflicting information on the same topic",
+        "Identifies whether each disagreement is a matter of fact or of interpretation, and shows the passages that collide",
+      ],
     },
   ],
 };

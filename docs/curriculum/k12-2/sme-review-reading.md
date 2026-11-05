@@ -414,3 +414,138 @@ L.5.5 umbrella's word-relationships remainder.
 - RF.4.3a vs RF.5.3a share official text; the grade-5 skill is scoped
   to denser academic morphology (stacked affixes, discipline terms) so
   the two are not duplicates — SME to confirm the split reads cleanly.
+
+## Grades 6-8
+
+Scope: the 87 reading universe entries with grade 6, 7, or 8. 5 existing
+skills completed (annotation fields only), no parent-standard rows, and
+82 new draft skills — one per remaining entry (no umbrella folding was
+needed: middle-school L.x.4/L.x.5 umbrellas are authored as capstone
+skills over their lettered strategies, as in grades 3-5).
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-ela.6.RL.4` | `u.reading.ccss.rl-6-4` | 6.RL.4 | 6 | literature | 5.L.5 | works out figurative/loaded phrase, explains effect on meaning/tone; neutral-synonym contrast | |
+| `ccss-ela.6.RI.6` | `u.reading.ccss.ri-6-6` | 6.RI.6 | 6 | informational-text | 4.RI.2 | author's POV/purpose; how conveyed via word choice/selection/framing | |
+| `ccss-ela.7.RI.8` | `u.reading.ccss.ri-7-8` | 7.RI.8 | 7 | informational-text | 6.RI.6 | maps claims to reasons/evidence; assesses soundness, relevance, sufficiency | |
+| `ccss-ela.8.RL.5` | `u.reading.ccss.rl-8-5` | 8.RL.5 | 8 | literature | 6.RL.4 | compares structures of 2+ texts; how differing structure shapes meaning/style | |
+| `ccss-ela.8.RI.9` | `u.reading.ccss.ri-8-9` | 8.RI.9 | 8 | informational-text | 7.RI.8 | conflicting-information case; fact vs interpretation disagreements located | |
+
+### New draft skills — grades 6-8 (expansion graph `k12w1-reading-k-8`)
+
+All ids are `ccss-ela.<grade>.<code>`; one skill per universe entry;
+subDomain per the manifest row. Prerequisites and evidence abbreviated.
+
+| skill id | code | grade | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|
+| `6.RL.1` | RL.6.1 | 6 | 5.RL.1 | evidence supports ANALYSIS, explicit and inferential | |
+| `6.RL.2` | RL.6.2 | 6 | 5.RL.2 | details convey theme; opinion-free summary | |
+| `6.RL.3` | RL.6.3 | 6 | 5.RL.3 | episode-by-episode plot; character change toward resolution | |
+| `6.RL.5` | RL.6.5 | 6 | 5.RL.5 | one sentence/scene/stanza in overall structure; its contribution | |
+| `6.RL.6` | RL.6.6 | 6 | 4.RL.6 | HOW author develops narrator's POV, techniques cited | true prereq attested `5.RL.6` (in-graph chain used) |
+| `6.RL.7` | RL.6.7 | 6 | 5.RL.7 | reading experience vs audio/video/live; imagined vs chosen | |
+| `6.RL.9` | RL.6.9 | 6 | 5.RL.9 | theme across forms/genres; each form's tools | |
+| `6.RL.10` | RL.6.10 | 6 | 5.RL.10 | 6-8 band literature, scaffold at high end | no timed pressure |
+| `6.RI.1` | RI.6.1 | 6 | 5.RI.1 | evidence for analysis of info text | |
+| `6.RI.2` | RI.6.2 | 6 | 5.RI.2 | central idea via details; neutral summary | |
+| `6.RI.3` | RI.6.3 | 6 | 5.RI.3 | key individual/event/idea introduced-illustrated-elaborated | |
+| `6.RI.4` | RI.6.4 | 6 | 5.RI.4 | figurative/connotative/technical senses, labeled and justified | |
+| `6.RI.5` | RI.6.5 | 6 | 5.RI.5 | part's fit in structure; contribution to ideas | |
+| `6.RI.7` | RI.6.7 | 6 | 5.RI.7 | integrates formats into coherent understanding; per-format contribution | |
+| `6.RI.8` | RI.6.8 | 6 | 5.RI.8 | traces argument; supported vs unsupported claims | |
+| `6.RI.9` | RI.6.9 | 6 | 5.RI.6 | memoir vs biography presentations; differences attributed | |
+| `6.RI.10` | RI.6.10 | 6 | 5.RI.10 | literary nonfiction band; line of thought restated | no timed pressure |
+| `6.L.4a` | L.6.4a | 6 | 5.L.4a | position/function + overall meaning as clues; part-of-speech narrowing | |
+| `6.L.4b` | L.6.4b | 6 | 5.L.4b | root families (aud-); new member derived and checked | |
+| `6.L.4c` | L.6.4c | 6 | 5.L.4c | references incl. part of speech; sense selection | |
+| `6.L.4d` | L.6.4d | 6 | 6.L.4a, 6.L.4c | verifies preliminary meaning; revises or confirms | new at gr-6: verification step |
+| `6.L.4` | L.6.4 | 6 | 4a, 4b, 4d | strategy choice with built-in checking | |
+| `6.L.5a` | L.6.5a | 6 | 4.L.5a | personification interpreted; what the move conveys | true prereq attested `5.L.5` (in-graph chain used) |
+| `6.L.5b` | L.6.5b | 6 | 5.L.5c | cause/effect, part/whole, item/category relations | |
+| `6.L.5c` | L.6.5c | 6 | 5.L.5c | connotation vs denotation (stingy...thrifty) | |
+| `6.L.5` | L.6.5 | 6 | 5a, 5c | two meaning layers handled in one passage | |
+| `6.L.6` | L.6.6 | 6 | 5.L.6 | academic/domain words + deliberate gathering | |
+| `7.RL.1` | RL.7.1 | 7 | 6.RL.1 | SEVERAL pieces of evidence converge on one analysis | |
+| `7.RL.2` | RL.7.2 | 7 | 6.RL.2 | theme development over the course; objective summary | |
+| `7.RL.3` | RL.7.3 | 7 | 6.RL.3 | element interaction (setting shapes character/plot) | |
+| `7.RL.4` | RL.7.4 | 7 | 5.RL.4 | fig/connotative meanings + sound-repetition impact on verse/stanza | true prereq attested `6.RL.4` (in-graph chain used) |
+| `7.RL.5` | RL.7.5 | 7 | 6.RL.5 | form contributes to meaning (soliloquy, sonnet) | |
+| `7.RL.6` | RL.7.6 | 7 | 6.RL.6 | develops AND contrasts multiple POVs | |
+| `7.RL.7` | RL.7.7 | 7 | 6.RL.7 | medium-unique techniques analyzed (lighting, camera) | |
+| `7.RL.9` | RL.7.9 | 7 | 6.RL.9 | fiction vs historical account; use/alteration of history | |
+| `7.RL.10` | RL.7.10 | 7 | 6.RL.10 | fuller independence in 6-8 band | no timed pressure; universe row carries CCSS 'literary nonfiction' wording for RL.7.10 — authored for literature per the RL strand |
+| `7.RI.1` | RI.7.1 | 7 | 6.RI.1 | several cited passages per analysis | |
+| `7.RI.2` | RI.7.2 | 7 | 6.RI.2 | two+ central ideas and their development | |
+| `7.RI.3` | RI.7.3 | 7 | 6.RI.3 | individuals-events-ideas influence chains | |
+| `7.RI.4` | RI.7.4 | 7 | 6.RI.4 | fig/conn/technical + word-choice impact on tone | |
+| `7.RI.5` | RI.7.5 | 7 | 6.RI.5 | major sections' contribution to whole and ideas | |
+| `7.RI.6` | RI.7.6 | 7 | 5.RI.6 | author's position distinguished from others' | true prereq attested `6.RI.6` (in-graph chain used) |
+| `7.RI.7` | RI.7.7 | 7 | 6.RI.7 | text vs audio/video portrayal (speech delivery) | |
+| `7.RI.9` | RI.7.9 | 7 | 6.RI.9 | authors emphasize different evidence/interpretations | |
+| `7.RI.10` | RI.7.10 | 7 | 6.RI.10 | literary nonfiction with craft attention | no timed pressure |
+| `7.L.4a` | L.7.4a | 7 | 6.L.4a | paragraph-level drift resolves ambiguous words | |
+| `7.L.4b` | L.7.4b | 7 | 6.L.4b | disguised roots (bell-) through harder words | |
+| `7.L.4c` | L.7.4c | 7 | 6.L.4c | SPECIALIZED references chosen when needed | |
+| `7.L.4d` | L.7.4d | 7 | 6.L.4d | unprompted verification; documents a correction | |
+| `7.L.4` | L.7.4 | 7 | 4a, 4b, 4d | strategy matched to word type | |
+| `7.L.5a` | L.7.5a | 7 | 6.L.5a | literary/biblical/mythological allusions; source named | |
+| `7.L.5b` | L.7.5b | 7 | 6.L.5b | analogies completed and explained | |
+| `7.L.5c` | L.7.5c | 7 | 6.L.5c | social-register connotations (polite...condescending) | |
+| `7.L.5` | L.7.5 | 7 | 5a, 5c | allusion + charged word layered in one passage | |
+| `7.L.6` | L.7.6 | 7 | 6.L.6 | hinge-word identification and precise reuse | |
+| `8.RL.1` | RL.8.1 | 8 | 7.RL.1 | STRONGEST evidence selected and ranked | |
+| `8.RL.2` | RL.8.2 | 8 | 7.RL.2 | theme's ties to character/setting/plot; objective summary | |
+| `8.RL.3` | RL.8.3 | 8 | 7.RL.3 | single dialogue line/incident propels action/decision | |
+| `8.RL.4` | RL.8.4 | 8 | 7.RL.4 | word-choice impact incl. analogies/allusions to other texts | |
+| `8.RL.6` | RL.8.6 | 8 | 7.RL.6 | dramatic irony → suspense/humor; gap located | |
+| `8.RL.7` | RL.8.7 | 8 | 7.RL.7 | production fidelity evaluated; director/actor choices | |
+| `8.RL.9` | RL.8.9 | 8 | 7.RL.9 | modern fiction reworks myth/tradition/scripture; rendered new | |
+| `8.RL.10` | RL.8.10 | 8 | 7.RL.10 | high end of 6-8 band independently | no timed pressure |
+| `8.RI.1` | RI.8.1 | 8 | 7.RI.1 | strongest evidence, weaker candidates outweighed | |
+| `8.RI.2` | RI.8.2 | 8 | 7.RI.2 | central idea's relation to supporting ideas | |
+| `8.RI.3` | RI.8.3 | 8 | 7.RI.3 | connection/distinction devices (comparison/analogy/category) | |
+| `8.RI.4` | RI.8.4 | 8 | 7.RI.4 | loaded word choices tilt meaning/tone in serious prose | |
+| `8.RI.5` | RI.8.5 | 8 | 7.RI.5 | one paragraph dissected; sentence roles labeled | |
+| `8.RI.6` | RI.8.6 | 8 | 7.RI.6 | conflicting evidence/viewpoints acknowledged and answered | |
+| `8.RI.7` | RI.8.7 | 8 | 7.RI.7 | mediums' advantages/disadvantages evaluated | |
+| `8.RI.8` | RI.8.8 | 8 | 6.RI.8 | delineates/evaluates argument; irrelevant evidence flagged | true prereq attested `7.RI.8` (in-graph chain used) |
+| `8.RI.10` | RI.8.10 | 8 | 7.RI.10 | high-end literary nonfiction independently, with evaluation | no timed pressure |
+| `8.L.4a` | L.8.4a | 8 | 7.L.4a | competing context signals weighed and adjudicated | |
+| `8.L.4b` | L.8.4b | 8 | 7.L.4b | prefix pivots around a held root (-cede family) | |
+| `8.L.4c` | L.8.4c | 8 | 7.L.4c | efficient targeted lookups; full-entry extraction | |
+| `8.L.4d` | L.8.4d | 8 | 7.L.4d | every inference closed with a reported check | |
+| `8.L.4` | L.8.4 | 8 | 4a, 4b, 4d | full routine unprompted across a passage | |
+| `8.L.5a` | L.8.5a | 8 | 7.L.5a | verbal irony and puns; two layers explained | |
+| `8.L.5b` | L.8.5b | 8 | 7.L.5b | relation type chosen unaided and used | |
+| `8.L.5c` | L.8.5c | 8 | 7.L.5c | editorializing word choice detected, neutral restatement | |
+| `8.L.5` | L.8.5 | 8 | 5a, 5c | irony + connotation cooperating; reader effect named | |
+| `8.L.6` | L.8.6 | 8 | 7.L.6 | working stock + proactive gathering shown in use | |
+
+### Open flags for the SME (grades 6-8)
+
+- **Attested-grade gaps bridged in-graph**: `6.RL.6`→`4.RL.6` (true
+  prereq attested `5.RL.6`), `6.L.5a`→`4.L.5a` (attested `5.L.5`),
+  `7.RL.4`→`5.RL.4` (attested `6.RL.4`), `7.RI.6`→`5.RI.6` (attested
+  `6.RI.6`), `8.RI.8`→`6.RI.8` (attested `7.RI.8`). Each in-graph chain
+  is honest but skips the attested skill a learner would normally pass
+  through; noted for a future cross-graph edge mechanism.
+- **`ccss-ela.6.RL.4` completion scope**: the attested description is
+  word-choice-shapes-mood; the entry also asks for determining
+  figurative/connotative meanings. The completion treats working out
+  the loaded phrase's meaning as the first step of explaining its
+  effect (one lesson); an SME preferring a split should request a
+  scope-remainder skill.
+- **RL.7.10 universe wording**: the CCSS source text printed for
+  RL.7.10 says "literary nonfiction" (a known anomaly of the published
+  standard's text); the skill is authored for literature per the RL
+  strand and the descriptor's own framing.
+- **Band-proficiency skills without timed pressure** (RL/RI 6.10, 7.10,
+  8.10): "proficiently/independently" evidenced at the learner's own
+  pace; no reading-rate targets.
+- Grades 6-8 L.4a/L.4d official text is identical across grades; the
+  skills are differentiated by scope (sentence-function clues → whole
+  paragraph drift → weighing competing signals; verify-when-asked →
+  verification as reflex → check closes every inference). SME to
+  confirm the ladder reads as intended.
