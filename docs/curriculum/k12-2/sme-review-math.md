@@ -127,8 +127,9 @@ only in the attested `ccss-math-1-8` graph.
 ### Grade 2 (28 entries)
 
 5 existing skills completed (annotation fields only), 2 parent-standard
-judgment calls (both new lettered skills), 21 new skills — 23 new draft
-skills in all.
+judgment calls (both new lettered skills), 21 new skills, plus 2
+scope-remainder skills from adversarial review — 25 new draft skills in
+all.
 
 #### Parent-standard decisions
 
@@ -143,9 +144,9 @@ skills in all.
 |---|---|---|---|---|---|---|---|
 | `ccss-math.2.OA.B.2` | `u.math.ccss.2-oa-b-2` | 2.OA.B.2 | 2 | operations-algebraic-thinking | 1.OA.A.1 | any sum/difference within 20 mentally, own pace; one-digit sums from memory or derived fact | fluency stated without timed pressure; attested description says "quickly" — SME to confirm own-pace evidence satisfies it |
 | `ccss-math.2.NBT.A.1` | `u.math.ccss.2-nbt-a-1` | 2.NBT.A.1 | 2 | place-value-base-ten | 1.NBT.B.2 | builds 3-digit number, states digit meanings; 0 as placeholder (460) | lettered parts are draft skills 2.NBT.A.1a/1b |
-| `ccss-math.2.NBT.B.5` | `u.math.ccss.2-nbt-b-5` | 2.NBT.B.5 | 2 | place-value-base-ten | 2.NBT.A.1 | adds/subtracts within 100 by place-value strategy or known fact, own pace; shows one path | fluency stated without timed pressure |
-| `ccss-math.2.G.A.1` | `u.math.ccss.2-g-a-1` | 2.G.A.1 | 2 | geometry-k5 | (none, EP) | names triangle/quadrilateral/pentagon/hexagon/cube by counting parts; draws shape for stated attribute | graph_local_entry_point (true prereq `ccss-math.1.G.A.1` in k12w1 graph) |
-| `ccss-math.2.MD.A.1` | `u.math.ccss.2-md-a-1` | 2.MD.A.1 | 2 | measurement-data | (none, EP) | chooses fitting tool and says why; measures from zero mark to nearest whole unit | graph_local_entry_point (true prereq `ccss-math.1.MD.A.2` in k12w1 graph) |
+| `ccss-math.2.NBT.B.5` | `u.math.ccss.2-nbt-b-5` | 2.NBT.B.5 | 2 | place-value-base-ten | 2.NBT.A.1 | adds/subtracts within 100 with tens and ones, regrouping when needed, own pace; shows one path | fluency stated without timed pressure; evidence trimmed to the attested place-value-and-regrouping framing (content range unchanged) |
+| `ccss-math.2.G.A.1` | `u.math.ccss.2-g-a-1` | 2.G.A.1 | 2 | geometry-k5 | (none, EP) | names triangle/quadrilateral/pentagon/hexagon/cube by counting parts; picks all shapes matching a stated attribute | graph_local_entry_point (true prereq `ccss-math.1.G.A.1` in k12w1 graph); **scope_conflict**: attested description is recognise-only; the entry's draw-a-shape remainder is the draft skill `ccss-math.2.G.A.1.draw` (both list the entry) |
+| `ccss-math.2.MD.A.1` | `u.math.ccss.2-md-a-1` | 2.MD.A.1 | 2 | measurement-data | (none, EP) | measures with the provided ruler/tape, naming the unit; measures from zero mark to nearest whole unit | graph_local_entry_point (true prereq `ccss-math.1.MD.A.2` in k12w1 graph); **scope_conflict**: attested description measures with a given tool; the entry's pick-a-fitting-tool remainder is the draft skill `ccss-math.2.MD.A.1.tools` (both list the entry) |
 
 #### New draft skills — expansion graph `k12w1-math-k-8`
 
@@ -163,6 +164,7 @@ skills in all.
 | `ccss-math.2.NBT.B.7` | `u.math.ccss.2-nbt-b-7` | 2.NBT.B.7 | 2 | place-value-base-ten | 2.NBT.A.1a, 1.NBT.C.4.regrouping | adds/subtracts within 1000 with models, composing/decomposing tens and hundreds | |
 | `ccss-math.2.NBT.B.8` | `u.math.ccss.2-nbt-b-8` | 2.NBT.B.8 | 2 | place-value-base-ten | 1.NBT.C.5, 2.NBT.A.1a | mental +/-10 and +/-100 on 100-900; tells which digit changed | |
 | `ccss-math.2.NBT.B.9` | `u.math.ccss.2-nbt-b-9` | 2.NBT.B.9 | 2 | place-value-base-ten | 2.NBT.B.7 | explains why composing a ten keeps total; justifies steps via place value | |
+| `ccss-math.2.MD.A.1.tools` | `u.math.ccss.2-md-a-1` | 2.MD.A.1 | 2 | measurement-data | 1.MD.A.2 | chooses among ruler/yardstick/meter stick/tape and justifies; rejects a mismatched tool and names a better one | scope-remainder of the attested `ccss-math.2.MD.A.1` (see its scope_conflict flag) |
 | `ccss-math.2.MD.A.2` | `u.math.ccss.2-md-a-2` | 2.MD.A.2 | 2 | measurement-data | 1.MD.A.2 | measures one object in two units; smaller unit gives larger count | |
 | `ccss-math.2.MD.A.3` | `u.math.ccss.2-md-a-3` | 2.MD.A.3 | 2 | measurement-data | 2.MD.A.2 | benchmark-based estimates in in/ft/cm/m; checks by measuring | |
 | `ccss-math.2.MD.A.4` | `u.math.ccss.2-md-a-4` | 2.MD.A.4 | 2 | measurement-data | 1.MD.A.2 | measures two objects in same unit, finds difference; states full comparison | |
@@ -173,6 +175,7 @@ skills in all.
 | `ccss-math.2.MD.D.9` | `u.math.ccss.2-md-d-9` | 2.MD.D.9 | 2 | measurement-data | 1.MD.A.2, 1.MD.C.4 | measures set to whole unit; line plot with one mark each, most-often length | |
 | `ccss-math.2.MD.D.10` | `u.math.ccss.2-md-d-10` | 2.MD.D.10 | 2 | measurement-data | 1.MD.C.4 | builds picture/single-unit bar graph <=4 categories; compare questions from bars | |
 | `ccss-math.2.G.A.2` | `u.math.ccss.2-g-a-2` | 2.G.A.2 | 2 | geometry-k5 | 1.G.A.3, 2.OA.C.4 | tiles rectangle into equal rows/columns of squares; totals by counting or row addition | |
+| `ccss-math.2.G.A.1.draw` | `u.math.ccss.2-g-a-1` | 2.G.A.1 | 2 | geometry-k5 | 1.G.A.1 | draws/builds a closed shape with a stated number of sides or angles, checked against the request; fixes a shape missing one attribute | scope-remainder of the attested `ccss-math.2.G.A.1` (see its scope_conflict flag) |
 | `ccss-math.2.G.A.3` | `u.math.ccss.2-g-a-3` | 2.G.A.3 | 2 | geometry-k5 | 1.G.A.3 | partitions into halves/thirds/fourths, names shares; equal fourths shaped differently, whole = four fourths | new at gr.2 vs 1.G.A.3: thirds + equal-shares-different-shapes |
 
 ### Grade 3 (37 entries)
@@ -180,7 +183,8 @@ skills in all.
 3 existing skills completed (annotation fields only), 4 parent-standard
 judgment calls (1 parent extension, 3 new lettered skills), 30 unjoined
 entries covered by 26 new skills (two umbrella entries ride their
-lettered skills; 3.MD.C.5/5a/5b share one lesson) — 29 new draft skills
+lettered skills; 3.MD.C.5/5a/5b share one lesson), plus 1
+scope-remainder skill from adversarial review — 30 new draft skills
 in all.
 
 #### Parent-standard decisions
@@ -188,7 +192,7 @@ in all.
 | entry | parent skill | decision | reason |
 |---|---|---|---|
 | `u.math.ccss.3-md-c-7a` | `ccss-math.3.MD.C.7` | new lettered skill | The tiling-equals-multiplying ARGUMENT is its own lesson; the attested parent states the multiply-the-sides result. |
-| `u.math.ccss.3-md-c-7b` | `ccss-math.3.MD.C.7` | extend parent universeRefs | Multiplying side lengths to solve rectangle area problems IS the parent's attested description. |
+| `u.math.ccss.3-md-c-7b` | `ccss-math.3.MD.C.7` | extend parent universeRefs (first clause only) | Multiplying side lengths to solve rectangle area problems IS the parent's attested description. 7b's second clause (represent products as rectangular areas) exceeds it; that remainder is the draft skill `ccss-math.3.MD.C.7b.represent` and both list the 7b entry (scope_conflict below). |
 | `u.math.ccss.3-md-c-7c` | `ccss-math.3.MD.C.7` | new lettered skill | Distributive-property area models are a distinct instructional moment the formula skill does not teach. |
 | `u.math.ccss.3-md-c-7d` | `ccss-math.3.MD.C.7` | new lettered skill | Decomposing rectilinear figures is new content beyond single-rectangle area. |
 
@@ -198,7 +202,7 @@ in all.
 |---|---|---|---|---|---|---|---|
 | `ccss-math.3.OA.A.1` | `u.math.ccss.3-oa-a-1` | 3.OA.A.1 | 3 | operations-algebraic-thinking | 2.OA.B.2 | builds equal-groups meaning of a product; matches expression to story/array, names factors' roles | |
 | `ccss-math.3.NF.A.1` | `u.math.ccss.3-nf-a-1` | 3.NF.A.1 | 3 | fractions-decimals | (none, EP) | shades/names 1/b of a b-part whole; builds a/b from unit fractions | graph_local_entry_point (true prereq `ccss-math.2.G.A.3` in k12w1 graph) |
-| `ccss-math.3.MD.C.7` | `u.math.ccss.3-md-c-7`, `3-md-c-7b` | 3.MD.C.7 | 3 | measurement-data | 3.OA.A.1 | multiplies side lengths incl. real-world; represents a product as a rectangle's area | parent extension covers 7b |
+| `ccss-math.3.MD.C.7` | `u.math.ccss.3-md-c-7`, `3-md-c-7b` | 3.MD.C.7 | 3 | measurement-data | 3.OA.A.1 | multiplies side lengths incl. real-world; writes the area equation from labeled sides | parent extension covers 7b's first clause; **scope_conflict**: 7b's represent-products-as-areas clause is the draft skill `ccss-math.3.MD.C.7b.represent` (both list the 7b entry) |
 
 #### New draft skills — expansion graph `k12w1-math-k-8`
 
@@ -228,6 +232,7 @@ in all.
 | `ccss-math.3.MD.C.5` | `u.math.ccss.3-md-c-5`, `5a`, `5b` | 3.MD.C.5 | 3 | measurement-data | 2.G.A.2 | area = flat space, not border; unit square as unit, no gaps/overlaps; n squares = n square units | one lesson honestly teaches umbrella + 5a + 5b |
 | `ccss-math.3.MD.C.6` | `u.math.ccss.3-md-c-6` | 3.MD.C.6 | 3 | measurement-data | 3.MD.C.5 | counts unit squares in named square units; tracks count row by row | |
 | `ccss-math.3.MD.C.7a` | `u.math.ccss.3-md-c-7a` | 3.MD.C.7a | 3 | measurement-data | 3.MD.C.6, 2.OA.C.4 | tiles, counts, compares to product; rows-as-equal-groups argument | |
+| `ccss-math.3.MD.C.7b.represent` | `u.math.ccss.3-md-c-7b` | 3.MD.C.7b | 3 | measurement-data | 3.MD.C.7a | draws/tiles a rectangle whose sides are a product's factors, product = unit-square count; backs a product claim with a grid sketch | scope-remainder of the attested `ccss-math.3.MD.C.7` (see its scope_conflict flag) |
 | `ccss-math.3.MD.C.7c` | `u.math.ccss.3-md-c-7c` | 3.MD.C.7c | 3 | measurement-data | 3.MD.C.7a, 3.OA.B.5 | a x (b+c) area split shown; area model simplifies a product | |
 | `ccss-math.3.MD.C.7d` | `u.math.ccss.3-md-c-7d` | 3.MD.C.7d | 3 | measurement-data | 3.MD.C.7a | decomposes rectilinear figure, adds areas; real-world L-shaped room | |
 | `ccss-math.3.MD.D.8` | `u.math.ccss.3-md-d-8` | 3.MD.D.8 | 3 | measurement-data | 2.MD.B.5, 3.MD.C.6 | perimeter and unknown side; same perimeter, different areas built | |
@@ -239,7 +244,8 @@ in all.
 3 existing skills completed (annotation fields only), 4 parent-standard
 judgment calls (1 parent extension, 3 new lettered skills), 30 unjoined
 entries covered by 27 new skills (4.NF.B.4 umbrella rides 4b;
-4.MD.C.5/5a/5b share one lesson) — 30 new draft skills in all.
+4.MD.C.5/5a/5b share one lesson), plus 1 scope-remainder skill from
+adversarial review — 31 new draft skills in all.
 
 #### Parent-standard decisions
 
@@ -254,7 +260,7 @@ entries covered by 27 new skills (4.NF.B.4 umbrella rides 4b;
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `ccss-math.4.OA.A.3` | `u.math.ccss.4-oa-a-3` | 4.OA.A.3 | 4 | operations-algebraic-thinking | 3.OA.A.1 | multistep story, letter for unknown; interprets remainder; estimate check | |
+| `ccss-math.4.OA.A.3` | `u.math.ccss.4-oa-a-3` | 4.OA.A.3 | 4 | operations-algebraic-thinking | 3.OA.A.1 | works a 2+-step whole-number story, carrying step results forward; shows the step sequence with its calculations | **scope_conflict**: attested description is solve-multi-step-with-whole-number-answers only; the entry's letter-equation, remainder-interpretation and estimation-check remainder is the draft skill `ccss-math.4.OA.A.3.modeling` (both list the entry) |
 | `ccss-math.4.NBT.B.4` | `u.math.ccss.4-nbt-b-4` | 4.NBT.B.4 | 4 | place-value-base-ten | 2.NBT.A.1 | standard algorithm add/subtract incl. across zeros, own pace; regrouping explained once | fluency stated without timed pressure |
 | `ccss-math.4.NF.B.3` | `u.math.ccss.4-nf-b-3`, `4-nf-b-3a` | 4.NF.B.3 | 4 | fractions-decimals | 3.NF.A.1 | joins/separates like-denominator parts of same whole on one model | parent extension covers 3a; **scope_conflict**: umbrella's decompose-into-unit-fractions claim is the draft skill `ccss-math.4.NF.B.3b` (both list the umbrella) |
 
@@ -264,6 +270,7 @@ entries covered by 27 new skills (4.NF.B.4 umbrella rides 4b;
 |---|---|---|---|---|---|---|---|
 | `ccss-math.4.OA.A.1` | `u.math.ccss.4-oa-a-1` | 4.OA.A.1 | 4 | operations-algebraic-thinking | 3.OA.A.3 | reads 35 = 5 x 7 as times-as-many; writes matching equation | |
 | `ccss-math.4.OA.A.2` | `u.math.ccss.4-oa-a-2` | 4.OA.A.2 | 4 | operations-algebraic-thinking | 4.OA.A.1 | solves times-as-many stories; sorts additive vs multiplicative comparisons | |
+| `ccss-math.4.OA.A.3.modeling` | `u.math.ccss.4-oa-a-3` | 4.OA.A.3 | 4 | operations-algebraic-thinking | 3.OA.D.8, 4.NBT.B.6 | letter-for-unknown equations for a multistep story; interprets a leftover in context; rounding-based reasonableness check | scope-remainder of the attested `ccss-math.4.OA.A.3` (see its scope_conflict flag) |
 | `ccss-math.4.OA.B.4` | `u.math.ccss.4-oa-b-4` | 4.OA.B.4 | 4 | operations-algebraic-thinking | 3.OA.C.7 | all factor pairs 1-100; multiple test; prime/composite justified | |
 | `ccss-math.4.OA.C.5` | `u.math.ccss.4-oa-c-5` | 4.OA.C.5 | 4 | operations-algebraic-thinking | 3.OA.D.9 | generates pattern from rule; names unstated feature and checks it | |
 | `ccss-math.4.NBT.A.1` | `u.math.ccss.4-nbt-a-1` | 4.NBT.A.1 | 4 | place-value-base-ten | 3.NBT.A.3 | hundred = ten tens, thousand = ten hundreds; same digit in two places compared | |
@@ -349,7 +356,8 @@ umbrellas ride both of their lettered skills; 5.NF.B.4 rides 4a;
 judgment calls (1 parent extension, 6 new skills covering 7 lettered
 entries — 5a+5b share one lesson), 36 unjoined entries covered by 33 new
 skills (the 6.NS.C.6, 6.NS.C.7 and 6.EE.A.2 umbrellas ride their
-lettered skills) — 39 new draft skills in all.
+lettered skills), plus 1 scope-remainder skill from adversarial review
+— 40 new draft skills in all.
 
 #### Parent-standard decisions
 
@@ -369,8 +377,8 @@ lettered skills) — 39 new draft skills in all.
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
 | `ccss-math.6.RP.A.3` | `u.math.ccss.6-rp-a-3`, `6-rp-a-3b` | 6.RP.A.3 | 6 | ratios-proportional-relationships | 5.NF.A.1 | solves ratio/rate problems with tables, tape diagrams, double number lines, equations; unit-rate price/speed problems | parent extension covers 3b |
-| `ccss-math.6.EE.B.5` | `u.math.ccss.6-ee-b-5` | 6.EE.B.5 | 6 | expressions-equations | (none, EP) | substitution testing of equation/inequality candidate values | graph_local_entry_point (true prereq `ccss-math.6.EE.A.2c` in k12w1 graph) |
-| `ccss-math.6.SP.B.5` | `u.math.ccss.6-sp-b-5` | 6.SP.B.5 | 6 | statistics-probability-6-8 | (none, EP) | mean/median/mode/range with context meaning; picks the summary a question needs | graph_local_entry_point (true prereq `ccss-math.6.SP.B.4` in k12w1 graph) |
+| `ccss-math.6.EE.B.5` | `u.math.ccss.6-ee-b-5` | 6.EE.B.5 | 6 | expressions-equations | (none, EP) | substitution testing of equation candidate values; explains accept/reject by comparing the two sides | graph_local_entry_point (true prereq `ccss-math.6.EE.A.2c` in k12w1 graph); **scope_conflict**: attested description is equations-only; the entry's inequality remainder is the draft skill `ccss-math.6.EE.B.5.inequalities` (both list the entry) |
+| `ccss-math.6.SP.B.5` | `u.math.ccss.6-sp-b-5` | 6.SP.B.5 | 6 | statistics-probability-6-8 | (none, EP) | mean/median/mode/range with context meaning; reports each summary with the data's units | graph_local_entry_point (true prereq `ccss-math.6.SP.B.4` in k12w1 graph); choose-best-summary evidence dropped — choosing fitting measures is the draft skill `ccss-math.6.SP.B.5d` |
 
 #### New draft skills — expansion graph `k12w1-math-k-8`
 
@@ -400,6 +408,7 @@ lettered skills) — 39 new draft skills in all.
 | `ccss-math.6.EE.A.2c` | `u.math.ccss.6-ee-a-2`, `2c` | 6.EE.A.2c | 6 | expressions-equations | 6.EE.A.2a, 6.EE.A.1 | substitutes and evaluates in order incl. exponents; real-world formulas | carries umbrella jointly with 2a |
 | `ccss-math.6.EE.A.3` | `u.math.ccss.6-ee-a-3` | 6.EE.A.3 | 6 | expressions-equations | 6.EE.A.2b, 6.NS.B.4 | distributive expand/factor with variables; combines like terms | |
 | `ccss-math.6.EE.A.4` | `u.math.ccss.6-ee-a-4` | 6.EE.A.4 | 6 | expressions-equations | 6.EE.A.3, 6.EE.A.2c | equivalence by rewriting or value-testing; counterexample for non-equivalent | |
+| `ccss-math.6.EE.B.5.inequalities` | `u.math.ccss.6-ee-b-5` | 6.EE.B.5 | 6 | expressions-equations | 6.EE.A.2c, 6.NS.C.7a | substitutes set values into an inequality, names all satisfiers incl. none; explains one accepted and one rejected value | scope-remainder of the attested `ccss-math.6.EE.B.5` (see its scope_conflict flag) |
 | `ccss-math.6.EE.B.6` | `u.math.ccss.6-ee-b-6` | 6.EE.B.6 | 6 | expressions-equations | 6.EE.A.2a | variable expression models situation; unknown vs any-number-in-set | |
 | `ccss-math.6.EE.B.7` | `u.math.ccss.6-ee-b-7` | 6.EE.B.7 | 6 | expressions-equations | 6.EE.B.6 | writes/solves x + p = q and px = q; checks in story | |
 | `ccss-math.6.EE.B.8` | `u.math.ccss.6-ee-b-8` | 6.EE.B.8 | 6 | expressions-equations | 6.EE.B.6, 6.NS.C.7a | x > c / x < c for constraints; number-line solutions, infinitely many | |
@@ -441,7 +450,7 @@ skills), 32 unjoined entries covered by 28 new skills (the 7.NS.A.2,
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `ccss-math.7.NS.A.1` | `u.math.ccss.7-ns-a-1` | 7.NS.A.1 | 7 | the-number-system | 5.NF.A.1 | adds/subtracts signed fractions and decimals; shows result on horizontal/vertical line | lettered parts are draft skills 1a-1d |
+| `ccss-math.7.NS.A.1` | `u.math.ccss.7-ns-a-1` | 7.NS.A.1 | 7 | the-number-system | 5.NF.A.1 | adds/subtracts signed fractions and decimals; predicts the result's sign and confirms | lettered parts are draft skills 1a-1d; **scope_conflict**: the entry's represent-on-a-number-line claim exceeds the attested computation description — number-line evidence removed (it overlapped the 1b/1c draft skills, which now also list the umbrella entry) |
 | `ccss-math.7.RP.A.2` | `u.math.ccss.7-rp-a-2`, `2a`, `2b` | 7.RP.A.2 | 7 | ratios-proportional-relationships | 6.RP.A.3 | tests proportionality via table or origin-line graph; identifies constant from any representation | parent extension covers 2a + 2b |
 | `ccss-math.7.G.B.6` | `u.math.ccss.7-g-b-6` | 7.G.B.6 | 7 | geometry-6-8 | 3.MD.C.7 | composed-polygon area problems; prism volume/surface-area problems with decomposition | |
 
@@ -454,8 +463,8 @@ skills), 32 unjoined entries covered by 28 new skills (the 7.NS.A.2,
 | `ccss-math.7.RP.A.2d` | `u.math.ccss.7-rp-a-2d` | 7.RP.A.2d | 7 | ratios-proportional-relationships | 7.RP.A.2c | interprets (x, y) in context; (0,0) and (1,r) explained | |
 | `ccss-math.7.RP.A.3` | `u.math.ccss.7-rp-a-3` | 7.RP.A.3 | 7 | ratios-proportional-relationships | 6.RP.A.3c, 7.RP.A.1 | interest/tax/markup/gratuity multistep; percent change and error | |
 | `ccss-math.7.NS.A.1a` | `u.math.ccss.7-ns-a-1a` | 7.NS.A.1a | 7 | the-number-system | 6.NS.C.6a | describes zero-pair situations; writes 12 + (-12) = 0 | |
-| `ccss-math.7.NS.A.1b` | `u.math.ccss.7-ns-a-1b` | 7.NS.A.1b | 7 | the-number-system | 7.NS.A.1a, 6.NS.C.7c | p + q as |q| from p in sign's direction; inverse sums to 0, real context | |
-| `ccss-math.7.NS.A.1c` | `u.math.ccss.7-ns-a-1c` | 7.NS.A.1c | 7 | the-number-system | 7.NS.A.1b | p - q = p + (-q) on one line; distance = |difference|, temperature swing | |
+| `ccss-math.7.NS.A.1b` | `u.math.ccss.7-ns-a-1`, `1b` | 7.NS.A.1b | 7 | the-number-system | 7.NS.A.1a, 6.NS.C.7c | p + q as |q| from p in sign's direction; inverse sums to 0, real context | carries umbrella jointly with 1c (number-line remainder of the attested `ccss-math.7.NS.A.1`) |
+| `ccss-math.7.NS.A.1c` | `u.math.ccss.7-ns-a-1`, `1c` | 7.NS.A.1c | 7 | the-number-system | 7.NS.A.1b | p - q = p + (-q) on one line; distance = |difference|, temperature swing | carries umbrella jointly with 1b (number-line remainder of the attested `ccss-math.7.NS.A.1`) |
 | `ccss-math.7.NS.A.1d` | `u.math.ccss.7-ns-a-1d` | 7.NS.A.1d | 7 | the-number-system | 7.NS.A.1c | reorders/regroups signed sums, pairing opposites, property named | |
 | `ccss-math.7.NS.A.2a` | `u.math.ccss.7-ns-a-2`, `2a` | 7.NS.A.2a | 7 | the-number-system | 7.NS.A.1c | signed products with sign stated; distributive argument for (-1)(-1) = 1 | carries umbrella jointly with 2b |
 | `ccss-math.7.NS.A.2b` | `u.math.ccss.7-ns-a-2`, `2b` | 7.NS.A.2b | 7 | the-number-system | 7.NS.A.2a | integer quotients as rationals; -(p/q) = (-p)/q = p/(-q) shown | carries umbrella jointly with 2a |
@@ -489,14 +498,15 @@ skills), 32 unjoined entries covered by 28 new skills (the 7.NS.A.2,
 3 existing skills completed (annotation fields only), no parent rows;
 33 unjoined entries covered by 28 new skills (8.G.A.1/1a/1b/1c share
 one rigid-motions experiment lesson; the 8.EE.C.7 and 8.EE.C.8
-umbrellas ride 7b and 8b).
+umbrellas ride 7b and 8b), plus 1 scope-remainder skill from
+adversarial review — 29 new draft skills in all.
 
 #### Skills completed in `ccss-math-1-8` (annotation fields only)
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
 | `ccss-math.8.EE.B.5` | `u.math.ccss.8-ee-b-5` | 8.EE.B.5 | 8 | expressions-equations | 7.RP.A.2, 5.G.A.1 | graphs proportional relationship, slope = unit rate; compares two representations | |
-| `ccss-math.8.F.A.1` | `u.math.ccss.8-f-a-1` | 8.F.A.1 | 8 | functions-8 | 6.EE.B.5 | one-output-per-input test on rules/tables; graph read as input-output pairs | |
+| `ccss-math.8.F.A.1` | `u.math.ccss.8-f-a-1` | 8.F.A.1 | 8 | functions-8 | 6.EE.B.5 | one-output-per-input test on rules/tables; explains why a one-input-two-outputs relation fails | **scope_conflict**: attested description is the one-output-per-input test only; the entry's graph-as-pairs sentence is the draft skill `ccss-math.8.F.A.1.graph` (both list the entry) |
 | `ccss-math.8.G.B.7` | `u.math.ccss.8-g-b-7` | 8.G.B.7 | 8 | geometry-6-8 | 7.G.B.6 | theorem applied in 2D; 3D box diagonal with the right triangle identified | |
 
 #### New draft skills — expansion graph `k12w1-math-k-8`
@@ -515,6 +525,7 @@ umbrellas ride 7b and 8b).
 | `ccss-math.8.EE.C.8a` | `u.math.ccss.8-ee-c-8a` | 8.EE.C.8a | 8 | expressions-equations | 8.EE.C.7b, 8.EE.B.6 | solution = intersection satisfying both; substitution verification | |
 | `ccss-math.8.EE.C.8b` | `u.math.ccss.8-ee-c-8`, `8b` | 8.EE.C.8b | 8 | expressions-equations | 8.EE.C.8a | substitution/elimination solving; graphing estimate; no-solution by inspection | carries umbrella 8.EE.C.8 |
 | `ccss-math.8.EE.C.8c` | `u.math.ccss.8-ee-c-8c` | 8.EE.C.8c | 8 | expressions-equations | 8.EE.C.8b | writes system from two-condition story; interprets solution pair | |
+| `ccss-math.8.F.A.1.graph` | `u.math.ccss.8-f-a-1` | 8.F.A.1 | 8 | functions-8 | 6.EE.C.9 | reads output for an input (and input for an output) off a function's graph; plots a pair and explains the graph as the collection of pairs | scope-remainder of the attested `ccss-math.8.F.A.1` (see its scope_conflict flag) |
 | `ccss-math.8.F.A.3` | `u.math.ccss.8-f-a-3` | 8.F.A.3 | 8 | functions-8 | 8.EE.B.6 | y = mx + b as linear with straight-line graph; nonlinear counterexample plotted | |
 | `ccss-math.8.F.A.2` | `u.math.ccss.8-f-a-2` | 8.F.A.2 | 8 | functions-8 | 8.F.A.3 | compares rate/start across table vs equation vs graph; faster-growth claim backed | |
 | `ccss-math.8.F.B.4` | `u.math.ccss.8-f-b-4` | 8.F.B.4 | 8 | functions-8 | 8.F.A.3, 7.RP.A.2c | rate and initial value from description/pairs/table/graph; model interpreted | |
@@ -550,13 +561,31 @@ umbrellas ride 7b and 8b).
   pressure. The attested 2.OA.B.2 description itself says "quickly";
   its evidence uses own-pace framing — an SME should confirm this
   reading (the description was not touched).
-- **scope_conflict** (4.NF.B.3): the attested parent's like-denominator
-  computation description does not teach the umbrella entry's
-  decompose-into-unit-fractions claim; the draft skill
-  `ccss-math.4.NF.B.3b` carries that remainder and both list the
-  umbrella entry.
+- **scope_conflict** (8 attested skills; each remainder is a draft
+  skill, and both skills list the shared universe entry):
+  - `ccss-math.2.G.A.1` (recognise-only) → draw-a-shape remainder in
+    `ccss-math.2.G.A.1.draw`;
+  - `ccss-math.2.MD.A.1` (measure with a given tool) → tool-selection
+    remainder in `ccss-math.2.MD.A.1.tools`;
+  - `ccss-math.3.MD.C.7` (find area by multiplying) → 7b's
+    represent-products-as-rectangular-areas clause in
+    `ccss-math.3.MD.C.7b.represent`;
+  - `ccss-math.4.NF.B.3` (like-denominator computation) → the umbrella
+    entry's decompose-into-unit-fractions claim in
+    `ccss-math.4.NF.B.3b`;
+  - `ccss-math.4.OA.A.3` (solve multi-step, whole-number answers) →
+    letter-equation, remainder-interpretation and estimation-check
+    remainder in `ccss-math.4.OA.A.3.modeling`;
+  - `ccss-math.6.EE.B.5` (equations only) → inequality remainder in
+    `ccss-math.6.EE.B.5.inequalities`;
+  - `ccss-math.7.NS.A.1` (computation only) → the umbrella entry's
+    represent-on-a-number-line claim in the existing draft skills
+    `ccss-math.7.NS.A.1b`/`1c`, which now also list the umbrella;
+  - `ccss-math.8.F.A.1` (one-output-per-input test) → graph-as-pairs
+    remainder in `ccss-math.8.F.A.1.graph`.
 - **Split umbrellas listed on two skills** (5.NBT.A.3 on 3a+3b,
-  5.NF.B.7 on 7a+7b, 6.NS.C.7 on 7a+7c, 6.EE.A.2 on 2a+2c, 7.NS.A.2 on
+  5.NF.B.7 on 7a+7b, 6.NS.C.7 on 7a+7c, 6.EE.A.2 on 2a+2c, 7.NS.A.1 on
+  1b+1c (with the attested parent; see scope_conflict), 7.NS.A.2 on
   2a+2b, 7.EE.B.4 on 4a+4b, 7.SP.C.7 on 7a+7b, 7.SP.C.8 on 8a+8b): the
   umbrella's claim is the union of two lettered halves, so both halves
   list it rather than either half overclaiming alone.
@@ -565,8 +594,58 @@ umbrellas ride 7b and 8b).
   `ccss-math.6.SP.B.5.context`, 8.G.A.1+1a+1b+1c): each is one honest
   lesson; an SME wanting finer grain can split them without id
   conflicts (the lettered codes are unused as ids).
-- **Variant-suffix id** `ccss-math.6.SP.B.5.context` follows the
-  `1.NBT.C.4.regrouping` precedent (no invented sub-letter).
+- **Variant-suffix ids** `ccss-math.6.SP.B.5.context`,
+  `ccss-math.2.G.A.1.draw`, `ccss-math.2.MD.A.1.tools`,
+  `ccss-math.3.MD.C.7b.represent`, `ccss-math.4.OA.A.3.modeling`,
+  `ccss-math.6.EE.B.5.inequalities` and `ccss-math.8.F.A.1.graph`
+  follow the `1.NBT.C.4.regrouping` precedent (no invented
+  sub-letter).
 - No uncoverable entries: all 268 grade 2-8 manifest entries are
   skill-layer complete; no framework code was invented (every
   frameworkRef is the manifest row's pre-verified code).
+
+### Post-review fixes (adversarial pass, grades 2-8)
+
+Evidence on attested skills trimmed to each description's scope, with
+remainders moved to new draft variant skills per the scope_conflict
+pattern (both skills list the shared entry; see the scope_conflict
+flag list above):
+
+- `ccss-math.2.G.A.1`: draw-a-shape evidence → `ccss-math.2.G.A.1.draw`.
+- `ccss-math.2.MD.A.1`: tool-selection-plus-justification evidence →
+  `ccss-math.2.MD.A.1.tools`.
+- `ccss-math.3.MD.C.7`: represent-products-as-areas evidence (7b's
+  second clause) → `ccss-math.3.MD.C.7b.represent`; the parent
+  extension now claims 7b's first clause only.
+- `ccss-math.4.OA.A.3`: letter-equation, remainder-interpretation and
+  rounding-check evidence → `ccss-math.4.OA.A.3.modeling`.
+- `ccss-math.6.EE.B.5`: inequality-testing evidence →
+  `ccss-math.6.EE.B.5.inequalities`.
+- `ccss-math.8.F.A.1`: graph-as-pairs evidence →
+  `ccss-math.8.F.A.1.graph`.
+
+Evidence trims without a new skill:
+
+- `ccss-math.2.NBT.B.5`: evidence restated in the attested
+  place-value-and-regrouping framing instead of re-importing the
+  standard's full strategy menu (content range unchanged: any pair
+  within 100).
+- `ccss-math.6.SP.B.5`: choose-best-summary evidence dropped — that
+  judgment is the separate draft skill `ccss-math.6.SP.B.5d` per the
+  parent-standard table above.
+- `ccss-math.7.NS.A.1`: number-line evidence removed (it overlapped
+  the slice's own `7.NS.A.1b`/`1c` draft skills); computation-scope
+  evidence kept, and 1b/1c now carry the umbrella entry.
+
+Descriptor near-copies reworded (structure and verbs, per the
+self-police rule): descriptions of `ccss-math.2.NBT.B.8`,
+`ccss-math.6.NS.C.6c`, `ccss-math.3.G.A.2`, `ccss-math.3.OA.D.9`,
+`ccss-math.6.NS.B.2` and `ccss-math.5.NF.B.6`; evidence statements of
+`ccss-math.8.G.C.9`, `ccss-math.4.NF.B.4c`, `ccss-math.5.NBT.A.3a`,
+`ccss-math.5.NBT.A.3b`, `ccss-math.8.EE.C.7b`, `ccss-math.7.NS.A.1a`,
+`ccss-math.6.NS.B.4` and `ccss-math.5.NF.B.6`.
+
+Coverage addition: `ccss-math.8.EE.A.4` gained an evidence statement
+for addition and subtraction in scientific notation (regrouping to a
+common power of ten) — the standard requires operations, not only
+multiplication and division.

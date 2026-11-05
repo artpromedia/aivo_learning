@@ -25118,6 +25118,20 @@
       "source": "CCSS.Math.Content.2.G.A.1"
     },
     {
+      "id": "ccss.math.2.g.a.1.draw",
+      "subject": "math",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Draw a shape to order",
+      "summary": "I can sketch or build a shape that has exactly the features someone asks for.",
+      "prerequisites": [
+        "ccss.math.1.g.a.1"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.2.G.A.1.draw)"
+    },
+    {
       "id": "ccss.math.2.g.a.2",
       "subject": "math",
       "gradeBand": "2",
@@ -25168,6 +25182,20 @@
       "summary": "Measure the length of an object by selecting and using appropriate tools such as rulers, yardsticks, meter sticks, and measuring tapes.",
       "prerequisites": [],
       "source": "CCSS.Math.Content.2.MD.A.1"
+    },
+    {
+      "id": "ccss.math.2.md.a.1.tools",
+      "subject": "math",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Pick the right measuring tool",
+      "summary": "I can decide which measuring tool suits the thing in front of me before I measure it.",
+      "prerequisites": [
+        "ccss.math.1.md.a.2"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.2.MD.A.1.tools)"
     },
     {
       "id": "ccss.math.2.md.a.2",
@@ -25822,6 +25850,20 @@
         "ccss.math.3.md.c.7"
       ],
       "source": "CCSS.Math.Content.3.MD.C.7b"
+    },
+    {
+      "id": "ccss.math.3.md.c.7b.represent",
+      "subject": "math",
+      "gradeBand": "3",
+      "normalizedGradeBands": [
+        "3"
+      ],
+      "label": "Show a product as a rectangle",
+      "summary": "I can turn a multiplication fact into a rectangle picture whose space shows the product.",
+      "prerequisites": [
+        "ccss.math.3.md.c.7a"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.3.MD.C.7b.represent)"
     },
     {
       "id": "ccss.math.3.md.c.7c",
@@ -26838,6 +26880,21 @@
       "source": "CCSS.Math.Content.4.OA.A.3"
     },
     {
+      "id": "ccss.math.4.oa.a.3.modeling",
+      "subject": "math",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Model and check multi-step problems",
+      "summary": "I can write a letter equation for a many-step story, make sense of any leftover, and judge whether my answer is believable.",
+      "prerequisites": [
+        "ccss.math.3.oa.d.8",
+        "ccss.math.4.nbt.b.6"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.4.OA.A.3.modeling)"
+    },
+    {
       "id": "ccss.math.4.oa.b",
       "subject": "math",
       "gradeBand": "4",
@@ -27704,6 +27761,21 @@
         "ccss.math.6.ee.a.4"
       ],
       "source": "CCSS.Math.Content.6.EE.B.5"
+    },
+    {
+      "id": "ccss.math.6.ee.b.5.inequalities",
+      "subject": "math",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Which values satisfy an inequality",
+      "summary": "I can try numbers from a set in an inequality and sort out the ones that keep it true.",
+      "prerequisites": [
+        "ccss.math.6.ee.a.2c",
+        "ccss.math.6.ns.c.7a"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.6.EE.B.5.inequalities)"
     },
     {
       "id": "ccss.math.6.ee.b.6",
@@ -29292,6 +29364,20 @@
       "summary": "Understand that a function is a rule that assigns to each input exactly one output. The graph of a function is the set of ordered pairs consisting of an input and the corresponding output.",
       "prerequisites": [],
       "source": "CCSS.Math.Content.8.F.A.1"
+    },
+    {
+      "id": "ccss.math.8.f.a.1.graph",
+      "subject": "math",
+      "gradeBand": "8",
+      "normalizedGradeBands": [
+        "8"
+      ],
+      "label": "A function's graph is its pairs",
+      "summary": "I can treat every point on a function's graph as one input matched with its output.",
+      "prerequisites": [
+        "ccss.math.6.ee.c.9"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.8.F.A.1.graph)"
     },
     {
       "id": "ccss.math.8.f.a.2",
@@ -40285,9 +40371,11 @@
         "ccss.math.1.oa.d.7",
         "ccss.math.1.oa.d.8",
         "ccss.math.2.g.a.1",
+        "ccss.math.2.g.a.1.draw",
         "ccss.math.2.g.a.2",
         "ccss.math.2.g.a.3",
         "ccss.math.2.md.a.1",
+        "ccss.math.2.md.a.1.tools",
         "ccss.math.2.md.a.2",
         "ccss.math.2.md.a.3",
         "ccss.math.2.md.a.4",
@@ -40322,6 +40410,7 @@
         "ccss.math.3.md.c.6",
         "ccss.math.3.md.c.7",
         "ccss.math.3.md.c.7a",
+        "ccss.math.3.md.c.7b.represent",
         "ccss.math.3.md.c.7c",
         "ccss.math.3.md.c.7d",
         "ccss.math.3.md.d.8",
@@ -40375,6 +40464,7 @@
         "ccss.math.4.oa.a.1",
         "ccss.math.4.oa.a.2",
         "ccss.math.4.oa.a.3",
+        "ccss.math.4.oa.a.3.modeling",
         "ccss.math.4.oa.b.4",
         "ccss.math.4.oa.c.5",
         "ccss.math.5.g.a.1",
@@ -40416,6 +40506,7 @@
         "ccss.math.6.ee.a.3",
         "ccss.math.6.ee.a.4",
         "ccss.math.6.ee.b.5",
+        "ccss.math.6.ee.b.5.inequalities",
         "ccss.math.6.ee.b.6",
         "ccss.math.6.ee.b.7",
         "ccss.math.6.ee.b.8",
@@ -40500,6 +40591,7 @@
         "ccss.math.8.ee.c.8b",
         "ccss.math.8.ee.c.8c",
         "ccss.math.8.f.a.1",
+        "ccss.math.8.f.a.1.graph",
         "ccss.math.8.f.a.2",
         "ccss.math.8.f.a.3",
         "ccss.math.8.f.b.4",
@@ -47121,5 +47213,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-bbee6d2b7fc525ee"
+  "curriculumVersion": "cv-34e9ef1eaddde933"
 }

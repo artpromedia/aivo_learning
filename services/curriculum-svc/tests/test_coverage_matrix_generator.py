@@ -79,7 +79,11 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # social-studies draft skills (312 core + 11 split/replacement
     # skills; C3 and aivo.social-studies.* ids have no import to merge
     # into) and 3 science scope-remainder variants (2477 -> 2803).
-    assert summary["uniqueSkills"] == 2803
+    # Math adversarial-review fixes: +6 scope-remainder variants
+    # (2.G.A.1.draw, 2.MD.A.1.tools, 3.MD.C.7b.represent,
+    # 4.OA.A.3.modeling, 6.EE.B.5.inequalities, 8.F.A.1.graph)
+    # (2803 -> 2809).
+    assert summary["uniqueSkills"] == 2809
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

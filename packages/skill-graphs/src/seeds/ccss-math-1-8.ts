@@ -168,7 +168,9 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "place-value-base-ten",
       universeRefs: ["u.math.ccss.2-nbt-b-5"],
       evidenceStatements: [
-        "Adds or subtracts any pair of numbers within 100 using a place-value strategy, the relationship between addition and subtraction, or a known fact, at the learner's own pace",
+        // Evidence keeps the attested place-value-and-regrouping framing;
+        // the content range (any pair within 100) is unchanged.
+        "Adds or subtracts any pair of numbers within 100 by working with tens and ones and regrouping when needed, at the learner's own pace",
         "Shows one solution path with a model or jotting, such as adding the tens and then the ones",
       ],
     },
@@ -183,8 +185,11 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "geometry-k5",
       universeRefs: ["u.math.ccss.2-g-a-1"],
       evidenceStatements: [
+        // Evidence stays within the attested recognise-and-name scope; the
+        // entry's draw-a-shape remainder is the draft skill
+        // ccss-math.2.G.A.1.draw (scope_conflict in the SME sheet).
         "Names a shown shape as a triangle, quadrilateral, pentagon, hexagon, or cube by counting its sides, angles, or faces",
-        "Draws or builds a shape that fits a stated attribute, such as a closed shape with five angles",
+        "Picks out, from a mixed set, every shape that matches a stated attribute, such as all the shapes with five angles",
       ],
       // Graph-local entry point: the true prerequisites (grade-1 shape
       // attributes, ccss-math.1.G.A.1) live in the k12w1-math-k-8 graph,
@@ -202,7 +207,10 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "measurement-data",
       universeRefs: ["u.math.ccss.2-md-a-1"],
       evidenceStatements: [
-        "Chooses a sensible tool (ruler, yardstick, meter stick, or measuring tape) for the object being measured and tells or shows why",
+        // Evidence stays within the attested measure-with-a-given-tool
+        // scope; the entry's tool-selection remainder is the draft skill
+        // ccss-math.2.MD.A.1.tools (scope_conflict in the SME sheet).
+        "Measures the length of several everyday objects with the ruler or measuring tape provided, naming the unit used",
         "Measures an object's length to the nearest whole unit, starting from the zero mark and reading the scale",
       ],
       // Graph-local entry point: the true prerequisite (measuring with
@@ -255,14 +263,17 @@ export const ccssMath1To8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-Math", code: "3.MD.C.7" }],
       prerequisites: ["ccss-math.3.OA.A.1"],
       subDomain: "measurement-data",
-      // Covers 3.MD.C.7b too: multiplying side lengths to solve rectangle
-      // area problems IS this skill's attested description. The other
-      // lettered parts (7a tiling argument, 7c distributive, 7d
-      // rectilinear) are draft skills in the k12w1-math-k-8 graph.
+      // Covers 3.MD.C.7b's first clause: multiplying side lengths to solve
+      // rectangle area problems IS this skill's attested description. 7b's
+      // second clause (represent products as rectangular areas) exceeds it
+      // and is the draft skill ccss-math.3.MD.C.7b.represent (scope_conflict
+      // in the SME sheet; both list the 7b entry). The other lettered parts
+      // (7a tiling argument, 7c distributive, 7d rectilinear) are draft
+      // skills in the k12w1-math-k-8 graph.
       universeRefs: ["u.math.ccss.3-md-c-7", "u.math.ccss.3-md-c-7b"],
       evidenceStatements: [
         "Finds a rectangle's area by multiplying its side lengths, including in real-world problems such as the area of a garden bed",
-        "Represents a given product as the area of a rectangle with those side lengths, drawn or tiled",
+        "Writes the multiplication equation that gives a rectangle's area from its labeled side lengths",
       ],
     },
 
@@ -279,9 +290,12 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "operations-algebraic-thinking",
       universeRefs: ["u.math.ccss.4-oa-a-3"],
       evidenceStatements: [
-        "Solves a multistep whole-number story using two or more of the four operations, recording equations with a letter for the unknown",
-        "Interprets a remainder in context, such as deciding whether to round up for the number of buses needed",
-        "Checks an answer's reasonableness with rounding or another mental estimate",
+        // Evidence stays within the attested solve-multi-step scope; the
+        // entry's letter-equation, remainder-interpretation and
+        // estimation-check remainder is the draft skill
+        // ccss-math.4.OA.A.3.modeling (scope_conflict in the SME sheet).
+        "Works a word problem that takes two or more steps with the four operations, carrying each step's result into the next, and gives a whole-number answer",
+        "Shows or tells the sequence of steps used, with the calculation that goes with each step",
       ],
     },
     {
@@ -404,8 +418,11 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "expressions-equations",
       universeRefs: ["u.math.ccss.6-ee-b-5"],
       evidenceStatements: [
+        // Evidence stays within the attested equations-only scope; the
+        // entry's inequality remainder is the draft skill
+        // ccss-math.6.EE.B.5.inequalities (scope_conflict in the SME sheet).
         "Tests each value from a given set by substitution to decide which, if any, make an equation true",
-        "Tests values from a set against an inequality and names the ones that satisfy it",
+        "Explains why a tested value is or is not a solution by comparing the equation's two sides after substituting it",
       ],
       // Graph-local entry point: the true prerequisites (evaluating
       // variable expressions, ccss-math.6.EE.A.2c) live in the
@@ -425,8 +442,11 @@ export const ccssMath1To8: SkillGraph = {
       // (5a+5b as 6.SP.B.5.context, 5c, 5d).
       universeRefs: ["u.math.ccss.6-sp-b-5"],
       evidenceStatements: [
+        // Evidence stays within the attested mean/median/mode/range scope;
+        // choosing which measures fit a distribution is the draft skill
+        // ccss-math.6.SP.B.5d.
         "Summarizes a numerical data set with its mean, median, mode, and range and states what each says about the data in context",
-        "Chooses which of those summaries best answers a context question, such as a typical value versus how far apart values sit",
+        "Reports each summary with the units of the data, such as a median of 12 minutes or a range of 5 points",
       ],
       // Graph-local entry point: the true prerequisites (data displays,
       // ccss-math.6.SP.B.4) live in the k12w1-math-k-8 graph, which this
@@ -446,11 +466,14 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "the-number-system",
       // The lettered parts 7.NS.A.1a-1d (zero pairs, directed distance,
       // add-the-opposite, properties) are draft skills in the
-      // k12w1-math-k-8 graph.
+      // k12w1-math-k-8 graph. The umbrella entry's number-line
+      // representation claim exceeds this computation-only description and
+      // is evidenced by the draft skills 7.NS.A.1b/1c, which also list the
+      // umbrella entry (scope_conflict in the SME sheet).
       universeRefs: ["u.math.ccss.7-ns-a-1"],
       evidenceStatements: [
         "Adds and subtracts positive and negative fractions and decimals, with any mix of signs",
-        "Shows a computed sum or difference on a horizontal or vertical number line",
+        "States, before computing, whether a sum or difference will come out positive or negative, and confirms the computed result agrees",
       ],
     },
     {
@@ -517,8 +540,11 @@ export const ccssMath1To8: SkillGraph = {
       subDomain: "functions-8",
       universeRefs: ["u.math.ccss.8-f-a-1"],
       evidenceStatements: [
+        // Evidence stays within the attested one-output-per-input scope;
+        // the entry's graph-as-pairs remainder is the draft skill
+        // ccss-math.8.F.A.1.graph (scope_conflict in the SME sheet).
         "Decides whether a rule, table, or set of pairs is a function by checking that each input gets exactly one output",
-        "Reads a function's graph as the set of its input-output pairs, locating the output for a given input on it",
+        "Explains why a relation that sends one input to two different outputs fails the function test",
       ],
     },
     {

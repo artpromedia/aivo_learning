@@ -635,7 +635,7 @@ export const k12w1MathK8: SkillGraph = {
     {
       id: "ccss-math.2.NBT.B.8",
       title: "Mental jumps of 10 and 100",
-      description: "I can add or take away 10 or 100 in my head from any number between 100 and 900.",
+      description: "I can start at any three-digit number and jump it one ten or one hundred up or down without writing anything.",
       subject: "math",
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.NBT.B.8" }],
@@ -664,6 +664,26 @@ export const k12w1MathK8: SkillGraph = {
     },
 
     // Measurement & Data
+    {
+      // Scope-remainder of the attested ccss-math.2.MD.A.1: the entry's
+      // pick-a-fitting-tool claim exceeds that skill's
+      // measure-with-a-given-tool description, so the tool-selection
+      // half lives here and both skills list the entry (scope_conflict
+      // in the SME sheet).
+      id: "ccss-math.2.MD.A.1.tools",
+      title: "Pick the right measuring tool",
+      description: "I can decide which measuring tool suits the thing in front of me before I measure it.",
+      subject: "math",
+      gradeBand: "2",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "2.MD.A.1" }],
+      prerequisites: ["ccss-math.1.MD.A.2"],
+      subDomain: "measurement-data",
+      universeRefs: ["u.math.ccss.2-md-a-1"],
+      evidenceStatements: [
+        "Chooses between a ruler, yardstick, meter stick, and measuring tape for a given object and tells or shows why that tool fits",
+        "Rejects a mismatched tool, such as a short ruler for the length of a hallway, and names a better one",
+      ],
+    },
     {
       id: "ccss-math.2.MD.A.2",
       title: "Same length, different units",
@@ -820,6 +840,25 @@ export const k12w1MathK8: SkillGraph = {
       ],
     },
     {
+      // Scope-remainder of the attested ccss-math.2.G.A.1: the entry's
+      // draw-a-shape-with-given-attributes claim exceeds that skill's
+      // recognise-and-name description, so the drawing half lives here
+      // and both skills list the entry (scope_conflict in the SME sheet).
+      id: "ccss-math.2.G.A.1.draw",
+      title: "Draw a shape to order",
+      description: "I can sketch or build a shape that has exactly the features someone asks for.",
+      subject: "math",
+      gradeBand: "2",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "2.G.A.1" }],
+      prerequisites: ["ccss-math.1.G.A.1"],
+      subDomain: "geometry-k5",
+      universeRefs: ["u.math.ccss.2-g-a-1"],
+      evidenceStatements: [
+        "Draws or builds a closed shape with a stated number of sides or angles, such as a five-angle shape, and checks it against the request",
+        "Fixes a drawn shape that misses one requested attribute, such as adding a side to turn a pentagon request from a four-sided attempt",
+      ],
+    },
+    {
       id: "ccss-math.2.G.A.3",
       title: "Halves, thirds, and fourths of shapes",
       description: "I can share a circle or rectangle into thirds as well as halves and fourths, and show that equal shares do not have to look alike.",
@@ -943,7 +982,7 @@ export const k12w1MathK8: SkillGraph = {
     {
       id: "ccss-math.3.OA.D.9",
       title: "Find and explain number patterns",
-      description: "I can spot a pattern in an addition or multiplication table and explain why it happens.",
+      description: "I can notice what repeats in an addition or multiplication table and use how the operations work to say why.",
       subject: "math",
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-Math", code: "3.OA.D.9" }],
@@ -1213,6 +1252,26 @@ export const k12w1MathK8: SkillGraph = {
       ],
     },
     {
+      // Scope-remainder of the attested ccss-math.3.MD.C.7: the 7b
+      // entry's represent-products-as-rectangular-areas clause exceeds
+      // that skill's find-the-area-by-multiplying description, so the
+      // representing half lives here and both skills list the 7b entry
+      // (scope_conflict in the SME sheet).
+      id: "ccss-math.3.MD.C.7b.represent",
+      title: "Show a product as a rectangle",
+      description: "I can turn a multiplication fact into a rectangle picture whose space shows the product.",
+      subject: "math",
+      gradeBand: "3",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "3.MD.C.7b" }],
+      prerequisites: ["ccss-math.3.MD.C.7a"],
+      subDomain: "measurement-data",
+      universeRefs: ["u.math.ccss.3-md-c-7b"],
+      evidenceStatements: [
+        "Draws or tiles a rectangle whose side lengths are the two factors of a given product and points to the product as the count of unit squares inside",
+        "Uses a rectangle sketch to reason about a product, such as backing up 6 x 4 with a 6-by-4 grid of squares",
+      ],
+    },
+    {
       id: "ccss-math.3.MD.C.7c",
       title: "Split a side, split the area",
       description: "I can break one side of a rectangle into two pieces and show the whole area is the two smaller areas added together.",
@@ -1280,7 +1339,7 @@ export const k12w1MathK8: SkillGraph = {
     {
       id: "ccss-math.3.G.A.2",
       title: "Equal-area parts named as fractions",
-      description: "I can divide a shape into parts with matching areas and call each part a unit fraction of the whole.",
+      description: "I can cut a shape so every piece covers the same amount of space, and tell what fraction of the whole one piece is.",
       subject: "math",
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-Math", code: "3.G.A.2" }],
@@ -1323,6 +1382,27 @@ export const k12w1MathK8: SkillGraph = {
       evidenceStatements: [
         "Solves a times-as-many story with a drawing or an equation using a symbol for the unknown",
         "Sorts comparison stories into more-than (additive) and times-as-many (multiplicative) and justifies one sorting choice",
+      ],
+    },
+    {
+      // Scope-remainder of the attested ccss-math.4.OA.A.3: the entry's
+      // letter-for-the-unknown equations, remainder interpretation and
+      // estimation checks exceed that skill's solve-multi-step
+      // description, so the modeling-and-checking half lives here and
+      // both skills list the entry (scope_conflict in the SME sheet).
+      id: "ccss-math.4.OA.A.3.modeling",
+      title: "Model and check multi-step problems",
+      description: "I can write a letter equation for a many-step story, make sense of any leftover, and judge whether my answer is believable.",
+      subject: "math",
+      gradeBand: "4",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "4.OA.A.3" }],
+      prerequisites: ["ccss-math.3.OA.D.8", "ccss-math.4.NBT.B.6"],
+      subDomain: "operations-algebraic-thinking",
+      universeRefs: ["u.math.ccss.4-oa-a-3"],
+      evidenceStatements: [
+        "Records a multistep story as one or more equations with a letter standing for the unknown quantity",
+        "Interprets a leftover amount in context, such as deciding that 3 buses carrying 28 each need a 4th bus for 90 riders",
+        "Judges an answer's reasonableness with a rounding-based or other mental estimate and says whether the answer fits",
       ],
     },
     {
@@ -1556,7 +1636,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "fractions-decimals",
       universeRefs: ["u.math.ccss.4-nf-b-4c"],
       evidenceStatements: [
-        "Solves a story multiplying a fraction by a whole number, using a visual fraction model and an equation",
+        "Works out the total a repeated fraction amount makes in a story, drawing a fraction picture and recording the matching multiplication",
         "Interprets the answer in context, such as how many whole cups the total makes and what is left over",
       ],
     },
@@ -1856,7 +1936,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "place-value-base-ten",
       universeRefs: ["u.math.ccss.5-nbt-a-3", "u.math.ccss.5-nbt-a-3a"],
       evidenceStatements: [
-        "Reads and writes a decimal through thousandths in numerals, in words, and in expanded form showing each place's value",
+        "Says a shown decimal through thousandths out loud, records it as a numeral, and stretches it into the form where every digit's place value is visible",
         "Builds or selects the expanded form that multiplies each digit by its place value, including fractions like 1/100 and 1/1000",
       ],
     },
@@ -1873,7 +1953,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "place-value-base-ten",
       universeRefs: ["u.math.ccss.5-nbt-a-3", "u.math.ccss.5-nbt-a-3b"],
       evidenceStatements: [
-        "Compares two decimals through thousandths by the meaning of their digits and records the result with >, =, or <",
+        "Decides which of two decimals through thousandths is larger by checking digits place by place from the left, then writes the matching >, =, or < sentence",
         "Explains or shows why a shorter decimal can be larger, such as 0.4 versus 0.399",
       ],
     },
@@ -2006,7 +2086,7 @@ export const k12w1MathK8: SkillGraph = {
     {
       id: "ccss-math.5.NF.B.6",
       title: "Real-world fraction multiplication",
-      description: "I can solve everyday problems that multiply fractions and mixed numbers, with a picture or an equation.",
+      description: "I can work out real-life amounts, like part of a recipe batch, by multiplying with fractions and mixed numbers.",
       subject: "math",
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-Math", code: "5.NF.B.6" }],
@@ -2014,7 +2094,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "fractions-decimals",
       universeRefs: ["u.math.ccss.5-nf-b-6"],
       evidenceStatements: [
-        "Solves a real-world problem multiplying two fractions or a fraction and a mixed number, using a visual fraction model or equation",
+        "Finds the answer to an everyday question that calls for multiplying two fractions or a fraction and a mixed number, backing the work with a drawn model or a written equation",
         "States the answer with its unit and checks it against a size prediction, such as the product being smaller than the starting amount",
       ],
     },
@@ -2329,7 +2409,7 @@ export const k12w1MathK8: SkillGraph = {
     {
       id: "ccss-math.6.NS.B.2",
       title: "Long division all the way",
-      description: "I can divide any multi-digit numbers with the standard written method.",
+      description: "I can carry out long division on big numbers, keeping every step of the written method straight.",
       subject: "math",
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-Math", code: "6.NS.B.2" }],
@@ -2367,7 +2447,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "the-number-system",
       universeRefs: ["u.math.ccss.6-ns-b-4"],
       evidenceStatements: [
-        "Finds the greatest common factor of two whole numbers up to 100 and the least common multiple of two numbers up to 12",
+        "Lists factors or multiples to name the largest factor shared by two numbers within 100, and the smallest multiple shared by two numbers within 12",
         "Rewrites a sum of two whole numbers using the distributive property, such as 36 + 8 as 4 times the sum 9 + 2",
       ],
     },
@@ -2406,7 +2486,7 @@ export const k12w1MathK8: SkillGraph = {
       // numbers on lines and the plane is evidenced here.
       id: "ccss-math.6.NS.C.6c",
       title: "Plot rational numbers anywhere",
-      description: "I can place positive and negative numbers on horizontal and vertical lines, and pairs of them on the plane.",
+      description: "I can find the right spot for any positive or negative number on a line that runs across or up and down, and use two at once to mark a point on a grid.",
       subject: "math",
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-Math", code: "6.NS.C.6c" }],
@@ -2605,6 +2685,25 @@ export const k12w1MathK8: SkillGraph = {
       evidenceStatements: [
         "Decides whether two expressions are equivalent by rewriting with properties or by testing values, and justifies the decision",
         "Shows a counterexample value for a pair that is not equivalent",
+      ],
+    },
+    {
+      // Scope-remainder of the attested ccss-math.6.EE.B.5: the entry's
+      // test-values-against-an-inequality claim exceeds that skill's
+      // equations-only description, so the inequality half lives here
+      // and both skills list the entry (scope_conflict in the SME sheet).
+      id: "ccss-math.6.EE.B.5.inequalities",
+      title: "Which values satisfy an inequality",
+      description: "I can try numbers from a set in an inequality and sort out the ones that keep it true.",
+      subject: "math",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "6.EE.B.5" }],
+      prerequisites: ["ccss-math.6.EE.A.2c", "ccss-math.6.NS.C.7a"],
+      subDomain: "expressions-equations",
+      universeRefs: ["u.math.ccss.6-ee-b-5"],
+      evidenceStatements: [
+        "Substitutes each value from a given set into an inequality and names every value that satisfies it, including when none do",
+        "Explains one accepted and one rejected value by comparing the inequality's two sides after substitution",
       ],
     },
     {
@@ -2916,11 +3015,15 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "the-number-system",
       universeRefs: ["u.math.ccss.7-ns-a-1a"],
       evidenceStatements: [
-        "Describes or selects a situation in which opposite quantities combine to make 0, such as earning and then spending the same amount",
+        "Gives or picks out an everyday story where two amounts cancel each other to nothing, such as a deposit wiped out by an equal withdrawal",
         "Writes the matching sum, such as 12 + (-12) = 0, for a described canceling situation",
       ],
     },
     {
+      // Carries the umbrella entry u.math.ccss.7-ns-a-1 jointly with 1c:
+      // the umbrella's represent-addition-on-a-number-line claim exceeds
+      // the attested ccss-math.7.NS.A.1 computation description and is
+      // evidenced here (scope_conflict in the SME sheet).
       id: "ccss-math.7.NS.A.1b",
       title: "Adding means moving a signed distance",
       description: "I can add a signed number by walking its size along the number line in the direction its sign points.",
@@ -2929,13 +3032,16 @@ export const k12w1MathK8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-Math", code: "7.NS.A.1b" }],
       prerequisites: ["ccss-math.7.NS.A.1a", "ccss-math.6.NS.C.7c"],
       subDomain: "the-number-system",
-      universeRefs: ["u.math.ccss.7-ns-a-1b"],
+      universeRefs: ["u.math.ccss.7-ns-a-1", "u.math.ccss.7-ns-a-1b"],
       evidenceStatements: [
         "Locates p + q on a number line a distance of the absolute value of q from p, in the direction of q's sign",
         "Shows that a number and its opposite sum to 0 on the line, and interprets a sum of signed quantities in a real context",
       ],
     },
     {
+      // Carries the umbrella entry u.math.ccss.7-ns-a-1 jointly with 1b:
+      // the umbrella's represent-subtraction-on-a-number-line claim is
+      // evidenced here (scope_conflict in the SME sheet).
       id: "ccss-math.7.NS.A.1c",
       title: "Subtracting is adding the opposite",
       description: "I can swap any subtraction for adding the opposite, and read the gap between two numbers as the size of their difference.",
@@ -2944,7 +3050,7 @@ export const k12w1MathK8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-Math", code: "7.NS.A.1c" }],
       prerequisites: ["ccss-math.7.NS.A.1b"],
       subDomain: "the-number-system",
-      universeRefs: ["u.math.ccss.7-ns-a-1c"],
+      universeRefs: ["u.math.ccss.7-ns-a-1", "u.math.ccss.7-ns-a-1c"],
       evidenceStatements: [
         "Rewrites p - q as p + (-q), computes it, and shows both forms land on the same point on a number line",
         "Finds the distance between two rational numbers as the absolute value of their difference and applies it in a real context such as a temperature swing",
@@ -3467,6 +3573,7 @@ export const k12w1MathK8: SkillGraph = {
       universeRefs: ["u.math.ccss.8-ee-a-4"],
       evidenceStatements: [
         "Multiplies and divides numbers in scientific notation, including problems mixing decimal and scientific forms, and interprets calculator E-notation",
+        "Adds or subtracts two numbers in scientific notation by first regrouping them to a common power of ten, then combining the leading digits",
         "Chooses units of appropriate size for a very large or very small measurement and states the quantity in them",
       ],
     },
@@ -3513,7 +3620,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "expressions-equations",
       universeRefs: ["u.math.ccss.8-ee-c-7", "u.math.ccss.8-ee-c-7b"],
       evidenceStatements: [
-        "Solves linear equations with rational coefficients whose solution requires expanding with the distributive property and collecting like terms",
+        "Works a linear equation whose coefficients are fractions or decimals down to its solution, clearing parentheses and gathering matching terms along the way",
         "Checks a solution by substitution into the original equation",
       ],
     },
@@ -3566,6 +3673,26 @@ export const k12w1MathK8: SkillGraph = {
     },
 
     // Functions
+    {
+      // Scope-remainder of the attested ccss-math.8.F.A.1: the entry's
+      // graph-as-the-set-of-input-output-pairs sentence exceeds that
+      // skill's one-output-per-input description, so the graph half
+      // lives here and both skills list the entry (scope_conflict in
+      // the SME sheet).
+      id: "ccss-math.8.F.A.1.graph",
+      title: "A function's graph is its pairs",
+      description: "I can treat every point on a function's graph as one input matched with its output.",
+      subject: "math",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-Math", code: "8.F.A.1" }],
+      prerequisites: ["ccss-math.6.EE.C.9"],
+      subDomain: "functions-8",
+      universeRefs: ["u.math.ccss.8-f-a-1"],
+      evidenceStatements: [
+        "Finds the output for a given input by locating the matching point on a function's graph, and the input that produced a given output where one exists",
+        "Plots the point a given input-output pair makes and explains that the whole graph is the collection of such pairs",
+      ],
+    },
     {
       id: "ccss-math.8.F.A.3",
       title: "Linear functions make straight lines",
@@ -3754,7 +3881,7 @@ export const k12w1MathK8: SkillGraph = {
       subDomain: "geometry-6-8",
       universeRefs: ["u.math.ccss.8-g-c-9"],
       evidenceStatements: [
-        "Applies the volume formulas for cones, cylinders, and spheres in real-world and mathematical problems",
+        "Finds a cone's, cylinder's, or sphere's volume by substituting its measurements into the matching formula, in problems about real containers and objects",
         "Compares related solids' volumes, such as a cone and cylinder of equal base and height, and interprets the factor between them",
       ],
     },

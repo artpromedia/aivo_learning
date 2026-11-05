@@ -9782,12 +9782,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.2.g.a.1"
+            "ccss.math.2.g.a.1",
+            "ccss.math.2.g.a.1.draw"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.2.g.a.1#0:easier, ccss.math.2.g.a.1#0:on_level, ccss.math.2.g.a.1#0:harder, ccss.math.2.g.a.1#1:easier, ccss.math.2.g.a.1#1:on_level, ccss.math.2.g.a.1#1:harder"
+          "reason": "missing items: ccss.math.2.g.a.1#0:easier, ccss.math.2.g.a.1#0:on_level, ccss.math.2.g.a.1#0:harder, ccss.math.2.g.a.1#1:easier, ccss.math.2.g.a.1#1:on_level, ccss.math.2.g.a.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -9866,12 +9867,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.2.md.a.1"
+            "ccss.math.2.md.a.1",
+            "ccss.math.2.md.a.1.tools"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.2.md.a.1#0:easier, ccss.math.2.md.a.1#0:on_level, ccss.math.2.md.a.1#0:harder, ccss.math.2.md.a.1#1:easier, ccss.math.2.md.a.1#1:on_level, ccss.math.2.md.a.1#1:harder"
+          "reason": "missing items: ccss.math.2.md.a.1#0:easier, ccss.math.2.md.a.1#0:on_level, ccss.math.2.md.a.1#0:harder, ccss.math.2.md.a.1#1:easier, ccss.math.2.md.a.1#1:on_level, ccss.math.2.md.a.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -11154,12 +11156,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.3.md.c.7"
+            "ccss.math.3.md.c.7",
+            "ccss.math.3.md.c.7b.represent"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.3.md.c.7#0:easier, ccss.math.3.md.c.7#0:harder, ccss.math.3.md.c.7#1:easier, ccss.math.3.md.c.7#1:harder"
+          "reason": "missing items: ccss.math.3.md.c.7#0:easier, ccss.math.3.md.c.7#0:harder, ccss.math.3.md.c.7#1:easier, ccss.math.3.md.c.7#1:harder, ccss.math.3.md.c.7b.represent#0:easier, ccss.math.3.md.c.7b.represent#0:on_level +4 more"
         },
         "lesson": {
           "complete": false,
@@ -12393,12 +12396,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.4.oa.a.3"
+            "ccss.math.4.oa.a.3",
+            "ccss.math.4.oa.a.3.modeling"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.4.oa.a.3#0:easier, ccss.math.4.oa.a.3#0:harder, ccss.math.4.oa.a.3#1:easier, ccss.math.4.oa.a.3#1:harder, ccss.math.4.oa.a.3#2:easier, ccss.math.4.oa.a.3#2:harder"
+          "reason": "missing items: ccss.math.4.oa.a.3#0:easier, ccss.math.4.oa.a.3#0:harder, ccss.math.4.oa.a.3#1:easier, ccss.math.4.oa.a.3#1:harder, ccss.math.4.oa.a.3.modeling#0:easier, ccss.math.4.oa.a.3.modeling#0:on_level +7 more"
         },
         "lesson": {
           "complete": false,
@@ -13964,12 +13968,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.6.ee.b.5"
+            "ccss.math.6.ee.b.5",
+            "ccss.math.6.ee.b.5.inequalities"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.6.ee.b.5#0:easier, ccss.math.6.ee.b.5#0:on_level, ccss.math.6.ee.b.5#0:harder, ccss.math.6.ee.b.5#1:easier, ccss.math.6.ee.b.5#1:on_level, ccss.math.6.ee.b.5#1:harder"
+          "reason": "missing items: ccss.math.6.ee.b.5#0:easier, ccss.math.6.ee.b.5#0:on_level, ccss.math.6.ee.b.5#0:harder, ccss.math.6.ee.b.5#1:easier, ccss.math.6.ee.b.5#1:on_level, ccss.math.6.ee.b.5#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -15988,12 +15993,14 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.7.ns.a.1"
+            "ccss.math.7.ns.a.1",
+            "ccss.math.7.ns.a.1b",
+            "ccss.math.7.ns.a.1c"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.7.ns.a.1#0:easier, ccss.math.7.ns.a.1#0:harder, ccss.math.7.ns.a.1#1:easier, ccss.math.7.ns.a.1#1:harder"
+          "reason": "missing items: ccss.math.7.ns.a.1#0:easier, ccss.math.7.ns.a.1#0:harder, ccss.math.7.ns.a.1#1:easier, ccss.math.7.ns.a.1#1:harder, ccss.math.7.ns.a.1b#0:easier, ccss.math.7.ns.a.1b#0:on_level +10 more"
         },
         "lesson": {
           "complete": false,
@@ -16386,7 +16393,7 @@
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.8.ee.a.4#0:easier, ccss.math.8.ee.a.4#0:on_level, ccss.math.8.ee.a.4#0:harder, ccss.math.8.ee.a.4#1:easier, ccss.math.8.ee.a.4#1:on_level, ccss.math.8.ee.a.4#1:harder"
+          "reason": "missing items: ccss.math.8.ee.a.4#0:easier, ccss.math.8.ee.a.4#0:on_level, ccss.math.8.ee.a.4#0:harder, ccss.math.8.ee.a.4#1:easier, ccss.math.8.ee.a.4#1:on_level, ccss.math.8.ee.a.4#1:harder +3 more"
         },
         "lesson": {
           "complete": false,
@@ -16661,12 +16668,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.math.8.f.a.1"
+            "ccss.math.8.f.a.1",
+            "ccss.math.8.f.a.1.graph"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.math.8.f.a.1#0:easier, ccss.math.8.f.a.1#0:on_level, ccss.math.8.f.a.1#0:harder, ccss.math.8.f.a.1#1:easier, ccss.math.8.f.a.1#1:on_level, ccss.math.8.f.a.1#1:harder"
+          "reason": "missing items: ccss.math.8.f.a.1#0:easier, ccss.math.8.f.a.1#0:on_level, ccss.math.8.f.a.1#0:harder, ccss.math.8.f.a.1#1:easier, ccss.math.8.f.a.1#1:on_level, ccss.math.8.f.a.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,

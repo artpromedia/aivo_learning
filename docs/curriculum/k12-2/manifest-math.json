@@ -5,8 +5,8 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 317,
-    "withExistingSkill": 283,
-    "withParentStandardSkill": 18,
+    "withExistingSkill": 284,
+    "withParentStandardSkill": 17,
     "needingNewSkill": 16
   },
   "entries": [
@@ -284,7 +284,8 @@
       "framework": "CCSS-M",
       "code": "2.G.A.1",
       "existingSkillIds": [
-        "ccss.math.2.g.a.1"
+        "ccss.math.2.g.a.1",
+        "ccss.math.2.g.a.1.draw"
       ]
     },
     {
@@ -317,7 +318,8 @@
       "framework": "CCSS-M",
       "code": "2.MD.A.1",
       "existingSkillIds": [
-        "ccss.math.2.md.a.1"
+        "ccss.math.2.md.a.1",
+        "ccss.math.2.md.a.1.tools"
       ]
     },
     {
@@ -725,9 +727,8 @@
       "descriptor": "Multiply whole-number side lengths to solve real-world rectangle area problems, and show products as rectangular areas.",
       "framework": "CCSS-M",
       "code": "3.MD.C.7b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.math.3.md.c.7"
+      "existingSkillIds": [
+        "ccss.math.3.md.c.7b.represent"
       ]
     },
     {
@@ -1373,7 +1374,8 @@
       "framework": "CCSS-M",
       "code": "4.OA.A.3",
       "existingSkillIds": [
-        "ccss.math.4.oa.a.3"
+        "ccss.math.4.oa.a.3",
+        "ccss.math.4.oa.a.3.modeling"
       ]
     },
     {
@@ -1917,7 +1919,8 @@
       "framework": "CCSS-M",
       "code": "6.EE.B.5",
       "existingSkillIds": [
-        "ccss.math.6.ee.b.5"
+        "ccss.math.6.ee.b.5",
+        "ccss.math.6.ee.b.5.inequalities"
       ]
     },
     {
@@ -2960,7 +2963,8 @@
       "framework": "CCSS-M",
       "code": "8.F.A.1",
       "existingSkillIds": [
-        "ccss.math.8.f.a.1"
+        "ccss.math.8.f.a.1",
+        "ccss.math.8.f.a.1.graph"
       ]
     },
     {

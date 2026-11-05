@@ -22521,10 +22521,35 @@
       ],
       "evidenceStatements": [
         "Names a shown shape as a triangle, quadrilateral, pentagon, hexagon, or cube by counting its sides, angles, or faces",
-        "Draws or builds a shape that fits a stated attribute, such as a closed shape with five angles"
+        "Picks out, from a mixed set, every shape that matches a stated attribute, such as all the shapes with five angles"
       ],
       "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.2.G.A.1)"
+    },
+    {
+      "id": "ccss.math.2.g.a.1.draw",
+      "subject": "math",
+      "gradeBand": "2",
+      "label": "Draw a shape to order",
+      "summary": "I can sketch or build a shape that has exactly the features someone asks for.",
+      "prerequisites": [
+        "ccss.math.1.g.a.1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "2.G.A.1"
+        }
+      ],
+      "subDomain": "geometry-k5",
+      "universeRefs": [
+        "u.math.ccss.2-g-a-1"
+      ],
+      "evidenceStatements": [
+        "Draws or builds a closed shape with a stated number of sides or angles, such as a five-angle shape, and checks it against the request",
+        "Fixes a drawn shape that misses one requested attribute, such as adding a side to turn a pentagon request from a four-sided attempt"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.2.G.A.1.draw)"
     },
     {
       "id": "ccss.math.2.g.a.2",
@@ -22595,11 +22620,36 @@
         "u.math.ccss.2-md-a-1"
       ],
       "evidenceStatements": [
-        "Chooses a sensible tool (ruler, yardstick, meter stick, or measuring tape) for the object being measured and tells or shows why",
+        "Measures the length of several everyday objects with the ruler or measuring tape provided, naming the unit used",
         "Measures an object's length to the nearest whole unit, starting from the zero mark and reading the scale"
       ],
       "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.2.MD.A.1)"
+    },
+    {
+      "id": "ccss.math.2.md.a.1.tools",
+      "subject": "math",
+      "gradeBand": "2",
+      "label": "Pick the right measuring tool",
+      "summary": "I can decide which measuring tool suits the thing in front of me before I measure it.",
+      "prerequisites": [
+        "ccss.math.1.md.a.2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "2.MD.A.1"
+        }
+      ],
+      "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.2-md-a-1"
+      ],
+      "evidenceStatements": [
+        "Chooses between a ruler, yardstick, meter stick, and measuring tape for a given object and tells or shows why that tool fits",
+        "Rejects a mismatched tool, such as a short ruler for the length of a hallway, and names a better one"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.2.MD.A.1.tools)"
     },
     {
       "id": "ccss.math.2.md.a.2",
@@ -23002,7 +23052,7 @@
         "u.math.ccss.2-nbt-b-5"
       ],
       "evidenceStatements": [
-        "Adds or subtracts any pair of numbers within 100 using a place-value strategy, the relationship between addition and subtraction, or a known fact, at the learner's own pace",
+        "Adds or subtracts any pair of numbers within 100 by working with tens and ones and regrouping when needed, at the learner's own pace",
         "Shows one solution path with a model or jotting, such as adding the tens and then the ones"
       ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.2.NBT.B.5)"
@@ -23064,7 +23114,7 @@
       "subject": "math",
       "gradeBand": "2",
       "label": "Mental jumps of 10 and 100",
-      "summary": "I can add or take away 10 or 100 in my head from any number between 100 and 900.",
+      "summary": "I can start at any three-digit number and jump it one ten or one hundred up or down without writing anything.",
       "prerequisites": [
         "ccss.math.1.nbt.c.5",
         "ccss.math.2.nbt.a.1a"
@@ -23241,7 +23291,7 @@
       "subject": "math",
       "gradeBand": "3",
       "label": "Equal-area parts named as fractions",
-      "summary": "I can divide a shape into parts with matching areas and call each part a unit fraction of the whole.",
+      "summary": "I can cut a shape so every piece covers the same amount of space, and tell what fraction of the whole one piece is.",
       "prerequisites": [
         "ccss.math.2.g.a.3",
         "ccss.math.3.md.c.5"
@@ -23440,7 +23490,7 @@
       ],
       "evidenceStatements": [
         "Finds a rectangle's area by multiplying its side lengths, including in real-world problems such as the area of a garden bed",
-        "Represents a given product as the area of a rectangle with those side lengths, drawn or tiled"
+        "Writes the multiplication equation that gives a rectangle's area from its labeled side lengths"
       ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.3.MD.C.7)"
     },
@@ -23469,6 +23519,31 @@
         "Explains or shows that the rows make equal groups, so multiplying rows by columns counts every square once"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.3.MD.C.7a)"
+    },
+    {
+      "id": "ccss.math.3.md.c.7b.represent",
+      "subject": "math",
+      "gradeBand": "3",
+      "label": "Show a product as a rectangle",
+      "summary": "I can turn a multiplication fact into a rectangle picture whose space shows the product.",
+      "prerequisites": [
+        "ccss.math.3.md.c.7a"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "3.MD.C.7b"
+        }
+      ],
+      "subDomain": "measurement-data",
+      "universeRefs": [
+        "u.math.ccss.3-md-c-7b"
+      ],
+      "evidenceStatements": [
+        "Draws or tiles a rectangle whose side lengths are the two factors of a given product and points to the product as the count of unit squares inside",
+        "Uses a rectangle sketch to reason about a product, such as backing up 6 x 4 with a 6-by-4 grid of squares"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.3.MD.C.7b.represent)"
     },
     {
       "id": "ccss.math.3.md.c.7c",
@@ -24008,7 +24083,7 @@
       "subject": "math",
       "gradeBand": "3",
       "label": "Find and explain number patterns",
-      "summary": "I can spot a pattern in an addition or multiplication table and explain why it happens.",
+      "summary": "I can notice what repeats in an addition or multiplication table and use how the operations work to say why.",
       "prerequisites": [
         "ccss.math.3.oa.b.5"
       ],
@@ -24664,7 +24739,7 @@
         "u.math.ccss.4-nf-b-4c"
       ],
       "evidenceStatements": [
-        "Solves a story multiplying a fraction by a whole number, using a visual fraction model and an equation",
+        "Works out the total a repeated fraction amount makes in a story, drawing a fraction picture and recording the matching multiplication",
         "Interprets the answer in context, such as how many whole cups the total makes and what is left over"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.4.NF.B.4c)"
@@ -24814,11 +24889,37 @@
         "u.math.ccss.4-oa-a-3"
       ],
       "evidenceStatements": [
-        "Solves a multistep whole-number story using two or more of the four operations, recording equations with a letter for the unknown",
-        "Interprets a remainder in context, such as deciding whether to round up for the number of buses needed",
-        "Checks an answer's reasonableness with rounding or another mental estimate"
+        "Works a word problem that takes two or more steps with the four operations, carrying each step's result into the next, and gives a whole-number answer",
+        "Shows or tells the sequence of steps used, with the calculation that goes with each step"
       ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.4.OA.A.3)"
+    },
+    {
+      "id": "ccss.math.4.oa.a.3.modeling",
+      "subject": "math",
+      "gradeBand": "4",
+      "label": "Model and check multi-step problems",
+      "summary": "I can write a letter equation for a many-step story, make sense of any leftover, and judge whether my answer is believable.",
+      "prerequisites": [
+        "ccss.math.3.oa.d.8",
+        "ccss.math.4.nbt.b.6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "4.OA.A.3"
+        }
+      ],
+      "subDomain": "operations-algebraic-thinking",
+      "universeRefs": [
+        "u.math.ccss.4-oa-a-3"
+      ],
+      "evidenceStatements": [
+        "Records a multistep story as one or more equations with a letter standing for the unknown quantity",
+        "Interprets a leftover amount in context, such as deciding that 3 buses carrying 28 each need a 4th bus for 90 riders",
+        "Judges an answer's reasonableness with a rounding-based or other mental estimate and says whether the answer fits"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.4.OA.A.3.modeling)"
     },
     {
       "id": "ccss.math.4.oa.b.4",
@@ -25225,7 +25326,7 @@
         "u.math.ccss.5-nbt-a-3a"
       ],
       "evidenceStatements": [
-        "Reads and writes a decimal through thousandths in numerals, in words, and in expanded form showing each place's value",
+        "Says a shown decimal through thousandths out loud, records it as a numeral, and stretches it into the form where every digit's place value is visible",
         "Builds or selects the expanded form that multiplies each digit by its place value, including fractions like 1/100 and 1/1000"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.5.NBT.A.3a)"
@@ -25252,7 +25353,7 @@
         "u.math.ccss.5-nbt-a-3b"
       ],
       "evidenceStatements": [
-        "Compares two decimals through thousandths by the meaning of their digits and records the result with >, =, or <",
+        "Decides which of two decimals through thousandths is larger by checking digits place by place from the left, then writes the matching >, =, or < sentence",
         "Explains or shows why a shorter decimal can be larger, such as 0.4 versus 0.399"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.5.NBT.A.3b)"
@@ -25519,7 +25620,7 @@
       "subject": "math",
       "gradeBand": "5",
       "label": "Real-world fraction multiplication",
-      "summary": "I can solve everyday problems that multiply fractions and mixed numbers, with a picture or an equation.",
+      "summary": "I can work out real-life amounts, like part of a recipe batch, by multiplying with fractions and mixed numbers.",
       "prerequisites": [
         "ccss.math.4.nf.b.4c",
         "ccss.math.5.nf.b.4a"
@@ -25535,7 +25636,7 @@
         "u.math.ccss.5-nf-b-6"
       ],
       "evidenceStatements": [
-        "Solves a real-world problem multiplying two fractions or a fraction and a mixed number, using a visual fraction model or equation",
+        "Finds the answer to an everyday question that calls for multiplying two fractions or a fraction and a mixed number, backing the work with a drawn model or a written equation",
         "States the answer with its unit and checks it against a size prediction, such as the product being smaller than the starting amount"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.5.NF.B.6)"
@@ -25868,10 +25969,36 @@
       ],
       "evidenceStatements": [
         "Tests each value from a given set by substitution to decide which, if any, make an equation true",
-        "Tests values from a set against an inequality and names the ones that satisfy it"
+        "Explains why a tested value is or is not a solution by comparing the equation's two sides after substituting it"
       ],
       "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.6.EE.B.5)"
+    },
+    {
+      "id": "ccss.math.6.ee.b.5.inequalities",
+      "subject": "math",
+      "gradeBand": "6",
+      "label": "Which values satisfy an inequality",
+      "summary": "I can try numbers from a set in an inequality and sort out the ones that keep it true.",
+      "prerequisites": [
+        "ccss.math.6.ee.a.2c",
+        "ccss.math.6.ns.c.7a"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "6.EE.B.5"
+        }
+      ],
+      "subDomain": "expressions-equations",
+      "universeRefs": [
+        "u.math.ccss.6-ee-b-5"
+      ],
+      "evidenceStatements": [
+        "Substitutes each value from a given set into an inequality and names every value that satisfies it, including when none do",
+        "Explains one accepted and one rejected value by comparing the inequality's two sides after substitution"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.6.EE.B.5.inequalities)"
     },
     {
       "id": "ccss.math.6.ee.b.6",
@@ -26109,7 +26236,7 @@
       "subject": "math",
       "gradeBand": "6",
       "label": "Long division all the way",
-      "summary": "I can divide any multi-digit numbers with the standard written method.",
+      "summary": "I can carry out long division on big numbers, keeping every step of the written method straight.",
       "prerequisites": [
         "ccss.math.5.nbt.b.6"
       ],
@@ -26175,7 +26302,7 @@
         "u.math.ccss.6-ns-b-4"
       ],
       "evidenceStatements": [
-        "Finds the greatest common factor of two whole numbers up to 100 and the least common multiple of two numbers up to 12",
+        "Lists factors or multiples to name the largest factor shared by two numbers within 100, and the smallest multiple shared by two numbers within 12",
         "Rewrites a sum of two whole numbers using the distributive property, such as 36 + 8 as 4 times the sum 9 + 2"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.6.NS.B.4)"
@@ -26260,7 +26387,7 @@
       "subject": "math",
       "gradeBand": "6",
       "label": "Plot rational numbers anywhere",
-      "summary": "I can place positive and negative numbers on horizontal and vertical lines, and pairs of them on the plane.",
+      "summary": "I can find the right spot for any positive or negative number on a line that runs across or up and down, and use two at once to mark a point on a grid.",
       "prerequisites": [
         "ccss.math.5.g.a.2",
         "ccss.math.6.ns.c.6a"
@@ -26686,7 +26813,7 @@
       ],
       "evidenceStatements": [
         "Summarizes a numerical data set with its mean, median, mode, and range and states what each says about the data in context",
-        "Chooses which of those summaries best answers a context question, such as a typical value versus how far apart values sit"
+        "Reports each summary with the units of the data, such as a median of 12 minutes or a range of 5 points"
       ],
       "entryPoint": true,
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.6.SP.B.5)"
@@ -27077,7 +27204,7 @@
       ],
       "evidenceStatements": [
         "Adds and subtracts positive and negative fractions and decimals, with any mix of signs",
-        "Shows a computed sum or difference on a horizontal or vertical number line"
+        "States, before computing, whether a sum or difference will come out positive or negative, and confirms the computed result agrees"
       ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.7.NS.A.1)"
     },
@@ -27101,7 +27228,7 @@
         "u.math.ccss.7-ns-a-1a"
       ],
       "evidenceStatements": [
-        "Describes or selects a situation in which opposite quantities combine to make 0, such as earning and then spending the same amount",
+        "Gives or picks out an everyday story where two amounts cancel each other to nothing, such as a deposit wiped out by an equal withdrawal",
         "Writes the matching sum, such as 12 + (-12) = 0, for a described canceling situation"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.7.NS.A.1a)"
@@ -27124,6 +27251,7 @@
       ],
       "subDomain": "the-number-system",
       "universeRefs": [
+        "u.math.ccss.7-ns-a-1",
         "u.math.ccss.7-ns-a-1b"
       ],
       "evidenceStatements": [
@@ -27149,6 +27277,7 @@
       ],
       "subDomain": "the-number-system",
       "universeRefs": [
+        "u.math.ccss.7-ns-a-1",
         "u.math.ccss.7-ns-a-1c"
       ],
       "evidenceStatements": [
@@ -27823,6 +27952,7 @@
       ],
       "evidenceStatements": [
         "Multiplies and divides numbers in scientific notation, including problems mixing decimal and scientific forms, and interprets calculator E-notation",
+        "Adds or subtracts two numbers in scientific notation by first regrouping them to a common power of ten, then combining the leading digits",
         "Chooses units of appropriate size for a very large or very small measurement and states the quantity in them"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.8.EE.A.4)"
@@ -27926,7 +28056,7 @@
         "u.math.ccss.8-ee-c-7b"
       ],
       "evidenceStatements": [
-        "Solves linear equations with rational coefficients whose solution requires expanding with the distributive property and collecting like terms",
+        "Works a linear equation whose coefficients are fractions or decimals down to its solution, clearing parentheses and gathering matching terms along the way",
         "Checks a solution by substitution into the original equation"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.8.EE.C.7b)"
@@ -28029,9 +28159,34 @@
       ],
       "evidenceStatements": [
         "Decides whether a rule, table, or set of pairs is a function by checking that each input gets exactly one output",
-        "Reads a function's graph as the set of its input-output pairs, locating the output for a given input on it"
+        "Explains why a relation that sends one input to two different outputs fails the function test"
       ],
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Grades 1–8 (2010) (seed ccss-math-1-8, original id ccss-math.8.F.A.1)"
+    },
+    {
+      "id": "ccss.math.8.f.a.1.graph",
+      "subject": "math",
+      "gradeBand": "8",
+      "label": "A function's graph is its pairs",
+      "summary": "I can treat every point on a function's graph as one input matched with its output.",
+      "prerequisites": [
+        "ccss.math.6.ee.c.9"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-Math",
+          "code": "8.F.A.1"
+        }
+      ],
+      "subDomain": "functions-8",
+      "universeRefs": [
+        "u.math.ccss.8-f-a-1"
+      ],
+      "evidenceStatements": [
+        "Finds the output for a given input by locating the matching point on a function's graph, and the input that produced a given output where one exists",
+        "Plots the point a given input-output pair makes and explains that the whole graph is the collection of such pairs"
+      ],
+      "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.8.F.A.1.graph)"
     },
     {
       "id": "ccss.math.8.f.a.2",
@@ -28364,7 +28519,7 @@
         "u.math.ccss.8-g-c-9"
       ],
       "evidenceStatements": [
-        "Applies the volume formulas for cones, cylinders, and spheres in real-world and mathematical problems",
+        "Finds a cone's, cylinder's, or sphere's volume by substituting its measurements into the matching formula, in problems about real containers and objects",
         "Compares related solids' volumes, such as a cone and cylinder of equal base and height, and interprets the factor between them"
       ],
       "source": "CCSS-Math — K12-2 Wave 1 — authored against data/k12-universe/math.json (seed k12w1-math-k-8, original id ccss-math.8.G.C.9)"
@@ -44853,9 +45008,11 @@
         "ccss.math.1.oa.d.7",
         "ccss.math.1.oa.d.8",
         "ccss.math.2.g.a.1",
+        "ccss.math.2.g.a.1.draw",
         "ccss.math.2.g.a.2",
         "ccss.math.2.g.a.3",
         "ccss.math.2.md.a.1",
+        "ccss.math.2.md.a.1.tools",
         "ccss.math.2.md.a.2",
         "ccss.math.2.md.a.3",
         "ccss.math.2.md.a.4",
@@ -44890,6 +45047,7 @@
         "ccss.math.3.md.c.6",
         "ccss.math.3.md.c.7",
         "ccss.math.3.md.c.7a",
+        "ccss.math.3.md.c.7b.represent",
         "ccss.math.3.md.c.7c",
         "ccss.math.3.md.c.7d",
         "ccss.math.3.md.d.8",
@@ -44943,6 +45101,7 @@
         "ccss.math.4.oa.a.1",
         "ccss.math.4.oa.a.2",
         "ccss.math.4.oa.a.3",
+        "ccss.math.4.oa.a.3.modeling",
         "ccss.math.4.oa.b.4",
         "ccss.math.4.oa.c.5",
         "ccss.math.5.g.a.1",
@@ -44984,6 +45143,7 @@
         "ccss.math.6.ee.a.3",
         "ccss.math.6.ee.a.4",
         "ccss.math.6.ee.b.5",
+        "ccss.math.6.ee.b.5.inequalities",
         "ccss.math.6.ee.b.6",
         "ccss.math.6.ee.b.7",
         "ccss.math.6.ee.b.8",
@@ -45068,6 +45228,7 @@
         "ccss.math.8.ee.c.8b",
         "ccss.math.8.ee.c.8c",
         "ccss.math.8.f.a.1",
+        "ccss.math.8.f.a.1.graph",
         "ccss.math.8.f.a.2",
         "ccss.math.8.f.a.3",
         "ccss.math.8.f.b.4",

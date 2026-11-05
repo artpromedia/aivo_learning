@@ -5,6 +5,7 @@
 {"passage":"Rewrite expressions with properties: I can use spreading out and collecting to turn an expression into a different-looking equal one.","aliases":["ccss.math.6.ee.a.3"]}
 {"passage":"When two expressions always agree: I can tell whether two expressions stand for the same number no matter what value the letter takes.","aliases":["ccss.math.6.ee.a.4"]}
 {"passage":"Solve one-variable equations: I can find the value of x in an equation like x + 3 = 7.","aliases":["ccss.math.6.ee.b.5"]}
+{"passage":"Which values satisfy an inequality: I can try numbers from a set in an inequality and sort out the ones that keep it true.","aliases":["ccss.math.6.ee.b.5.inequalities"]}
 {"passage":"Let a letter hold the unknown: I can bring in a variable to stand for a number I do not know yet, or for every number allowed in a situation.","aliases":["ccss.math.6.ee.b.6"]}
 {"passage":"Solve one-step equations: I can write an addition or multiplication equation for a story and find the value that makes it true.","aliases":["ccss.math.6.ee.b.7"]}
 {"passage":"Inequalities for real limits: I can write a greater-than or less-than condition for a real limit and shade all its answers on a number line.","aliases":["ccss.math.6.ee.b.8"]}
@@ -14,13 +15,13 @@
 {"passage":"Polygons on the coordinate plane: I can draw a straight-sided shape from its corner points and measure its flat or upright sides from the coordinates.","aliases":["ccss.math.6.g.a.3"]}
 {"passage":"Nets and surface area: I can unfold a solid into a flat net and add up the net's faces to get the surface area.","aliases":["ccss.math.6.g.a.4"]}
 {"passage":"Divide a fraction by a fraction: I can divide one fraction by another, show what the answer counts, and use it in a story.","aliases":["ccss.math.6.ns.a.1"]}
-{"passage":"Long division all the way: I can divide any multi-digit numbers with the standard written method.","aliases":["ccss.math.6.ns.b.2"]}
+{"passage":"Long division all the way: I can carry out long division on big numbers, keeping every step of the written method straight.","aliases":["ccss.math.6.ns.b.2"]}
 {"passage":"Decimal arithmetic by algorithm: I can add, subtract, multiply, and divide decimals of any length with the standard written methods.","aliases":["ccss.math.6.ns.b.3"]}
 {"passage":"Greatest common factor and least common multiple: I can find what two numbers share as a factor or meet at as a multiple, and use a shared factor to rewrite a sum.","aliases":["ccss.math.6.ns.b.4"]}
 {"passage":"Numbers below zero: I can use negative numbers for real amounts that point the opposite way, and say what zero stands for there.","aliases":["ccss.math.6.ns.c.5"]}
 {"passage":"Opposites on the number line: I can find a number's opposite across zero and show that flipping twice brings it back.","aliases":["ccss.math.6.ns.c.6a"]}
 {"passage":"Signs tell the quadrant: I can tell which quadrant a point lands in from its signs, and see sign flips as mirror moves across the axes.","aliases":["ccss.math.6.ns.c.6b"]}
-{"passage":"Plot rational numbers anywhere: I can place positive and negative numbers on horizontal and vertical lines, and pairs of them on the plane.","aliases":["ccss.math.6.ns.c.6c"]}
+{"passage":"Plot rational numbers anywhere: I can find the right spot for any positive or negative number on a line that runs across or up and down, and use two at once to mark a point on a grid.","aliases":["ccss.math.6.ns.c.6c"]}
 {"passage":"Inequalities are position statements: I can read a greater-than or less-than statement as telling which number sits farther right on the number line.","aliases":["ccss.math.6.ns.c.7a"]}
 {"passage":"Order statements in real life: I can write and explain which real amount is greater when the numbers have signs.","aliases":["ccss.math.6.ns.c.7b"]}
 {"passage":"Absolute value is distance from zero: I can read the absolute value of a number as how far it sits from zero, whatever its sign.","aliases":["ccss.math.6.ns.c.7c"]}
@@ -89,6 +90,7 @@
 {"passage":"Solve a pair of linear equations: I can crack two-equation systems with algebra, sketch them to estimate, and spot the obvious cases at a glance.","aliases":["ccss.math.8.ee.c.8b"]}
 {"passage":"Stories that need two equations: I can turn a two-condition story into a pair of equations and read the crossing point as the story's answer.","aliases":["ccss.math.8.ee.c.8c"]}
 {"passage":"Understand functions: I can tell whether a rule is a function (each input gives one output).","aliases":["ccss.math.8.f.a.1"]}
+{"passage":"A function's graph is its pairs: I can treat every point on a function's graph as one input matched with its output.","aliases":["ccss.math.8.f.a.1.graph"]}
 {"passage":"Compare functions across formats: I can weigh two functions against each other even when one arrives as a graph and the other as a table, rule, or sentence.","aliases":["ccss.math.8.f.a.2"]}
 {"passage":"Linear functions make straight lines: I can recognize when a function's rule draws a straight line, and show rules that bend instead.","aliases":["ccss.math.8.f.a.3"]}
 {"passage":"Build a linear model: I can write a straight-line rule for a real relationship, pulling its rate and starting amount from whatever I am given.","aliases":["ccss.math.8.f.b.4"]}

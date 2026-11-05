@@ -1,5 +1,5 @@
 {"passage":"Shape families: I can group shapes into families by their shared features and draw a four-sided shape that fits no common family.","aliases":["ccss.math.3.g.a.1"]}
-{"passage":"Equal-area parts named as fractions: I can divide a shape into parts with matching areas and call each part a unit fraction of the whole.","aliases":["ccss.math.3.g.a.2"]}
+{"passage":"Equal-area parts named as fractions: I can cut a shape so every piece covers the same amount of space, and tell what fraction of the whole one piece is.","aliases":["ccss.math.3.g.a.2"]}
 {"passage":"Time to the minute and elapsed time: I can read clocks to the exact minute and work out how many minutes an activity takes.","aliases":["ccss.math.3.md.a.1"]}
 {"passage":"Grams, kilograms, and liters: I can weigh and pour to measure mass and liquid amounts, and solve problems about them.","aliases":["ccss.math.3.md.a.2"]}
 {"passage":"Graphs where one symbol stands for many: I can make a graph whose steps or symbols count more than one, and answer harder questions from it.","aliases":["ccss.math.3.md.b.3"]}
@@ -8,6 +8,7 @@
 {"passage":"Count squares to find area: I can find a shape's area by counting the unit squares that cover it, naming the right square unit.","aliases":["ccss.math.3.md.c.6"]}
 {"passage":"Find area of rectangles: I can find the area of a rectangle by multiplying its side lengths.","aliases":["ccss.math.3.md.c.7"]}
 {"passage":"Why tiling matches multiplying: I can cover a rectangle with squares and show that counting them gives the same answer as multiplying the sides.","aliases":["ccss.math.3.md.c.7a"]}
+{"passage":"Show a product as a rectangle: I can turn a multiplication fact into a rectangle picture whose space shows the product.","aliases":["ccss.math.3.md.c.7b.represent"]}
 {"passage":"Split a side, split the area: I can break one side of a rectangle into two pieces and show the whole area is the two smaller areas added together.","aliases":["ccss.math.3.md.c.7c"]}
 {"passage":"Area of L-shaped figures: I can cut an odd straight-sided figure into rectangles and add their areas to get the total.","aliases":["ccss.math.3.md.c.7d"]}
 {"passage":"Perimeter of polygons: I can find the distance around a shape, fill in a missing side, and show that same-perimeter shapes can hold different areas.","aliases":["ccss.math.3.md.d.8"]}
@@ -29,7 +30,7 @@
 {"passage":"Divide by finding the missing factor: I can turn a division question into a multiplication question with a missing factor.","aliases":["ccss.math.3.oa.b.6"]}
 {"passage":"Know multiplication and division facts within 100: I can multiply and divide within 100 using facts I know and strategies that connect them.","aliases":["ccss.math.3.oa.c.7"]}
 {"passage":"Two-step problems with any operation: I can solve a story that takes two steps, write its equation with a letter for the unknown, and check that my answer makes sense.","aliases":["ccss.math.3.oa.d.8"]}
-{"passage":"Find and explain number patterns: I can spot a pattern in an addition or multiplication table and explain why it happens.","aliases":["ccss.math.3.oa.d.9"]}
+{"passage":"Find and explain number patterns: I can notice what repeats in an addition or multiplication table and use how the operations work to say why.","aliases":["ccss.math.3.oa.d.9"]}
 {"passage":"Lines, rays, and kinds of angles: I can draw and spot points, lines, line segments, rays, the three kinds of angles, and lines that cross squarely or never meet.","aliases":["ccss.math.4.g.a.1"]}
 {"passage":"Classify shapes by lines and angles: I can sort flat shapes by whether their sides are parallel or perpendicular and by the kinds of angles inside them.","aliases":["ccss.math.4.g.a.2"]}
 {"passage":"Lines of symmetry: I can find the fold lines that make a shape's halves match exactly, and draw them.","aliases":["ccss.math.4.g.a.3"]}
@@ -61,6 +62,7 @@
 {"passage":"Multiplication as times-as-many: I can read and write a multiplication equation as one amount being so many times another.","aliases":["ccss.math.4.oa.a.1"]}
 {"passage":"Times-as-many story problems: I can solve comparison stories by multiplying or dividing, and tell them apart from adding stories.","aliases":["ccss.math.4.oa.a.2"]}
 {"passage":"Solve multi-step word problems: I can solve word problems that use more than one step, with whole-number answers.","aliases":["ccss.math.4.oa.a.3"]}
+{"passage":"Model and check multi-step problems: I can write a letter equation for a many-step story, make sense of any leftover, and judge whether my answer is believable.","aliases":["ccss.math.4.oa.a.3.modeling"]}
 {"passage":"Factors, multiples, prime and composite: I can list every factor pair of a number up to 100 and tell whether the number is prime or composite.","aliases":["ccss.math.4.oa.b.4"]}
 {"passage":"Patterns that follow a rule: I can build a number or shape pattern from a rule and notice things about it the rule never said.","aliases":["ccss.math.4.oa.c.5"]}
 {"passage":"Plot points on a coordinate plane: I can plot points on a graph using ordered pairs (x, y).","aliases":["ccss.math.5.g.a.1"]}
@@ -88,7 +90,7 @@
 {"passage":"What a fraction of a quantity means: I can read a fraction times a number as taking parts of that number after splitting it evenly.","aliases":["ccss.math.5.nf.b.4a"]}
 {"passage":"Area with fraction side lengths: I can find the area of a rectangle whose sides are fractions by covering it with unit-fraction squares.","aliases":["ccss.math.5.nf.b.4b"]}
 {"passage":"Multiplying can shrink or stretch: I can predict whether multiplying will make a number bigger or smaller just by looking at the other factor, and say why.","aliases":["ccss.math.5.nf.b.5"]}
-{"passage":"Real-world fraction multiplication: I can solve everyday problems that multiply fractions and mixed numbers, with a picture or an equation.","aliases":["ccss.math.5.nf.b.6"]}
+{"passage":"Real-world fraction multiplication: I can work out real-life amounts, like part of a recipe batch, by multiplying with fractions and mixed numbers.","aliases":["ccss.math.5.nf.b.6"]}
 {"passage":"Split a unit fraction further: I can divide one small part by a whole number and name the even smaller part each share gets.","aliases":["ccss.math.5.nf.b.7a"]}
 {"passage":"How many small parts fit: I can divide a whole number by a small part by counting how many of that part fit inside.","aliases":["ccss.math.5.nf.b.7b"]}
 {"passage":"Sharing stories with unit fractions: I can solve everyday sharing and fitting problems that divide with unit fractions.","aliases":["ccss.math.5.nf.b.7c"]}

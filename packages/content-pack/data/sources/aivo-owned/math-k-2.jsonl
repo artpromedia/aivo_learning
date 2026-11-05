@@ -23,9 +23,11 @@
 {"passage":"Know what the equal sign means: I can tell when the two sides of an equation show the same amount.","aliases":["ccss.math.1.oa.d.7"]}
 {"passage":"Find the missing number in an equation: I can find the number that makes an addition or subtraction equation true.","aliases":["ccss.math.1.oa.d.8"]}
 {"passage":"Recognise shapes by their attributes: I can name shapes from their number of sides, corners, and faces.","aliases":["ccss.math.2.g.a.1"]}
+{"passage":"Draw a shape to order: I can sketch or build a shape that has exactly the features someone asks for.","aliases":["ccss.math.2.g.a.1.draw"]}
 {"passage":"Cover a rectangle with squares: I can fill a rectangle with same-size squares in rows and columns and count them all.","aliases":["ccss.math.2.g.a.2"]}
 {"passage":"Halves, thirds, and fourths of shapes: I can share a circle or rectangle into thirds as well as halves and fourths, and show that equal shares do not have to look alike.","aliases":["ccss.math.2.g.a.3"]}
 {"passage":"Measure lengths with tools: I can measure the length of an object using a ruler or measuring tape.","aliases":["ccss.math.2.md.a.1"]}
+{"passage":"Pick the right measuring tool: I can decide which measuring tool suits the thing in front of me before I measure it.","aliases":["ccss.math.2.md.a.1.tools"]}
 {"passage":"Same length, different units: I can measure one object with two kinds of units and tell why the numbers come out different.","aliases":["ccss.math.2.md.a.2"]}
 {"passage":"Estimate before measuring: I can make a sensible guess about how long something is before I check it.","aliases":["ccss.math.2.md.a.3"]}
 {"passage":"How much longer?: I can measure two things and say exactly how many units longer one is than the other.","aliases":["ccss.math.2.md.a.4"]}
@@ -44,7 +46,7 @@
 {"passage":"Fluently add and subtract within 100: I can add and subtract two-digit numbers using place value and regrouping.","aliases":["ccss.math.2.nbt.b.5"]}
 {"passage":"Add several two-digit numbers: I can add three or four two-digit numbers by grouping tens and ones in helpful ways.","aliases":["ccss.math.2.nbt.b.6"]}
 {"passage":"Add and subtract within 1000 with models: I can use base-ten pieces or drawings to add and subtract numbers up to 1000.","aliases":["ccss.math.2.nbt.b.7"]}
-{"passage":"Mental jumps of 10 and 100: I can add or take away 10 or 100 in my head from any number between 100 and 900.","aliases":["ccss.math.2.nbt.b.8"]}
+{"passage":"Mental jumps of 10 and 100: I can start at any three-digit number and jump it one ten or one hundred up or down without writing anything.","aliases":["ccss.math.2.nbt.b.8"]}
 {"passage":"Explain why a strategy works: I can use what each digit means to explain why my adding or subtracting method gives a correct answer.","aliases":["ccss.math.2.nbt.b.9"]}
 {"passage":"Solve one- and two-step story problems: I can work out story problems that take one or two steps, using numbers up to 100.","aliases":["ccss.math.2.oa.a.1"]}
 {"passage":"Fluently add and subtract within 20: I can quickly add or subtract any two numbers up to 20 from memory.","aliases":["ccss.math.2.oa.b.2"]}
