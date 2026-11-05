@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 let mockLearnerResult: unknown;
 const mockReload = jest.fn();
@@ -52,9 +52,8 @@ test("EditLearner prefills the exact grade and saves it without a date of birth 
     reload: mockReload,
   };
   render(<EditLearner />);
-  expect(screen.getByText("Add a date of birth so we can suggest the right grade.")).toBeTruthy();
+  expect(screen.getByText("Add the date of birth so we can suggest the right grade and apply age-based protections.")).toBeTruthy();
   expect(screen.getByTestId("onboarding-grade-4").props.accessibilityState).toMatchObject({ checked: true });
   fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
-  await Promise.resolve();
-  expect(mockUpdate).toHaveBeenCalledWith("learner-1", { name: "Ada", gradeLevel: "Grade 4" });
+  await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("learner-1", { name: "Ada", gradeLevel: "Grade 4" }));
 });
