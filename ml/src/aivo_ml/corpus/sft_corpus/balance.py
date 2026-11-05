@@ -246,8 +246,23 @@ def measure_coverage(
                 )
                 continue
             minimum = int(minimums["perTutorGradeBand"])
+            # A band the catalogue covers but no seed scenario serves is a
+            # REQUIRED cell the seeds cannot fill yet: HOLD with its reason
+            # stated, never silently reason-less (every hold names why).
+            band_gap = (
+                "authoring gap: no seed scenarios authored for this tutor band"
+                if not bundle.scenarios_for(tutor, band)
+                else ""
+            )
             report.slices.append(
-                SliceResult("tutor_band", key, count, minimum, _status(count, minimum))
+                SliceResult(
+                    "tutor_band",
+                    key,
+                    count,
+                    minimum,
+                    _status(count, minimum),
+                    band_gap if count < minimum else "",
+                )
             )
             for interaction in INTERACTION_TYPES:
                 ikey = f"{tutor}/{band}/{interaction}"
@@ -284,6 +299,8 @@ def measure_coverage(
                             "authoring gap: no deterministically verifiable scenario authored "
                             "for this cell"
                         )
+                if not gap and band_gap:
+                    gap = band_gap
                 if gap:
                     report.slices.append(
                         SliceResult(
