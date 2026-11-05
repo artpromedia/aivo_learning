@@ -185,3 +185,23 @@ describe("cutoff rule by state", () => {
     }
   });
 });
+
+describe("states where districts may set a different date", () => {
+  const TODAY = { today: "2026-11-05" };
+  it("New Jersey, Vermont and Missouri use the state date and ask the parent once", async () => {
+    const { resolveGradeForCreate, suggestGrade } = await import("../index.js");
+    for (const zip of ["07030", "05401", "63101"]) {
+      const s = suggestGrade({ dateOfBirth: "2018-03-01", location: { zip } }, TODAY);
+      expect(s.ok && s.suggestion.confidence).toBe("cutoff_rule");
+      expect(s.ok && s.suggestion.cutoff.districtMayVary).toBe(true);
+      const r = resolveGradeForCreate({ dateOfBirth: "2018-03-01", location: { zip } }, TODAY);
+      expect(r.ok && r.value).toMatchObject({ gradeSource: "suggested_auto", needsGradeConfirmation: true });
+    }
+  });
+
+  it("a cited state without that caveat does not ask", async () => {
+    const { resolveGradeForCreate } = await import("../index.js");
+    const r = resolveGradeForCreate({ dateOfBirth: "2018-03-01", location: { zip: "90210" } }, TODAY);
+    expect(r.ok && r.value).toMatchObject({ gradeSource: "suggested_auto", needsGradeConfirmation: false });
+  });
+});

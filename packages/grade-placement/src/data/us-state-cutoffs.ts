@@ -42,8 +42,27 @@ function ecs(statute: string | null, crossCheck: "agrees" | "differs"): string {
 }
 
 function row(jurisdiction: string, cutoff: string, status: "cited" | "local_option", source: string, note?: string): CutoffRow {
-  return { jurisdiction, kindergartenEntryAge: 5, cutoff, status, source, retrieved: RETRIEVED, reviewBy: REVIEW_BY, ...(note ? { note } : {}) };
+  return {
+    jurisdiction,
+    kindergartenEntryAge: 5,
+    cutoff,
+    status,
+    source,
+    retrieved: RETRIEVED,
+    reviewBy: REVIEW_BY,
+    ...(note ? { note } : {}),
+    ...(DISTRICT_MAY_VARY.has(jurisdiction) ? { districtMayVary: true } : {}),
+  };
 }
+
+/**
+ * Cited states where a retrieved source says districts may set a different
+ * date (see each row's note): New Jersey and Vermont (NCES 2018/2020 and ECS
+ * 2020 read "LEA option"), and Missouri (metropolitan districts may choose a
+ * date from 1 August to 1 October). The state date is used and a grade chosen
+ * from it asks the parent to check it once.
+ */
+const DISTRICT_MAY_VARY = new Set(["US-NJ", "US-VT", "US-MO"]);
 
 /** Note for a "before"/"prior to" date normalised to the day before. */
 const before = (phrase: string, normalised: string, extra = "") =>

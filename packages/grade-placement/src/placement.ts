@@ -121,6 +121,8 @@ export interface GradeSuggestion {
     kindergartenEntryAge: number;
     source: string | null;
     reviewBy: string | null;
+    /** A source says districts here may use a different date: the parent is asked once. */
+    districtMayVary: boolean;
   };
 }
 
@@ -211,6 +213,7 @@ export function suggestGrade(
         kindergartenEntryAge: row.kindergartenEntryAge,
         source: row.source,
         reviewBy: row.reviewBy,
+        districtMayVary: cited && row.districtMayVary === true,
       },
     },
   };
@@ -302,7 +305,8 @@ export function resolveGradeForCreate(
         grade,
         gradeLevel: toStoredGradeLevel(grade),
         gradeSource: "suggested_auto",
-        needsGradeConfirmation: suggestion.confidence !== "cutoff_rule" || suggestion.reason !== undefined,
+        needsGradeConfirmation:
+          suggestion.confidence !== "cutoff_rule" || suggestion.reason !== undefined || suggestion.cutoff.districtMayVary,
         needsDateOfBirth: false,
       },
     };

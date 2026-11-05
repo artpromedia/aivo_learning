@@ -33,6 +33,12 @@ export interface CutoffRow {
   /** Re-check by this date, `YYYY-MM-DD`. */
   reviewBy: string | null;
   note?: string;
+  /**
+   * A retrieved source says districts may set a different date (for example
+   * a metropolitan-district range, or an older table reading "LEA option").
+   * The state date is used, and a grade chosen from it asks the parent once.
+   */
+  districtMayVary?: boolean;
 }
 
 /**

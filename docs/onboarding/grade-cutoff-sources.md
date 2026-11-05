@@ -276,3 +276,14 @@ node scripts/data/derive-zip3-states.mjs --retrieved 2026-11-05 --check
 When the Census publishes a newer relationship file (2030), change
 `ZCTA_COUNTY_URL` in the script and the version prefix, re-run, and update the
 counts here. Then run `pnpm --filter @aivo/grade-placement test`.
+
+## States where districts may set a different date
+
+New Jersey and Vermont have one statewide date in the ECS 2026 comparison,
+while both NCES tables and ECS 2020 read "LEA option" for them. Missouri's
+NCES footnote lets metropolitan districts choose any date from 1 August to
+1 October. For these three states the cited state date is used, and the row
+carries `districtMayVary: true`. A grade chosen automatically there sets
+`needsGradeConfirmation`, so the parent is asked to check it once. Nothing is
+blocked. To treat any of them as having no statewide date instead, change its
+status to `local_option` (the default rule then applies).
