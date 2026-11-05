@@ -11,7 +11,9 @@
  * Entries live as long as the longest possible session, so the store never
  * grows without bound. Production uses Redis (REDIS_URL, the same instance
  * as the rate limiter) and fails CLOSED: no store, or a Redis error, means
- * the session is treated as revoked. Outside production an in-process map
+ * the check is "unavailable", which every caller treats as revoked. The one
+ * exception is the urgent safety notice (h4): see checkSessionRevocation and
+ * resolveSession's `revocationOutage`. Outside production an in-process map
  * keeps local development and unit tests working.
  */
 import { maxSessionLifetimeSeconds } from "./session-policy";
@@ -79,7 +81,7 @@ export class RedisRevocationStore implements SessionRevocationStore {
   }
 }
 
-/** Production with no usable store: every check answers "revoked". */
+/** Production with no usable store: every check is "unavailable" (never "active"). */
 const failClosedStore: SessionRevocationStore = {
   async revokeSession() {
     throw new Error("session revocation store unavailable");
@@ -88,7 +90,7 @@ const failClosedStore: SessionRevocationStore = {
     throw new Error("session revocation store unavailable");
   },
   async isRevoked() {
-    return true;
+    throw new Error("session revocation store unavailable");
   },
 };
 
@@ -132,16 +134,30 @@ export function _setRevocationStoreForTests(s: SessionRevocationStore | null): v
   storePromise = null;
 }
 
-export async function isSessionRevoked(input: { sid: string | null; userId: string; issuedAt: number | null }): Promise<boolean> {
+/**
+ * - "active": the store answered and the session is not revoked.
+ * - "revoked": the store answered and the session is revoked.
+ * - "unavailable": production could not ask (no REDIS_URL, Redis down). The
+ *   session may or may not be revoked; callers refuse it, except the urgent
+ *   safety notice (resolveSession `revocationOutage: "allow_unverified"`).
+ */
+export type RevocationVerdict = "active" | "revoked" | "unavailable";
+
+export async function checkSessionRevocation(input: { sid: string | null; userId: string; issuedAt: number | null }): Promise<RevocationVerdict> {
   try {
-    return await (await store()).isRevoked(input);
+    return (await (await store()).isRevoked(input)) ? "revoked" : "active";
   } catch (err) {
     if (isProduction()) {
       console.error(JSON.stringify({ level: "error", msg: "session_revocation_check_failed", err: String(err) }));
-      return true;
+      return "unavailable";
     }
-    return false;
+    return "active";
   }
+}
+
+/** Fail closed: anything but a definite "active" counts as revoked. */
+export async function isSessionRevoked(input: { sid: string | null; userId: string; issuedAt: number | null }): Promise<boolean> {
+  return (await checkSessionRevocation(input)) !== "active";
 }
 
 export async function revokeSessionId(sid: string): Promise<void> {

@@ -144,6 +144,103 @@ describe("server-side revocation", () => {
   });
 });
 
+/**
+ * h4 (urgent safety notice) vs S6 (fail-closed revocation). Production with
+ * the revocation store unreachable: every read refuses the session, except
+ * the safety notice's explicit "allow_unverified" read, and an outage never
+ * destroys the cookie. Before this change the outage answered "revoked":
+ * the notice redirected to sign-in and the cookie was cleared.
+ */
+describe("revocation store outage in production", () => {
+  const down = {
+    async revokeSession() {
+      throw new Error("connect ECONNREFUSED");
+    },
+    async revokeUserBefore() {
+      throw new Error("connect ECONNREFUSED");
+    },
+    async isRevoked(): Promise<boolean> {
+      throw new Error("connect ECONNREFUSED");
+    },
+  };
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("an ordinary read refuses the session but keeps the cookie, so it works again once the store answers", async () => {
+    await writeSession(parent);
+    _setRevocationStoreForTests(down);
+    expect(await getSession()).toBeNull();
+    expect(jar.has(SESSION_COOKIE)).toBe(true);
+    _setRevocationStoreForTests(new MemoryRevocationStore());
+    expect((await getSession())?.userId).toBe("u-parent");
+  });
+
+  it("the urgent-notice read accepts an unexpired session and says its revocation is unverified", async () => {
+    await writeSession(parent);
+    _setRevocationStoreForTests(down);
+    const r = await resolveSession({ revocationOutage: "allow_unverified" });
+    expect(r.session?.userId).toBe("u-parent");
+    expect(r.revocationUnverified).toBe(true);
+    expect((await getSession({ revocationOutage: "allow_unverified" }))?.userId).toBe("u-parent");
+  });
+
+  it("the urgent-notice read still refuses a session the store says is revoked", async () => {
+    const memory = new MemoryRevocationStore();
+    _setRevocationStoreForTests(memory);
+    await writeSession(parent);
+    await revokeUserSessions("u-parent", now() + 1);
+    expect(await getSession({ revocationOutage: "allow_unverified" })).toBeNull();
+  });
+
+  it("the urgent-notice read still refuses an expired session and a View As session", async () => {
+    await writeSession(parent);
+    const opened = await openSessionEnvelope<SessionData>(jar.get(SESSION_COOKIE)!.value);
+    const past = now() - sessionLifetime("parent").absoluteSeconds - 10;
+    jar.set(SESSION_COOKIE, { value: await sealSessionEnvelope(parent, { sid: opened!.sid!, issuedAt: past, expiresAt: past + 60, lastSeenAt: past }) });
+    _setRevocationStoreForTests(down);
+    expect(await getSession({ revocationOutage: "allow_unverified" })).toBeNull();
+
+    _setRevocationStoreForTests(new MemoryRevocationStore());
+    await writeSession({ ...parent, impersonator: { userId: "u-admin", role: "platform_admin" } } as SessionData);
+    _setRevocationStoreForTests(down);
+    expect(await getSession({ revocationOutage: "allow_unverified" })).toBeNull();
+  });
+
+  it("no REDIS_URL in production is an outage too, not a pass", async () => {
+    await writeSession(parent);
+    _setRevocationStoreForTests(null);
+    vi.stubEnv("REDIS_URL", "");
+    expect(await getSession()).toBeNull();
+    expect((await getSession({ revocationOutage: "allow_unverified" }))?.userId).toBe("u-parent");
+  });
+});
+
+async function auditRows(action: string) {
+  const { getDb } = await import("@/server/db/client");
+  const { auditEvents } = await import("@/server/db/schema");
+  const { eq } = await import("drizzle-orm");
+  return (await getDb()).select().from(auditEvents).where(eq(auditEvents.action, action));
+}
+
+describe("sign-out route", () => {
+  it("ends the session and records session.signout on the user's tenant", async () => {
+    await writeSession(parent);
+    const { POST } = await import("../../../app/api/auth/signout/route");
+    const res = await POST();
+    expect(res.status).toBe(200);
+    expect(jar.has(SESSION_COOKIE)).toBe(false);
+    const rows = await auditRows("session.signout");
+    expect(rows.some((r) => r.tenantId === "t-1" && r.actorId === "u-parent" && r.actorRole === "parent")).toBe(true);
+  });
+});
+
 describe("internal revoke route (identity-svc → web)", () => {
   const call = async (token: string | null, body: unknown) => {
     const { POST } = await import("../../../app/api/internal/sessions/revoke/route");
@@ -176,6 +273,10 @@ describe("internal revoke route (identity-svc → web)", () => {
     expect(res.status).toBe(200);
     jar.set(SESSION_COOKIE, { value: cookie });
     expect(await getSession()).toBeNull();
+    vi.useRealTimers();
+    // Audited on the platform chain (the request names no tenant).
+    const rows = await auditRows("session.revoke_all");
+    expect(rows.some((r) => r.tenantId === "platform" && r.subjectId === "u-parent" && r.actorId === "service:identity-svc" && (r.details as { reason?: string }).reason === "role_changed")).toBe(true);
   });
 
   it("rejects an unknown reason", async () => {

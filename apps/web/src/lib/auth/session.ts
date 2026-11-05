@@ -5,7 +5,7 @@ import type { Role, User } from "@/lib/contracts/types";
 import { newSessionId, openSessionEnvelope, sealSessionEnvelope, type SessionEnvelopeMeta } from "./cookie-crypto";
 import { authProviderMode } from "./provider-mode";
 import { evaluateEnvelope, impersonationExpired, sessionLifetime } from "./session-policy";
-import { isSessionRevoked, revokeSessionId } from "./session-revocation";
+import { checkSessionRevocation, isSessionRevoked, revokeSessionId } from "./session-revocation";
 
 export const SESSION_COOKIE = "aivo_session";
 
@@ -186,8 +186,23 @@ export async function writeSession(data: SessionData, opts?: WriteSessionOptions
  * any signature/verification failure so a forged or tampered cookie is rejected
  * (F-01, fail closed), and on an expired, idle, or revoked session (S6).
  */
-export async function getSession(): Promise<SessionData | null> {
-  return (await resolveSession()).session;
+export async function getSession(opts: Pick<ResolveSessionOptions, "revocationOutage"> = {}): Promise<SessionData | null> {
+  return (await resolveSession(opts)).session;
+}
+
+export interface ResolveSessionOptions {
+  verifyClerk?: boolean;
+  /**
+   * What to do when production cannot reach the revocation store (no
+   * REDIS_URL, Redis down). "refuse" (the default, everywhere) treats the
+   * session as revoked for this request. "allow_unverified" is for the
+   * urgent safety notice ONLY (h4: a store outage must not make that page
+   * unreadable for recipients whose authority it checks itself): an
+   * unexpired, non-impersonation session is accepted with
+   * `revocationUnverified: true`. A session the store says is revoked is
+   * refused either way.
+   */
+  revocationOutage?: "refuse" | "allow_unverified";
 }
 
 export interface SessionResolution {
@@ -200,6 +215,11 @@ export interface SessionResolution {
    * admin; the next request runs as the admin.
    */
   impersonationEnded: boolean;
+  /**
+   * True when the session was accepted without a revocation answer
+   * (`revocationOutage: "allow_unverified"` during a store outage).
+   */
+  revocationUnverified?: boolean;
 }
 
 /**
@@ -207,7 +227,7 @@ export interface SessionResolution {
  * expiry, idle timeout, revocation, impersonation hard expiry, and (unless
  * `verifyClerk: false`) the live Clerk binding.
  */
-export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Promise<SessionResolution> {
+export async function resolveSession(opts: ResolveSessionOptions = {}): Promise<SessionResolution> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
   const opened = await openSessionEnvelope<SessionData>(raw);
@@ -233,8 +253,15 @@ export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Prom
     return { session: null, meta: null, impersonationEnded: false };
   }
 
-  if (await isSessionRevoked({ sid: opened.sid, userId: parsed.userId, issuedAt: opened.issuedAt })) {
+  const revocation = await checkSessionRevocation({ sid: opened.sid, userId: parsed.userId, issuedAt: opened.issuedAt });
+  if (revocation === "revoked") {
     clearCookie(store, SESSION_COOKIE);
+    return { session: null, meta: null, impersonationEnded: false };
+  }
+  // An outage is not a revocation: refuse this request but keep the cookie,
+  // so the session works again once the store answers.
+  const revocationUnverified = revocation === "unavailable";
+  if (revocationUnverified && (opts.revocationOutage !== "allow_unverified" || parsed.impersonator)) {
     return { session: null, meta: null, impersonationEnded: false };
   }
 
@@ -266,9 +293,13 @@ export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Prom
       await clearStaleSessionCookie(store);
       return { session: null, meta: null, impersonationEnded: false };
     }
-    return { session: verified.session, meta: verified.meta, impersonationEnded: false };
+    return { session: verified.session, meta: verified.meta, impersonationEnded: false, ...(revocationUnverified ? { revocationUnverified: true } : {}) };
   }
 
+  if (revocationUnverified) {
+    console.warn(JSON.stringify({ level: "warn", msg: "session_accepted_revocation_unverified" }));
+    return { session: parsed, meta, impersonationEnded: false, revocationUnverified: true };
+  }
   if (verdict.touch) {
     await rewriteQuietly(store, parsed, meta);
   }

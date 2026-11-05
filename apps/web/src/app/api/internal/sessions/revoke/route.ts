@@ -13,6 +13,8 @@
 import { NextResponse } from "next/server";
 import { revokeUserSessions } from "@/lib/auth/session-revocation";
 import { internalSecretCandidates, internalSecretMatches } from "@/lib/services/internal-secret";
+import { appendAudit, PLATFORM_AUDIT_TENANT } from "@/server/core/audit";
+import { getDb } from "@/server/db/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,5 +43,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "revocation_unavailable" }, { status: 503, headers: NO_STORE });
   }
   console.info(JSON.stringify({ level: "info", msg: "web_sessions_revoked", reason }));
+  // The request names only the user, so the row goes on the platform chain.
+  // The revocation has already taken effect; a lost audit row must not undo it.
+  try {
+    await appendAudit(await getDb(), {
+      tenantId: PLATFORM_AUDIT_TENANT,
+      actorId: "service:identity-svc",
+      actorRole: "service",
+      action: "session.revoke_all",
+      resource: `user/${userId}`,
+      subjectId: userId,
+      outcome: "OK",
+      details: { reason },
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "web_session_revoke_audit_failed", reason, err: String(err) }));
+  }
   return NextResponse.json({ revoked: true }, { status: 200, headers: NO_STORE });
 }

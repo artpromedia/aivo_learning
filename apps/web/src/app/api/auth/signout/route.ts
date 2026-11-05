@@ -14,6 +14,8 @@
 import { NextResponse } from "next/server";
 import { endCurrentSession } from "@/lib/auth/session";
 import { authProviderMode } from "@/lib/auth/provider-mode";
+import { appendAudit, PLATFORM_AUDIT_TENANT } from "@/server/core/audit";
+import { getDb } from "@/server/db/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +32,25 @@ export async function POST() {
       });
     } catch {
       /* local sign-out already happened */
+    }
+  }
+  // The admin (when a View As session ends here) is the one who signed out.
+  const actor = admin ?? session;
+  if (actor) {
+    try {
+      await appendAudit(await getDb(), {
+        tenantId: actor.tenantId ?? PLATFORM_AUDIT_TENANT,
+        actorId: actor.userId,
+        actorRole: actor.role,
+        action: "session.signout",
+        resource: `user/${actor.userId}`,
+        subjectId: actor.userId,
+        outcome: "OK",
+        details: { endedImpersonation: !!admin },
+      });
+    } catch (err) {
+      // The sign-out already happened; a lost audit row must not undo it.
+      console.error(JSON.stringify({ level: "error", msg: "signout_audit_failed", err: String(err) }));
     }
   }
   const next = session?.provider === "clerk" && authProviderMode() !== "legacy" ? "/signout" : "/signin";
