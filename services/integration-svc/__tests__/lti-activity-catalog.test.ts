@@ -3,8 +3,8 @@
  * platform's real sources:
  *   - tutors: `TUTOR_CATALOG` in packages/billing-entitlements/src/tutors.ts
  *     (the identity authority @aivo/lesson-shell's registry is keyed by);
- *   - skills: packages/skill-graphs/data/catalogue.generated.json (the
- *     exported @aivo/skill-graphs catalogue mastery-svc validates against).
+ *   - skills: the exported catalogue records whose ids occur in
+ *     @aivo/skill-graphs' SERVING_GRAPHS.
  *
  * integration-svc does not depend on those packages at runtime (its image
  * ships only its own workspace deps), so the snapshot lives in
@@ -17,6 +17,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TUTOR_CATALOG, ALL_TUTOR_KEYS } from "../../../packages/billing-entitlements/src/tutors.js";
+import {
+  normalizeCurriculumSkillId,
+  SERVING_GRAPHS,
+} from "../../../packages/skill-graphs/src/index.js";
 import {
   listCatalogActivities,
   resolveCatalogActivity,
@@ -48,7 +52,10 @@ function renderData(): string {
   const catalogue = JSON.parse(readFileSync(SKILL_CATALOGUE, "utf8")) as {
     skills: Array<{ id: string; label: string; subject: string; gradeBand: string }>;
   };
-  const skills = catalogue.skills.map((s) => ({
+  const servingIds = new Set(
+    SERVING_GRAPHS.flatMap((graph) => graph.skills.map((skill) => normalizeCurriculumSkillId(skill.id))),
+  );
+  const skills = catalogue.skills.filter((s) => servingIds.has(s.id)).map((s) => ({
     id: s.id,
     label: s.label,
     subject: s.subject,
@@ -59,7 +66,7 @@ function renderData(): string {
   lines.push(" * GENERATED — do not edit by hand. Snapshot of the platform activity sources");
   lines.push(" * the LTI deep-linking picker offers (IX04):");
   lines.push(" *   tutors  ← packages/billing-entitlements/src/tutors.ts (TUTOR_CATALOG)");
-  lines.push(" *   skills  ← packages/skill-graphs/data/catalogue.generated.json");
+  lines.push(" *   skills  ← packages/skill-graphs/data/catalogue.generated.json, restricted to SERVING_GRAPHS");
   lines.push(" * Pinned by __tests__/lti-activity-catalog.test.ts; regenerate with");
   lines.push(" *   AIVO_UPDATE_LTI_ACTIVITY_CATALOG=1 pnpm vitest run __tests__/lti-activity-catalog.test.ts");
   lines.push(" */");
@@ -133,6 +140,25 @@ describe("LTI activity catalogue snapshot", () => {
     expect(resolveCatalogActivity("skill_practice", "made.up.skill")).toBeNull();
     expect(resolveCatalogActivity("assessment", "skill-check:astrology")).toBeNull();
     expect(resolveCatalogActivity("bogus" as never, "nova")).toBeNull();
+  });
+
+  it("keeps draft graph skills out of the picker and launch assignments", () => {
+    const activityId = "aivo.physical-education.10.first-aid-skill-checks";
+    const catalogue = JSON.parse(readFileSync(SKILL_CATALOGUE, "utf8")) as {
+      skills: Array<{ id: string }>;
+    };
+    expect(catalogue.skills.some((skill) => skill.id === activityId)).toBe(true);
+    expect(listCatalogActivities({ activityType: "skill_practice", q: activityId })).toEqual({
+      activities: [],
+      total: 0,
+    });
+    expect(resolveCatalogActivity("skill_practice", activityId)).toBeNull();
+
+    const parsed = parseLaunchAssignmentClaims({
+      [AGS_ENDPOINT_CLAIM]: { lineitem: "https://lms.example/api/lti/courses/1/line_items/7" },
+      [CUSTOM_CLAIM]: { aivo_activity_type: "skill_practice", aivo_activity_id: activityId },
+    });
+    expect(planLaunchAssignment(parsed, { lineitemAllowed: true })).toEqual({ kind: "none" });
   });
 
   // Skill checks wait on a server-scored skill check: assessment-svc posts
