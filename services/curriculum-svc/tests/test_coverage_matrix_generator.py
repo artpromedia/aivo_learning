@@ -57,7 +57,9 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     assert summary["countries"] == 21
     # BX10: +18 CCSS proxy packs (same skills, honest standards role).
     assert summary["contentPacks"] == 62
-    assert summary["uniqueSkills"] == 1538
+    # K12-0: +62 planner skills that were seeded but never exported until
+    # the catalogue staleness fix (1538 -> 1600).
+    assert summary["uniqueSkills"] == 1600
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0
