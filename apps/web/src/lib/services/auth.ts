@@ -16,6 +16,7 @@
  * authoritatively scoped downstream, so failing closed is safer than guessing.
  */
 import * as jose from "jose";
+import { assertTokenAudience, CUSTOMER_PLANE_AUDIENCE } from "@aivo/security/audience";
 import { headers } from "next/headers";
 import { getSession, type SessionData } from "@/lib/auth/session";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
@@ -121,6 +122,9 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     ...(session.availableSchoolIds && session.availableSchoolIds.length > 0
       ? { availableSchoolIds: session.availableSchoolIds }
       : {}),
+    // Customer-plane audience, exactly as identity-svc stamps it (red team
+    // 4 Nov 2026, SEC-2). Last, so no session field can override it.
+    aud: CUSTOMER_PLANE_AUDIENCE,
   })
     .setProtectedHeader({ alg: "RS256" })
     .setIssuedAt()
@@ -164,6 +168,11 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
   if (!key) return null;
   try {
     const { payload } = await jose.jwtVerify(token, key, { issuer: "aivo:identity-svc" });
+    // Audience (red team 4 Nov 2026, SEC-2): a native client presents a
+    // customer-plane identity token. A platform-plane or service-to-service
+    // token is refused; a token without aud passes until
+    // AIVO_JWT_AUDIENCE_MODE=enforce, the same rollout every service uses.
+    assertTokenAudience(payload.aud, CUSTOMER_PLANE_AUDIENCE);
     // Token-family enforcement (round 10): only ACCESS-family tokens may act
     // as a bearer here. identity-svc signs every intermediate artifact with
     // this same keypair — MFA challenges, step-up challenges (which carry a
