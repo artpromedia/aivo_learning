@@ -423,3 +423,103 @@ that learner instead of retrying. The baseline readiness gate
   `403 PARENT_ONLY`.
 - Platform migration 0382 changed `learners.date_of_birth` to a `date`,
   read as `YYYY-MM-DD` strings.
+
+## For the screens (Prompt 2, Part B)
+
+### Grade picker rules
+
+The add-learner screen calls `POST /api/parent/learners/grade-suggestion` once
+the date and the ZIP (or country) are valid, then shows the result:
+
+| Response | What to show |
+|---|---|
+| `confidence: "cutoff_rule"` | "{name} is likely in Grade {suggestedGrade} this school year", with Confirm and Change. |
+| `confidence: "near_cutoff"` | Both grades as choices: `suggestedGrade` first, then `alternatives[0]`. |
+| `confidence: "default_rule"` | The same line, plus a short "check this" note: there is no cited cutoff for the place given. |
+| `cutoff.districtMayVary: true` | The same "check this" note: districts in NJ, VT and MO may use a different date. |
+| `reason: "too_young"` | PreK is offered; say the child is younger than most PreK children. |
+| `reason: "past_grade_12"` | Grade 12 and the transition track (`alternatives: ["transition"]`). |
+
+**Submitting:**
+- If the parent confirms, send the date and `grade` equal to `suggestedGrade`
+  (stored as `suggested_confirmed`). Sending the date with no `grade` also
+  works: the server selects the same grade (`suggested_auto`).
+- If the parent picks another grade, send it as `grade`. More than one grade
+  away is accepted and recorded as `parent_override`; show the gentle note
+  from the brief, never a block.
+- Do not send range codes. `preK_k`, `g1_2`, `g3_5`, `g6_8`, `g9_12` and
+  `unsure` get `400 GRADE_RANGE_NOT_ACCEPTED`.
+
+### Editing later (child settings)
+
+- Updates go through the generic BFF to identity-svc:
+  `PUT /api/bff/identity/api/users/learners/:learnerId`, with any of
+  `dateOfBirth`, `gradeLevel` and `location`. The validation and error codes
+  are the same as for the create.
+- The response is `{ success, learnerId, learner }`.
+- Adding a date to an existing child clears `needsDateOfBirth` and recomputes
+  `needsGradeConfirmation`. A grade change records `suggested_confirmed`,
+  `parent_selected` or `parent_override` against the date on file.
+- The existing `updateLearner` helper in `apps/web/src/lib/api/index.ts` only
+  sends `name` and `gradeLevel`. Extend it, or add a sibling, for
+  `dateOfBirth`. It does not refresh the web's local learner copy.
+
+### One-time cards for existing children
+
+- Every learner in `GET /api/parent/learners` (and in
+  `GET /api/parent/onboarding-context`) carries `needsDateOfBirth` and
+  `needsGradeConfirmation`.
+- When either is true, show one card on the parent home that asks for the date
+  of birth and confirms the grade, using the picker above.
+- Never block lessons on it. After a successful `PUT`, the flags turn false.
+
+### New school year notice
+
+- The yearly job queues an in-app notice through comms-svc.
+- **Templates:** `grade_rollover` ("{name} is now in {toGrade} for
+  {schoolYear}") and `grade_rollover_at_top` ("{name} stays in Grade 12").
+- **Payload:** `learnerId`, `link: /parent/learners/{learnerId}/edit` and
+  `eventKey: grade_rollover:{learnerId}:{schoolYear}`.
+- The `title` and `body` strings are English fallbacks. Localise from
+  `template` and show a one-tap "change grade" that opens the edit page.
+
+### Lessons without placement
+
+- When the question bank cannot measure a child's grade, the lesson prepare
+  answers `status: "placement_deferred"`, but only to clients that send
+  `acceptsStatuses: ["placement_deferred"]`. Older builds get `ready` with the
+  same lesson.
+- Both answers carry `placementDeferral`:
+  - `version: "placement-deferral/1"`;
+  - `state`: `deferred`, `baseline_due` once the bank covers the grade, or
+    `resolved` after a baseline.
+- The contract is in `packages/lesson-shell/src/types.ts`
+  (`OPT_IN_PREPARE_STATUSES`, `PlacementDeferral`). The shared
+  `useLessonSession` already opts in and exposes `view.placementDeferral`.
+- **Suggested copy** (all 10 locales):
+  - Learner, as a light note on the welcome card with no grade label:
+    "Let's start here. We'll find your just-right level a bit later."
+    (`learner.lesson.placementDeferred.note`).
+  - Parent home or tutor hub, when `readinessV2.reasons` includes
+    `placement_deferred`: "We can't check {name}'s starting level for {grade}
+    yet, so lessons begin at the start of {grade}. We'll ask for the level
+    check as soon as it's ready."
+  - Optional, on `baseline_due`: "The level check for {grade} is now
+    available."
+- The approved v2 bank measures every grade, so this path matters only on a
+  deployment that serves the v1 bank alone (`docs/onboarding/baseline-coverage.md`).
+
+### Consent before baseline
+
+`409 COPPA_CONSENT_REQUIRED` now carries `action: "record_consent"`,
+`retryable: false` and `learnerId`. Open the consent step; never show
+"try again". The mobile wizard should record consent before the baseline
+step (Part A, item 1).
+
+### Welcome confirmations
+
+- Send one `POST /api/parent/onboarding/confirmations` per checkbox:
+  `{ kind: "terms", documentVersion }` and
+  `{ kind: "guardian_attestation", documentVersion }`. They are separate
+  records; never merge them.
+- A repeat returns the same record with `200`.
