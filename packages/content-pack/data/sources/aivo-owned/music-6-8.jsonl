@@ -1,3 +1,55 @@
+{"passage":"Realize four kinds of attack and connection: I can let markings change how I join, release, or emphasize notes.","aliases":["aivo.music.6.apply-articulation-marks"]}
+{"passage":"Adjust the foreground and accompaniment: I can change my part so the tune comes through clearly.","aliases":["aivo.music.6.balance-melody"]}
+{"passage":"Assemble triads by interval from a chosen root: I can use note spacing to make a major chord or a minor chord on a new starting note.","aliases":["aivo.music.6.build-triads"]}
+{"passage":"Transfer a heard tune by scale degree: I can recreate a tune in a second key while keeping its note relationships.","aliases":["aivo.music.6.by-ear-two-keys"]}
+{"passage":"Connect heard features with two repertories: I can use details from two recordings to explain how their musical approaches differ.","aliases":["aivo.music.6.compare-era-styles"]}
+{"passage":"Create a playable digital score: I can make the notes I enter in software sound like the written example.","aliases":["aivo.music.6.enter-notation-software"]}
+{"passage":"Match four heard distances to interval names: I can sort two-note sounds by the distance between their pitches.","aliases":["aivo.music.6.hear-basic-intervals"]}
+{"passage":"Support a tune with three harmonic functions: I can follow the tune as its backing leaves home, builds tension, and returns.","aliases":["aivo.music.6.i-iv-v-accompaniment"]}
+{"passage":"Hear how musical lines share the space: I can tell whether I hear one line, a supported tune, or several active lines.","aliases":["aivo.music.6.identify-textures"]}
+{"passage":"Build an arrangement in three tracks: I can make several recorded parts work as one piece.","aliases":["aivo.music.6.layer-tracks-daw"]}
+{"passage":"Show what makes a natural minor scale: I can use a step pattern to rebuild natural minor from its home note.","aliases":["aivo.music.6.natural-minor-scales"]}
+{"passage":"Read lower-staff pitches in a phrase: I can find my way around a staff that uses F as its clef reference.","aliases":["aivo.music.6.read-bass-clef"]}
+{"passage":"Coordinate pitches and expression on a first pass: I can bring out a score’s cues when I try a new melody for the first time.","aliases":["aivo.music.6.sight-read-with-markings"]}
+{"passage":"Find entrances inside a pulse: I can use smaller counts to place notes that begin between beats or after silence.","aliases":["aivo.music.6.subdivide-for-entries"]}
+{"passage":"Keep a shared beat while grouping changes: I can regroup the same beat when a passage alternates three and four.","aliases":["aivo.music.6.switch-mixed-meters"]}
+{"passage":"Change one musical idea while keeping its identity: I can make a second version that still sounds related to my first tune.","aliases":["aivo.music.6.theme-and-variation"]}
+{"passage":"Keep a line through staggered entrances: I can hold my place when partners begin the same tune after me.","aliases":["aivo.music.6.three-part-canon"]}
+{"passage":"Carry an off-beat sound through a stronger beat: I can hold a tied note across the beat without starting it again.","aliases":["aivo.music.6.ties-across-beat"]}
+{"passage":"Invent a line over a repeated chord pair: I can find notes that work while two backing chords go around again.","aliases":["aivo.music.6.vamp-improvisation"]}
+{"passage":"Construct a diatonic third line against a melody: I can choose notes that travel a third away from a tune while staying in its key.","aliases":["aivo.music.7.add-harmony-line"]}
+{"passage":"Map how a recording builds a section: I can trace how a track’s layers and recurring sounds shape what stands out.","aliases":["aivo.music.7.analyze-song-production"]}
+{"passage":"Make unequal beat groups audible: I can show how smaller groups fit together inside five- or seven-unit measures.","aliases":["aivo.music.7.asymmetric-meters"]}
+{"passage":"Sustain an improvised blues chorus: I can develop a short blues idea while the backing moves through a complete chorus.","aliases":["aivo.music.7.blues-scale-improv"]}
+{"passage":"Navigate a score’s written routes: I can use repeat and return signs to put a performance’s measures in the right order.","aliases":["aivo.music.7.follow-roadmap-signs"]}
+{"passage":"Find harmonic changes in a familiar tune: I can track when a tune moves among its home, subdominant, and dominant chords.","aliases":["aivo.music.7.hear-i-iv-v"]}
+{"passage":"Tell three scale families apart using two cues: I can use the sound and spacing of notes to recognize major, natural minor, or major pentatonic.","aliases":["aivo.music.7.identify-scale-types"]}
+{"passage":"Keep a rhythmic layer alongside a contrasting one: I can stay with my pattern while a partner plays a different pattern against it.","aliases":["aivo.music.7.layer-contrasting-patterns"]}
+{"passage":"Index section changes in a recording: I can leave a time map that helps another listener find the song’s returning and contrasting sections.","aliases":["aivo.music.7.map-pop-song-form"]}
+{"passage":"Apply and release local pitch alterations: I can tell when a printed pitch change applies and when the key signature takes over again.","aliases":["aivo.music.7.melodies-with-accidentals"]}
+{"passage":"Read four signatures beyond C major: I can use the arrangement of sharps or flats to identify the major key and set its pitches.","aliases":["aivo.music.7.more-key-signatures"]}
+{"passage":"Coordinate three distinct percussion roles: I can write a score that gives three players different jobs they can follow together.","aliases":["aivo.music.7.percussion-trio"]}
+{"passage":"Shape a phrase with controlled pulse flexibility: I can give a phrase room to breathe and recover its reference pulse.","aliases":["aivo.music.7.perform-simple-rubato"]}
+{"passage":"Turn letter chord symbols into voicings: I can choose pitches for each chord symbol and put them into a playable order.","aliases":["aivo.music.7.play-from-chord-symbols"]}
+{"passage":"Translate expressive instructions into sound: I can make two differently marked phrases sound different on purpose.","aliases":["aivo.music.7.show-expression-terms"]}
+{"passage":"Keep the pulse through a written carryover: I can keep a score’s hidden beat while a note lasts into the next measure.","aliases":["aivo.music.7.sight-read-syncopation"]}
+{"passage":"Maintain a recurring rhythmic reference: I can give other players a repeated pattern they can use to place their own ideas.","aliases":["aivo.music.7.sustain-timeline-pattern"]}
+{"passage":"Place a melody inside a blues chorus: I can make a tune fit the changing harmony of a twelve-bar blues form.","aliases":["aivo.music.7.twelve-bar-blues"]}
+{"passage":"Hear and realize distances within a key: I can name how far two notes are apart and use how they sound to tell one kind of interval from another.","aliases":["aivo.music.8.all-diatonic-intervals"]}
+{"passage":"Label a repeating progression in its key: I can use bass movement and chord quality to work out a song’s repeating harmony.","aliases":["aivo.music.8.analyze-chord-loop"]}
+{"passage":"Model how two rhythmic features shape a groove: I can show how recurring accents and displaced attacks work together in a recording.","aliases":["aivo.music.8.analyze-groove"]}
+{"passage":"Connect melodic landmarks with phrasing: I can make a melody’s high point and resting places clear when I play it.","aliases":["aivo.music.8.analyze-melodic-design"]}
+{"passage":"Plan and justify a reading of a score: I can choose how a piece should sound and give reasons for my choices.","aliases":["aivo.music.8.design-an-interpretation"]}
+{"passage":"Support a performance judgment with moments listeners can locate: I can show how a specific performance meets an agreed musical goal.","aliases":["aivo.music.8.evidence-based-critique"]}
+{"passage":"Preserve small subdivisions in a syncopated passage: I can keep sixteenth-note placements consistent at a tempo I choose for performance.","aliases":["aivo.music.8.faster-syncopation"]}
+{"passage":"Prepare a readable eight-bar melody: I can make my notation clear enough for another person to play.","aliases":["aivo.music.8.notate-full-melody"]}
+{"passage":"Give one tune two repertory-based treatments: I can change how a tune is played so listeners hear two distinct approaches.","aliases":["aivo.music.8.same-melody-two-styles"]}
+{"passage":"Place musical cues against visual actions: I can make a soundtrack respond to key moments in a short scene.","aliases":["aivo.music.8.score-video-clip"]}
+{"passage":"Decode altered pitches in both clefs on first reading: I can move between upper and lower staves while keeping track of pitch changes.","aliases":["aivo.music.8.sight-read-both-clefs"]}
+{"passage":"Separate a musical resemblance from a claim of influence: I can use listening and a source to show how one approach may have reached another recording.","aliases":["aivo.music.8.trace-style-influence"]}
+{"passage":"Align two divisions of a shared cycle: I can fit a pair of evenly spaced events against a group of three over the same span.","aliases":["aivo.music.8.two-against-three"]}
+{"passage":"Trace the tension notes in a dominant seventh: I can show which notes move when a dominant seventh arrives at the home chord.","aliases":["aivo.music.8.v7-resolution"]}
+{"passage":"Compose contrasting song sections: I can create a verse that leads into a chorus listeners can recognize when it returns.","aliases":["aivo.music.8.verse-chorus-song"]}
 {"passage":"Connect music to culture and context: I can explain how music reflects the time, place, and culture it comes from.","aliases":["ncas.music.cn11.7"]}
 {"passage":"Refine compositions with peer feedback: I can revise a piece I composed based on feedback to make it stronger.","aliases":["ncas.music.cr3.7"]}
 {"passage":"Perform with technical accuracy and expression: I can perform alone or with a group with accurate pitch, rhythm, and expressive choices.","aliases":["ncas.music.pr6.8"]}

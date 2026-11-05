@@ -36,6 +36,13 @@ export const cstaCodingK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-08" }],
       prerequisites: [],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-08"],
+      evidenceStatements: [
+        "From mixed picture cards for a familiar routine, arranges a workable order and indicates the first and last actions by pointing, signing, or AAC.",
+      ],
+      // Deliberate foundational K sequencing entry point in this existing graph.
+      entryPoint: true,
     },
     {
       id: "csta.1A.AP.10",
@@ -45,6 +52,12 @@ export const cstaCodingK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-10" }],
       prerequisites: ["csta.1A.AP.8"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-10"],
+      evidenceStatements: [
+        "Assembles a short block or tangible-card program with an ordered action sequence and a repeat block to achieve a shown goal.",
+        "Runs or acts out the program and points to the repeated group and the result it produces, accepting switch input, signs, or AAC.",
+      ],
     },
     {
       id: "csta.1A.AP.14",
@@ -54,6 +67,12 @@ export const cstaCodingK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CSTA", code: "1A-AP-14" }],
       prerequisites: ["csta.1A.AP.10"],
+      subDomain: "algorithms-programming",
+      universeRefs: ["u.coding.csta.1a-ap-14"],
+      evidenceStatements: [
+        "Runs a short sequence or repeat-block program one step at a time and identifies the first departure from the goal picture by pointing, moving a token, using a switch, or directing a partner through AAC.",
+        "Changes the responsible order, action, or repeat count and reruns the small program to show the corrected outcome without a time limit.",
+      ],
     },
     {
       id: "csta.1A.IC.18",

@@ -46,6 +46,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "9",
       frameworkRefs: [{ framework: "C3", code: "D2.His.14.9-12" }],
       prerequisites: ["c3.9-12.D1.Q1"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-14-9-12"],
+      evidenceStatements: [
+        "For a documented historical event, link two political, economic, social, or technological causes in a supported explanation of how they combined.",
+      ],
     },
     {
       id: "c3.9-12.D2.His.5",
@@ -56,6 +61,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "C3", code: "D2.His.5.9-12" }],
       prerequisites: ["c3.9-12.D2.His.14"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-5-9-12"],
+      evidenceStatements: [
+        "For an attributed historical text and timeline, link one contextual condition to evidence about the author's perspective and one to the author's purpose.",
+      ],
     },
     {
       id: "c3.9-12.D2.His.16",
@@ -66,6 +76,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "C3", code: "D2.His.16.9-12" }],
       prerequisites: ["c3.9-12.D2.His.5"],
+      subDomain: "history",
+      universeRefs: ["u.social-studies.c3.d2-his-16-9-12"],
+      evidenceStatements: [
+        "Defend a bounded historical conclusion using findings from multiple sources; evaluate two competing interpretations against the evidence and show how each supports, qualifies, or challenges the conclusion.",
+      ],
     },
 
     // ---- Dimension 2: Civics ----
@@ -78,6 +93,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.5.9-12" }],
       prerequisites: ["c3.9-12.D1.Q1"],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-5-9-12"],
+      evidenceStatements: [
+        "Compare a resident-led effort and two institutional responses at different levels to the same problem; cite one outcome for each and apply the same success criterion.",
+      ],
     },
     {
       id: "c3.9-12.D2.Civ.8",
@@ -87,6 +107,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.8.9-12" }],
       prerequisites: ["c3.9-12.D2.Civ.5"],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-8-9-12"],
+      evidenceStatements: [
+        "For two documented systems, use one evidence point each to assess a tension or alignment between liberty and equality.",
+      ],
     },
     {
       id: "c3.9-12.D2.Civ.13",
@@ -97,6 +122,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "C3", code: "D2.Civ.13.9-12" }],
       prerequisites: ["c3.9-12.D2.Civ.8"],
+      subDomain: "civics",
+      universeRefs: ["u.social-studies.c3.d2-civ-13-9-12"],
+      evidenceStatements: [
+        "Given an intended result and observed policy outcomes, identify an intended and an unintended outcome and evaluate the policy against both.",
+      ],
     },
 
     // ---- Dimension 2: Geography ----
@@ -131,6 +161,13 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "10",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.1.9-12" }],
       prerequisites: [],
+      subDomain: "economics",
+      universeRefs: ["u.social-studies.c3.d2-eco-1-9-12"],
+      evidenceStatements: [
+        "Given separate incentive scenarios for a resident, a business, and a public body, identify the changed incentive and connect it to one observed or predicted choice in each.",
+      ],
+      // Graph-local entry point: The cost and benefit foundation aivo.social-studies.8.policy-gains-costs is in k12w1-social-studies-k-8.
+      entryPoint: true,
     },
     {
       id: "c3.9-12.D2.Eco.5",
@@ -151,6 +188,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "C3", code: "D2.Eco.15.9-12" }],
       prerequisites: ["c3.9-12.D2.Eco.5"],
+      subDomain: "economics",
+      universeRefs: ["u.social-studies.c3.d2-eco-15-9-12"],
+      evidenceStatements: [
+        "Using dated trade and capital-flow records, trace one cross-border change to a measured change in national output or trade balance and explain one wider economic implication.",
+      ],
     },
 
     // ---- Dimension 3: Evidence ----
@@ -172,6 +214,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "C3", code: "D3.3.9-12" }],
       prerequisites: ["c3.9-12.D3.Src.2"],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d3-3-9-12"],
+      evidenceStatements: [
+        "Compare relevant findings from at least two sources, mark a contradiction or gap, and revise a claim and a counterclaim to fit the available evidence.",
+      ],
     },
 
     // ---- Dimension 4: Communicating & taking action ----
@@ -193,6 +240,11 @@ export const c3SocialStudies9To12: SkillGraph = {
       gradeBand: "12",
       frameworkRefs: [{ framework: "C3", code: "D4.7.9-12" }],
       prerequisites: ["c3.9-12.D4.Com.3", "c3.9-12.D2.Civ.13"],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d4-7-9-12"],
+      evidenceStatements: [
+        "Given a researched problem, identify a feasible civic action and outline a plan with an intended target, sequence, and anticipated result.",
+      ],
     },
   ],
 };

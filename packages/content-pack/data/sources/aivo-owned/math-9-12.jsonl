@@ -1,19 +1,186 @@
 {"passage":"Add, subtract, and multiply polynomials: I can add, subtract, and multiply polynomials and explain that polynomials are closed under these operations.","aliases":["ccss.math.hsa.apr.a.1"]}
+{"passage":"Connect a polynomial value with a remainder: I can use the value of a polynomial at one input to test a proposed linear factor.","aliases":["ccss.math.hsa.apr.b.2"]}
 {"passage":"Identify zeros of polynomials and graph them: I can identify the zeros of a polynomial when it is factored and use them to sketch the graph.","aliases":["ccss.math.hsa.apr.b.3"]}
+{"passage":"Establish a polynomial identity: I can show that two algebraic forms agree for every allowed input and use that fact to explain a number pattern.","aliases":["ccss.math.hsa.apr.c.4"]}
+{"passage":"Expand a binomial raised to a whole-number power: I can predict the terms of a repeated binomial product without multiplying every copy separately.","aliases":["ccss.math.hsa.apr.c.5"]}
+{"passage":"Separate a rational expression into quotient and remainder: I can divide polynomials and show what part is left over.","aliases":["ccss.math.hsa.apr.d.6"]}
+{"passage":"Combine rational expressions without losing restrictions: I can calculate with fractions made from polynomials and keep track of inputs that are not allowed.","aliases":["ccss.math.hsa.apr.d.7"]}
+{"passage":"Build an equation for an unknown quantity: I can turn the conditions in a problem into a one-variable equation or inequality that I can solve.","aliases":["ccss.math.hsa.ced.a.1"]}
+{"passage":"Express a relationship on labeled axes: I can give related quantities a shared rule and show how their values fit together.","aliases":["ccss.math.hsa.ced.a.2"]}
+{"passage":"Check whether a mathematical answer is feasible: I can use all of a situation’s limits to decide which algebraic answers are usable.","aliases":["ccss.math.hsa.ced.a.3"]}
+{"passage":"Rearrange a formula for the needed quantity: I can change the subject of a formula without changing the relationship it describes.","aliases":["ccss.math.hsa.ced.a.4"]}
+{"passage":"Explain why an equation-solving step is valid: I can connect each change in an equation to a reason that keeps its solutions.","aliases":["ccss.math.hsa.rei.a.1"]}
+{"passage":"Check solutions after clearing fractions or roots: I can solve an equation with a denominator or radical and reject answers created by the solving steps.","aliases":["ccss.math.hsa.rei.a.2"]}
+{"passage":"Solve linear equations and inequalities with parameters: I can isolate a variable while keeping track of signs and exceptional coefficient values.","aliases":["ccss.math.hsa.rei.b.3"]}
 {"passage":"Solve quadratic equations: I can solve a quadratic equation by factoring, completing the square, or using the quadratic formula.","aliases":["ccss.math.hsa.rei.b.4"]}
+{"passage":"Build the quadratic formula by completing a square: I can make a quadratic into a squared expression and follow that same process to a general solution rule.","aliases":["ccss.math.hsa.rei.b.4a"]}
+{"passage":"Finish a squared equation directly: I can work backward from a squared quantity to find every real value that could produce it.","aliases":["ccss.math.hsa.rei.b.4b.roots"]}
+{"passage":"Show why elimination preserves a system: I can justify combining equations by showing how to recover the original pair.","aliases":["ccss.math.hsa.rei.c.5"]}
 {"passage":"Solve systems of linear equations: I can solve a system of two linear equations exactly and approximately, including graphically.","aliases":["ccss.math.hsa.rei.c.6"]}
+{"passage":"Find where a line meets a quadratic curve: I can combine a line and a quadratic relationship to locate their shared points.","aliases":["ccss.math.hsa.rei.c.7"]}
+{"passage":"Package a linear system as a matrix equation: I can arrange a system’s coefficients so one matrix equation expresses all of its equations.","aliases":["ccss.math.hsa.rei.c.8"]}
+{"passage":"Solve a linear system with an inverse matrix: I can undo a coefficient matrix to recover the unknown values when its inverse exists.","aliases":["ccss.math.hsa.rei.c.9"]}
+{"passage":"Read a graph as a set of solutions: I can test whether a point belongs on a graph by putting its coordinates into the equation.","aliases":["ccss.math.hsa.rei.d.10"]}
 {"passage":"Solve equations graphically and approximate solutions: I can use a graph or table to find where two functions are equal and approximate the solution.","aliases":["ccss.math.hsa.rei.d.11"]}
+{"passage":"Connect a shared graph point to an equation: I can show why the input at a crossing makes two function rules agree.","aliases":["ccss.math.hsa.rei.d.11.intersection"]}
+{"passage":"Find the region satisfying several inequalities: I can show all the points that meet a set of linear conditions at once.","aliases":["ccss.math.hsa.rei.d.12"]}
+{"passage":"Connect expression parts to a situation: I can tell what each number and variable is doing in a formula for a situation.","aliases":["ccss.math.hsa.sse.a.1a"]}
+{"passage":"Treat a useful group as one quantity: I can set aside the small details of a long expression and reason with a useful chunk.","aliases":["ccss.math.hsa.sse.a.1b"]}
 {"passage":"Use structure to rewrite expressions: I can see the structure of an expression and rewrite it to reveal new information.","aliases":["ccss.math.hsa.sse.a.2"]}
 {"passage":"Choose forms of expressions to reveal properties: I can factor a quadratic or complete the square to find a maximum, minimum, or zero.","aliases":["ccss.math.hsa.sse.b.3"]}
+{"passage":"Reveal a different growth interval: I can regroup an exponential factor to see what happens over a different length of time.","aliases":["ccss.math.hsa.sse.b.3c"]}
+{"passage":"Build a finite geometric-sum formula: I can cancel a shifted copy of a repeating-factor sum to find a shorter way to calculate it.","aliases":["ccss.math.hsa.sse.b.4"]}
 {"passage":"Build a function modeling a relationship: I can write a function that describes how one quantity depends on another in a real situation.","aliases":["ccss.math.hsf.bf.a.1"]}
+{"passage":"Choose a rule or process from a context: I can build either a direct rule or a repeatable calculation process for related quantities.","aliases":["ccss.math.hsf.bf.a.1a"]}
+{"passage":"Build a model from existing functions: I can combine useful function rules to describe a total, a difference, or another related quantity.","aliases":["ccss.math.hsf.bf.a.1b"]}
+{"passage":"Feed one function’s result into another: I can link two processes so the first result becomes the next input.","aliases":["ccss.math.hsf.bf.a.1c"]}
+{"passage":"Connect sequence rules with repeated change: I can switch between finding a term directly and finding it from the term before it.","aliases":["ccss.math.hsf.bf.a.2"]}
+{"passage":"Predict graph changes from a changed rule: I can track how points move when a function’s input or output is shifted, scaled, or reversed.","aliases":["ccss.math.hsf.bf.b.3"]}
 {"passage":"Find and verify inverse functions: I can find the inverse of a function and verify that one undoes the other.","aliases":["ccss.math.hsf.bf.b.4"]}
+{"passage":"Recover inverse values from a display: I can find the original input when a one-to-one function’s output is known.","aliases":["ccss.math.hsf.bf.b.4c"]}
+{"passage":"Restrict a rule so it can be undone: I can choose an input interval that gives each output just one way back.","aliases":["ccss.math.hsf.bf.b.4d"]}
+{"passage":"Undo exponential operations with logarithms: I can move between a power and the exponent needed to produce its value.","aliases":["ccss.math.hsf.bf.b.5"]}
+{"passage":"Decide whether a rule gives one output: I can check that every allowed input has exactly one assigned output and connect those pairs to a graph.","aliases":["ccss.math.hsf.if.a.1"]}
+{"passage":"Read function notation in a situation: I can use a function rule to answer a question about an allowed input and describe what the result means.","aliases":["ccss.math.hsf.if.a.2"]}
+{"passage":"Treat a sequence as a function: I can use a term’s position as its input, even when the next value depends on earlier values.","aliases":["ccss.math.hsf.if.a.3"]}
 {"passage":"Interpret key features of a function from its graph: I can read intercepts, intervals of increase/decrease, maxima/minima, and end behavior from a graph.","aliases":["ccss.math.hsf.if.b.4"]}
+{"passage":"Sketch how a quantity changes: I can turn a story or table into a graph that shows where a quantity changes direction, crosses zero, or repeats.","aliases":["ccss.math.hsf.if.b.4.sketch"]}
+{"passage":"Choose a function’s meaningful inputs: I can decide which inputs a function allows and which ones make sense for its situation.","aliases":["ccss.math.hsf.if.b.5"]}
+{"passage":"Measure change over an interval: I can describe how much an output changes per input unit between two chosen points.","aliases":["ccss.math.hsf.if.b.6"]}
 {"passage":"Graph functions and show key features: I can graph linear, quadratic, exponential, and piecewise functions and label key features.","aliases":["ccss.math.hsf.if.c.7"]}
+{"passage":"Place square-root and cube-root graphs: I can build a root-function graph from a few useful points and its allowed inputs.","aliases":["ccss.math.hsf.if.c.7b.roots"]}
+{"passage":"Shape a polynomial graph from its factors: I can use a polynomial’s factors and leading term to place its crossings and overall direction.","aliases":["ccss.math.hsf.if.c.7c"]}
+{"passage":"Sketch a rational function around its restrictions: I can use factors to separate zeros, holes, and asymptotes in a rational-function graph.","aliases":["ccss.math.hsf.if.c.7d"]}
+{"passage":"Sketch a logarithmic graph: I can locate a logarithmic curve by matching its rule with allowed inputs and useful output values.","aliases":["ccss.math.hsf.if.c.7e.logarithms"]}
+{"passage":"Place the key features of a trigonometric graph: I can turn a trigonometric rule into a repeating graph with correctly placed landmarks.","aliases":["ccss.math.hsf.if.c.7e.trigonometric"]}
 {"passage":"Compare functions across representations: I can compare key features of two functions presented algebraically, graphically, or in tables.","aliases":["ccss.math.hsf.if.c.8"]}
+{"passage":"Choose a quadratic form that answers the question: I can change a quadratic rule so the feature I need is visible in its structure.","aliases":["ccss.math.hsf.if.c.8a"]}
+{"passage":"Read percent change from an exponential rule: I can rewrite an exponential rule to reveal the factor and percent change for the interval I care about.","aliases":["ccss.math.hsf.if.c.8b"]}
+{"passage":"Compare functions shown in different ways: I can put information from a rule, table, graph, or story on common terms to compare two functions.","aliases":["ccss.math.hsf.if.c.9"]}
 {"passage":"Distinguish linear from exponential growth: I can tell whether a real situation grows by a constant amount (linear) or a constant factor (exponential).","aliases":["ccss.math.hsf.le.a.1"]}
+{"passage":"Distinguish fixed losses from percent decay: I can tell whether a shrinking quantity loses the same amount or the same fraction each interval.","aliases":["ccss.math.hsf.le.a.1.decrease"]}
+{"passage":"Establish constant differences and ratios: I can show why equal input steps produce a fixed difference in one model and a fixed factor in another.","aliases":["ccss.math.hsf.le.a.1a"]}
+{"passage":"Build a linear or exponential rule from evidence: I can recover a model’s starting value and change pattern from a few stated values.","aliases":["ccss.math.hsf.le.a.2"]}
+{"passage":"Compare growth beyond the first few inputs: I can extend a comparison to see an exponential growth pattern overtake a polynomial one.","aliases":["ccss.math.hsf.le.a.3"]}
+{"passage":"Find when an exponential model reaches a target: I can use logarithms to find the input needed for an exponential model to hit a specified value.","aliases":["ccss.math.hsf.le.a.4"]}
+{"passage":"Explain the numbers inside a model: I can connect a model’s coefficients and factors to starting amounts and changes in its situation.","aliases":["ccss.math.hsf.le.b.5"]}
+{"passage":"Measure a turn with a unit-circle arc: I can use the distance traveled around a unit circle to describe an angle.","aliases":["ccss.math.hsf.tf.a.1"]}
+{"passage":"Extend trigonometric values around the unit circle: I can follow a turn around a circle to find sine and cosine even beyond an acute angle.","aliases":["ccss.math.hsf.tf.a.2"]}
+{"passage":"Find exact values with special triangles and symmetry: I can reuse a few special triangles to work out exact trigonometric values around the circle.","aliases":["ccss.math.hsf.tf.a.3"]}
+{"passage":"Explain repeated and reflected trigonometric values: I can use matching circle positions to justify the patterns in trigonometric graphs.","aliases":["ccss.math.hsf.tf.a.4"]}
+{"passage":"Build a model for a repeating phenomenon: I can adjust a sine or cosine rule to match a cycle’s height, center, and timing.","aliases":["ccss.math.hsf.tf.b.5"]}
+{"passage":"Choose a branch for an inverse trigonometric function: I can limit a trigonometric graph so each height leads back to just one angle.","aliases":["ccss.math.hsf.tf.b.6"]}
+{"passage":"Find all relevant times in a trigonometric model: I can use an inverse trigonometric value and the cycle pattern to find when a modeled event happens.","aliases":["ccss.math.hsf.tf.b.7"]}
+{"passage":"Use the unit circle to link trigonometric ratios: I can use a point’s distance from the origin to connect its trigonometric values.","aliases":["ccss.math.hsf.tf.c.8"]}
+{"passage":"Build and use angle-combination identities: I can relate trigonometric values for a combined angle to values I already know.","aliases":["ccss.math.hsf.tf.c.9"]}
+{"passage":"Show why circles have the same shape: I can move and resize any circle so it fits another one.","aliases":["ccss.math.hsg.c.a.1"]}
+{"passage":"Relate angles and segments in a circle: I can use a circle’s center and intercepted arcs to work out connected angles and lengths.","aliases":["ccss.math.hsg.c.a.2"]}
+{"passage":"Construct triangle circles and reason about cyclic quadrilaterals: I can locate a circle from a triangle’s bisectors and use arcs to check an inscribed quadrilateral.","aliases":["ccss.math.hsg.c.a.3"]}
+{"passage":"Construct tangents from an outside point: I can locate the touching points for lines drawn from outside a circle without guessing their slopes.","aliases":["ccss.math.hsg.c.a.4"]}
+{"passage":"Connect an angle with arc length and sector area: I can use the fraction of a turn to calculate the curved edge and area of a sector.","aliases":["ccss.math.hsg.c.b.5"]}
+{"passage":"Use precise geometric definitions: I can decide whether a figure fits a definition by checking its required relationships.","aliases":["ccss.math.hsg.co.a.1"]}
+{"passage":"Compare transformations by what they preserve: I can treat a transformation as a point rule and test what it changes or keeps.","aliases":["ccss.math.hsg.co.a.2"]}
+{"passage":"Find a polygon’s symmetry motions: I can identify the turns and flips that make a polygon fit exactly onto itself.","aliases":["ccss.math.hsg.co.a.3"]}
+{"passage":"Specify the rule for a rigid motion: I can describe a slide, turn, or flip precisely enough to locate the image of any point.","aliases":["ccss.math.hsg.co.a.4"]}
+{"passage":"Map a figure with a sequence of motions: I can plan a sequence of slides, turns, and flips that carries one figure to another.","aliases":["ccss.math.hsg.co.a.5"]}
+{"passage":"Test congruence by moving a figure: I can decide whether two figures match exactly by trying motions that preserve their size and shape.","aliases":["ccss.math.hsg.co.b.6"]}
 {"passage":"Use congruence criteria for triangles: I can decide whether two triangles are congruent using SSS, SAS, ASA, AAS, or HL.","aliases":["ccss.math.hsg.co.b.7"]}
+{"passage":"Connect triangle congruence with all corresponding parts: I can show why an exact triangle match gives equal corresponding parts and why matching parts allow that match.","aliases":["ccss.math.hsg.co.b.7.rigid"]}
+{"passage":"Explain why triangle congruence tests work: I can use a motion argument to show why a small set of triangle measurements determines the whole triangle.","aliases":["ccss.math.hsg.co.b.8"]}
+{"passage":"Establish familiar triangle theorems: I can connect a triangle diagram to reasons for its angle and segment relationships.","aliases":["ccss.math.hsg.co.c.10"]}
+{"passage":"Prove parallelogram properties and a rectangle test: I can use a diagonal or a triangle argument to establish what must be true in a parallelogram.","aliases":["ccss.math.hsg.co.c.11"]}
+{"passage":"Prove relationships among lines and angles: I can build a chain of geometric reasons instead of trusting how lines look in a drawing.","aliases":["ccss.math.hsg.co.c.9"]}
+{"passage":"Make and justify basic constructions: I can build an exact geometric relationship with tools or a sequence of justified construction steps.","aliases":["ccss.math.hsg.co.d.12"]}
+{"passage":"Place regular polygons inside a circle: I can use equal chords and perpendicular diameters to build familiar regular polygons on a circle.","aliases":["ccss.math.hsg.co.d.13"]}
+{"passage":"Explain familiar circle and solid formulas: I can connect a measurement formula to pieces, layers, or limiting shapes that account for its structure.","aliases":["ccss.math.hsg.gmd.a.1"]}
+{"passage":"Compare solid volumes by their slices: I can use equal cross-sections to justify a volume formula without adding every thin layer separately.","aliases":["ccss.math.hsg.gmd.a.2"]}
 {"passage":"Use volume formulas for cylinders, pyramids, cones, and spheres: I can use volume formulas to solve real-world and mathematical problems.","aliases":["ccss.math.hsg.gmd.a.3"]}
+{"passage":"Connect flat sections and rotated solids: I can picture the flat shape left by a slice and the solid swept out by a rotation.","aliases":["ccss.math.hsg.gmd.b.4"]}
+{"passage":"Build a circle equation from distance: I can describe every point at a fixed distance from a center with one equation.","aliases":["ccss.math.hsg.gpe.a.1"]}
+{"passage":"Build a parabola from equal distances: I can find the curve whose points are equally far from a fixed point and a fixed line.","aliases":["ccss.math.hsg.gpe.a.2"]}
+{"passage":"Build conic equations from two distances: I can turn a fixed sum or difference of distances into an equation for a two-focus curve.","aliases":["ccss.math.hsg.gpe.a.3"]}
+{"passage":"Turn coordinate calculations into a proof: I can use calculated relationships to establish a geometric claim or find the point where it fails.","aliases":["ccss.math.hsg.gpe.b.4"]}
+{"passage":"Justify slope tests for line directions: I can connect a pair of line slopes to whether the lines run together or meet at a right angle.","aliases":["ccss.math.hsg.gpe.b.5"]}
+{"passage":"Place a point at a specified segment ratio: I can move a chosen fraction of the way from one endpoint to another.","aliases":["ccss.math.hsg.gpe.b.6"]}
+{"passage":"Measure coordinate polygons: I can use coordinates to recover a polygon’s boundary lengths and enclosed area.","aliases":["ccss.math.hsg.gpe.b.7"]}
+{"passage":"Choose geometric shapes for a real object: I can simplify an object into shapes whose measurements help answer a question.","aliases":["ccss.math.hsg.mg.a.1"]}
+{"passage":"Use density with area or volume: I can connect a total amount with how tightly it is spread over an area or packed into a volume.","aliases":["ccss.math.hsg.mg.a.2"]}
+{"passage":"Compare geometric designs under constraints: I can use measurements and stated limits to choose and justify a workable design.","aliases":["ccss.math.hsg.mg.a.3"]}
+{"passage":"Track lines under a dilation: I can predict whether a dilated line stays on itself or moves to a parallel line.","aliases":["ccss.math.hsg.srt.a.1a"]}
+{"passage":"Track lengths under a dilation: I can use a dilation’s scale factor to predict every image segment’s length.","aliases":["ccss.math.hsg.srt.a.1b"]}
+{"passage":"Show similarity through a transformation sequence: I can account for both shape and scale when I decide whether two figures are similar.","aliases":["ccss.math.hsg.srt.a.2"]}
+{"passage":"Derive the two-angle similarity test: I can show how matching two angles lets one triangle be resized to match the other.","aliases":["ccss.math.hsg.srt.a.3"]}
+{"passage":"Prove triangle relationships with similarity: I can use matching smaller triangles to justify proportional lengths and the right-triangle square rule.","aliases":["ccss.math.hsg.srt.b.4"]}
 {"passage":"Use similarity and congruence to solve problems: I can use congruence and similarity to find missing measurements and prove geometric statements.","aliases":["ccss.math.hsg.srt.b.5"]}
+{"passage":"Define trigonometric ratios through similar triangles: I can see why a right triangle’s shape fixes its side ratios even when its size changes.","aliases":["ccss.math.hsg.srt.c.6"]}
+{"passage":"Connect sine and cosine of complementary angles: I can switch between the two acute angles of a right triangle to relate sine and cosine.","aliases":["ccss.math.hsg.srt.c.7"]}
+{"passage":"Recover missing measurements in a right triangle: I can choose a side ratio or the right-triangle square rule to find a needed measurement.","aliases":["ccss.math.hsg.srt.c.8"]}
+{"passage":"Establish the laws for nonright triangles: I can derive relationships that let trigonometry work in triangles without a right angle.","aliases":["ccss.math.hsg.srt.d.10"]}
+{"passage":"Solve nonright-triangle measurement problems: I can choose a sine or cosine relationship to recover a triangle’s unknown measurements in a situation.","aliases":["ccss.math.hsg.srt.d.11"]}
+{"passage":"Derive triangle area from two sides and their angle: I can replace a triangle’s missing height with a trigonometric expression.","aliases":["ccss.math.hsg.srt.d.9"]}
+{"passage":"Work with the number whose square is negative one: I can keep track of a real part and an imaginary part when a square root goes beyond the real numbers.","aliases":["ccss.math.hsn.cn.a.1"]}
+{"passage":"Calculate with real and imaginary parts: I can combine complex numbers without losing the sign change caused by squaring i.","aliases":["ccss.math.hsn.cn.a.2"]}
+{"passage":"Use conjugates to simplify complex calculations: I can pair a complex number with its mirror to find its size or remove i from a denominator.","aliases":["ccss.math.hsn.cn.a.3"]}
+{"passage":"Locate a complex number in two coordinate systems: I can describe the same point by its horizontal and vertical parts or by its distance and angle.","aliases":["ccss.math.hsn.cn.b.4"]}
+{"passage":"See complex arithmetic as movement in a plane: I can predict how a complex calculation moves a point, turns it, or changes its distance from zero.","aliases":["ccss.math.hsn.cn.b.5"]}
+{"passage":"Measure between points on the complex plane: I can find the separation and halfway point of two complex numbers.","aliases":["ccss.math.hsn.cn.b.6"]}
+{"passage":"Find quadratic roots outside the real line: I can find the complex pair that makes a real-coefficient quadratic equal zero.","aliases":["ccss.math.hsn.cn.c.7"]}
+{"passage":"Factor polynomials using imaginary numbers: I can use i to keep an algebraic identity working when real-number factors run out.","aliases":["ccss.math.hsn.cn.c.8"]}
+{"passage":"Count complex roots with multiplicity: I can check why a quadratic has two complex roots when repeated roots are counted.","aliases":["ccss.math.hsn.cn.c.9"]}
+{"passage":"Keep units consistent through a model: I can use the units in a situation to organize calculations and make a graph readable.","aliases":["ccss.math.hsn.q.a.1"]}
+{"passage":"Decide what a model should measure: I can turn a broad question into quantities that can be measured and compared.","aliases":["ccss.math.hsn.q.a.2"]}
+{"passage":"Report only supported precision: I can choose a sensible amount of detail for a result when the measurements are approximate.","aliases":["ccss.math.hsn.q.a.3"]}
 {"passage":"Rewrite expressions with rational exponents: I can rewrite expressions using rational exponents and radicals interchangeably.","aliases":["ccss.math.hsn.rn.a.1"]}
+{"passage":"Make fractional powers fit exponent rules: I can show why a fractional power must act like a root if exponent rules are to keep working.","aliases":["ccss.math.hsn.rn.a.1.laws"]}
+{"passage":"Simplify expressions with fractional powers: I can move between root notation and power notation to make a calculation easier.","aliases":["ccss.math.hsn.rn.a.2"]}
+{"passage":"Test which operations keep numbers rational: I can use fractions and counterexamples to decide whether a result must be rational.","aliases":["ccss.math.hsn.rn.b.3"]}
+{"passage":"Describe a quantity with an arrow: I can use an arrow to show both how large a movement is and where it is headed.","aliases":["ccss.math.hsn.vm.a.1"]}
+{"passage":"Recover a vector from its endpoints: I can turn the start and finish of an arrow into horizontal and vertical changes.","aliases":["ccss.math.hsn.vm.a.2"]}
+{"passage":"Combine directed quantities in a situation: I can account for several directed effects to predict a resulting motion or force.","aliases":["ccss.math.hsn.vm.a.3"]}
+{"passage":"Combine arrows in matching ways: I can join two arrows or combine their components and arrive at the same result.","aliases":["ccss.math.hsn.vm.b.4a"]}
+{"passage":"Combine vectors given by length and bearing: I can find the single arrow that replaces two arrows described by their lengths and directions.","aliases":["ccss.math.hsn.vm.b.4b"]}
+{"passage":"Subtract an arrow by reversing it: I can find a vector difference by adding the arrow that points the other way.","aliases":["ccss.math.hsn.vm.b.4c"]}
+{"passage":"Scale a vector on a diagram and in coordinates: I can stretch, shrink, or reverse an arrow by multiplying both of its components.","aliases":["ccss.math.hsn.vm.b.5a"]}
+{"passage":"Predict the size and direction of a scaled vector: I can tell what a multiplier does to an arrow before drawing the result.","aliases":["ccss.math.hsn.vm.b.5b"]}
+{"passage":"Recognize matrix identities and invertibility: I can test whether a square matrix has an undoing operation and identify the matrices that leave a result unchanged.","aliases":["ccss.math.hsn.vm.c.10"]}
+{"passage":"Transform a vector with a matrix: I can use a matrix to send an input arrow to a new arrow.","aliases":["ccss.math.hsn.vm.c.11"]}
+{"passage":"Connect a determinant with area change: I can predict how a plane transformation changes area by examining its matrix.","aliases":["ccss.math.hsn.vm.c.12"]}
+{"passage":"Organize relationships in a matrix: I can arrange related numbers in rows and columns so each position has a clear meaning.","aliases":["ccss.math.hsn.vm.c.6"]}
+{"passage":"Apply one multiplier to a whole matrix: I can update every value in a matrix when the same scale change applies to all of them.","aliases":["ccss.math.hsn.vm.c.7"]}
+{"passage":"Calculate with compatible matrices: I can check matrix sizes before combining entries or forming row-by-column products.","aliases":["ccss.math.hsn.vm.c.8"]}
+{"passage":"Check which multiplication rules matrices obey: I can rearrange a matrix calculation only when a valid algebra rule allows it.","aliases":["ccss.math.hsn.vm.c.9"]}
+{"passage":"Build events from a sample space: I can organize possible outcomes into events that mean either, both, or neither.","aliases":["ccss.math.hss.cp.a.1"]}
+{"passage":"Test independence with a joint probability: I can check whether two events occur together as often as an independence model predicts.","aliases":["ccss.math.hss.cp.a.2"]}
+{"passage":"Understand probability after a condition is known: I can revise the relevant group when new information narrows the possible outcomes.","aliases":["ccss.math.hss.cp.a.3"]}
+{"passage":"Use a table to investigate conditional chances: I can use category counts to compare the chance of an event inside different groups.","aliases":["ccss.math.hss.cp.a.4"]}
+{"passage":"Explain how a condition changes a chance: I can describe which group a probability refers to and whether extra information changes the chance.","aliases":["ccss.math.hss.cp.a.5"]}
+{"passage":"Calculate a chance within a restricted group: I can focus on the outcomes that meet a condition and find how many also meet the question.","aliases":["ccss.math.hss.cp.b.6"]}
+{"passage":"Count overlapping events only once: I can find the chance that at least one of two events happens without double-counting their overlap.","aliases":["ccss.math.hss.cp.b.7"]}
+{"passage":"Combine chances when the second depends on the first: I can calculate a joint chance without assuming that the two events are independent.","aliases":["ccss.math.hss.cp.b.8"]}
+{"passage":"Count outcomes before finding a probability: I can decide whether order matters and use that decision to count a compound event.","aliases":["ccss.math.hss.cp.b.9"]}
+{"passage":"Connect a random sample to a population question: I can use a sample summary as an estimate while keeping the sampled group and target population distinct.","aliases":["ccss.math.hss.ic.a.1"]}
+{"passage":"Compare an observed result with a chance model: I can simulate what a model predicts and judge whether an observation would be surprising under it.","aliases":["ccss.math.hss.ic.a.2"]}
+{"passage":"Match a study design to its possible conclusions: I can tell what sampling and treatment assignment allow an investigation to claim.","aliases":["ccss.math.hss.ic.b.3"]}
 {"passage":"Use sample data to estimate a population parameter: I can use a sample mean or proportion to estimate a population value and describe the uncertainty.","aliases":["ccss.math.hss.ic.b.4"]}
+{"passage":"Build a margin of error from repeated sampling: I can use simulated sampling variation to place an uncertainty range around a survey estimate.","aliases":["ccss.math.hss.ic.b.4.simulation"]}
+{"passage":"Judge a treatment difference with randomization: I can compare a treatment result with differences that random assignment alone could produce.","aliases":["ccss.math.hss.ic.b.5"]}
+{"passage":"Evaluate a report’s statistical claims: I can trace a data-based claim back to the collection method, numerical evidence, and uncertainty.","aliases":["ccss.math.hss.ic.b.6"]}
+{"passage":"Display a quantitative distribution: I can choose and build a display that preserves the values and pattern of a data set.","aliases":["ccss.math.hss.id.a.1"]}
 {"passage":"Compare distributions of two data sets: I can compare center, spread, and shape of two data sets to draw conclusions.","aliases":["ccss.math.hss.id.a.2"]}
+{"passage":"Interpret distribution differences and unusual values: I can connect differences between two data patterns to their context and check the influence of an extreme value.","aliases":["ccss.math.hss.id.a.3"]}
+{"passage":"Use a normal model when the data support it: I can check whether a bell-shaped model is useful and estimate how much of a distribution lies in an interval.","aliases":["ccss.math.hss.id.a.4"]}
+{"passage":"Read frequencies in a two-way table: I can compare two categories by tracking the whole group and the relevant subgroups.","aliases":["ccss.math.hss.id.b.5"]}
+{"passage":"Choose a function for paired data: I can turn paired measurements into a scatter plot and use its pattern to choose a useful model.","aliases":["ccss.math.hss.id.b.6a"]}
+{"passage":"Check a model with its residuals: I can inspect the gaps between observations and predictions to see what a model misses.","aliases":["ccss.math.hss.id.b.6b"]}
+{"passage":"Fit a straight line to a linear association: I can place a line that represents the overall trend of paired measurements.","aliases":["ccss.math.hss.id.b.6c"]}
+{"passage":"Interpret a fitted line in the data’s units: I can explain what a fitted line predicts about change and about an input of zero.","aliases":["ccss.math.hss.id.c.7"]}
+{"passage":"Calculate and interpret linear correlation: I can use a correlation value together with a scatter plot to describe a linear relationship.","aliases":["ccss.math.hss.id.c.8"]}
+{"passage":"Separate association from a causal claim: I can identify what more would be needed before an observed pattern supports a cause-and-effect explanation.","aliases":["ccss.math.hss.id.c.9"]}
+{"passage":"Turn chance outcomes into a numerical variable: I can assign a number to each possible outcome and display the chance of each resulting value.","aliases":["ccss.math.hss.md.a.1"]}
+{"passage":"Interpret an expected value: I can find the probability-weighted average of a chance outcome and describe what that average means.","aliases":["ccss.math.hss.md.a.2"]}
+{"passage":"Build a theoretical distribution: I can work from a specified chance process to calculate its possible numerical outcomes and average.","aliases":["ccss.math.hss.md.a.3"]}
+{"passage":"Estimate a distribution from observed frequencies: I can use recorded outcomes to estimate the chance and average value of future comparable outcomes.","aliases":["ccss.math.hss.md.a.4"]}
+{"passage":"Calculate a game’s expected net payoff: I can account for every possible score and any entry cost before judging a chance game’s average payoff.","aliases":["ccss.math.hss.md.b.5a"]}
+{"passage":"Compare strategies by expected payoff: I can compare the average outcomes of two strategies under the same stated assumptions.","aliases":["ccss.math.hss.md.b.5b"]}
+{"passage":"Design an equal-chance decision method: I can check whether a random selection procedure gives each eligible option the intended chance.","aliases":["ccss.math.hss.md.b.6"]}
+{"passage":"Use probability to evaluate a decision rule: I can compare a decision rule’s likely successes and mistakes before choosing it for a stated purpose.","aliases":["ccss.math.hss.md.b.7"]}

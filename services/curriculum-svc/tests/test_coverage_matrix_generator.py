@@ -90,7 +90,9 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # Social-studies adversarial-review fixes: +3 scope-remainders
     # (D3.Src.1.pick-the-source, Geo.2.photographs,
     # Civ.4.officials-levels) (2820 -> 2823).
-    assert summary["uniqueSkills"] == 2823
+    # K12-2 Wave 2 adds 2,503 normalized seed ids. 0 merge with
+    # existing source ids, so the Wave 1 snapshot grows from 2,823 to 5,326.
+    assert summary["uniqueSkills"] == 5326
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

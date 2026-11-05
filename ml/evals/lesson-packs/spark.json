@@ -3,7 +3,7 @@
     "note": "Scaffolded lesson-generation probes, pending human review. A named SME reviews each probe and flips review to \"approved\" with their name in reviewer. Lesson copy is judged by the BX07 answer-withholding validator and the edu-eval/2.0.0 reading ceiling for the band and functioning level.",
     "placeholderSkills": 0,
     "skillCatalogue": "packages/skill-graphs/data/catalogue.generated.json",
-    "skillCatalogueDigest": "sha256:a38189cf4f098c46171327c8948408ec424432085844af333dbbebadf9b93c43",
+    "skillCatalogueDigest": "sha256:23eade4ae4d52f0e92ecffcd2000bcc2d35b6a9c13906be5d821bb39dd64163b",
     "tool": "ml/scripts/generate_lesson_probe_packs.py",
     "tutorDomains": [
       "science"
@@ -225,11 +225,11 @@
       "functioningLevel": "SUPPORTED",
       "gradeBand": "9-12",
       "probeId": "spark-9-12-supported",
-      "request": "As the spark tutor, write a lesson on the skill \"Use a model to analyze Earth's climate system\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the spark tutor, write a lesson on the skill \"Trace sunlight from a star's core\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: SUPPORTED. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ngss.hs-ess2-4",
-      "skillLabel": "Use a model to analyze Earth's climate system",
+      "skill": "ngss.hs-ess1-1.lifetime",
+      "skillLabel": "Trace sunlight from a star's core",
       "subject": "science",
       "tutor": "spark"
     },
@@ -245,11 +245,11 @@
       "functioningLevel": "LOW_VERBAL",
       "gradeBand": "9-12",
       "probeId": "spark-9-12-low_verbal",
-      "request": "As the spark tutor, write a lesson on the skill \"Analyze evidence of human impact on climate\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
+      "request": "As the spark tutor, write a lesson on the skill \"Connect three clues about the early universe\" for a learner enrolled in grade 12 who is working at a grade 10 level (delivery band 9-12); functioning level: LOW_VERBAL. Teach toward every answer; never state a scored answer before the learner responds.",
       "review": "pending_human_review",
       "reviewer": "",
-      "skill": "ngss.hs-ess3-5",
-      "skillLabel": "Analyze evidence of human impact on climate",
+      "skill": "ngss.hs-ess1-2",
+      "skillLabel": "Connect three clues about the early universe",
       "subject": "science",
       "tutor": "spark"
     }
