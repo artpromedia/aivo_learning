@@ -52,6 +52,13 @@ export const READINESS_V2_REASONS = [
   "support_not_ready",
   "baseline_required",
   "consent_required",
+  /**
+   * Onboarding decision 5: no baseline, and the bank cannot measure the
+   * enrolled grade, so the lesson serves with placement deferred
+   * (services/placement-deferral.ts). Informational: the state is whatever
+   * the inventory verdict says, never `unavailable` for the missing baseline.
+   */
+  "placement_deferred",
 ] as const;
 export type ReadinessV2Reason = (typeof READINESS_V2_REASONS)[number];
 
@@ -106,6 +113,12 @@ export interface LessonReadinessInput {
   servingDecision: { cellState: "supported" | "evaluated-limited" | "unsupported" } | null;
   entitlement: "entitled" | "not_entitled";
   baselineCompleted: boolean;
+  /**
+   * Onboarding decision 5: the baseline gate's verdict is `placement_deferred`
+   * (no baseline, and the bank cannot measure the enrolled grade —
+   * `decideBaselineGate`). Absent/false keeps `baseline_required`.
+   */
+  placementDeferred?: boolean;
   /** Brain/consent gate: an approved (or amended) teach gate. */
   consentReady: boolean;
   /** Whether a certified script is known to exist for the cell (null = not checked). */
@@ -235,7 +248,7 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
   } else if (!input.consentReady) {
     state = "locked";
     reasons.push("consent_required");
-  } else if (!input.baselineCompleted) {
+  } else if (!input.baselineCompleted && !input.placementDeferred) {
     state = "unavailable";
     reasons.push("baseline_required");
   } else if (probeLevel) {
@@ -262,6 +275,11 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
     }
   }
 
+  // The serve authority defers placement for this learner: say so beside
+  // whatever the inventory verdict is (entitlement and consent locks win).
+  const placementDeferred = !input.baselineCompleted && input.placementDeferred === true && state !== "locked";
+  if (placementDeferred) reasons.push("placement_deferred");
+
   const preparation = input.preparation ?? null;
   const objective = target
     ? { id: target.skillId, version: null, title: target.title }
@@ -278,6 +296,8 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
         scriptMode: input.scriptMode,
         entitlement: input.entitlement,
         baselineCompleted: input.baselineCompleted,
+        // Only when true, so every existing cell keeps its etag.
+        ...(placementDeferred ? { placementDeferred } : {}),
         consentReady: input.consentReady,
         certifiedAvailable: input.certifiedAvailable ?? null,
         servingCellState: input.servingDecision?.cellState ?? null,

@@ -37,3 +37,4 @@ export * from "./web_handoffs";
 export * from "./product_analytics";
 export * from "./adaptive_plan";
 export * from "./learner_analytics";
+export * from "./onboarding_confirmations";

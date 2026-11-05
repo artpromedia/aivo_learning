@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 371,
-        "apis": 283,
+        "apis": 286,
         "controls": 725
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 467,
-      "apis": 308,
+      "apis": 311,
       "screens": 107,
       "controls": 1741
     }
@@ -8920,6 +8920,25 @@
         {
           "route": "/api/parent/learners/[learnerId]/pin",
           "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/parent/learners/grade-suggestion",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/parent/onboarding-context",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/parent/onboarding/confirmations",
+          "methods": [
+            "GET",
             "POST"
           ]
         },

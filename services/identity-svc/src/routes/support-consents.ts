@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
 import { hasPlatformCapability, verifyJWT, supportReadRequestAllowed } from "@aivo/security";
+import { isMinorLearner } from "../lib/learner-grade.js";
 import {
   assertSupportActorSession,
   SupportAccessError,
@@ -94,19 +95,9 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
         )[0];
         if (!target)
           return { statusCode: 404, body: { error: "subject_not_found" } };
-        const birth = target.date_of_birth
-          ? new Date(target.date_of_birth)
-          : null;
-        const adult =
-          birth &&
-          new Date(
-            Date.UTC(
-              birth.getUTCFullYear() + 18,
-              birth.getUTCMonth(),
-              birth.getUTCDate(),
-            ),
-          ).getTime() <= Date.now();
-        const minor = target.role === "LEARNER" && !adult;
+        // Minor status from the stored calendar date (@aivo/grade-placement
+        // isMinor); no date of birth keeps the safe default: a minor.
+        const minor = target.role === "LEARNER" && isMinorLearner(target.date_of_birth);
         if (
           (minor && target.parent_id !== user.id) ||
           (!minor && target.id !== user.id)

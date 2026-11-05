@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
 import { hasPlatformCapability } from "@aivo/security";
+import { isMinorLearner } from "./learner-grade.js";
 import type {
   ImpersonationSession,
   ImpersonationStore,
@@ -314,15 +315,8 @@ export async function verifyDurableSupportSession(
       !hasPlatformCapability({ role: row.actor_role }, "impersonation.start")
     )
       throw new SupportAccessError(401, "support_session_inactive");
-    const birth = row.date_of_birth ? new Date(row.date_of_birth) : null;
-    const adult =
-      row.subject_role !== "LEARNER" ||
-      (birth &&
-        Date.UTC(
-          birth.getUTCFullYear() + 18,
-          birth.getUTCMonth(),
-          birth.getUTCDate(),
-        ) <= Date.now());
+    // Minor status from the stored calendar date (no date: a minor).
+    const adult = row.subject_role !== "LEARNER" || !isMinorLearner(row.date_of_birth);
     if (
       (adult && row.parent_id !== row.subject_id) ||
       (!adult && row.parent_id !== row.current_guardian)

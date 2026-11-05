@@ -144,7 +144,7 @@ export async function seedMatrix(db: any): Promise<MatrixFixture> {
       name: "Policy Kid (3-5)",
       gradeLevel: "4",
       functioningLevel: "SUPPORTED",
-      dateOfBirth: new Date("2016-01-15T00:00:00Z"),
+      dateOfBirth: "2016-01-15",
     } as any)
     .returning();
 

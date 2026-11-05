@@ -29,6 +29,7 @@ test("every prepare status maps to a UI state, and gates keep the kebab of their
     "ready", "resume", "baseline_required", "missing_brain", "empty_curriculum",
     "subscription_needed", "weekly_limit_reached", "tutor_unavailable",
     "learner_inactive", "content_variant_unavailable", "support_unavailable",
+    "placement_deferred",
   ];
   const expected: Record<PrepareStatus, string> = {
     ready: "welcome",
@@ -42,6 +43,8 @@ test("every prepare status maps to a UI state, and gates keep the kebab of their
     learner_inactive: "learner-inactive",
     content_variant_unavailable: "service-unavailable",
     support_unavailable: "service-unavailable",
+    // A served lesson (placement deferred), never a gate card.
+    placement_deferred: "welcome",
   };
   for (const s of statuses) {
     const ui = uiStateForPrepareStatus(s);
