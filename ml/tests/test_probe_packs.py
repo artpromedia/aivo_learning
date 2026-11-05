@@ -257,6 +257,30 @@ def test_generator_grounds_a_pack_on_the_aivo_owned_registry(tmp_path, capsys):
     assert f"--grounding-registry {registry_rel}" in steps
 
 
+def test_generator_records_an_absolute_registry_path_repo_relative(tmp_path, capsys):
+    """Pack documents are committed and content-addressed: whatever form
+    argv used, the recorded registry path is canonical (repo-relative)."""
+    generator = _load_module(GENERATOR, "generate_probe_pack_test_abs_registry")
+    out = tmp_path / "nova-k2-abs.json"
+    registry_rel = "packages/content-pack/data/sources/grounding-registry.aivo-owned.json"
+    code = generator.main(
+        [
+            "--cell",
+            "math/K-2/en/US/aivo-owned",
+            "--pack-id",
+            "nova-k2-abs-test",
+            "--out",
+            str(out),
+            "--grounding-registry",
+            str(REPO_ROOT / registry_rel),  # absolute on purpose
+        ]
+    )
+    assert code == 0
+    capsys.readouterr()
+    document = json.loads(out.read_text(encoding="utf-8"))
+    assert document["generator"]["groundingRegistry"] == registry_rel
+
+
 # ── review-state enforcement in the CLI ───────────────────────────────────
 
 

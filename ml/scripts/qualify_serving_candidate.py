@@ -525,8 +525,7 @@ def main(argv: list[str] | None = None) -> int:
         emit({"outcome": "blocked_real_env", "missingInputs": [f"evaluation assets: {exc}"]})
         return 2
     if pack is not None:
-        registry_rel = args.grounding_registry
-        registry = Path(registry_rel)
+        registry = Path(args.grounding_registry)
         if not registry.is_absolute():
             registry = REPO_ROOT / registry
         if not registry.is_file():
@@ -537,6 +536,19 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
             return 2
+        # Evidence provenance is committed: record the registry
+        # canonically (repo-relative), whatever form argv used.
+        try:
+            registry_rel = registry.resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            emit(
+                {
+                    "outcome": "refused",
+                    "reason": "grounding-registry-outside-repository",
+                    "detail": str(registry),
+                }
+            )
+            return 1
         rows, cell_digests = load_cell_references(
             REPO_ROOT, pack.cell, registry_path=registry
         )

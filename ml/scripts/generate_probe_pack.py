@@ -281,12 +281,21 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    registry_rel = args.grounding_registry
-    registry = Path(registry_rel)
+    registry = Path(args.grounding_registry)
     if not registry.is_absolute():
         registry = REPO_ROOT / registry
     if not registry.is_file():
         print(f"refused: grounding registry not found: {registry}", file=sys.stderr)
+        return 1
+    # Pack documents are content-addressed and committed: record the
+    # registry canonically (repo-relative), whatever form argv used.
+    try:
+        registry_rel = registry.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        print(
+            f"refused: grounding registry must live inside the repository: {registry}",
+            file=sys.stderr,
+        )
         return 1
     references, reference_digests = load_cell_references(
         REPO_ROOT, cell, registry_path=registry
