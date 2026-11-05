@@ -208,6 +208,8 @@
     "k12:quality": "node scripts/curriculum/k12-quality-check.mjs",
     "k12:coverage": "node scripts/curriculum/k12-coverage-report.mjs",
     "k12:coverage:check": "node scripts/curriculum/k12-coverage-report.mjs --check --ratchet",
+    "k12:crosswalk": "node scripts/curriculum/build-skill-crosswalk.mjs",
+    "k12:crosswalk:check": "node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet",
     "k12:test": "node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs",
     "audit:serving-coverage-sync": "node scripts/ci/check-serving-coverage-sync.mjs",
     "assessment:bank:candidates": "pnpm --filter @aivo/assessment-svc exec tsx scripts/generate-bank-candidates.ts",

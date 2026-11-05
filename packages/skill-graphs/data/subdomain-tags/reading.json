@@ -1,0 +1,145 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "reading",
+  "tags": {
+    "ccss.ela.1.l.1": {
+      "subDomain": "vocabulary",
+      "needsReview": true
+    },
+    "ccss.ela.1.rf.3": {
+      "subDomain": "phonics-word-recognition"
+    },
+    "ccss.ela.1.rl.2": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.2.l.4": {
+      "subDomain": "vocabulary"
+    },
+    "ccss.ela.2.rf.4": {
+      "subDomain": "fluency"
+    },
+    "ccss.ela.2.ri.2": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.3.ri.7": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.3.rl.2": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.4.ri.2": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.4.rl.3": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.5.l.5": {
+      "subDomain": "vocabulary"
+    },
+    "ccss.ela.5.rl.6": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.6.ri.6": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.6.rl.4": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.7.ri.8": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.7.sl.4": {
+      "subDomain": "argument-rhetoric",
+      "needsReview": true
+    },
+    "ccss.ela.8.ri.9": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.8.rl.5": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.k.rf.1": {
+      "subDomain": "print-concepts"
+    },
+    "ccss.ela.k.rf.2": {
+      "subDomain": "phonological-awareness"
+    },
+    "ccss.ela.k.rf.3": {
+      "subDomain": "phonics-word-recognition"
+    },
+    "ccss.ela.k.rl.1": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.k.w.1": {
+      "subDomain": "literature",
+      "needsReview": true
+    },
+    "ccss.ela.l.11-12.3": {
+      "subDomain": "vocabulary",
+      "needsReview": true
+    },
+    "ccss.ela.l.9-10.1": {
+      "subDomain": "vocabulary",
+      "needsReview": true
+    },
+    "ccss.ela.ri.11-12.7": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.ri.11-12.8": {
+      "subDomain": "argument-rhetoric"
+    },
+    "ccss.ela.ri.9-10.6": {
+      "subDomain": "informational-text"
+    },
+    "ccss.ela.ri.9-10.8": {
+      "subDomain": "argument-rhetoric"
+    },
+    "ccss.ela.rl.11-12.2": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.rl.11-12.5": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.rl.9-10.1": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.rl.9-10.2": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.rl.9-10.4": {
+      "subDomain": "literature"
+    },
+    "ccss.ela.sl.11-12.3": {
+      "subDomain": "argument-rhetoric",
+      "needsReview": true
+    },
+    "ccss.ela.sl.9-10.4": {
+      "subDomain": "argument-rhetoric",
+      "needsReview": true
+    },
+    "ccss.ela.w.11-12.1": {
+      "subDomain": "argument-rhetoric",
+      "needsReview": true
+    },
+    "ccss.ela.w.11-12.7": {
+      "subDomain": "informational-text",
+      "needsReview": true
+    },
+    "ccss.ela.w.9-10.1": {
+      "subDomain": "argument-rhetoric",
+      "needsReview": true
+    },
+    "ccss.ela.w.9-10.2": {
+      "subDomain": "informational-text",
+      "needsReview": true
+    },
+    "ccss.ela.w.9-10.7": {
+      "subDomain": "informational-text",
+      "needsReview": true
+    },
+    "prek.ela.listen-respond": {
+      "subDomain": "literature",
+      "needsReview": true
+    }
+  }
+}

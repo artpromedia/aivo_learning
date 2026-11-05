@@ -1411,6 +1411,9 @@ jobs:
       - name: K-12 coverage report fresh and ratchet holds
         run: node scripts/curriculum/k12-coverage-report.mjs --check --ratchet
 
+      - name: Skill-id crosswalk fresh; unmapped backlog only shrinks
+        run: node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet
+
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 
