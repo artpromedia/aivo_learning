@@ -220,6 +220,14 @@ import {
   probeDeliveryLevel,
   type PlacementProbeContext,
 } from "../services/placement-probe.js";
+import {
+  decideBaselineGate,
+  fetchBaselineBankCoverage,
+  placementDeferralWire,
+  placementFreeAlignment,
+  readPlacementDeferralMarker,
+  writePlacementDeferralMarker,
+} from "../services/placement-deferral.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
@@ -743,7 +751,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .where(eq(learners.id, learnerId))
       .limit(1);
     if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
-    const alignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const storedAlignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
     const scriptModeNow = lessonScriptMode();
     const now = new Date();
 
@@ -770,6 +778,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .from(learnerProfiles)
       .where(eq(learnerProfiles.learnerId, learnerId));
     const baselineCompleted = Boolean(tutorsProfileRow?.baselineCompletedAt);
+    // Onboarding decision 5: the SAME baseline-gate verdict /prepare serves
+    // by (the projection only reads it; /prepare writes the marker), so the
+    // hub never says "baseline required" for a learner /prepare would teach.
+    const tutorsBaselineGate = baselineCompleted
+      ? null
+      : decideBaselineGate({
+          mode: "lesson",
+          baselineCompleted,
+          enrolledGrade: learnerRow.gradeLevel ?? null,
+          coverage: await fetchBaselineBankCoverage(learnerRow.gradeLevel ?? null),
+          existingMarker: readPlacementDeferralMarker(storedAlignment),
+          now,
+        });
+    const placementDeferredNow = tutorsBaselineGate?.kind === "placement_deferred" ? tutorsBaselineGate.marker : null;
+    const alignment = placementDeferredNow ? placementFreeAlignment(storedAlignment, placementDeferredNow) : storedAlignment;
     const evidenceBySku = await loadEvidenceByTutorSku(db, learnerId, now);
     const preparationRows = await loadPreparationRequests(db, learnerId);
     const callerRole = (request as any).auth?.role;
@@ -846,6 +869,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           servingDecision,
           entitlement,
           baselineCompleted,
+          placementDeferred: placementDeferredNow !== null,
           consentReady,
           certifiedAvailable: null,
           preparation: null,
@@ -1647,12 +1671,57 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       })
       .from(learnerProfiles)
       .where(eq(learnerProfiles.learnerId, learnerId));
-    if (mode === "lesson" && !profileRow?.baselineCompletedAt) {
+    // Onboarding decision 5: a learner with no baseline is asked for one —
+    // unless the approved bank cannot measure their enrolled grade, in which
+    // case /start would refuse it and the gate would never open. Then the
+    // lesson serves at the grade's entry level with placement DEFERRED, and a
+    // durable marker records it so the baseline is asked for again once the
+    // bank covers the grade. Placement is deferred only on assessment-svc's
+    // own verdict (no answer keeps baseline_required); the teach / consent
+    // gate above has already run and is unchanged.
+    const baselineCompleted = Boolean(profileRow?.baselineCompletedAt);
+    const baselineGate = decideBaselineGate({
+      mode,
+      baselineCompleted,
+      enrolledGrade: learnerRow.gradeLevel ?? null,
+      coverage:
+        mode === "lesson" && !baselineCompleted ? await fetchBaselineBankCoverage(learnerRow.gradeLevel ?? null) : null,
+      existingMarker: readPlacementDeferralMarker(learnerRow.curriculumAlignment),
+      now: new Date(),
+    });
+    if (baselineGate.markerWrite) {
+      const marker = baselineGate.markerWrite;
+      const logMarker = () =>
+        request.log.info(
+          { event: "lesson_shell.placement_deferral", learnerId, status: marker.status, bankVersion: marker.bank?.version ?? null },
+          "placement deferral marker written",
+        );
+      if (baselineGate.kind === "placement_deferred") {
+        // The deferral is recorded BEFORE the lesson serves (never a serve
+        // without its durable marker).
+        if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
+      } else {
+        // baseline_due / resolved are bookkeeping: never block the gate.
+        try {
+          if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
+        } catch (err) {
+          request.log.warn(
+            { event: "lesson_shell.placement_deferral_write_failed", learnerId, status: marker.status, err: String(err) },
+            "placement deferral marker transition not written (retried on the next prepare)",
+          );
+        }
+      }
+    }
+    if (baselineGate.kind === "baseline_required") {
       return state("baseline_required", { stateContext: { subject: identity.subject } });
     }
+    const placementDeferral = baselineGate.kind === "placement_deferred" ? baselineGate.marker : null;
 
     // Curriculum: a resolvable grade context is the minimum unit of alignment.
-    const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    // A deferred placement plans placement-free at the enrolled grade's entry
+    // level: no delivery band (nothing measured one) and no placement probe.
+    const storedAlignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const alignment = placementDeferral ? placementFreeAlignment(storedAlignment, placementDeferral) : storedAlignment;
     // BX02 item 5: a subject the baseline could not measure (status
     // insufficient_items / not_measured) is NOT blocked — its first lesson
     // serves as a labelled PLACEMENT PROBE and the completion writes the
@@ -1974,7 +2043,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         const resumedContentVersion = servedContentVersion(resumed.lesson.steps as unknown[]);
         const resumedQuarantine = (await activeQuarantinesFor(db, { contentVersion: resumedContentVersion }))[0] ?? null;
-        return state("ready", {
+        // A resumed deferred-placement lesson says so too (same served shape).
+        return state(placementDeferral ? "placement_deferred" : "ready", {
+          ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
           lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await wholeLearnerServePolicy(db, tenantId)), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
@@ -4109,7 +4180,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : null,
     });
 
-    return state("ready", {
+    // Onboarding decision 5: the same served lesson, labelled honestly — the
+    // bank cannot measure the enrolled grade yet, so nothing here is a
+    // placement and the baseline is asked for again once it can.
+    return state(placementDeferral ? "placement_deferred" : "ready", {
+      ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
