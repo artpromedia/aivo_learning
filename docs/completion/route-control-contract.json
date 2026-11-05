@@ -6,7 +6,7 @@
       "web": {
         "routes": 371,
         "apis": 286,
-        "controls": 725
+        "controls": 728
       },
       "platform-admin": {
         "routes": 81,
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 107,
         "registered": 107,
-        "controls": 290
+        "controls": 291
       }
     },
     "repo": {
       "routes": 467,
       "apis": 311,
       "screens": 107,
-      "controls": 1741
+      "controls": 1745
     }
   },
   "apps": {
@@ -4275,6 +4275,13 @@
               "auditWired": null
             },
             {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context",
+              "auditWired": false
+            },
+            {
               "name": "listBrainTasks",
               "wire": "service",
               "store": "services/comms-svc",
@@ -4885,6 +4892,13 @@
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
               "auditWired": null
+            },
+            {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context",
+              "auditWired": false
             },
             {
               "name": "updateLearner",
@@ -5571,6 +5585,13 @@
               "store": "services/billing-svc",
               "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/usage",
               "auditWired": null
+            },
+            {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context",
+              "auditWired": false
             },
             {
               "name": "getResourceLibrary",
@@ -16342,6 +16363,12 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+            },
+            {
+              "name": "getParentOnboardingContext",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/parent/onboarding-context"
             },
             {
               "name": "updateLearner",
