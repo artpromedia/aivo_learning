@@ -18,7 +18,15 @@ import { stepAnswerer, submitStep, type LessonStep as Step } from "../../utils/s
 let appUp = false;
 let sessionId = "";
 
-test.beforeAll(async ({ baseURL }) => {
+// Cold-compile allowance: /parent/sessions, /api/lesson-shell/summaries/[id]
+// and the per-session review page each pay a first-hit Next dev-server
+// compile (measured 12–17s on a cold CI runner), so the first paints get a
+// wider budget than the 15s default.
+const COLD_COMPILE_MS = 60_000;
+
+const reviewPath = () => `/parent/learners/${LEARNER_ID}/sessions/${encodeURIComponent(sessionId)}`;
+
+test.beforeAll(async ({ baseURL, browser }) => {
   test.setTimeout(900_000); // lesson completion + warm-up pay every cold compile serially
   const request = await apiRequest.newContext({ baseURL });
   try {
@@ -60,6 +68,34 @@ test.beforeAll(async ({ baseURL }) => {
     ]) {
       await request.get(path, { timeout: 120_000 }).catch(() => undefined);
     }
+    if (sessionId) {
+      // Run 41922121125 hit uncached BFF/shell compiles before the first parent visit rendered.
+      const context = await roleContext(browser, baseURL!, "parent");
+      const page = await context.newPage();
+      const unknownSessionPath = `/parent/learners/${LEARNER_ID}/sessions/00000000-0000-4000-8000-00000000e2e0`;
+      const routes = [
+        [
+          "/parent/sessions",
+          page.getByRole("region", { name: "Lesson summaries" }).locator(`a[href="${reviewPath()}"]`),
+        ],
+        [reviewPath(), page.getByRole("heading", { level: 1, name: "Session review" })],
+        [unknownSessionPath, page.getByText("We couldn't find this session")],
+      ] as const;
+      for (const [path, content] of routes) {
+        let warmed = false;
+        for (let visit = 1; visit <= 4 && !warmed; visit += 1) {
+          await page.goto(path, { timeout: 120_000 });
+          const alert = page.locator("main [role='alert']");
+          await Promise.race([
+            content.waitFor({ state: "visible", timeout: 120_000 }),
+            alert.waitFor({ state: "visible", timeout: 120_000 }),
+          ]).catch(() => undefined);
+          warmed = await content.isVisible();
+        }
+        expect(warmed, `${path} rendered no content after warm-up visits`).toBeTruthy();
+      }
+      await context.close();
+    }
   } finally {
     await request.dispose();
   }
@@ -67,14 +103,6 @@ test.beforeAll(async ({ baseURL }) => {
 test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
 });
-
-// Cold-compile allowance: /parent/sessions, /api/lesson-shell/summaries/[id]
-// and the per-session review page each pay a first-hit Next dev-server
-// compile (measured 12–17s on a cold CI runner), so the first paints get a
-// wider budget than the 15s default.
-const COLD_COMPILE_MS = 60_000;
-
-const reviewPath = () => `/parent/learners/${LEARNER_ID}/sessions/${encodeURIComponent(sessionId)}`;
 
 test("the completed lesson is listed on the parent sessions surface and opens its review; back returns to the list", async ({ browser, baseURL }) => {
   test.setTimeout(180_000);
@@ -102,8 +130,8 @@ test("an unknown session id renders the honest not-found state", async ({ browse
   const context = await roleContext(browser, baseURL!, "parent");
   const page = await context.newPage();
   await page.goto(`/parent/learners/${LEARNER_ID}/sessions/00000000-0000-4000-8000-00000000e2e0`);
-  await expect(page.getByText("We couldn't find this session")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to sessions" })).toBeVisible();
+  await expect(page.getByText("We couldn't find this session")).toBeVisible({ timeout: COLD_COMPILE_MS });
+  await expect(page.getByRole("link", { name: "Back to sessions" })).toBeVisible({ timeout: COLD_COMPILE_MS });
   await context.close();
 });
 
