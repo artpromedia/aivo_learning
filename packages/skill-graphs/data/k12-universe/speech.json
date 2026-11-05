@@ -5,28 +5,361 @@
   "status": "proposed",
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
-    "entries": 86,
+    "entries": 230,
     "descriptorPending": 86,
     "byGrade": {
-      "1": 9,
-      "2": 9,
-      "3": 10,
-      "4": 10,
-      "5": 10,
-      "6": 10,
-      "7": 10,
-      "8": 10,
-      "K": 8
+      "1": 21,
+      "2": 21,
+      "3": 21,
+      "4": 19,
+      "5": 19,
+      "6": 19,
+      "7": 19,
+      "8": 18,
+      "9": 8,
+      "10": 8,
+      "11": 8,
+      "12": 8,
+      "PreK": 21,
+      "K": 20
     },
     "bySubDomain": {
-      "expressive-language": 27,
-      "pragmatics-social-communication": 41,
-      "receptive-language": 18
+      "aac": 37,
+      "articulation-phonology": 33,
+      "expressive-language": 30,
+      "fluency": 33,
+      "pragmatics-social-communication": 44,
+      "receptive-language": 21,
+      "voice": 32
     },
-    "gapsWithReason": 0,
-    "cellsMissingReason": 71
+    "gapsWithReason": 12,
+    "cellsMissingReason": 0
   },
   "entries": [
+    {
+      "id": "u.speech.aivo.aac.prek.choose-between-two",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose between two real objects or symbols to request a snack or toy",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.one-button-greetings",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Press a single-message button to greet people or take a turn in a group routine",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.switch-makes-it-go",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Press a switch or big button to start or continue a favorite toy, song, or game",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.hear-minimal-pairs",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the named picture in a pair that differs by one sound, like 'bear' and 'pear'",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.imitate-early-sounds",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Imitate early sounds p, b, m, and w in play syllables like 'ba-ba' during sound play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.keep-final-sounds",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say the ending sound in simple words like 'cup' and 'hat' instead of leaving it off",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.label-people-things",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say or select names for familiar people, objects, and actions in books and play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.request-with-words",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say or select single words to ask for wanted items, actions, and help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.two-word-combos",
+      "subject": "speech",
+      "subDomain": "expressive-language",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say or select two-word combinations like 'more juice' and 'daddy go'",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.hear-smooth-bumpy",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the smooth or bumpy road picture to show how a spoken sentence sounded",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.imitate-turtle-talk",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Imitate slow, stretchy 'turtle talk' on single words during adult-modeled play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.unhurried-turns",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take unhurried speaking turns in play when the adult models slow pace and pausing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.get-attention-first",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Get a partner's attention with a tap, sound, or button before sending a message",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.greet-and-goodbye",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Greet and part from familiar people with a wave, sign, word, or device message",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.share-interest",
+      "subject": "speech",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to or show a toy to share interest with a partner, checking their face",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.find-named-things",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to or look at common objects, people, and pictures when they are named",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.follow-one-step",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow one-step directions like 'get the ball' without a gesture or model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.show-position-words",
+      "subject": "speech",
+      "subDomain": "receptive-language",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Put an object in, on, or under a box when asked, showing early position words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.imitate-high-low",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Imitate high and low voices, like a bird and a bear, during pretend play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.inside-voice-cue",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a quiet play voice indoors when shown the 'inside voice' picture cue",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.match-loud-quiet",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match loud and quiet toy sounds to big and small pictures during listening play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.k.refuse-with-words",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Select 'no', 'stop', or 'all done' to refuse or end an activity instead of pushing it away",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.k.two-symbol-messages",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine two symbols, like 'want' plus 'ball', to make a request",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.k.use-core-words",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find and press core words like 'more', 'stop', and 'go' on the home page of a device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.k.keep-both-syllables",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say both syllables of two-syllable words like 'cookie' and 'water' without dropping one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.k.produce-k-g-f",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce k, g, f, and t correctly at the start of single words during picture naming",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.k.sort-beginning-sounds",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort picture cards into groups by their beginning sound after hearing each word",
+      "flags": [],
+      "status": "proposed"
+    },
     {
       "id": "u.speech.ccss.sl-k-4",
       "subject": "speech",
@@ -73,6 +406,42 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.k.easy-first-sounds",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use an easy, stretched first sound on single words after a model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.k.pacing-board-phrases",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pace short phrases by tapping one spot on a pacing board for each word",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.k.spot-own-bumps",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show whether own speech was smooth or bumpy by pointing or placing a chip",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -156,6 +525,114 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.k.gentle-voice-start",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take a breath before speaking and let words out gently without pushing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.k.sort-voice-habits",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort picture cards of voice habits into helpful, like water sips, and harmful, like screaming",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.k.voice-level-chart",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use the voice level named on a 1-to-5 chart for library, classroom, and playground",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.1.answer-with-device",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Answer yes-no and 'what' questions about the here and now using the device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.1.comment-not-just-request",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build two- and three-symbol messages that comment, like 'I like it', not only request",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.1.navigate-to-folders",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Navigate from the home page into a category folder, like food or toys, and back to find a word",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.1.produce-s-z-l",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce s, z, and l correctly at the start, middle, and end of words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.1.produce-sh-ch-j",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce sh, ch, and j correctly in single words during structured practice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.1.say-blends-whole",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say consonant clusters like st, pl, and br in words without dropping a sound",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-1-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -201,6 +678,42 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.1.easy-onset-sentences",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use easy onsets at the start of short sentences during structured tasks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.1.find-tension-spots",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to where tension was felt, like lips, jaw, or chest, on a body picture after a hard word",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.1.light-contact-sounds",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use light touches of lips and tongue on bumpy sounds instead of pressing hard",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -300,6 +813,114 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.1.gentle-throat-clear",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clear the throat with a sip of water or a hard swallow instead of a harsh scrape",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.1.hold-inside-voice",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep an inside voice level across a full classroom activity without reminders",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.1.track-own-shouting",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count own shouting moments across a day with a clicker or sticker chart",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.2.core-plus-fringe",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Combine core and fringe words into three-symbol sentences across the school day",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.2.repair-misunderstood",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fix a misunderstood message by repeating it or choosing different words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.2.share-daily-news",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell one piece of personal news each morning using the device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.2.produce-r-words",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce r and vocalic r, as in 'car' and 'bird', correctly in single words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.2.produce-th-words",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce voiced and voiceless th, as in 'this' and 'thumb', correctly in words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.2.targets-in-sentences",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say practiced target sounds correctly in short sentences in 8 of 10 tries",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-2-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -345,6 +966,42 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.2.chart-easy-hard-talks",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort talking situations into easy and hard on a chart and share one feeling about each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.2.ease-out-of-stuck",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ease out of a stuck word by releasing it slowly instead of pushing through",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.2.stretch-in-reading",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stretch the first word of each sentence while reading short passages aloud",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -444,6 +1101,114 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.2.belly-breath-speaking",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Breathe from the belly, feeling a hand rise on the stomach, before and during speaking",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.2.hum-into-words",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a hum-to-word warm-up, sliding from 'mmm' into easy words and phrases",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.2.rate-daily-voice",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rate own voice as smooth, scratchy, or lost at the end of each day on a chart",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.3.add-word-endings",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add grammar endings, like -s and -ing, using the device's word forms",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.3.ask-questions-device",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask questions with question words, like 'where is it', using the device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.3.stay-on-topic-turns",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stay on one topic for two to three device turns with a partner",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.3.multisyllable-words",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say three- and four-syllable words like 'umbrella' and 'alligator' with all syllables in order",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.3.sounds-in-reading",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce all practiced sounds correctly while reading short passages aloud",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.3.tally-own-accuracy",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mark own productions right or wrong on a tally chart after each practice word",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-3-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -489,6 +1254,42 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.3.name-disfluency-types",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name the type of a disfluency heard in a recording, like repetition or block",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.3.phrase-pausing",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pause at natural phrase breaks to slow overall rate while retelling a story",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.3.tools-in-answers",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use chosen fluency tools, like easy onset and pausing, while answering questions in a small group",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -604,6 +1405,90 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.3.breath-groups-reading",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a steady, easy voice while reading aloud without running out of breath mid-sentence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.3.vocal-care-checklist",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a personal vocal care checklist, like water breaks and quiet time, for a week",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.4.longer-conversations",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a conversation of four or more turns, responding to what the partner just said",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.4.retell-with-device",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Retell the main events of a story in order using device sentences",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.4.spell-missing-words",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spell new words letter by letter on the device keyboard when no symbol exists",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.4.fix-own-errors",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Catch and fix own sound errors within a sentence without an adult pointing them out",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.4.targets-in-retell",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep target sounds correct while retelling a story in several connected sentences",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-4-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -649,6 +1534,30 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.4.easy-redo-after-stutter",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Go back after a stuttered word and say it again with an easy, relaxed start",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.4.pullouts-in-conversation",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use pull-outs to ease through stuck moments during conversation practice",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -764,6 +1673,90 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.4.project-with-breath",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Speak louder for the back of the room using breath support instead of throat squeeze",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.4.spot-vocal-fatigue",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name early signs of vocal tiredness, like scratchiness, and choose a rest step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.5.add-own-words",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add new needed words to the device with help, choosing the folder and symbol",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.5.answer-in-class",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Answer academic questions in class, like math and reading answers, using the device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.5.speed-up-messages",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use word prediction and stored phrases to build messages faster",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.5.academic-word-clarity",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say subject-area words with heavy clusters, like 'ecosystem' and 'instrument', clearly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.5.targets-in-conversation",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep target sounds correct through five minutes of conversation on a chosen topic",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-5-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -809,6 +1802,30 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.5.face-avoided-words",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "List words and situations being avoided and say one avoided word on purpose each day",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.5.strategies-in-reports",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a short report to the class using fluency strategies chosen in advance",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -924,6 +1941,90 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.5.plan-for-loud-events",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan voice-saving steps for loud events, like games and recess, and report how they went",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.5.vary-pitch-loudness",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Vary pitch and loudness on purpose to mark the key points of a short presentation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.6.join-group-discussion",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take part in a small-group discussion, adding at least two on-topic device messages",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.6.mix-stored-and-fresh",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mix quick stored phrases for greetings with freshly built sentences in one conversation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.6.use-all-modes",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Switch among device, gestures, and vocalizations, picking what fits the moment",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.6.clear-group-presenting",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Maintain clear speech while presenting to a group, slowing down on hard words",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.6.review-own-recording",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find own sound errors in a recording of own speech and say each word again correctly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-6-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -969,6 +2070,30 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.6.resist-time-pressure",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep speaking at own pace when rushed, using pausing instead of speeding up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.6.self-disclosure-line",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a short self-disclosure line, like 'I stutter, so give me a second', when meeting new people",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1084,6 +2209,90 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.6.track-voice-habits",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track daily water intake and voice rest for a week and connect them to how the voice feels",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.6.warmup-before-performing",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Warm up the voice with easy hums and pitch slides before singing, acting, or presenting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.7.jokes-and-opinions",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell jokes and share opinions with the device, not only needs and answers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.7.match-message-style",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Switch message style on the device, formal with teachers and casual with friends",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.7.preload-key-messages",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Prepare messages ahead for predictable moments, like ordering food or class check-ins",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.7.all-day-carryover",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep practiced sounds accurate across a full school day, self-rating at set check-ins",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.7.formal-precision",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Increase articulation precision for formal speaking tasks like announcements and readings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-7-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -1129,6 +2338,30 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.7.reduce-secondaries",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spot own secondary behaviors, like eye blinks or fist tightening, on video and reduce one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.7.strategy-phone-calls",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a phone or video call using planned strategies, rating fluency and effort afterward",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1244,6 +2477,78 @@
       "status": "proposed"
     },
     {
+      "id": "u.speech.aivo.voice.7.hear-own-strain",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find moments of strain, like pressed or breathy stretches, in a recording of own voice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.7.switch-voice-modes",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Switch between a projected performance voice and a conversational voice without strain",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.8.enter-conversations",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Get attention with an alert or phrase and join an ongoing conversation at a fitting pause",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.8.present-with-device",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Give a short class presentation from prepared device messages, pacing playback to the room",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.8.rate-own-intelligibility",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rate own intelligibility from monthly recordings and pick one sound pattern to polish",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.8.repair-for-strangers",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Repair misheard words for unfamiliar listeners by restating them slowly with clear sounds",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
       "id": "u.speech.ccss.sl-8-4",
       "subject": "speech",
       "subDomain": "expressive-language",
@@ -1289,6 +2594,30 @@
       "flags": [
         "descriptor_pending"
       ],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.8.chart-own-sample",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count and chart own disfluency types from a speech sample taken each month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.8.request-accommodation",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask a teacher for a needed speaking accommodation, like extra time, in own words or by note",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1402,293 +2731,477 @@
         "descriptor_pending"
       ],
       "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.8.ride-voice-change",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain normal voice change in adolescence and keep an easy, unforced pitch through it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.8.safe-cheering",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Cheer or call out at events using breath power and planned breaks instead of screaming",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.9.explain-own-system",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe own communication system to a new teacher or peer and state what helps",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.9.organize-own-pages",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reorganize own device pages, moving often-used words to faster places",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.9.intelligible-presentation",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Deliver a class presentation with speech fully understood by listeners who know the speaker least",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.9.pace-technical-terms",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pace and chunk long technical terms from course readings so every syllable is heard",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.9.speak-in-debate",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take a stated position in a class discussion or debate, using strategies under pressure",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.9.voluntary-stuttering",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use voluntary easy stuttering on purpose in low-risk settings to lower fear",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.9.sustain-projection",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sustain a projected voice through a full presentation or rehearsal without hoarseness after",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.9.use-amplification",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick a tool, like a microphone or moving closer, instead of straining in large spaces",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.10.calls-with-device",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a phone or video call using the device's speech output or text features",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.10.community-transactions",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Order, ask for help, and pay in community places like stores and clinics using the device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.10.clear-in-discussion",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep speech clear during fast group discussion without dropping word endings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.10.personal-drill-list",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build and drill a personal list of hard-to-say words from courses and interests",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.10.manage-q-and-a",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Answer unplanned questions after a presentation while keeping rate and tension managed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.10.teach-about-stuttering",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Teach a peer or family member two facts about stuttering and two ways listeners can help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.10.budget-voice-day",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pace voice use across a heavy speaking day, placing vocal rest breaks in the schedule",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.10.compare-voice-states",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare recordings of own rested and tired voice and name what differs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.11.interview-with-device",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Answer mock job interview questions with a mix of prepared and new device messages",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.11.use-backup-system",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Switch to a backup, like a low-tech board or spelling card, when the device is unavailable",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.11.explain-speech-needs",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain own speech pattern to a new listener and state what helps, when needed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.11.interview-clarity",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use clear-speech strategies in a mock job or college interview rated by the listener",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.11.interview-with-plan",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a mock job or college interview, using disclosure and strategies planned beforehand",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.11.self-practice-routine",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a weekly self-practice routine and track strategy use without reminders",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.11.activity-voice-routine",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a voice care routine for a chosen activity, like debate, singing, or a job",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.11.know-when-to-seek-help",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State when hoarseness needs medical help, like lasting over two weeks, and whom to tell",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.12.full-conversation-control",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start, maintain, and end conversations on own topics with familiar and new partners",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.aac.12.train-new-partners",
+      "subject": "speech",
+      "subDomain": "aac",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Teach a new communication partner how to wait, listen, and support device use",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.12.adult-setting-clarity",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Maintain intelligible speech across adult settings like work, phone calls, and appointments",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.12.maintenance-plan",
+      "subject": "speech",
+      "subDomain": "articulation-phonology",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write and follow a personal plan for keeping speech clear after leaving school",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.12.post-school-fluency-plan",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a personal fluency plan for work or college, naming triggers, tools, and supports",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.12.real-world-calls",
+      "subject": "speech",
+      "subDomain": "fluency",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Handle a real high-stakes call or appointment independently and debrief what worked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.12.independent-voice-routine",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a daily voice routine of warm-up, hydration, and rest without prompts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.speech.aivo.voice.12.plan-career-voice-care",
+      "subject": "speech",
+      "subDomain": "voice",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Assess the voice demands of a planned job or study program and plan protections for them",
+      "flags": [],
+      "status": "proposed"
     }
   ],
-  "gaps": [],
-  "cellsMissingReason": [
+  "gaps": [
     {
       "subDomain": "receptive-language",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "receptive-language",
-      "grade": "9"
+      "grade": "9",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "receptive-language",
-      "grade": "10"
+      "grade": "10",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "receptive-language",
-      "grade": "11"
+      "grade": "11",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "receptive-language",
-      "grade": "12"
+      "grade": "12",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "expressive-language",
-      "grade": "PreK"
+      "grade": "9",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "expressive-language",
-      "grade": "9"
+      "grade": "10",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "expressive-language",
-      "grade": "10"
+      "grade": "11",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "expressive-language",
-      "grade": "11"
-    },
-    {
-      "subDomain": "expressive-language",
-      "grade": "12"
+      "grade": "12",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "pragmatics-social-communication",
-      "grade": "PreK"
+      "grade": "9",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "pragmatics-social-communication",
-      "grade": "9"
+      "grade": "10",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "pragmatics-social-communication",
-      "grade": "10"
+      "grade": "11",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
     },
     {
       "subDomain": "pragmatics-social-communication",
-      "grade": "11"
-    },
-    {
-      "subDomain": "pragmatics-social-communication",
-      "grade": "12"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "K"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "1"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "2"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "3"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "4"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "5"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "6"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "7"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "8"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "9"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "10"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "11"
-    },
-    {
-      "subDomain": "articulation-phonology",
-      "grade": "12"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "K"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "1"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "2"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "3"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "4"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "5"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "6"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "7"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "8"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "9"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "10"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "11"
-    },
-    {
-      "subDomain": "fluency",
-      "grade": "12"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "K"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "1"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "2"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "3"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "4"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "5"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "6"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "7"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "8"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "9"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "10"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "11"
-    },
-    {
-      "subDomain": "voice",
-      "grade": "12"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "PreK"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "K"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "1"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "2"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "3"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "4"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "5"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "6"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "7"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "8"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "9"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "10"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "11"
-    },
-    {
-      "subDomain": "aac",
-      "grade": "12"
+      "grade": "12",
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
     }
-  ]
+  ],
+  "cellsMissingReason": []
 }
