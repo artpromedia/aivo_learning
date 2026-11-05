@@ -11,21 +11,11 @@
  * is integration-svc to the district export principal — `DISTRICT_ADMIN` in
  * the token's signed tenant, GET only — the same principal the old minted
  * token carried, so every downstream authz and audit rule (including the
- * `x-support-reason` drilldown gate) is unchanged. While
- * AIVO_SERVICE_AUTH_MODE=accept the legacy shared secret is still accepted
- * for that principal (constant time; its stated tenant is logged as
- * unverified); enforce mode accepts only the signed token.
+ * `x-support-reason` drilldown gate) is unchanged. The legacy shared secret
+ * never yields that principal, in any AIVO_SERVICE_AUTH_MODE (see
+ * resolveExportService).
  */
-import {
-  SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
-  SERVICE_TOKEN_UNVERIFIABLE_EVENT,
-  SIGNED_SERVICE_TOKEN_HEADER,
-  isSignedTokenRolloutGap,
-  matchesInternalServiceToken,
-  resolveServiceIdentity,
-  serviceAuthMode,
-  verifyJWT,
-} from "@aivo/security";
+import { SIGNED_SERVICE_TOKEN_HEADER, resolveServiceIdentity, verifyJWT } from "@aivo/security";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { AuthClaims } from "./authz.js";
 import { BEARER_AUDIENCE } from "./bearer-audience.js";
@@ -57,51 +47,32 @@ function header(req: FastifyRequest, name: string): string | undefined {
 
 type ServiceAuthResult = { kind: "none" } | { kind: "refused"; reason: string } | { kind: "export"; claims: AuthClaims };
 
-/** The district export principal from a service credential, when one is presented. */
+/**
+ * The district export principal from a service credential, when one is
+ * presented. Only a VERIFIED signed token from integration-svc qualifies, in
+ * every mode: the shared static secret is held by every service, and the
+ * routes behind this principal read children's IEP records, which before
+ * SEC-2 required a JWT only identity-svc and integration-svc could sign. A
+ * request with only the legacy secret gets no principal (the bearer
+ * requirement applies, as before); a signed token that cannot be verified
+ * yet (integration-svc's public key unpublished) is refused, so the export
+ * waits for key distribution rather than widening access.
+ */
 function resolveExportService(req: FastifyRequest): ServiceAuthResult {
-  const hasSigned = !!header(req, SIGNED_SERVICE_TOKEN_HEADER);
-  const hasLegacy = !!header(req, "x-service-token");
-  if (!hasSigned && !hasLegacy) return { kind: "none" };
+  if (!header(req, SIGNED_SERVICE_TOKEN_HEADER)) return { kind: "none" };
   if (!READ_METHODS.has(req.method)) return { kind: "refused", reason: "service_export_read_only" };
-
-  if (hasSigned) {
-    const resolved = resolveServiceIdentity(req.headers as Record<string, unknown>, {
-      audience: IEP_SERVICE_AUDIENCE,
-      legacyFallback: false,
-    });
-    if (resolved.kind === "service") {
-      if (resolved.identity.serviceName !== EDFI_SEDM_EXPORT_CALLER) {
-        return { kind: "refused", reason: "service_caller_not_allowed" };
-      }
-      if (!resolved.identity.tenantId) return { kind: "refused", reason: "service_tenant_missing" };
-      return { kind: "export", claims: edfiSedmExportPrincipal(resolved.identity.tenantId) };
-    }
-    const reason = resolved.kind === "invalid" ? resolved.reason : "service_token_invalid";
-    // Key distribution: integration-svc's key is not published here yet. In
-    // accept mode only, the legacy secret sent alongside decides below.
-    if (!isSignedTokenRolloutGap(reason) || serviceAuthMode() !== "accept" || !hasLegacy) {
-      return { kind: "refused", reason };
-    }
-    req.log?.warn?.(
-      { event: SERVICE_TOKEN_UNVERIFIABLE_EVENT, reason, route: req.url },
-      "signed service token cannot be verified here yet; falling back to the legacy service secret",
-    );
+  const resolved = resolveServiceIdentity(req.headers as Record<string, unknown>, {
+    audience: IEP_SERVICE_AUDIENCE,
+    legacyFallback: false,
+  });
+  if (resolved.kind !== "service") {
+    return { kind: "refused", reason: resolved.kind === "invalid" ? resolved.reason : "service_token_invalid" };
   }
-
-  // Legacy shared secret: accept mode only, constant time.
-  if (serviceAuthMode() !== "accept") return { kind: "refused", reason: "legacy_service_token_refused" };
-  if (!matchesInternalServiceToken(header(req, "x-service-token"))) {
-    return { kind: "refused", reason: "service_token_mismatch" };
+  if (resolved.identity.serviceName !== EDFI_SEDM_EXPORT_CALLER) {
+    return { kind: "refused", reason: "service_caller_not_allowed" };
   }
-  const caller = header(req, "x-internal-service");
-  if (caller !== EDFI_SEDM_EXPORT_CALLER) return { kind: "refused", reason: "service_caller_not_allowed" };
-  const tenantId = header(req, "x-tenant-id")?.trim();
-  if (!tenantId) return { kind: "refused", reason: "service_tenant_missing" };
-  req.log?.warn?.(
-    { event: SERVICE_TENANT_HEADER_UNVERIFIED_EVENT, service: caller, tenantId, route: req.url },
-    "service caller tenant taken from an unverified x-tenant-id header (legacy service secret)",
-  );
-  return { kind: "export", claims: edfiSedmExportPrincipal(tenantId) };
+  if (!resolved.identity.tenantId) return { kind: "refused", reason: "service_tenant_missing" };
+  return { kind: "export", claims: edfiSedmExportPrincipal(resolved.identity.tenantId) };
 }
 
 export async function authenticate(req: FastifyRequest, reply: FastifyReply): Promise<void> {

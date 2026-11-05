@@ -1,9 +1,9 @@
 /**
  * SEC-2: iep-svc's `authenticate` accepts the Ed-Fi SEDM export's signed
  * service token (caller integration-svc, audience iep-svc) as the district
- * export principal, with the tenant taken only from the signed claim; keeps
- * the legacy shared secret for that principal in accept mode only; and
- * leaves the user-bearer path untouched.
+ * export principal, with the tenant taken only from the signed claim; never
+ * lets the shared legacy secret act as that principal; and leaves the
+ * user-bearer path untouched.
  */
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -69,20 +69,20 @@ describe("iep-svc export service authentication", () => {
     expect(write.statusCode).toBe(401);
   });
 
-  it("legacy secret: accepted for the export caller in accept mode, refused in enforce mode", async () => {
+  it("the shared legacy secret never yields the export principal, in any mode", async () => {
+    // Every service holds the shared secret; the IEP export principal reads
+    // children's records, so only a verified integration-svc token may act as it.
     configure();
     const legacy = { "x-service-token": LEGACY, "x-internal-service": "integration-svc", "x-tenant-id": T2 };
-    const ok = await get(legacy);
-    expect(ok.statusCode).toBe(200);
-    expect(ok.json().auth.tenantId).toBe(T2);
-    expect((await get({ ...legacy, "x-internal-service": "tutor-svc" })).statusCode).toBe(401);
-    expect((await get({ ...legacy, "x-service-token": "wrong" })).statusCode).toBe(401);
-    // Key distribution: integration-svc's key not published here yet → the legacy secret decides.
-    process.env.SERVICE_PUBLIC_KEYS_JSON = "";
-    const gap = await get({ ...legacy, "x-tenant-id": T1, "x-aivo-service-token": signedBy("integration-svc", integration.privateKeyPem, T1) });
-    expect(gap.statusCode).toBe(200);
+    expect((await get(legacy)).statusCode).toBe(401);
     process.env.AIVO_SERVICE_AUTH_MODE = "enforce";
     expect((await get(legacy)).statusCode).toBe(401);
+    configure();
+    // integration-svc's key not published here yet: the signed token is refused,
+    // and the legacy secret sent alongside does not rescue it.
+    process.env.SERVICE_PUBLIC_KEYS_JSON = "";
+    const gap = await get({ ...legacy, "x-tenant-id": T1, "x-aivo-service-token": signedBy("integration-svc", integration.privateKeyPem, T1) });
+    expect(gap.statusCode).toBe(401);
     configure();
     process.env.AIVO_SERVICE_AUTH_MODE = "enforce";
     expect((await get({ "x-aivo-service-token": signedBy("integration-svc", integration.privateKeyPem, T1) })).statusCode).toBe(200);
