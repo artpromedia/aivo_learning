@@ -31,6 +31,7 @@ import {
   parseTsModule,
   secretUniverse,
   sharedDataKeys,
+  traceHelmServices,
   unseededFindings,
   verifyOnlyKeyModeSupported,
 } from "../check-secret-scoping.mjs";
@@ -377,9 +378,21 @@ test("the committed Vault layout documents every per-service key, and the seed l
 });
 
 test("the committed shared values deliver only what every service reads", () => {
+  // "Every service reads" is traced from the code, not asserted: the secrets
+  // (Vault layout fields) that EVERY Helm service references. SENTRY_DSN
+  // joined INTERNAL_SERVICE_TOKEN when the shared Sentry init (SEC-3) went
+  // into every Node and Python service; a service that stops reading either
+  // makes this fail until the key moves to per-service values.
+  const universe = secretUniverse(loadVaultLayout(ROOT));
+  let everyServiceReads = null;
+  for (const trace of traceHelmServices(ROOT).traces.values()) {
+    const reads = new Set([...trace.refs.keys()].filter((k) => universe.has(k)));
+    everyServiceReads = everyServiceReads ? new Set([...everyServiceReads].filter((k) => reads.has(k))) : reads;
+  }
+  assert.deepEqual([...everyServiceReads].sort(), ["INTERNAL_SERVICE_TOKEN", "SENTRY_DSN"]);
   for (const env of ["production", "staging"]) {
     const shared = sharedDataKeys(path.join(ROOT, "infra/helm/aivo-service"), env);
-    assert.deepEqual([...shared], ["INTERNAL_SERVICE_TOKEN"], env);
+    assert.deepEqual([...shared].sort(), [...everyServiceReads].sort(), env);
     const text = fs.readFileSync(path.join(ROOT, `infra/helm/aivo-service/values-${env}.yaml`), "utf8");
     assert.ok(!/^\s+name:\s*aivo-common-env\s*$/m.test(text), `${env}: the shared envFrom must not mount aivo-common-env`);
     assert.ok(!/secretKey:\s*JWT_PRIVATE_KEY/.test(text), `${env}: the signing key is not a shared secret`);
