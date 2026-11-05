@@ -1,7 +1,7 @@
 {
   "generator": "services/curriculum-svc/scripts/build_coverage_matrix.py",
   "generatedFrom": {
-    "curriculumVersion": "cv-34e9ef1eaddde933",
+    "curriculumVersion": "cv-885dd3432889a2c4",
     "graphVersion": "cag-f75e67554498d8f4",
     "snapshot": "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json",
     "authorityGraph": "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
@@ -42,7 +42,7 @@
       "ZA"
     ],
     "contentPacks": 62,
-    "uniqueSkills": 2809,
+    "uniqueSkills": 2812,
     "districts": 106,
     "cells": 248,
     "cellsByStatus": {
@@ -4464,8 +4464,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 39,
-        "skillsServed": 39,
+        "skillsIngested": 41,
+        "skillsServed": 41,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -4592,8 +4592,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 29,
-        "skillsServed": 29,
+        "skillsIngested": 30,
+        "skillsServed": 30,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1

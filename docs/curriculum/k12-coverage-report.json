@@ -24581,12 +24581,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.1.rf.4a"
+            "ccss.ela.1.rf.4a",
+            "ccss.ela.1.rf.4b"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.1.rf.4a#0:easier, ccss.ela.1.rf.4a#0:on_level, ccss.ela.1.rf.4a#0:harder, ccss.ela.1.rf.4a#1:easier, ccss.ela.1.rf.4a#1:on_level, ccss.ela.1.rf.4a#1:harder"
+          "reason": "missing items: ccss.ela.1.rf.4a#0:easier, ccss.ela.1.rf.4a#0:on_level, ccss.ela.1.rf.4a#0:harder, ccss.ela.1.rf.4a#1:easier, ccss.ela.1.rf.4a#1:on_level, ccss.ela.1.rf.4a#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -25981,16 +25982,19 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.2.rf.4"
+            "ccss.ela.2.rf.4",
+            "ccss.ela.2.rf.4.expression"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.2.rf.4#0:easier, ccss.ela.2.rf.4#0:on_level, ccss.ela.2.rf.4#0:harder, ccss.ela.2.rf.4#1:easier, ccss.ela.2.rf.4#1:on_level, ccss.ela.2.rf.4#1:harder"
+          "reason": "missing items: ccss.ela.2.rf.4#0:easier, ccss.ela.2.rf.4#0:on_level, ccss.ela.2.rf.4#0:harder, ccss.ela.2.rf.4#1:easier, ccss.ela.2.rf.4#1:on_level, ccss.ela.2.rf.4#1:harder +6 more"
         },
         "lesson": {
-          "complete": false,
-          "reason": "no authored template binds a covering skill"
+          "complete": true,
+          "templateIds": [
+            "muse.all-tutors.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -26093,12 +26097,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.2.ri.2"
+            "ccss.ela.2.ri.2",
+            "ccss.ela.2.ri.2.paragraphs"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.2.ri.2#0:easier, ccss.ela.2.ri.2#0:harder, ccss.ela.2.ri.2#1:easier, ccss.ela.2.ri.2#1:harder"
+          "reason": "missing items: ccss.ela.2.ri.2#0:easier, ccss.ela.2.ri.2#0:harder, ccss.ela.2.ri.2#1:easier, ccss.ela.2.ri.2#1:harder, ccss.ela.2.ri.2.paragraphs#0:easier, ccss.ela.2.ri.2.paragraphs#0:on_level +4 more"
         },
         "lesson": {
           "complete": false,
@@ -27046,12 +27051,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.3.rf.4a"
+            "ccss.ela.3.rf.4a",
+            "ccss.ela.3.rf.4b"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.3.rf.4a#0:easier, ccss.ela.3.rf.4a#0:on_level, ccss.ela.3.rf.4a#0:harder, ccss.ela.3.rf.4a#1:easier, ccss.ela.3.rf.4a#1:on_level, ccss.ela.3.rf.4a#1:harder"
+          "reason": "missing items: ccss.ela.3.rf.4a#0:easier, ccss.ela.3.rf.4a#0:on_level, ccss.ela.3.rf.4a#0:harder, ccss.ela.3.rf.4a#1:easier, ccss.ela.3.rf.4a#1:on_level, ccss.ela.3.rf.4a#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -28110,12 +28116,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.4.rf.4a"
+            "ccss.ela.4.rf.4a",
+            "ccss.ela.4.rf.4b"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.4.rf.4a#0:easier, ccss.ela.4.rf.4a#0:on_level, ccss.ela.4.rf.4a#0:harder, ccss.ela.4.rf.4a#1:easier, ccss.ela.4.rf.4a#1:on_level, ccss.ela.4.rf.4a#1:harder"
+          "reason": "missing items: ccss.ela.4.rf.4a#0:easier, ccss.ela.4.rf.4a#0:on_level, ccss.ela.4.rf.4a#0:harder, ccss.ela.4.rf.4a#1:easier, ccss.ela.4.rf.4a#1:on_level, ccss.ela.4.rf.4a#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -29063,12 +29070,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.5.rf.4a"
+            "ccss.ela.5.rf.4a",
+            "ccss.ela.5.rf.4b"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.5.rf.4a#0:easier, ccss.ela.5.rf.4a#0:on_level, ccss.ela.5.rf.4a#0:harder, ccss.ela.5.rf.4a#1:easier, ccss.ela.5.rf.4a#1:on_level, ccss.ela.5.rf.4a#1:harder"
+          "reason": "missing items: ccss.ela.5.rf.4a#0:easier, ccss.ela.5.rf.4a#0:on_level, ccss.ela.5.rf.4a#0:harder, ccss.ela.5.rf.4a#1:easier, ccss.ela.5.rf.4a#1:on_level, ccss.ela.5.rf.4a#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -30408,12 +30416,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.ela.6.rl.4"
+            "ccss.ela.6.rl.4",
+            "ccss.ela.6.rl.4.meaning"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.ela.6.rl.4#0:easier, ccss.ela.6.rl.4#0:harder, ccss.ela.6.rl.4#1:easier, ccss.ela.6.rl.4#1:harder"
+          "reason": "missing items: ccss.ela.6.rl.4#0:easier, ccss.ela.6.rl.4#0:harder, ccss.ela.6.rl.4#1:easier, ccss.ela.6.rl.4#1:harder, ccss.ela.6.rl.4.meaning#0:easier, ccss.ela.6.rl.4.meaning#0:on_level +4 more"
         },
         "lesson": {
           "complete": false,

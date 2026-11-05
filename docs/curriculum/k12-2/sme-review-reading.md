@@ -19,7 +19,9 @@ expansion graph `k12w1-reading-k-8`
 (`packages/skill-graphs/src/seeds/k12w1-reading-k-8.ts`). Three new
 skills each cover a standard's umbrella entry together with one closely
 related entry (RF.1.1a + RF.1.1, RF.1.2d + RF.1.2, RF.1.4a + RF.1.4);
-reasons below.
+reasons below. The RF.1.4 umbrella is additionally listed by
+`ccss-ela.1.RF.4b`, whose accuracy-and-smoothness evidence carries the
+umbrella's distinctive accuracy/fluency claim.
 
 ### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
 
@@ -93,7 +95,7 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 | `ccss-ela.K.L.6` | `u.reading.ccss.l-k-6` | L.K.6 | K | vocabulary | K.L.4 | uses recently taught word in sentence/sign/device; responds to text with its word | |
 | `ccss-ela.1.RF.1a` | `u.reading.ccss.rf-1-1`, `rf-1-1a` | RF.1.1a | 1 | print-concepts | K.RF.1c | highlights first word, capital, end mark; counts sentences by those clues | carries gr-1 print umbrella (1a is its only letter) |
 | `ccss-ela.1.RF.2a` | `u.reading.ccss.rf-1-2a` | RF.1.2a | 1 | phonological-awareness | K.RF.2d | tells long vs short vowel in spoken word; sorts words by vowel length | |
-| `ccss-ela.1.RF.2b` | `u.reading.ccss.rf-1-2b` | RF.1.2b | 1 | phonological-awareness | K.RF.2c | blends phoneme sequence incl. consonant blends (device/picture ok) | |
+| `ccss-ela.1.RF.2b` | `u.reading.ccss.rf-1-2b` | RF.1.2b | 1 | phonological-awareness | K.RF.2c | blends phoneme sequence incl. consonant blends (device/picture ok) | description modality-neutral ("show the whole word"); picture-choice option flagged under AAC bullet |
 | `ccss-ela.1.RF.2c` | `u.reading.ccss.rf-1-2c` | RF.1.2c | 1 | phonological-awareness | K.RF.2d | isolates first/middle/last sound in any one-syllable word incl. blends | |
 | `ccss-ela.1.RF.2d` | `u.reading.ccss.rf-1-2`, `rf-1-2d` | RF.1.2d | 1 | phonological-awareness | 1.RF.2b, 1.RF.2c | segments word into complete sound sequence with counters/taps; counts sounds | carries gr-1 PA umbrella (fullest evidence of it) |
 | `ccss-ela.1.RF.3a` | `u.reading.ccss.rf-1-3a` | RF.1.3a | 1 | phonics-word-recognition | K.RF.3a | gives sound for sh/ch/th/wh; picks digraph word (ship vs sip) | |
@@ -103,8 +105,8 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 | `ccss-ela.1.RF.3e` | `u.reading.ccss.rf-1-3e` | RF.1.3e | 1 | phonics-word-recognition | 1.RF.3b, 1.RF.3d | splits two-syllable word between syllables and reads it; matches after chunking | |
 | `ccss-ela.1.RF.3f` | `u.reading.ccss.rf-1-3f` | RF.1.3f | 1 | phonics-word-recognition | 1.RF.3b | reads base+inflection forms; names base inside inflected word | |
 | `ccss-ela.1.RF.3g` | `u.reading.ccss.rf-1-3g` | RF.1.3g | 1 | phonics-word-recognition | K.RF.3c | reads taught gr-1 irregular words (device/match ok); shows the rule-breaking part | |
-| `ccss-ela.1.RF.4a` | `u.reading.ccss.rf-1-4`, `rf-1-4a` | RF.1.4a | 1 | fluency | 1.RF.3b, 1.RF.3g | reads on-level text at own pace (silent/device ok), answers questions; sets and checks purpose | carries gr-1 fluency umbrella; no timed pressure |
-| `ccss-ela.1.RF.4b` | `u.reading.ccss.rf-1-4b` | RF.1.4b | 1 | fluency | 1.RF.4a | fewer errors and smoother phrasing across rereads, own pace (speech device ok); expression matches meaning | fluency framed without timed pressure |
+| `ccss-ela.1.RF.4a` | `u.reading.ccss.rf-1-4`, `rf-1-4a` | RF.1.4a | 1 | fluency | 1.RF.3b, 1.RF.3g | reads on-level text at own pace (silent/device ok), answers questions; sets and checks purpose | lists gr-1 fluency umbrella (with 1.RF.4b); no timed pressure |
+| `ccss-ela.1.RF.4b` | `u.reading.ccss.rf-1-4`, `rf-1-4b` | RF.1.4b | 1 | fluency | 1.RF.4a | fewer errors and smoother phrasing across rereads, own pace (speech device ok); expression matches meaning | also lists gr-1 fluency umbrella (its accuracy/fluency evidence); description modality-neutral ("by voice or device"); no timed pressure |
 | `ccss-ela.1.RF.4c` | `u.reading.ccss.rf-1-4c` | RF.1.4c | 1 | fluency | 1.RF.4a | self-corrects meaning-breaking miscue by rereading; shows sentence proof | |
 | `ccss-ela.1.RL.1` | `u.reading.ccss.rl-1-1` | RL.1.1 | 1 | literature | K.RL.3 | asks own key-detail question (AAC ok); answers independently | new at gr-1: no prompting |
 | `ccss-ela.1.RL.3` | `u.reading.ccss.rl-1-3` | RL.1.3 | 1 | literature | K.RL.3 | describes character/setting/event with a key detail; splits major event from small detail | new at gr-1: describing with details, independently |
@@ -154,15 +156,20 @@ No id, title, description, frameworkRefs or prerequisites were changed.
   satisfies district fluency expectations.
 - **AAC/low-verbal compatibility**: every K-1 decoding/phonics evidence
   statement offers a point/match/select/build or speech-device
-  alternative alongside reading aloud; oral-production standards
-  (RF.1.2b "orally produce") are evidenced with voice or speech device —
-  an SME should confirm device output satisfies the standard's oral
-  intent.
+  alternative alongside reading aloud; descriptions of `1.RF.2b` and
+  `1.RF.4b` are worded modality-neutrally (no oral-only framing).
+  Oral-production standards (RF.1.2b "orally produce") are evidenced
+  with voice or speech device — an SME should confirm device output
+  satisfies the standard's oral intent — and `1.RF.2b`'s "picks its
+  picture" option is a RECEPTIVE substitution for "orally produce":
+  SME to rule whether picture choice may stand in for production or
+  should be a scaffold only.
 - **Umbrella entries carried by lettered skills** (3 cases): RF.1.1a
   carries RF.1.1 (its only letter), RF.1.2d carries RF.1.2 (full
-  segmentation is the umbrella's fullest evidence), RF.1.4a carries
-  RF.1.4 (purposeful comprehension IS the umbrella's point). Flag if the
-  SME prefers separate umbrella skills.
+  segmentation is the umbrella's fullest evidence), and RF.1.4 is
+  listed by BOTH RF.1.4a (purposeful comprehension) and RF.1.4b (the
+  accuracy/fluency claim the umbrella's wording leads with). Flag if
+  the SME prefers separate umbrella skills.
 - `RL.K.10`/`RI.K.10` (group-reading engagement) are modeled as
   deliberate entry points because they are participation skills that run
   alongside the strands; they have no skill prerequisite in any graph.
@@ -172,17 +179,20 @@ No id, title, description, frameworkRefs or prerequisites were changed.
 Scope: the 78 reading universe entries with grade 2 or 3. 5 existing
 skills completed (annotation fields only; 2 with parent extensions),
 8 parent-standard judgment calls (2 parent extensions, 6 new lettered
-skills), and 71 new draft skills (one of them a scope-remainder
-variant). Umbrella entries carried by related skills: the attested
-`ccss-ela.2.RF.4` carries RF.2.4b, the attested `ccss-ela.2.L.4`
-carries L.2.4a, and RF.3.4a carries the RF.3.4 umbrella.
+skills), and 73 new draft skills (three of them scope-remainder
+variants: `2.L.4.strategies`, `2.RF.4.expression`,
+`2.RI.2.paragraphs`). Umbrella entries carried by related skills: the
+attested `ccss-ela.2.RF.4` carries RF.2.4b's accuracy-and-smoothness
+side (its expression/successive-readings remainder is split out), the
+attested `ccss-ela.2.L.4` carries L.2.4a, and the RF.3.4 umbrella is
+listed by both RF.3.4a and RF.3.4b.
 
 ### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
 
 | entry | parent skill | decision | reason |
 |---|---|---|---|
 | `u.reading.ccss.rf-2-4a` | `ccss-ela.2.RF.4` | new lettered skill | Purpose-setting and whole-text comprehension is its own lesson; the parent's description is the oral-smoothness side. |
-| `u.reading.ccss.rf-2-4b` | `ccss-ela.2.RF.4` | extend parent universeRefs | Parent's attested description IS reading aloud smoothly in support of comprehension — exactly 4b. |
+| `u.reading.ccss.rf-2-4b` | `ccss-ela.2.RF.4` | extend parent universeRefs + scope-remainder draft | Parent's attested description IS reading aloud smoothly in support of comprehension — 4b's accuracy-and-smoothness side. 4b's expression and successive-readings protocol exceeds that description, so it lives in draft `ccss-ela.2.RF.4.expression`; both list the entry (scope_conflict). |
 | `u.reading.ccss.rf-2-4c` | `ccss-ela.2.RF.4` | new lettered skill | Context-based self-correction is a distinct monitoring skill the parent's description does not teach. |
 | `u.reading.ccss.l-2-4a` | `ccss-ela.2.L.4` | extend parent universeRefs | Parent's attested description IS sentence-context clues ("use the words around a new word") — exactly 4a. |
 | `u.reading.ccss.l-2-4b`–`4e` | `ccss-ela.2.L.4` | new lettered skills (4) | Prefix composition, root families, compounds, and reference lookup are each their own strategy lesson beyond context clues. |
@@ -191,10 +201,10 @@ carries L.2.4a, and RF.3.4a carries the RF.3.4 umbrella.
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `ccss-ela.2.RF.4` | `u.reading.ccss.rf-2-4`, `rf-2-4b` | 2.RF.4 | 2 | fluency | 1.RF.3 | reads aloud/device, few errors, natural phrasing, own pace, improves across rereads; comprehension check | parent extension covers 4b; fluency without timed pressure |
-| `ccss-ela.2.RI.2` | `u.reading.ccss.ri-2-2` | 2.RI.2 | 2 | informational-text | (none, EP) | names main topic of multi-paragraph text; tells each paragraph's focus | graph_local_entry_point (true prereq `ccss-ela.1.RI.2` in `k12w1-reading-k-8`) |
+| `ccss-ela.2.RF.4` | `u.reading.ccss.rf-2-4`, `rf-2-4b` | 2.RF.4 | 2 | fluency | 1.RF.3 | reads aloud/device, few errors, natural phrasing, own pace; comprehension check | parent extension covers 4b's accuracy/smoothness side; **scope_conflict**: 4b's expression + successive-readings remainder is draft `ccss-ela.2.RF.4.expression`; fluency without timed pressure |
+| `ccss-ela.2.RI.2` | `u.reading.ccss.ri-2-2` | 2.RI.2 | 2 | informational-text | (none, EP) | names main topic of multi-paragraph text; picks topic over a smaller detail | **scope_conflict**: standard's paragraph-focus half is draft `ccss-ela.2.RI.2.paragraphs`; graph_local_entry_point (true prereq `ccss-ela.1.RI.2` in `k12w1-reading-k-8`) |
 | `ccss-ela.2.L.4` | `u.reading.ccss.l-2-4`, `l-2-4a` | 2.L.4 | 2 | vocabulary | (none, EP) | uses rest of sentence for unknown word's meaning; points to clue words | parent extension covers 4a; **scope_conflict**: umbrella's "mix of strategies" remainder is draft `ccss-ela.2.L.4.strategies`; graph_local_entry_point (true prereq `ccss-ela.1.L.4a`) |
-| `ccss-ela.3.RL.2` | `u.reading.ccss.rl-3-2` | 3.RL.2 | 3 | literature | 1.RL.2 | recounts fable/folktale/myth; states moral and points to conveying details | |
+| `ccss-ela.3.RL.2` | `u.reading.ccss.rl-3-2` | 3.RL.2 | 3 | literature | 1.RL.2 | recounts fable/folktale/myth; states moral and explains how key details build it, detail by detail | new vs gr-2: explains HOW the message is conveyed (gr-2 stops at stating it) |
 | `ccss-ela.3.RI.7` | `u.reading.ccss.ri-3-7` | 3.RI.7 | 3 | informational-text | 2.RI.2 | combines maps/photos with words for where/when/why/how; attributes answer parts | |
 
 ### New draft skills — grades 2-3 (expansion graph `k12w1-reading-k-8`)
@@ -214,8 +224,9 @@ ids). Evidence abbreviated.
 | `2.RF.3` | RF.2.3 | 2 | 3c, 3d, 3e | picks decoding strategy per word shape; explains choice | umbrella capstone |
 | `2.RF.4a` | RF.2.4a | 2 | 2.RF.3 | multi-paragraph text, own pace (silent/device ok), whole-text questions | no timed pressure |
 | `2.RF.4c` | RF.2.4c | 2 | 1.RF.4c | self-corrects unprompted; rereads at meaning breakdown | new at gr-2: habitual monitoring |
+| `2.RF.4.expression` | RF.2.4b | 2 | 1.RF.4b | fewer errors + settled phrasing across successive readings, own pace, no timer; expression matches meaning (device ok) | scope-remainder of attested `ccss-ela.2.RF.4` (see its scope_conflict flag); no timed pressure |
 | `2.RL.1` | RL.2.1 | 2 | 1.RL.1 | why/how questions with cited detail; full wh-range | |
-| `2.RL.2` | RL.2.2 | 2 | 2.RL.1 | recounts fable/folktale; states moral, points to teaching events | true prereq attested `ccss-ela.1.RL.2` (in-graph chain used) |
+| `2.RL.2` | RL.2.2 | 2 | 2.RL.1 | recounts fable/folktale; states moral from the recounted events | true prereq attested `ccss-ela.1.RL.2` (in-graph chain used); gr-3 adds explaining HOW details convey the message |
 | `2.RL.3` | RL.2.3 | 2 | 1.RL.3 | character's response to challenge; contrasts two reactions | |
 | `2.RL.4` | RL.2.4 | 2 | 1.RL.4 | finds beat/rhyme/repetition/alliteration and what it adds; taps rhythm | |
 | `2.RL.5` | RL.2.5 | 2 | 2.RL.2 | beginning introduces / ending concludes; events on story arc | |
@@ -224,9 +235,10 @@ ids). Evidence abbreviated.
 | `2.RL.9` | RL.2.9 | 2 | 1.RL.9 | compares two versions of one tale; culture/author shapes difference | |
 | `2.RL.10` | RL.2.10 | 2 | 1.RL.10 | 2-3 band stories/poetry, help only at high end; tracks across chapters | no timed pressure |
 | `2.RI.1` | RI.2.1 | 2 | 1.RI.1 | why/how questions on info text with cited detail; full wh-range | |
+| `2.RI.2.paragraphs` | RI.2.2 | 2 | 1.RI.2 | tells/selects each paragraph's focus, one at a time; matches a fact to its paragraph | scope-remainder of attested `ccss-ela.2.RI.2` (see its scope_conflict flag) |
 | `2.RI.3` | RI.2.3 | 2 | 1.RI.3 | links each step/event to the next; shows breakage if reordered | |
 | `2.RI.4` | RI.2.4 | 2 | 1.RI.4 | subject-area word meaning unscaffolded; shows the clue | |
-| `2.RI.5` | RI.2.5 | 2 | 1.RI.5 | captions/bold/subheads/index efficiently; why feature was fastest | |
+| `2.RI.5` | RI.2.5 | 2 | 1.RI.5 | captions/bold/subheads/index efficiently; why feature took fewest steps | efficiency framed as fewest steps, not speed |
 | `2.RI.6` | RI.2.6 | 2 | 1.RI.2 | states main purpose (answer/explain/describe); backs with detail | |
 | `2.RI.7` | RI.2.7 | 2 | 1.RI.7 | what a diagram adds/clarifies; what's harder without it | |
 | `2.RI.8` | RI.2.8 | 2 | 1.RI.8 | links each reason to its specific point; how reason strengthens | |
@@ -246,8 +258,8 @@ ids). Evidence abbreviated.
 | `3.RF.3c` | RF.3.3c | 3 | 2.RF.3c | decodes 3+ syllable words; marks breaks | |
 | `3.RF.3d` | RF.3.3d | 3 | 2.RF.3f | gr-3 irregular words, in sentences | |
 | `3.RF.3` | RF.3.3 | 3 | 3b, 3c, 3d | combines strategies per word shape; shows steps | umbrella capstone |
-| `3.RF.4a` | RF.3.4a | 3 | 3.RF.3, 2.RF.4a | purpose-driven on-level reading, own pace; adjusts skim/slow | carries RF.3.4 umbrella; no timed pressure |
-| `3.RF.4b` | RF.3.4b | 3 | 3.RF.4a | prose AND poetry aloud/device, expression per form; stanza vs paragraph phrasing | new at gr-3: poetry named; no timed pressure |
+| `3.RF.4a` | RF.3.4a | 3 | 3.RF.3, 2.RF.4a | purpose-driven on-level reading, own pace; adjusts skim/slow | lists RF.3.4 umbrella (with 3.RF.4b); no timed pressure |
+| `3.RF.4b` | RF.3.4b | 3 | 3.RF.4a | prose AND poetry aloud/device, expression per form; stanza vs paragraph phrasing | also lists RF.3.4 umbrella (its accuracy/fluency evidence); new at gr-3: poetry named; no timed pressure |
 | `3.RF.4c` | RF.3.4c | 3 | 2.RF.4c | repairs word AND meaning; restates corrected understanding | |
 | `3.RL.1` | RL.3.1 | 3 | 2.RL.1 | answers with explicit text reference (quote/point); checkable questions | new at gr-3: explicit textual basis |
 | `3.RL.3` | RL.3.3 | 3 | 2.RL.3 | traits/motivations/feelings; action → next event | |
@@ -283,6 +295,24 @@ ids). Evidence abbreviated.
   sentence-context clues only; the L.2.4 umbrella's "choosing flexibly
   from an array of strategies" remainder lives in the draft
   `ccss-ela.2.L.4.strategies`, and both list `u.reading.ccss.l-2-4`.
+- **scope_conflict** (`ccss-ela.2.RI.2`): attested description is the
+  whole text's main topic only ("what an informational text is mostly
+  about"); RI.2.2's focus-of-specific-paragraphs half lives in the
+  draft `ccss-ela.2.RI.2.paragraphs`, and both list
+  `u.reading.ccss.ri-2-2`. The completion's earlier paragraph-focus
+  evidence statement was trimmed back to main-topic scope.
+- **scope_conflict** (`ccss-ela.2.RF.4`): attested description is
+  reading aloud smoothly in support of comprehension; RF.2.4b's
+  expression and successive-readings protocol lives in the draft
+  `ccss-ela.2.RF.4.expression`, and both list
+  `u.reading.ccss.rf-2-4b`. The completion's earlier
+  "improving across successive readings" evidence was trimmed back to
+  the attested scope.
+- **Grade-over-grade differentiation** (`2.RL.2` vs attested `3.RL.2`):
+  grade 2 now stops at stating the moral from the recounted events;
+  grade 3's completion names the increment (explaining HOW key details
+  convey the message, plus myths). SME to confirm the rung reads as a
+  real step.
 - **graph_local_entry_point**: `ccss-ela.2.RI.2` and `ccss-ela.2.L.4`
   (attested, empty prerequisites) are marked entry points; their true
   prerequisites are grade-1 skills in `k12w1-reading-k-8`, which
@@ -311,9 +341,10 @@ skills completed (annotation fields only; 1 with a parent extension),
 skills), and 60 new draft skills (one scope-remainder variant).
 Umbrella entries carried by related skills: RF.4.3a/RF.5.3a each carry
 their grade's phonics umbrella (the single letter IS the umbrella's
-content), RF.4.4a/RF.5.4a carry the fluency umbrellas, the attested
-`ccss-ela.5.L.5` carries L.5.5a, and `ccss-ela.5.L.5c` carries the
-L.5.5 umbrella's word-relationships remainder.
+content), the RF.4.4 and RF.5.4 fluency umbrellas are each listed by
+both their 4a and 4b skills (4b holds the accuracy/fluency evidence),
+the attested `ccss-ela.5.L.5` carries L.5.5a, and `ccss-ela.5.L.5c`
+carries the L.5.5 umbrella's word-relationships remainder.
 
 ### Parent-standard decisions (manifest `parentStandardSkillIds` rows)
 
@@ -328,17 +359,17 @@ L.5.5 umbrella's word-relationships remainder.
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
 | `ccss-ela.4.RL.3` | `u.reading.ccss.rl-4-3` | 4.RL.3 | 4 | literature | 3.RL.2 | in-depth character/setting/event via thoughts/words/actions; picks most revealing details | |
-| `ccss-ela.4.RI.2` | `u.reading.ccss.ri-4-2` | 4.RI.2 | 4 | informational-text | 2.RI.2 | main idea + how each key detail supports it | **scope_conflict**: entry's "summarize the text" remainder is draft `ccss-ela.4.RI.2.summary` |
+| `ccss-ela.4.RI.2` | `u.reading.ccss.ri-4-2` | 4.RI.2 | 4 | informational-text | 2.RI.2 | infers a main idea no single sentence announces; justifies it with details from different sections | **scope_conflict**: entry's "summarize the text" remainder is draft `ccss-ela.4.RI.2.summary`; evidence reworded to name the gr-4 increment over draft `3.RI.2` (implicit main idea, cross-section details) |
 | `ccss-ela.5.RL.6` | `u.reading.ccss.rl-5-6` | 5.RL.6 | 5 | literature | 4.RL.3 | narrator's POV shapes event description; re-tells scene from other POV | |
-| `ccss-ela.5.L.5` | `u.reading.ccss.l-5-5`, `l-5-5a` | 5.L.5 | 5 | vocabulary | 2.L.4 | interprets similes/metaphors/idioms in context | parent extension covers 5a; **scope_conflict**: umbrella's word-relationships remainder carried by draft `ccss-ela.5.L.5c` |
+| `ccss-ela.5.L.5` | `u.reading.ccss.l-5-5`, `l-5-5a` | 5.L.5 | 5 | vocabulary | 2.L.4 | restates a simile/metaphor in plain words, naming the compared things; decodes an idiom from surrounding sentences | parent extension covers 5a; **scope_conflict**: umbrella's word-relationships remainder carried by draft `ccss-ela.5.L.5c`; evidence rewritten item-level (was near-verbatim L.5.5a) |
 
 ### New draft skills — grades 4-5 (expansion graph `k12w1-reading-k-8`)
 
 | skill id | code | grade | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|
 | `4.RF.3a` | RF.4.3a | 4 | 3.RF.3 | multisyllabic words in/out of context via letter-sound + syllabication + morphology | carries RF.4.3 umbrella (3a is its only letter) |
-| `4.RF.4a` | RF.4.4a | 4 | 3.RF.4a, 4.RF.3a | genre-varied purposeful reading, own pace; approach changes by purpose | carries RF.4.4 umbrella; no timed pressure |
-| `4.RF.4b` | RF.4.4b | 4 | 3.RF.4b | meaningful stress/tone (device ok), own pace, successive readings | new at gr-4: stress carries meaning; no timed pressure |
+| `4.RF.4a` | RF.4.4a | 4 | 3.RF.4a, 4.RF.3a | genre-varied purposeful reading, own pace; approach changes by purpose | lists RF.4.4 umbrella (with 4.RF.4b); no timed pressure |
+| `4.RF.4b` | RF.4.4b | 4 | 3.RF.4b | meaningful stress/tone (device ok), own pace, successive readings | also lists RF.4.4 umbrella (its accuracy/fluency evidence); new at gr-4: stress carries meaning; no timed pressure |
 | `4.RF.4c` | RF.4.4c | 4 | 3.RF.4c | paragraph-level context check; traces back late-breaking misreads | |
 | `4.RL.1` | RL.4.1 | 4 | 3.RL.1 | cites details for explicit claims AND inferences | new at gr-4: inference |
 | `4.RL.2` | RL.4.2 | 4 | 2.RL.2, 4.RL.1 | theme from details; neutral ordered summary | true prereq attested `3.RL.2` (in-graph chain used) |
@@ -368,8 +399,8 @@ L.5.5 umbrella's word-relationships remainder.
 | `4.L.5` | L.4.5 | 4 | 5a, 5b, 5c | figurative + relationships + nuances handled together in one passage | |
 | `4.L.6` | L.4.6 | 4 | 3.L.6 | precise action/emotion words (quizzed/whined); topic-basic terms | |
 | `5.RF.3a` | RF.5.3a | 5 | 4.RF.3a | stacked-morpheme academic words in/out of context | carries RF.5.3 umbrella; new at gr-5: denser academic morphology |
-| `5.RF.4a` | RF.5.4a | 5 | 4.RF.4a, 5.RF.3a | self-directed purpose/strategy across full chapter/article | carries RF.5.4 umbrella; no timed pressure |
-| `5.RF.4b` | RF.5.4b | 5 | 4.RF.4b | genre-fitted delivery (poem vs dialogue) in one session | no timed pressure |
+| `5.RF.4a` | RF.5.4a | 5 | 4.RF.4a, 5.RF.3a | self-directed purpose/strategy across full chapter/article | lists RF.5.4 umbrella (with 5.RF.4b); no timed pressure |
+| `5.RF.4b` | RF.5.4b | 5 | 4.RF.4b | genre-fitted delivery (poem vs dialogue) in one session | also lists RF.5.4 umbrella (its accuracy/fluency evidence); no timed pressure |
 | `5.RF.4c` | RF.5.4c | 5 | 4.RF.4c | repairs in technical-vocabulary texts; flags exact slip point | |
 | `5.RL.1` | RL.5.1 | 5 | 4.RL.1 | exact quotations for explicit content and inferences | new at gr-5: verbatim quoting |
 | `5.RL.2` | RL.5.2 | 5 | 4.RL.2 | theme via character responses/speaker reflection; arc-preserving summary | |
@@ -414,22 +445,31 @@ L.5.5 umbrella's word-relationships remainder.
 - RF.4.3a vs RF.5.3a share official text; the grade-5 skill is scoped
   to denser academic morphology (stacked affixes, discipline terms) so
   the two are not duplicates — SME to confirm the split reads cleanly.
+- **Ladder differentiation** (draft `3.RI.2` vs attested `4.RI.2`):
+  after the summarize split, the two rungs nearly restated each other;
+  the grade-4 completion's evidence now names what is new at grade 4
+  (inferring a main idea no sentence states, justifying it with
+  details drawn from different sections). SME to confirm the step.
+- **Evidence specificity pass**: `5.RL.2` and `5.RL.7` evidence
+  statements were rewritten as item-level behaviors (they previously
+  tracked the standards' own sentences closely).
 
 ## Grades 6-8
 
 Scope: the 87 reading universe entries with grade 6, 7, or 8. 5 existing
 skills completed (annotation fields only), no parent-standard rows, and
-82 new draft skills — one per remaining entry (no umbrella folding was
-needed: middle-school L.x.4/L.x.5 umbrellas are authored as capstone
-skills over their lettered strategies, as in grades 3-5).
+83 new draft skills — one per remaining entry plus the scope-remainder
+variant `6.RL.4.meaning` (no umbrella folding was needed: middle-school
+L.x.4/L.x.5 umbrellas are authored as capstone skills over their
+lettered strategies, as in grades 3-5).
 
 ### Skills completed in existing (attested) graphs — annotation fields only
 
 | skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
 |---|---|---|---|---|---|---|---|
-| `ccss-ela.6.RL.4` | `u.reading.ccss.rl-6-4` | 6.RL.4 | 6 | literature | 5.L.5 | works out figurative/loaded phrase, explains effect on meaning/tone; neutral-synonym contrast | |
+| `ccss-ela.6.RL.4` | `u.reading.ccss.rl-6-4` | 6.RL.4 | 6 | literature | 5.L.5 | explains how word choices build a scene's mood, citing the words; neutral-synonym contrast | **scope_conflict**: standard's determine-figurative/connotative-meaning half is draft `ccss-ela.6.RL.4.meaning`; completion evidence trimmed to the attested word-choice-shapes-mood scope |
 | `ccss-ela.6.RI.6` | `u.reading.ccss.ri-6-6` | 6.RI.6 | 6 | informational-text | 4.RI.2 | author's POV/purpose; how conveyed via word choice/selection/framing | |
-| `ccss-ela.7.RI.8` | `u.reading.ccss.ri-7-8` | 7.RI.8 | 7 | informational-text | 6.RI.6 | maps claims to reasons/evidence; assesses soundness, relevance, sufficiency | |
+| `ccss-ela.7.RI.8` | `u.reading.ccss.ri-7-8` | 7.RI.8 | 7 | informational-text | 6.RI.6 | builds claim→reason/evidence map, marks bare claims; judges one claim's support, names weakest link | evidence rewritten item-level |
 | `ccss-ela.8.RL.5` | `u.reading.ccss.rl-8-5` | 8.RL.5 | 8 | literature | 6.RL.4 | compares structures of 2+ texts; how differing structure shapes meaning/style | |
 | `ccss-ela.8.RI.9` | `u.reading.ccss.ri-8-9` | 8.RI.9 | 8 | informational-text | 7.RI.8 | conflicting-information case; fact vs interpretation disagreements located | |
 
@@ -443,6 +483,7 @@ subDomain per the manifest row. Prerequisites and evidence abbreviated.
 | `6.RL.1` | RL.6.1 | 6 | 5.RL.1 | evidence supports ANALYSIS, explicit and inferential | |
 | `6.RL.2` | RL.6.2 | 6 | 5.RL.2 | details convey theme; opinion-free summary | |
 | `6.RL.3` | RL.6.3 | 6 | 5.RL.3 | episode-by-episode plot; character change toward resolution | |
+| `6.RL.4.meaning` | RL.6.4 | 6 | 5.RL.4 | works out figurative/loaded phrase's in-passage meaning with the settling clue; dictionary sense vs passage shade | scope-remainder of attested `ccss-ela.6.RL.4` (see its scope_conflict flag) |
 | `6.RL.5` | RL.6.5 | 6 | 5.RL.5 | one sentence/scene/stanza in overall structure; its contribution | |
 | `6.RL.6` | RL.6.6 | 6 | 4.RL.6 | HOW author develops narrator's POV, techniques cited | true prereq attested `5.RL.6` (in-graph chain used) |
 | `6.RL.7` | RL.6.7 | 6 | 5.RL.7 | reading experience vs audio/video/live; imagined vs chosen | |
@@ -531,12 +572,19 @@ subDomain per the manifest row. Prerequisites and evidence abbreviated.
   `6.RI.6`), `8.RI.8`→`6.RI.8` (attested `7.RI.8`). Each in-graph chain
   is honest but skips the attested skill a learner would normally pass
   through; noted for a future cross-graph edge mechanism.
-- **`ccss-ela.6.RL.4` completion scope**: the attested description is
-  word-choice-shapes-mood; the entry also asks for determining
-  figurative/connotative meanings. The completion treats working out
-  the loaded phrase's meaning as the first step of explaining its
-  effect (one lesson); an SME preferring a split should request a
-  scope-remainder skill.
+- **scope_conflict** (`ccss-ela.6.RL.4`): the attested description is
+  word-choice-shapes-mood only; RL.6.4's
+  determine-figurative/connotative-meaning half lives in the draft
+  `ccss-ela.6.RL.4.meaning`, and both list `u.reading.ccss.rl-6-4`.
+  The completion's earlier "works out what the phrase means" evidence
+  was trimmed back to the attested scope.
+- **Evidence specificity pass (grades 5-8)**: evidence statements for
+  `6.RI.2`, `6.RI.3`, `6.RI.7`, `7.RI.9`, `8.RI.7`, `8.RL.2`, and
+  `6/7/8.L.6` (and the completions `7.RI.8` and `5.L.5`) were
+  rewritten as item-level behaviors — what the learner does, with
+  what, to what standard — after review found them tracking the
+  standards' own sentences nearly verbatim. SME to spot-check the
+  rewrites against the official codes.
 - **RL.7.10 universe wording**: the CCSS source text printed for
   RL.7.10 says "literary nonfiction" (a known anomaly of the published
   standard's text); the skill is authored for literature per the RL

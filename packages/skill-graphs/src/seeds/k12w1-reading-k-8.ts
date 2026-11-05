@@ -729,7 +729,7 @@ export const k12w1ReadingK8: SkillGraph = {
     {
       id: "ccss-ela.1.RF.2b",
       title: "Blend sounds into a whole word",
-      description: "I can put single sounds together to make a word out loud, even when two consonants come together.",
+      description: "I can put single sounds together and show the whole word they make, even when two consonants come together.",
       subject: "ela",
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "RF.1.2b" }],
@@ -882,9 +882,10 @@ export const k12w1ReadingK8: SkillGraph = {
       ],
     },
 
-    // Fluency. Reading on-level text with purpose and understanding
-    // (RF.1.4a) is how the grade-1 fluency umbrella (RF.1.4) is
-    // realized, so that skill carries both entries.
+    // Fluency. The grade-1 fluency umbrella (RF.1.4) is listed by both
+    // RF.1.4a (purpose and understanding) and RF.1.4b, whose
+    // accuracy-and-smoothness evidence carries the umbrella's
+    // distinctive accuracy/fluency claim.
     {
       id: "ccss-ela.1.RF.4a",
       title: "Read a grade 1 book and get it",
@@ -903,13 +904,13 @@ export const k12w1ReadingK8: SkillGraph = {
     {
       id: "ccss-ela.1.RF.4b",
       title: "Practice makes smooth reading",
-      description: "I can reread a grade 1 text until it comes out accurate and sounds like talking.",
+      description: "I can practice a grade 1 text until my reading, by voice or device, comes out accurate and smooth.",
       subject: "ela",
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "RF.1.4b" }],
       prerequisites: ["ccss-ela.1.RF.4a"],
       subDomain: "fluency",
-      universeRefs: ["u.reading.ccss.rf-1-4b"],
+      universeRefs: ["u.reading.ccss.rf-1-4", "u.reading.ccss.rf-1-4b"],
       evidenceStatements: [
         "Across repeated readings of the same on-level text, reads with fewer errors and smoother phrasing, at the learner's own pace, aloud or with a speech device",
         "Reads a practiced sentence with expression that matches its meaning, such as excitement for an exclamation",
@@ -1498,6 +1499,26 @@ export const k12w1ReadingK8: SkillGraph = {
         "Rereads a sentence when meaning breaks down and shows the repaired understanding",
       ],
     },
+    // Scope-remainder of the attested ccss-ela.2.RF.4 (in ccss-ela-1-8):
+    // that description is smooth reading in support of comprehension, so
+    // RF.2.4b's expression and successive-readings protocol lives here;
+    // both skills list u.reading.ccss.rf-2-4b (scope_conflict in the SME
+    // sheet).
+    {
+      id: "ccss-ela.2.RF.4.expression",
+      title: "Reread until it sounds right",
+      description: "I can practice the same grade 2 text again and again until my delivery carries its feeling.",
+      subject: "ela",
+      gradeBand: "2",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "RF.2.4b" }],
+      prerequisites: ["ccss-ela.1.RF.4b"],
+      subDomain: "fluency",
+      universeRefs: ["u.reading.ccss.rf-2-4b"],
+      evidenceStatements: [
+        "Across successive readings of one grade-2 text, drops errors and settles into phrasing that fits the sentences, at the learner's own pace with no timer",
+        "Delivers a practiced passage aloud or with a speech device with expression that matches its meaning, such as a question sounding like a question",
+      ],
+    },
 
     // Reading literature
     {
@@ -1527,7 +1548,7 @@ export const k12w1ReadingK8: SkillGraph = {
       universeRefs: ["u.reading.ccss.rl-2-2"],
       evidenceStatements: [
         "Recounts a fable or folktale in order, by telling, signing, or sequencing cards, keeping the details that matter to its lesson",
-        "States or selects the story's central message, lesson, or moral and points to the events that teach it",
+        "States or selects the story's central message, lesson, or moral from the recounted events",
       ],
     },
     {
@@ -1652,6 +1673,25 @@ export const k12w1ReadingK8: SkillGraph = {
         "Answers the full question range, who, what, where, when, why, how, about a grade-2 information text",
       ],
     },
+    // Scope-remainder of the attested ccss-ela.2.RI.2 (in ccss-ela-1-8):
+    // that description stops at the whole text's main topic, so RI.2.2's
+    // paragraph-focus half lives here; both skills list
+    // u.reading.ccss.ri-2-2 (scope_conflict in the SME sheet).
+    {
+      id: "ccss-ela.2.RI.2.paragraphs",
+      title: "What each paragraph is about",
+      description: "I can zoom in on one paragraph of a fact text and name the focus of that paragraph alone.",
+      subject: "ela",
+      gradeBand: "2",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "RI.2.2" }],
+      prerequisites: ["ccss-ela.1.RI.2"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-2-2"],
+      evidenceStatements: [
+        "Tells, signs, or selects the focus of each specific paragraph in a multi-paragraph grade-2 text, one paragraph at a time",
+        "Shown a fact from the text, points to the paragraph whose focus it belongs to",
+      ],
+    },
     {
       id: "ccss-ela.2.RI.3",
       title: "Follow the chain in a fact text",
@@ -1685,7 +1725,7 @@ export const k12w1ReadingK8: SkillGraph = {
     {
       id: "ccss-ela.2.RI.5",
       title: "Find facts fast with text features",
-      description: "I can use captions, bold print, subheadings, and indexes to get to the fact I need quickly.",
+      description: "I can use captions, bold print, subheadings, and indexes to reach the fact I need in the fewest steps.",
       subject: "ela",
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "RI.2.5" }],
@@ -1694,7 +1734,7 @@ export const k12w1ReadingK8: SkillGraph = {
       universeRefs: ["u.reading.ccss.ri-2-5"],
       evidenceStatements: [
         "Locates a requested fact efficiently by choosing among captions, bold print, subheadings, glossaries, indexes, menus, or icons",
-        "Explains or shows why the chosen feature was the fastest route to that fact",
+        "Explains or shows why the chosen feature led to that fact with the fewest steps",
       ],
     },
     {
@@ -2000,8 +2040,10 @@ export const k12w1ReadingK8: SkillGraph = {
       ],
     },
 
-    // Fluency. Purposeful comprehension (RF.3.4a) realizes the grade-3
-    // fluency umbrella (RF.3.4), so that skill carries both entries.
+    // Fluency. The grade-3 fluency umbrella (RF.3.4) is listed by both
+    // RF.3.4a (purposeful comprehension) and RF.3.4b, whose
+    // accuracy-and-expression evidence carries the umbrella's
+    // distinctive accuracy/fluency claim.
     {
       id: "ccss-ela.3.RF.4a",
       title: "Read grade 3 texts with a plan",
@@ -2026,7 +2068,7 @@ export const k12w1ReadingK8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "RF.3.4b" }],
       prerequisites: ["ccss-ela.3.RF.4a"],
       subDomain: "fluency",
-      universeRefs: ["u.reading.ccss.rf-3-4b"],
+      universeRefs: ["u.reading.ccss.rf-3-4", "u.reading.ccss.rf-3-4b"],
       evidenceStatements: [
         "Reads grade-3 prose and poetry aloud or with a speech device with accuracy and expression, at the learner's own pace, improving across successive readings",
         "Uses punctuation and line breaks to shape phrasing, pausing at a stanza differently than at a paragraph",
@@ -2483,7 +2525,9 @@ export const k12w1ReadingK8: SkillGraph = {
       ],
     },
 
-    // Fluency (RF.4.4a carries the grade-4 umbrella).
+    // Fluency. The grade-4 umbrella (RF.4.4) is listed by both RF.4.4a
+    // (purposeful reading) and RF.4.4b, whose accuracy-and-stress
+    // evidence carries the umbrella's accuracy/fluency claim.
     {
       id: "ccss-ela.4.RF.4a",
       title: "Choose how you read grade 4 texts",
@@ -2508,7 +2552,7 @@ export const k12w1ReadingK8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "RF.4.4b" }],
       prerequisites: ["ccss-ela.3.RF.4b"],
       subDomain: "fluency",
-      universeRefs: ["u.reading.ccss.rf-4-4b"],
+      universeRefs: ["u.reading.ccss.rf-4-4", "u.reading.ccss.rf-4-4b"],
       evidenceStatements: [
         "Reads grade-4 prose and poetry aloud or with a speech device with accuracy and meaningful stress, at the learner's own pace, improving across successive readings",
         "Emphasizes the words that carry a sentence's point, so a listener can tell what the sentence is really saying",
@@ -2963,7 +3007,10 @@ export const k12w1ReadingK8: SkillGraph = {
       ],
     },
 
-    // Fluency (RF.5.4a carries the grade-5 umbrella).
+    // Fluency. The grade-5 umbrella (RF.5.4) is listed by both RF.5.4a
+    // (self-directed purposeful reading) and RF.5.4b, whose
+    // accuracy-and-expression evidence carries the umbrella's
+    // accuracy/fluency claim.
     {
       id: "ccss-ela.5.RF.4a",
       title: "Grade 5 texts, read your way",
@@ -2988,7 +3035,7 @@ export const k12w1ReadingK8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "RF.5.4b" }],
       prerequisites: ["ccss-ela.4.RF.4b"],
       subDomain: "fluency",
-      universeRefs: ["u.reading.ccss.rf-5-4b"],
+      universeRefs: ["u.reading.ccss.rf-5-4", "u.reading.ccss.rf-5-4b"],
       evidenceStatements: [
         "Reads grade-5 prose and poetry aloud or with a speech device accurately and expressively, at the learner's own pace, improving across successive readings",
         "Adapts delivery to the form, honoring a poem's line breaks and a narrative's dialogue in the same session",
@@ -3037,8 +3084,8 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "literature",
       universeRefs: ["u.reading.ccss.rl-5-2"],
       evidenceStatements: [
-        "Determines a theme by analyzing how characters respond to challenges or how a poem's speaker reflects on the topic",
-        "Summarizes the story, drama, or poem accurately, keeping the arc that carries the theme",
+        "States or selects a theme for a grade-5 story or drama and backs it with two moments where a character's way of meeting a challenge shows that theme at work",
+        "For a poem, names what the speaker keeps circling back to and the theme that reflection reveals, then retells the work in a few sentences that keep the arc the theme rides on",
       ],
     },
     {
@@ -3097,7 +3144,7 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "literature",
       universeRefs: ["u.reading.ccss.rl-5-7"],
       evidenceStatements: [
-        "Analyzes how visual or multimedia elements contribute to a text's meaning, tone, or beauty, in a graphic novel or multimedia presentation",
+        "In a graphic novel page or multimedia poem, picks one panel, image, or sound cue and tells the specific meaning, tone, or beauty it adds that the words alone do not carry",
         "Compares the same passage with and without its visual or audio layer and names what the layer adds",
       ],
     },
@@ -3443,6 +3490,26 @@ export const k12w1ReadingK8: SkillGraph = {
         "Explains how a character responds or changes as the plot moves toward resolution, citing turning points",
       ],
     },
+    // Scope-remainder of the attested ccss-ela.6.RL.4 (in ccss-ela-1-8):
+    // that description is word-choice-shapes-mood, so RL.6.4's
+    // determine-figurative/connotative-meaning half lives here; both
+    // skills list u.reading.ccss.rl-6-4 (scope_conflict in the SME
+    // sheet).
+    {
+      id: "ccss-ela.6.RL.4.meaning",
+      title: "Crack the loaded phrase",
+      description: "I can puzzle out the meaning a figurative or connotation-heavy phrase takes on inside a story or poem.",
+      subject: "ela",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "RL.6.4" }],
+      prerequisites: ["ccss-ela.5.RL.4"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-6-4"],
+      evidenceStatements: [
+        "Given a grade-6 story or poem with a figurative or connotation-loaded word or phrase, tells or selects the meaning it carries there and shows the context clue that settles it",
+        "Separates a word's plain dictionary sense from the shade it takes on in the passage, stating both",
+      ],
+    },
     {
       id: "ccss-ela.6.RL.5",
       title: "One piece, whole structure",
@@ -3546,8 +3613,8 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "informational-text",
       universeRefs: ["u.reading.ccss.ri-6-2"],
       evidenceStatements: [
-        "Determines a central idea of a text and explains how it is conveyed through particular details",
-        "Provides a summary of the text distinct from personal opinions or judgments",
+        "After reading a grade-6 article, writes or selects a one-sentence central idea and marks the two or three details in the text that carry it",
+        "Drafts a short summary a classmate could check against the text, then strikes any sentence that voices the reader's own view instead of the text's content",
       ],
     },
     {
@@ -3561,8 +3628,8 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "informational-text",
       universeRefs: ["u.reading.ccss.ri-6-3"],
       evidenceStatements: [
-        "Analyzes in detail how a key individual, event, or idea is introduced, illustrated, and elaborated in a text",
-        "Traces the elaboration devices used, examples, anecdotes, data, and what each adds",
+        "Finds the passage where a grade-6 text first brings in a key person, event, or idea, then labels each later passage that fills it out with an example, anecdote, or data point",
+        "Explains, for two of those later passages, what new understanding each adds that the introduction alone did not give",
       ],
     },
     {
@@ -3606,7 +3673,7 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "informational-text",
       universeRefs: ["u.reading.ccss.ri-6-7"],
       evidenceStatements: [
-        "Integrates information presented in different media or formats, visual, quantitative, and verbal, into a coherent understanding of a topic",
+        "Given an article plus a chart, map, or video on the same topic, answers a question no single format answers alone and shows which part of the answer came from which format",
         "Identifies what each format contributed that the others did not",
       ],
     },
@@ -3803,7 +3870,7 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "vocabulary",
       universeRefs: ["u.reading.ccss.l-6-6"],
       evidenceStatements: [
-        "Acquires and uses grade-appropriate general academic and domain-specific words accurately in any output mode",
+        "Uses a newly met grade-6 academic or subject-area term correctly in their own sentence, sign, or device output about the text that introduced it",
         "Flags a word important to comprehension or expression and gathers its meaning, use, and relatives deliberately",
       ],
     },
@@ -4063,8 +4130,8 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "informational-text",
       universeRefs: ["u.reading.ccss.ri-7-9"],
       evidenceStatements: [
-        "Analyzes how two or more authors writing about the same topic shape their presentations of key information",
-        "Identifies where the authors emphasize different evidence or advance different interpretations of the same facts",
+        "Reading two grade-7 texts on one topic, lists the evidence each author leans on and marks a fact one author stresses that the other downplays or leaves out",
+        "Points to a fact both authors use and explains how each author's reading of it pushes the audience a different way",
       ],
     },
     {
@@ -4230,7 +4297,7 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "vocabulary",
       universeRefs: ["u.reading.ccss.l-7-6"],
       evidenceStatements: [
-        "Acquires and uses grade-appropriate general academic and domain-specific words accurately in any output mode",
+        "Swaps a vague word in their own writing or speech for the exact grade-7 academic or discipline term the context calls for, and the replacement fits",
         "Identifies the hinge word of a passage, gathers its full meaning, and uses it precisely afterward",
       ],
     },
@@ -4263,8 +4330,8 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "literature",
       universeRefs: ["u.reading.ccss.rl-8-2"],
       evidenceStatements: [
-        "Determines a theme or central idea and analyzes its development, including its relationship to characters, setting, and plot",
-        "Provides an objective summary in which the theme's dependence on those elements is visible",
+        "States a theme of a grade-8 story and traces, turning point by turning point, how changes in character, setting, or plot push that theme forward",
+        "Writes a summary that sticks to what happens and keeps the theme's key turning points, leaving the reader's own judgments out",
       ],
     },
     {
@@ -4460,7 +4527,7 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "informational-text",
       universeRefs: ["u.reading.ccss.ri-8-7"],
       evidenceStatements: [
-        "Evaluates the advantages and disadvantages of using different mediums, print or digital text, video, multimedia, to present a particular topic or idea",
+        "For a given topic, names one thing a video or multimedia version presents better and one thing printed text handles better, tying each to a concrete feature of that medium",
         "Recommends a medium for a given topic and defends the choice with specific gains and losses",
       ],
     },
@@ -4642,7 +4709,7 @@ export const k12w1ReadingK8: SkillGraph = {
       subDomain: "vocabulary",
       universeRefs: ["u.reading.ccss.l-8-6"],
       evidenceStatements: [
-        "Acquires and uses grade-appropriate general academic and domain-specific words accurately in any output mode",
+        "Brings previously gathered grade-8 academic and subject terms into new writing or discussion correctly, without being prompted to use them",
         "Builds vocabulary knowledge proactively for words judged important to comprehension or expression, and shows the gathered knowledge in use",
       ],
     },

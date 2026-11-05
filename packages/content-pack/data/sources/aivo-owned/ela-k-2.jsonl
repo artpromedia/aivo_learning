@@ -22,7 +22,7 @@
 {"passage":"New words, including little linkers: I can use my newly learned words, and joiners like because, to connect my ideas.","aliases":["ccss.ela.1.l.6"]}
 {"passage":"What makes a sentence: I can spot where a sentence begins and ends by its capital letter and its end mark.","aliases":["ccss.ela.1.rf.1a"]}
 {"passage":"Is that vowel long or short?: I can listen to a little word and tell whether its vowel sound is the long kind or the short kind.","aliases":["ccss.ela.1.rf.2a"]}
-{"passage":"Blend sounds into a whole word: I can put single sounds together to make a word out loud, even when two consonants come together.","aliases":["ccss.ela.1.rf.2b"]}
+{"passage":"Blend sounds into a whole word: I can put single sounds together and show the whole word they make, even when two consonants come together.","aliases":["ccss.ela.1.rf.2b"]}
 {"passage":"Find each sound in any short word: I can pick out the first, middle, or last sound of any one-syllable word I hear.","aliases":["ccss.ela.1.rf.2c"]}
 {"passage":"Stretch a word into all its sounds: I can take a spoken word apart and give every single sound in it, in order.","aliases":["ccss.ela.1.rf.2d"]}
 {"passage":"Decode words with grade-1 phonics patterns: I can read words using my knowledge of letter sounds and word parts.","aliases":["ccss.ela.1.rf.3"]}
@@ -34,7 +34,7 @@
 {"passage":"Read words with endings: I can read a word even when -s, -ed, or -ing has been added to it.","aliases":["ccss.ela.1.rf.3f"]}
 {"passage":"Tricky words you just have to know: I can read grade 1 words whose spellings break the sound rules.","aliases":["ccss.ela.1.rf.3g"]}
 {"passage":"Read a grade 1 book and get it: I can read a whole grade 1 text on my own and show that I understood it.","aliases":["ccss.ela.1.rf.4a"]}
-{"passage":"Practice makes smooth reading: I can reread a grade 1 text until it comes out accurate and sounds like talking.","aliases":["ccss.ela.1.rf.4b"]}
+{"passage":"Practice makes smooth reading: I can practice a grade 1 text until my reading, by voice or device, comes out accurate and smooth.","aliases":["ccss.ela.1.rf.4b"]}
 {"passage":"Does that word make sense here?: I can catch a reading mistake because the sentence stops making sense, and go back to fix it.","aliases":["ccss.ela.1.rf.4c"]}
 {"passage":"Question a fact book on your own: I can ask and answer questions about the important facts in a text without needing a prompt.","aliases":["ccss.ela.1.ri.1"]}
 {"passage":"Grow into grade 1 fact books: I can work through grade 1 information texts, with help when they get tough.","aliases":["ccss.ela.1.ri.10"]}
@@ -73,14 +73,16 @@
 {"passage":"Almost-regular spellings: I can read words whose spelling hints at the sound in a common but not fully regular way, like head or gym.","aliases":["ccss.ela.2.rf.3e"]}
 {"passage":"Grade 2 tricky words: I can read the harder rule-breaking words that show up in grade 2 books.","aliases":["ccss.ela.2.rf.3f"]}
 {"passage":"Read with fluency to support comprehension: I can read aloud smoothly so I understand what I'm reading.","aliases":["ccss.ela.2.rf.4"]}
+{"passage":"Reread until it sounds right: I can practice the same grade 2 text again and again until my delivery carries its feeling.","aliases":["ccss.ela.2.rf.4.expression"]}
 {"passage":"Read longer texts and own them: I can read a full grade 2 text, one with several paragraphs, and show I got its meaning.","aliases":["ccss.ela.2.rf.4a"]}
 {"passage":"Monitor your reading like a habit: I can keep checking that my reading makes sense and fix slips before they trip up the meaning.","aliases":["ccss.ela.2.rf.4c"]}
 {"passage":"Ask why and how about facts: I can dig into a fact text by asking and answering why and how questions and backing answers with its details.","aliases":["ccss.ela.2.ri.1"]}
 {"passage":"Handle the grades 2-3 fact band: I can read and understand history, science, and how-to texts at the grades 2-3 level mostly on my own by year's end.","aliases":["ccss.ela.2.ri.10"]}
 {"passage":"Identify the main topic of an informational text: I can tell what an informational text is mostly about.","aliases":["ccss.ela.2.ri.2"]}
+{"passage":"What each paragraph is about: I can zoom in on one paragraph of a fact text and name the focus of that paragraph alone.","aliases":["ccss.ela.2.ri.2.paragraphs"]}
 {"passage":"Follow the chain in a fact text: I can describe how a text's chain of events, ideas, or steps links together from first to last.","aliases":["ccss.ela.2.ri.3"]}
 {"passage":"Crack subject words in context: I can work out what a word or phrase means inside a grade 2 text about science, history, or another subject.","aliases":["ccss.ela.2.ri.4"]}
-{"passage":"Find facts fast with text features: I can use captions, bold print, subheadings, and indexes to get to the fact I need quickly.","aliases":["ccss.ela.2.ri.5"]}
+{"passage":"Find facts fast with text features: I can use captions, bold print, subheadings, and indexes to reach the fact I need in the fewest steps.","aliases":["ccss.ela.2.ri.5"]}
 {"passage":"What is the author here to do?: I can name the main job of a text, what its author wants to answer, explain, or describe.","aliases":["ccss.ela.2.ri.6"]}
 {"passage":"What the diagram makes clear: I can explain how a picture like a diagram helps a text teach its idea better than words alone.","aliases":["ccss.ela.2.ri.7"]}
 {"passage":"Trace reasons to their points: I can describe how an author's reasons hold up the exact points they are meant to support.","aliases":["ccss.ela.2.ri.8"]}

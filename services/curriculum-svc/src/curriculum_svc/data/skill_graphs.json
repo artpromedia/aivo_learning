@@ -10121,7 +10121,7 @@
         "1"
       ],
       "label": "Blend sounds into a whole word",
-      "summary": "I can put single sounds together to make a word out loud, even when two consonants come together.",
+      "summary": "I can put single sounds together and show the whole word they make, even when two consonants come together.",
       "prerequisites": [
         "ccss.ela.k.rf.2c"
       ],
@@ -10292,7 +10292,7 @@
         "1"
       ],
       "label": "Practice makes smooth reading",
-      "summary": "I can reread a grade 1 text until it comes out accurate and sounds like talking.",
+      "summary": "I can practice a grade 1 text until my reading, by voice or device, comes out accurate and smooth.",
       "prerequisites": [
         "ccss.ela.1.rf.4a"
       ],
@@ -10839,6 +10839,20 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.2.RF.4)"
     },
     {
+      "id": "ccss.ela.2.rf.4.expression",
+      "subject": "reading",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Reread until it sounds right",
+      "summary": "I can practice the same grade 2 text again and again until my delivery carries its feeling.",
+      "prerequisites": [
+        "ccss.ela.1.rf.4b"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.2.RF.4.expression)"
+    },
+    {
       "id": "ccss.ela.2.rf.4a",
       "subject": "reading",
       "gradeBand": "2",
@@ -10907,6 +10921,20 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.2.RI.2)"
     },
     {
+      "id": "ccss.ela.2.ri.2.paragraphs",
+      "subject": "reading",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "What each paragraph is about",
+      "summary": "I can zoom in on one paragraph of a fact text and name the focus of that paragraph alone.",
+      "prerequisites": [
+        "ccss.ela.1.ri.2"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.2.RI.2.paragraphs)"
+    },
+    {
       "id": "ccss.ela.2.ri.3",
       "subject": "reading",
       "gradeBand": "2",
@@ -10942,7 +10970,7 @@
         "2"
       ],
       "label": "Find facts fast with text features",
-      "summary": "I can use captions, bold print, subheadings, and indexes to get to the fact I need quickly.",
+      "summary": "I can use captions, bold print, subheadings, and indexes to reach the fact I need in the fewest steps.",
       "prerequisites": [
         "ccss.ela.1.ri.5"
       ],
@@ -12914,6 +12942,20 @@
         "ccss.ela.5.l.5"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.6.RL.4)"
+    },
+    {
+      "id": "ccss.ela.6.rl.4.meaning",
+      "subject": "reading",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Crack the loaded phrase",
+      "summary": "I can puzzle out the meaning a figurative or connotation-heavy phrase takes on inside a story or poem.",
+      "prerequisites": [
+        "ccss.ela.5.rl.4"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.6.RL.4.meaning)"
     },
     {
       "id": "ccss.ela.6.rl.5",
@@ -40852,11 +40894,13 @@
         "ccss.ela.2.rf.3e",
         "ccss.ela.2.rf.3f",
         "ccss.ela.2.rf.4",
+        "ccss.ela.2.rf.4.expression",
         "ccss.ela.2.rf.4a",
         "ccss.ela.2.rf.4c",
         "ccss.ela.2.ri.1",
         "ccss.ela.2.ri.10",
         "ccss.ela.2.ri.2",
+        "ccss.ela.2.ri.2.paragraphs",
         "ccss.ela.2.ri.3",
         "ccss.ela.2.ri.4",
         "ccss.ela.2.ri.5",
@@ -40999,6 +41043,7 @@
         "ccss.ela.6.rl.2",
         "ccss.ela.6.rl.3",
         "ccss.ela.6.rl.4",
+        "ccss.ela.6.rl.4.meaning",
         "ccss.ela.6.rl.5",
         "ccss.ela.6.rl.6",
         "ccss.ela.6.rl.7",
@@ -47213,5 +47258,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-34e9ef1eaddde933"
+  "curriculumVersion": "cv-885dd3432889a2c4"
 }

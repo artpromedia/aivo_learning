@@ -13892,7 +13892,7 @@
       "subject": "reading",
       "gradeBand": "1",
       "label": "Blend sounds into a whole word",
-      "summary": "I can put single sounds together to make a word out loud, even when two consonants come together.",
+      "summary": "I can put single sounds together and show the whole word they make, even when two consonants come together.",
       "prerequisites": [
         "ccss.ela.k.rf.2c"
       ],
@@ -14198,7 +14198,7 @@
       "subject": "reading",
       "gradeBand": "1",
       "label": "Practice makes smooth reading",
-      "summary": "I can reread a grade 1 text until it comes out accurate and sounds like talking.",
+      "summary": "I can practice a grade 1 text until my reading, by voice or device, comes out accurate and smooth.",
       "prerequisites": [
         "ccss.ela.1.rf.4a"
       ],
@@ -14210,6 +14210,7 @@
       ],
       "subDomain": "fluency",
       "universeRefs": [
+        "u.reading.ccss.rf-1-4",
         "u.reading.ccss.rf-1-4b"
       ],
       "evidenceStatements": [
@@ -15175,10 +15176,35 @@
         "u.reading.ccss.rf-2-4b"
       ],
       "evidenceStatements": [
-        "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace, improving across successive readings",
+        "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace",
         "Answers comprehension questions about the passage just read, showing the smooth reading carried meaning"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.2.RF.4)"
+    },
+    {
+      "id": "ccss.ela.2.rf.4.expression",
+      "subject": "reading",
+      "gradeBand": "2",
+      "label": "Reread until it sounds right",
+      "summary": "I can practice the same grade 2 text again and again until my delivery carries its feeling.",
+      "prerequisites": [
+        "ccss.ela.1.rf.4b"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "RF.2.4b"
+        }
+      ],
+      "subDomain": "fluency",
+      "universeRefs": [
+        "u.reading.ccss.rf-2-4b"
+      ],
+      "evidenceStatements": [
+        "Across successive readings of one grade-2 text, drops errors and settles into phrasing that fits the sentences, at the learner's own pace with no timer",
+        "Delivers a practiced passage aloud or with a speech device with expression that matches its meaning, such as a question sounding like a question"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.2.RF.4.expression)"
     },
     {
       "id": "ccss.ela.2.rf.4a",
@@ -15299,10 +15325,35 @@
       ],
       "evidenceStatements": [
         "Names or selects the main topic of a multi-paragraph grade-2 text",
-        "Tells or shows what each specific paragraph within the text is about"
+        "Given the main topic and a smaller detail from the same text, picks which one the whole text is mostly about"
       ],
       "entryPoint": true,
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.2.RI.2)"
+    },
+    {
+      "id": "ccss.ela.2.ri.2.paragraphs",
+      "subject": "reading",
+      "gradeBand": "2",
+      "label": "What each paragraph is about",
+      "summary": "I can zoom in on one paragraph of a fact text and name the focus of that paragraph alone.",
+      "prerequisites": [
+        "ccss.ela.1.ri.2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "RI.2.2"
+        }
+      ],
+      "subDomain": "informational-text",
+      "universeRefs": [
+        "u.reading.ccss.ri-2-2"
+      ],
+      "evidenceStatements": [
+        "Tells, signs, or selects the focus of each specific paragraph in a multi-paragraph grade-2 text, one paragraph at a time",
+        "Shown a fact from the text, points to the paragraph whose focus it belongs to"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.2.RI.2.paragraphs)"
     },
     {
       "id": "ccss.ela.2.ri.3",
@@ -15359,7 +15410,7 @@
       "subject": "reading",
       "gradeBand": "2",
       "label": "Find facts fast with text features",
-      "summary": "I can use captions, bold print, subheadings, and indexes to get to the fact I need quickly.",
+      "summary": "I can use captions, bold print, subheadings, and indexes to reach the fact I need in the fewest steps.",
       "prerequisites": [
         "ccss.ela.1.ri.5"
       ],
@@ -15375,7 +15426,7 @@
       ],
       "evidenceStatements": [
         "Locates a requested fact efficiently by choosing among captions, bold print, subheadings, glossaries, indexes, menus, or icons",
-        "Explains or shows why the chosen feature was the fastest route to that fact"
+        "Explains or shows why the chosen feature led to that fact with the fewest steps"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.2.RI.5)"
     },
@@ -15550,7 +15601,7 @@
       ],
       "evidenceStatements": [
         "Recounts a fable or folktale in order, by telling, signing, or sequencing cards, keeping the details that matter to its lesson",
-        "States or selects the story's central message, lesson, or moral and points to the events that teach it"
+        "States or selects the story's central message, lesson, or moral from the recounted events"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.2.RL.2)"
     },
@@ -16129,6 +16180,7 @@
       ],
       "subDomain": "fluency",
       "universeRefs": [
+        "u.reading.ccss.rf-3-4",
         "u.reading.ccss.rf-3-4b"
       ],
       "evidenceStatements": [
@@ -16483,7 +16535,7 @@
       ],
       "evidenceStatements": [
         "Recounts a fable, folktale, or myth from any culture in order, by telling, signing, or sequencing",
-        "States the central message, lesson, or moral and points to the key details in the text that convey it"
+        "States the central message, lesson, or moral and explains how particular key details in the text build it, walking detail by detail"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.3.RL.2)"
     },
@@ -16937,6 +16989,7 @@
       ],
       "subDomain": "fluency",
       "universeRefs": [
+        "u.reading.ccss.rf-4-4",
         "u.reading.ccss.rf-4-4b"
       ],
       "evidenceStatements": [
@@ -17040,8 +17093,8 @@
         "u.reading.ccss.ri-4-2"
       ],
       "evidenceStatements": [
-        "Determines the main idea of a grade-4 information text, stating or selecting it",
-        "Explains how specific key details support that main idea, citing each detail"
+        "Infers and states the main idea of a grade-4 information text even when no single sentence announces it",
+        "Justifies that main idea with key details drawn from different sections of the text, telling what each detail contributes"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.4.RI.2)"
     },
@@ -17594,8 +17647,8 @@
         "u.reading.ccss.l-5-5a"
       ],
       "evidenceStatements": [
-        "Interprets figurative language, including similes and metaphors, as used in context",
-        "Explains what an idiom or figurative phrase means in the passage and what it adds there"
+        "Given a grade-5 passage containing a simile or metaphor, restates in plain words what the comparison says about its subject and names the two things being compared",
+        "Meets an idiom in a story and tells or selects what the character actually did or meant, pointing to the surrounding sentences that confirm it"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.5.L.5)"
     },
@@ -17745,6 +17798,7 @@
       ],
       "subDomain": "fluency",
       "universeRefs": [
+        "u.reading.ccss.rf-5-4",
         "u.reading.ccss.rf-5-4b"
       ],
       "evidenceStatements": [
@@ -18098,8 +18152,8 @@
         "u.reading.ccss.rl-5-2"
       ],
       "evidenceStatements": [
-        "Determines a theme by analyzing how characters respond to challenges or how a poem's speaker reflects on the topic",
-        "Summarizes the story, drama, or poem accurately, keeping the arc that carries the theme"
+        "States or selects a theme for a grade-5 story or drama and backs it with two moments where a character's way of meeting a challenge shows that theme at work",
+        "For a poem, names what the speaker keeps circling back to and the theme that reflection reveals, then retells the work in a few sentences that keep the arc the theme rides on"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.5.RL.2)"
     },
@@ -18223,7 +18277,7 @@
         "u.reading.ccss.rl-5-7"
       ],
       "evidenceStatements": [
-        "Analyzes how visual or multimedia elements contribute to a text's meaning, tone, or beauty, in a graphic novel or multimedia presentation",
+        "In a graphic novel page or multimedia poem, picks one panel, image, or sound cue and tells the specific meaning, tone, or beauty it adds that the words alone do not carry",
         "Compares the same passage with and without its visual or audio layer and names what the layer adds"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.5.RL.7)"
@@ -18502,7 +18556,7 @@
         "u.reading.ccss.l-6-6"
       ],
       "evidenceStatements": [
-        "Acquires and uses grade-appropriate general academic and domain-specific words accurately in any output mode",
+        "Uses a newly met grade-6 academic or subject-area term correctly in their own sentence, sign, or device output about the text that introduced it",
         "Flags a word important to comprehension or expression and gathers its meaning, use, and relatives deliberately"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.6.L.6)"
@@ -18577,8 +18631,8 @@
         "u.reading.ccss.ri-6-2"
       ],
       "evidenceStatements": [
-        "Determines a central idea of a text and explains how it is conveyed through particular details",
-        "Provides a summary of the text distinct from personal opinions or judgments"
+        "After reading a grade-6 article, writes or selects a one-sentence central idea and marks the two or three details in the text that carry it",
+        "Drafts a short summary a classmate could check against the text, then strikes any sentence that voices the reader's own view instead of the text's content"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.6.RI.2)"
     },
@@ -18602,8 +18656,8 @@
         "u.reading.ccss.ri-6-3"
       ],
       "evidenceStatements": [
-        "Analyzes in detail how a key individual, event, or idea is introduced, illustrated, and elaborated in a text",
-        "Traces the elaboration devices used, examples, anecdotes, data, and what each adds"
+        "Finds the passage where a grade-6 text first brings in a key person, event, or idea, then labels each later passage that fills it out with an example, anecdote, or data point",
+        "Explains, for two of those later passages, what new understanding each adds that the introduction alone did not give"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.6.RI.3)"
     },
@@ -18702,7 +18756,7 @@
         "u.reading.ccss.ri-6-7"
       ],
       "evidenceStatements": [
-        "Integrates information presented in different media or formats, visual, quantitative, and verbal, into a coherent understanding of a topic",
+        "Given an article plus a chart, map, or video on the same topic, answers a question no single format answers alone and shows which part of the answer came from which format",
         "Identifies what each format contributed that the others did not"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.6.RI.7)"
@@ -18877,10 +18931,35 @@
         "u.reading.ccss.rl-6-4"
       ],
       "evidenceStatements": [
-        "Works out what a figurative or connotation-loaded word or phrase means in the passage, then explains how that choice shapes the meaning or tone",
+        "Explains how an author's specific word choices build the mood of a scene, poem, or passage, citing the words that do the work",
         "Contrasts the author's word with a neutral synonym and tells what the original choice adds to the mood"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.6.RL.4)"
+    },
+    {
+      "id": "ccss.ela.6.rl.4.meaning",
+      "subject": "reading",
+      "gradeBand": "6",
+      "label": "Crack the loaded phrase",
+      "summary": "I can puzzle out the meaning a figurative or connotation-heavy phrase takes on inside a story or poem.",
+      "prerequisites": [
+        "ccss.ela.5.rl.4"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "RL.6.4"
+        }
+      ],
+      "subDomain": "literature",
+      "universeRefs": [
+        "u.reading.ccss.rl-6-4"
+      ],
+      "evidenceStatements": [
+        "Given a grade-6 story or poem with a figurative or connotation-loaded word or phrase, tells or selects the meaning it carries there and shows the context clue that settles it",
+        "Separates a word's plain dictionary sense from the shade it takes on in the passage, stating both"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.6.RL.4.meaning)"
     },
     {
       "id": "ccss.ela.6.rl.5",
@@ -19230,7 +19309,7 @@
         "u.reading.ccss.l-7-6"
       ],
       "evidenceStatements": [
-        "Acquires and uses grade-appropriate general academic and domain-specific words accurately in any output mode",
+        "Swaps a vague word in their own writing or speech for the exact grade-7 academic or discipline term the context calls for, and the replacement fits",
         "Identifies the hinge word of a passage, gathers its full meaning, and uses it precisely afterward"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.7.L.6)"
@@ -19455,8 +19534,8 @@
         "u.reading.ccss.ri-7-8"
       ],
       "evidenceStatements": [
-        "Traces the argument and specific claims of a grade-7 text, mapping claims to their reasons and evidence",
-        "Assesses whether the reasoning is sound and the evidence relevant and sufficient, flagging the weakest link"
+        "Given a grade-7 argument text, builds a map or list that pairs each claim with the sentences giving its reasons and evidence, marking any claim left bare",
+        "Picks one claim and judges its support, saying whether the reason actually connects to it and whether the evidence is enough, then names the weakest link in the chain"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA, Grades 1–8 (2010) (seed ccss-ela-1-8, original id ccss-ela.7.RI.8)"
     },
@@ -19480,8 +19559,8 @@
         "u.reading.ccss.ri-7-9"
       ],
       "evidenceStatements": [
-        "Analyzes how two or more authors writing about the same topic shape their presentations of key information",
-        "Identifies where the authors emphasize different evidence or advance different interpretations of the same facts"
+        "Reading two grade-7 texts on one topic, lists the evidence each author leans on and marks a fact one author stresses that the other downplays or leaves out",
+        "Points to a fact both authors use and explains how each author's reading of it pushes the audience a different way"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.7.RI.9)"
     },
@@ -19975,7 +20054,7 @@
         "u.reading.ccss.l-8-6"
       ],
       "evidenceStatements": [
-        "Acquires and uses grade-appropriate general academic and domain-specific words accurately in any output mode",
+        "Brings previously gathered grade-8 academic and subject terms into new writing or discussion correctly, without being prompted to use them",
         "Builds vocabulary knowledge proactively for words judged important to comprehension or expression, and shows the gathered knowledge in use"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.8.L.6)"
@@ -20175,7 +20254,7 @@
         "u.reading.ccss.ri-8-7"
       ],
       "evidenceStatements": [
-        "Evaluates the advantages and disadvantages of using different mediums, print or digital text, video, multimedia, to present a particular topic or idea",
+        "For a given topic, names one thing a video or multimedia version presents better and one thing printed text handles better, tying each to a concrete feature of that medium",
         "Recommends a medium for a given topic and defends the choice with specific gains and losses"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.8.RI.7)"
@@ -20300,8 +20379,8 @@
         "u.reading.ccss.rl-8-2"
       ],
       "evidenceStatements": [
-        "Determines a theme or central idea and analyzes its development, including its relationship to characters, setting, and plot",
-        "Provides an objective summary in which the theme's dependence on those elements is visible"
+        "States a theme of a grade-8 story and traces, turning point by turning point, how changes in character, setting, or plot push that theme forward",
+        "Writes a summary that sticks to what happens and keeps the theme's key turning points, leaving the reader's own judgments out"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/reading.json (seed k12w1-reading-k-8, original id ccss-ela.8.RL.2)"
     },
@@ -45444,11 +45523,13 @@
         "ccss.ela.2.rf.3e",
         "ccss.ela.2.rf.3f",
         "ccss.ela.2.rf.4",
+        "ccss.ela.2.rf.4.expression",
         "ccss.ela.2.rf.4a",
         "ccss.ela.2.rf.4c",
         "ccss.ela.2.ri.1",
         "ccss.ela.2.ri.10",
         "ccss.ela.2.ri.2",
+        "ccss.ela.2.ri.2.paragraphs",
         "ccss.ela.2.ri.3",
         "ccss.ela.2.ri.4",
         "ccss.ela.2.ri.5",
@@ -45591,6 +45672,7 @@
         "ccss.ela.6.rl.2",
         "ccss.ela.6.rl.3",
         "ccss.ela.6.rl.4",
+        "ccss.ela.6.rl.4.meaning",
         "ccss.ela.6.rl.5",
         "ccss.ela.6.rl.6",
         "ccss.ela.6.rl.7",

@@ -82,8 +82,10 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # Math adversarial-review fixes: +6 scope-remainder variants
     # (2.G.A.1.draw, 2.MD.A.1.tools, 3.MD.C.7b.represent,
     # 4.OA.A.3.modeling, 6.EE.B.5.inequalities, 8.F.A.1.graph)
-    # (2803 -> 2809).
-    assert summary["uniqueSkills"] == 2809
+    # (2803 -> 2809). Reading adversarial-review fixes: +3 remainders
+    # (2.RI.2.paragraphs, 2.RF.4.expression, 6.RL.4.meaning)
+    # (2809 -> 2812).
+    assert summary["uniqueSkills"] == 2812
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0

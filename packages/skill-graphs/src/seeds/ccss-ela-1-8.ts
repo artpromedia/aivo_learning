@@ -93,11 +93,15 @@ export const ccssEla1To8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.RF.4" }],
       prerequisites: ["ccss-ela.1.RF.3"],
       subDomain: "fluency",
-      // Covers RF.2.4b by parent extension: the attested description IS
-      // reading aloud smoothly in support of comprehension.
+      // Covers the RF.2.4 umbrella and RF.2.4b's accuracy-and-smoothness
+      // side: the attested description IS reading aloud smoothly in
+      // support of comprehension. RF.2.4b's expression and
+      // successive-readings remainder is the draft skill
+      // ccss-ela.2.RF.4.expression in the k12w1-reading-k-8 graph
+      // (scope_conflict in the SME sheet); both list rf-2-4b.
       universeRefs: ["u.reading.ccss.rf-2-4", "u.reading.ccss.rf-2-4b"],
       evidenceStatements: [
-        "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace, improving across successive readings",
+        "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace",
         "Answers comprehension questions about the passage just read, showing the smooth reading carried meaning",
       ],
     },
@@ -110,10 +114,15 @@ export const ccssEla1To8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.RI.2" }],
       prerequisites: [],
       subDomain: "informational-text",
+      // Covers RI.2.2's whole-text main-topic half, which is what the
+      // attested description teaches. The standard's paragraph-focus
+      // remainder is the draft skill ccss-ela.2.RI.2.paragraphs in the
+      // k12w1-reading-k-8 graph (scope_conflict in the SME sheet); both
+      // list ri-2-2.
       universeRefs: ["u.reading.ccss.ri-2-2"],
       evidenceStatements: [
         "Names or selects the main topic of a multi-paragraph grade-2 text",
-        "Tells or shows what each specific paragraph within the text is about",
+        "Given the main topic and a smaller detail from the same text, picks which one the whole text is mostly about",
       ],
       // Graph-local entry point: the true prerequisite
       // (ccss-ela.1.RI.2, grade-1 main topic) lives in the
@@ -157,7 +166,7 @@ export const ccssEla1To8: SkillGraph = {
       universeRefs: ["u.reading.ccss.rl-3-2"],
       evidenceStatements: [
         "Recounts a fable, folktale, or myth from any culture in order, by telling, signing, or sequencing",
-        "States the central message, lesson, or moral and points to the key details in the text that convey it",
+        "States the central message, lesson, or moral and explains how particular key details in the text build it, walking detail by detail",
       ],
     },
     {
@@ -208,8 +217,8 @@ export const ccssEla1To8: SkillGraph = {
       // (scope_conflict in the SME sheet).
       universeRefs: ["u.reading.ccss.ri-4-2"],
       evidenceStatements: [
-        "Determines the main idea of a grade-4 information text, stating or selecting it",
-        "Explains how specific key details support that main idea, citing each detail",
+        "Infers and states the main idea of a grade-4 information text even when no single sentence announces it",
+        "Justifies that main idea with key details drawn from different sections of the text, telling what each detail contributes",
       ],
     },
 
@@ -245,8 +254,8 @@ export const ccssEla1To8: SkillGraph = {
       // (scope_conflict in the SME sheet).
       universeRefs: ["u.reading.ccss.l-5-5", "u.reading.ccss.l-5-5a"],
       evidenceStatements: [
-        "Interprets figurative language, including similes and metaphors, as used in context",
-        "Explains what an idiom or figurative phrase means in the passage and what it adds there",
+        "Given a grade-5 passage containing a simile or metaphor, restates in plain words what the comparison says about its subject and names the two things being compared",
+        "Meets an idiom in a story and tells or selects what the character actually did or meant, pointing to the surrounding sentences that confirm it",
       ],
     },
 
@@ -276,9 +285,14 @@ export const ccssEla1To8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.RL.4" }],
       prerequisites: ["ccss-ela.5.L.5"],
       subDomain: "literature",
+      // Covers RL.6.4's impact-of-word-choice half, which is what the
+      // attested description teaches. The standard's
+      // determine-figurative/connotative-meaning remainder is the draft
+      // skill ccss-ela.6.RL.4.meaning in the k12w1-reading-k-8 graph
+      // (scope_conflict in the SME sheet); both list rl-6-4.
       universeRefs: ["u.reading.ccss.rl-6-4"],
       evidenceStatements: [
-        "Works out what a figurative or connotation-loaded word or phrase means in the passage, then explains how that choice shapes the meaning or tone",
+        "Explains how an author's specific word choices build the mood of a scene, poem, or passage, citing the words that do the work",
         "Contrasts the author's word with a neutral synonym and tells what the original choice adds to the mood",
       ],
     },
@@ -295,8 +309,8 @@ export const ccssEla1To8: SkillGraph = {
       subDomain: "informational-text",
       universeRefs: ["u.reading.ccss.ri-7-8"],
       evidenceStatements: [
-        "Traces the argument and specific claims of a grade-7 text, mapping claims to their reasons and evidence",
-        "Assesses whether the reasoning is sound and the evidence relevant and sufficient, flagging the weakest link",
+        "Given a grade-7 argument text, builds a map or list that pairs each claim with the sentences giving its reasons and evidence, marking any claim left bare",
+        "Picks one claim and judges its support, saying whether the reason actually connects to it and whether the evidence is enough, then names the weakest link in the chain",
       ],
     },
     {

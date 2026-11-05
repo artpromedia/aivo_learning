@@ -5,8 +5,8 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 326,
-    "withExistingSkill": 314,
-    "withParentStandardSkill": 4,
+    "withExistingSkill": 315,
+    "withParentStandardSkill": 3,
     "needingNewSkill": 8
   },
   "entries": [
@@ -1280,9 +1280,8 @@
       "descriptor": "Read grade 2 level text aloud correctly, at a good pace, and with expression after practice readings",
       "framework": "CCSS-ELA",
       "code": "RF.2.4b",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.ela.2.rf.4"
+      "existingSkillIds": [
+        "ccss.ela.2.rf.4.expression"
       ]
     },
     {
@@ -1845,7 +1844,8 @@
       "framework": "CCSS-ELA",
       "code": "RI.2.2",
       "existingSkillIds": [
-        "ccss.ela.2.ri.2"
+        "ccss.ela.2.ri.2",
+        "ccss.ela.2.ri.2.paragraphs"
       ]
     },
     {
@@ -3243,7 +3243,8 @@
       "framework": "CCSS-ELA",
       "code": "RL.6.4",
       "existingSkillIds": [
-        "ccss.ela.6.rl.4"
+        "ccss.ela.6.rl.4",
+        "ccss.ela.6.rl.4.meaning"
       ]
     },
     {
