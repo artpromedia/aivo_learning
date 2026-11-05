@@ -4787,7 +4787,16 @@
       "greetingMorningNoName": "Bonjour",
       "greetingAfternoonNoName": "Bon après-midi",
       "greetingEveningNoName": "Bonsoir",
-      "aLearner": "un élève"
+      "aLearner": "un élève",
+      "learnerDetails": {
+        "dobTitle": "Ajoutez la date de naissance de {name}",
+        "gradeTitle": "Vérifiez la classe de {name}",
+        "dobBody": "Elle nous sert à suggérer la bonne classe. Elle reste privée à votre famille.",
+        "gradeBody": "Confirmez la classe pour que les leçons suivent ce qu'apprend la classe de {name}.",
+        "dobCta": "Ajouter la date de naissance",
+        "gradeCta": "Vérifier la classe",
+        "later": "Plus tard"
+      }
     },
     "learnerProfile": {
       "activeLearning": "Apprentissage actif",

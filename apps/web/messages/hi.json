@@ -4787,7 +4787,16 @@
       "greetingMorningNoName": "सुप्रभात",
       "greetingAfternoonNoName": "नमस्ते",
       "greetingEveningNoName": "शुभ संध्या",
-      "aLearner": "एक शिक्षार्थी"
+      "aLearner": "एक शिक्षार्थी",
+      "learnerDetails": {
+        "dobTitle": "{name} की जन्म तिथि जोड़ें",
+        "gradeTitle": "{name} की कक्षा जाँचें",
+        "dobBody": "हम इससे सही कक्षा सुझाते हैं। यह आपके परिवार तक निजी रहती है।",
+        "gradeBody": "कक्षा की पुष्टि करें ताकि पाठ {name} की कक्षा की पढ़ाई से मेल खाएँ।",
+        "dobCta": "जन्म तिथि जोड़ें",
+        "gradeCta": "कक्षा जाँचें",
+        "later": "अभी नहीं"
+      }
     },
     "learnerProfile": {
       "activeLearning": "सक्रिय सीखना",

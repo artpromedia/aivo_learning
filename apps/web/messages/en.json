@@ -2383,7 +2383,16 @@
       "greetingMorningNoName": "Good morning",
       "greetingAfternoonNoName": "Good afternoon",
       "greetingEveningNoName": "Good evening",
-      "aLearner": "a learner"
+      "aLearner": "a learner",
+      "learnerDetails": {
+        "dobTitle": "Add {name}'s date of birth",
+        "gradeTitle": "Check {name}'s grade",
+        "dobBody": "We use it to suggest the right grade. It stays private to your family.",
+        "gradeBody": "Confirm the grade so lessons match what {name}'s class is learning.",
+        "dobCta": "Add date of birth",
+        "gradeCta": "Check grade",
+        "later": "Not now"
+      }
     },
     "shell": {
       "familyWorkspace": "Family workspace",

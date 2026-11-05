@@ -4,9 +4,10 @@ let mockLearnerResult: unknown;
 const mockReload = jest.fn();
 const mockGoBack = jest.fn();
 const mockNavigate = jest.fn();
+const mockUpdate = jest.fn();
 jest.mock("@mobile/useData", () => ({ useData: () => mockLearnerResult }));
 jest.mock("@mobile/shared", () => ({
-  api: { getLearner: jest.fn(), updateLearner: jest.fn() },
+  api: { getLearner: jest.fn(), updateLearner: (...a: unknown[]) => mockUpdate(...a), getParentOnboardingContext: jest.fn(), suggestLearnerGrade: jest.fn() },
 }));
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
@@ -41,4 +42,19 @@ test("EditLearner shows permission failures instead of an empty form", () => {
   mockLearnerResult = { status: "error", error: { code: "FORBIDDEN" }, reload: mockReload };
   render(<EditLearner />);
   expect(screen.getByText("You do not have permission to view this information.")).toBeTruthy();
+});
+
+test("EditLearner prefills the exact grade and saves it without a date of birth when none is entered", async () => {
+  mockUpdate.mockResolvedValue({ status: "success", data: { success: true } });
+  mockLearnerResult = {
+    status: "success",
+    data: { id: "learner-1", firstName: "Ada", gradeBand: "g35", gradeLevel: "Grade 4", needsDateOfBirth: true },
+    reload: mockReload,
+  };
+  render(<EditLearner />);
+  expect(screen.getByText("Add a date of birth so we can suggest the right grade.")).toBeTruthy();
+  expect(screen.getByTestId("onboarding-grade-4").props.accessibilityState).toMatchObject({ checked: true });
+  fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
+  await Promise.resolve();
+  expect(mockUpdate).toHaveBeenCalledWith("learner-1", { name: "Ada", gradeLevel: "Grade 4" });
 });

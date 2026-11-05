@@ -4744,7 +4744,16 @@
       "greetingMorningNoName": "Guten Morgen",
       "greetingAfternoonNoName": "Guten Tag",
       "greetingEveningNoName": "Guten Abend",
-      "aLearner": "eine lernende Person"
+      "aLearner": "eine lernende Person",
+      "learnerDetails": {
+        "dobTitle": "Geburtsdatum von {name} hinzufügen",
+        "gradeTitle": "Klassenstufe von {name} prüfen",
+        "dobBody": "Wir nutzen es, um die passende Klassenstufe vorzuschlagen. Es bleibt privat in Ihrer Familie.",
+        "gradeBody": "Bestätigen Sie die Klassenstufe, damit die Lektionen zum Unterricht von {name} passen.",
+        "dobCta": "Geburtsdatum hinzufügen",
+        "gradeCta": "Klassenstufe prüfen",
+        "later": "Nicht jetzt"
+      }
     },
     "calendar": {
       "added": "Zu deinem Kalender hinzugefügt.",

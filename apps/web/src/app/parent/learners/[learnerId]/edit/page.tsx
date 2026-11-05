@@ -50,7 +50,7 @@ export default function EditLearnerPage() {
     return <ErrorState onRetry={learner.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
 
-  const row = context.status === "success" ? context.data?.learners.find((l) => l.id === learnerId) : undefined;
+  const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
   const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
   const dobState = readDob(dob);
   const dobOk = (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;

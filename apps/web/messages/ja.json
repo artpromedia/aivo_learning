@@ -4787,7 +4787,16 @@
       "greetingMorningNoName": "おはようございます",
       "greetingAfternoonNoName": "こんにちは",
       "greetingEveningNoName": "こんばんは",
-      "aLearner": "学習者"
+      "aLearner": "学習者",
+      "learnerDetails": {
+        "dobTitle": "{name}さんの生年月日を追加",
+        "gradeTitle": "{name}さんの学年を確認",
+        "dobBody": "正しい学年の提案に使います。ご家族の中だけで管理されます。",
+        "gradeBody": "レッスンを{name}さんのクラスの学習内容に合わせるため、学年を確認してください。",
+        "dobCta": "生年月日を追加",
+        "gradeCta": "学年を確認",
+        "later": "今はしない"
+      }
     },
     "learnerProfile": {
       "activeLearning": "アクティブな学習",

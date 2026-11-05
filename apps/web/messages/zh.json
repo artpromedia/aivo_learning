@@ -4787,7 +4787,16 @@
       "greetingMorningNoName": "早上好",
       "greetingAfternoonNoName": "下午好",
       "greetingEveningNoName": "晚上好",
-      "aLearner": "学习者"
+      "aLearner": "学习者",
+      "learnerDetails": {
+        "dobTitle": "添加 {name} 的出生日期",
+        "gradeTitle": "核对 {name} 的年级",
+        "dobBody": "我们用它来建议合适的年级。仅限你的家庭可见。",
+        "gradeBody": "确认年级，让课程与 {name} 班级的学习内容一致。",
+        "dobCta": "添加出生日期",
+        "gradeCta": "核对年级",
+        "later": "暂不"
+      }
     },
     "learnerProfile": {
       "activeLearning": "正在学习",

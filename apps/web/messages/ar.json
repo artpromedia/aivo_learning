@@ -4787,7 +4787,16 @@
       "greetingMorningNoName": "صباح الخير",
       "greetingAfternoonNoName": "مساء الخير",
       "greetingEveningNoName": "مساء الخير",
-      "aLearner": "متعلم"
+      "aLearner": "متعلم",
+      "learnerDetails": {
+        "dobTitle": "أضف تاريخ ميلاد {name}",
+        "gradeTitle": "تحقق من صف {name}",
+        "dobBody": "نستخدمه لاقتراح الصف المناسب. ويبقى خاصًا بعائلتك.",
+        "gradeBody": "أكّد الصف لتتوافق الدروس مع ما يتعلمه صف {name}.",
+        "dobCta": "إضافة تاريخ الميلاد",
+        "gradeCta": "التحقق من الصف",
+        "later": "ليس الآن"
+      }
     },
     "learnerProfile": {
       "activeLearning": "تعلّم نشط",
