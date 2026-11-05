@@ -1,0 +1,2997 @@
+{
+  "kind": "aivo.k12-3-legacy-triage/1",
+  "reviewState": "draft",
+  "reviewer": null,
+  "reference": "Wave 2 item catalogue and generated crosswalk at PR #384 aacc32e9",
+  "scope": "The 229 legacy IDs unresolved at the Wave 2 baseline. The 39 math and Nova IDs were inspected against bank items or lesson objectives. Three Grade 4 bank aliases were mapped from code, grade and content evidence. The remaining dispositions queue semantic review or explain a hold.",
+  "counts": {
+    "candidate_for_adjudication": 18,
+    "hold": 18,
+    "mapped_in_first_tranche": 3,
+    "queued_for_semantic_review": 190
+  },
+  "entries": [
+    {
+      "sourceId": "3.NF.A.2 — Fractions on a number line",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "adjudicated: No catalogue skill carries CCSS-Math:3.NF.A.2; ccss.math.3.nf.a.1 is a different standard (unit fractions as equal parts, not number-line representation).",
+      "disposition": "hold",
+      "reason": "The target lesson places a/b by equal hops on an already partitioned number line, mainly 2b. Its current graph link is the unit-fraction precursor 3.NF.A.1 and its display code is the umbrella. Confirm or correct the lesson binding before adjudicating the umbrella.",
+      "legacyBankExamples": [],
+      "novaTemplates": [
+        {
+          "id": "nova.fractions-number-line.v1",
+          "tutor": "nova",
+          "grade": "3",
+          "objective": "Place a fraction on a number line by counting equal hops from 0.",
+          "linkedGraphIds": [
+            "ccss-math.3.NF.A.1"
+          ]
+        }
+      ],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.3.nf.a.2b",
+          "grade": "3",
+          "label": "Put any fraction on the number line",
+          "frameworkCodes": [
+            "3.NF.A.2b"
+          ],
+          "evidenceStatements": [
+            "Marks a/b on a number line by stepping off a lengths of 1/b starting at 0, including fractions greater than 1",
+            "Names or selects the fraction shown by a marked point on a partitioned number line"
+          ]
+        },
+        {
+          "id": "ccss.math.3.nf.a.2a",
+          "grade": "3",
+          "label": "Put a unit fraction on the number line",
+          "frameworkCodes": [
+            "3.NF.A.2a"
+          ],
+          "evidenceStatements": [
+            "Partitions the interval from 0 to 1 on a number line into b equal lengths and marks the end of the first length as 1/b",
+            "Explains or shows that each of the b parts has the same length and that 1/b names one of them"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "3.NF.d",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "adjudicated: Malformed code; closest real standards 3.NF.A.2/3.NF.A.3.d are absent from catalogue frameworkRefs, and 3.nf.a.1 (the only 3.NF skill) does not match a '.d' sublabel.",
+      "disposition": "hold",
+      "reason": "Malformed code with a lesson bound to the precursor 3.NF.A.1. Most comparisons share numerator or denominator, but an equivalence check uses 3/6 and 1/2. Correct or split the lesson binding before mapping the mixed source.",
+      "legacyBankExamples": [],
+      "novaTemplates": [
+        {
+          "id": "nova.comparing-fractions.v1",
+          "tutor": "nova",
+          "grade": "3",
+          "objective": "Compare two fractions using >, < or =.",
+          "linkedGraphIds": [
+            "ccss-math.3.NF.A.1"
+          ]
+        }
+      ],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.3.nf.a.3d",
+          "grade": "3",
+          "label": "Compare fractions that share a part",
+          "frameworkCodes": [
+            "3.NF.A.3d"
+          ],
+          "evidenceStatements": [
+            "Compares two fractions with the same denominator by reasoning about how many parts, and records the result with >, =, or <",
+            "Compares two fractions with the same numerator by reasoning about the size of the parts, with a model when helpful",
+            "Rejects or corrects a comparison made between fractions of different-sized wholes, explaining why it is not fair"
+          ]
+        },
+        {
+          "id": "ccss.math.3.nf.a.3a",
+          "grade": "3",
+          "label": "When two fractions are the same number",
+          "frameworkCodes": [
+            "3.NF.A.3a"
+          ],
+          "evidenceStatements": [
+            "Shows with two number lines or two same-size models that a pair of fractions sits at the same point or covers the same amount",
+            "Sorts fraction pairs into equivalent and not equivalent, using size reasoning rather than a rule"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "A-CED.A.2 — Create equations in two variables",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "adjudicated: No HSA-CED code in catalogue; HS algebra skills cover APR, REI, SSE only — creating equations in two variables is absent.",
+      "disposition": "hold",
+      "reason": "The display code targets two-variable equation creation and graphing. The lesson objective and checks recover slope and intercept from fixed points, and the existing graph link instead targets function modeling. Requires lesson binding review.",
+      "legacyBankExamples": [],
+      "novaTemplates": [
+        {
+          "id": "nova.linear-functions.v1",
+          "tutor": "nova",
+          "grade": "9-12",
+          "objective": "Find the slope and intercept of the line through two given points.",
+          "linkedGraphIds": [
+            "ccss-math.HSF.BF.A.1"
+          ]
+        }
+      ],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsa.ced.a.2",
+          "grade": "9",
+          "label": "Express a relationship on labeled axes",
+          "frameworkCodes": [
+            "HSA-CED.A.2"
+          ],
+          "evidenceStatements": [
+            "Defines two or more variables and constructs an equation representing a stated relationship, with consistent units.",
+            "For a two-variable relationship, produces a graph with suitable scales and labels and verifies selected plotted pairs in the equation."
+          ]
+        },
+        {
+          "id": "ccss.math.hsf.bf.a.1",
+          "grade": "10",
+          "label": "Build a function modeling a relationship",
+          "frameworkCodes": [
+            "HSF-BF.A.1"
+          ],
+          "evidenceStatements": [
+            "For a situation with identified input and output quantities, produces a function rule and checks that its values match at least two stated conditions."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "ART.K2.C1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ART.K2.E1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ART1 — Draw the wind",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Articulation · /s/",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "CS.3.B",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "CS.K2.A",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "CS1 — Sequencing: Robo’s plan",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Change over time · Grade 1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Counting & cardinality · K",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "hold",
+      "reason": "The display label and two bound graph IDs concern counting. The lesson actually adds two groups within five. Reconcile the label and binding before crosswalk adjudication.",
+      "legacyBankExamples": [],
+      "novaTemplates": [
+        {
+          "id": "nova.all-tutors.v1",
+          "tutor": "nova",
+          "grade": "K-2",
+          "objective": "Add two small groups by counting them all together.",
+          "linkedGraphIds": [
+            "ccss-math.K.CC.A.1",
+            "prek.math.notice-quantity"
+          ]
+        }
+      ],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.k.oa.a.1",
+          "grade": "K",
+          "label": "Show addition and subtraction with objects, drawings, fingers",
+          "frameworkCodes": [
+            "K.OA.A.1"
+          ],
+          "evidenceStatements": [
+            "Acts out or builds an addition or subtraction situation within 10 using objects, fingers, drawings, or sounds",
+            "Matches an expression such as 3 + 2 or 5 - 1 to the objects or picture that shows it"
+          ]
+        },
+        {
+          "id": "ccss.math.k.oa.a.2",
+          "grade": "K",
+          "label": "Solve word problems within 10",
+          "frameworkCodes": [
+            "K.OA.A.2"
+          ],
+          "evidenceStatements": [
+            "Solves an add-to or take-from story problem within 10 by building or drawing it and showing the answer",
+            "Solves a put-together or take-apart story problem within 10 with objects or a drawing, and writes or selects a matching equation"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "EF.4",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "EF.5",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ELA.3.R.1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ELA.3.R.7",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ENG1 — Strong shapes",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Engineering · shapes",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Expression",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "GEO.3.EA1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "GEO.3.W1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "GEO1 — Animal addresses",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Gross motor",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "HW.guided-support",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Habitats · K",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "K-PS2 — Sink or float",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "LS1 — Getting ready",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "MU1 — Echo the beat",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "MUS.2.R2",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "MUS.K2.R1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "PE.35.M2",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "PE.K2.M1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "PE1 — Frog jumps",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Phonics · K",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Physical science · K",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Rhythm & meter",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Routines",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SCI.2.PS1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SCI.3.LS1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SEL.2",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SEL.3",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SEL1 — Inside weather",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SLP-/s/ — The sss sound",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SLP.2.s-initial",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SS.3.H1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SS.5.H2",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "SS1 — Change over time: writing",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "STEM.3.E1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "STEM.35.E2",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Sequencing · Grade 1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "Vocabulary · Spanish",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "WL.SP.1",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "WL.SP.2",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "WL1 — ¡Hola!",
+      "sourceKinds": [
+        "template-code"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.11.discourse.3",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No grade-11 discourse skill; asha.speech.10.discourse (gr 10) targets organizing explanations and asha.school.prag.persuade (gr 7) persuasion structure - neither is evidence citation/credibility.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.3.grammar.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Irregular past tense at grade 3; ASHA grammar/syntax skills are plurals (asha.speech.1.grammar, gr 1) and subordinate clauses (asha.school.syn.complex, gr 5) - no verb-tense skill at any grade.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.3.vocabulary.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Multiple-meaning word disambiguation at grade 3; ASHA semantic skills are categories (K), opposites (gr 2), academic vocabulary in context (gr 4), figurative (gr 5) - none covers multi-meaning words.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.4.pragmatics.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Interpreting sarcasm from tone; no ASHA skill covers interpreting prosody/speaker intent - asha.school.prag.persp (gr 6) is production-side audience adjustment.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.5.comprehension.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Inference from a short narrative at grade 5; no comprehension/inference skill exists in the speech graph, and grade-5 reading skills (figurative language, point of view) do not match either.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.5.grammar.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Subject-verb agreement at grade 5; the only grade-5 ASHA syntax skill (asha.school.syn.complex) targets subordinate-clause sentences, a different construct.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.5.pragmatics.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Inferring feelings from flat prosody; no ASHA skill for interpreting tone/intent (same gap as asha.speech.4.pragmatics.1).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.6.vocabulary.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Shades-of-meaning intensity ordering at grade 6; no semantic-gradation skill exists (asha.speech.2.vocabulary covers opposites at gr 2, asha.school.sem.word academic vocab at gr 4).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "asha.speech.7.vocabulary.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Greek/Latin roots ('bio' = life) at grade 7; no morphology/roots skill exists anywhere in the catalogue.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "casel.sel.5.self-management.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Delaying-gratification stem; no grade-5 CASEL Self-Management skill, and casel.sm.cope.4 (coping with strong feelings) / casel.sm.goals.7 (goal pursuit) describe different skills",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "casel.sel.6.relationship-skills.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Friendship-building-in-a-new-club stem; no grade-6 CASEL Relationship skill, and casel.rs.communicate.4 / casel.rs.conflict.7 describe different skills at other grades",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "casel.sel.7.social-awareness.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Online-bystander stem; no grade-7 CASEL Social-Awareness skill, and casel.soa.empathy.5 / casel.soa.diversity.8 describe different skills (empathy, bias) at other grades",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ccss-writing.10.W.5",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ccss-writing.10.W.7",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ccss-writing.11.W.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "ccss-writing.9.W.2",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "coding.11.recursion",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No recursion skill anywhere in the catalogue; the only grade-11 coding skill is data-structure comparison (csta.3b-ap-12), a different construct.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "coding.2.conditionals",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No K-2 conditionals skill; the nearest (csta.1b-ap-10, loops/events/conditionals) sits at gradeBand 4 in CSTA level 1B (grades 3-5), outside grade 2's band.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "coding.2.events",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No K-2 events skill; event-driven programming first appears in csta.1b-ap-10 at gradeBand 4 (CSTA level 1B), outside grade 2's band.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "coding.8.booleans",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No boolean-logic skill in the catalogue; grade-8 coding skills are systematic debugging and societal impacts, and the conditionals skill (csta.1b-ap-10) sits at gradeBand 4.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.11.photography",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No photography/exposure node at any band (aperture and f-numbers appear nowhere in the catalogue); the band-11 art node is criteria-based evaluation.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.2.pattern",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No principles-of-design node (pattern/repetition) at any band; band-2 art nodes are brainstorming approaches, discussing choices, and experimenting with materials.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.4.texture",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No elements-of-art node (implied texture) at any band; the band-4 art node is selecting work to present (ncas.ca.pr4.4), a different skill.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.7.color-theory",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No color-theory node (complementary colors / color wheel) at any band; the band-7 art node is revising work with feedback (ncas.ca.cr3.7).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.8.emphasis",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No principles-of-design node (emphasis/focal point) at any band; the band-8 art nodes are personal-experience connection, not design principles.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.9.balance",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No principles-of-design node (symmetrical/asymmetrical balance) at any band; the band-9 art node is presenting work to convey meaning.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.9.printmaking",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No printmaking/process node at any band; ncas.ca.cr2.5 (band 5) concerns choosing techniques for one's own work, four bands below and not relief-printing process knowledge.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "creative_arts.K.line",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No elements-of-art node (line types) at any band; band-K art nodes cover drafting, imagining, revising, sharing, and responding to art, not element vocabulary.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "executive-function.1.impulse-control.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Raise-hand impulse-control stem; catalogue has no CEC-LS EF impulse-control skill at any grade, and the band-1 EF skill (organize materials) is a different skill",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "executive-function.5.impulse-control.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Skip-and-return test strategy; no CEC-LS EF impulse-control skill exists, and the band-5 EF skill (check progress against the goal) describes a different skill",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "executive-function.7.task-initiation.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Phone-distraction stem; no catalogue EF skill describes distraction/attention management; executive.function.3.initiate (band 3) covers starting a step, a different skill",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "executive-function.8.impulse-control.1",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Mean-text impulse stem; no CEC-LS EF impulse-control skill at any grade; CASEL self-management skills are a different framework and subject",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "geography.7.population-density",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No catalogue skill at any band describes population density; the band-7 geography node is economic interdependence (NCGE Standard 11), a different skill.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "geography.8.migration",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No catalogue skill at any band covers migration or push/pull factors (no NCGE Standard 9 middle-school node); the band-8 node is environment modification.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "geography.9.map-projections",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No HS map-representation node; ncge.std2.hs (band 9) is mental maps and ncge.std1.elem (band 3) is basic map use, neither describes projection distortion analysis.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "geography.9.population-structure",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No catalogue skill at any band covers population pyramids or age structure; the band-9 geography node is mental maps (NCGE Standard 2).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "life-skills.7.digital.2",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Online personal-information disclosure safety; no catalogue skill describes it - nearest csta.3a-ni-04 (band 10, CSTA cybersecurity, coding subject) differs in framework, grade and emphasis",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "math.angle-relationships.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No angle-relationships skill at any HS grade; grade-10 geometry skills are congruence criteria, similarity, and volume formulas — none describes angle relationships.",
+      "disposition": "hold",
+      "reason": "The exact code candidate is pinned at grade 9, and the Grade 10 item recognizes a single angle measure rather than proving a relation. Requires high-school placement and scope review.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-10-parallel-angles-01",
+          "subject": "math",
+          "grade": "10",
+          "standardCode": "CCSS.MATH.CONTENT.HSG.CO.C.9",
+          "prompt": "Two parallel lines are cut by a transversal. One of the angles formed measures 65°. What is the measure of the alternate interior angle paired with it?",
+          "key": "65°"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsg.co.c.9",
+          "grade": "9",
+          "label": "Prove relationships among lines and angles",
+          "frameworkCodes": [
+            "HSG-CO.C.9"
+          ],
+          "evidenceStatements": [
+            "Uses supplementary-angle relationships to establish equality of vertical angles and uses parallel-line angle relationships to prove a requested angle claim.",
+            "Establishes both directions of the perpendicular-bisector property using congruent triangles or distance reasoning: points on it are equidistant from the endpoints, and equidistant points lie on it."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.circles.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No HSG-C (circles) skill in catalogue; grade-10 geometry covers congruence, similarity, volume only.",
+      "disposition": "hold",
+      "reason": "Sector area fits the exact code’s second statement. The Grade 10 source and Grade 9 band-start placement need reviewer adjudication.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-10-sector-area-05",
+          "subject": "math",
+          "grade": "10",
+          "standardCode": "CCSS.MATH.CONTENT.HSG.C.B.5",
+          "prompt": "A circle has a radius of 6 cm. What is the area of a sector with a central angle of 90°? (Give your answer in terms of π.)",
+          "key": "9π cm²"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsg.c.b.5",
+          "grade": "9",
+          "label": "Connect an angle with arc length and sector area",
+          "frameworkCodes": [
+            "HSG-C.B.5"
+          ],
+          "evidenceStatements": [
+            "Uses dilation or equal-turn reasoning to show that an intercepted arc scales with radius and obtains the radian relation theta = s/r.",
+            "Derives sector area from the same fraction of a full circle and applies A = r^2 theta/2 with theta in radians, checking length and area units."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.circles.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-7 circles is 7.G.B.4, absent from catalogue; ccss.math.7.g.b.6 covers area/surface-area/volume of polygonal shapes, not circles.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item computes the circumference of a garden given its radius. It does not assess area derivation.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-7-circumference-05",
+          "subject": "math",
+          "grade": "7",
+          "standardCode": "CCSS.MATH.CONTENT.7.G.B.4",
+          "prompt": "A circular garden has a radius of 5 meters. Using 3.14 for π, what is the circumference of the garden?",
+          "key": "31.4 meters"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.7.g.b.4",
+          "grade": "7",
+          "label": "Circumference and circle area",
+          "frameworkCodes": [
+            "7.G.B.4"
+          ],
+          "evidenceStatements": [
+            "Applies the circumference and area formulas of a circle in real-world problems, keeping radius and diameter straight",
+            "Shows informally how cutting a circle into wedges and rearranging them links its area to half the circumference times the radius"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.comparison.1",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-1 number comparison (1.NBT.B.3) absent; grade-1 skills are shapes, time, place value, addition — none is comparison.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item selects the comparison sign for a pair of two-digit numbers, the second evidence statement.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-1-compare-numbers-04",
+          "subject": "math",
+          "grade": "1",
+          "standardCode": "CCSS.MATH.CONTENT.1.NBT.B.3",
+          "prompt": "Which symbol makes this true?\n62 ◯ 26",
+          "key": ">"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.1.nbt.b.3",
+          "grade": "1",
+          "label": "Compare two-digit numbers",
+          "frameworkCodes": [
+            "1.NBT.B.3"
+          ],
+          "evidenceStatements": [
+            "Compares two two-digit numbers by looking at the tens digits first, then the ones when the tens match, with or without base-ten models",
+            "Writes or selects the correct symbol (>, =, or <) for a pair of two-digit numbers and shows the comparison with a model when asked"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.complex-numbers.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No HSN-CN (complex numbers) code anywhere in catalogue; grade-11 skills are function comparison and statistics.",
+      "disposition": "hold",
+      "reason": "Complex multiplication aligns to the exact code’s second evidence statement. Requires review of the Grade 11 source versus Grade 9 band-start placement.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-11-complex-numbers-05",
+          "subject": "math",
+          "grade": "11",
+          "standardCode": "CCSS.MATH.CONTENT.HSN.CN.A.2",
+          "prompt": "Multiply and write in the form a + bi: (3 + 2i)(1 − 4i)",
+          "key": "11 − 10i"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsn.cn.a.2",
+          "grade": "9",
+          "label": "Calculate with real and imaginary parts",
+          "frameworkCodes": [
+            "HSN-CN.A.2"
+          ],
+          "evidenceStatements": [
+            "Adds and subtracts two complex numbers by combining their real and imaginary parts separately.",
+            "Expands a product of complex numbers, replaces i^2 with -1 and collects the result in a + bi form."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.decimals.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-4 decimal standards (4.NF.C.6/7) absent; grade-4 catalogue skills are multi-digit add/subtract, like-denominator fractions, word problems.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The only legacy item, math-4-compare-decimals-05, cites 4.NF.C.7 but includes a thousandths choice. The current Grade 4 skill ccss.math.4.nf.c.7 compares through hundredths. Hold this alias until the precision mismatch is addressed.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-4-compare-decimals-05",
+          "subject": "math",
+          "grade": "4",
+          "standardCode": "CCSS.MATH.CONTENT.4.NF.C.7",
+          "prompt": "Which decimal is the greatest?",
+          "key": "0.5"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.4.nf.c.7",
+          "grade": "4",
+          "label": "Compare decimals to hundredths",
+          "frameworkCodes": [
+            "4.NF.C.7"
+          ],
+          "evidenceStatements": [
+            "Compares two decimals to hundredths with a model or place-value reasoning and records the result with >, =, or <",
+            "Rejects or corrects a comparison between decimals that refer to different wholes, telling why it is not fair"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.division.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-3 division (3.OA.A.2, 3.OA.C.7) absent; ccss.math.3.oa.a.1 describes interpreting products (multiplication), not division.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item asks for the unknown group size in a sharing story within 100. Its recorded standard supports multiplication and division in context.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-3-share-stickers-05",
+          "subject": "math",
+          "grade": "3",
+          "standardCode": "CCSS.MATH.CONTENT.3.OA.A.3",
+          "prompt": "Mr. Okafor shares 28 stickers equally among 4 students. How many stickers does each student get?",
+          "key": "7"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.3.oa.a.3",
+          "grade": "3",
+          "label": "Multiply and divide in story problems",
+          "frameworkCodes": [
+            "3.OA.A.3"
+          ],
+          "evidenceStatements": [
+            "Models an equal-groups, array, or measurement story within 100 with objects, a drawing, or an equation using a symbol for the unknown",
+            "Chooses multiplication or division to match the story and explains or shows why that operation fits"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.exponents.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-8 integer-exponent properties (8.EE.A.1) absent; ccss.math.hsn.rn.a.1 is rational exponents at gradeBand 9 — different skill and grade.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item applies the same-base product rule with integer exponents.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-8-exponent-product-01",
+          "subject": "math",
+          "grade": "8",
+          "standardCode": "CCSS.MATH.CONTENT.8.EE.A.1",
+          "prompt": "Simplify: 3² × 3⁴",
+          "key": "3⁶"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.8.ee.a.1",
+          "grade": "8",
+          "label": "Rules of integer exponents",
+          "frameworkCodes": [
+            "8.EE.A.1"
+          ],
+          "evidenceStatements": [
+            "Applies product, quotient, and power properties of integer exponents to produce an equivalent numerical expression",
+            "Rewrites a negative exponent as a reciprocal and evaluates, such as simplifying a product of powers to 1/27"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.expressions.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-6 expressions (6.EE.A.2) absent; ccss.math.6.ee.b.5 is solving equations, a different skill, and HSA-SSE skills are gradeBand 9.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item selects a variable expression for a verbal subtraction-and-multiplication description.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-6-write-expression-03",
+          "subject": "math",
+          "grade": "6",
+          "standardCode": "CCSS.MATH.CONTENT.6.EE.A.2a",
+          "prompt": "Which expression means \"5 less than twice a number n\"?",
+          "key": "2n − 5"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.6.ee.a.2a",
+          "grade": "6",
+          "label": "From words to variable expressions",
+          "frameworkCodes": [
+            "6.EE.A.2a"
+          ],
+          "evidenceStatements": [
+            "Writes an expression with variables for a verbal description, such as an amount y less than 5",
+            "Reads an expression back into words, keeping the operation order the expression shows"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.fraction-division.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-5 fraction division (5.NF.B.7) absent; ccss.math.5.nf.a.1 is addition/subtraction, not division.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item asks how many quarter-cup portions fit into three cups, with context units. The visual model and equation are unobserved.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-5-divide-unit-fraction-06",
+          "subject": "math",
+          "grade": "5",
+          "standardCode": "CCSS.MATH.CONTENT.5.NF.B.7c",
+          "prompt": "Nadia has 3 cups of trail mix. She puts it into small bags that each hold 1/4 cup. How many bags can she fill?",
+          "key": "12"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.5.nf.b.7c",
+          "grade": "5",
+          "label": "Sharing stories with unit fractions",
+          "frameworkCodes": [
+            "5.NF.B.7c"
+          ],
+          "evidenceStatements": [
+            "Solves a real-world problem dividing a unit fraction by a whole number or a whole number by a unit fraction, using a visual model and equation",
+            "States the answer in the story's units, such as servings made or chocolate each person gets"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.fraction-division.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-6 fraction division (6.NS.A.1) absent; grade-6 catalogue skills are equations, ratios, statistics.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item computes a quotient of two fractions. The visual representation and explanation are unobserved.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-6-divide-fractions-02",
+          "subject": "math",
+          "grade": "6",
+          "standardCode": "CCSS.MATH.CONTENT.6.NS.A.1",
+          "prompt": "What is 3/4 ÷ 1/2?",
+          "key": "1 1/2"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.6.ns.a.1",
+          "grade": "6",
+          "label": "Divide a fraction by a fraction",
+          "frameworkCodes": [
+            "6.NS.A.1"
+          ],
+          "evidenceStatements": [
+            "Divides a fraction by a fraction with a visual model and an equation, and interprets the quotient, such as how many 3/4-cup servings 2/3 of a cup makes",
+            "Checks a quotient with the multiplication relationship, such as showing (2/3) / (3/4) = 8/9 because 8/9 x 3/4 = 2/3",
+            "Solves a story problem requiring division of fractions by fractions and states the answer in the story's units"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.fraction-multiplication.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-5 fraction multiplication (5.NF.B.4) absent; ccss.math.5.nbt.b.5 is whole-number multiplication, ccss.math.5.nf.a.1 is fraction add/subtract.",
+      "disposition": "hold",
+      "reason": "The recorded 5.NF.B.4 umbrella splits into fraction-of-quantity and area-model evidence. The item asks for a product of two fractions in simplest form with neither representation. Establish intended evidence scope before choosing a child.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-5-multiply-fractions-05",
+          "subject": "math",
+          "grade": "5",
+          "standardCode": "CCSS.MATH.CONTENT.5.NF.B.4",
+          "prompt": "What is 2/3 × 3/4, written in simplest form?",
+          "key": "1/2"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.5.nf.b.4a",
+          "grade": "5",
+          "label": "What a fraction of a quantity means",
+          "frameworkCodes": [
+            "5.NF.B.4a"
+          ],
+          "evidenceStatements": [
+            "Shows (a/b) x q by splitting q into b equal parts and taking a of them, with a model such as 2/3 of 12",
+            "Shows the same product as a x q divided by b and explains or demonstrates why the two paths agree"
+          ]
+        },
+        {
+          "id": "ccss.math.5.nf.b.4b",
+          "grade": "5",
+          "label": "Area with fraction side lengths",
+          "frameworkCodes": [
+            "5.NF.B.4b"
+          ],
+          "evidenceStatements": [
+            "Tiles a rectangle with fractional side lengths using squares of unit-fraction side length and counts to find the area",
+            "Shows that the tiled area equals the product of the side lengths, such as a 1/2 by 1/3 rectangle holding one sixth"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.geometry.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No grade-4 geometry (4.G) skill in catalogue; grade-4 skills are multi-digit add/subtract, fractions, word problems.",
+      "disposition": "mapped_in_first_tranche",
+      "reason": "The only legacy use, math-4-angle-type-04, cites 4.G.A.1, is at Grade 4 and classifies a 35-degree angle as acute. That classification is within the current skill's angle-types scope. This association does not supply explicit v3 evidence.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-4-angle-type-04",
+          "subject": "math",
+          "grade": "4",
+          "standardCode": "CCSS.MATH.CONTENT.4.G.A.1",
+          "prompt": "An angle measures 35 degrees. What type of angle is it?",
+          "key": "acute angle"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.4.g.a.1",
+          "grade": "4",
+          "label": "Lines, rays, and kinds of angles",
+          "frameworkCodes": [
+            "4.G.A.1"
+          ],
+          "evidenceStatements": [
+            "Draws a named object (point, line, segment, ray, right, acute, or obtuse angle, perpendicular or parallel lines) on request",
+            "Identifies these objects inside a two-dimensional figure, such as marking the parallel sides of a trapezoid"
+          ]
+        }
+      ],
+      "mappedGraphId": "ccss.math.4.g.a.1"
+    },
+    {
+      "sourceId": "math.linear-equations.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-8 linear equations (8.EE.C.7) absent; ccss.math.8.ee.b.5 covers graphing proportional relationships only, and systems are the separate math.systems-of-equations.8 id.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item solves a linear equation with parentheses. It lacks a substitution check.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-8-solve-distribute-03",
+          "subject": "math",
+          "grade": "8",
+          "standardCode": "CCSS.MATH.CONTENT.8.EE.C.7b",
+          "prompt": "Solve for x: 2(x − 3) = 10",
+          "key": "x = 8"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.8.ee.c.7b",
+          "grade": "8",
+          "label": "Solve any linear equation",
+          "frameworkCodes": [
+            "8.EE.C.7b"
+          ],
+          "evidenceStatements": [
+            "Works a linear equation whose coefficients are fractions or decimals down to its solution, clearing parentheses and gathering matching terms along the way",
+            "Checks a solution by substitution into the original equation"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.linear-equations.9",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Solving linear equations in one variable (HSA-REI.B.3) absent; ccss.math.hsa.rei.c.6 is systems, which the separate math.systems.9 id covers.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item solves a one-variable numerical linear equation. The grade and exact standard agree.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-9-linear-eq-01",
+          "subject": "math",
+          "grade": "9",
+          "standardCode": "CCSS.MATH.CONTENT.HSA.REI.B.3",
+          "prompt": "Solve for x: 3x + 5 = 20",
+          "key": "x = 5"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsa.rei.b.3",
+          "grade": "9",
+          "label": "Solve linear equations and inequalities with parameters",
+          "frameworkCodes": [
+            "HSA-REI.B.3"
+          ],
+          "evidenceStatements": [
+            "Solves a one-variable linear equation with numerical or literal coefficients and identifies parameter cases that produce one solution, none or every value.",
+            "Solves and represents a linear inequality, reversing its direction after division by a negative coefficient and separating cases when a literal coefficient’s sign is unspecified."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.logarithms.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No logarithm skill (HSF-LE.A.4 or similar) in catalogue; grade-11 skills are function comparison and statistics.",
+      "disposition": "hold",
+      "reason": "Evaluating a logarithm overlaps the inverse-operation concept, with no conversion or domain check. Requires Grade 11 versus Grade 9 placement review.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-11-logarithms-04",
+          "subject": "math",
+          "grade": "11",
+          "standardCode": "CCSS.MATH.CONTENT.HSF.BF.B.5",
+          "prompt": "Evaluate: log₂ 32",
+          "key": "5"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsf.bf.b.5",
+          "grade": "9",
+          "label": "Undo exponential operations with logarithms",
+          "frameworkCodes": [
+            "HSF-BF.B.5"
+          ],
+          "evidenceStatements": [
+            "Converts between b^x = y and log_b(y) = x with b > 0, b not equal to 1 and y > 0, checking one form in the other.",
+            "Uses the inverse relationship to solve an exponential or logarithmic equation and rejects values outside the logarithm’s domain."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.money.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-2 money (2.MD.C.8) absent; grade-2 catalogue skills are shapes, length, place value, add/subtract.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item totals a mix of quarters and dimes and selects the total in cents.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-2-count-coins-04",
+          "subject": "math",
+          "grade": "2",
+          "standardCode": "CCSS.MATH.CONTENT.2.MD.C.8",
+          "prompt": "Amara has 1 quarter and 2 dimes. How many cents does she have in all?",
+          "key": "45 cents"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.2.md.c.8",
+          "grade": "2",
+          "label": "Count money to solve problems",
+          "frameworkCodes": [
+            "2.MD.C.8"
+          ],
+          "evidenceStatements": [
+            "Finds the total value of a mixed set of dollar bills, quarters, dimes, nickels, and pennies, counting same-kind coins by fives or tens",
+            "Solves a one-step money story, such as how many cents are left after buying an item, and records the answer with the $ or ¢ symbol"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.multiplication.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-4 multi-digit multiplication (4.NBT.B.5) absent; ccss.math.4.nbt.b.4 is add/subtract, not multiplication.",
+      "disposition": "mapped_in_first_tranche",
+      "reason": "The only legacy use, math-4-mult-2digit-02, cites 4.NBT.B.5, is at Grade 4 and multiplies 23 by 4. This is within the first evidence statement's operation range. The legacy prompt does not require a place-value model or fill a v3 slot.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-4-mult-2digit-02",
+          "subject": "math",
+          "grade": "4",
+          "standardCode": "CCSS.MATH.CONTENT.4.NBT.B.5",
+          "prompt": "23 × 4 = ?",
+          "key": "92"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.4.nbt.b.5",
+          "grade": "4",
+          "label": "Multiply bigger numbers with models",
+          "frameworkCodes": [
+            "4.NBT.B.5"
+          ],
+          "evidenceStatements": [
+            "Multiplies a whole number of up to four digits by a one-digit number using place-value strategies and records the steps",
+            "Multiplies two two-digit numbers with an area model or partial products and matches each part to the written equation"
+          ]
+        }
+      ],
+      "mappedGraphId": "ccss.math.4.nbt.b.5"
+    },
+    {
+      "sourceId": "math.order-of-operations.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-5 order of operations (5.OA.A.1) absent; grade-5 catalogue skills are coordinate plotting, multi-digit multiplication, fraction add/subtract.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item evaluates an expression that contains parentheses, matching the first evidence statement.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-5-order-ops-04",
+          "subject": "math",
+          "grade": "5",
+          "standardCode": "CCSS.MATH.CONTENT.5.OA.A.1",
+          "prompt": "Evaluate: 2 × (3 + 4) − 5",
+          "key": "9"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.5.oa.a.1",
+          "grade": "5",
+          "label": "Expressions with grouping symbols",
+          "frameworkCodes": [
+            "5.OA.A.1"
+          ],
+          "evidenceStatements": [
+            "Evaluates a numerical expression containing one or more levels of grouping symbols, working from the innermost grouping outward",
+            "Shows how moving the parentheses in an expression changes its value, with one worked pair"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.percent-change.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Percent problems incl. percent change are 7.RP.A.3, absent; ccss.math.7.rp.a.2 (recognize proportional relationships) is a different described skill.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item selects the percent increase from $40 to $50. It does not explicitly ask the learner to state the reference amount.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-7-percent-increase-04",
+          "subject": "math",
+          "grade": "7",
+          "standardCode": "CCSS.MATH.CONTENT.7.RP.A.3",
+          "prompt": "The price of a jacket rose from $40 to $50. What was the percent increase in the price?",
+          "key": "25%"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.7.rp.a.3",
+          "grade": "7",
+          "label": "Multistep percent problems",
+          "frameworkCodes": [
+            "7.RP.A.3"
+          ],
+          "evidenceStatements": [
+            "Solves a multistep problem involving simple interest, tax, markups or markdowns, gratuities, commissions, or fees",
+            "Computes a percent increase, decrease, or error and explains what the percent is of"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.place-value.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-5 place value incl. decimals (5.NBT.A.1/3) absent; 1.nbt.b.2 and 2.nbt.a.1 are early-grade place value, a clearly different band, and 5.nbt.b.5 is multiplication.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item multiplies 3.06 by ten and checks the result. It does not elicit an explanation of the place-value pattern.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-5-times-ten-01",
+          "subject": "math",
+          "grade": "5",
+          "standardCode": "CCSS.MATH.CONTENT.5.NBT.A.2",
+          "prompt": "What is 3.06 × 10?",
+          "key": "30.6"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.5.nbt.a.2",
+          "grade": "5",
+          "label": "Multiply and divide by powers of ten",
+          "frameworkCodes": [
+            "5.NBT.A.2"
+          ],
+          "evidenceStatements": [
+            "Explains or shows the pattern in the number of zeros and the decimal-point shift when multiplying or dividing by a power of 10",
+            "Writes powers of 10 in exponent form, such as 10 to the third for 1000, and uses them in a product or quotient"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.place_value.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-4 place value (4.NBT.A.1/2) absent; ccss.math.4.nbt.b.4 is the add/subtract algorithm, a different skill.",
+      "disposition": "mapped_in_first_tranche",
+      "reason": "The only legacy use, math-4-place-value-times-01, cites 4.NBT.A.1, is at Grade 4 and compares the same digit in the thousands and hundreds places. It matches the adjacent-place relationship in the current skill. This association does not supply explicit v3 evidence.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-4-place-value-times-01",
+          "subject": "math",
+          "grade": "4",
+          "standardCode": "CCSS.MATH.CONTENT.4.NBT.A.1",
+          "prompt": "In the number 5,555, how does the value of the 5 in the thousands place compare to the value of the 5 in the hundreds place?",
+          "key": "It is 10 times as much"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.4.nbt.a.1",
+          "grade": "4",
+          "label": "Each place is ten times the next",
+          "frameworkCodes": [
+            "4.NBT.A.1"
+          ],
+          "evidenceStatements": [
+            "Shows with base-ten materials or a drawing that one hundred equals ten tens, and one thousand equals ten hundreds",
+            "Compares the value of the same digit in two places of one number, such as the 7s in 770, and states the ten-times relationship"
+          ]
+        }
+      ],
+      "mappedGraphId": "ccss.math.4.nbt.a.1"
+    },
+    {
+      "sourceId": "math.polynomial-division.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Polynomial division (HSA-APR.B.2/D.6) absent; ccss.math.hsa.apr.b.3 is identifying zeros from factored form, at gradeBand 10.",
+      "disposition": "hold",
+      "reason": "The remainder question aligns to the exact code. Requires Grade 11 versus Grade 9 placement review.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-11-remainder-theorem-06",
+          "subject": "math",
+          "grade": "11",
+          "standardCode": "CCSS.MATH.CONTENT.HSA.APR.B.2",
+          "prompt": "Let p(x) = x³ − 2x² + x − 5. What is the remainder when p(x) is divided by (x − 2)?",
+          "key": "−3"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsa.apr.b.2",
+          "grade": "9",
+          "label": "Connect a polynomial value with a remainder",
+          "frameworkCodes": [
+            "HSA-APR.B.2"
+          ],
+          "evidenceStatements": [
+            "Evaluates p(c) and identifies it as the remainder on division by x - c, checking with one polynomial-division example.",
+            "Determines whether x - c is a factor from whether p(c) is zero and supplies an equation-chain or selected-reason justification using p(x) = (x - c)q(x) + r."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.probability.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-7 probability (7.SP.C) absent; grade-7 catalogue skills are geometry measurement, rational numbers, proportional relationships.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The legacy umbrella code splits in the graph. The question names fixed marble counts and one random draw, so an equal-chance model for individual marbles fits 7a and excludes the empirical frequency model in 7b.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-7-probability-not-blue-06",
+          "subject": "math",
+          "grade": "7",
+          "standardCode": "CCSS.MATH.CONTENT.7.SP.C.7",
+          "prompt": "A bag holds 4 red marbles, 5 blue marbles, and 3 green marbles. One marble is drawn at random. What is the probability that it is NOT blue?",
+          "key": "7/12"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.7.sp.c.7a",
+          "grade": "7",
+          "label": "Equal-chance models",
+          "frameworkCodes": [
+            "7.SP.C.7a"
+          ],
+          "evidenceStatements": [
+            "Builds a uniform probability model for a chance process, assigning equal probability to each outcome",
+            "Uses the model to find the probability of an event, such as drawing a named student from a class at random"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.problem_solving.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-3 two-step word problems (3.OA.D.8) absent; grade-3 catalogue skills (area, unit fractions, interpret products) do not describe general problem solving.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item models multiplication followed by subtraction in one story. It asks for the result alone, so no credit for an equation or reasonableness check.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-3-pencil-packs-06",
+          "subject": "math",
+          "grade": "3",
+          "standardCode": "CCSS.MATH.CONTENT.3.OA.D.8",
+          "prompt": "Leo buys 3 packs of pencils. Each pack holds 6 pencils. He gives 5 pencils to his sister. How many pencils does Leo have left?",
+          "key": "13"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.3.oa.d.8",
+          "grade": "3",
+          "label": "Two-step problems with any operation",
+          "frameworkCodes": [
+            "3.OA.D.8"
+          ],
+          "evidenceStatements": [
+            "Solves a two-step story using any mix of the four operations and records it with one or two equations using a letter for the unknown",
+            "Checks an answer's reasonableness with a rounding-based estimate or another mental check, and says whether the answer fits"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.rounding.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-3 rounding (3.NBT.A.1) absent; grade-3 catalogue skills are area, unit fractions, interpret products.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item rounds a whole number to the nearest ten. It omits the requested justification, so no credit for the full evidence.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-3-round-tens-02",
+          "subject": "math",
+          "grade": "3",
+          "standardCode": "CCSS.MATH.CONTENT.3.NBT.A.1",
+          "prompt": "Round 347 to the nearest ten.",
+          "key": "350"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.3.nbt.a.1",
+          "grade": "3",
+          "label": "Round to the nearest ten or hundred",
+          "frameworkCodes": [
+            "3.NBT.A.1"
+          ],
+          "evidenceStatements": [
+            "Rounds a given whole number to the nearest 10 or nearest 100 and shows the decision on a number line or with the halfway point",
+            "Names or selects the two tens (or hundreds) a number sits between before rounding"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.scientific-notation.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Scientific notation (8.EE.A.3/4) absent; grade-8 catalogue skills are proportional graphs, functions, Pythagorean theorem.",
+      "disposition": "hold",
+      "reason": "The selected answer is a representation of a small decimal. The recorded 8.EE.A.4 target computes with scientific notation or selects units, while 8.EE.A.3 targets magnitude estimates. Confirm the corrected standard and scope first.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-8-scientific-notation-02",
+          "subject": "math",
+          "grade": "8",
+          "standardCode": "CCSS.MATH.CONTENT.8.EE.A.4",
+          "prompt": "Which of the following is 0.00072 written in scientific notation?",
+          "key": "7.2 × 10⁻⁴"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.8.ee.a.3",
+          "grade": "8",
+          "label": "Sizes as single digits times powers of ten",
+          "frameworkCodes": [
+            "8.EE.A.3"
+          ],
+          "evidenceStatements": [
+            "Estimates a very large or very small quantity as a single digit times an integer power of 10",
+            "Compares two such estimates by their powers, such as one population being about 3 times as large as another"
+          ]
+        },
+        {
+          "id": "ccss.math.8.ee.a.4",
+          "grade": "8",
+          "label": "Compute in scientific notation",
+          "frameworkCodes": [
+            "8.EE.A.4"
+          ],
+          "evidenceStatements": [
+            "Multiplies and divides numbers in scientific notation, including problems mixing decimal and scientific forms, and interprets calculator E-notation",
+            "Adds or subtracts two numbers in scientific notation by first regrouping them to a common power of ten, then combining the leading digits",
+            "Chooses units of appropriate size for a very large or very small measurement and states the quantity in them"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.sequences-series.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Sequences/series (HSF-BF.A.2, HSF-IF.A.3) absent; grade-12 catalogue skills are graphical equation solving and inverse functions.",
+      "disposition": "hold",
+      "reason": "The finite geometric sum aligns with the exact code. Requires Grade 12 versus Grade 9 placement review.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-12-geometric-series-05",
+          "subject": "math",
+          "grade": "12",
+          "standardCode": "CCSS.MATH.CONTENT.HSA.SSE.B.4",
+          "prompt": "A geometric sequence starts 3, 6, 12, ... What is the sum of the first 6 terms?",
+          "key": "189"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsa.sse.b.4",
+          "grade": "9",
+          "label": "Build a finite geometric-sum formula",
+          "frameworkCodes": [
+            "HSA-SSE.B.4"
+          ],
+          "evidenceStatements": [
+            "Forms S and rS for a finite geometric sum, subtracts them in an equation chain and obtains the sum formula when r is not 1.",
+            "Applies the formula to a finite accumulation with clearly defined first term and term count, and handles r = 1 by adding equal terms instead of dividing by zero."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.skip_counting.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-2 skip counting by 5s/10s/100s (2.NBT.A.2) absent; ccss.math.k.cc.a.1 (count by tens) is a K skill, a different band and level.",
+      "disposition": "candidate_for_adjudication",
+      "reason": "The item extends a sequence starting at a multiple of five, one of the skill’s stated cases.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-2-skip-count-fives-01",
+          "subject": "math",
+          "grade": "2",
+          "standardCode": "CCSS.MATH.CONTENT.2.NBT.A.2",
+          "prompt": "Count by 5s: 5, 10, 15, ___\nWhat number comes next?",
+          "key": "20"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.2.nbt.a.2",
+          "grade": "2",
+          "label": "Count and skip-count within 1000",
+          "frameworkCodes": [
+            "2.NBT.A.2"
+          ],
+          "evidenceStatements": [
+            "Continues a count forward within 1000 from any given number, aloud, by sign, or on an AAC device, at least ten numbers on",
+            "Skip-counts by 5s or 10s starting from a multiple of that number, and by 100s from any whole hundred"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.transformations.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Neither geometric transformations (HSG-CO.A) nor function transformations (HSF-BF.B.3) exist in catalogue; grade-12 skills are graphical solving and inverse functions.",
+      "disposition": "hold",
+      "reason": "The item distinguishes an input shift from an output shift. Requires Grade 12 versus Grade 9 placement review.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-12-transformations-01",
+          "subject": "math",
+          "grade": "12",
+          "standardCode": "CCSS.MATH.CONTENT.HSF.BF.B.3",
+          "prompt": "The graph of g(x) = f(x − 3) + 2 is obtained from the graph of f(x) by which transformation?",
+          "key": "Shift 3 units right and 2 units up"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsf.bf.b.3",
+          "grade": "9",
+          "label": "Predict graph changes from a changed rule",
+          "frameworkCodes": [
+            "HSF-BF.B.3"
+          ],
+          "evidenceStatements": [
+            "Moves a labeled graph point under input shifts or output shifts by positive and negative amounts, then uses a nonzero multiplier to compare input scaling with output scaling. Given a stated transformation type and two graphs that determine a unique parameter, recovers that parameter from their landmarks.",
+            "Checks a predicted transformation with selected plotted values or technology, distinguishing changes to inputs from changes to outputs.",
+            "Tests f(-x) against f(x) and -f(x) and connects an even or odd result to the corresponding graph symmetry."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.triangle-angles.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Triangle angle theorems (8.G.A.5, HSG-CO.C.10) absent; ccss.math.hsg.co.b.7 is congruence criteria (SSS/SAS/...), a different skill.",
+      "disposition": "hold",
+      "reason": "The item computes the third angle. The exact code is pinned at grade 9 and calls for proving the angle sum, so review both placement and evidence strength.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-10-triangle-angles-02",
+          "subject": "math",
+          "grade": "10",
+          "standardCode": "CCSS.MATH.CONTENT.HSG.CO.C.10",
+          "prompt": "In triangle PQR, angle P measures 48° and angle Q measures 67°. What is the measure of angle R?",
+          "key": "65°"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsg.co.c.10",
+          "grade": "9",
+          "label": "Establish familiar triangle theorems",
+          "frameworkCodes": [
+            "HSG-CO.C.10"
+          ],
+          "evidenceStatements": [
+            "Builds or completes an argument for the triangle angle sum using a parallel line, and justifies equal base angles in an isosceles triangle with congruence.",
+            "Establishes that a triangle midsegment is parallel to the third side and has half its length using a diagram with linked reasons.",
+            "Uses a coordinate, vector or geometric argument to show that the three medians meet, identifying the common point rather than inferring concurrency from a sketch."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.trig-equations.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No trigonometric functions domain (HSF-TF) in catalogue at all; grade-12 skills are graphical solving and inverse functions.",
+      "disposition": "hold",
+      "reason": "The item selects both branches in one interval. The exact code uses a context model and is pinned at grade 9, so review source placement and scope.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-12-trig-equation-06",
+          "subject": "math",
+          "grade": "12",
+          "standardCode": "CCSS.MATH.CONTENT.HSF.TF.B.7",
+          "prompt": "Find ALL solutions of 2cos(θ) − 1 = 0 on the interval [0, 2π).",
+          "key": "θ = π/3 and θ = 5π/3"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsf.tf.b.7",
+          "grade": "9",
+          "label": "Find all relevant times in a trigonometric model",
+          "frameworkCodes": [
+            "HSF-TF.B.7"
+          ],
+          "evidenceStatements": [
+            "Solves a context trigonometric equation using an inverse function and technology, interpreting the angle units correctly.",
+            "Finds any additional branches and period shifts within the stated time or angle interval and checks every retained answer against the model and context."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.trigonometry.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Trig ratios (HSG-SRT.C) absent; ccss.math.hsg.srt.b.5 covers similarity/congruence problem solving, not trigonometry.",
+      "disposition": "hold",
+      "reason": "The ratio problem aligns in content with the exact code, but the Grade 10 source and Grade 9 band-start placement need reviewer adjudication.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-10-right-triangle-trig-06",
+          "subject": "math",
+          "grade": "10",
+          "standardCode": "CCSS.MATH.CONTENT.HSG.SRT.C.8",
+          "prompt": "In a right triangle, one acute angle measures 35° and the hypotenuse is 10 m long. To the nearest tenth, what is the length of the side OPPOSITE the 35° angle? (sin 35° ≈ 0.574, cos 35° ≈ 0.819, tan 35° ≈ 0.700)",
+          "key": "5.7 m"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsg.srt.c.8",
+          "grade": "9",
+          "label": "Recover missing measurements in a right triangle",
+          "frameworkCodes": [
+            "HSG-SRT.C.8"
+          ],
+          "evidenceStatements": [
+            "Uses sine, cosine, tangent or the Pythagorean relationship to obtain missing sides or acute angles, keeping the angle reference and units consistent.",
+            "Models a right-triangle context, checks whether the answer is geometrically possible and reports a justified measurement precision."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.unit-circle.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Unit circle (HSF-TF.A.2) absent; no trigonometry skill exists anywhere in the catalogue.",
+      "disposition": "hold",
+      "reason": "The exact code covers special angles and some symmetries. The item uses π minus x, outside the exact listed π plus x and 2π minus x evidence examples. Review evidence alignment and Grade 12 versus Grade 9 placement.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-12-unit-circle-04",
+          "subject": "math",
+          "grade": "12",
+          "standardCode": "CCSS.MATH.CONTENT.HSF.TF.A.3",
+          "prompt": "What is the exact value of sin(5π/6)?",
+          "key": "1/2"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsf.tf.a.3",
+          "grade": "9",
+          "label": "Find exact values with special triangles and symmetry",
+          "frameworkCodes": [
+            "HSF-TF.A.3"
+          ],
+          "evidenceStatements": [
+            "Derives sine, cosine and tangent at π/6, π/4 and π/3 from right-triangle side lengths rather than decimal approximation.",
+            "Uses unit-circle locations to obtain values at π + x and 2π - x from those at x, with the correct signs and any tangent restrictions."
+          ]
+        },
+        {
+          "id": "ccss.math.hsf.tf.a.2",
+          "grade": "9",
+          "label": "Extend trigonometric values around the unit circle",
+          "frameworkCodes": [
+            "HSF-TF.A.2"
+          ],
+          "evidenceStatements": [
+            "Uses the point reached after a signed radian turn on the unit circle to identify cosine as the horizontal coordinate and sine as the vertical coordinate.",
+            "Handles negative turns and extra revolutions and obtains tangent as the coordinate ratio where cosine is nonzero, identifying its undefined angles."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "math.vectors.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No vector/matrix domain (HSN-VM) in catalogue; grade-12 skills are graphical solving and inverse functions.",
+      "disposition": "hold",
+      "reason": "The item adds vector components. The exact code is pinned at grade 9 and the source is grade 12. The item does not elicit the graphical construction or checking required by the fuller evidence.",
+      "legacyBankExamples": [
+        {
+          "bank": 2,
+          "itemKey": "math-12-vectors-03",
+          "subject": "math",
+          "grade": "12",
+          "standardCode": "CCSS.MATH.CONTENT.HSN.VM.B.4.A",
+          "prompt": "Let u = ⟨2, −1⟩ and v = ⟨−5, 4⟩. What is u + v?",
+          "key": "⟨−3, 3⟩"
+        }
+      ],
+      "novaTemplates": [],
+      "candidateTargets": [
+        {
+          "id": "ccss.math.hsn.vm.b.4a",
+          "grade": "9",
+          "label": "Combine arrows in matching ways",
+          "frameworkCodes": [
+            "HSN-VM.B.4",
+            "HSN-VM.B.4a"
+          ],
+          "evidenceStatements": [
+            "Constructs a sum by placing vectors head to tail and also by completing a parallelogram from a common start.",
+            "Adds corresponding components and checks that the calculated endpoint agrees with both constructions; distinguishes the resultant length from the sum of the two lengths."
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "music.10.analysis",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No harmony-theory node (triad quality) at any band; the band-10 music node is refining a performance with feedback.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.10.form",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No node covers sonata form or form identification at the HS bands; the band-10 music node is refining a performance.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.11.ensemble",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No node at any band covers instrument transposition (B-flat clarinet reading); the band-11 node is analysis of musical choices and the performance nodes (pr5.5/pr6.8) do not describe transposition.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.12.form",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No node covers fugue vocabulary or form identification at any band; the band-12 music node is presenting a portfolio.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.6.rhythm",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No catalogue node at any band covers meter or time signatures (the 3/4 top-number item); the band-6 music node is interpreting expressive intent.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.8.analysis",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No written-theory node at any band (natural-minor scale structure); the band-8 music nodes are performing with accuracy (pr6.8) and evaluating with criteria (re9.8).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.8.form",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No band-8 node covers form identification (theme and variations); nearest vocabulary node ncas.music.re7.4 is band 4 and its summary (tempo, dynamics, timbre) does not describe form.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.9.analysis",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No interval-theory node at any band; the band-9 music node is developing a musical idea (creating), not interval identification.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "music.9.rhythm",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No node at any band covers compound meter (6/8 beat grouping); the band-9 music node is developing a musical idea.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "pe_health.12.lifetime-fitness",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No node covers lifetime-activity adherence/valuing activity; shape.pe.s2.12 shares only the phrase 'lifetime sports' while assessing movement tactics analysis, and nhes.s8.12 is advocacy.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "pe_health.7.exertion",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No node at any band covers heart-rate/intensity monitoring; the S3 rungs at bands 4/9/11 describe participation, plan design, and training principles, and the band-7 node is health decision-making.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.central-idea.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no RI.9-10.2 skill; g10 reading skills are point of view/rhetoric (ri.9-10.6) and argument evaluation (ri.9-10.8)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.central-idea.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no RI.11-12.2 skill; g12 skills are source integration (ri.11-12.7) and seminal US documents (ri.11-12.8)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.central_idea.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 6.RI.2 skill; g6 skills are author's POV (6.ri.6) and word choice/tone (6.rl.4); nearest main-idea skill ccss.ela.4.ri.2 is gradeBand 4",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.central_idea.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 7.RI.2 skill; g7 skills are argument tracing (7.ri.8) and presenting claims (7.sl.4)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.central_idea.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 8.RI.2 skill; g8 skills are conflicting sources (8.ri.9) and structure comparison (8.rl.5)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.context_clues.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.5.4 skill at grade 5",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.context_clues.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.6.4 skill at grade 6",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.context_clues.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.7.4 skill at grade 7",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.context_clues.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: the only context-clues skill is ccss.ela.2.l.4 at gradeBand 2; no L.8.4 skill at grade 8",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.craft.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: g2 skills (context clues 2.l.4, fluency 2.rf.4, main topic 2.ri.2) include no author's-craft skill",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.figurative.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: the only figurative-language skill is ccss.ela.5.l.5 at gradeBand 5, two grades away",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.figurative_language.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 7.L.5 skill; the only figurative-language skill is ccss.ela.5.l.5 at gradeBand 5, two grades away",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.1",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g1 inference/evidence skill (1.l.1 complete sentences, 1.rf.3 decoding, 1.rl.2 retelling)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no RL/RI.11-12.1 skill; g11 skills cover themes, structure, language, speaking; nearest inference skill rl.9-10.1 is gradeBand 9, two grades away",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g12 inference skill (ri.11-12.7 source integration, ri.11-12.8 seminal documents)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g3 inference skill (3.ri.7 text+illustrations, 3.rl.2 recount/central message)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g4 inference skill (4.ri.2 main idea, 4.rl.3 describe characters)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g5 inference skill (5.l.5 figurative language, 5.rl.6 point of view)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.6",
+      "sourceKinds": [
+        "v1",
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g6 inference skill (6.ri.6 author's POV, 6.rl.4 word choice/tone)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g7 inference skill (7.ri.8 argument, 7.sl.4 presenting)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.inference.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g8 inference skill (8.ri.9 conflicting sources, 8.rl.5 structure comparison)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.literary_analysis.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: catalogue has no grade-7 RL skill at all (7.ri.8 is informational, 7.sl.4 is speaking)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.structure.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 4.RI.5/4.RL.5 skill; nearest structure skill ccss.ela.8.rl.5 is gradeBand 8",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.text_structure.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g5 structure skill (5.l.5 figurative language, 5.rl.6 POV); nearest structure skill ccss.ela.8.rl.5 is gradeBand 8",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.theme.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 5.RL.2 skill; nearest theme skills are ccss.ela.3.rl.2 (gradeBand 3) and ccss.ela.rl.9-10.2 (gradeBand 9), both two or more grades away",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.theme.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 6.RL.2 skill; g6 skills are word choice/tone (6.rl.4) and author's POV (6.ri.6)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.vocabulary.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g10 vocabulary skill; g10 skills are rhetoric, argument, literary word choice, presenting, research",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.vocabulary.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g11 vocabulary skill; ccss.ela.l.11-12.3 is syntax/style choices, not vocabulary acquisition",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.vocabulary.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g12 vocabulary skill (g12 has only ri.11-12.7, ri.11-12.8, w.11-12.7, 12.w.8)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.vocabulary.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g4 vocabulary skill; ccss.ela.2.l.4 (context clues) is gradeBand 2 and ccss.ela.5.l.5 (figurative language) is a different construct",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "reading.vocabulary.9",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.9-10.4/5 skill; ccss.ela.l.9-10.1 is grammar command, not vocabulary",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.animal-structures.1",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-1 catalogue science is only the 1-PS4 sound/light cluster; animal structures (1-LS1-1) absent.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.chemical-bonding.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No bonding skill in catalogue (HS-PS1-2/HS-PS1-3 absent); grade-10 chemistry is hs-ps1-7 conservation of mass, a different skill.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.chemical-reactions.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No grade-8 chemistry skill (MS-PS1-2/MS-PS1-5 absent); nearest hs-ps1-7 is grade 10 and narrower (conservation-of-mass math).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.conservation-of-matter.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-5 cluster 5-PS1 exists but catalogue's ngss.5-ps1-1 is the particle model (5-PS1-1), not conservation of matter (5-PS1-2, absent).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.earth-changes.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-2 catalogue science is only the 2-PS1 materials cluster; Earth changes (2-ESS1/2-ESS2) absent.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.earth-processes.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No middle-school Earth-processes skill (MS-ESS2 absent); grade-7 catalogue science is ecosystems and forces.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.ecosystems.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-5 ecosystems (5-LS2-1) absent; grade-5 catalogue science is stars (5-ess1-1) and particle model (5-ps1-1).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.electricity.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No electricity/circuits skill at any grade in the catalogue.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.electromagnetism.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No electromagnetism skill; ngss.hs-ps4-1 covers the wave equation at grade 11, a different skill and grade.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.equilibrium.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No equilibrium skill (HS-PS1-6 absent); grade-11 catalogue science is climate evidence, genetics, evolution, and waves.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.fossils.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Fossils (3-LS4-1) absent; grade-3 catalogue science is life cycles and balanced/unbalanced forces.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.heredity.1",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-1 heredity (1-LS3-1) absent; grade-1 catalogue science is only the 1-PS4 sound/light cluster.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.heredity.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No middle-school heredity skill (MS-LS3 absent); ngss.hs-ls3-2 is grade 11, the wrong band for a grade-8 item.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.kinematics.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No kinematics skill; ngss.hs-ps2-1 (grade 9) is Newton's-law dynamics and ngss.hs-ps4-1 (grade 11) is waves.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.light-vision.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-4 light/vision (4-PS4-2) absent; grade-1 light skills (1-ps4-2/3) are a different band and depth.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.magnets.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Magnets (3-PS2-3/3-PS2-4) absent; grade-3 forces skill 3-ps2-1 covers balanced/unbalanced forces, not magnetism.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.matter.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: No grade-8 matter skill; matter skills exist only at grades 2 (2-ps1-*), 5 (5-ps1-1) and 6 (ms-ps1-1.g6), the wrong grades for a grade-8 item.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.momentum.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Momentum (HS-PS2-2) absent; grade-12 catalogue physics is nuclear processes (hs-ps1-8).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.photosynthesis.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Middle-school photosynthesis (MS-LS1-6) absent; the only photosynthesis skill is ngss.hs-ls1-5 at grade 9, the wrong band for a grade-6 item.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.plant-needs.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Plant needs (2-LS2-1) absent; grade-2 catalogue science is only the 2-PS1 materials cluster.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.plant-structures.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Plant structures (4-LS1-1) absent; grade-4 catalogue science is weathering (4-ess2-1) and energy (4-ps3-1).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.plate-tectonics.8",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Plate tectonics (MS-ESS2-3) absent; grade-8 Earth skill ms-ess1-1.g8 is the Earth-Sun-Moon system, a different skill.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.seed-dispersal.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Seed dispersal (2-LS2-2) absent; grade-2 catalogue science is only the 2-PS1 materials cluster.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.space-patterns.1",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Sky patterns (1-ESS1-1) absent; grade-1 catalogue science is only the 1-PS4 sound/light cluster.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.water-cycle.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Water cycle (MS-ESS2-4) absent; grade-6 catalogue science is cells and molecular models.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.water-distribution.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Water distribution (5-ESS2-2) absent; grade-5 catalogue science is stars and particle model.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "science.weather-climate.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Grade-3 weather/climate (3-ESS2) absent; grade-3 catalogue science is life cycles and forces.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.10.global-institutions",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No catalogue skill covers international institutions; nearest c3.9-12.d2.civ.5 is band 11 and an effectiveness-evaluation skill, while the item is UN-founding-purpose recall",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.11.reconstruction",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No Reconstruction/amendments skill at any band; band-11 c3.9-12.d2.his.16 is historical-argument construction, while the item is 14th Amendment recall",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.7.government-systems",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No catalogue skill on comparing government systems/hereditary monarchy at any band; band 7 has no civics skill and c3.8.d2.civ.4 is US branch checks",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.civics.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank item (band 11, Brown v. Board equal protection, tag C3.D2.Civ.12.9-12) has no code match; band-11 c3.9-12.d2.civ.5 (institution effectiveness) and band-12 civ.8 (liberty/equality systems) describe different skills than constitutional-principle recall",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.civics.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank item (band 6, source of power in a democracy, tag D2.Civ.5.6-8 absent); catalogue has no band-6 civics skill and no forms-of-government skill at any band",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.economics.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank item (band 3, goods vs services, tag D2.Eco.3.3-5 absent); the only 3-5 economics skill, c3.4.d2.eco.1, is scarcity/choice — a different standard — and band 4",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.geography.10",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank item (band 10, consequences of Berlin Conference borders, tag C3.D2.Geo.8.9-12 absent); no band-10 geography skill; c3.9-12.d2.geo.10 (band 11) is 'factors shape policy', not consequences of imposed borders",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.geography.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank item (band 5, hemispheres and continents); catalogue has no band-5 geography skill; continent/globe skills (ncge.k2.s3.1, c3.depth.2.geo.2) sit at bands K-2",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.geography.9",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank items (band 9: equator/climate tagged C3.D2.Geo.4.9-12, Silk Road diffusion tagged C3.D2.Geo.7.9-12) — neither code in catalogue; band-9 c3.9-12.d2.geo.2 is map/spatial-data analysis, which neither item exercises",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "social_studies.history.11",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: Bank items (band 11: containment tagged C3.D2.His.1.9-12, Great Migration tagged C3.D2.Geo.7.9-12) — neither code in catalogue; band-11 c3.9-12.d2.his.16 is argument construction, not these recall items",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "socialstudies.geography.4",
+      "sourceKinds": [
+        "v1",
+        "v2"
+      ],
+      "priorEvidence": "no mechanical match",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "stem_engineering.10.systems",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No systems-thinking skill at grade 10; the hs-ets1-2 variants cover decomposition and hs-ets1-4 system simulation is grade 12.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "stem_engineering.12.optimization",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No optimization skill at grade 12; the hs-ets1-4 variants describe computer simulation (claimed by stem_engineering.12.simulation) and ngss.stem.capstone is the full design project.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "stem_engineering.9.stakeholders",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No stakeholder-analysis skill; the grade-9 engineering skill hs-ets1-1.stem covers criteria and constraints only.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "world_languages.10.grammar",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Catalogue models ACTFL communicative modes only; no grammar/forms node at any band for imperfect-tense conjugation (band-10 nodes are the three Intermediate-Low modes).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "world_languages.11.grammar",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No grammar/forms node at any band for subjunctive conjugation; band-11 nodes are Intermediate-Mid interpretive/interpersonal and cross-discipline connections.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "world_languages.8.grammar",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: Catalogue models ACTFL communicative modes only; no grammar/forms node at any band for present-tense subject agreement (the band-8 node is interpretive main idea).",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "world_languages.9.grammar",
+      "sourceKinds": [
+        "seed"
+      ],
+      "priorEvidence": "adjudicated: No grammar/forms node at any band for preterite conjugation; band-9 nodes are Novice-High interpersonal exchange and cultural investigation.",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g12 conventions skill; ccss.ela.l.11-12.3 (gradeBand 11) is style/effectiveness, not conventions",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.2",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.2.1/2.2 skill; g2 writing skills are genre (opinion, narrative); ccss.ela.1.l.1 (complete sentences, gradeBand 1) is narrower and off-grade",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.3.1/2 skill; the only g3 writing skill is coherent production (3.w.4)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.4.1/2 skill; g4 skills are informative writing (4.w.2) and plan/revise/edit (4.w.5)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.5.1/2 skill; the only g5 writing skill is opinion writing (5.w.1)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.6.1/2 skill; g6 skills are informative writing (6.w.2) and drawing evidence (6.w.9)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.conventions.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.7.1/2 skill; the only g7 writing skill is argument writing (7.w.1)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.evidence.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 4.W.9 skill; g4 skills are informative writing (4.w.2) and process (4.w.5)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.grammar.4",
+      "sourceKinds": [
+        "v1",
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no grammar/L skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.organization.12",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no g12 organization skill; ccss.writing.12.w.8 is source synthesis",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.organization.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no 7.W.4 skill; ccss.writing.7.w.1 is argument content (reasons, evidence), not organization",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.sentence-craft.3",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no sentence-level skill near grade 3 (ccss.ela.1.l.1 is gradeBand 1, two grades away)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.sentence-craft.4",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no sentence-level skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.sentence-craft.5",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no sentence-level skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.sentence-craft.6",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no sentence-level skill between gradeBand 1 (1.l.1) and gradeBand 9 (l.9-10.1)",
+      "disposition": "queued_for_semantic_review"
+    },
+    {
+      "sourceId": "writing.style.7",
+      "sourceKinds": [
+        "v2"
+      ],
+      "priorEvidence": "adjudicated: no L.7.3/style skill; nearest style skill ccss.ela.l.11-12.3 is gradeBand 11",
+      "disposition": "queued_for_semantic_review"
+    }
+  ],
+  "provenance": "ai_drafted"
+}

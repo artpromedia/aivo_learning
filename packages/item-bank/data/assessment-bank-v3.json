@@ -1,0 +1,4245 @@
+{
+  "bankId": "assessment-bank-v3",
+  "version": 3,
+  "status": "draft",
+  "provenance": "ai_drafted",
+  "reviewer": null,
+  "items": [
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.1.e0.easier",
+      "skillId": "ccss.math.4.g.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Put two dots on paper or a dot board. Make a line segment with those dots as its ends.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A straight path joins the two dots and stops at them.",
+        "criteria": [
+          "The object is straight and connects the two given points.",
+          "The two endpoints are shown and there are no arrowheads."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.1.e0.on_level",
+      "skillId": "ccss.math.4.g.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw or build two lines that cross at a right angle. Mark a square corner at the crossing.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two straight lines meet like the two strokes of a plus sign. One of the four corners has a right-angle mark.",
+        "criteria": [
+          "Both objects are lines, shown with two arrowheads each.",
+          "The lines cross and the marked corner is a right angle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.1.e0.harder",
+      "skillId": "ccss.math.4.g.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set two dots on different rows of a grid. Draw a ray from each dot so the rays are on parallel lines and point in opposite ways.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One ray starts at the upper dot and goes right. The other starts at the lower dot and goes left.",
+        "criteria": [
+          "Each dot is the endpoint of one ray, and each ray has exactly one arrowhead.",
+          "The supporting lines are parallel and the two arrowheads point in opposite directions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.1.e1.easier",
+      "skillId": "ccss.math.4.g.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A box lid is a rectangle. Which side is parallel to the top?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "The left side"
+        },
+        {
+          "id": "b",
+          "label": "The right side"
+        },
+        {
+          "id": "c",
+          "label": "The bottom side"
+        },
+        {
+          "id": "d",
+          "label": "A corner"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.1.e1.on_level",
+      "skillId": "ccss.math.4.g.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a square 4 grid steps on each side. Mark two dots on each side, one grid step in from each end. At each corner, join the two dots next to it. Look at the shape with its tips cut off. Mark two parallel sides. Mark one angle wider than a square corner.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "On the shape with eight sides, the top and bottom sides are parallel. Any inside angle is wider than a right angle.",
+        "criteria": [
+          "Marks two sides of the trimmed shape that are parallel, such as the top and bottom edges.",
+          "Marks a vertex with an interior angle greater than a right angle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.1.e1.harder",
+      "skillId": "ccss.math.4.g.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sketch a four-sided sign. Its top edge is short, its bottom edge is long, and both are flat. The left edge goes straight up. The right edge slants. Mark a pair of parallel sides and a pair of perpendicular sides.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The top and bottom edges form a parallel pair. The left and bottom edges are a perpendicular pair.",
+        "criteria": [
+          "Identifies the top and bottom as parallel.",
+          "Identifies the left edge with either the top or bottom as perpendicular."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.2.e0.easier",
+      "skillId": "ccss.math.4.g.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use three shape cards: a square, a triangle with no right angles, and a long rectangle. Put cards with a square corner in one pile. Put the rest in a second pile. Tell or mark the rule.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The square and long rectangle go in the square-corner pile. The triangle goes in the other pile.",
+        "criteria": [
+          "Sorts all three cards into the two correct groups.",
+          "Names or marks the presence of a right angle as the sorting rule."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.2.e0.on_level",
+      "skillId": "ccss.math.4.g.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use a square and a triangle with three equal sides. Add a card with just its top and base parallel. Sort the cards by which have parallel sides. Tell or mark your rule.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The square and four-sided shape go in the pile with parallel sides. The triangle goes in the pile with none.",
+        "criteria": [
+          "Correctly places all three named shapes.",
+          "Uses at least one pair of parallel sides as the rule."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.2.e0.harder",
+      "skillId": "ccss.math.4.g.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Label cards A, B, and C. A is a square. B has one pair of parallel sides and two right angles. C has exactly four sides. All four are equal. It has no right angles. Find the cards that pass both tests: parallel sides and a right angle. Say or mark why C does not pass.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A and B pass. C has two pairs of parallel sides, but it has no right angles.",
+        "criteria": [
+          "Selects A and B and explains that each has both needed properties.",
+          "Excludes C for its lack of a right angle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.2.e1.easier",
+      "skillId": "ccss.math.4.g.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Only one of these cards has a square corner. Pick the card that shows a right triangle.",
+      "choices": [
+        {
+          "id": "a",
+          "label": "The card with a square corner"
+        },
+        {
+          "id": "b",
+          "label": "The card with only sharp corners"
+        },
+        {
+          "id": "c",
+          "label": "The card with one wide corner and two sharp ones"
+        },
+        {
+          "id": "d",
+          "label": "The card with three equal sharp corners"
+        }
+      ],
+      "answerKey": "a"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.2.e1.on_level",
+      "skillId": "ccss.math.4.g.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The corner labels on each card are in degrees. Which triangle has a right angle?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "40°, 60°, 80°"
+        },
+        {
+          "id": "b",
+          "label": "30°, 60°, 90°"
+        },
+        {
+          "id": "c",
+          "label": "20°, 50°, 110°"
+        },
+        {
+          "id": "d",
+          "label": "55°, 55°, 70°"
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.2.e1.harder",
+      "skillId": "ccss.math.4.g.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A teacher sorts four triangle cards. Card A has a right angle and two equal sides. Card B has one wide angle and two equal sides. Card C has a right angle and three sides of different lengths. Card D has three sharp angles. Which cards are right triangles? Say or mark why the length of the sides does not settle it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A and C are right triangles. A right angle makes the triangle a right triangle, with or without equal sides.",
+        "criteria": [
+          "Selects exactly A and C.",
+          "Explains that a right angle is the deciding feature, independent of side equality."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.3.e0.easier",
+      "skillId": "ccss.math.4.g.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a rectangle 6 grid squares long and 2 grid squares tall. Trace or fold it. Draw each line that splits it into matching halves.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A line from the middle of the top to the middle of the bottom and a line from the middle of the left to the middle of the right. Neither diagonal works.",
+        "criteria": [
+          "Marks exactly the two midpoint-to-midpoint symmetry lines.",
+          "Shows by folding, matching, or tracing that each marked line reflects the whole rectangle onto itself."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.3.e0.on_level",
+      "skillId": "ccss.math.4.g.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Copy a square tile. Try a fold, a trace, or a mirror. Draw all the lines that let the two parts match.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The square has four symmetry lines: two through opposite side midpoints and two through opposite corners.",
+        "criteria": [
+          "Marks both diagonals and both lines through opposite side midpoints.",
+          "Checks that the opposite parts match on each marked line."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.3.e0.harder",
+      "skillId": "ccss.math.4.g.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a flag with a narrow tip. On a grid, mark a dot as the tip. Mark one dot 2 steps left and 3 steps down from the tip. Mark a third dot 2 steps right and 3 steps down from the tip. Join the dots. Draw all fold lines that work. Show why a line across the base does not work.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Only the line from the tip to the center of the base works. A fold along the base would leave the rest of the flag on one side.",
+        "criteria": [
+          "Draws the one symmetry line from the tip to the base midpoint.",
+          "Shows or explains that the base line fails to match the two parts."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.3.e1.easier",
+      "skillId": "ccss.math.4.g.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sort the shapes by how many folds make the two parts match. Which list is right?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "None: square. One: uneven triangle. More than one: triangle with just two equal sides."
+        },
+        {
+          "id": "b",
+          "label": "None: triangle with three different side lengths. One: triangle with just two equal sides. More than one: square."
+        },
+        {
+          "id": "c",
+          "label": "None: triangle with just two equal sides. One: square. More than one: triangle with three different side lengths."
+        },
+        {
+          "id": "d",
+          "label": "None: triangle with three different side lengths. One: square. More than one: triangle with just two equal sides."
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.3.e1.on_level",
+      "skillId": "ccss.math.4.g.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Take a long rectangle and three triangles. One triangle has three equal sides. One has just two equal sides. The last has no equal sides. Sort the shapes by fold lines that make two parts match. Make groups for none, one, and more than one.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "None: triangle with no equal sides. One: triangle with just two equal sides. More than one: equal-sided triangle and long rectangle.",
+        "criteria": [
+          "Correctly sorts all four shapes.",
+          "Uses reflection lines rather than a cut that only creates equal areas."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.g.a.3.e1.harder",
+      "skillId": "ccss.math.4.g.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sort these paper shapes by number of lines of symmetry: a plain circle, the same circle with one dot on its rim, and that circle with two dots on its rim. In the last shape, one dot is large and one is small. The dots are not across from each other. Keep the marks when you test a fold.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "More than one: plain circle. One: circle with one dot, on the diameter through the dot. None: circle with two unequal dots that are not opposite; a diameter cannot fix both marks.",
+        "criteria": [
+          "Sorts the plain, one-dot, and two-dot shapes into more than one, one, and none respectively.",
+          "Treats the marks as part of each figure and accounts for their size and position."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.1.e0.easier",
+      "skillId": "ccss.math.4.md.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Order cm, m, and km by length. Start with the least. Pick the list that also has a true fact.",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Meter, kilometer, centimeter. 1 meter = 100 centimeters."
+        },
+        {
+          "id": "b",
+          "label": "Centimeter, meter, kilometer. 1 meter = 100 centimeters."
+        },
+        {
+          "id": "c",
+          "label": "Centimeter, kilometer, meter. 1 kilometer = 100 meters."
+        },
+        {
+          "id": "d",
+          "label": "Kilometer, meter, centimeter. 1 centimeter = 100 meters."
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.1.e0.on_level",
+      "skillId": "ccss.math.4.md.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Order inch, yard, and foot from least to most length. Write or build a fact that links two of these units.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Inch, foot, yard. One foot equals 12 inches. One yard equals 3 feet or 36 inches also works.",
+        "criteria": [
+          "Orders inch, foot, and yard correctly.",
+          "States one correct equality between two different units from the list."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.1.e0.harder",
+      "skillId": "ccss.math.4.md.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A coach can mark time in seconds, hours, or minutes. List the units from shortest to longest. How many seconds fit in one hour? Show how minutes help you find out.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Seconds, minutes, hours. Sixty minutes in an hour times 60 seconds in each minute gives 3,600 seconds.",
+        "criteria": [
+          "Correctly orders seconds, minutes, hours.",
+          "Combines both factors of 60 to establish 3,600 seconds = 1 hour."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.1.e1.easier",
+      "skillId": "ccss.math.4.md.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One foot has 12 inches. Make two columns called Feet and Inches. Put 1, 2, and 3 in the Feet column. Fill in the matching inch counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Feet 1, 2, 3 pair with inches 12, 24, 36.",
+        "criteria": [
+          "Uses separate labeled columns for feet and inches.",
+          "Places 12, 24, and 36 in the corresponding rows."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.1.e1.on_level",
+      "skillId": "ccss.math.4.md.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A walk map gives the distance to stops as 2 km, 4 km, and 7 km. Make a table with km in one column and the same lengths in m in the other.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "2 km = 2,000 m; 4 km = 4,000 m; 7 km = 7,000 m.",
+        "criteria": [
+          "Uses 1,000 meters per kilometer for all three entries.",
+          "Matches each value to its original kilometer row and labels both units."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.1.e1.harder",
+      "skillId": "ccss.math.4.md.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Rope comes in 1, 3, and 5 yard rolls. Make a two-column table that shows the length of each roll in yards and in inches. Use feet as a step if you need it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The yard values 1, 3, and 5 pair with 36, 108, and 180 inches. One yard is 3 feet of 12 inches each.",
+        "criteria": [
+          "Shows a correct two-column table for all three original yard amounts.",
+          "Uses 36 inches per yard consistently."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.2.e0.easier",
+      "skillId": "ccss.math.4.md.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mina ties two strips end to end. One is 1/2 m long. The other is 30 cm long. One meter has 100 cm. How long are both strips together?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "35 cm"
+        },
+        {
+          "id": "b",
+          "label": "50 cm"
+        },
+        {
+          "id": "c",
+          "label": "80 cm"
+        },
+        {
+          "id": "d",
+          "label": "130 cm"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.2.e0.on_level",
+      "skillId": "ccss.math.4.md.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The first bus ride takes 1/4 hour. The next ride takes 28 minutes. How much time do the rides take in all? Give the time in minutes and show your steps.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A quarter of 60 minutes is 15 minutes. 15 + 28 = 43 minutes.",
+        "criteria": [
+          "Correctly converts one quarter of an hour to 15 minutes.",
+          "Adds the two ride times to report 43 minutes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.2.e0.harder",
+      "skillId": "ccss.math.4.md.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A jug holds 2 1/2 quarts. A cook puts in 7 cups, then adds 1 more cup. There are 4 cups in each quart. How many more cups can fit?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The jug holds 2 × 4 + 2 = 10 cups. There are 7 + 1 = 8 cups in it, so 2 more cups fit.",
+        "criteria": [
+          "Converts 2 1/2 quarts to 10 cups.",
+          "Accounts for both pours and finds 2 cups of room."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.2.e1.easier",
+      "skillId": "ccss.math.4.md.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A toy car rolls 1/2 m. Draw or build a line from 0 to 1 m. Split it into four equal steps and mark where the car stops.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The line is marked 0, 1/4, 1/2, 3/4, 1 meter. The stop is at the second quarter step.",
+        "criteria": [
+          "Shows four equal intervals within one meter and labels the measurement unit.",
+          "Marks the stop at the midpoint, two steps after 0."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.2.e1.on_level",
+      "skillId": "ccss.math.4.md.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two sticks are 1 1/4 m and 1 3/4 m long. Show both lengths on the same number line. Mark 1 m and 2 m and use even steps of 1/4 m.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "From 1 m, the shorter stick is one quarter step to the right. The longer one is three quarter steps to the right.",
+        "criteria": [
+          "Shows four equal quarter-meter steps from 1 m to 2 m.",
+          "Marks both lengths at their correct steps on the same scale."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.2.e1.harder",
+      "skillId": "ccss.math.4.md.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mark two lengths on one line from 0 to 1 m. A blue strip is 0.6 m. A red strip is 1/4 m. Set the line so both marks can land on grid lines. Label the step size and both points.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A hundredths scale works: blue at 60/100 m and red at 25/100 m. Twentieths also work: blue at 12/20 m and red at 5/20 m.",
+        "criteria": [
+          "Uses an even scale on which both lengths can be shown exactly.",
+          "Places 0.6 m and 1/4 m at their correct locations and labels them."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.3.e0.easier",
+      "skillId": "ccss.math.4.md.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rug is a rectangle. It is 6 feet long and 4 feet wide. How much floor does it cover?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "10 square feet"
+        },
+        {
+          "id": "b",
+          "label": "20 square feet"
+        },
+        {
+          "id": "c",
+          "label": "24 square feet"
+        },
+        {
+          "id": "d",
+          "label": "24 feet"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.3.e0.on_level",
+      "skillId": "ccss.math.4.md.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A pen for birds is a rectangle. It is 9 m long and 4 m wide. How much wire will go around all four sides? Show how you know.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "9 + 4 + 9 + 4 = 26 meters, or 2 × (9 + 4) = 26.",
+        "criteria": [
+          "Uses perimeter to measure the wire along the edge.",
+          "Includes all four sides and gives 26 m."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.3.e0.harder",
+      "skillId": "ccss.math.4.md.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two mats are rectangles. One is 8 feet by 3 feet. The other is 7 feet by 4 feet. Do they need the same trim for the edges? Which needs more cloth? Show the math for both jobs.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Both perimeters are 22 feet. Their areas are 24 and 28 square feet. The 7-by-4 mat needs more cloth.",
+        "criteria": [
+          "Finds the two perimeters and concludes that both take the same trim.",
+          "Finds the two areas and selects the 7-by-4 mat for more cloth, using square feet."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.3.e1.easier",
+      "skillId": "ccss.math.4.md.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A board is a rectangle. It covers 24 square feet. Its length is 8 feet. How wide is the board?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "3 feet"
+        },
+        {
+          "id": "b",
+          "label": "8 feet"
+        },
+        {
+          "id": "c",
+          "label": "16 feet"
+        },
+        {
+          "id": "d",
+          "label": "32 feet"
+        }
+      ],
+      "answerKey": "a"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.3.e1.on_level",
+      "skillId": "ccss.math.4.md.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A frame has the shape of a rectangle. It is 11 m long and 34 m around all four sides. How wide is it? Use a sketch or show your steps.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two lengths use 22 m. The two widths share 34 − 22 = 12 m, so each width is 6 m.",
+        "criteria": [
+          "Accounts for both 11 m lengths and both equal widths.",
+          "Reports a width of 6 m with valid reasoning."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.a.3.e1.harder",
+      "skillId": "ccss.math.4.md.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A banner is a rectangle. One edge is 12 ft long. The tag says it has 96 square feet of cloth and 40 feet of trim. Find the width from each fact. Do the two ways agree?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Using area, 96 ÷ 12 = 8 ft. Using perimeter, (40 ÷ 2) − 12 = 8 ft. The two answers agree.",
+        "criteria": [
+          "Finds an 8 ft width using area and using perimeter independently.",
+          "Explains that the results agree and labels the width in feet."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.b.4.e0.easier",
+      "skillId": "ccss.math.4.md.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a line plot for these ribbon lengths in feet: 1/8, 1/4, 1/4, and 1/2. Mark the line in eighths from 0 to 1/2. Put one X above the right spot for each ribbon.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first eighth tick has one X, the second has two, the third has none, and the fourth has one.",
+        "criteria": [
+          "Uses an even scale with 1/8-ft steps and places equivalent fractions on the correct ticks.",
+          "Shows the four measurements as 1, 2, 0, and 1 marks at ticks 1/8 through 4/8."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.b.4.e0.on_level",
+      "skillId": "ccss.math.4.md.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Five sticks are 3/8, 1/2, 3/4, 3/8, and 5/8 yard long. Build a line plot. Set an even scale, name the unit, and mark each stick once.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "In eighth-yard steps, put two marks at 3/8 and one each at 4/8, 5/8, and 6/8.",
+        "criteria": [
+          "Uses equal eighth-yard intervals and correctly places 1/2 and 3/4.",
+          "Represents all five sticks with the correct mark counts."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.b.4.e0.harder",
+      "skillId": "ccss.math.4.md.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A group cut 7 cords. The lengths in meters are 7/8, 1 1/4, 1/2, 1 1/8, 1, 1/2, and 1 1/8. Make one line plot. Show the empty spots as well as the spots with marks.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Use eighth-meter steps from 1/2 to 1 1/4. Counts in order are 2, 0, 0, 1, 1, 2, 1.",
+        "criteria": [
+          "Uses uniform eighth-meter intervals across 1 m and leaves the empty ticks visible.",
+          "Places the seven marks with the right frequencies and labels the scale."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.b.4.e1.easier",
+      "skillId": "ccss.math.4.md.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "This line plot shows strips in feet. One X means one strip. At 1/4 ft: X. At 1/2 ft: XX. At 3/4 ft: X. How much longer is the longest strip than the shortest?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "1/4 ft"
+        },
+        {
+          "id": "b",
+          "label": "1/2 ft"
+        },
+        {
+          "id": "c",
+          "label": "3/4 ft"
+        },
+        {
+          "id": "d",
+          "label": "1 ft"
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.b.4.e1.on_level",
+      "skillId": "ccss.math.4.md.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A line plot shows wood cuts in inches. Each X stands for one cut. At 3/8 in: X. At 1/2 in: XX. At 3/4 in: X. What is the total length of all the cuts marked at 1/2 and 3/4?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two half-inch cuts and one three-quarter-inch cut total 1 3/4 inches.",
+        "criteria": [
+          "Uses both marks at 1/2 in and the one mark at 3/4 in.",
+          "Gives 1 3/4 in or an equivalent length."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.b.4.e1.harder",
+      "skillId": "ccss.math.4.md.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Look at this line plot of cord lengths in yards. At 1/4 yd: X. At 3/8 yd: XX. At 1/2 yd: no X. At 5/8 yd: XXX. Each X is one cord. How much longer are the 5/8 yd cords in all than the 3/8 yd cords in all?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 5/8 group totals 15/8 yd. The 3/8 group totals 6/8 yd. The difference is 9/8 yd, or 1 1/8 yd.",
+        "criteria": [
+          "Uses all three marks at 5/8 and both marks at 3/8.",
+          "Subtracts the two totals and reports 9/8 yd or 1 1/8 yd."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e0.easier",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two rays start at point P. One goes right. The other goes up. What tells how big the angle is?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "The length of the rays"
+        },
+        {
+          "id": "b",
+          "label": "The size of the dot at P"
+        },
+        {
+          "id": "c",
+          "label": "The turn from one ray to the other at P"
+        },
+        {
+          "id": "d",
+          "label": "The space the paper takes up"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e0.on_level",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw or build two rays that start at the same dot. Label the dot O. Mark the part that shows the turn from one ray to the other.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two rays share O as their endpoint. A curved arrow or arc centered at O shows the turn between their directions.",
+        "criteria": [
+          "Places both rays at one shared endpoint.",
+          "Shows the angle with a turn centered at that endpoint."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e0.harder",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two pairs of arms make the same turn at their hinges. The arms on the second pair are longer. Use a sketch or the arms to show if the longer pair has a bigger angle.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The angles are the same. Lining up the hinges and one arm makes the other directions match, even if the arms are longer.",
+        "criteria": [
+          "Treats each hinge as the shared endpoint of two rays.",
+          "Shows that equal turns give equal angles regardless of the lengths of the drawn arms."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e1.easier",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A hand turns 1° on a round dial. A full turn has 360 steps of 1°. What part of the full turn is 1°?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "1/4"
+        },
+        {
+          "id": "b",
+          "label": "1/60"
+        },
+        {
+          "id": "c",
+          "label": "1/180"
+        },
+        {
+          "id": "d",
+          "label": "1/360"
+        }
+      ],
+      "answerKey": "d"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e1.on_level",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a round dial with a dot at its center. Show a slice that is one of 360 equal slices. Mark the turn at the center and label it. Your sketch can make the tiny slice look wider.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Two rays leave the center and bound one equal slice, labeled 1/360 of the full turn and 1°.",
+        "criteria": [
+          "Locates the angle vertex at the center of the circle.",
+          "Labels the selected turn as both 1/360 of the whole and one degree."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e1.harder",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two round dials are split into 360 equal steps. One dial is much bigger. On each dial a hand turns one step about its own center. Show why both hands turn one degree.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The distance at the rim can differ, but each hand sweeps one of 360 equal parts about its own center, so both turns are 1°.",
+        "criteria": [
+          "Uses each center as the vertex and one of 360 equal parts as the unit turn.",
+          "Explains why the larger radius changes length at the rim without changing the angle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e2.easier",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 2,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A dial clicks forward 17 times. Each click makes a 1° turn. How far has it turned?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "1°"
+        },
+        {
+          "id": "b",
+          "label": "16°"
+        },
+        {
+          "id": "c",
+          "label": "17°"
+        },
+        {
+          "id": "d",
+          "label": "18°"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e2.on_level",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 2,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set a protractor on a dot. Draw a ray at 0°. From that ray, mark off 24 gaps of 1° each. Draw the stop ray. What is the size of the angle?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The stop ray is 24 one-degree intervals from the start ray, so the turn is 24°.",
+        "criteria": [
+          "Represents a start and stop ray 24 one-degree intervals apart.",
+          "Labels the angle 24 degrees and counts intervals rather than endpoints."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.5.e2.harder",
+      "skillId": "ccss.math.4.md.c.5",
+      "evidenceStatement": 2,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A hand starts at the 12° mark on a dial. It turns toward higher marks and stops at 43°. The small marks are each one degree apart. How many one-degree turns did it make? Show why the start mark is not part of the count.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The hand sweeps 43 − 12 = 31 one-degree intervals, or 31°. The start mark labels a position before any turn.",
+        "criteria": [
+          "Finds 31 equal intervals between the marks and states 31°.",
+          "Distinguishes the starting mark from the first interval swept."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.6.e0.easier",
+      "skillId": "ccss.math.4.md.c.6",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use square grid paper. From dot O, draw one ray to the right. Draw a second ray through a dot 2 squares right and 2 squares up from O. Use a protractor to measure the small angle. Show where you put the center and zero.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Place the center at O and line up zero on the right ray. Read 45° where the other ray crosses the scale.",
+        "criteria": [
+          "Centers the protractor at O and aligns the right ray with a zero line.",
+          "Reads the scale starting from that zero and gives 45° within 2°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.6.e0.on_level",
+      "skillId": "ccss.math.4.md.c.6",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "On a square grid, draw a ray from V to the left. Draw a new ray from V through a dot 3 squares right and 3 squares up. Find the angle between the rays with a protractor. Which zero did you use?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The baseline points left, so use the scale that reads zero on the left. The angle reads 135°.",
+        "criteria": [
+          "Centers the protractor at V and lines it up with the left ray.",
+          "Starts at the left zero and measures 135° within 2°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.6.e0.harder",
+      "skillId": "ccss.math.4.md.c.6",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Set the tip of an angle at a dot on a square grid. Its first ray points left. Its second ray passes through a point 4 steps right and 3 steps up from the tip. Measure with a protractor. Use the shape of the angle to check that you read the right scale.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Center the tool on the shared tip and use the left zero. The angle is about 143°, which makes sense because it is wider than 90°.",
+        "criteria": [
+          "Aligns center and baseline, then reads the scale starting at the left zero.",
+          "Reports 143° within 2° and checks that the result is obtuse."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.6.e1.easier",
+      "skillId": "ccss.math.4.md.c.6",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a ray from dot O to the right. Use a protractor to add a ray from O so the angle is 50°. Mark the angle with its size.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The second ray starts at O and meets the 50° mark counted from the right zero.",
+        "criteria": [
+          "Sets the center at O and aligns the first ray to zero.",
+          "Draws and labels a 50° angle within 2°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.6.e1.on_level",
+      "skillId": "ccss.math.4.md.c.6",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A roof plan needs a 118° turn. Draw its first ray from point P to the left. Use a protractor to draw the other ray from P. Mark the 118° turn.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The other ray points up and to the right, making an obtuse 118° angle with the left ray.",
+        "criteria": [
+          "Centers the protractor at P and starts from the left zero.",
+          "Sketches and labels an angle within 2° of 118°, greater than a right angle."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.6.e1.harder",
+      "skillId": "ccss.math.4.md.c.6",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a ray from a dot at a slant. Point it up and to the right. Use it as the start of a 65° angle. Sketch the second ray with a protractor, then show which zero line you used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The protractor rotates to align its zero with the slanted start ray. The other ray from the same dot passes through the 65° mark.",
+        "criteria": [
+          "Aligns the tool with the slanted baseline while keeping its center at the shared dot.",
+          "Draws and labels 65° within 2° from the chosen zero."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.7.e0.easier",
+      "skillId": "ccss.math.4.md.c.7",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A ray splits one turn into two parts. One part is 30° and the next is 20°. Draw or build the two parts so they touch but do not cover each other. Find the whole turn.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The parts meet at the middle ray without overlap. 30° + 20° = 50°.",
+        "criteria": [
+          "Places the two parts next to each other with a shared side and no overlap.",
+          "Adds the parts and labels the whole angle 50°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.7.e0.on_level",
+      "skillId": "ccss.math.4.md.c.7",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A paper fan opens in three moves: 17°, 26°, and 35°. Show the moves as parts of one turn. Write how to find its size.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The three adjacent pieces make 17 + 26 + 35 = 78°.",
+        "criteria": [
+          "Shows three non-overlapping parts arranged consecutively around one point.",
+          "Adds the three sizes to obtain 78°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.7.e0.harder",
+      "skillId": "ccss.math.4.md.c.7",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a turn from two parts, 52° and 44°. A friend draws the parts on top of each other and adds them. Make a new sketch that shows when it is right to add. Find the whole turn.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Redraw the two parts next to each other so they share only the middle ray. Then 52° + 44° = 96°.",
+        "criteria": [
+          "Replaces overlap with adjacent parts that share the central ray.",
+          "Explains the parts now make the whole turn and gives 96°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.7.e1.easier",
+      "skillId": "ccss.math.4.md.c.7",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw two rays that make a square corner. Add one ray inside the corner. Label one part 35° and the other part x. Write an equation and find x.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "35 + x = 90. The unknown angle x is 55°.",
+        "criteria": [
+          "Shows x and 35° as the two adjacent parts of a right angle.",
+          "Uses a correct equation with x and solves x = 55°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.7.e1.on_level",
+      "skillId": "ccss.math.4.md.c.7",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mark a turn from A to C at dot O. A ray to B lies inside it. The turn from A to C is 124°. The turn from B to C is 47°. Label the missing turn x on your sketch. Write an equation for x and solve it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The missing turn lies between A and B. x + 47 = 124, so x = 77°.",
+        "criteria": [
+          "Locates x between A and B, using the two parts of the marked turn.",
+          "Writes an equation for x and finds 77°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.md.c.7.e1.harder",
+      "skillId": "ccss.math.4.md.c.7",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sketch a straight line through a dot. Add two rays above the line. The three parts on that side are 38°, x, and 56° in order. Write an equation for x. Check your answer by putting the parts back together.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "38 + x + 56 = 180, so x = 86°. Check: 38 + 86 + 56 = 180.",
+        "criteria": [
+          "Uses 180° as the measure of the straight angle.",
+          "Writes a valid equation and checks the solution 86°."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.1.e0.easier",
+      "skillId": "ccss.math.4.nbt.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A rod is worth ten. A flat is worth one hundred. A cube is worth one thousand. Build or draw rods to match one flat. Then build or draw flats to match one cube.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Ten rods match one flat. Ten flats match one cube.",
+        "criteria": [
+          "Represents ten tens with ten rods or equivalent marks and matches them to one hundred.",
+          "Represents ten hundreds with ten flats or equivalent marks and matches them to one thousand."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.1.e0.on_level",
+      "skillId": "ccss.math.4.nbt.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A small tray holds ten beads. A large tray holds one hundred. A box holds one thousand. Build or draw small trays that match the bead count of one large tray. Then use large trays to match the count in one box. Label both totals.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Ten small trays make a large tray: 10 groups of 10 are 100. Ten large trays make a box: 10 groups of 100 are 1,000.",
+        "criteria": [
+          "Represents a group of ten small trays and labels its total as 100.",
+          "Represents a group of ten large trays and labels its total as 1,000.",
+          "Keeps tray counts distinct from bead counts."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.1.e0.harder",
+      "skillId": "ccss.math.4.nbt.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Jay says a stack worth 1,000 holds ten rods worth 10 each. Draw a model or use blocks to check Jay’s claim. Show how to make both 100 and 1,000 by trading groups of ten.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Ten rods make a flat worth 100. Ten flats make a stack worth 1,000. Jay needs 100 rods, in ten groups of ten rods, to make the stack.",
+        "criteria": [
+          "Models ten ten-value rods as one hundred and ten hundred-value flats as one thousand.",
+          "Uses the model to reject the claim that ten ten-value rods total 1,000.",
+          "Shows that the stack represents 100 rods organized in ten groups, or an equivalent correct trade."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.1.e1.easier",
+      "skillId": "ccss.math.4.nbt.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "In 660, one 6 is in the hundreds place. The other is in the tens place. Write what each 6 is worth. How many times as much is the first value?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first 6 is worth 600. The second 6 is worth 60. The first is worth ten times as much.",
+        "criteria": [
+          "Identifies 600 and 60 in the correct positions.",
+          "States or records 600 = 10 × 60."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.1.e1.on_level",
+      "skillId": "ccss.math.4.nbt.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A trail map shows 88,401 steps. Mark the place of each 8 and write its value. Use multiplication to show how the two values are linked.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first 8 is in the ten-thousands place and is worth 80,000. The next is in the thousands place and is worth 8,000. 10 × 8,000 = 80,000.",
+        "criteria": [
+          "Identifies both places and values correctly.",
+          "Writes or shows a multiplication relationship with factor ten in the correct direction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.1.e1.harder",
+      "skillId": "ccss.math.4.nbt.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Look at the three 5s in 555,060. For each pair of 5s that sit side by side, compare what they are worth. How many times as much is the leftmost 5 worth as the rightmost 5? Show why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 5s are worth 500,000, 50,000, and 5,000. Each value to the left is ten times the next. Two steps give 10 × 10 = 100, so 500,000 is 100 times 5,000.",
+        "criteria": [
+          "Gives the three values in order, 500,000, 50,000, and 5,000.",
+          "Shows both ten-times relationships for neighboring digits.",
+          "Uses the two steps to justify the factor 100 between the outside 5s."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.2.e0.easier",
+      "skillId": "ccss.math.4.nbt.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The meter reads 7,406. Which pair shows that number in words and as a sum?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Seven thousand four hundred sixty. 7,000 + 400 + 60."
+        },
+        {
+          "id": "b",
+          "label": "Seven thousand forty-six. 7,000 + 40 + 6."
+        },
+        {
+          "id": "c",
+          "label": "Seven thousand four hundred six. 7,000 + 400 + 6."
+        },
+        {
+          "id": "d",
+          "label": "Seven thousand six hundred four. 7,000 + 600 + 4."
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.2.e0.on_level",
+      "skillId": "ccss.math.4.nbt.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A note says thirty-six thousand five hundred eight. Write it with digits. Then show it as a sum of the values of its digits.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "36,508 = 30,000 + 6,000 + 500 + 8.",
+        "criteria": [
+          "Writes 36,508 with 0 in the tens place.",
+          "Records the four nonzero place values in expanded form. Zero terms are allowed."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.2.e0.harder",
+      "skillId": "ccss.math.4.nbt.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A sign shows 400,000 + 5,000 + 70. A draft of the sign reads 450,070 and says four hundred fifty thousand seven. Fix both versions. Point out where the 5 and 7 go.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "405,070, or four hundred five thousand seventy. The 5 goes in the thousands place and the 7 goes in the tens place.",
+        "criteria": [
+          "Writes the correct numeral 405,070.",
+          "Gives an equivalent number name with the thousands and tens correct. Optional use of “and” is acceptable.",
+          "Places the 5 in the thousands place and the 7 in the tens place."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.2.e1.easier",
+      "skillId": "ccss.math.4.nbt.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two gate codes are 34,673 and 34,763. Put <, >, or = between them. Start at the left and mark the first place where the digits differ.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "34,673 < 34,763. The first difference is the hundreds place, with 6 hundreds and 7 hundreds.",
+        "criteria": [
+          "Uses < with the numbers in the given order.",
+          "Identifies the hundreds place and its two digits as the first difference."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.2.e1.on_level",
+      "skillId": "ccss.math.4.nbt.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two parks counted 807,062 visits and 807,026 visits. Compare the counts with a math sign. Show how you can tell without using the last digit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "807,062 > 807,026. The digits agree through the hundreds place. The first has 6 tens, and the second has 2 tens.",
+        "criteria": [
+          "Uses > with the numbers in the given order.",
+          "Identifies the tens place as the first difference and compares 6 tens with 2 tens."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.2.e1.harder",
+      "skillId": "ccss.math.4.nbt.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One team earned 324,000 + 508 points. The other earned 324,580 points. Write both scores with digits and compare them. Name the first place from the left that settles it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "324,508 < 324,580. Both have 5 hundreds. The first score has 0 tens, and the second has 8 tens.",
+        "criteria": [
+          "Writes 324,508 and 324,580 correctly.",
+          "Uses < with the numbers in the given order.",
+          "Identifies the tens place as the first difference and correctly compares the tens."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.3.e0.easier",
+      "skillId": "ccss.math.4.nbt.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mark or describe where 4,681 goes on a number line. Give the two hundreds it falls between. Which of those hundreds is nearer?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4,681 lies between 4,600 and 4,700. It is 19 away from 4,700 and 81 away from 4,600, so it rounds to 4,700.",
+        "criteria": [
+          "Marks or names 4,600 and 4,700 as the two bounding hundreds.",
+          "Places 4,681 between those bounds and nearer 4,700 in a sketch or by describing its position. An exact scale is optional.",
+          "Names 4,700 as the nearest hundred."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.3.e0.on_level",
+      "skillId": "ccss.math.4.nbt.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A camp logged 28,495 visits. What count would the camp use if it rounds to the nearest thousand? Show the two thousands that are just below and just above the count.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "28,495 lies between 28,000 and 29,000. It is below the midpoint 28,500 and rounds to 28,000.",
+        "criteria": [
+          "Names the bounding thousands 28,000 and 29,000.",
+          "Rounds to 28,000."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.3.e0.harder",
+      "skillId": "ccss.math.4.nbt.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A crowd count is 84,960. One report rounds to the nearest thousand. A second report rounds to the nearest ten thousand. Round the count for each report and show its pair of bounds.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "To the nearest thousand: 84,000 and 85,000 are the bounds, and 85,000 is nearest. To the nearest ten thousand: 80,000 and 90,000 are the bounds, and 80,000 is nearest.",
+        "criteria": [
+          "Gives 84,000 and 85,000 as the thousand bounds and rounds to 85,000.",
+          "Gives 80,000 and 90,000 as the ten-thousand bounds and rounds the original count to 80,000.",
+          "Uses the two requested place values without rounding the first result again."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.3.e1.easier",
+      "skillId": "ccss.math.4.nbt.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Rin wants to round 6,742 to the nearest hundred. Circle or name the digit that tells Rin which way to round. Write the new number and show what happens to the digits to the right of the hundreds place.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 4 in the tens place decides. Since 4 is less than 5, the hundreds digit stays 7. The tens and ones become zeros. The result is 6,700.",
+        "criteria": [
+          "Marks or names the 4 in the tens place as the deciding digit.",
+          "Uses 4 < 5 to keep 7 hundreds.",
+          "Replaces the tens and ones with zeros and records 6,700."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.3.e1.on_level",
+      "skillId": "ccss.math.4.nbt.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A ticket count of 57,681 must be rounded to the nearest thousand. Mark or name the digit that decides the result. Show what happens to the thousands, hundreds, tens, and ones.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 6 in the hundreds place is at least 5. The 7 in the thousands place rises to 8. The hundreds, tens, and ones become zeros. The result is 58,000.",
+        "criteria": [
+          "Identifies the 6 in the hundreds place as the deciding digit and explains why it rounds up.",
+          "Changes the thousands digit from 7 to 8 and sets the lower places to zero.",
+          "Records 58,000."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.a.3.e1.harder",
+      "skillId": "ccss.math.4.nbt.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sam rounds 399,600 to the nearest thousand and gets 399,000. Fix the work. Show which digit tells you to round up or down, and explain what happens when the thousands digit is 9.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The 6 in the hundreds place tells us to round up. There are 399 thousands, so add one thousand to get 400 thousands, or 400,000. The hundreds, tens, and ones are zero.",
+        "criteria": [
+          "Uses the 6 in the hundreds place as the deciding digit.",
+          "Explains that adding one thousand to 399 thousands produces 400 thousands, including the carry from the 9 in the thousands place.",
+          "Records 400,000 with zeros to the right of the thousands place."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.4.e0.easier",
+      "skillId": "ccss.math.4.nbt.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Write 286 above 159 with the ones in the same column. Add by columns. Show where any new tens or hundreds go.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "6 + 9 gives 15 ones. Write 5 and carry 1 ten. The tens give 8 + 5 + 1 = 14 tens. Write 4 and carry 1 hundred. The sum is 445.",
+        "criteria": [
+          "Aligns the ones, tens, and hundreds.",
+          "Records the carries from ones to tens and tens to hundreds correctly.",
+          "Records 445."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.4.e0.on_level",
+      "skillId": "ccss.math.4.nbt.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A shop shipped 4,786 books in May and 8,957 in June. Find the total with column addition. Leave your regroup marks on the page or name each carry aloud.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4,786 + 8,957 = 13,743. The first three columns give 13 ones, 14 tens, and 17 hundreds after incoming carries. The thousands column gives 13 thousands.",
+        "criteria": [
+          "Aligns the two addends by place.",
+          "Regroups correctly from ones through thousands using marks, words, or an equivalent record of the column method.",
+          "Records a total of 13,743 books."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.4.e0.harder",
+      "skillId": "ccss.math.4.nbt.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A club collected 27,658, 304,927, and 9,486 cans at three sites. Stack all three counts and find the total. Show the carry from the ones and where it is used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "27,658 + 304,927 + 9,486 = 342,071. The ones total 21, so write 1 one and carry 2 tens to the tens column.",
+        "criteria": [
+          "Aligns the three addends by place even though they have different lengths.",
+          "Shows that 21 ones become 1 one and 2 tens and carries those tens into the next column.",
+          "Completes the remaining regrouping correctly and gives 342,071 cans."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.4.e1.easier",
+      "skillId": "ccss.math.4.nbt.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Subtract 178 from 402 by columns. The top number has no tens. Show one trade that helps you start.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Trade 1 hundred for 10 tens, then trade 1 ten for 10 ones. The top number is now 3 hundreds, 9 tens, and 12 ones. The difference is 224.",
+        "criteria": [
+          "Stacks 402 and 178 with places aligned.",
+          "Shows a correct place-value trade across the zero tens, including naming what one hundred or one ten becomes.",
+          "Records 224 after correct regrouping."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.4.e1.on_level",
+      "skillId": "ccss.math.4.nbt.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bin held 6,003 seeds. The class took 2,758. Use column subtraction to find what is left. Show a trade in the hundreds or tens column and tell what it means.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "6,003 − 2,758 = 3,245. Regroup 6,003 as 5 thousands, 9 hundreds, 9 tens, and 13 ones. In the hundreds column, one hundred becomes ten tens.",
+        "criteria": [
+          "Sets up aligned column subtraction and records 3,245 seeds.",
+          "Regroups accurately through both zero places.",
+          "Uses place-value units to explain a correct hundreds-to-tens or tens-to-ones trade."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.4.e1.harder",
+      "skillId": "ccss.math.4.nbt.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A store had 50,004 bags. It sold 18,769. Dev says every zero in the top count must stay zero when you subtract. Use columns to check that claim. Show a trade across the zeros.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "50,004 − 18,769 = 31,235. For example, one ten thousand becomes ten thousands. After trading across the zeros, the top is 4 ten thousands, 9 thousands, 9 hundreds, 9 tens, and 14 ones.",
+        "criteria": [
+          "Uses aligned column subtraction with correct trades across the zero places.",
+          "Shows why Dev’s claim fails by naming at least one accurate trade in place-value units.",
+          "Records 31,235 bags left."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.5.e0.easier",
+      "skillId": "ccss.math.4.nbt.b.5",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "There are 243 cards in each of 3 boxes. Break 243 into 200, 40, and 3. Find how many cards are in the boxes. Show the three products you used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "3 × 200 = 600, 3 × 40 = 120, and 3 × 3 = 9. The total is 600 + 120 + 9 = 729.",
+        "criteria": [
+          "Multiplies each of the three given place-value parts by 3.",
+          "Adds the correct partial products and gives 729 cards."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.5.e0.on_level",
+      "skillId": "ccss.math.4.nbt.b.5",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A pump moves 1,306 liters each time it fills a tank. How many liters does it move in 7 fills? Split 1,306 by place and show how the parts help you multiply.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "7 × 1,306 = 7,000 + 2,100 + 42 = 9,142 liters. The tens term is zero.",
+        "criteria": [
+          "Splits 1,306 into 1,000 + 300 + 6, with or without a zero tens term.",
+          "Multiplies each nonzero part by 7 and sums the results.",
+          "Gives 9,142 liters."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.5.e0.harder",
+      "skillId": "ccss.math.4.nbt.b.5",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A truck can make 4 trips with 2,807 bricks per trip or 7 trips with 1,605 bricks per trip. Which plan moves more bricks, and by how many? Show your place-value work for both totals.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4 × 2,807 = 8,000 + 3,200 + 28 = 11,228. 7 × 1,605 = 7,000 + 4,200 + 35 = 11,235. The 7-trip plan moves 7 more bricks.",
+        "criteria": [
+          "Shows a correct place-value split and products for the 4-trip plan.",
+          "Shows a correct place-value split and products for the 7-trip plan.",
+          "Compares 11,228 and 11,235 and identifies the 7-trip plan as larger by 7 bricks."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.5.e1.easier",
+      "skillId": "ccss.math.4.nbt.b.5",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A garden bed is 14 feet long and 12 feet wide. Split each side into tens and ones. Draw a box with four parts or write the four products. Match each part to its two side lengths and find the area.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "(10 × 10) + (4 × 10) + (10 × 2) + (4 × 2) = 100 + 40 + 20 + 8 = 168 square feet.",
+        "criteria": [
+          "Splits the two lengths as 10 + 4 and 10 + 2.",
+          "Links all four labeled areas or partial products to one part from each length.",
+          "Sums the partial products to 168 square feet."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.5.e1.on_level",
+      "skillId": "ccss.math.4.nbt.b.5",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A hall has 23 rows with 46 seats per row. Use a box model or break both numbers into tens and ones. Match each part to a term in your number sentence. Then find the seat total.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "(20 × 40) + (20 × 6) + (3 × 40) + (3 × 6) = 800 + 120 + 120 + 18 = 1,058 seats.",
+        "criteria": [
+          "Shows four correct pairings from 20 + 3 and 40 + 6.",
+          "Matches each part of the model to a term in the equation, including both distinct terms that equal 120.",
+          "Records 1,058 seats."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.5.e1.harder",
+      "skillId": "ccss.math.4.nbt.b.5",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Maya splits 39 × 24 into four boxes. She finds parts of 600, 180, and 36. One box is blank. Show which side lengths make each box. Write the full sum and the product.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The side splits are 30 + 9 and 20 + 4. The given boxes are 30 × 20 = 600, 9 × 20 = 180, and 9 × 4 = 36. The missing box is 30 × 4 = 120. 600 + 180 + 36 + 120 = 936.",
+        "criteria": [
+          "Names both place-value splits and matches the given areas to their side factors.",
+          "Identifies the missing product as 30 × 4 = 120.",
+          "Records the complete sum and product of 936."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.6.e0.easier",
+      "skillId": "ccss.math.4.nbt.b.6",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Pack 85 tiles in groups of 4. Start with 20 groups. Can you fill any more? Show the number of full groups and the tiles left.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "20 groups use 80 tiles. One more group uses 4, so there are 21 full groups and 1 tile left.",
+        "criteria": [
+          "Uses a multiplication or grouping strategy to account for 20 groups and then one more.",
+          "Records the quotient 21 and remainder 1."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.6.e0.on_level",
+      "skillId": "ccss.math.4.nbt.b.6",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Six teams share 1,247 flags. Give each team the same whole number of flags. Find the most flags each team can get. Show how you worked it out and how many flags are left.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Give 200 to each team, using 1,200 flags. Of the 47 left, give 7 more to each team, using 42. Each team gets 207 and 5 flags are left.",
+        "criteria": [
+          "Shows a valid division strategy with whole-number shares.",
+          "Records 207 flags per team and remainder 5.",
+          "Accounts for all flags with 6 × 207 + 5 = 1,247 or equivalent work."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.6.e0.harder",
+      "skillId": "ccss.math.4.nbt.b.6",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A tray holds 7 cups. For 3,826 cups, Lee claims there are 545 full trays and 11 cups left. Show how to check the claim. Record the right number of full trays and the cups left.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Lee counted the cups, but 11 cups can fill one more tray. 545 + 1 = 546 full trays, with 4 cups left. 7 × 546 + 4 = 3,826.",
+        "criteria": [
+          "Explains that 11 is large enough for another full group of 7.",
+          "Records quotient 546 and remainder 4.",
+          "Shows a grouping or multiplication check that accounts for all 3,826 cups."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.6.e1.easier",
+      "skillId": "ccss.math.4.nbt.b.6",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Put 38 shells in rows of 5. Sketch the rows or write an equation to show how many rows are full. Mark the shells that do not fit in a full row.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Seven full rows of 5 account for 35 shells. Three shells are separate. 38 = 7 × 5 + 3.",
+        "criteria": [
+          "Models 7 full groups of 5.",
+          "Marks or names 3 as the remainder outside the full groups.",
+          "Shows the full total through a drawing, manipulatives, or a correct equation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.6.e1.on_level",
+      "skillId": "ccss.math.4.nbt.b.6",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team packs 167 pencils, 6 per sleeve. Make a model or equation that shows all 167 pencils. Label the pencils that are in full sleeves and the pencils left out.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "167 = (27 × 6) + 5. The 27 full sleeves contain 162 pencils. The +5 stands for pencils outside those sleeves.",
+        "criteria": [
+          "Uses a drawing, array, or equation with 27 groups of 6.",
+          "Identifies 162 pencils in full sleeves and 5 outside them.",
+          "Links the leftover pencils to the remainder part of the representation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nbt.b.6.e1.harder",
+      "skillId": "ccss.math.4.nbt.b.6",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A grower packs 1,404 seeds, 8 per bag. Jo writes 1,404 = 8 × 175 + 4, then labels the 4 as extra bags. Use a model or an equation with labels to fix what the 4 means. Show why those 4 cannot fill a bag.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "175 full bags hold 1,400 seeds. The +4 is 4 unbagged seeds, fewer than the 8 needed to fill a bag. It does not count bags.",
+        "criteria": [
+          "Links 8 × 175 to 175 full bags and 1,400 seeds.",
+          "Labels 4 as individual seeds outside the full bags and shows where they appear in the model or equation.",
+          "Explains that the remainder cannot make another full bag because it is smaller than 8."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.1.e0.easier",
+      "skillId": "ccss.math.4.nf.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a bar split into four equal parts. Mark three parts. Cut each of the four parts in two. Name the marked amount before and after the cuts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first bar has 3 of 4 equal parts marked. After every part is split in two, the same length is marked as 6/8.",
+        "criteria": [
+          "Keeps one whole bar and equal subdivisions.",
+          "Shows 3/4 and 6/8 on the same marked area."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.1.e0.on_level",
+      "skillId": "ccss.math.4.nf.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "On a line from 0 to 1, mark 2/3. Then split each third into four equal steps. What new name does your mark have? Show why it stays put.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The line has three thirds and then twelve equal steps. The original mark lies at the eighth step, so 2/3 = 8/12.",
+        "criteria": [
+          "Splits all thirds into four equal parts.",
+          "Labels the same point 2/3 and 8/12."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.1.e0.harder",
+      "skillId": "ccss.math.4.nf.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A card is split into five equal strips. Two strips are blue. The card now has 15 equal cells, but the blue patch did not change. Make a model that shows how both counts fit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Draw five equal strips with two blue, split each strip into three equal cells, and mark six blue cells. Both 2/5 and 6/15 cover the same region.",
+        "criteria": [
+          "Splits every strip into three equal cells on one unchanged whole.",
+          "Shows exactly six blue cells and explains why the area stays the same."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.1.e1.easier",
+      "skillId": "ccss.math.4.nf.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A grid has 20 equal cells. Which fraction of that grid names the same amount as 3/5?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "8/20"
+        },
+        {
+          "id": "b",
+          "label": "15/20"
+        },
+        {
+          "id": "c",
+          "label": "4/20"
+        },
+        {
+          "id": "d",
+          "label": "12/20"
+        }
+      ],
+      "answerKey": "d"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.1.e1.on_level",
+      "skillId": "ccss.math.4.nf.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Name a fraction equal to 7/8 that has 24 as its bottom number. Show the same change to both parts of 7/8.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "7/8 = 21/24. Each eighth splits into three equal pieces, so the seven marked parts become 21 and the eight total parts become 24.",
+        "criteria": [
+          "Gives 21/24.",
+          "Shows the numerator and denominator are both multiplied by 3."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.1.e1.harder",
+      "skillId": "ccss.math.4.nf.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A team wrote 10/14 = 15/21. Can both be made from the same fraction with 7 on the bottom? Find it and show both steps.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Yes. Both come from 5/7. Multiplying the top and bottom by 2 gives 10/14. Multiplying both by 3 gives 15/21.",
+        "criteria": [
+          "Finds 5/7.",
+          "Uses a common multiplier for both terms in each of the two expansions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.2.e0.easier",
+      "skillId": "ccss.math.4.nf.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Find the missing top number in 3/4 = __/8. Then use >, =, or < to compare 3/4 with 5/8.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "3/4 = 6/8, so 3/4 > 5/8 because six eighths are greater than five eighths.",
+        "criteria": [
+          "Renames 3/4 as 6/8.",
+          "Records > and compares the eighths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.2.e0.on_level",
+      "skillId": "ccss.math.4.nf.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Which is more, 3/7 or 5/8? Put a sign between them. Show which side of 1/2 each fraction sits on.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "3/7 < 5/8. Three sevenths is below one half because 6 < 7, while five eighths is above one half because 5 > 4.",
+        "criteria": [
+          "Records <.",
+          "Justifies both sides of the benchmark."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.2.e0.harder",
+      "skillId": "ccss.math.4.nf.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two hikers plan to walk 5/6 and 7/9 of the same route. Put >, =, or < between the parts. Use equal size pieces to show who plans to walk farther.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "5/6 > 7/9. In eighteenths the plans are 15/18 and 14/18, so the first hiker plans to walk farther.",
+        "criteria": [
+          "Uses a valid common unit such as eighteenths.",
+          "Records > and identifies the first hiker."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.2.e1.easier",
+      "skillId": "ccss.math.4.nf.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two pies have the same size. You took 1/3 of one pie. To tell if a friend took more pie using just their fraction, which fact matters?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "The pies are on different plates."
+        },
+        {
+          "id": "b",
+          "label": "The pies started out the same size."
+        },
+        {
+          "id": "c",
+          "label": "Your friend cut first."
+        },
+        {
+          "id": "d",
+          "label": "The slices have different names."
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.2.e1.on_level",
+      "skillId": "ccss.math.4.nf.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You get half of a small sheet. A friend gets one fourth of a large sheet. Why do those fractions alone fail to tell who has more paper?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The fractions name shares of two sheets with different sizes. One fourth of the large sheet could be more, the same, or less paper than half of the small sheet depending on the sizes.",
+        "criteria": [
+          "Identifies each sheet as its own whole.",
+          "Explains that the share's actual size depends on the whole."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.a.2.e1.harder",
+      "skillId": "ccss.math.4.nf.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Lee reads 3/4 of an 8-page book. Jin reads 2/3 of a 12-page book. Who reads more pages? Show why the larger fraction gives the wrong pick here.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Lee reads 6 pages and Jin reads 8. Although 3/4 > 2/3, the books have different page counts, so Jin reads more pages.",
+        "criteria": [
+          "Calculates 6 pages and 8 pages and names Jin.",
+          "Distinguishes the comparison of fractions from the comparison of actual shares."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3.e0.easier",
+      "skillId": "ccss.math.4.nf.b.3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a tray as a bar with six equal parts. Mark one part with dots and two new parts with stripes. What share of the tray has marks? Write a sum.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A bar with six equal sections has one dotted and two striped, all distinct. 1/6 + 2/6 = 3/6 = 1/2.",
+        "criteria": [
+          "Shows three distinct marked sixths on one whole.",
+          "Writes the sum and total of three sixths or its equivalent."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sam paints 3/8 of a board blue and 2/8 green. The colors do not cross. Show both areas on one bar and write the full part that is painted.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Divide one board model into eight equal parts. Mark three blue and two green without overlap. 3/8 + 2/8 = 5/8.",
+        "criteria": [
+          "Uses one whole with eight equal parts.",
+          "Combines five non-overlapping eighths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3.e0.harder",
+      "skillId": "ccss.math.4.nf.b.3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two parts of one trail are shut. One is 3/10 of the trail and the other is 4/10. The parts do not overlap. A map says 7/20 is shut. Use one trail strip to check the map.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "On one strip in ten equal parts, mark three tenths and four other tenths. Seven of the ten parts are shut. The parts are still tenths of the same trail, so the map should say 7/10.",
+        "criteria": [
+          "Shows two separate groups of three and four tenths on one trail strip.",
+          "Corrects 7/20 to 7/10 and explains why each part stays a tenth."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3.e1.easier",
+      "skillId": "ccss.math.4.nf.b.3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a bar with five equal boxes. Mark four boxes to show what is full. Cross out one full box. Name the share still full.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Four of five equal boxes are marked at first; one of those marks is removed, leaving three fifths full.",
+        "criteria": [
+          "Removes one of the original four marked fifths.",
+          "States 3/5 remains."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3.e1.on_level",
+      "skillId": "ccss.math.4.nf.b.3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Nico starts with 7/9 of a tank. He drains 4/9 of the full tank. Draw a strip to show what he drains and what stays. How full is it now?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "On a nine-part tank strip, shade seven parts then cross out four of those. 7/9 − 4/9 = 3/9 = 1/3 of the tank.",
+        "criteria": [
+          "Keeps ninths of the same tank and removes four from seven.",
+          "Finds three ninths or an equivalent fraction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3.e1.harder",
+      "skillId": "ccss.math.4.nf.b.3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "At dawn, 11/12 of a field is wet. By noon, 5/12 of the full field has dried from the wet part. A sign says 7/12 is still wet. Use a model to check it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A strip has twelve equal parts. Mark eleven wet at dawn, then change five wet parts to dry. Six parts are still wet. The sign counted the part that was dry from the start. The wet share is 6/12, or half.",
+        "criteria": [
+          "Starts with eleven twelfths wet and removes five of those.",
+          "Finds 6/12 or 1/2 and shows why the part that began dry cannot be counted as wet."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3b.e0.easier",
+      "skillId": "ccss.math.4.nf.b.3b",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two groups of pieces make 5/6. One split starts with 1/6. The other starts with 2/6. Finish both sums.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "5/6 = 1/6 + 4/6 and 5/6 = 2/6 + 3/6.",
+        "criteria": [
+          "Fills in 4/6 and 3/6 to make two correct equations.",
+          "Uses sixths in both sums."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3b.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.3b",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make 7/10 in two ways. Write one sum with two parts and one sum with three parts. Each part must be tenths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "7/10 = 3/10 + 4/10 and 7/10 = 2/10 + 2/10 + 3/10. Other splits meeting the rules work.",
+        "criteria": [
+          "Writes two true equations totaling seven tenths.",
+          "Uses two positive addends in one and three in the other, all in tenths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3b.e0.harder",
+      "skillId": "ccss.math.4.nf.b.3b",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Use eighths to make 11/8. Write two sums with two parts each. One sum must have a whole in it. In the other, both parts must be less than one.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "11/8 = 8/8 + 3/8 and 11/8 = 6/8 + 5/8. Other correct pairs under the conditions are possible.",
+        "criteria": [
+          "Makes 11/8 in both equations using eighths.",
+          "Shows 8/8 in the first equation and two proper eighth fractions in the other."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3b.e1.easier",
+      "skillId": "ccss.math.4.nf.b.3b",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw two bars of the same size. Split each in thirds. Mark four thirds. Write the marked part as one whole plus pieces of size 1/3.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Mark all three thirds on the first bar and one third on the second. 4/3 = 1 + 1/3.",
+        "criteria": [
+          "Uses matching whole bars with equal thirds.",
+          "Shows one whole and one unit fraction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3b.e1.on_level",
+      "skillId": "ccss.math.4.nf.b.3b",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A strip set shows 7/5 of a full strip. Use strips of equal length to show one way to split 7/5 into one whole and pieces of size 1/5. Write the sum.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One strip has all five fifths marked and a second has two fifths marked. 7/5 = 1 + 1/5 + 1/5.",
+        "criteria": [
+          "Models seven fifths on equal wholes.",
+          "Writes the whole and two individual unit fractions."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3b.e1.harder",
+      "skillId": "ccss.math.4.nf.b.3b",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Mark 14/6 using bars of the same size. A friend says it is 2 + 1/6. Use your bars and a sum of whole parts and sixths to check the claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Twelve sixths fill two bars. Two sixths remain. 14/6 = 2 + 1/6 + 1/6, so 2 + 1/6 is short by one sixth.",
+        "criteria": [
+          "Shows two full bars and two more sixths.",
+          "Corrects the claim with both unit fractions visible in the sum."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3c.e0.easier",
+      "skillId": "ccss.math.4.nf.b.3c",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Add 1 1/6 and 2 3/6. First add the whole parts. Then join the sixths. Write what each part gives you.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "1 + 2 = 3 and 1/6 + 3/6 = 4/6. The total is 3 4/6, also 3 2/3.",
+        "criteria": [
+          "Adds the whole and fractional parts separately.",
+          "Gives the correct mixed number or an equivalent."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3c.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.3c",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A reed is 5 7/8 inches long. You cut off 2 3/8 inches. How long is the piece left? Show how you work with wholes and eighths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "5 − 2 = 3. 7/8 − 3/8 = 4/8. The remaining piece is 3 4/8 inches, or 3 1/2 inches.",
+        "criteria": [
+          "Subtracts the whole parts and the eighths correctly.",
+          "Names the remaining length in inches."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3c.e0.harder",
+      "skillId": "ccss.math.4.nf.b.3c",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The red path is 2 7/10 miles long. The blue path is 1 8/10 miles long. Find their total length. Show how you deal with more than ten tenths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "2 + 1 = 3 and 7/10 + 8/10 = 15/10 = 1 5/10. The total is 4 5/10 miles, or 4 1/2 miles.",
+        "criteria": [
+          "Adds both whole and fractional parts correctly.",
+          "Regroups 10/10 as one whole and reports the total in miles."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3c.e1.easier",
+      "skillId": "ccss.math.4.nf.b.3c",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Before you find 3 1/4 − 1 3/4, trade one of the first three wholes for four fourths. Show the new form of 3 1/4. Then find what is left.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Trade one whole for four fourths. Then 3 1/4 = 2 + 5/4. After subtracting 1 whole and 3/4, 1 + 2/4 remains, or 1 1/2.",
+        "criteria": [
+          "Shows one whole exchanged for four fourths without changing the value.",
+          "Subtracts to get 1 2/4 or its equivalent."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3c.e1.on_level",
+      "skillId": "ccss.math.4.nf.b.3c",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You have 4 2/5 yards of cord. Take away 2 4/5 yards. Show the trade you need to make before you take away four fifths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Trade 1 whole for 5/5: 4 2/5 = 3 + 7/5. Then take away 2 wholes and 4/5. The cord left is 1 3/5 yards.",
+        "criteria": [
+          "Shows 4 2/5 and 3 + 7/5 are the same length.",
+          "Gets 1 3/5 yards after subtracting."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3c.e1.harder",
+      "skillId": "ccss.math.4.nf.b.3c",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Tess wrote 6 1/8 − 3 5/8 = 3 4/8. Spot the error. Use a sketch or numbers to show one trade and fix her answer.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Tess reversed the order of the fraction subtraction. Trade one whole first: 6 1/8 = 5 + 9/8. Then subtract 3 wholes and 5/8 to get 2 4/8 = 2 1/2.",
+        "criteria": [
+          "Explains why 1/8 minus 5/8 calls for a trade instead of reversing the subtraction.",
+          "Shows 6 1/8 = 5 + 9/8 and corrects the result."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3d.e0.easier",
+      "skillId": "ccss.math.4.nf.b.3d",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Red patches cover 2/7 of a quilt. Blue patches cover 3/7. The colors do not cross. Draw a strip for the quilt. Show what part is red or blue.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The strip has seven equal cells, two red and three blue with no overlap. The colored part is 5/7.",
+        "criteria": [
+          "Models both shares of the same quilt side in sevenths.",
+          "Finds 5/7 as the total colored share."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3d.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.3d",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A path crew starts with 6/8 of a path still to fix. They fix 3/8 of the full path. On one bar, show the work done and the part still to fix.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Show eight equal parts and mark the six eighths that need work. Mark three of those as fixed. Three eighths still need work.",
+        "criteria": [
+          "Shows the work done as three parts of the same whole path, within the six parts to be fixed.",
+          "Finds 3/8 of the path still needs work."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3d.e0.harder",
+      "skillId": "ccss.math.4.nf.b.3d",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A jug has 5/6 liter of water. Lee pours out 1/6 liter, then adds 2/6 liter. Draw a strip for one liter. Track each change and find the new amount.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Start with 5/6 on the same six-part strip, remove 1/6 to leave 4/6, and add 2/6 to reach 6/6, or one liter.",
+        "criteria": [
+          "Models subtraction then addition in the correct order using sixths of a liter.",
+          "Finds the final amount of one liter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3d.e1.easier",
+      "skillId": "ccss.math.4.nf.b.3d",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A mat has 3/8 of its area in red and 2/8 in blue. The colors do not overlap. Which equation shows how much of the mat is red or blue?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "3/8 + 2/8 = 3/8 of the mat"
+        },
+        {
+          "id": "b",
+          "label": "3/8 + 2/8 = 5/8 of the mat"
+        },
+        {
+          "id": "c",
+          "label": "3/8 + 2/8 = 5/16 of the mat"
+        },
+        {
+          "id": "d",
+          "label": "3/8 − 2/8 = 1/8 of the mat"
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3d.e1.on_level",
+      "skillId": "ccss.math.4.nf.b.3d",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A spool starts with 9/10 meter of yarn. Dee cuts off 3/10 meter. Write an equation for the length left. State its value and unit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "9/10 − 3/10 = 6/10, so the length left is 6/10 meter, or 3/5 meter.",
+        "criteria": [
+          "Uses subtraction in the given order.",
+          "States the correct remainder with the unit meter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.3d.e1.harder",
+      "skillId": "ccss.math.4.nf.b.3d",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A drum has 2/9 liter of paint. Ren adds paint until it has 7/9 liter. Write a sum with a blank for what Ren adds. Fill in the blank and name the unit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "2/9 + □ = 7/9, so □ = 5/9 liter.",
+        "criteria": [
+          "Places the missing amount as the addend in a sum equal to 7/9.",
+          "Finds 5/9 liter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4a.e0.easier",
+      "skillId": "ccss.math.4.nf.b.4a",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "On a strip split into six equal cells, color four cells. Write 4/6 as a count times 1/6. Show where each copy is.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Mark four distinct cells of the strip, each one sixth. 4/6 = 4 × 1/6.",
+        "criteria": [
+          "Marks four equal sixths of one whole.",
+          "Writes 4 × 1/6 and matches each copy to one cell."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4a.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.4a",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Show 9/8 on a number line by taking steps of size 1/8. How many steps does it take? Write the product at the end point.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Start at zero. Take nine jumps of length 1/8, crossing 1 after eight. The end is 9/8 = 9 × 1/8.",
+        "criteria": [
+          "Shows nine equal jumps from zero and marks the eighth jump at one.",
+          "Writes 9 × 1/8 at the ninth jump."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4a.e0.harder",
+      "skillId": "ccss.math.4.nf.b.4a",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Five equal pieces fit end to end on one strip with no gaps. A box has eight pieces of that size. Show them on matching strips. Use a product to name the total in strip units.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One strip has five fifths and a second has three fifths. Eight copies of 1/5 make 8/5, so 8 × 1/5 = 8/5 strips.",
+        "criteria": [
+          "Identifies one strip as the whole and each piece as 1/5.",
+          "Represents all eight pieces and writes their product with the unit fraction."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4b.e0.easier",
+      "skillId": "ccss.math.4.nf.b.4b",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw two strips that match. Split each in fifths. Shade 2/5 on each. Write the total as a count times 1/5 and name the fraction.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Each strip shows two fifths, so there are four copies of 1/5. 2 × (2/5) = 4 × 1/5 = 4/5.",
+        "criteria": [
+          "Models two groups of two fifths on equal wholes.",
+          "Writes four copies of 1/5 and names 4/5."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4b.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.4b",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Make a model for 4 groups of 3/7. How many pieces of size 1/7 are there in all? Write an equation for the total share.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Mark four groups of three sevenths with a different label for each group. They fill one strip of seven pieces and five cells on the next strip. So 4 × (3/7) = 12 × 1/7 = 12/7.",
+        "criteria": [
+          "Shows four identifiable groups of three equal seventh-size pieces.",
+          "Uses twelve copies of 1/7 and obtains 12/7."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4b.e0.harder",
+      "skillId": "ccss.math.4.nf.b.4b",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A printer uses four patches. Each takes 5/8 of a sheet. A note says the total is 20/32 of a sheet. Use eighths to show the amount used.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Show four groups of five eighths. The pieces stay one eighth of a sheet, so the total is twenty pieces: 4 × (5/8) = 20 × 1/8 = 20/8 = 2 1/2 sheets.",
+        "criteria": [
+          "Keeps the piece size at one eighth of a sheet while counting twenty pieces.",
+          "Corrects the claim using a model and the total 20/8 or an equivalent."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4b.e1.easier",
+      "skillId": "ccss.math.4.nf.b.4b",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Find 3 × (2/9). Write it as a fraction. Show what goes on the top and what stays on the bottom.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "3 × (2/9) = (3 × 2)/9 = 6/9. There are three sets of two ninths, so the count changes but the size of a ninth does not.",
+        "criteria": [
+          "Shows 3 × 2 in the numerator and 9 as the unchanged denominator.",
+          "Gives 6/9 or its equivalent after showing the multiplication."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4b.e1.on_level",
+      "skillId": "ccss.math.4.nf.b.4b",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Six bags each hold 4/5 pound of seeds. Write the total as one fraction. Show how the number of bags changes the count of fifths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "6 × (4/5) = (6 × 4)/5 = 24/5 pounds. The bags give 24 pieces of size one fifth of a pound.",
+        "criteria": [
+          "Multiplies 6 by 4 and keeps the denominator at 5.",
+          "Names 24/5 pounds or its equivalent after showing the multiplication."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4b.e1.harder",
+      "skillId": "ccss.math.4.nf.b.4b",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You know that 5 × (3/8) is 15/8. Use that fact to find 10 × (3/8). Show which part of the result doubles and why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Ten groups are twice five groups. Twice 15 eighths is 30 eighths, so 10 × (3/8) = (10 × 3)/8 = 30/8. The size of each piece is still one eighth.",
+        "criteria": [
+          "Uses doubling or the product 10 × 3 to justify the numerator 30.",
+          "Keeps 8 as the denominator and names 30/8 or an equivalent."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4c.e0.easier",
+      "skillId": "ccss.math.4.nf.b.4c",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One batch takes 1/4 cup of oats. You make three batches. Use one bar for a cup. Mark a fourth for each batch. Write a product for the oats you need.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Draw a bar of four equal cells and mark three cells. 3 × 1/4 = 3/4 cup of oats.",
+        "criteria": [
+          "Models one fourth per batch with three marks on a cup bar.",
+          "Records the multiplication and 3/4 cup."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4c.e0.on_level",
+      "skillId": "ccss.math.4.nf.b.4c",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Each scarf takes 2/3 yard of cloth. Five scarves will be cut. Use equal yard strips to show the cloth for all five. Write the matching product.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Five groups of two thirds total ten thirds. 5 × (2/3) = 10/3 = 3 1/3 yards. Yard strips show three full strips and one third.",
+        "criteria": [
+          "Shows five groups of two third-yard pieces.",
+          "Writes 5 × (2/3) and finds the correct total length."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4c.e0.harder",
+      "skillId": "ccss.math.4.nf.b.4c",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A club packs 3/8 pound of nuts into each bag. There are seven bags. Draw a model for the total. Write a product and show how it uses your model.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Seven groups of three eighth-pound pieces make twenty-one eighths. 7 × (3/8) = 21/8 = 2 5/8 pounds. A model can show two full pound strips and five eighths on the next strip.",
+        "criteria": [
+          "Uses one pound as the whole and models all seven groups of three eighths.",
+          "Writes 7 × (3/8) and gives 21/8 pounds or an equivalent."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4c.e1.easier",
+      "skillId": "ccss.math.4.nf.b.4c",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two cups each hold 3/4 cup of juice. You pour the juice into a jug. If you fill one whole cup from the jug, how much juice is left?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "3/4 cup"
+        },
+        {
+          "id": "b",
+          "label": "1 cup"
+        },
+        {
+          "id": "c",
+          "label": "1/2 cup"
+        },
+        {
+          "id": "d",
+          "label": "1/4 cup"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4c.e1.on_level",
+      "skillId": "ccss.math.4.nf.b.4c",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Five groups bring 3/5 liter of juice each. You use bottles that hold one liter. How many full bottles do you get? Is any juice left? Show your total.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "5 × 3/5 = 15/5 = 3 liters. That fills three one-liter bottles with none left.",
+        "criteria": [
+          "Computes three liters from five equal shares.",
+          "Interprets three full bottles and no leftover."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.b.4c.e1.harder",
+      "skillId": "ccss.math.4.nf.b.4c",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Each tray of dough uses 5/6 cup of flour. A cook makes four trays. How many full cups and what part of one more cup make the total flour used?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4 × 5/6 = 20/6 = 3 2/6 cups. The amount fills three whole cups and still has 2/6 cup, or 1/3 cup, beyond those.",
+        "criteria": [
+          "Finds 20/6 cups from four trays.",
+          "Separates the total into three full cups and a leftover of 2/6 cup or 1/3 cup."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.5.e0.easier",
+      "skillId": "ccss.math.4.nf.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a grid with ten rows and ten boxes in each row. Shade six full rows. Name the shaded part in tenths and in hundredths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Six of ten rows are shaded. The six rows contain sixty of the hundred cells, so 6/10 = 60/100.",
+        "criteria": [
+          "Represents six whole rows with ten cells each.",
+          "Names both 6/10 and 60/100 for the same shaded area."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.5.e0.on_level",
+      "skillId": "ccss.math.4.nf.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A coin board counts one dollar as the whole. Show 7/10 of a dollar with dimes, then write the same part in hundredths using cents.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Seven dimes are 70 cents. Each dime represents 10/100 of a dollar, so seven dimes represent 70/100 of the same dollar.",
+        "criteria": [
+          "Connects 7/10 of one dollar to seven dimes.",
+          "Uses cents to justify 70/100."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.5.e0.harder",
+      "skillId": "ccss.math.4.nf.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A square has 90 of its 100 cells shaded. Rae wrote that only 9/100 is shaded because nine full rows are shaded. Sketch the rows and fix the label in two ways.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "A ten-by-ten grid has nine full rows of ten shaded cells. That is 90/100 of the square, also 9/10. Counting rows uses tenths, not hundredths.",
+        "criteria": [
+          "Shows nine full rows of ten cells, or an equivalent hundred-grid model.",
+          "Distinguishes the two units and gives both 9/10 and 90/100."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.5.e1.easier",
+      "skillId": "ccss.math.4.nf.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Add 2/10 and 7/100. First change the tenths to hundredths. Then write the sum.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "2/10 = 20/100, so 20/100 + 7/100 = 27/100.",
+        "criteria": [
+          "Renames two tenths as twenty hundredths.",
+          "Adds the hundredths to obtain 27/100."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.5.e1.on_level",
+      "skillId": "ccss.math.4.nf.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Kim pours 4/10 liter of milk and then 36/100 liter more. How much does Kim pour in all? Show a sum in hundredths.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4/10 = 40/100, so 40/100 + 36/100 = 76/100 liter.",
+        "criteria": [
+          "Uses 40/100 for the first amount.",
+          "Obtains 76/100 liter with both addends expressed in hundredths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.5.e1.harder",
+      "skillId": "ccss.math.4.nf.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A tub takes 7/10 liter of water at first and 45/100 liter more. Is that more than one liter? Show the sum in hundredths. Name the extra part if there is one.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "70/100 + 45/100 = 115/100 liter. That is one liter and 15/100 liter more.",
+        "criteria": [
+          "Converts 7/10 to 70/100 and finds 115/100.",
+          "Interprets the total as 15/100 liter above one liter."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.6.e0.easier",
+      "skillId": "ccss.math.4.nf.c.6",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Choose the numbers that fill both gaps: 6/10 = __ and 0.03 = __/100.",
+      "choices": [
+        {
+          "id": "a",
+          "label": "6.0 and 30"
+        },
+        {
+          "id": "b",
+          "label": "0.6 and 3"
+        },
+        {
+          "id": "c",
+          "label": "0.06 and 3"
+        },
+        {
+          "id": "d",
+          "label": "0.6 and 30"
+        }
+      ],
+      "answerKey": "b"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.6.e0.on_level",
+      "skillId": "ccss.math.4.nf.c.6",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Write 47/100 as a decimal. Then write 0.9 as a fraction with ten on the bottom.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "47/100 = 0.47 and 0.9 = 9/10.",
+        "criteria": [
+          "Writes both forms correctly.",
+          "Keeps 9/10 as tenths and 47/100 as hundredths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.6.e0.harder",
+      "skillId": "ccss.math.4.nf.c.6",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A note reads 0.07 = 7/10 and 56/100 = 5.6. Fix both lines. Explain what the zero just after the dot in 0.07 tells you.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "0.07 = 7/100 and 56/100 = 0.56. The first digit after the decimal point counts tenths, so 0.07 has zero tenths and seven hundredths.",
+        "criteria": [
+          "Corrects both equations.",
+          "Explains why the zero marks the absence of tenths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.6.e1.easier",
+      "skillId": "ccss.math.4.nf.c.6",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a line from 0 to 1 with ten equal steps. Mark 0.4. Show how you know which tick to use.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Label the ends 0 and 1, make ten equal parts, and mark the fourth tick after zero. Each step is one tenth.",
+        "criteria": [
+          "Creates ten equal steps on the line from zero to one.",
+          "Marks 0.4 four steps after zero and identifies the step size."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.6.e1.on_level",
+      "skillId": "ccss.math.4.nf.c.6",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a short line from 0.30 to 0.40. Put ten equal steps on it. Place a dot at 0.36. Tell how far the dot is from 0.30.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Each step is 0.01. The dot is six steps to the right of 0.30, or 0.06 away.",
+        "criteria": [
+          "Uses ten equal hundredth steps on the correct interval.",
+          "Marks the sixth step and identifies the distance as six hundredths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.6.e1.harder",
+      "skillId": "ccss.math.4.nf.c.6",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Draw a line from 0.40 to 0.50 with ticks for hundredths. A friend puts 0.48 two ticks after 0.40. Put it where it belongs. Name the value of your friend's mark.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Each step is one hundredth. Put 0.48 eight ticks after 0.40, or two ticks before 0.50. The other mark is 0.42.",
+        "criteria": [
+          "Uses a consistent scale of one hundredth per step.",
+          "Locates 0.48 and correctly labels the second tick as 0.42."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.7.e0.easier",
+      "skillId": "ccss.math.4.nf.c.7",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Two bars of the same size have 0.24 and 0.29 shaded. Write >, =, or < between the numbers. Use the digits to tell how you chose it.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "0.24 < 0.29. The amounts both have two tenths, but four hundredths is less than nine hundredths.",
+        "criteria": [
+          "Writes < between the numbers.",
+          "Uses the shared tenths and the difference in hundredths."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.7.e0.on_level",
+      "skillId": "ccss.math.4.nf.c.7",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Put >, =, or < in the gap: 0.5 __ 0.48. Show a grid or use digits to prove your sign.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "0.5 = 0.50, so 0.5 > 0.48. On equal grids this is 50 of 100 compared with 48 of 100.",
+        "criteria": [
+          "Records >.",
+          "Uses place value or matching hundred-grids to justify the comparison."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.7.e0.harder",
+      "skillId": "ccss.math.4.nf.c.7",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A shop lists ribbon lengths of 0.9, 0.89, and 0.90 meter. Put them in order from least to greatest. Show any tie with = and say why it is a tie.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "0.89 < 0.9 = 0.90. Nine tenths is the same as ninety hundredths, which is one hundredth more than 0.89.",
+        "criteria": [
+          "Orders all three with the correct < and = relationships.",
+          "Explains the trailing zero and the common hundredths scale."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.7.e1.easier",
+      "skillId": "ccss.math.4.nf.c.7",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You paint 0.5 of a small card. Mia paints 0.5 of a big card. Mia says the painted parts are the same size. What would you tell her about the cards?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The decimals both mean half, but the cards are different wholes. Half of the bigger card covers more area.",
+        "criteria": [
+          "Identifies the two different whole sizes.",
+          "Explains why equal fractions of the two wholes need not give equal areas."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.7.e1.on_level",
+      "skillId": "ccss.math.4.nf.c.7",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Ben eats 0.75 of one loaf. Jo eats 0.80 of a loaf from a new shop. Can you tell who eats more bread from the decimals alone? What else must you know?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "No. Each decimal gives a part of its own loaf. The loaf sizes are needed to compare the actual amounts, or the loaves must be known to be equal for the decimal comparison alone to work.",
+        "criteria": [
+          "Identifies the missing whole sizes.",
+          "Distinguishes a larger decimal share from a larger amount of bread."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.nf.c.7.e1.harder",
+      "skillId": "ccss.math.4.nf.c.7",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One jug holds 2 liters. Another holds 4 liters. The first is 0.60 full and the second is 0.50 full. Use a model or numbers to show which has more. Why do the decimals alone fail?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "On a 2-liter bar, one tenth is 0.2 liter. Six tenths cover 1.2 liters. On a 4-liter bar, five tenths is half, or 2 liters. The second jug holds more water. The bars stand for wholes of different sizes.",
+        "criteria": [
+          "Finds or correctly models 1.2 liters and 2 liters and names the second jug.",
+          "Explains the reversal by identifying the different wholes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.1.e0.easier",
+      "skillId": "ccss.math.4.oa.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "There are 6 red tiles and 24 blue tiles. The counts fit 24 = 4 × 6. Which claim matches the counts?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "There are 4 times as many blue tiles as red tiles."
+        },
+        {
+          "id": "b",
+          "label": "There are 4 times as many red tiles as blue tiles."
+        },
+        {
+          "id": "c",
+          "label": "There are 4 more blue tiles than red tiles."
+        },
+        {
+          "id": "d",
+          "label": "There are 6 times as many blue tiles as red tiles."
+        }
+      ],
+      "answerKey": "a"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.1.e0.on_level",
+      "skillId": "ccss.math.4.oa.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The park shop sold 54 kites. The lake shop sold 9. A chart shows 54 = 6 × 9. Use the shop names to make a times-as-many claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The park shop sold 6 times as many kites as the lake shop.",
+        "criteria": [
+          "Uses the park shop as the larger count and the lake shop as the count it is compared with.",
+          "Uses 6 as the multiplier for the comparison."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.1.e0.harder",
+      "skillId": "ccss.math.4.oa.a.1",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cup needs 8 beads. A bowl needs 56. The class writes 56 = 7 × 8 and 56 = 8 × 7. Mei says the bowl needs 8 times as many beads as the cup. Use both counts to check her claim.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The bowl needs 7 times as many beads as the cup. The cup count is 8 beads, and 7 groups of 8 give 56. Writing 8 first does not make 8 the number of copies of the cup count.",
+        "criteria": [
+          "Rejects the factor 8 and gives the comparison in the correct direction with factor 7.",
+          "Explains that the cup’s 8 beads form the count being repeated, and seven copies of that count give 56."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.1.e1.easier",
+      "skillId": "ccss.math.4.oa.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Rose has 5 shells. Max has 3 times as many shells as Rose. Which number sentence fits the story?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "5 = 3 × 15"
+        },
+        {
+          "id": "b",
+          "label": "8 = 3 + 5"
+        },
+        {
+          "id": "c",
+          "label": "15 = 3 × 5"
+        },
+        {
+          "id": "d",
+          "label": "10 = 2 × 5"
+        }
+      ],
+      "answerKey": "c"
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.1.e1.on_level",
+      "skillId": "ccss.math.4.oa.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The big crate has 48 plums. It holds 4 times as many as the small crate. Let p be the count in the small crate. Write a number sentence that fits.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "48 = 4 × p.",
+        "criteria": [
+          "Uses p for the number of plums in the small crate.",
+          "Shows 48 as four times p in an equation."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.1.e1.harder",
+      "skillId": "ccss.math.4.oa.a.1",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A shed holds 6 carts. A hall holds 4 times as many carts as the shed. Let h be the number in the hall. A note says 6 = 4 × h. Fix the note and tell which count is used four times.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "h = 4 × 6. The shed count of 6 is used four times.",
+        "criteria": [
+          "Writes an equation equivalent to h = 4 × 6.",
+          "Uses 6 as the base count and h as the hall count."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.2.e0.easier",
+      "skillId": "ccss.math.4.oa.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Jin has 7 cards. Noor has 3 times as many as Jin. Draw groups of cards or use a letter in a number sentence. How many cards does Noor have?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Three groups of 7 make 21 cards. A matching equation is n = 3 × 7.",
+        "criteria": [
+          "Shows three groups of seven or writes a matching equation with a symbol for the unknown.",
+          "Gives 21 cards."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.2.e0.on_level",
+      "skillId": "ccss.math.4.oa.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Leah has 42 beads. Ari has 6 beads. How many times as many beads does Leah have as Ari? Use a letter to show what you need to find. Show your work.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Let n be the number of times as many. 6 × n = 42, so n = 7. Leah has 7 times as many beads as Ari.",
+        "criteria": [
+          "Uses a letter for the multiplier in an equation that relates 6 and 42.",
+          "Finds and names 7 as the multiplier, rather than a bead count."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.2.e0.harder",
+      "skillId": "ccss.math.4.oa.a.2",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The long path is 72 steps from end to end. It is 8 times as long as the short path. How long is the short path? Draw equal parts or use a letter in an equation to show why your answer fits.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Let s be the short path length. 8 × s = 72, so s = 9 steps. A sketch of 8 equal parts totaling 72 shows that each part is 9.",
+        "criteria": [
+          "Represents 72 as eight copies of the short length with a model or an equation using a letter.",
+          "Finds 9 steps and identifies them as the short path length."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.2.e1.easier",
+      "skillId": "ccss.math.4.oa.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "An art club made 3 more signs than a dance club. A book club read 3 times as many books as a chess club. Put each story with Add or Multiply. Tell what the 3 means in one story.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Add goes with the signs. Multiply goes with the books. The 3 in the sign story is the count of extra signs.",
+        "criteria": [
+          "Sorts the sign story as additive and the book story as multiplicative.",
+          "Explains one use of 3 as an extra amount or as a count of equal copies."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.2.e1.on_level",
+      "skillId": "ccss.math.4.oa.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Pat has 10 beads. Kim has the same count as Pat plus 6. Jo has three bags of 10 beads. Sort Kim and Jo into Add or Multiply based on how each count is built from 10. Give a reason for one choice.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Kim goes with Add because 6 extra beads are joined to 10. Jo goes with Multiply because there are 3 equal groups of 10.",
+        "criteria": [
+          "Places Kim in Add and Jo in Multiply.",
+          "Gives a reason using extra beads or equal groups."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.2.e1.harder",
+      "skillId": "ccss.math.4.oa.a.2",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The red tag says its box has room for two sets of 8 cups. The blue tag says its box has room for 8 cups and 8 more. The tags give the same total. Which tag uses equal sets? Which uses more than? Tell how you can tell.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The red tag uses equal sets because it names two copies of 8. The blue tag uses more than because it names a start of 8 and 8 extra spaces. Both boxes have space for 16 cups.",
+        "criteria": [
+          "Sorts the red tag by its two equal sets and the blue tag by its 8 extra spaces.",
+          "Distinguishes the ways the tags describe the same capacity of 16 cups."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.e0.easier",
+      "skillId": "ccss.math.4.oa.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A cart holds 4 trays with 8 cups on each tray. The class uses 7 cups. Find the number on the cart at the start. Then find how many cups are left.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4 × 8 = 32 cups at the start. 32 − 7 = 25 cups left.",
+        "criteria": [
+          "Finds the starting count of 32 from the equal groups.",
+          "Uses 32 in the next step and gives 25 cups left."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.e0.on_level",
+      "skillId": "ccss.math.4.oa.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Maya has 18 stamps. Lee gives her 14 more. She puts them all on 4 pages with the same number on each page. How many stamps go on a page? Show how you found out.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "18 + 14 = 32 stamps. 32 ÷ 4 = 8 stamps per page.",
+        "criteria": [
+          "Combines 18 and 14 to get 32 and shares 32 in four equal parts.",
+          "Reports 8 stamps per page."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.e0.harder",
+      "skillId": "ccss.math.4.oa.a.3",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A club brings 6 bins with 15 balls in each bin. It sets 18 balls aside. The rest go into 8 bags in equal shares. How many balls go in each bag? Show the math.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "6 × 15 = 90. 90 − 18 = 72. 72 ÷ 8 = 9 balls per bag.",
+        "criteria": [
+          "Finds 90 balls and removes 18 to leave 72.",
+          "Uses the 72 balls to find 9 per bag."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.e1.easier",
+      "skillId": "ccss.math.4.oa.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A class stacks 5 piles of 6 books. It adds 4 loose books to the stack. Find the total. Show or tell what you did first and what you did next.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "First I found 5 × 6 = 30 books in the piles. Then I added the loose books. 30 + 4 = 34 books.",
+        "criteria": [
+          "Shows multiplication for the stack before adding loose books.",
+          "Writes or tells both correct calculations in order and gets 34."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.e1.on_level",
+      "skillId": "ccss.math.4.oa.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Four teams plant 9 seeds each. Twelve seeds do not sprout. How many do sprout? Write or say each step. Tell what your first result counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "4 × 9 = 36 counts all the seeds that were planted. 36 − 12 = 24 counts the seeds that did sprout.",
+        "criteria": [
+          "Shows multiplication before subtraction and identifies 36 as the total planted.",
+          "Shows the second calculation and gives 24 seeds."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.e1.harder",
+      "skillId": "ccss.math.4.oa.a.3",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The art room had 54 pens. It lent 18 pens to another class. Six groups share the pens left in equal parts. Ben wrote 54 ÷ 6 = 9 and then 9 − 18. Show a work plan that fits the story. Give each result in order.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "First remove the pens that were lent out. 54 − 18 = 36 pens. Then share what is left. 36 ÷ 6 = 6 pens per group.",
+        "criteria": [
+          "Corrects the order so subtraction comes before sharing.",
+          "Shows 36 remaining as the input for division and gives 6 per group."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e0.easier",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A club buys 3 packs of pens. Each pack has 6 pens. The club gives 5 pens away. Let p be the number left. Write a number sentence that shows both parts of the story.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "p = (3 × 6) − 5.",
+        "criteria": [
+          "Uses p for the number left.",
+          "Uses the product of 3 and 6 before removing 5, in one equation or connected equations."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e0.on_level",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "At a game, 45 seats were filled. Twelve more kids sat in empty seats. Then 8 kids left their seats. Choose a letter for the number of filled seats at the end. Write an equation that matches.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Let n be the number of filled seats at the end. n = 45 + 12 − 8.",
+        "criteria": [
+          "Defines a letter as the final number of filled seats.",
+          "Shows the increase by 12 and decrease by 8 from 45 in one or more equations."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e0.harder",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A hall has 7 rows with 12 seats in each row. People come in groups of 10. They fill all but 4 seats. Let g be the number of groups. Write one or more equations that use g and match the story.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "7 × 12 = 84. 84 − 4 = 80. 10 × g = 80. A single equation is 10 × g = (7 × 12) − 4.",
+        "criteria": [
+          "Uses g to stand for the number of groups, not the number of seats.",
+          "Uses an equation linking g groups of 10 to 7 rows of 12 with 4 seats left empty."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e1.easier",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A bus can take 20 kids. The trip has 45 kids. That fills 2 buses and leaves 5 kids to seat. How many buses must the school use? Tell what the extra bus is for.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The school needs 3 buses. Two are full and the third carries the 5 kids who still need seats.",
+        "criteria": [
+          "Chooses 3 buses, one more than the quotient.",
+          "Links the extra bus to seating the five remaining kids."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e1.on_level",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A shop has 43 eggs. It can sell a box only if it holds 6 eggs. How many full boxes can it sell? What happens to any eggs that do not fit?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "43 ÷ 6 is 7 with 1 left. The shop can sell 7 full boxes. One egg is left outside the boxes.",
+        "criteria": [
+          "Finds 7 full boxes and does not count a partial box as full.",
+          "Interprets the remainder as 1 egg left outside the full boxes."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e1.harder",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Nia has 89 cans for a food drive. A crate can hold 12 cans. She must move every can. The drive also gives a sticker for each full crate. How many crates will Nia need? How many stickers will she get? Explain why these counts differ.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "89 ÷ 12 is 7 with 5 left. She needs 8 crates to move every can but gets 7 stickers. The crate with 5 cans is not full.",
+        "criteria": [
+          "Uses 7 full crates and a remainder of 5 to justify 8 crates for transport.",
+          "Gives 7 stickers and explains why the partial crate earns none."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e2.easier",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 2,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Luis counts 39 blue cards and 43 green cards. He says there are about 80 cards in all. Round each count to the nearest ten. Does his guess fit?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "39 is about 40 and 43 is about 40. 40 + 40 = 80, so the guess fits.",
+        "criteria": [
+          "Rounds both counts to 40 and adds to get 80.",
+          "Judges that the estimate fits the count."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e2.on_level",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 2,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A club buys 5 crates with 49 cups in each crate. A note says there are 2,450 cups. Use an estimate to check the note. Tell why it fits or does not fit.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "49 is close to 50. Five crates of about 50 cups is about 250 cups. 2,450 is far too high.",
+        "criteria": [
+          "Uses a mental benchmark such as 5 × 50 = 250.",
+          "Rejects 2,450 and explains that it is much higher than the estimate."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.a.3.modeling.e2.harder",
+      "skillId": "ccss.math.4.oa.a.3.modeling",
+      "evidenceStatement": 2,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A hall has 9 rows of 48 chairs. The staff move 40 chairs out. The host says 480 chairs are left. Make an estimate that uses the rows and the chairs moved out. Does the host’s count make sense?",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Round 48 up to 50. Nine rows would have 450 chairs at most. After removing 40, no more than 410 chairs remain. So 480 is too high.",
+        "criteria": [
+          "Uses both the rows and removal in a reasonable estimate or bound.",
+          "Rejects 480 and supports the judgment with the estimate, such as a bound of 410."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e0.easier",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "You have 12 tiles and can put them in rows of the same size. One way is 1 row of 12. Find all the pairs of row counts and row sizes. Count each pair once. Show how a sketch or a fact helps you check the pairs.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The pairs are 1 × 12, 2 × 6, and 3 × 4. Each fact gives 12. Starting with 4 gives the turn of 3 × 4, so it does not give a new pair.",
+        "criteria": [
+          "Gives all three factor pairs of 12 without adding any nonfactors.",
+          "Shows an array or a fact-based check that accounts for the complete list."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e0.on_level",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A game uses 36 chips. List all the ways to make a full rectangle with the chips. Write each way as two side counts. A turn of the same shape counts once. Show how you checked your list.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "1 × 36, 2 × 18, 3 × 12, 4 × 9, and 6 × 6. Checking 1 through 6 finds all the pairs. The only gap is 5, which does not divide 36 evenly.",
+        "criteria": [
+          "Lists all five pairs for 36, including 6 × 6.",
+          "Shows a systematic array or fact check and does not count reversed pairs again."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e0.harder",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A baker sets 84 rolls in a block of equal rows. Give all the pairs of numbers that can show rows and rolls per row. Use all the rolls each time. Count a turn just once. Tell how you knew when to stop looking.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The pairs are 1 × 84, 2 × 42, 3 × 28, 4 × 21, 6 × 14, and 7 × 12. Try the smaller side from 1 through 9. 5, 8, and 9 leave rolls out. If both sides were 10 or more, the block would hold at least 100 rolls.",
+        "criteria": [
+          "Lists exactly the six factor pairs of 84, up to reversal.",
+          "Uses facts or arrays to check the small sides, and explains why sides beyond the stopping point yield no new pair."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e1.easier",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Tess has 21 clips. She wants packs of 7 with no clips left. Is 21 a multiple of 7? Use a fact or draw the packs to show why.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "Yes. Three packs of 7 make 21 because 7 × 3 = 21.",
+        "criteria": [
+          "Identifies 21 as a multiple of 7.",
+          "Shows three groups of 7 or an equivalent multiplication or division fact."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e1.on_level",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A roll has 43 feet of cord. Each kite needs 6 feet. Is 43 a multiple of 6? Show how facts close to 43 help you decide.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "No. 6 × 7 = 42 and 6 × 8 = 48. The count of 43 falls between these two multiples.",
+        "criteria": [
+          "Rejects 43 as a multiple of 6.",
+          "Shows consecutive multiples that surround 43 or an equivalent fact and remainder."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e1.harder",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A gym has more than 50 mats and fewer than 60. The count is a multiple of both 6 and 9. Find the mat count. Use a fact for each group size and tell how you ruled out other counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "54 mats. 6 × 9 = 54 and 9 × 6 = 54. The 6 facts around 54 give 48 and 60, so no other multiple of 6 is inside the range.",
+        "criteria": [
+          "Finds 54 in the given range and shows why it is a multiple of both 6 and 9.",
+          "Uses facts to rule out other counts in the range."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e2.easier",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 2,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Here are two numbers, 7 and 9. Name each as prime or composite. List its factors. You can use pairs of dots to help.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "7 is prime. Its only factors are 1 and 7. 9 is composite. Its factors are 1, 3, and 9.",
+        "criteria": [
+          "Classifies 7 as prime and 9 as composite.",
+          "Gives the complete factor list for each number."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e2.on_level",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 2,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Sort 29 and 35 as prime or composite. Give the factor list for each to show why it belongs in its group.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "29 is prime with factors 1 and 29. 35 is composite with factors 1, 5, 7, and 35.",
+        "criteria": [
+          "Correctly classifies both numbers.",
+          "Lists all factors of each number and uses the lists to justify the labels."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.b.4.e2.harder",
+      "skillId": "ccss.math.4.oa.b.4",
+      "evidenceStatement": 2,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Drew says each odd number is prime. Mark 47 and 49 as prime or composite. List the factors of each number. Use one list to show where Drew’s rule fails.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "47 is prime with factors 1 and 47. 49 is composite with factors 1, 7, and 49. The odd number 49 has a factor other than 1 and itself.",
+        "criteria": [
+          "Gives the correct labels and complete factor lists for 47 and 49.",
+          "Uses 7 as an extra factor of 49 to refute the claim about odd numbers."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.c.5.e0.easier",
+      "skillId": "ccss.math.4.oa.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "A number trail starts at 6. The rule is add 4 each time. It begins 6, 10. Write the next three numbers in order.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "14, 18, 22.",
+        "criteria": [
+          "Uses the add-4 rule after the displayed terms.",
+          "Gives all three next terms in order."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.c.5.e0.on_level",
+      "skillId": "ccss.math.4.oa.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The first tower has 3 blocks. A new tower has twice as many blocks as the tower just before it. What are the next four block counts? Write them in order.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "6, 12, 24, 48.",
+        "criteria": [
+          "Doubles each preceding tower count, beginning with 3.",
+          "Gives all four counts in the correct order."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.c.5.e0.harder",
+      "skillId": "ccss.math.4.oa.c.5",
+      "evidenceStatement": 0,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "The first score is 10. Add 6 to get the next score. Then take 2 away. Keep taking turns between those moves. Write the next six scores in order.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "16, 14, 20, 18, 24, 22.",
+        "criteria": [
+          "Alternates adding 6 and subtracting 2, starting with addition.",
+          "Gives all six scores in order."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.c.5.e1.easier",
+      "skillId": "ccss.math.4.oa.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "easier",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Start at 4 and add 3 each time. The list starts 4, 7, 10, 13. Tell what you see about odd and even numbers in the list. Find the next two numbers to check your idea.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The terms go even, odd, even, odd. The next terms are 16 and 19, so the even-odd pattern goes on.",
+        "criteria": [
+          "Identifies the alternation between even and odd as a feature of the terms.",
+          "Checks the feature with the next correct terms, 16 and 19."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.c.5.e1.on_level",
+      "skillId": "ccss.math.4.oa.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "on_level",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "One tile is set down first. Four tiles are added at each new step. The counts are 1, 5, 9, 13 so far. Think of putting the tiles in pairs at each step. Describe what is left out of the pairs. Check the next two counts.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "One tile is left out every time. The next counts are 17 and 21. They make 8 pairs plus 1 and 10 pairs plus 1. Each time four tiles are added, they form two more pairs.",
+        "criteria": [
+          "Finds that the counts always leave one tile unpaired.",
+          "Checks both next counts, 17 and 21, with valid pairs or odd-number reasoning."
+        ]
+      }
+    },
+    {
+      "itemKey": "k12.v3.ccss.math.4.oa.c.5.e1.harder",
+      "skillId": "ccss.math.4.oa.c.5",
+      "evidenceStatement": 1,
+      "difficulty": "harder",
+      "gradeBand": "4",
+      "subject": "math",
+      "provenance": "ai_drafted",
+      "reviewer": null,
+      "prompt": "Write the first four terms of a list that starts at 3 and adds 5 each time. Look at the ones digits. What comes back in order? Check with the next three terms. Tell why the digits repeat.",
+      "response": {
+        "kind": "constructed",
+        "exemplar": "The first four terms are 3, 8, 13, 18. Their ones digits alternate 3, 8, 3, 8. The next terms, 23, 28, and 33, keep that order. Two jumps of 5 add 10 and bring back the same ones digit.",
+        "criteria": [
+          "Finds alternating ones digits of 3 and 8 in the first four correct terms.",
+          "Checks with 23, 28, and 33 and explains the repeat using two steps of 5."
+        ]
+      }
+    }
+  ]
+}

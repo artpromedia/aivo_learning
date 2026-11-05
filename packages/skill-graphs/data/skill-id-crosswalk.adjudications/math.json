@@ -154,7 +154,7 @@
     "math.decimals.4": {
       "graphId": "unmapped",
       "confidence": "high",
-      "evidence": "Grade-4 decimal standards (4.NF.C.6/7) absent; grade-4 catalogue skills are multi-digit add/subtract, like-denominator fractions, word problems."
+      "evidence": "The only legacy item, math-4-compare-decimals-05, cites 4.NF.C.7 but includes a thousandths choice. The current Grade 4 skill ccss.math.4.nf.c.7 compares through hundredths. Hold this alias until the precision mismatch is addressed."
     },
     "math.division.3": {
       "graphId": "unmapped",
@@ -227,9 +227,9 @@
       "evidence": "Only grade-11 function (HSF) skill in catalogue; grade matches, though the generic topic is broader than comparing functions across representations."
     },
     "math.geometry.4": {
-      "graphId": "unmapped",
+      "graphId": "ccss.math.4.g.a.1",
       "confidence": "high",
-      "evidence": "No grade-4 geometry (4.G) skill in catalogue; grade-4 skills are multi-digit add/subtract, fractions, word problems."
+      "evidence": "The only legacy use, math-4-angle-type-04, cites 4.G.A.1, is at Grade 4 and classifies a 35-degree angle as acute. That classification is within the current skill's angle-types scope. This association does not supply explicit v3 evidence."
     },
     "math.geometry.k": {
       "graphId": "needs_review",
@@ -277,9 +277,9 @@
       "evidence": "Grade 3 matches; 'Interpret products of whole numbers' (3.OA.A.1) is the only grade-3 multiplication-meaning skill (3.md.c.7 is area), though fluency (3.OA.C.7) is absent."
     },
     "math.multiplication.4": {
-      "graphId": "unmapped",
+      "graphId": "ccss.math.4.nbt.b.5",
       "confidence": "high",
-      "evidence": "Grade-4 multi-digit multiplication (4.NBT.B.5) absent; ccss.math.4.nbt.b.4 is add/subtract, not multiplication."
+      "evidence": "The only legacy use, math-4-mult-2digit-02, cites 4.NBT.B.5, is at Grade 4 and multiplies 23 by 4. This is within the first evidence statement's operation range. The legacy prompt does not require a place-value model or fill a v3 slot."
     },
     "math.order-of-operations.5": {
       "graphId": "unmapped",
@@ -312,9 +312,9 @@
       "evidence": "Grade 2 matches gradeBand 2; 'Place value to 1000' (2.NBT.A.1) is an exact topic match and the only grade-2 place-value skill."
     },
     "math.place_value.4": {
-      "graphId": "unmapped",
+      "graphId": "ccss.math.4.nbt.a.1",
       "confidence": "high",
-      "evidence": "Grade-4 place value (4.NBT.A.1/2) absent; ccss.math.4.nbt.b.4 is the add/subtract algorithm, a different skill."
+      "evidence": "The only legacy use, math-4-place-value-times-01, cites 4.NBT.A.1, is at Grade 4 and compares the same digit in the thousands and hundreds places. It matches the adjacent-place relationship in the current skill. This association does not supply explicit v3 evidence."
     },
     "math.polynomial-division.11": {
       "graphId": "unmapped",
