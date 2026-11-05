@@ -29,6 +29,18 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Awareness" }],
       prerequisites: [],
+      // K12-2 completion — annotation fields only (id, title, description,
+      // frameworkRefs and prerequisites untouched).
+      subDomain: "self-awareness",
+      universeRefs: ["u.social.aivo.self-awareness.3.early-warning-signals"],
+      evidenceStatements: [
+        "Lists, points to, or selects two body signals that show up early as a feeling starts to grow",
+        "Names the feeling each early signal usually points to, before the feeling gets big",
+      ],
+      // Graph-local entry point: the true prerequisites (the K-2 feelings
+      // skills) live in the casel-sel-k2 and sel-k12-depth graphs, which
+      // this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "casel.sa.strengths.6",
@@ -58,6 +70,13 @@ export const caselSel3To12: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Management" }],
       prerequisites: ["casel.sa.feelings.3"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "self-management",
+      universeRefs: ["u.social.aivo.self-management.4.coping-script-pause"],
+      evidenceStatements: [
+        "During a frustrating task, says or displays a coping script such as 'I can pause and come back' and follows it",
+        "Picks the coping strategy that fits the moment and shows it worked by returning to the task",
+      ],
     },
     {
       id: "casel.sm.goals.7",

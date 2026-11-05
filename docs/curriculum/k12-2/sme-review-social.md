@@ -100,3 +100,72 @@ Universe entry ids abbreviated to `<subDomain>.<grade>.<slug>`; all are
 | `aivo.sel.2.match-helpers-problems` | social-awareness.2.match-helpers-problems | 2 | social-awareness | 2.size-the-problem | matches helper cards (nurse, counselor, teacher, office) to problem kinds; names adult to go to first | cross-competency prereq (problem sizing feeds helper choice) |
 | `aivo.sel.2.retell-other-view` | social-awareness.2.retell-other-view | 2 | social-awareness | 1.predict-character-feeling | retells playground disagreement from other child's side; selects what other child wanted | |
 | `aivo.sel.2.same-event-different-feelings` | social-awareness.2.same-event-different-feelings | 2 | social-awareness | 1.predict-character-feeling | places different feeling faces for two characters at one event; names one reason for the difference | |
+
+## Grades 3-5
+
+Scope: the 45 social universe entries with grade 3, 4 or 5. 2 existing
+skills completed by meaning (annotation fields only); 43 new draft skills
+appended to `k12w1-sel-k-8`.
+
+### Adoption decisions
+
+| entry | existing skill | decision | reason |
+|---|---|---|---|
+| `u.social.aivo.self-awareness.3.early-warning-signals` | `casel.sa.feelings.3` | adopt | Skill's description already is naming feelings AND noticing them in the body; early body signals are that noticing, aimed at the moment a feeling starts. |
+| `u.social.aivo.self-management.4.coping-script-pause` | `casel.sm.cope.4` | adopt | Using a coping strategy mid-frustration is the skill's described behavior; the script is the enactment. |
+| all other 3-5 rows (43) | (various candidates) | new skill | Candidates were token overlaps only (e.g. `casel.sa.feelings.3` suggested for every grade-3 row); none honestly teaches the descriptor. In particular `casel.rdm.choices.5` (prospective consequence-thinking) does not teach the grade-5 fairness audit, retrospective review, or criteria scoring, and `casel.soa.empathy.5` does not teach the intent-vs-impact split. |
+
+### Skills completed in existing graphs — annotation fields only
+
+| skill id | universe entries | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `casel.sa.feelings.3` | `…self-awareness.3.early-warning-signals` | 3 | self-awareness | (none, EP) | lists/selects two early body signals as a feeling grows; names the feeling each signals | graph_local_entry_point (true prereqs in `casel-sel-k2` / `sel-k12-depth`) |
+| `casel.sm.cope.4` | `…self-management.4.coping-script-pause` | 4 | self-management | casel.sa.feelings.3 | says/displays coping script mid-frustration and follows it; returns to task | |
+
+### New draft skills — expansion graph `k12w1-sel-k-8` (status draft, v0.1.0)
+
+| skill id | universe entry | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `aivo.sel.3.agreed-listening-signal` | relationship-skills.3.agreed-listening-signal | 3 | relationship-skills | 2.carry-group-role | uses agreed listening signal; repeats back one thing heard | |
+| `aivo.sel.3.apologize-and-repair` | relationship-skills.3.apologize-and-repair | 3 | relationship-skills | 2.specific-compliment | apology names the specific action (speech/writing/symbols); offers fitting repair | |
+| `aivo.sel.3.disagree-with-idea` | relationship-skills.3.disagree-with-idea | 3 | relationship-skills | 2.carry-group-role | frame-based disagreement without blame; sorts idea-vs-person statements | |
+| `aivo.sel.3.own-up-and-repair` | responsible-decision-making.3.own-up-and-repair | 3 | responsible-decision-making | 2.accident-or-on-purpose | admits own action without blame-shift; picks repair unprompted | distinct from rs.3.apologize-and-repair: self-chosen repair decision, not the interpersonal apology |
+| `aivo.sel.3.pros-cons-t-chart` | responsible-decision-making.3.pros-cons-t-chart | 3 | responsible-decision-making | 1.predict-two-outcomes | ≥2 pros and cons on T-chart; picks stronger side with reason | |
+| `aivo.sel.3.two-solutions-first` | responsible-decision-making.3.two-solutions-first | 3 | responsible-decision-making | 2.size-the-problem | produces two different solutions before choosing; marks pick + reason | |
+| `aivo.sel.3.name-personal-triggers` | self-awareness.3.name-personal-triggers | 3 | self-awareness | 2.feeling-when-frame | marks two everyday triggers on checklist; matches each to its feeling | checklist items neutral; no trauma disclosure |
+| `aivo.sel.3.two-feelings-at-once` | self-awareness.3.two-feelings-at-once | 3 | self-awareness | 2.feeling-when-frame | names two simultaneous feelings for one event; shows a clue for each | |
+| `aivo.sel.3.focus-tool-fifteen` | self-management.3.focus-tool-fifteen | 3 | self-management | 2.return-after-break | chooses focus tool, uses it through busy-room block; reports whether it helped | duration = engagement target, not speed pressure |
+| `aivo.sel.3.split-assignment-dates` | self-management.3.split-assignment-dates | 3 | self-management | 2.week-goal-steps | ≥3 steps with dates; checks off or reschedules missed step | |
+| `aivo.sel.3.try-strategy-first` | self-management.3.try-strategy-first | 3 | self-management | 2.match-strategy-to-size | self-chosen strategy before adult help; reports outcome | |
+| `aivo.sel.3.compare-setting-rules` | social-awareness.3.compare-setting-rules | 3 | social-awareness | 1.explain-class-rule | names behavior expected in one setting not the other; sorts behavior cards by setting | cross-competency prereq (rule purpose feeds setting norms) |
+| `aivo.sel.3.feeling-clue-checklist` | social-awareness.3.feeling-clue-checklist | 3 | social-awareness | 2.same-event-different-feelings | fills face/body/tone/situation checklist, guesses; verifies by asking, revises | |
+| `aivo.sel.3.state-both-sides` | social-awareness.3.state-both-sides | 3 | social-awareness | 2.retell-other-view | one sentence per side's want; points to supporting detail | |
+| `aivo.sel.4.adapt-game-rules` | relationship-skills.4.adapt-game-rules | 4 | relationship-skills | 2.carry-group-role | proposes rule change for full participation; shows game still works | |
+| `aivo.sel.4.friendship-checkin` | relationship-skills.4.friendship-checkin | 4 | relationship-skills | 3.apologize-and-repair | opens post-falling-out check-in (speech/message/symbols); names one change | |
+| `aivo.sel.4.negotiate-and-rotate` | relationship-skills.4.negotiate-and-rotate | 4 | relationship-skills | 2.carry-group-role, 3.disagree-with-idea | states preference, hears others, agrees split; rotation chart next round | |
+| `aivo.sel.4.block-report-tell` | responsible-decision-making.4.block-report-tell | 4 | responsible-decision-making | 2.size-the-problem | selects block/report/save/tell per synthetic scenario; sorts one-tap vs needs-adult | scenarios synthetic |
+| `aivo.sel.4.check-effects-on-others` | responsible-decision-making.4.check-effects-on-others | 4 | responsible-decision-making | 3.pros-cons-t-chart | marks ≥2 others affected and how; revises unfair draft choice | |
+| `aivo.sel.4.pressure-decision-steps` | responsible-decision-making.4.pressure-decision-steps | 4 | responsible-decision-making | 3.two-solutions-first | runs decision steps on pressure scenario; picks refusal/exit line | |
+| `aivo.sel.4.exact-feeling-words` | self-awareness.4.exact-feeling-words | 4 | self-awareness | 3.two-feelings-at-once | swaps basic word for exact one on neutral event; sorts words under families | |
+| `aivo.sel.4.name-learning-needs` | self-awareness.4.name-learning-needs | 4 | self-awareness | 3.name-personal-triggers | names one regulating/learning support; tells when it is used | |
+| `aivo.sel.4.think-feel-do-triangle` | self-awareness.4.think-feel-do-triangle | 4 | self-awareness | 2.feeling-when-frame | maps neutral own example onto triangle; shows how changed thought changes outcome | |
+| `aivo.sel.4.build-calm-kit` | self-management.4.build-calm-kit | 4 | self-management | 3.try-strategy-first | assembles kit; states which moment each item is for | |
+| `aivo.sel.4.midpoint-goal-check` | self-management.4.midpoint-goal-check | 4 | self-management | 3.split-assignment-dates | marks steps on-track/stuck at midpoint; changes one stuck step | |
+| `aivo.sel.4.find-hidden-expectations` | social-awareness.4.find-hidden-expectations | 4 | social-awareness | 3.compare-setting-rules | infers unstated expectation from observation; asks one clarifying question | |
+| `aivo.sel.4.name-feeling-response` | social-awareness.4.name-feeling-response | 4 | social-awareness | 3.feeling-clue-checklist | replies naming the feeling without judging; sorts response examples | |
+| `aivo.sel.4.spot-exclusion` | social-awareness.4.spot-exclusion | 4 | social-awareness | 3.state-both-sides | identifies who is left out and the excluding move; describes likely feeling | |
+| `aivo.sel.5.keep-change-feedback` | relationship-skills.5.keep-change-feedback | 5 | relationship-skills | 2.specific-compliment, 3.disagree-with-idea | keep/change feedback tied to the work; receives feedback without arguing | |
+| `aivo.sel.5.run-group-project` | relationship-skills.5.run-group-project | 5 | relationship-skills | 4.negotiate-and-rotate, 4.midpoint-goal-check | shared task list, every member owns a task; two mid-project check-ins | |
+| `aivo.sel.5.stand-up-safely` | relationship-skills.5.stand-up-safely | 5 | relationship-skills | 4.spot-exclusion | matches stand-up script vs get-adult to scenario risk; delivers it (speech/writing/AAC) | |
+| `aivo.sel.5.fairness-check` | responsible-decision-making.5.fairness-check | 5 | responsible-decision-making | 4.check-effects-on-others | marks who benefits/carries cost; judges fairness, proposes change | |
+| `aivo.sel.5.review-past-decision` | responsible-decision-making.5.review-past-decision | 5 | responsible-decision-making | 3.pros-cons-t-chart | records worked/didn't for neutral own decision; names one change | |
+| `aivo.sel.5.score-options-criteria` | responsible-decision-making.5.score-options-criteria | 5 | responsible-decision-making | 3.pros-cons-t-chart | own criteria, scores options on grid; picks top score with grid as reason | |
+| `aivo.sel.5.sort-self-talk` | self-awareness.5.sort-self-talk | 5 | self-awareness | 4.think-feel-do-triangle | sorts helpful/unhelpful self-talk; rewrites one own statement | |
+| `aivo.sel.5.strengths-profile-page` | self-awareness.5.strengths-profile-page | 5 | self-awareness | 2.strengths-chart, 4.name-learning-needs | one-page profile (≥2 strengths, 2 interests, 1 support); presents in role-play | |
+| `aivo.sel.5.week-feelings-log` | self-awareness.5.week-feelings-log | 5 | self-awareness | 3.name-personal-triggers | week-long log (words/emoji/symbols); points out one pattern with entries | |
+| `aivo.sel.5.if-then-trigger-plan` | self-management.5.if-then-trigger-plan | 5 | self-management | 3.name-personal-triggers, 4.build-calm-kit | builds if-then plan for known trigger; uses once, marks outcome | |
+| `aivo.sel.5.measurable-goal-track` | self-management.5.measurable-goal-track | 5 | self-management | 4.midpoint-goal-check | goal with measurable finish line; two-week tracker | |
+| `aivo.sel.5.pre-test-routine` | self-management.5.pre-test-routine | 5 | self-management | 4.build-calm-kit | chooses routine ahead of event; runs it right before | |
+| `aivo.sel.5.compare-without-ranking` | social-awareness.5.compare-without-ranking | 5 | social-awareness | 3.compare-setting-rules | describes two ways of one everyday practice from synthetic cards; keeps it rank-free | synthetic scenarios, no named cultures, no stereotypes |
+| `aivo.sel.5.intent-vs-impact` | social-awareness.5.intent-vs-impact | 5 | social-awareness | 3.state-both-sides | labels intent and impact separately; picks move that tends the impact | |
+| `aivo.sel.5.spot-unfair-generalization` | social-awareness.5.spot-unfair-generalization | 5 | social-awareness | 4.spot-exclusion | points out whole-group claim; names who it leaves out | |
