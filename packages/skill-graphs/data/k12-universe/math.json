@@ -6,7 +6,7 @@
   "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
   "counts": {
     "entries": 317,
-    "descriptorPending": 317,
+    "descriptorPending": 0,
     "byGrade": {
       "1": 24,
       "2": 28,
@@ -46,10 +46,8 @@
         "code": "K.CC.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count aloud to 100, going up by ones and also by tens.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -62,10 +60,8 @@
         "code": "K.CC.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count on from any given starting number in the known sequence instead of always beginning at 1.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -78,10 +74,8 @@
         "code": "K.CC.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write the numerals 0 through 20, and show how many objects a group has with the matching numeral, where 0 means none.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -94,10 +88,8 @@
         "code": "K.CC.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect counting to quantity, showing that counting tells how many objects there are.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -110,10 +102,8 @@
         "code": "K.CC.B.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Say the number names in standard order while counting, matching exactly one name to each object and each object to one name.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -126,10 +116,8 @@
         "code": "K.CC.B.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that the last number said while counting tells how many objects there are, no matter how they are arranged or ordered.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -142,10 +130,8 @@
         "code": "K.CC.B.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that each next number name means a quantity that is one larger.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -158,10 +144,8 @@
         "code": "K.CC.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count up to 20 objects in a line, array, or circle, or up to 10 scattered objects, and count out a given number of objects from 1 to 20.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -174,10 +158,8 @@
         "code": "K.CC.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell whether one group has more, fewer, or the same number of objects as another, using matching or counting to check.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -190,10 +172,8 @@
         "code": "K.CC.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two written numerals between 1 and 10 and tell which is greater or less.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -206,10 +186,8 @@
         "code": "K.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name the shapes of objects around you and tell where they are with words like above, below, beside, in front of, behind, and next to.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -222,10 +200,8 @@
         "code": "K.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name shapes correctly even when they are turned differently or shown in different sizes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -238,10 +214,8 @@
         "code": "K.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort shapes by telling which are flat (two-dimensional) and which are solid (three-dimensional).",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -254,10 +228,8 @@
         "code": "K.G.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare flat and solid shapes of different sizes and orientations, talking informally about sides, corners, and other features.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -270,10 +242,8 @@
         "code": "K.G.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build shapes in the world from materials like sticks and clay balls, and draw shapes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -286,10 +256,8 @@
         "code": "K.G.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put simple shapes together to make a larger shape.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -302,10 +270,8 @@
         "code": "K.MD.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name attributes of an object that can be measured, like length or weight, and point out several for a single object.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -318,10 +284,8 @@
         "code": "K.MD.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two objects directly on a shared measurable attribute, say which has more or less of it, and describe the difference.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -334,10 +298,8 @@
         "code": "K.MD.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort objects into given categories, count how many are in each category, and order the categories by their counts.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -350,10 +312,8 @@
         "code": "K.OA.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show adding and taking away with objects, fingers, mental pictures, drawings, sounds, acting out, words, expressions, or equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -366,10 +326,8 @@
         "code": "K.OA.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve adding and taking-away story problems, and add and subtract within 10, using objects or drawings to help.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -382,10 +340,8 @@
         "code": "K.OA.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Break apart numbers up to 10 into two parts in more than one way, recording each way with a drawing or equation like 5 = 2 + 3.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -398,10 +354,8 @@
         "code": "K.OA.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the partner that makes 10 when added to any number from 1 to 9, recording the answer with a drawing or equation.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -414,10 +368,8 @@
         "code": "K.OA.A.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract within 5 quickly and accurately.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -430,10 +382,8 @@
         "code": "K.NBT.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-k.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build and break apart the numbers 11 to 19 as ten ones plus some more ones, recording each with a drawing or equation like 18 = 10 + 8.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -446,10 +396,8 @@
         "code": "1.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell defining attributes, like a triangle being closed and three-sided, from non-defining ones, and build or draw shapes with them.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -462,10 +410,8 @@
         "code": "1.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put together two- or three-dimensional shapes to build a composite shape, then use that composite to make new shapes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -478,10 +424,8 @@
         "code": "1.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Split circles and rectangles into two or four equal shares, name them halves and fourths, and see that more shares means smaller shares.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -494,10 +438,8 @@
         "code": "1.MD.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Put three objects in order by length, and compare the lengths of two objects indirectly using a third object.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -510,10 +452,8 @@
         "code": "1.MD.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure an object's length by laying same-size units end to end with no gaps or overlaps and counting how many whole units fit.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -526,10 +466,8 @@
         "code": "1.MD.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and write times to the hour and half-hour on both analog and digital clocks.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -542,10 +480,8 @@
         "code": "1.MD.C.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Organize data with up to three categories and answer questions about the total, each category's count, and how categories differ.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -558,10 +494,8 @@
         "code": "1.OA.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems within 20 about adding to, taking from, putting together, taking apart, and comparing, with any position unknown.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -574,10 +508,8 @@
         "code": "1.OA.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems adding three whole numbers whose total is 20 or less, using objects, drawings, or equations with an unknown symbol.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -590,10 +522,8 @@
         "code": "1.OA.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use properties of operations, like switching the order of addends, as strategies for adding and subtracting.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -606,10 +536,8 @@
         "code": "1.OA.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve a subtraction problem by finding the missing addend, such as 10 - 8 by asking what adds to 8 to make 10.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -622,10 +550,8 @@
         "code": "1.OA.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect counting to adding and subtracting, such as counting on 2 to add 2.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -638,10 +564,8 @@
         "code": "1.OA.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract within 20 using strategies like making ten and related facts, working quickly and accurately within 10.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -654,10 +578,8 @@
         "code": "1.OA.D.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what the equal sign means, and decide whether addition and subtraction equations are true or false.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -670,10 +592,8 @@
         "code": "1.OA.D.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the missing whole number in an addition or subtraction equation relating three whole numbers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -686,10 +606,8 @@
         "code": "1.NBT.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count to 120 starting from any number below 120, reading and writing numerals and matching numerals to counts of objects.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -702,10 +620,8 @@
         "code": "1.NBT.B.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain that the two digits of a two-digit number stand for amounts of tens and ones.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -718,10 +634,8 @@
         "code": "1.NBT.B.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that ten ones can be bundled into one unit called a ten.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -734,10 +648,8 @@
         "code": "1.NBT.B.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Break the numbers 11 to 19 into one ten plus one to nine extra ones.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -750,10 +662,8 @@
         "code": "1.NBT.B.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that 10, 20, 30, 40, 50, 60, 70, 80, and 90 mean one to nine tens and zero ones.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -766,10 +676,8 @@
         "code": "1.NBT.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two two-digit numbers by the meaning of their tens and ones digits, recording the result with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -782,10 +690,8 @@
         "code": "1.NBT.C.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add within 100, including two-digit plus one-digit and two-digit plus a multiple of 10, using place-value strategies, and explain the steps.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -798,10 +704,8 @@
         "code": "1.NBT.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find 10 more or 10 less than a two-digit number in your head, without counting, and explain the thinking.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -814,10 +718,8 @@
         "code": "1.NBT.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-1.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Subtract one multiple of 10 from another within 10 to 90 using models and place-value strategies, and explain the reasoning.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -830,10 +732,8 @@
         "code": "2.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Draw and spot shapes with given attributes, like a set number of angles, naming triangles, quadrilaterals, pentagons, hexagons, and cubes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -846,10 +746,8 @@
         "code": "2.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Split a rectangle into rows and columns of same-size squares and count how many squares there are in all.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -862,10 +760,8 @@
         "code": "2.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide circles and rectangles into two, three, or four equal shares, name the shares, and see that equal shares can have different shapes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -878,10 +774,8 @@
         "code": "2.MD.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick a fitting tool, such as a ruler, yardstick, meter stick, or measuring tape, and use it to measure an object's length.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -894,10 +788,8 @@
         "code": "2.MD.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure the same object with two different length units and describe how the unit's size changes the measurement.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -910,10 +802,8 @@
         "code": "2.MD.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Estimate lengths in inches, feet, centimeters, and meters.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -926,10 +816,8 @@
         "code": "2.MD.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure two objects and state how much longer one is than the other in a standard length unit.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -942,10 +830,8 @@
         "code": "2.MD.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems about lengths given in the same units using addition and subtraction within 100, with drawings and equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -958,10 +844,8 @@
         "code": "2.MD.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show whole numbers as lengths from 0 on an evenly spaced number line, and use it to show sums and differences within 100.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -974,10 +858,8 @@
         "code": "2.MD.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and write time to the nearest five minutes from analog and digital clocks, using a.m. and p.m.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -990,10 +872,8 @@
         "code": "2.MD.C.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve money story problems with dollar bills, quarters, dimes, nickels, and pennies, writing amounts with the $ and ¢ symbols.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1006,10 +886,8 @@
         "code": "2.MD.D.10",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make picture graphs and single-unit bar graphs for data in up to four categories, and use a bar graph to solve simple compare problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1022,10 +900,8 @@
         "code": "2.MD.D.9",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure the lengths of several objects to the nearest whole unit and display the data on a line plot with a whole-number scale.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1038,10 +914,8 @@
         "code": "2.OA.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve one- and two-step story problems within 100 about adding to, taking from, putting together, taking apart, and comparing.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1054,10 +928,8 @@
         "code": "2.OA.B.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract within 20 mentally with ease, knowing all sums of two one-digit numbers from memory by the end of the year.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1070,10 +942,8 @@
         "code": "2.OA.C.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Decide whether a group of up to 20 objects is odd or even, and write an even number as the sum of two equal addends.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1086,10 +956,8 @@
         "code": "2.OA.C.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the total in an array of up to 5 rows and 5 columns by adding, and write an equation showing it as a sum of equal addends.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1102,10 +970,8 @@
         "code": "2.NBT.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain that a three-digit number's digits stand for hundreds, tens, and ones, such as 706 being 7 hundreds, 0 tens, and 6 ones.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1118,10 +984,8 @@
         "code": "2.NBT.A.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that ten tens can be bundled into one unit called a hundred.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1134,10 +998,8 @@
         "code": "2.NBT.A.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that 100, 200, 300, 400, 500, 600, 700, 800, and 900 mean one to nine hundreds with zero tens and zero ones.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1150,10 +1012,8 @@
         "code": "2.NBT.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count within 1000, and skip-count by 5s, 10s, and 100s.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1166,10 +1026,8 @@
         "code": "2.NBT.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and write numbers up to 1000 as base-ten numerals, in words, and in expanded form.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1182,10 +1040,8 @@
         "code": "2.NBT.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two three-digit numbers by the meaning of their hundreds, tens, and ones digits, recording results with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1198,10 +1054,8 @@
         "code": "2.NBT.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract within 100 with ease, using place value, properties of operations, and the link between addition and subtraction.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1214,10 +1068,8 @@
         "code": "2.NBT.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add up to four two-digit numbers using place-value strategies and properties of operations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1230,10 +1082,8 @@
         "code": "2.NBT.B.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract within 1000 with models or drawings and place-value strategies, composing or decomposing tens and hundreds as needed.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1246,10 +1096,8 @@
         "code": "2.NBT.B.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add or subtract 10 or 100 in your head to or from any number from 100 to 900.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1262,10 +1110,8 @@
         "code": "2.NBT.B.9",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-2.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use place value and properties of operations to justify why adding and subtracting strategies work.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1278,10 +1124,8 @@
         "code": "3.NF.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build the fraction 1/b as one part of a whole split into b equal parts, and a/b as a parts of size 1/b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1294,10 +1138,8 @@
         "code": "3.NF.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Place fractions as numbers on the number line and show them on number line diagrams.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1310,10 +1152,8 @@
         "code": "3.NF.A.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Mark 1/b on a number line by splitting the 0-to-1 interval into b equal parts, with the first part's endpoint landing on 1/b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1326,10 +1166,8 @@
         "code": "3.NF.A.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Locate a/b on a number line by marking off a lengths of 1/b from 0, so the interval has size a/b and its endpoint lands on a/b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1342,10 +1180,8 @@
         "code": "3.NF.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Reason about fraction size to explain simple equivalences and to compare fractions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1358,10 +1194,8 @@
         "code": "3.NF.A.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that two fractions are equivalent when they are the same size or sit at the same point on a number line.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1374,10 +1208,8 @@
         "code": "3.NF.A.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find and make simple equivalent fractions, like 1/2 = 2/4 and 4/6 = 2/3, explaining why they are equal with a visual model.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1390,10 +1222,8 @@
         "code": "3.NF.A.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write whole numbers as fractions, like 3 = 3/1, and spot fractions that equal whole numbers, like 6/2 = 3.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1406,10 +1236,8 @@
         "code": "3.NF.A.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two fractions with the same numerator or denominator by size, check they share the same whole, and record with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1422,10 +1250,8 @@
         "code": "3.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort shapes by shared attributes into categories like quadrilaterals, and draw quadrilaterals besides rhombuses, rectangles, and squares.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1438,10 +1264,8 @@
         "code": "3.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Split a shape into parts with equal areas, naming each part's area as a unit fraction of the whole.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1454,10 +1278,8 @@
         "code": "3.MD.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell and write time to the nearest minute, measure time spans in minutes, and solve story problems adding or subtracting minutes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1470,10 +1292,8 @@
         "code": "3.MD.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure and estimate liquid volumes and masses in grams, kilograms, and liters, and solve one-step problems with same-unit amounts.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1486,10 +1306,8 @@
         "code": "3.MD.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make scaled picture graphs and bar graphs for data with several categories, and solve one- and two-step compare problems from them.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1502,10 +1320,8 @@
         "code": "3.MD.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure lengths with rulers marked in halves and fourths of an inch, and show the data on a line plot with a fitting scale.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1518,10 +1334,8 @@
         "code": "3.MD.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe area as an attribute of flat figures and explain the ideas behind measuring it.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1534,10 +1348,8 @@
         "code": "3.MD.C.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a unit square, a square with side length 1 unit and one square unit of area, to measure area.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1550,10 +1362,8 @@
         "code": "3.MD.C.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that a flat figure covered by n unit squares with no gaps or overlaps has an area of n square units.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1566,10 +1376,8 @@
         "code": "3.MD.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count unit squares, in square cm, square m, square in, square ft, or improvised units, to measure area.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1582,10 +1390,8 @@
         "code": "3.MD.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect area to the operations of multiplication and addition.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1598,10 +1404,8 @@
         "code": "3.MD.C.7a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tile a rectangle with whole-number side lengths to find its area, and show it matches multiplying the side lengths.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1614,10 +1418,8 @@
         "code": "3.MD.C.7b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply whole-number side lengths to solve real-world rectangle area problems, and show products as rectangular areas.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1630,10 +1432,8 @@
         "code": "3.MD.C.7c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tile a rectangle with sides a and b + c to show its area is a × b plus a × c, using area models for the distributive property.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1646,10 +1446,8 @@
         "code": "3.MD.C.7d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Break a rectilinear figure into non-overlapping rectangles and add their areas to find the total, including in real-world problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1662,10 +1460,8 @@
         "code": "3.MD.D.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve perimeter problems for polygons, finding unknown side lengths and showing rectangles with equal perimeter but different areas.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1678,10 +1474,8 @@
         "code": "3.OA.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what a whole-number product means, such as 5 × 7 being the total number of objects in 5 groups of 7.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1694,10 +1488,8 @@
         "code": "3.OA.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what a whole-number quotient means, such as 56 ÷ 8 giving the size of each share or the number of equal shares.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1710,10 +1502,8 @@
         "code": "3.OA.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems within 100 about equal groups, arrays, and measurement amounts using multiplication and division.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1726,10 +1516,8 @@
         "code": "3.OA.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the missing whole number in a multiplication or division equation relating three whole numbers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1742,10 +1530,8 @@
         "code": "3.OA.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use properties of operations, like swapping or regrouping factors, as strategies to multiply and divide.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1758,10 +1544,8 @@
         "code": "3.OA.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve a division problem by finding the missing factor, such as 32 ÷ 8 by asking what number times 8 makes 32.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1774,10 +1558,8 @@
         "code": "3.OA.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply and divide within 100 with ease, knowing all products of two one-digit numbers from memory by the end of the year.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1790,10 +1572,8 @@
         "code": "3.OA.D.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve two-step story problems with the four operations, writing equations with a letter for the unknown and estimating to check.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1806,10 +1586,8 @@
         "code": "3.OA.D.9",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot arithmetic patterns, like those in addition or multiplication tables, and explain them using properties of operations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1822,10 +1600,8 @@
         "code": "3.NBT.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Round whole numbers to the nearest 10 or 100 using place-value understanding.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1838,10 +1614,8 @@
         "code": "3.NBT.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract within 1000 with ease, using strategies and algorithms built on place value and related operations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1854,10 +1628,8 @@
         "code": "3.NBT.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-3.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply one-digit numbers by multiples of 10 from 10 to 90, like 9 × 80, using place-value strategies.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1870,10 +1642,8 @@
         "code": "4.NF.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use visual models to show why a/b equals (n × a)/(n × b), and apply this idea to spot and make equivalent fractions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1886,10 +1656,8 @@
         "code": "4.NF.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare fractions with different numerators and denominators using common denominators or benchmarks, recording with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1902,10 +1670,8 @@
         "code": "4.NF.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that a fraction a/b with a above 1 is a sum of fractions 1/b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1918,10 +1684,8 @@
         "code": "4.NF.B.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Treat adding and subtracting fractions as joining and separating parts that refer to the same whole.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1934,10 +1698,8 @@
         "code": "4.NF.B.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Break a fraction into sums of same-denominator fractions in more than one way, writing equations and justifying with a model.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1950,10 +1712,8 @@
         "code": "4.NF.B.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract mixed numbers with like denominators, such as by rewriting each mixed number as an equivalent fraction.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1966,10 +1726,8 @@
         "code": "4.NF.B.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems adding and subtracting fractions with like denominators that refer to the same whole, using models and equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1982,10 +1740,8 @@
         "code": "4.NF.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Extend whole-number multiplication ideas to multiply a fraction by a whole number.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1998,10 +1754,8 @@
         "code": "4.NF.B.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show a fraction a/b as a multiple of the unit fraction 1/b, such as 5/4 being 5 × (1/4).",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2014,10 +1768,8 @@
         "code": "4.NF.B.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Rewrite a multiple of a/b as a multiple of 1/b, and use this idea to multiply a fraction by a whole number.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2030,10 +1782,8 @@
         "code": "4.NF.B.4c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems multiplying a fraction by a whole number, using visual fraction models and equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2046,10 +1796,8 @@
         "code": "4.NF.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Rewrite a fraction with denominator 10 as hundredths, and use this to add two fractions with denominators 10 and 100.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2062,10 +1810,8 @@
         "code": "4.NF.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write fractions with denominators 10 or 100 in decimal notation, such as 62/100 as 0.62.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2078,10 +1824,8 @@
         "code": "4.NF.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two decimals to hundredths by size, check that both refer to the same whole, and record the results with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2094,10 +1838,8 @@
         "code": "4.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Draw points, lines, segments, rays, right, acute, and obtuse angles, and perpendicular and parallel lines, and find them in figures.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2110,10 +1852,8 @@
         "code": "4.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort flat figures by parallel or perpendicular sides and by angle sizes, and pick out right triangles as their own category.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2126,10 +1866,8 @@
         "code": "4.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find lines of symmetry, fold lines that split a figure into matching parts, and identify and draw them on flat figures.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2142,10 +1880,8 @@
         "code": "4.MD.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare unit sizes within one measurement system, like km, m, and cm, and record larger-to-smaller unit equivalents in a two-column table.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2158,10 +1894,8 @@
         "code": "4.MD.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve measurement story problems about distance, time, volume, mass, and money, including fractions, decimals, and unit conversions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2174,10 +1908,8 @@
         "code": "4.MD.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the rectangle area and perimeter formulas to solve real-world and mathematical problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2190,10 +1922,8 @@
         "code": "4.MD.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Plot measurement data in halves, fourths, and eighths of a unit on a line plot, and use it to add and subtract fractions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2206,10 +1936,8 @@
         "code": "4.MD.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe angles as shapes formed where two rays share an endpoint, and explain the ideas behind measuring them.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2222,10 +1950,8 @@
         "code": "4.MD.C.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Measure an angle by the fraction of a circle its rays cut off, where 1/360 of the circle is a one-degree angle.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2238,10 +1964,8 @@
         "code": "4.MD.C.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that an angle turning through n one-degree angles has a measure of n degrees.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2254,10 +1978,8 @@
         "code": "4.MD.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a protractor to measure angles in whole-number degrees, and sketch an angle of a given measure.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2270,10 +1992,8 @@
         "code": "4.MD.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Treat angle measure as additive, adding or subtracting the parts of a split angle to find an unknown angle on a diagram.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2286,10 +2006,8 @@
         "code": "4.OA.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read a multiplication equation as a comparison, like 35 = 5 × 7 meaning 35 is 5 times as many as 7, and write such equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2302,10 +2020,8 @@
         "code": "4.OA.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply or divide to solve story problems about times-as-many comparisons, telling them apart from additive comparisons.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2318,10 +2034,8 @@
         "code": "4.OA.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve multistep whole-number story problems with the four operations, interpreting remainders and estimating to check answers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2334,10 +2048,8 @@
         "code": "4.OA.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find all factor pairs for numbers from 1 to 100, test whether one is a multiple of a one-digit number, and label numbers prime or composite.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2350,10 +2062,8 @@
         "code": "4.OA.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make a number or shape pattern that follows a given rule, and point out features of the pattern the rule did not state.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2366,10 +2076,8 @@
         "code": "4.NBT.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that in a multi-digit whole number, each place is worth ten times the place to its right.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2382,10 +2090,8 @@
         "code": "4.NBT.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read, write, and compare multi-digit whole numbers in numerals, words, and expanded form, recording comparisons with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2398,10 +2104,8 @@
         "code": "4.NBT.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Round multi-digit whole numbers to any place using place-value understanding.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2414,10 +2118,8 @@
         "code": "4.NBT.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract multi-digit whole numbers accurately using the standard algorithm.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2430,10 +2132,8 @@
         "code": "4.NBT.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply up to four digits by one digit, and two two-digit numbers, explaining the work with equations, arrays, or area models.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2446,10 +2146,8 @@
         "code": "4.NBT.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-4.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide dividends of up to four digits by one-digit divisors, finding quotients and remainders, and explain with equations or models.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2462,10 +2160,8 @@
         "code": "5.NF.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract fractions and mixed numbers with unlike denominators by first rewriting them with a common denominator.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2478,10 +2174,8 @@
         "code": "5.NF.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve story problems adding and subtracting fractions with unlike denominators, using benchmarks to judge whether answers make sense.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2494,10 +2188,8 @@
         "code": "5.NF.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read a fraction as dividing numerator by denominator, and solve division story problems with fraction or mixed-number answers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2510,10 +2202,8 @@
         "code": "5.NF.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Extend earlier multiplication ideas to multiply a fraction or whole number by a fraction.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2526,10 +2216,8 @@
         "code": "5.NF.B.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read the product (a/b) × q as a parts of q split into b equal parts, or equally as a × q ÷ b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2542,10 +2230,8 @@
         "code": "5.NF.B.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tile a rectangle with fractional side lengths using unit-fraction squares, showing the area matches multiplying the side lengths.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2558,10 +2244,8 @@
         "code": "5.NF.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "View multiplication as scaling that resizes a quantity.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2574,10 +2258,8 @@
         "code": "5.NF.B.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Predict whether a product will be larger or smaller than one factor by looking at the other factor, without multiplying.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2590,10 +2272,8 @@
         "code": "5.NF.B.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain why multiplying by a fraction greater than 1 gives a larger product and by a fraction less than 1 gives a smaller one.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2606,10 +2286,8 @@
         "code": "5.NF.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve real-world problems multiplying fractions and mixed numbers, using visual fraction models or equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2622,10 +2300,8 @@
         "code": "5.NF.B.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Extend earlier division ideas to divide unit fractions by whole numbers and whole numbers by unit fractions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2638,10 +2314,8 @@
         "code": "5.NF.B.7a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide a unit fraction by a non-zero whole number, compute the quotient, and explain what it means.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2654,10 +2328,8 @@
         "code": "5.NF.B.7b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide a whole number by a unit fraction, compute the quotient, and explain what it means.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2670,10 +2342,8 @@
         "code": "5.NF.B.7c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve real-world problems dividing unit fractions by non-zero whole numbers and whole numbers by unit fractions, using models.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2686,10 +2356,8 @@
         "code": "5.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Plot points with ordered pairs on perpendicular axes, reading each coordinate as a distance from the origin along its matching axis.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2702,10 +2370,8 @@
         "code": "5.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Graph points in the first quadrant to represent real-world and math problems, and explain what the coordinate values mean in context.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2718,10 +2384,8 @@
         "code": "5.G.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain that attributes of a category of flat figures, like having four sides, also belong to every subcategory of it.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2734,10 +2398,8 @@
         "code": "5.G.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Sort two-dimensional figures into a hierarchy of categories based on their properties.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2750,10 +2412,8 @@
         "code": "5.MD.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Convert between units within one measurement system, like 5 cm to 0.05 m, and use the conversions in multi-step real-world problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2766,10 +2426,8 @@
         "code": "5.MD.B.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Plot measurements in halves, fourths, and eighths of a unit on a line plot, and use fraction operations to answer questions from it.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2782,10 +2440,8 @@
         "code": "5.MD.C.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe volume as an attribute of solid figures and explain the ideas behind measuring it.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2798,10 +2454,8 @@
         "code": "5.MD.C.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a unit cube, a cube with side length 1 unit and one cubic unit of volume, to measure volume.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2814,10 +2468,8 @@
         "code": "5.MD.C.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that a solid packed by n unit cubes with no gaps or overlaps has a volume of n cubic units.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2830,10 +2482,8 @@
         "code": "5.MD.C.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Count unit cubes, in cubic cm, cubic in, cubic ft, or improvised units, to measure volume.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2846,10 +2496,8 @@
         "code": "5.MD.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Connect volume to multiplication and addition, and solve real-world and math problems involving volume.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2862,10 +2510,8 @@
         "code": "5.MD.C.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pack a right rectangular prism with unit cubes to show its volume equals length times width times height, or base area times height.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2878,10 +2524,8 @@
         "code": "5.MD.C.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the formulas V = l × w × h and V = b × h to find volumes of right rectangular prisms with whole-number edges in real problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2894,10 +2538,8 @@
         "code": "5.MD.C.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add the volumes of two non-overlapping right rectangular prisms to find the volume of the combined solid in real-world problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2910,10 +2552,8 @@
         "code": "5.OA.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Evaluate numerical expressions that contain parentheses, brackets, or braces.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2926,10 +2566,8 @@
         "code": "5.OA.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write simple numerical expressions from verbal descriptions, and describe what expressions mean without working them out.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2942,10 +2580,8 @@
         "code": "5.OA.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build two number patterns from two given rules, pair corresponding terms as ordered pairs, and graph them on a coordinate plane.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2958,10 +2594,8 @@
         "code": "5.NBT.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that each digit's place is worth 10 times the place to its right and 1/10 of the place to its left.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2974,10 +2608,8 @@
         "code": "5.NBT.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain the zero and decimal-point patterns when multiplying or dividing by powers of 10, writing the powers with exponents.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -2990,10 +2622,8 @@
         "code": "5.NBT.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read, write, and compare decimals through the thousandths place.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3006,10 +2636,8 @@
         "code": "5.NBT.A.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read and write decimals to thousandths in numerals, words, and expanded form that shows each place's value.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3022,10 +2650,8 @@
         "code": "5.NBT.A.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two decimals to thousandths by the meaning of each digit's place, recording results with >, =, or <.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3038,10 +2664,8 @@
         "code": "5.NBT.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Round decimals to any place using place-value understanding.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3054,10 +2678,8 @@
         "code": "5.NBT.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply multi-digit whole numbers accurately using the standard algorithm.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3070,10 +2692,8 @@
         "code": "5.NBT.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide dividends of up to four digits by two-digit divisors, explaining the work with equations, arrays, or area models.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3086,10 +2706,8 @@
         "code": "5.NBT.B.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-5.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add, subtract, multiply, and divide decimals to hundredths using models and place-value strategies, explaining the reasoning.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3102,10 +2720,8 @@
         "code": "6.EE.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build and find the value of numerical expressions that include whole-number exponents.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3118,10 +2734,8 @@
         "code": "6.EE.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work with expressions where letters stand for numbers: write them, read them, and find their values.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3134,10 +2748,8 @@
         "code": "6.EE.A.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Translate descriptions of operations into expressions with numbers and letters, like writing 'subtract y from 5' as 5 - y.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3150,10 +2762,8 @@
         "code": "6.EE.A.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Name the parts of an expression, such as sum, term, product, factor, quotient, and coefficient, and view parts as single entities.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3166,10 +2776,8 @@
         "code": "6.EE.A.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Substitute specific values for variables and evaluate, following the order of operations, including real-world formulas.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3182,10 +2790,8 @@
         "code": "6.EE.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Rewrite expressions into equivalent forms using properties of operations, like applying the distributive property.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3198,10 +2804,8 @@
         "code": "6.EE.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell when two expressions are equivalent because they name the same number whatever value is substituted in.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3214,10 +2818,8 @@
         "code": "6.EE.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Test values from a given set by substitution to find which ones make an equation or inequality true.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3230,10 +2832,8 @@
         "code": "6.EE.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write expressions with variables for real-world and math problems, where a variable is an unknown or any number in a set.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3246,10 +2846,8 @@
         "code": "6.EE.B.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write and solve equations of the forms x + p = q and px = q, with nonnegative rational numbers, for real-world and math problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3262,10 +2860,8 @@
         "code": "6.EE.B.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write inequalities like x > c or x < c for real-world constraints, and show their infinitely many solutions on a number line.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3278,10 +2874,8 @@
         "code": "6.EE.C.9",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Relate two changing quantities with an equation in dependent and independent variables, and analyze it with graphs and tables.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3294,10 +2888,8 @@
         "code": "6.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find areas of triangles, special quadrilaterals, and polygons by composing rectangles or splitting into triangles, in real problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3310,10 +2902,8 @@
         "code": "6.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pack a right rectangular prism with fractional edges using unit-fraction cubes, and apply V = l w h and V = b h to find its volume.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3326,10 +2916,8 @@
         "code": "6.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Plot polygon vertices on the coordinate plane and find side lengths between points sharing an x- or y-coordinate, in real problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3342,10 +2930,8 @@
         "code": "6.G.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Unfold three-dimensional figures into nets of rectangles and triangles, and use the nets to find surface area in real problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3358,10 +2944,8 @@
         "code": "6.RP.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a relationship between two quantities with ratio language, like 2 wings for every 1 beak.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3374,10 +2958,8 @@
         "code": "6.RP.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the unit rate a/b tied to a ratio a:b with b not zero, and describe it with rate language such as 'per'.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3390,10 +2972,8 @@
         "code": "6.RP.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve real-world ratio and rate problems with tables of equivalent ratios, tape diagrams, double number lines, or equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3406,10 +2986,8 @@
         "code": "6.RP.A.3a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Complete tables of equivalent whole-number ratios, plot the value pairs on the coordinate plane, and compare ratios with tables.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3422,10 +3000,8 @@
         "code": "6.RP.A.3b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out unit rate problems, such as finding a price per item or a constant speed.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3438,10 +3014,8 @@
         "code": "6.RP.A.3c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Calculate a percent of a quantity as a rate per 100, and find the whole when given a part and the percent.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3454,10 +3028,8 @@
         "code": "6.RP.A.3d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Convert measurement units with ratio reasoning, handling units correctly when multiplying or dividing quantities.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3470,10 +3042,8 @@
         "code": "6.SP.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell a statistical question apart from others by whether it anticipates variability in the data that answers it.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3486,10 +3056,8 @@
         "code": "6.SP.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe the distribution of data collected for a statistical question by its center, spread, and overall shape.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3502,10 +3070,8 @@
         "code": "6.SP.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Contrast a measure of center, which sums up all values in one number, with a measure of variation, which tells how values vary.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3518,10 +3084,8 @@
         "code": "6.SP.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show numerical data on number line plots, including dot plots, histograms, and box plots.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3534,10 +3098,8 @@
         "code": "6.SP.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a numerical data set in ways that connect it to its real-world context.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3550,10 +3112,8 @@
         "code": "6.SP.B.5a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Report how many observations a data set contains.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3566,10 +3126,8 @@
         "code": "6.SP.B.5b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe the attribute the data measures, including how it was measured and its units.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3582,10 +3140,8 @@
         "code": "6.SP.B.5c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Report center with median or mean and variability with interquartile range or mean absolute deviation, noting patterns and outliers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3598,10 +3154,8 @@
         "code": "6.SP.B.5d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Choose measures of center and variability that fit the shape of the data distribution and the context of the data.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3614,10 +3168,8 @@
         "code": "6.NS.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide fractions by fractions, explain the quotients, and solve related story problems using visual models and equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3630,10 +3182,8 @@
         "code": "6.NS.B.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide multi-digit numbers accurately using the standard algorithm.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3646,10 +3196,8 @@
         "code": "6.NS.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add, subtract, multiply, and divide multi-digit decimals accurately using the standard algorithm for each operation.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3662,10 +3210,8 @@
         "code": "6.NS.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the greatest common factor of two numbers up to 100 and the least common multiple of two up to 12, and factor sums with it.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3678,10 +3224,8 @@
         "code": "6.NS.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use positive and negative numbers for real-world quantities with opposite directions, explaining what 0 means in each situation.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3694,10 +3238,8 @@
         "code": "6.NS.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Place rational numbers, including negatives, as points on number lines and in the coordinate plane.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3710,10 +3252,8 @@
         "code": "6.NS.C.6a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read opposite signs as opposite sides of 0 on the number line, see that -(-3) = 3, and that 0 is its own opposite.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3726,10 +3266,8 @@
         "code": "6.NS.C.6b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the signs in an ordered pair to find its quadrant, and read sign changes as reflections across one or both axes.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3742,10 +3280,8 @@
         "code": "6.NS.C.6c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Plot integers and other rational numbers on horizontal and vertical number lines, and pairs of them on the coordinate plane.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3758,10 +3294,8 @@
         "code": "6.NS.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Order rational numbers and work with their absolute values.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3774,10 +3308,8 @@
         "code": "6.NS.C.7a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Read an inequality as a statement about where two numbers sit relative to each other on a number line.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3790,10 +3322,8 @@
         "code": "6.NS.C.7b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write and explain order statements for rational numbers in real-world contexts, like -3°C being warmer than -7°C.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3806,10 +3336,8 @@
         "code": "6.NS.C.7c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Treat absolute value as a number's distance from 0, reading it as the size of a positive or negative real-world quantity.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3822,10 +3350,8 @@
         "code": "6.NS.C.7d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Tell comparisons of absolute value apart from statements about order, like a -30 debt being larger in size than a -20 debt.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3838,10 +3364,8 @@
         "code": "6.NS.C.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-6.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Graph points in all four quadrants to solve problems, using coordinates and absolute value to find distances between aligned points.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3854,10 +3378,8 @@
         "code": "7.EE.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add, subtract, factor, and expand linear expressions with rational coefficients, using properties of operations as strategies.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3870,10 +3392,8 @@
         "code": "7.EE.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Rewrite an expression in a different form to shed light on a problem, like reading 1.05a as a 5% increase on a.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3886,10 +3406,8 @@
         "code": "7.EE.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve multi-step problems with positive and negative rationals in any form, converting between forms and estimating to check.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3902,10 +3420,8 @@
         "code": "7.EE.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build simple equations and inequalities with variables to solve real-world and math problems by reasoning about the quantities.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3918,10 +3434,8 @@
         "code": "7.EE.B.4a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve word problems with equations of the forms px + q = r and p(x + q) = r, comparing algebraic and arithmetic solution paths.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3934,10 +3448,8 @@
         "code": "7.EE.B.4b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve word problems with inequalities of the forms px + q > r or px + q < r, then graph and interpret the solution set.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3950,10 +3462,8 @@
         "code": "7.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compute actual lengths and areas from a scale drawing of a figure, and redraw the figure at a different scale.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3966,10 +3476,8 @@
         "code": "7.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Draw shapes meeting given conditions, testing when three angle or side measures make one triangle, many triangles, or none.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3982,10 +3490,8 @@
         "code": "7.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Identify the flat cross-sections made by slicing solids such as right rectangular prisms and right rectangular pyramids.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -3998,10 +3504,8 @@
         "code": "7.G.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the circle area and circumference formulas to solve problems, and informally derive how the two formulas are related.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4014,10 +3518,8 @@
         "code": "7.G.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write and solve simple equations for an unknown angle using supplementary, complementary, vertical, and adjacent angle facts.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4030,10 +3532,8 @@
         "code": "7.G.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve real-world problems about area, volume, and surface area of 2-D and 3-D objects built from polygons, cubes, and right prisms.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4046,10 +3546,8 @@
         "code": "7.RP.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compute unit rates from ratios of fractions, like miles per hour when distance and time are each given in fractional units.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4062,10 +3560,8 @@
         "code": "7.RP.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Spot proportional relationships between quantities and represent them in tables, graphs, equations, and descriptions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4078,10 +3574,8 @@
         "code": "7.RP.A.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Test whether two quantities are proportional by checking for equivalent ratios or a straight-line graph through the origin.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4094,10 +3588,8 @@
         "code": "7.RP.A.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Pick out the constant of proportionality, the unit rate, from tables, graphs, equations, diagrams, and verbal descriptions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4110,10 +3602,8 @@
         "code": "7.RP.A.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Write equations such as y = rx to represent proportional relationships.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4126,10 +3616,8 @@
         "code": "7.RP.A.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain what a point (x, y) on a proportional relationship's graph means in context, especially the points (0, 0) and (1, r).",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4142,10 +3630,8 @@
         "code": "7.RP.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve multistep ratio and percent problems using proportional relationships.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4158,10 +3644,8 @@
         "code": "7.SP.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain how a random, representative sample lets statistics from the sample support valid conclusions about a whole population.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4174,10 +3658,8 @@
         "code": "7.SP.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Draw inferences about a population from a random sample, generating multiple same-size samples to gauge variation in estimates.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4190,10 +3672,8 @@
         "code": "7.SP.B.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Judge how much two similar-spread data distributions overlap, expressing the gap between centers as a multiple of the variability.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4206,10 +3686,8 @@
         "code": "7.SP.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare two populations informally using measures of center and variability from random samples of numerical data.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4222,10 +3700,8 @@
         "code": "7.SP.C.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Express the probability of a chance event as a number from 0 to 1, where near 0 means unlikely, 1/2 neither, and near 1 likely.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4238,10 +3714,8 @@
         "code": "7.SP.C.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Estimate an event's probability from its long-run relative frequency in collected data, and predict frequencies from a probability.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4254,10 +3728,8 @@
         "code": "7.SP.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build a probability model, use it to find event probabilities, and explain gaps between predicted and observed frequencies.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4270,10 +3742,8 @@
         "code": "7.SP.C.7a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build a uniform probability model that gives every outcome equal probability, and use it to find probabilities of events.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4286,10 +3756,8 @@
         "code": "7.SP.C.7b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build a probability model, not necessarily uniform, from frequencies observed in data generated by a chance process.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4302,10 +3770,8 @@
         "code": "7.SP.C.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work out compound event probabilities using organized lists, tables, tree diagrams, and simulations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4318,10 +3784,8 @@
         "code": "7.SP.C.8a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Treat the probability of a compound event as the fraction of sample-space outcomes in which that event occurs.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4334,10 +3798,8 @@
         "code": "7.SP.C.8b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Map the sample space of a compound event with lists, tables, or tree diagrams, and pick out the outcomes matching an everyday event.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4350,10 +3812,8 @@
         "code": "7.SP.C.8c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Create a simulation and run it to generate frequencies for compound events.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4366,10 +3826,8 @@
         "code": "7.NS.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Add and subtract rational numbers, showing the sums and differences on horizontal and vertical number lines.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4382,10 +3840,8 @@
         "code": "7.NS.A.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe real situations where opposite quantities combine to make 0, like gaining and then spending the same amount.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4398,10 +3854,8 @@
         "code": "7.NS.A.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Locate p + q a distance of |q| from p in the direction set by q's sign, and show that a number plus its opposite makes 0.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4414,10 +3868,8 @@
         "code": "7.NS.A.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Rewrite subtraction as adding the opposite, p - q = p + (-q), and read distance between numbers as the absolute value of their difference.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4430,10 +3882,8 @@
         "code": "7.NS.A.1d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use properties of operations as strategies when adding and subtracting rational numbers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4446,10 +3896,8 @@
         "code": "7.NS.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Multiply and divide rational numbers, extending what fractions and earlier operations already showed.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4462,10 +3910,8 @@
         "code": "7.NS.A.2a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain the rules for multiplying signed numbers, including why (-1)(-1) = 1, from properties like the distributive property.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4478,10 +3924,8 @@
         "code": "7.NS.A.2b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Divide integers with non-zero divisors, seeing every such quotient as a rational number with -(p/q) = (-p)/q = p/(-q).",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4494,10 +3938,8 @@
         "code": "7.NS.A.2c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use properties of operations as strategies when multiplying and dividing rational numbers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4510,10 +3952,8 @@
         "code": "7.NS.A.2d",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Convert a rational number to a decimal using long division, knowing the decimal ends in 0s or eventually repeats.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4526,10 +3966,8 @@
         "code": "7.NS.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-7.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve real-world and mathematical problems that use the four operations with rational numbers.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4542,10 +3980,8 @@
         "code": "8.EE.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Apply the properties of integer exponents to produce equivalent numerical expressions, like 3² × 3⁻⁵ = 1/27.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4558,10 +3994,8 @@
         "code": "8.EE.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve x² = p and x³ = p for positive rational p with root symbols, evaluate small perfect roots, and know √2 is irrational.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4574,10 +4008,8 @@
         "code": "8.EE.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Estimate very large and very small quantities as a single digit times a power of 10, and compare how many times as big one is.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4590,10 +4022,8 @@
         "code": "8.EE.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Calculate with numbers in scientific notation, mix decimal and scientific forms, and choose fitting units for extreme quantities.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4606,10 +4036,8 @@
         "code": "8.EE.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Graph proportional relationships, reading the unit rate as the slope, and compare two such relationships shown in different ways.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4622,10 +4050,8 @@
         "code": "8.EE.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain with similar triangles why slope is the same between any two points on a line, and derive y = mx and y = mx + b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4638,10 +4064,8 @@
         "code": "8.EE.C.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Find the value of the variable that makes a one-variable linear equation true.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4654,10 +4078,8 @@
         "code": "8.EE.C.7a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show whether a linear equation has one solution, infinitely many, or none by simplifying it to x = a, a = a, or a = b.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4670,10 +4092,8 @@
         "code": "8.EE.C.7b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve linear equations with rational coefficients, expanding with the distributive property and collecting like terms as needed.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4686,10 +4106,8 @@
         "code": "8.EE.C.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Work with pairs of simultaneous linear equations, analyzing them and finding values that satisfy both at once.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4702,10 +4120,8 @@
         "code": "8.EE.C.8a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Explain that a solution to a system of two linear equations is a point where their graphs intersect, satisfying both equations.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4718,10 +4134,8 @@
         "code": "8.EE.C.8b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve systems of two linear equations in two variables algebraically, estimate solutions by graphing, and spot simple cases by eye.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4734,10 +4148,8 @@
         "code": "8.EE.C.8c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Solve real-world and mathematical problems that lead to two linear equations in two variables.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4750,10 +4162,8 @@
         "code": "8.F.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe a function as a rule assigning exactly one output to each input, with its graph being the set of input-output pairs.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4766,10 +4176,8 @@
         "code": "8.F.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Compare properties of two functions each shown a different way: algebraically, graphically, in tables, or in words.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4782,10 +4190,8 @@
         "code": "8.F.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Recognize y = mx + b as a linear function whose graph is a straight line, and give examples of functions that are not linear.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4798,10 +4204,8 @@
         "code": "8.F.B.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Model a linear relationship with a function, finding its rate of change and initial value from descriptions, pairs, tables, or graphs.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4814,10 +4218,8 @@
         "code": "8.F.B.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Describe from a graph where a function increases, decreases, or is linear or nonlinear, and sketch a graph described in words.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4830,10 +4232,8 @@
         "code": "8.G.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Verify by experiment what rotations, reflections, and translations preserve.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4846,10 +4246,8 @@
         "code": "8.G.A.1a",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that rotations, reflections, and translations carry lines to lines and segments to segments of the same length.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4862,10 +4260,8 @@
         "code": "8.G.A.1b",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that rotations, reflections, and translations carry angles to angles of the same measure.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4878,10 +4274,8 @@
         "code": "8.G.A.1c",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show that rotations, reflections, and translations carry parallel lines to parallel lines.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4894,10 +4288,8 @@
         "code": "8.G.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show two flat figures are congruent by describing a sequence of rotations, reflections, and translations carrying one onto the other.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4910,10 +4302,8 @@
         "code": "8.G.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use coordinates to describe how dilations, translations, rotations, and reflections change two-dimensional figures.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4926,10 +4316,8 @@
         "code": "8.G.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Show two flat figures are similar by describing a sequence of rotations, reflections, translations, and dilations linking them.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4942,10 +4330,8 @@
         "code": "8.G.A.5",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Argue informally for the triangle angle sum, exterior angles, angles where a transversal cuts parallel lines, and angle-angle similarity.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4958,10 +4344,8 @@
         "code": "8.G.B.6",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Walk through a proof of the Pythagorean Theorem and a proof of its converse, explaining the steps.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4974,10 +4358,8 @@
         "code": "8.G.B.7",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the Pythagorean Theorem to find unknown side lengths of right triangles in two- and three-dimensional problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -4990,10 +4372,8 @@
         "code": "8.G.B.8",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the Pythagorean Theorem to find the distance between two points in a coordinate system.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5006,10 +4386,8 @@
         "code": "8.G.C.9",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use the volume formulas for cones, cylinders, and spheres to solve real-world and mathematical problems.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5022,10 +4400,8 @@
         "code": "8.SP.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Make and read scatter plots of two-variable data, describing clusters, outliers, and linear, nonlinear, positive, or negative association.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5038,10 +4414,8 @@
         "code": "8.SP.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Fit a straight line informally to a scatter plot that looks linear, judging the fit by how close the points lie to the line.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5054,10 +4428,8 @@
         "code": "8.SP.A.3",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Use a linear model's equation to solve problems about two-variable measurement data, interpreting the slope and intercept.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5070,10 +4442,8 @@
         "code": "8.SP.A.4",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Build and interpret two-way tables of frequencies and relative frequencies to look for association between two categorical variables.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5086,10 +4456,8 @@
         "code": "8.NS.A.1",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Classify numbers as rational or irrational, show rational decimal expansions eventually repeat, and turn repeating decimals into fractions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -5102,10 +4470,8 @@
         "code": "8.NS.A.2",
         "url": "repo:packages/content-pack/data/sources/ccss/math-grade-8.json"
       },
-      "descriptor": "",
-      "flags": [
-        "descriptor_pending"
-      ],
+      "descriptor": "Approximate irrational numbers with rationals to compare them, place them on a number line, and estimate expressions like π².",
+      "flags": [],
       "status": "proposed"
     }
   ],
