@@ -817,9 +817,17 @@ export const PREPARE_STATUSES = [
    * retried: once the bank covers the grade, prepare answers
    * `baseline_required` again. Never returned when the bank can measure the
    * grade, and never ahead of the consent / teach gates.
+   *
+   * ADDITIVE: sent only to a client that lists it in the prepare body's
+   * `acceptsStatuses` (a build that predates it would treat an unknown
+   * status as a gate card). Any other client gets `ready` with the SAME
+   * `placementDeferral` block, so every build still starts the lesson.
    */
   "placement_deferred",
 ] as const;
+
+/** Prepare statuses a client must opt into via the prepare body's `acceptsStatuses`. */
+export const OPT_IN_PREPARE_STATUSES = ["placement_deferred"] as const satisfies readonly PrepareStatus[];
 export type PrepareStatus = (typeof PREPARE_STATUSES)[number];
 
 /**
@@ -926,9 +934,11 @@ export interface PrepareLessonResponse {
   /** WS8 E: learner-safe goal + warm-up chip. Absent when no plan was built. */
   lessonGoal?: LessonGoal | null;
   /**
-   * Onboarding decision 5: present iff `status === "placement_deferred"` —
-   * the lesson serves at the enrolled grade's entry level because the bank
-   * cannot measure that grade yet; placement is retried once it can.
+   * Onboarding decision 5: present on a lesson served with placement
+   * deferred — status `placement_deferred`, or `ready` for a client that did
+   * not opt into that status. The lesson serves at the enrolled grade's entry
+   * level because the bank cannot measure that grade yet; placement is
+   * retried once it can.
    */
   placementDeferral?: PlacementDeferral | null;
   /**

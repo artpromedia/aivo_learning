@@ -119,12 +119,13 @@ async function seedFamily(gradeLevel: string, opts: { brain?: "approved" | "pend
   return { tenantId: t.id, learnerId: learner.id, parentToken };
 }
 
+/** A current client: it opts into `placement_deferred` (useLessonSession does). */
 async function prepare(fam: Family, body: Record<string, unknown> = {}) {
   const res = await app.inject({
     method: "POST",
     url: "/api/learning/lesson-shell/prepare",
     headers: { authorization: `Bearer ${fam.parentToken}` },
-    payload: { learnerId: fam.learnerId, tutorSlug: "nova", ...body },
+    payload: { learnerId: fam.learnerId, tutorSlug: "nova", acceptsStatuses: ["placement_deferred"], ...body },
   });
   return { status: res.statusCode, body: res.json() };
 }
@@ -191,6 +192,14 @@ test("an uncovered grade gets placement_deferred with a first lesson; the marker
   const again = await prepare(fam, { startFresh: true });
   assert.equal(again.body.status, "placement_deferred");
   assert.notEqual(again.body.sessionId, first.body.sessionId);
+  assert.deepEqual(await marker(fam.learnerId), stored);
+
+  // A build that predates the status (no acceptsStatuses) still starts the
+  // lesson: `ready`, with the same deferral block — never an unknown gate.
+  const legacyClient = await prepare(fam, { startFresh: true, acceptsStatuses: undefined });
+  assert.equal(legacyClient.body.status, "ready");
+  assert.ok(legacyClient.body.sessionId);
+  assert.deepEqual(legacyClient.body.placementDeferral, first.body.placementDeferral);
   assert.deepEqual(await marker(fam.learnerId), stored);
 });
 

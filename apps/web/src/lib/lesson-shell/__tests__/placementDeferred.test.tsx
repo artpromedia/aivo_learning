@@ -7,9 +7,13 @@
  *   1. `placement_deferred` starts the lesson exactly like `ready` (status
  *      inStep, no gate card) — the web and mobile shells share this hook, so
  *      a gate card here would rebuild the dead end the state removes;
- *   2. the server's `placementDeferral` block reaches the view verbatim, so
- *      a screen can say honestly that the level is not measured yet;
- *   3. `ready` carries no deferral, and `baseline_required` is still a gate.
+ *   2. the hook opts into the status (`acceptsStatuses`), and the server's
+ *      `placementDeferral` block reaches the view verbatim — on
+ *      `placement_deferred` or on the `ready` fallback a server sends a
+ *      client that did not opt in — so a screen can say honestly that the
+ *      level is not measured yet;
+ *   3. an ordinary `ready` carries no deferral, and `baseline_required` is
+ *      still a gate.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -103,20 +107,29 @@ async function mount() {
 }
 
 describe("useLessonSession — placement_deferred serves the lesson", () => {
-  it("starts the served lesson like ready and carries the deferral block, no gate card", async () => {
+  it("opts into the status, then starts the served lesson like ready with the deferral block, no gate card", async () => {
     api.prepareLessonShell.mockResolvedValue(ok({ status: "placement_deferred", ...SERVED, placementDeferral: DEFERRAL }));
     await mount();
+    expect(api.prepareLessonShell.mock.calls[0]![0]).toMatchObject({ acceptsStatuses: ["placement_deferred"] });
     expect(view.status).toBe("inStep");
     expect(view.systemState).toBeNull();
     expect(view.step?.id).toBe(lesson.steps[0].id);
     expect(view.placementDeferral).toEqual(DEFERRAL);
   });
 
-  it("a ready serve carries no deferral, and baseline_required stays a gate", async () => {
-    api.prepareLessonShell.mockResolvedValue(ok({ status: "ready", ...SERVED, placementDeferral: DEFERRAL }));
+  it("an ordinary ready serve carries no deferral; a ready serve WITH the block keeps it; baseline_required stays a gate", async () => {
+    api.prepareLessonShell.mockResolvedValue(ok({ status: "ready", ...SERVED }));
     await mount();
     expect(view.status).toBe("inStep");
     expect(view.placementDeferral).toBeNull();
+
+    // The server's fallback for a client that did not opt in: same block on `ready`.
+    act(() => root.unmount());
+    root = createRoot(host);
+    api.prepareLessonShell.mockResolvedValue(ok({ status: "ready", ...SERVED, placementDeferral: DEFERRAL }));
+    await mount();
+    expect(view.status).toBe("inStep");
+    expect(view.placementDeferral).toEqual(DEFERRAL);
 
     act(() => root.unmount());
     root = createRoot(host);

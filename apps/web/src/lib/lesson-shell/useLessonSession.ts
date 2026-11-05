@@ -31,6 +31,7 @@ import {
   applySwitchModality,
   canonicalAnswerInput,
   isClientShellEventType,
+  OPT_IN_PREPARE_STATUSES,
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
@@ -1844,6 +1845,9 @@ export function useLessonSession(options: {
       ...(objectiveGraphSkillId ? { objectiveGraphSkillId } : {}),
       ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
       clientCapabilities: detectClientCapabilities(),
+      // This client starts a `placement_deferred` serve like `ready` (below),
+      // so it opts into the status; an older build never sees it.
+      acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
       ...startOptsRef.current,
     }).then((result) => {
       if (cancelled) return;
@@ -1883,7 +1887,9 @@ export function useLessonSession(options: {
         return;
       }
       setSystemState(null);
-      setPlacementDeferral(data.status === "placement_deferred" ? (data.placementDeferral ?? null) : null);
+      // The block is the truth on either served status (a server answering a
+      // client that did not opt in sends `ready` with the same block).
+      setPlacementDeferral(data.placementDeferral ?? null);
       setSessionId(data.sessionId ?? null);
       // How the learner left this session answering (D1). Absent = they never
       // chose, and every step keeps offering exactly what it already offered.

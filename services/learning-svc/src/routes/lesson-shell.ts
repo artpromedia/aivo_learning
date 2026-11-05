@@ -1398,6 +1398,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
            * it actually served (`languageState`).
            */
           locale: { type: "string" },
+          /**
+           * Additive prepare statuses the client handles
+           * (OPT_IN_PREPARE_STATUSES: `placement_deferred`). A status the
+           * client did not list is answered with its compatible fallback
+           * (`ready`, same payload), so an older build still starts the
+           * lesson instead of rendering an unknown gate.
+           */
+          acceptsStatuses: { type: "array", maxItems: 16, items: { type: "string", maxLength: 64 } },
         },
       },
       response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 429: LOOSE, 503: LOOSE },
@@ -1432,6 +1440,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       clientCapabilities?: unknown;
       /** Supports an ADULT caller attests they are providing (ignored from a learner token). */
       supportAttestations?: unknown;
+      /** Additive prepare statuses this client handles (see the body schema). */
+      acceptsStatuses?: string[];
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -1716,6 +1726,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return state("baseline_required", { stateContext: { subject: identity.subject } });
     }
     const placementDeferral = baselineGate.kind === "placement_deferred" ? baselineGate.marker : null;
+    // The served status: `placement_deferred` for a client that opted into
+    // it, else `ready` — the SAME lesson and `placementDeferral` block, so a
+    // build that predates the status still starts the lesson.
+    const servedStatus =
+      placementDeferral && Array.isArray(body.acceptsStatuses) && body.acceptsStatuses.includes("placement_deferred")
+        ? ("placement_deferred" as const)
+        : ("ready" as const);
 
     // Curriculum: a resolvable grade context is the minimum unit of alignment.
     // A deferred placement plans placement-free at the enrolled grade's entry
@@ -2044,7 +2061,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const resumedContentVersion = servedContentVersion(resumed.lesson.steps as unknown[]);
         const resumedQuarantine = (await activeQuarantinesFor(db, { contentVersion: resumedContentVersion }))[0] ?? null;
         // A resumed deferred-placement lesson says so too (same served shape).
-        return state(placementDeferral ? "placement_deferred" : "ready", {
+        return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
           lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(resumed.lesson), await wholeLearnerServePolicy(db, tenantId)), resumed.renderProfile),
@@ -4183,7 +4200,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Onboarding decision 5: the same served lesson, labelled honestly — the
     // bank cannot measure the enrolled grade yet, so nothing here is a
     // placement and the baseline is asked for again once it can.
-    return state(placementDeferral ? "placement_deferred" : "ready", {
+    return state(servedStatus, {
       ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
       sessionId: session.id,
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
