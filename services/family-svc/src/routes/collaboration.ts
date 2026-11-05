@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import crypto from "node:crypto";
 import {
   learnerParents,
@@ -31,6 +32,7 @@ import {
   withoutTenantContext,
   type TenantTransaction,
 } from "@aivo/db";
+import { tenantVerificationRefusal, tenantVerificationStatus } from "@aivo/db";
 import {
   deriveContributionStatus,
   summariseVoices,
@@ -758,8 +760,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     "/api/family/collaboration/invites/:kind/:id/contribution-opt-out",
     { schema: collaborationContributionOptOutSchema },
     async (request, reply) => {
-      const internalKey = request.headers["x-internal-key"];
-      if (!internalKey || !INTERNAL_KEY || internalKey !== INTERNAL_KEY) {
+      if (!matchesLegacyInternalSecret(request.headers["x-internal-key"], INTERNAL_KEY)) {
         return reply.code(401).send({ error: "Unauthorized" });
       }
       const { kind, id } = request.params as { kind: string; id: string };
@@ -3176,6 +3177,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     }
     if (!isUuid(claims.tenantId)) {
       return reply.code(400).send({ error: "A tenant-scoped teacher is required to enroll" });
+    }
+    // SEC-4: a self-registered school tenant cannot hold learners until
+    // AIVO's platform review verifies it (the learners trigger refuses too).
+    const verification = await tenantVerificationStatus(db, claims.tenantId);
+    if (verification !== "verified") {
+      return reply.code(403).send(tenantVerificationRefusal(verification));
     }
     const body = (request.body || {}) as {
       learnerName?: string;

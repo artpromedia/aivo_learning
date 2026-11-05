@@ -11,10 +11,11 @@ import {
 } from "@aivo/db";
 import { and, count, desc, eq, getTableColumns, ilike, isNull, or, sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
-import { verifyJWT } from "@aivo/security";
+import { emailLogHash, verifyJWT } from "@aivo/security";
 import { adminSvcLeadsSchema, adminSvcNewsletterSchema } from "./schemas.js";
 import { logAuditEvent } from "./audit.js";
 import { type NormalizedLead, deliverLeadToCrm } from "../lib/crm-webhook.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("admin-svc:leads");
 
@@ -86,7 +87,7 @@ async function requireLeadAccess(
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as LeadJwt;
+    const payload = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as LeadJwt;
     if (!LEAD_ACCESS_ROLES.includes(payload.role)) {
       // `code` is the typed denial the redesign contracts name (additive).
       reply.code(403).send({ error: "forbidden", code: "lead_access_forbidden", required_role: "PLATFORM_ADMIN or SALES" });
@@ -117,7 +118,7 @@ async function sendNewsletterConfirmation(email: string): Promise<void> {
     });
   } catch (err) {
     // Fail-soft: subscription is already stored; email failure is non-fatal.
-    logger.warn({ err: String(err), email }, "Newsletter confirmation email failed");
+    logger.warn({ err: String(err), emailHash: emailLogHash(email) }, "Newsletter confirmation email failed");
   }
 }
 

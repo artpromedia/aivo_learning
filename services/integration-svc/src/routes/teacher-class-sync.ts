@@ -43,10 +43,11 @@ import {
   integrationSyncLogs,
   schools,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { matchesLegacyInternalSecret, verifyJWT } from "@aivo/security";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { upsertAlignmentSuggestions } from "../instructional/alignment.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"];
 /** lastSyncAt older than this reads "stale" (◐ chip, last-known data). */
@@ -61,7 +62,7 @@ async function requireRole(req: any, reply: any, roles: string[]): Promise<any |
     return null;
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!roles.includes(String(payload.role))) {
       reply.status(403).send({ error: "Insufficient role" });
       return null;
@@ -79,7 +80,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

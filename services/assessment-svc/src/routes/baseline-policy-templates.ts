@@ -92,6 +92,7 @@ import {
   sha256Hex,
   BRAIN_READINESS_RECHECK_PATH,
 } from "../services/baseline-readiness.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const SOURCE_SERVICE = "assessment-svc";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -107,7 +108,7 @@ async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

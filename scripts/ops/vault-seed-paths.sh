@@ -21,10 +21,15 @@
 # see infra/terraform/README.md.
 #
 # Usage:
-#   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh <staging|production> [--check]
+#   VAULT_ADDR=... VAULT_TOKEN=... vault-seed-paths.sh <staging|production> [--check | --activate-service-keys]
 #
 #   --check   report FOUND/MISSING per field (names only), write nothing;
 #             exit 1 if any REQUIRED field for the environment is missing.
+#   --activate-service-keys
+#             seed as usual, then move each service's PENDING signing key into
+#             SERVICE_SIGNING_KEY (SEC-2 phase 3 — ONLY after every receiver
+#             runs with SERVICE_PUBLIC_KEYS_JSON; see the service-keys section
+#             and docs/security/secret-rotation-2026-11.md §4).
 #
 # Exit code: 0 on success (or check-pass), 1 on check-fail/validation error.
 # =============================================================================
@@ -32,20 +37,26 @@ set -euo pipefail
 
 ENVIRONMENT=""
 MODE="seed"
+ACTIVATE_SERVICE_KEYS=0
 for arg in "$@"; do
   case "${arg}" in
     staging | production) ENVIRONMENT="${arg}" ;;
     --check) MODE="check" ;;
+    --activate-service-keys) ACTIVATE_SERVICE_KEYS=1 ;;
     *)
-      echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+      echo "usage: vault-seed-paths.sh <staging|production> [--check | --activate-service-keys]" >&2
       exit 1
       ;;
   esac
 done
 [ -n "${ENVIRONMENT}" ] || {
-  echo "usage: vault-seed-paths.sh <staging|production> [--check]" >&2
+  echo "usage: vault-seed-paths.sh <staging|production> [--check | --activate-service-keys]" >&2
   exit 1
 }
+if [ "${MODE}" = "check" ] && [ "${ACTIVATE_SERVICE_KEYS}" -eq 1 ]; then
+  echo "--check writes nothing; it cannot be combined with --activate-service-keys" >&2
+  exit 1
+fi
 
 case "${ENVIRONMENT}" in
   staging) PREFIX="aivo-staging" ;;
@@ -407,7 +418,9 @@ seed_field identity COOKIE_SECRET hex32 required
 # ID-026 — signs the post-login surface-routing cookie; identity-svc skips
 # the cookie (logged) when absent, but provision it so routing works.
 seed_field identity SURFACE_COOKIE_SECRET hex32 required
-seed_field identity MFA_ENCRYPTION_KEY b64 required
+# 64 hex characters (32 bytes): packages/security/src/mfa-crypto.ts refuses any
+# other shape at boot, so a base64 value would crash-loop every MFA reader.
+seed_field identity MFA_ENCRYPTION_KEY hex32 required
 
 # JWT RS256 keypair — both-or-neither; a half-pair breaks every verifier.
 JWT_PRIV="$(get_field identity JWT_PRIVATE_KEY)"
@@ -440,7 +453,10 @@ fi
 seed_field identity GOOGLE_CLIENT_ID operator required
 seed_field identity GOOGLE_CLIENT_SECRET operator required
 seed_field identity SCIM_TOKEN operator prod-only
-seed_field identity GEOCODIO_API_KEY operator optional
+# SEC-2: identity-svc's own ExternalSecret names this field (it no longer
+# rides the fleet-wide aivo-common-env extract), so it must EXIST — empty means
+# "zip fallback disabled" (services/identity-svc zip-lookup-fallback.ts).
+seed_field identity GEOCODIO_API_KEY operator-or-empty optional
 # Clerk adult auth (ADR 0022, ID-017/018/019/021/022). Optional while the
 # rollout is dark (AUTH_PROVIDER=legacy); identity-svc refuses to boot in
 # Clerk mode without them, so flipping the mode is what makes them
@@ -468,7 +484,10 @@ ensure_doc ai
 put_doc_metadata ai "AI Platform,Security" "AI-001,AI-002,AI-004,AISEC-001,STORE-010"
 seed_field ai ANTHROPIC_API_KEY operator required
 seed_field ai OPENAI_API_KEY operator required
-seed_field ai GEMINI_API_KEY operator optional
+# SEC-2: ai-svc's own ExternalSecret names this field (ai-common-secrets and
+# aivo-common-env are no longer mounted), so it must EXIST — empty means "no
+# Gemini fallback" (ai_svc routes/health.py reports it unconfigured).
+seed_field ai GEMINI_API_KEY operator-or-empty optional
 seed_field ai AZURE_SPEECH_KEY operator optional
 seed_field ai AZURE_OPENAI_API_KEY operator optional
 seed_field ai SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY b64 required
@@ -577,6 +596,76 @@ put_doc_metadata platform-admin "Platform/DevOps" "CF-004"
 # CF_ACCESS_AUD: terraform -chdir=infra/cloudflare output platform_admin_access_aud
 seed_field platform-admin CF_ACCESS_AUD operator prod-only
 seed_field platform-admin PLATFORM_SESSION_KEY hex32 required
+
+# --- service-keys/<service> (SEC-2 signed service tokens) ---------------------------
+# One Ed25519 key pair per calling service, in its OWN document so a service's
+# ExternalSecret can read its private key and nothing else:
+#   SERVICE_SIGNING_KEY          PKCS8 PEM — secret; delivered ONLY to that
+#                                service (values-<env>-<service>.yaml
+#                                externalSecrets.data). EMPTY until activated.
+#   SERVICE_SIGNING_KEY_PENDING  the same private key, parked until activation;
+#                                no ExternalSecret reads it.
+#   SERVICE_PUBLIC_KEY           SPKI PEM — public; the operator assembles every
+#                                service's into SERVICE_PUBLIC_KEYS_JSON
+#                                (docs/security/secret-rotation-2026-11.md §4).
+#
+# TWO PHASES, because a receiver REFUSES a signed token it cannot verify
+# (packages/security resolveServiceIdentity never falls back to the static
+# secret): no caller may hold a usable signing key before every receiver
+# runs with the published public keys.
+#   seed (default)            generate the pair; write the public half and the
+#                             PENDING private half; write SERVICE_SIGNING_KEY
+#                             EMPTY, so each service's ExternalSecret resolves
+#                             (a missing field would stall its whole sync) while
+#                             callers keep sending only the static token.
+#   --activate-service-keys   after SERVICE_PUBLIC_KEYS_JSON is deployed: move
+#                             PENDING into SERVICE_SIGNING_KEY (stdin to stdin,
+#                             never printed) and clear PENDING; ESO + the
+#                             reloader then roll the callers onto signed tokens.
+# Never regenerated while a key exists: rotating a service key is the runbook's
+# publish-next-then-switch order, not a re-run of this script.
+# Keep this list equal to the services whose values files reference
+# service-keys/<service> (scripts/ci/check-secret-scoping.mjs fails on a
+# reference this list does not cover — SCOPE-UNSEEDED-FIELD).
+SERVICE_KEY_SERVICES=(admin-svc alerts-proxy-svc assessment-svc audit-svc billing-svc comms-svc data-governance-svc engagement-svc family-svc homework-svc i18n-svc identity-svc iep-svc integration-svc learning-svc math-recognizer-svc problem-session-svc recommendation-svc reports-svc research-svc responsible-ai-svc science-solver-svc speech-eval-svc status-page-svc subject-brain-svc tenant-svc tutor-svc)
+for svc in "${SERVICE_KEY_SERVICES[@]}"; do
+  area="service-keys/${svc}"
+  ensure_doc "${area}"
+  put_doc_metadata "${area}" "Platform/Security" "SEC-2"
+  SK_ACTIVE="$(get_field "${area}" SERVICE_SIGNING_KEY)"
+  SK_PENDING="$(get_field "${area}" SERVICE_SIGNING_KEY_PENDING)"
+  SK_PUB="$(get_field "${area}" SERVICE_PUBLIC_KEY)"
+  if ! is_placeholder "${SK_ACTIVE}" && ! is_placeholder "${SK_PUB}"; then
+    say "present" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — active"
+  elif ! is_placeholder "${SK_PENDING}" && ! is_placeholder "${SK_PUB}"; then
+    if [ "${ACTIVATE_SERVICE_KEYS}" -eq 1 ]; then
+      write_field "${area}" SERVICE_SIGNING_KEY "${SK_PENDING}"
+      write_field "${area}" SERVICE_SIGNING_KEY_PENDING ""
+      say "activated" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — pending key moved into place"
+    else
+      say "pending" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — generated, not active (run --activate-service-keys after SERVICE_PUBLIC_KEYS_JSON is deployed)"
+    fi
+  elif is_placeholder "${SK_ACTIVE}" && is_placeholder "${SK_PENDING}" && is_placeholder "${SK_PUB}"; then
+    if [ "${MODE}" = "check" ]; then
+      say "MISSING" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — required (the service's ExternalSecret names it)"
+      FAIL=1
+    else
+      TMPD="$(mktemp -d)"
+      trap 'rm -rf "${TMPD}"' EXIT
+      openssl genpkey -algorithm ed25519 -out "${TMPD}/svc.pem" 2>/dev/null
+      openssl pkey -in "${TMPD}/svc.pem" -pubout -out "${TMPD}/svc.pub" 2>/dev/null
+      write_field "${area}" SERVICE_PUBLIC_KEY "$(cat "${TMPD}/svc.pub")"
+      write_field "${area}" SERVICE_SIGNING_KEY_PENDING "$(cat "${TMPD}/svc.pem")"
+      write_field "${area}" SERVICE_SIGNING_KEY ""
+      rm -rf "${TMPD}"
+      trap - EXIT
+      say "generated" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) — Ed25519, PENDING (inactive until --activate-service-keys)"
+    fi
+  else
+    say "ERROR" "SERVICE_SIGNING_KEY" "(${PREFIX}/${area}) inconsistent key fields — refusing to touch them; fix or clear all three"
+    FAIL=1
+  fi
+done
 
 echo
 echo "NOTE: secret/${PREFIX}/platform and secret/${PREFIX}/storage/* are"

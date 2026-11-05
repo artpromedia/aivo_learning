@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, count, desc, eq } from "drizzle-orm";
 import { brainStates, brainRecommendations, brainSeedTemplates, learners, tenants } from "@aivo/db";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /**
  * AivoBrain admin composite (brain handoff PROMPT 1) — the master-engine console reads.
@@ -17,7 +18,7 @@ async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Promise<J
     return null;
   }
   try {
-    const user = await verifyJWT(auth.slice(7));
+    const user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!ADMIN_ROLES.has(user.role)) {
       reply.code(403).send({ error: "Admin access required" });
       return null;

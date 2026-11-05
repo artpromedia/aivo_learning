@@ -26,7 +26,8 @@
  *   3. envFrom still carries the FULL shared base set read from
  *      values-<env>.yaml (Helm lists REPLACE — an override that drops a base
  *      entry removes it from the pod) plus the service's own extras
- *      (ai-svc: ai-common-secrets), all optional: false   ENVFROM-BASE-DROPPED /
+ *      (ai-svc: its ai-svc-external credential Secret — SEC-2 replaced the
+ *      ai-common-secrets mount), all optional: false     ENVFROM-BASE-DROPPED /
  *                                                          ENVFROM-OPTIONAL
  *   4. the rendered NODE_ENV is prod-like, so the boot guard binds
  *                                                          BOOT-GUARD-UNBOUND
@@ -80,7 +81,9 @@ export const ENVIRONMENTS = Object.freeze(["production", "staging"]);
 /** Per-service envFrom entries required ON TOP of the shared base list. */
 export const SERVICES = Object.freeze({
   "ai-svc": Object.freeze([
-    { kind: "secretRef", name: "ai-common-secrets" },
+    // SEC-2: ai-svc's credentials (provider keys, transcript key) come from
+    // its own chart-rendered Secret; the ai-common-secrets mount is gone.
+    { kind: "secretRef", name: "ai-svc-external" },
     { kind: "configMapRef", name: FLAGS_MAP_NAME },
   ]),
   "tutor-svc": Object.freeze([{ kind: "configMapRef", name: FLAGS_MAP_NAME }]),

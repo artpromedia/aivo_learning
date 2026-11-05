@@ -30,7 +30,7 @@ spec:
         - name: admin-svc
           envFrom:
             - secretRef:
-                name: aivo-common-env
+                name: admin-svc-external
                 optional: false
             - configMapRef:
                 name: aivo-svc-urls
@@ -57,14 +57,18 @@ test("analyzeRender extracts every envFrom ref with kind, name, optionality", ()
 });
 
 test("REQUIRED_REFS pins the exact envelope of the outage fix", () => {
+  // SEC-2: the credential Secret is the release's own admin-svc-external
+  // (scoped by check-secret-scoping.mjs), no longer the fleet-wide
+  // aivo-common-env — still required, still non-optional.
   assert.deepEqual(
     REQUIRED_REFS.map((r) => `${r.kind}:${r.name}`).sort(),
     [
       "configMapRef:aivo-enterprise-flags",
       "configMapRef:aivo-svc-urls",
-      "secretRef:aivo-common-env",
+      "secretRef:admin-svc-external",
     ],
   );
+  assert.ok(!REQUIRED_REFS.some((r) => r.name === "aivo-common-env"), "the fleet-wide Secret must not come back");
 });
 
 test("a ref rendered optional: true is visible to the gate (never coerced to false)", () => {

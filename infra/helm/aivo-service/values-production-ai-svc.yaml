@@ -7,22 +7,20 @@
 # exactly the way staging did on 2026-07-15 (ai-svc fails closed at boot
 # because the transcript store's S3 + KMS configuration never reaches the pod).
 #
-# Prerequisite: the operator must create ai-common-secrets in aivo-prod
-# (SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
-# SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID) before this Helm release can reach
-# Ready. Vendor inference keys are not required by the owned runtime. See:
-#   docs/devops/kubernetes-secrets-template.yaml (ai-common-secrets section)
-#   docs/devops/kubernetes-secrets-provisioning.md
+# SEC-2: ai-svc's credentials (provider keys, SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
+# SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID, the app-shared object-store pair) are
+# listed in externalSecrets below and delivered by the chart's ai-svc-external
+# Secret. The ai-common-secrets Secret (whole-document extract of aivo-prod/ai
+# + storage/app-shared, including Azure keys ai-svc never reads) and the
+# fleet-wide aivo-common-env Secret are no longer mounted.
 # =============================================================================
 
-# Override the shared envFrom list to append ai-common-secrets and the
-# enterprise feature-flags map.
+# Override the shared envFrom list to append the enterprise feature-flags map.
 #
 # HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` is a YAML list, and
 # Helm value lists REPLACE the base list rather than merging with it. This
 # file must therefore repeat EVERY entry values-production.yaml carries plus
-# ai-common-secrets and the enterprise flags map. Removing an entry here
-# removes it from the pod.
+# the enterprise flags map. Removing an entry here removes it from the pod.
 #
 # IX03 — aivo-enterprise-flags carries AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS
 # (and the other AIVO_FEATURE_* flags ai-svc reads). Before this entry the map
@@ -35,12 +33,6 @@
 # namespace BEFORE any helm upgrade. CI proves this render via
 # scripts/ci/check-guardrail-flags-render.mjs.
 envFrom:
-  - secretRef:
-      name: aivo-common-env
-      optional: false
-  - secretRef:
-      name: ai-common-secrets
-      optional: false
   - configMapRef:
       name: aivo-svc-urls
       optional: false
@@ -49,8 +41,8 @@ envFrom:
       optional: false
 
 # S3 bucket name for Speech Buddy transcript storage (non-sensitive infra
-# config; the KMS key ARN is in ai-common-secrets as
-# SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID). Value matches the production bucket
+# config; the KMS key ARN arrives as the SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID
+# secret, externalSecrets below). Value matches the production bucket
 # name from .env.production.example; update if the actual bucket differs.
 env:
   # Temporary investor-demo bridge: owned responses remain first. Disable
@@ -154,3 +146,79 @@ volumes:
             expirationSeconds: 600
             path: model-serving-invoke
 
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets ai-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-production.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest ai-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL }
+    - secretKey: NATS_URL
+      remoteRef: { key: aivo-prod/platform, property: NATS_URL }
+    # internal-auth
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_AI_TOKEN }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # ai
+    - secretKey: ANTHROPIC_API_KEY
+      remoteRef: { key: aivo-prod/ai, property: ANTHROPIC_API_KEY }
+    - secretKey: GEMINI_API_KEY
+      remoteRef: { key: aivo-prod/ai, property: GEMINI_API_KEY }
+    - secretKey: OPENAI_API_KEY
+      remoteRef: { key: aivo-prod/ai, property: OPENAI_API_KEY }
+    - secretKey: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID
+      remoteRef: { key: aivo-prod/ai, property: SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID }
+    - secretKey: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY
+      remoteRef: { key: aivo-prod/ai, property: SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY }
+    # storage/app-shared
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef: { key: aivo-prod/storage/app-shared, property: AWS_ACCESS_KEY_ID }
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-prod/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-production.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - admin-svc
+      - assessment-svc
+      - brain-svc
+      - data-governance-svc
+      - engagement-svc
+      - family-svc
+      - iep-svc
+      - learning-svc
+      - speech-eval-svc
+      - status-page-svc
+      - tutor-svc
+      - web-learner
+      - web-platform-admin
+  allowTo:
+    egressSets: [database, nats, objectStore, telemetry, internet]
+    workloads:
+      - admin-svc
+      - audit-svc
+      - comms-svc
+      - curriculum-svc
+      - engagement-svc
+      - family-svc
+      - homework-svc
+      - identity-svc
+      - model-serving-svc
+      - responsible-ai-svc

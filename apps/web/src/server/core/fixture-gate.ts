@@ -10,15 +10,19 @@
  *   1. `WEB_TEST_MODE === "1"` — shipped "0" in the base web-flags configmap;
  *      ONLY the staging kustomize overlay (infra/k8s/web/overlays/staging)
  *      flips it, and the production overlay re-pins "0".
- *   2. `AIVO_DEPLOY_ENV !== "production"` — hard refusal in code. The
+ *   2. The resolved deploy environment is not production — hard refusal
+ *      in code (`resolveDeployEnv` in @aivo/security/deploy-env). The
  *      services gate on NODE_ENV, but the web Dockerfile pins
  *      NODE_ENV=production in EVERY environment (the Next.js runtime
  *      requires it), so NODE_ENV cannot distinguish staging from production
  *      here. AIVO_DEPLOY_ENV ships "production" in the base configmap
  *      (fail-closed — an unpatched deployment refuses) and only the staging
- *      overlay sets "staging". Local dev without the configmap leaves it
- *      unset, which is allowed — the same posture the services take for
- *      non-deployed NODE_ENVs.
+ *      overlay sets "staging". An UNSET AIVO_DEPLOY_ENV under
+ *      NODE_ENV=production is production (SEC-3, red team 2026-11-04: a pod
+ *      that lost its configmap used to open these routes); only the explicit
+ *      values development / test / staging / preview count as
+ *      non-production. Local `next dev` (NODE_ENV=development) with the
+ *      variable unset stays non-production.
  *   3. `x-fixture-auth` equals `FIXTURE_AUTH_TOKEN` — constant-time compare;
  *      mutating routes answer 404 on ANY mismatch so they stay
  *      indistinguishable from absent.
@@ -28,12 +32,10 @@
  * services' diagnostics contract.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
+import { isProductionDeploy } from "@aivo/security/deploy-env";
 
-export function webTestModeEnabled(): boolean {
-  return (
-    process.env.WEB_TEST_MODE === "1" &&
-    (process.env.AIVO_DEPLOY_ENV ?? "") !== "production"
-  );
+export function webTestModeEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.WEB_TEST_MODE === "1" && !isProductionDeploy(env);
 }
 
 /**

@@ -42,6 +42,34 @@ describe("F-05 shouldSeedDemo — production/staging must never seed demo data",
     vi.stubEnv("NODE_ENV", "development");
     expect(shouldSeedDemo()).toBe(true);
   });
+
+  // SEC-3 (red team 2026-11-04): explicit allowlist — an unset/unknown
+  // NODE_ENV or a non-local AIVO_DEPLOY_ENV never seeds.
+  it("does NOT seed with NODE_ENV unset/unknown or a non-local AIVO_DEPLOY_ENV", () => {
+    vi.stubEnv("NODE_ENV", "");
+    expect(shouldSeedDemo()).toBe(false);
+    vi.stubEnv("NODE_ENV", "preview");
+    expect(shouldSeedDemo()).toBe(false);
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("AIVO_DEPLOY_ENV", "staging");
+    expect(shouldSeedDemo()).toBe(false);
+    vi.stubEnv("AIVO_DEPLOY_ENV", "test");
+    expect(shouldSeedDemo()).toBe(true);
+  });
+
+  it("the seed entry itself refuses outside development/test (no rows written)", async () => {
+    const { seed, seedIfEmpty, demoSeedAllowed } = await import("../db/seed");
+    const db = await createTestDb();
+    for (const nodeEnv of ["production", "staging", ""]) {
+      vi.stubEnv("NODE_ENV", nodeEnv);
+      expect(demoSeedAllowed()).toBe(false);
+      await expect(seed(db)).rejects.toThrow(/web demo seed refused/);
+      await expect(seedIfEmpty(db)).rejects.toThrow(/web demo seed refused/);
+    }
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("AIVO_DEPLOY_ENV", "production");
+    await expect(seed(db)).rejects.toThrow(/web demo seed refused/);
+  });
 });
 
 // ─────────────────── F-50: public blog listing scope ───────────────────

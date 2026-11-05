@@ -32,6 +32,7 @@ import {
   verifyLinkIdToken,
   type LinkProvider,
 } from "../lib/link-providers.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 interface BearerUser {
   sub: string;
@@ -47,7 +48,7 @@ async function requireUserFromBearer(req: any, reply: any): Promise<BearerUser |
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as BearerUser;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as BearerUser;
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

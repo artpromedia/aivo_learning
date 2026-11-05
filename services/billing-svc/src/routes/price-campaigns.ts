@@ -68,6 +68,7 @@ import {
 } from "../lib/price-campaigns.js";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { ensureStripeCouponForDiscount } from "../lib/stripe.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const log = createLogger("billing-svc.price-campaigns");
 
@@ -106,7 +107,7 @@ async function authenticate(req: FastifyRequest, reply: FastifyReply): Promise<A
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice("Bearer ".length).trim())) as unknown as Actor;
+    return (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as unknown as Actor;
   } catch {
     reply.code(401).send({ error: "invalid_token", code: "unauthenticated" });
     return null;

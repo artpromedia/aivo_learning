@@ -2,8 +2,11 @@ import { createDb } from "./index.js";
 import { tenants, users } from "./schema/index.js";
 import { sql } from "drizzle-orm";
 import crypto from "crypto";
+import { assertDemoSeedEnvironment, demoSecret, generateDemoPassword } from "./demo-seed-guard.js";
 
 async function seed() {
+  // SEC-3: demo accounts only in an explicitly local environment.
+  assertDemoSeedEnvironment("db:seed");
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("DATABASE_URL not set");
@@ -25,7 +28,10 @@ async function seed() {
     })
     .returning();
 
-  const passwordHash = crypto.createHash("sha256").update("admin123").digest("hex");
+  // SEC-3: no fixed admin password — generated per seed (AIVO_DEMO_ADMIN_PASSWORD
+  // pins it for a reproducible local run). db:seed:demo re-hashes it with argon2.
+  const adminPassword = demoSecret("AIVO_DEMO_ADMIN_PASSWORD", generateDemoPassword);
+  const passwordHash = crypto.createHash("sha256").update(adminPassword).digest("hex");
 
   await db.insert(users).values({
     tenantId: tenant.id,
@@ -37,6 +43,7 @@ async function seed() {
   });
 
   console.log("Seed complete. Tenant:", tenant.id);
+  console.log("admin@aivo.dev password (this seed only):", adminPassword);
   process.exit(0);
 }
 

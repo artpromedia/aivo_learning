@@ -1,13 +1,14 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { therapistAssessments, learners, learnerTherapists , recordSubmissionInsertVersion } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   announceCanonicalCompletion,
   therapistAssessmentIsRequirementGrade,
 } from "../services/baseline-readiness.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /**
  * Therapist-led intake feeding the adaptive baseline generator
@@ -48,7 +49,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
   // additionalResponses for the audit trail.
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = req.headers["x-service-token"];
-  if (internalToken && typeof presented === "string" && presented === internalToken) {
+  if (matchesLegacyInternalSecret(presented, internalToken)) {
     return {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",
@@ -62,7 +63,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as AuthClaims;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as AuthClaims;
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

@@ -12,7 +12,11 @@ export { createRequestContext } from "./request-context.js";
 export type { AuditContext, BuildAuditContextInput } from "./audit-context.js";
 export { buildAuditContext } from "./audit-context.js";
 
-export { registerEnterpriseAuthHook, DEFAULT_PUBLIC_PATHS } from "./fastify-auth.js";
+export {
+  registerEnterpriseAuthHook,
+  DEFAULT_PUBLIC_PATHS,
+  enterpriseAuthAudience,
+} from "./fastify-auth.js";
 export type {
   EnterpriseAuthOptions,
   ImpersonatedRequestAuditEvent,

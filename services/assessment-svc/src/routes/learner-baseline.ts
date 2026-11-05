@@ -16,7 +16,7 @@ import {
   therapyGoals,
   caregiverObservations,
 } from "@aivo/db";
-import { callInternalService, verifyJWT } from "@aivo/security";
+import { callInternalService, verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -55,6 +55,7 @@ import {
   attemptCurriculumColumns,
   BASELINE_SUBJECT_KEYS,
 } from "../lib/curriculum-context.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, fire-and-forget. Records a baseline-source problem session per
@@ -260,7 +261,7 @@ async function authenticate(req: any, reply: any) {
   // (LEARNER/PARENT/CAREGIVER/...) all fall through cleanly.
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = req.headers["x-service-token"];
-  if (internalToken && typeof presented === "string" && presented === internalToken) {
+  if (matchesLegacyInternalSecret(presented, internalToken)) {
     req.user = {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",
@@ -272,7 +273,7 @@ async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
@@ -1624,8 +1625,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
 
         // Sprint 4 — responsible-AI gate. Evaluate every generated
         // question; replace blocked items with fallback bank items;
-        // persist verdicts to baseline_item_audits. Fail-open: if the
-        // evaluator is unreachable the AI items ship as-is.
+        // persist verdicts to baseline_item_audits. Fail closed (SEC-3):
+        // if the evaluator is unreachable every AI item is withheld and
+        // the pre-vetted bank item serves instead (source ai+fallback,
+        // safetyEvaluated false).
         const gated = await applySafetyGate({
           learnerId: learner.id,
           questions: data.questions,

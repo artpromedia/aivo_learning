@@ -75,6 +75,7 @@ import {
   sendThreadMessageSchema,
   markThreadReadSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /**
  * C02 — `messages.created_at` is the send/revocation/delivery boundary, so a
@@ -131,7 +132,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<vo
   }
   let user;
   try {
-    user = await verifyJWT(auth.slice(7));
+    user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.code(401).send({ error: "Invalid token" });
   }

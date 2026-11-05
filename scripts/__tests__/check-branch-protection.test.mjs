@@ -218,3 +218,17 @@ test("doc, script and the APPLIED ruleset file agree on every context (three-way
     );
   }
 });
+
+// SEC-3 (red team 2026-11-04): the devops guide and the run-locally page
+// listed the removed dependency-review workflow as a required check. Both
+// must name exactly the canonical contexts.
+test("docs/devops/branch-protection.md and docs/ci/run-ci-locally.md name every required context and no removed check", () => {
+  for (const rel of ["docs/devops/branch-protection.md", "docs/ci/run-ci-locally.md"]) {
+    const doc = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
+    for (const ctx of REQUIRED_CONTEXTS) {
+      assert.ok(doc.includes(`\`${ctx}\``), `${rel} must name the required context \`${ctx}\``);
+    }
+    assert.doesNotMatch(doc, /`dependency-review \/ <job>`/, `${rel} lists the removed dependency-review workflow as required`);
+    assert.doesNotMatch(doc, /`commitlint \/ <job>`/, `${rel} lists commitlint as required, but it is not in REQUIRED_CHECKS`);
+  }
+});

@@ -7,19 +7,70 @@
 # fails exactly the way staging did on 2026-07-15 (billing-svc fails closed at
 # boot: AIVO_INTERNAL_SECRET never reaches the pod).
 #
-# Prerequisite: the operator must create billing-svc-secrets in aivo-prod
-# (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PUBLISHABLE_KEY,
-# AIVO_INTERNAL_SECRET) before this Helm release can reach Ready. See:
-#   docs/devops/kubernetes-secrets-template.yaml (billing-svc-secrets section)
-#   docs/devops/kubernetes-secrets-provisioning.md
+# SEC-2: billing-svc's credentials (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+# AIVO_INTERNAL_SECRET, ...) are listed in externalSecrets below and delivered
+# by the chart's billing-svc-external Secret. The billing-svc-secrets Secret
+# (a whole-document extract of aivo-prod/billing + internal-auth, including
+# the Razorpay / M-Pesa keys only the web checkout reads) and aivo-common-env
+# are no longer mounted, so the shared envFrom list (aivo-svc-urls) is
+# inherited unchanged.
 # =============================================================================
 
-# Override the shared envFrom list to append billing-svc-secrets.
-# Helm replaces lists; repeat all entries from values-production.yaml here.
-envFrom:
-  - secretRef:
-      name: aivo-common-env
-  - secretRef:
-      name: billing-svc-secrets
-  - configMapRef:
-      name: aivo-svc-urls
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets billing-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-production.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest billing-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL }
+    # internal-auth
+    - secretKey: AIVO_INTERNAL_SECRET
+      remoteRef: { key: aivo-prod/internal-auth, property: AIVO_INTERNAL_SECRET }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # identity
+    - secretKey: JWT_PUBLIC_KEY
+      remoteRef: { key: aivo-prod/identity, property: JWT_PUBLIC_KEY }
+    # billing
+    - secretKey: STRIPE_SECRET_KEY
+      remoteRef: { key: aivo-prod/billing, property: STRIPE_SECRET_KEY }
+    - secretKey: STRIPE_WEBHOOK_SECRET
+      remoteRef: { key: aivo-prod/billing, property: STRIPE_WEBHOOK_SECRET }
+    # service-keys/billing-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-prod/service-keys/billing-svc, property: SERVICE_SIGNING_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-production.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - admin-svc
+      - data-governance-svc
+      - family-svc
+      - identity-svc
+      - reports-svc
+      - status-page-svc
+      - web-learner
+      - web-platform-admin
+  allowTo:
+    egressSets: [database, telemetry, internet]
+    workloads:
+      - alerts-proxy-svc
+      - audit-svc
+      - comms-svc
+      - identity-svc

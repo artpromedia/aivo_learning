@@ -89,6 +89,10 @@ async def lifespan(app: FastAPI):
             pacing_repair_task.cancel()
 
 
+from ._sentry import init_sentry  # noqa: E402
+
+init_sentry("brain-svc")  # scrubbed error tracking; a no-op unless SENTRY_DSN is set
+
 app = FastAPI(
     title="AIVO Brain Service",
     version="1.0.0",

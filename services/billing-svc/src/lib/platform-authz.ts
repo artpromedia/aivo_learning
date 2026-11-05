@@ -27,6 +27,7 @@ import {
   hasEffectivePermission,
   Permission,
 } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 export interface PlatformActorPayload {
   sub: string;
@@ -57,7 +58,7 @@ export async function requirePlatformPermission(
   }
   let payload: PlatformActorPayload;
   try {
-    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as PlatformActorPayload;
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as PlatformActorPayload;
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return null;

@@ -53,6 +53,7 @@ import {
   type InvitationState,
 } from "@aivo/admin-contracts";
 import { INVITE_EMAIL_EVENT, inviteDeliverySnapshots } from "../lib/staff-invite-operations.js";
+import { notifyWebSessionsRevoked, type WebSessionRevocationReason } from "../lib/web-session-revocation.js";
 import { requireStepUp } from "./step-up.js";
 import { ensurePermission, hasRoutePermission, requirePlatformStaffActor } from "./staff.js";
 
@@ -885,6 +886,12 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
           }
           return sendStoredReceipt(reply, { status: out.status, body: out.body }, true);
         }
+        const webReason: WebSessionRevocationReason | null =
+          action === "suspend" ? "deactivated"
+          : action === "revoke_sessions" ? "sessions_revoked"
+          : action === "role_change" ? "role_changed"
+          : null;
+        if (webReason) await notifyWebSessionsRevoked(id, webReason);
         return sendStoredReceipt(reply, { status: out.status ?? 200, body: out.body }, false);
       } catch (err) {
         if (err instanceof StaffV1Denial) {

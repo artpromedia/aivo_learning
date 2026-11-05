@@ -9,6 +9,7 @@ import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
   assertBootEnv,
+  corsPluginOptions,
   logAdminEnterpriseFlags,
   registerAdminIpAllowlist,
   registerActiveRoleHook,
@@ -85,6 +86,7 @@ import { runAuditRetentionOnce } from "./lib/audit-retention.js";
 import { runPacingAdvanceOnce } from "./lib/pacing-advance.js";
 import { runCreatorWeeklyOnce } from "./lib/creator-weekly.js";
 import { runMemoryExpiryOnce } from "./lib/memory-expiry.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("admin-svc");
 const PORT = parseInt(process.env.PORT || process.env.ADMIN_SVC_PORT || "3013", 10);
@@ -105,7 +107,12 @@ export async function buildApp(
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "admin-svc");
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev. It used to be
+  // `origin: true` with credentials, which let any site make credentialed
+  // calls (red team 2026-11-04, SEC-2).
+  await app.register(cors, corsPluginOptions());
   installAuditing(app, { defaultAllowlist: ["name", "scopes", "tenantId"] });
   await app.register(swagger, {
     openapi: {
@@ -126,7 +133,7 @@ export async function buildApp(
   registerAdminIpAllowlist(app);
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
-  registerActiveRoleHook(app);
+  registerActiveRoleHook(app, { audience: BEARER_AUDIENCE });
 
   registerHealthRoutes(app, db);
   // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection

@@ -221,3 +221,39 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     await teardown(app, db);
   }
 });
+
+test("SEC-4: a self-registered school awaiting verification cannot enroll a learner; verification flips it", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const { tenants, users, learners } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
+  const [t] = await db
+    .insert(tenants)
+    .values({ name: `enroll-pending-${stamp}`, type: "B2B_SCHOOL", verificationStatus: "pending" } as any)
+    .returning();
+  const [teacher] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Mx. Pending", role: "TEACHER", email: `enroll-pending-${stamp}@test.local` } as any)
+    .returning();
+  try {
+    const teacherToken = await tokenFor({ sub: teacher.id, role: "TEACHER", tenantId: t.id, email: teacher.email });
+    const enroll = () =>
+      app.inject({
+        method: "POST",
+        url: "/api/teacher/enroll",
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: { learnerName: "Pat Pending", gradeLevel: "Grade 2", parentEmail: `enroll-pending-parent-${stamp}@test.local` },
+      });
+    const refused = await enroll();
+    assert.equal(refused.statusCode, 403, refused.body);
+    assert.equal(refused.json().code, "tenant_verification_pending");
+    assert.equal((await db.select().from(learners).where(eq(learners.tenantId, t.id))).length, 0);
+
+    await db.update(tenants).set({ verificationStatus: "verified" } as any).where(eq(tenants.id, t.id));
+    const ok = await enroll();
+    assert.equal(ok.statusCode, 201, ok.body);
+    assert.equal((await db.select().from(learners).where(eq(learners.tenantId, t.id))).length, 1);
+  } finally {
+    await teardown(app, db);
+  }
+});

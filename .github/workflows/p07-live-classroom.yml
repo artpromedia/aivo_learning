@@ -20,7 +20,7 @@ jobs:
       - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
         with:
           version: 10.26.1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
@@ -44,7 +44,7 @@ jobs:
           --check lms-connector-live --source live-provider:google-classroom
           --workflow .github/workflows/p07-live-classroom.yml
           --out artifacts/p07-live-classroom/journey-record.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: p07-live-classroom
           path: artifacts/p07-live-classroom/journey-record.json

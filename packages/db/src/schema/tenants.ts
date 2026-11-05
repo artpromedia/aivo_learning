@@ -28,6 +28,23 @@ export const tenants = pgTable("tenants", {
   //     migration.
   authProvider: varchar("auth_provider", { length: 16 }).default("legacy").notNull(),
   status: varchar("status", { length: 20 }).default("active"),
+  // SEC-4 (migration 0382): the tenant's legal jurisdiction for sensitive
+  // whole-learner content — ISO 3166-1 alpha-2 country and optional ISO
+  // 3166-2 subdivision. Platform-set (verification review / platform
+  // admin), never by the district itself. NULL = unknown ⇒ nothing
+  // sensitive is ever served.
+  jurisdictionCountry: varchar("jurisdiction_country", { length: 2 }),
+  jurisdictionSubdivision: varchar("jurisdiction_subdivision", { length: 6 }),
+  // SEC-4 (migration 0383): verification of SELF-REGISTERED district /
+  // school tenants. pending | verified | rejected. Existing and
+  // platform-provisioned tenants are `verified` (the default). A tenant that
+  // is not verified cannot hold learners (trigger on learners) or act as the
+  // school consent authority. Set by the platform review queue only.
+  verificationStatus: varchar("verification_status", { length: 16 }).default("verified").notNull(),
+  verificationRequestedAt: timestamp("verification_requested_at", { withTimezone: true }),
+  verificationDecidedAt: timestamp("verification_decided_at", { withTimezone: true }),
+  verificationDecidedBy: uuid("verification_decided_by"),
+  verificationReason: text("verification_reason"),
   suspendedAt: timestamp("suspended_at"),
   suspensionReason: text("suspension_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -24,6 +24,7 @@ import {
   type PlatformCapability,
 } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 const logger = createLogger("admin-svc.platform-authz");
 const denials = createCounter("platform_authz_denials_total", ["capability", "reason", "role"]);
@@ -53,7 +54,7 @@ export async function requireCapability(
   }
   let payload: PlatformActor;
   try {
-    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as PlatformActor;
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as PlatformActor;
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return null;
@@ -104,7 +105,7 @@ export async function requireAnyCapability(
   }
   let payload: PlatformActor;
   try {
-    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as PlatformActor;
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as PlatformActor;
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return null;

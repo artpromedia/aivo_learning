@@ -45,6 +45,7 @@ import {
   recordUnmappedGroup,
   parseClassGroupName,
 } from "../services/roster-core.js";
+import { notifyWebSessionsIfAccessChanged } from "../lib/web-session-revocation.js";
 import {
   getScimV2ServiceProviderConfigSchema,
   getScimV2SchemasSchema,
@@ -471,6 +472,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
       patch.updatedAt = new Date();
 
       const [updated] = await db.update(users).set(patch).where(eq(users.id, id)).returning();
+      await notifyWebSessionsIfAccessChanged(id, u, updated);
       await emitScimAudit(db, "SCIM_USER_REPLACED", req.scim as ScimContext, "user", id, req, {
         changes: Object.keys(patch),
       });
@@ -562,6 +564,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
         }
       }
       const [updated] = await db.update(users).set(patch).where(eq(users.id, id)).returning();
+      await notifyWebSessionsIfAccessChanged(id, u, updated);
       await emitScimAudit(db, "SCIM_USER_PATCHED", req.scim as ScimContext, "user", id, req, {
         operations: ops.map((o) => ({ op: o.op, path: o.path })),
       });

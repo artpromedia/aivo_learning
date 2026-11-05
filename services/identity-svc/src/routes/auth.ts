@@ -35,6 +35,8 @@ import {
   isProvisionableOperatorRole,
   internalServiceToken,
   internalServiceTokenCandidates,
+  emailLogHash,
+  matchesInternalServiceToken,
 } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
@@ -59,9 +61,11 @@ import argon2 from "argon2";
 import QRCode from "qrcode";
 import { audited } from "@aivo/audit-client";
 import { setSurfaceCookie, clearSurfaceCookie } from "../lib/surface-cookie.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 import { loadAvailableRoles } from "../lib/available-roles.js";
 import { permissionsForCurrentRole } from "../lib/permissions.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
+import { accessTokenAudience } from "../lib/jwt.js";
 import { resolveSwitchRole, buildWorkspaces } from "../lib/workspace-membership.js";
 import {
   isInternalRole,
@@ -129,6 +133,7 @@ import {
   INVITE_REQUEST_NEW_HOUR_LIMIT,
   INVITE_REQUEST_NEW_DAY_LIMIT,
 } from "../lib/invite-rate-limit.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -417,11 +422,9 @@ const emailMatches = (email: string) => sql`lower(${users.email}) = ${normalizeE
  * comparison the previous single-candidate checks used.
  */
 function timingSafeInternalKeyMatch(provided: string): boolean {
-  const a = Buffer.from(provided);
-  return internalServiceTokenCandidates().some((candidate) => {
-    const b = Buffer.from(candidate);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  });
+  // SEC-2: digest compare over EVERY candidate (no short-circuit, no length
+  // leak); refused in AIVO_SERVICE_AUTH_MODE=enforce.
+  return matchesInternalServiceToken(provided);
 }
 
 /**
@@ -820,6 +823,9 @@ export async function buildAccessTokenClaims(
       : {}),
     ...(user.learnerId ? { learnerId: user.learnerId } : {}),
     ...sessionCtxClaims(sessionCtx),
+    // Audience (red team 2026-11-04, SEC-2): one plane audience,
+    // aivo:customer, or aivo:platform for platform operators.
+    aud: accessTokenAudience(user.role),
   };
 }
 
@@ -903,12 +909,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         DISTRICT_ADMIN: { type: "B2B_DISTRICT", name: `${name}'s District` },
       };
       const tenantSpec = TENANT_FOR_ROLE[role] ?? TENANT_FOR_ROLE.PARENT;
+      // SEC-4: a self-registered district / school tenant is UNVERIFIED until
+      // AIVO's platform review approves it (POST /api/admin/tenants/:tenantId/
+      // verification/approve). While pending it cannot hold learners or act
+      // as the school consent authority. A family tenant needs no review.
+      const selfRegisteredOrg = tenantSpec.type !== "B2C_FAMILY";
 
       const [tenant] = await db
         .insert(tenants)
         .values({
           name: tenantSpec.name,
           type: tenantSpec.type,
+          ...(selfRegisteredOrg ? { verificationStatus: "pending", verificationRequestedAt: new Date() } : {}),
         })
         .returning();
 
@@ -983,7 +995,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         eventType: "REGISTER",
         resourceType: "user",
         resourceId: user.id,
-        details: { role, email, tenantType: tenantSpec.type },
+        details: { role, email, tenantType: tenantSpec.type, verificationStatus: tenant.verificationStatus ?? "verified" },
         ipAddress:
           req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
         userAgent: (req.headers["user-agent"] as string) || null,
@@ -997,6 +1009,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           role: user.role,
           tenantId: tenant.id,
         },
+        // SEC-4: "pending" for a self-registered district / school tenant
+        // until the platform review approves it; "verified" for a family.
+        tenantVerification: tenant.verificationStatus ?? "verified",
         accessToken,
       };
     },
@@ -2250,6 +2265,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       if (user.deactivatedAt) {
         await db.delete(sessions).where(eq(sessions.userId, user.id));
+        await notifyWebSessionsRevoked(user.id, "deactivated");
         reply.clearCookie("refreshToken", { path: "/" });
         clearSurfaceCookie(reply);
         return reply.status(401).send({ error: "Account has been deactivated" });
@@ -2384,7 +2400,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: "Missing authorization header" });
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -2495,10 +2511,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }).catch(() => null);
 
         if (!commsRes || !commsRes.ok) {
-          request.log.error({ email: normalizedEmail }, "Failed to send password reset email");
+          request.log.error({ userId: user.id }, "Failed to send password reset email");
         }
       } catch (err) {
-        request.log.error({ err, email: normalizedEmail }, "forgot-password handler error");
+        request.log.error({ err, emailHash: emailLogHash(normalizedEmail) }, "forgot-password handler error");
       }
 
       return genericResponse;
@@ -2595,6 +2611,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .set({ usedAt: new Date() })
         .where(eq(passwordResetTokens.id, record.id));
       await db.delete(sessions).where(eq(sessions.userId, record.userId));
+      await notifyWebSessionsRevoked(record.userId, "password_reset");
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: user.tenantId || null,
@@ -2725,7 +2742,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           await issueAndSendEmailVerification(db, user, request);
         }
       } catch (err) {
-        request.log.error({ err, email: normalizedEmail }, "send-verification-email handler error");
+        request.log.error(
+          { err, emailHash: emailLogHash(normalizedEmail) },
+          "send-verification-email handler error",
+        );
       }
 
       return genericResponse;
@@ -3187,6 +3207,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             .status(409)
             .send({ error: "This reset link is no longer usable. Ask for a new one." });
         }
+        await notifyWebSessionsRevoked(reset.id, "password_reset");
         try {
           await appendAudit(db, "audit_events", auditEvents, {
             tenantId: reset.tenantId,
@@ -3842,7 +3863,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token", code: "unauthenticated" });
       }
@@ -3928,6 +3949,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         )
     `);
       await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+      await notifyWebSessionsRevoked(payload.sub, "password_reset");
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: user.tenantId || null,
@@ -3963,7 +3985,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
     let payload: any;
     try {
-      payload = await verifyJWT(auth.slice(7));
+      payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return reply.status(401).send({ error: "Invalid token" });
     }
@@ -4017,7 +4039,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -4140,7 +4162,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
     let payload: any;
     try {
-      payload = await verifyJWT(auth.slice(7));
+      payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return reply.status(401).send({ error: "Invalid token" });
     }
@@ -4171,7 +4193,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
     let payload: any;
     try {
-      payload = await verifyJWT(auth.slice(7));
+      payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return reply.status(401).send({ error: "Invalid token" });
     }
@@ -4198,12 +4220,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization" });
     let payload: any;
     try {
-      payload = await verifyJWT(auth.slice(7));
+      payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return reply.status(401).send({ error: "Invalid token" });
     }
     const db = (app as any).db;
     await db.delete(sessions).where(eq(sessions.userId, payload.sub));
+    await notifyWebSessionsRevoked(payload.sub, "sessions_revoked");
 
     await appendAudit(db, "audit_events", auditEvents, {
       tenantId: payload.tenantId || null,
@@ -4241,7 +4264,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -4302,7 +4325,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -4359,7 +4382,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -5134,7 +5157,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -5303,7 +5326,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -5351,7 +5374,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT(auth.slice(7));
+        payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }
@@ -5401,7 +5424,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     }
     let payload: any;
     try {
-      payload = await verifyJWT(token);
+      payload = await verifyJWT(token, { audience: BEARER_AUDIENCE });
     } catch {
       reply.status(401).send({ error: "Invalid token" });
       return null;

@@ -39,6 +39,7 @@ import { isEmailConfigured as isConfigured } from "../lib/email-dispatch.js";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { pushToUser } from "../lib/device-tokens.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("comms-svc:lesson-readiness-subscriptions");
 
@@ -64,7 +65,7 @@ async function requireUser(request: FastifyRequest, reply: FastifyReply): Promis
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as unknown as AuthedUser;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as unknown as AuthedUser;
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

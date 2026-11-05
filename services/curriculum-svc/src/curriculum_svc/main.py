@@ -33,6 +33,10 @@ verify_auth_config_or_raise()
 # the coverage matrix load (curriculum_svc.grounding_references).
 verify_grounding_sources_or_raise()
 
+from ._sentry import init_sentry  # noqa: E402
+
+init_sentry("curriculum-svc")  # scrubbed error tracking; a no-op unless SENTRY_DSN is set
+
 app = FastAPI(
     title="AIVO Curriculum Service",
     version="0.1.0",

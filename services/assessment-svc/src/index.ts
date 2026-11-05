@@ -10,7 +10,7 @@ import {
   createDrizzleLedger,
   startSafeCron,
 } from "@aivo/scheduling";
-import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
+import { assertBootEnv, corsPluginOptions, registerActiveRoleHook, matchesLegacyInternalSecret } from "@aivo/security";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { deliverAssessmentOutboxRow } from "./services/outbox-delivery.js";
 import { bootEnvContract } from "./boot-env.js";
@@ -49,6 +49,7 @@ import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-
 import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("assessment-svc");
 const PORT = parseInt(process.env.PORT || process.env.ASSESSMENT_PORT || "3012", 10);
@@ -129,7 +130,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.
-  registerActiveRoleHook(app);
+  registerActiveRoleHook(app, { audience: BEARER_AUDIENCE });
 
   await registerHealthRoutes(app);
   await registerParentAssessmentRoutes(app);
@@ -168,7 +169,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   // surface — requires the service token when one is configured.
   app.get("/internal/outbox-backlog", async (req: any, reply: any) => {
     const token = process.env.INTERNAL_SERVICE_TOKEN;
-    if (token && req.headers["x-service-token"] !== token) {
+    if (token && !matchesLegacyInternalSecret(req.headers["x-service-token"], token)) {
       return reply.status(401).send({ error: "service token required" });
     }
     const [outbox, unfinalized] = await Promise.all([

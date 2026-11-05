@@ -25,6 +25,7 @@ import {
   getAdminSvcScimActivitySchema,
   getAdminSvcScimActivityRowsSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 function clientIp(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -87,7 +88,7 @@ async function requireTenantAdmin(req: any, reply: any) {
   if (!auth?.startsWith("Bearer "))
     return reply.status(401).send({ error: "Missing authorization" });
   try {
-    const payload = await verifyJWT<any>(auth.slice(7));
+    const payload = await verifyJWT<any>(auth.slice(7), { audience: BEARER_AUDIENCE });
     // Customer endpoint: DISTRICT_ADMIN only (redesign P0-4). Platform
     // operators arrive via audited impersonation carrying DISTRICT_ADMIN.
     if (payload.role !== "DISTRICT_ADMIN") {

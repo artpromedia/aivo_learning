@@ -11,8 +11,10 @@ A required status check name **must exactly match a job that actually runs** on
 the PR/commit. GitHub blocks a PR forever if it waits on a check name that is
 never reported.
 
-- The CI job is named **`verify`** (in `ci.yml`). The required check therefore
-  appears as **`CI / verify`** (`<workflow name> / <job id>`).
+- The CI job is named **`verify`** (in `ci.yml`). The ruleset's required
+  context is the check-run name GitHub reports — **`verify`** (shown in the
+  UI as `CI / verify`). A job that `uses:` a reusable workflow reports as
+  `<caller job> / <called job>` (e.g. `migration-cycle / migration-cycle`).
 - **Do NOT require path-filtered builds** as merge gates. `web-image.yml`
   ("Web image (GHCR)") and `help-center-image.yml` only run on pushes that touch
   `apps/web/**` / `apps/help-center/**` etc., and only on `main`/tags — they do not
@@ -28,13 +30,28 @@ never reported.
   blast radius of 30 services). Dismiss stale approvals on new commits.
 - **Require review from Code Owners** (see `CODEOWNERS` — §5).
 - **Require status checks to pass before merging** and **require branches up to
-  date**. Required checks (names as reported):
-  - `CI / verify`
-  - `commitlint / <job>` (Conventional Commits)
-  - `dependency-review / <job>`
-  - `gitleaks / <job>`
-  - `E2E (API) / <job>` (e2e.yml)
-  - `Security & Supply-Chain / security-gate` (the single aggregate security gate)
+  date**. The required contexts are exactly the canonical list in
+  `scripts/ci/check-branch-protection.mjs` (`REQUIRED_CHECKS`, mirrored in
+  `docs/ops/branch-protection.md`; change all three together —
+  `scripts/__tests__/check-branch-protection.test.mjs` fails when they drift):
+  - `verify` — `ci.yml` fail-closed fan-in (static, test, build, the
+    real-Postgres db-certification legs)
+  - `release-gate` — `ci.yml`
+  - `cross-platform-status` — `ci.yml` (asserts Mobile is green for the SHA)
+  - `admin-svc-district-certification` — `ci.yml`
+  - `migration-cycle / migration-cycle` — `migrations.yml`, called from `ci.yml`
+  - `validate` — `mobile.yml`
+  - `api-e2e` — `e2e.yml`
+  - `security-gate` — `security.yml`, the fail-closed fan-in over gitleaks,
+    dependency-review, trivy fs/config, kube policy, actions security and SBOM
+  - `gitleaks` — `security.yml`
+  - `scan` — `gitleaks.yml` (runs on pushes to every branch and on PRs)
+  - **Dependency review is not a separate required check.** The standalone
+    `dependency-review.yml` workflow was removed on 2026-11-04 (4f4b4785);
+    the `dependency-review` job in `security.yml` feeds `security-gate` and,
+    since SEC-3, FAILS (instead of reporting "NOT RUN") when GitHub does not
+    serve dependency review on a PR that changes dependency manifests.
+  - `commitlint.yml` still lints PR commits but is not a required context.
   - **SAST (CodeQL):** the workflow-based `codeql.yml` was removed because the
     repo has GitHub's **default code-scanning setup** enabled — running both
     yields "CodeQL job status was configuration error". Default setup scans on

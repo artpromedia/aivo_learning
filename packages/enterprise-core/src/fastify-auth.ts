@@ -17,6 +17,9 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+// The audience map is a dependency-free module (no jose, no AWS SDK), so it
+// is imported statically even though the verifier itself stays dynamic.
+import { bearerAudiences } from "@aivo/security/audience";
 import {
   createRequestContext,
   type RequestContext,
@@ -64,6 +67,9 @@ export type ServiceIdentityResolution =
         serviceName: string;
         actorId: string;
         tenantId?: string;
+        credential?: "signed_token" | "legacy_secret";
+        tenantVerified?: boolean;
+        signedTokenUnverifiable?: string;
         correlationId?: string;
         causationId?: string;
         idempotencyKey?: string;
@@ -78,6 +84,14 @@ export type ServiceIdentityResolver = (
 export interface EnterpriseAuthOptions {
   /** Service name written into `RequestContext.sourceService`. */
   sourceService: string;
+  /**
+   * Audience(s) the default verifier accepts on user bearer tokens (red team
+   * 2026-11-04, SEC-2), passed to @aivo/security `verifyJWT`. Defaults to
+   * `bearerAudiences(sourceService)`: the service's own audience, the
+   * customer plane, and the platform plane when the platform console calls
+   * the service.
+   */
+  audience?: string | readonly string[];
   /** Routes the hook skips (e.g. `/healthz`, `/metrics`). */
   skipPaths?: string[];
   /**
@@ -159,7 +173,16 @@ async function loadServiceIdentityResolver(): Promise<ServiceIdentityResolver | 
   return null;
 }
 
-async function loadSecurityVerifier(): Promise<
+/**
+ * The audience(s) the default verifier passes to `verifyJWT`: the explicit
+ * `audience` option, else `bearerAudiences(sourceService)`, which throws for
+ * a service missing from @aivo/security's BEARER_VERIFYING_SERVICES.
+ */
+export function enterpriseAuthAudience(options: EnterpriseAuthOptions): string | readonly string[] {
+  return options.audience ?? bearerAudiences(options.sourceService);
+}
+
+async function loadSecurityVerifier(audience: string | readonly string[]): Promise<
   | ((
       token: string,
       request?: { method: string; path: string; service: string },
@@ -182,6 +205,7 @@ async function loadSecurityVerifier(): Promise<
       ) => {
         const result = await verifyJWT<Record<string, unknown>>(token, {
           impersonationRequest: context,
+          audience,
         });
         return (result ?? {}) as Record<string, unknown>;
       };
@@ -211,6 +235,9 @@ export function registerEnterpriseAuthHook(
   options: EnterpriseAuthOptions,
 ): void {
   const skip = new Set(options.skipPaths ?? DEFAULT_PUBLIC_PATHS);
+  // Resolved at registration so a service missing from the audience map
+  // fails at boot, not on its first authenticated request.
+  const audience = options.verify ? undefined : enterpriseAuthAudience(options);
   let cachedVerifier:
     | ((token: string) => Promise<Record<string, unknown> | null>)
     | null = null;
@@ -224,14 +251,19 @@ export function registerEnterpriseAuthHook(
       }
 
       // ── First-class SERVICE identity ────────────────────────────────────
-      // A verified `x-service-token` yields actorRole "service" with the
-      // caller's verified service name — NEVER platform_admin. A presented
-      // but invalid token is rejected outright; it must not fall through to
-      // a weaker auth path.
+      // A verified service credential (a signed `x-aivo-service-token`, or
+      // the legacy `x-service-token` while AIVO_SERVICE_AUTH_MODE=accept)
+      // yields actorRole "service" with the caller's service name — NEVER
+      // platform_admin. With a signed token the caller and tenant come only
+      // from its verified claims. A presented but invalid credential is
+      // rejected outright; it must not fall through to a weaker auth path.
       const presentedServiceToken = request.headers["x-service-token"];
+      const presentedSignedToken = request.headers["x-aivo-service-token"];
       if (
-        typeof presentedServiceToken === "string" &&
-        presentedServiceToken.length > 0
+        (typeof presentedServiceToken === "string" &&
+          presentedServiceToken.length > 0) ||
+        (typeof presentedSignedToken === "string" &&
+          presentedSignedToken.length > 0)
       ) {
         const resolver =
           options.resolveService ??
@@ -255,6 +287,14 @@ export function registerEnterpriseAuthHook(
         }
         if (resolved.kind === "service") {
           const identity = resolved.identity;
+          if (identity.signedTokenUnverifiable) {
+            // Key distribution (accept mode): the caller signed, but its key is
+            // not published here yet; the legacy secret decided.
+            request.log?.warn?.(
+              { event: "service_token_unverifiable", reason: identity.signedTokenUnverifiable, service: identity.serviceName },
+              "signed service token cannot be verified here yet; the legacy service secret was used",
+            );
+          }
           const tenant: TenantContext | undefined = identity.tenantId
             ? { tenantId: identity.tenantId, role: "service" }
             : undefined;
@@ -277,7 +317,9 @@ export function registerEnterpriseAuthHook(
 
       if (token) {
         const verifier =
-          options.verify ?? cachedVerifier ?? (await loadSecurityVerifier());
+          options.verify ??
+          cachedVerifier ??
+          (await loadSecurityVerifier(audience ?? enterpriseAuthAudience(options)));
         if (verifier && !options.verify) cachedVerifier = verifier;
         if (verifier) {
           try {

@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { corsPluginOptions } from "@aivo/security";
+import { corsPluginOptions, matchesLegacyInternalSecret } from "@aivo/security";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { InMemoryAuditStore, type AuditStore } from "./services/audit-store.js";
@@ -11,6 +11,7 @@ import { registerAuditReportRoutes } from "./routes/reports.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("audit-svc");
 
@@ -46,12 +47,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       // were silently dropped. Match it first, then fall back to real
       // JWT verification for human principals.
       verify: async (token) => {
-        const serviceToken = process.env.INTERNAL_SERVICE_TOKEN;
-        if (serviceToken && token === serviceToken) {
+        // Constant time; refused in AIVO_SERVICE_AUTH_MODE=enforce (SEC-2).
+        if (matchesLegacyInternalSecret(token, process.env.INTERNAL_SERVICE_TOKEN)) {
           return { sub: "internal-service", role: "service" };
         }
         const { verifyJWT } = await import("@aivo/security");
-        return (await verifyJWT(token)) as Record<string, unknown>;
+        return (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
       },
     });
   }

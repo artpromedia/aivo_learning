@@ -36,6 +36,7 @@ import {
   consentRecords,
 } from "@aivo/db";
 import { eq, or, and, inArray } from "drizzle-orm";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 
 /**
  * Exportable fields per table. EXCLUDED on purpose, and why:
@@ -142,6 +143,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
             .returning({ id: consentRecords.id }),
           db.delete(users).where(eq(users.id, uid)).returning({ id: users.id }),
         ]);
+      if (user.length > 0 || sess.length > 0) await notifyWebSessionsRevoked(uid, "deactivated");
 
       return {
         counts: {

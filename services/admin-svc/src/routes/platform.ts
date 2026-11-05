@@ -58,6 +58,7 @@ import {
   getAdminSvcUsersSchema,
   updateAdminSvcConfigSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -94,7 +95,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     // Platform-global config/AI endpoints are platform-only. Previously this
     // accepted DISTRICT_ADMIN too (ambiguous middleware); the namespace guard
     // already blocks customer roles, and this is the defense-in-depth backstop.

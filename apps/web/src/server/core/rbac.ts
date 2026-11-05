@@ -104,6 +104,12 @@ export interface Actor {
   role: Role;
   tenantId: string;
   /**
+   * Set while an admin is viewing as this actor ("View As"). Such a session
+   * is read-only end to end: middleware refuses unsafe methods and the BFF
+   * refuses writes (red team 4 Nov 2026, S1).
+   */
+  impersonatorId?: string;
+  /**
    * Permission bag resolved from the session. Carried as opaque strings so
    * JWT-issued identifiers (the `@aivo/security` Permission enum values like
    * "iep:read", "school:write") interoperate with our local Permission

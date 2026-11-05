@@ -10,7 +10,134 @@
 # Liveness and startup stay on /health (deep-merged from values.yaml): a
 # missing migration must stall the rollout, never crash-loop the pods that
 # are still serving legacy sign-in.
+# Red team 4 Nov 2026 (S6): where identity-svc sends web session revocations.
+# Set for this release only; admin-svc's own WEB_INTERNAL_URL use is unchanged.
+env:
+  WEB_INTERNAL_URL: "http://web-learner:3000"
+
 readinessProbe:
   httpGet:
     path: /ready
     port: http
+
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets identity-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-production.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest identity-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL }
+    - secretKey: REDIS_URL
+      remoteRef: { key: aivo-prod/platform, property: REDIS_URL }
+    # internal-auth
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_AI_TOKEN }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # identity — ID-001/002/003/009/012/016/018/019/022/026. identity-svc is the
+    # ONLY Helm service that receives JWT_PRIVATE_KEY (it signs access tokens).
+    # Clerk (ADR 0022): the fields must EXIST with REAL production-instance
+    # values before this revision deploys — AUTH_PROVIDER=dual makes
+    # identity-svc fail closed on an empty/missing Clerk config (sk_live_ secret
+    # key, the instance's PEM key, its whsec_ secret; CLERK_ISSUER is derived
+    # from the publishable key by .github/workflows/seed-clerk-vault.yml — it
+    # used to arrive through aivo-common-env). Seed per
+    # docs/auth/clerk-cutover-runbook.md step 1. GEOCODIO_API_KEY may be empty
+    # (zip fallback off); scripts/ops/vault-seed-paths.sh creates it.
+    - secretKey: AUTH_SECRET
+      remoteRef: { key: aivo-prod/identity, property: AUTH_SECRET }
+    - secretKey: CLERK_ISSUER
+      remoteRef: { key: aivo-prod/identity, property: CLERK_ISSUER }
+    - secretKey: CLERK_JWT_KEY
+      remoteRef: { key: aivo-prod/identity, property: CLERK_JWT_KEY }
+    - secretKey: CLERK_SECRET_KEY
+      remoteRef: { key: aivo-prod/identity, property: CLERK_SECRET_KEY }
+    - secretKey: CLERK_WEBHOOK_SIGNING_SECRET
+      remoteRef: { key: aivo-prod/identity, property: CLERK_WEBHOOK_SIGNING_SECRET }
+    - secretKey: COOKIE_SECRET
+      remoteRef: { key: aivo-prod/identity, property: COOKIE_SECRET }
+    - secretKey: GEOCODIO_API_KEY
+      remoteRef: { key: aivo-prod/identity, property: GEOCODIO_API_KEY }
+    - secretKey: GOOGLE_CLIENT_ID
+      remoteRef: { key: aivo-prod/identity, property: GOOGLE_CLIENT_ID }
+    - secretKey: JWT_PRIVATE_KEY
+      remoteRef: { key: aivo-prod/identity, property: JWT_PRIVATE_KEY }
+    - secretKey: JWT_PUBLIC_KEY
+      remoteRef: { key: aivo-prod/identity, property: JWT_PUBLIC_KEY }
+    - secretKey: MFA_ENCRYPTION_KEY
+      remoteRef: { key: aivo-prod/identity, property: MFA_ENCRYPTION_KEY }
+    - secretKey: SCIM_TOKEN
+      remoteRef: { key: aivo-prod/identity, property: SCIM_TOKEN }
+    - secretKey: SURFACE_COOKIE_SECRET
+      remoteRef: { key: aivo-prod/identity, property: SURFACE_COOKIE_SECRET }
+    # storage/avatar
+    - secretKey: AVATAR_S3_ACCESS_KEY_ID
+      remoteRef: { key: aivo-prod/storage/avatar, property: AVATAR_S3_ACCESS_KEY_ID }
+    - secretKey: AVATAR_S3_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-prod/storage/avatar, property: AVATAR_S3_SECRET_ACCESS_KEY }
+    # storage/app-shared
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef: { key: aivo-prod/storage/app-shared, property: AWS_ACCESS_KEY_ID }
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-prod/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
+    # service-keys/identity-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-prod/service-keys/identity-svc, property: SERVICE_SIGNING_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-production.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - admin-svc
+      - ai-svc
+      - assessment-svc
+      - audit-svc
+      - billing-svc
+      - brain-svc
+      - comms-svc
+      - data-governance-svc
+      - engagement-svc
+      - family-svc
+      - iep-svc
+      - integration-svc
+      - learning-svc
+      - mastery-svc
+      - model-serving-svc
+      - recommendation-svc
+      - reports-svc
+      - research-svc
+      - speech-eval-svc
+      - status-page-svc
+      - tutor-svc
+      - web-learner
+      - web-platform-admin
+      # SEC-2: verifyJWT confirms View As tokens with identity-svc in production; homework-svc now verifies bearers
+      - homework-svc
+  allowTo:
+    egressSets: [database, redis, objectStore, telemetry, internet]
+    workloads:
+      - alerts-proxy-svc
+      - assessment-svc
+      - audit-svc
+      - billing-svc
+      - brain-svc
+      - comms-svc
+      - curriculum-svc
+      # Red team 4 Nov 2026 (S6): identity-svc tells the web app to revoke a
+      # user's sessions (POST /api/internal/sessions/revoke on WEB_INTERNAL_URL).
+      - web-learner

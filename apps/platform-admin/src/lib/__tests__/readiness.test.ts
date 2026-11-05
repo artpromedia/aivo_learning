@@ -99,4 +99,27 @@ describe("missingRequiredSecrets", () => {
       } as unknown as NodeJS.ProcessEnv),
     ).toEqual([]);
   });
+
+  // SEC-3 (red team 2026-11-04): a placeholder PLATFORM_SESSION_KEY used to
+  // satisfy the presence check, so the pod went Ready with a guessable key.
+  it("in production, treats a placeholder PLATFORM_SESSION_KEY as missing", () => {
+    const base = {
+      NODE_ENV: "production",
+      COOKIE_SECRET: REAL,
+      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
+    };
+    for (const placeholder of ["<Vault (prod)>", "REDACTED", "change-me", "changeme", "placeholder", "dev", "   "]) {
+      expect(
+        missingRequiredSecrets({ ...base, PLATFORM_SESSION_KEY: placeholder } as unknown as NodeJS.ProcessEnv),
+        placeholder,
+      ).toEqual(["PLATFORM_SESSION_KEY"]);
+    }
+    expect(
+      missingRequiredSecrets({
+        ...base,
+        PLATFORM_SESSION_KEY: "9f2c4e6a8b0d1f3e5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e5b7d9f0a2c4e6b8d0f",
+      } as unknown as NodeJS.ProcessEnv),
+    ).toEqual([]);
+  });
 });

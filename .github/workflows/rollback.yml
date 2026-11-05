@@ -141,7 +141,7 @@ jobs:
 
       - name: Upload the re-pin target manifest
         if: ${{ steps.target.outputs.have_manifest == '1' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rollback-target-manifest
           path: rollback-manifest/release-manifest.json
@@ -162,18 +162,18 @@ jobs:
     outputs:
       decision: ${{ steps.verdict.outputs.decision }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: ${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
         with:
           node-version-file: ".nvmrc"
 
       - name: Download the re-pin target manifest
         if: ${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: rollback-target-manifest
           path: target
@@ -196,7 +196,7 @@ jobs:
 
       - name: Upload the rollback-target verdict (always — a HOLD verdict is evidence too)
         if: ${{ !cancelled() && inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: candidate-evidence-rollback-target
           path: candidate-evidence/
@@ -222,7 +222,7 @@ jobs:
       actions: read # download this run's target manifest + rollback-target verdict
     steps:
       # Checkout provides the shared kubeconfig helper (scripts/ci/write-kubeconfig.sh).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # kubectl only — no git operations after checkout
 
@@ -286,19 +286,19 @@ jobs:
       # green.
       - name: Download the re-pin target manifest
         if: ${{ inputs.components != 'none' && needs.resolve-target.outputs.have_manifest == '1' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: rollback-target-manifest
           path: target
 
       - name: Download the rollback-target verdict (production re-pin)
         if: ${{ inputs.components != 'none' && needs.resolve-target.outputs.have_manifest == '1' && inputs.environment == 'production' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: candidate-evidence-rollback-target
           path: rollback-evidence
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: ${{ inputs.components != 'none' && needs.resolve-target.outputs.have_manifest == '1' && inputs.environment == 'production' }}
         with:
           node-version-file: ".nvmrc"

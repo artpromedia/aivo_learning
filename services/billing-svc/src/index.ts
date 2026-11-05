@@ -9,7 +9,7 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import rawBody from "fastify-raw-body";
 import postgres from "postgres";
-import { createLogger } from "@aivo/observability";
+import { createLogger, registerServiceSentry } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
@@ -88,6 +88,7 @@ export async function buildApp(
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
   const app = Fastify({ logger: false });
+  registerServiceSentry(app, "billing-svc"); // scrubbed error tracking; off unless SENTRY_DSN is set
 const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, { service: "billing" });
   app.get("/internal/enrollment-runtime", async (request, reply) => {
     if (!enrollmentObserverAuthorized(request.headers.authorization)) return reply.code(404).send();

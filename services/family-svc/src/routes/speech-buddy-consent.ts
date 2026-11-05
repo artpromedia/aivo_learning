@@ -22,6 +22,7 @@
 
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, isNull } from "drizzle-orm";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { speechBuddyConsents } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
@@ -205,11 +206,10 @@ export async function registerSpeechBuddyConsentRoutes(app: FastifyInstance) {
     "/api/family/internal/speech-buddy/consent/verify",
     { schema: internalSpeechBuddyConsentVerifySchema },
     async (req, reply) => {
-      const internalKey = req.headers["x-internal-key"];
       const expectedKey =
         process.env.INTERNAL_SERVICE_KEY ||
         (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-      if (!internalKey || !expectedKey || internalKey !== expectedKey) {
+      if (!matchesLegacyInternalSecret(req.headers["x-internal-key"], expectedKey)) {
         return reply.code(401).send({ error: "Unauthorized" });
       }
       const { tenantId, learnerId, ageBand } = (req.body as any) || {};

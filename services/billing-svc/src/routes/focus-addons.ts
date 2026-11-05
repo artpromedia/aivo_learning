@@ -26,6 +26,7 @@ import {
   checkActiveRole,
   ACTIVE_ROLE_HEADER,
   FORBIDDEN_ROLE_CODE,
+  matchesLegacyInternalSecret,
 } from "@aivo/security";
 import {
   focusAddonEvents,
@@ -58,6 +59,7 @@ import {
 } from "../lib/focus-addons.js";
 import { loadLearnerRow, loadLearnerEffectivePlan } from "../lib/learner-assignments.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const log = createLogger("billing-svc.focus-addons");
 
@@ -84,7 +86,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
   }
   let user: JWTPayload;
   try {
-    user = await verifyJWT(auth.slice(7));
+    user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;
@@ -166,7 +168,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

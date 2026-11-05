@@ -23,6 +23,7 @@ import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
+import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -81,6 +82,7 @@ import {
   publicNewsletterSchema,
   commsStatusSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("comms-svc:notifications");
 
@@ -90,7 +92,7 @@ async function requireAuth(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
@@ -102,7 +104,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
       return reply.status(403).send({ error: "Admin access required" });
     }
@@ -129,7 +131,7 @@ async function requireRelayCaller(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (typeof auth === "string" && auth.startsWith("Bearer ")) {
     try {
-      const payload: any = await verifyJWT(auth.slice(7));
+      const payload: any = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       if (payload?.role === "PLATFORM_ADMIN" && typeof payload.sub === "string") {
         req.user = payload;
         req.relayCaller = {
@@ -159,7 +161,7 @@ async function requireBatchCaller(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (typeof auth === "string" && auth.startsWith("Bearer ")) {
     try {
-      const payload: any = await verifyJWT(auth.slice(7));
+      const payload: any = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       const kind =
         payload?.role === "PLATFORM_ADMIN" ? "platform_admin" : payload?.role === "DISTRICT_ADMIN" ? "district_admin" : null;
       if (kind && typeof payload.sub === "string") {
@@ -2733,7 +2735,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
       }
-      const moderatorAddr = process.env.SAFETY_MODERATOR_EMAIL || "safety@aivo.local";
+      // SEC-3: no made-up fallback address. Production/staging refuse to boot
+      // without SAFETY_MODERATOR_EMAIL (boot-env.ts); dev/test get a clearly
+      // local default; otherwise null → the durable safety queue below.
+      const moderatorAddr = safetyModeratorEmail();
       const guardianAddr = typeof to === "string" && to.length > 0 ? to : null;
       const subject = `[AIVO Speech Buddy] ${String(severity || "hard").toUpperCase()} flag: ${category}`;
       const lines = [
@@ -2754,9 +2759,15 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Hard flags always page the on-call safety moderator (self_harm /
       // abuse_disclosure / any escalated soft-on-repeat). This guarantees
       // a human is informed even if the guardian email lookup failed.
-      if (severity === "hard") recipients.push(moderatorAddr);
-      else if (category === "self_harm" || category === "abuse_disclosure")
-        recipients.push(moderatorAddr);
+      const pagesModerator =
+        severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+      if (pagesModerator && moderatorAddr) recipients.push(moderatorAddr);
+      else if (pagesModerator) {
+        logger.error(
+          { category, correlationId },
+          "SAFETY_MODERATOR_EMAIL is not configured — hard flag cannot page the moderator",
+        );
+      }
       if (!isConfigured() || recipients.length === 0) {
         // Never silently drop a hard flag. Persist to the safety-queue
         // file so an out-of-band cron / on-call sweep can pick it up; if

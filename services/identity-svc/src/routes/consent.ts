@@ -3,12 +3,13 @@ import crypto from "crypto";
 import { consentRecords, learners, auditEvents, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq, and, isNull } from "drizzle-orm";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

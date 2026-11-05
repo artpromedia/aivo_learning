@@ -14,6 +14,7 @@ import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { dsarRequests } from "@aivo/db";
 import { reconcileConsentStores } from "../services/consent-reconciliation.js";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 
 const CLOSED_STATUSES = new Set(["fulfilled", "rejected"]);
 
@@ -23,7 +24,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

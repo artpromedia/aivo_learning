@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ALLOWED_HOSTS } from "@/lib/env";
 import { isHostAllowed, normaliseHost } from "@/lib/host";
 import { buildTxCookie, generatePkce, platformSsoConfigured, randomState } from "@/lib/auth/sso";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 /**
  * Begin the SSO (OIDC) sign-in. Redirects the browser to the configured IdP
@@ -30,10 +31,9 @@ function origin(req: NextRequest): string {
 }
 
 export async function GET(req: NextRequest) {
-  const rawNext = req.nextUrl.searchParams.get("next") ?? "/platform";
-  // Defense-in-depth: only allow same-origin path redirects after sign-in to
-  // close any open-redirect via the `next` query param.
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/platform";
+  // Only a same-origin path survives (red team 4 Nov 2026, P1 #2): the old
+  // check let `/\evil.example` through, which resolves to another host.
+  const next = safeNextPath(req.nextUrl.searchParams.get("next"));
   const authorize = process.env.PLATFORM_SSO_AUTHORIZE_URL;
   const clientId = process.env.PLATFORM_SSO_CLIENT_ID;
   const base = origin(req);

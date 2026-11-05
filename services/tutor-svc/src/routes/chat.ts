@@ -19,6 +19,7 @@ import { computeTutorXp, computeTutorQuality, type TutorSignals } from "../servi
 import { recordEfSessionOutcome } from "../lib/efOutcome.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { safeChatFallback } from "../lib/safe-chat-fallback.js";
+import { responsibleAiGuardrailsEnabled } from "../lib/responsible-ai-flag.js";
 import {
   chatProblems,
   clientAnswerWithholding,
@@ -166,20 +167,24 @@ async function fetchSubjectBrainContextForChat(input: {
 // ---- Sprint 10 adapter: responsible-AI evaluation in tutor chat ---------
 const RESPONSIBLE_AI_SVC_URL = process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071";
 
-function responsibleAiGuardrailsEnabled(): boolean {
-  const raw = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
-  if (!raw) return false;
-  const v = String(raw).trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes" || v === "on";
-}
+/**
+ * SEC-3 (red team 2026-11-04): guardrails are ON unless explicitly off
+ * (lib/responsible-ai-flag.ts), and an UNREACHABLE evaluator is reported as
+ * `unavailable` — the caller then serves the safe line instead of the
+ * unevaluated reply (it used to read as "no result" and serve it).
+ */
+type ChatRaiOutcome =
+  | { outcome: "not_applicable" }
+  | { outcome: "unavailable" }
+  | { outcome: "evaluated"; allowed: boolean; severity: string; recommendedAction: string };
 
 async function evaluateResponsibleAiChat(input: {
   learnerId: string;
   inputSummary: string;
   output: unknown;
   functioningLevel?: string;
-}): Promise<{ allowed: boolean; severity: string; recommendedAction: string } | undefined> {
-  if (!responsibleAiGuardrailsEnabled()) return undefined;
+}): Promise<ChatRaiOutcome> {
+  if (!responsibleAiGuardrailsEnabled()) return { outcome: "not_applicable" };
   // Sprint G: production runs `block` so a confirmed prompt-injection
   // or profile-adherence violation actually stops the output. Non-prod
   // stays on `warn` so authors see violations without blocking dev
@@ -206,10 +211,17 @@ async function evaluateResponsibleAiChat(input: {
         policyMode,
       }),
     });
-    if (!res.ok) return undefined;
-    return (await res.json()) as { allowed: boolean; severity: string; recommendedAction: string };
+    if (!res.ok) return { outcome: "unavailable" };
+    const data = (await res.json()) as { allowed?: unknown; severity?: string; recommendedAction?: string };
+    if (typeof data?.allowed !== "boolean") return { outcome: "unavailable" };
+    return {
+      outcome: "evaluated",
+      allowed: data.allowed,
+      severity: String(data.severity ?? "none"),
+      recommendedAction: String(data.recommendedAction ?? (data.allowed ? "allow" : "block")),
+    };
   } catch {
-    return undefined;
+    return { outcome: "unavailable" };
   }
 }
 
@@ -695,13 +707,19 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           functioningLevel: (session.functioningLevel as string | undefined) ?? "STANDARD",
         });
         let raiBlocked = false;
-        if (raiResult && !raiResult.allowed) {
+        if (raiResult.outcome === "evaluated" && !raiResult.allowed) {
           raiBlocked = true;
           logger.warn("responsible-AI blocked tutor chat reply", {
             sessionId,
             severity: raiResult.severity,
             recommendedAction: raiResult.recommendedAction,
           });
+          data.response = safeChatFallback(typeof locale === "string" ? locale : undefined);
+        } else if (raiResult.outcome === "unavailable") {
+          // SEC-3 fail closed: guardrails are on but no verdict arrived —
+          // never serve the unevaluated reply to a learner.
+          raiBlocked = true;
+          logger.warn("responsible-AI unavailable — tutor chat reply withheld (fail closed)", { sessionId });
           data.response = safeChatFallback(typeof locale === "string" ? locale : undefined);
         }
         if (data.gated === true || data.quality_gate_passed === false) {
@@ -766,6 +784,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
             messageCount: existingMessages.length,
             model: data.model,
             ...(raiBlocked ? { raiBlocked: true } : {}),
+            ...(raiResult.outcome === "unavailable" ? { raiUnavailable: true } : {}),
             ...(data.gated === true ? { aiSvcGated: true } : {}),
             answerWithholding: answerWithholding.outcome,
           },

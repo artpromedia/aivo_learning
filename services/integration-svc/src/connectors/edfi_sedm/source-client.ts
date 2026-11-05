@@ -29,19 +29,23 @@
  * defensive shape for a future surface that genuinely has no route yet —
  * this adapter still never guesses at an endpoint that isn't there.
  *
- * Auth: iep-svc's read routes authenticate with `authenticate` (a verified
- * `@aivo/security` JWT — see `services/iep-svc/src/lib/auth.ts`), not the
- * `x-service-token` bypass (that header is wired only for the internal
- * evidence-ingestion POST and the brain_engine recommendation-origin POST —
- * both unrelated to these GETs). A district-scoped export therefore mints a
- * signed system JWT (`role: "DISTRICT_ADMIN"`, the caller's `tenantId`) and
- * presents the same `x-support-reason` header iep-svc's own admin-drilldown
- * convention requires (`services/iep-svc/src/lib/authz.ts`
- * `admin_requires_reason` / `granted_support_access`) — every read this
- * adapter performs is therefore audited on iep-svc's side as an
+ * Auth (SEC-2): every read carries integration-svc's signed service token
+ * (`x-aivo-service-token`: caller integration-svc, audience iep-svc, the
+ * export's tenant as a signed claim; `@aivo/security` internalServiceHeaders)
+ * — no longer a user-style JWT minted with the identity signing key, which
+ * integration-svc no longer holds (verify-only key mode). iep-svc's
+ * `authenticate` (`services/iep-svc/src/lib/auth.ts`) maps a verified
+ * integration-svc token to the district export principal
+ * (`role: "DISTRICT_ADMIN"` in the token's tenant, GET only). While
+ * AIVO_SERVICE_AUTH_MODE=accept the legacy shared secret rides along too,
+ * so the export keeps working until iep-svc publishes integration-svc's
+ * public key. Every read still presents the `x-support-reason` header
+ * iep-svc's admin-drilldown convention requires
+ * (`services/iep-svc/src/lib/authz.ts` `admin_requires_reason` /
+ * `granted_support_access`), so it is audited on iep-svc's side as an
  * `IEP_DRILLDOWN_READ`, the same as any other admin drilldown.
  */
-import { signJWT } from "@aivo/security";
+import { internalServiceHeaders } from "@aivo/security";
 import type { IdeaEvent, IepGoal, IepPlan, IepServiceDelivery, IepServicePrescription, IepVersion } from "./types.js";
 
 export type SourceFetchResult<T> =
@@ -61,13 +65,25 @@ export interface EdFiSedmSourceClientConfig {
   /** iep-svc base URL (IEP_SVC_URL). */
   baseUrl: string;
   fetchImpl?: typeof fetch;
-  /** Mints the bearer token presented on every request, scoped to tenantId. */
-  getAuthToken: (tenantId: string) => Promise<string>;
+  /**
+   * The credential headers presented on every request, scoped to tenantId
+   * (production: `edfiSedmServiceHeaders`). Takes precedence over
+   * `getAuthToken`.
+   */
+  getAuthHeaders?: (tenantId: string) => Promise<Record<string, string>>;
+  /** A bearer token presented on every request, scoped to tenantId. */
+  getAuthToken?: (tenantId: string) => Promise<string>;
   /** Audited drilldown reason presented as `x-support-reason` on every read. */
   supportReason?: string;
 }
 
 const DEFAULT_SUPPORT_REASON = "edfi_sedm_61_export";
+
+async function credentialHeaders(cfg: EdFiSedmSourceClientConfig, tenantId: string): Promise<Record<string, string>> {
+  if (cfg.getAuthHeaders) return cfg.getAuthHeaders(tenantId);
+  if (cfg.getAuthToken) return { authorization: `Bearer ${await cfg.getAuthToken(tenantId)}` };
+  throw new Error("edfi-sedm source client: configure getAuthHeaders or getAuthToken");
+}
 
 async function getJson<T>(
   cfg: EdFiSedmSourceClientConfig,
@@ -75,10 +91,10 @@ async function getJson<T>(
   path: string,
 ): Promise<SourceFetchResult<T>> {
   const fetchImpl = cfg.fetchImpl ?? fetch;
-  const token = await cfg.getAuthToken(tenantId);
+  const credentials = await credentialHeaders(cfg, tenantId);
   const res = await fetchImpl(`${cfg.baseUrl.replace(/\/$/, "")}${path}`, {
     headers: {
-      authorization: `Bearer ${token}`,
+      ...credentials,
       accept: "application/json",
       "x-support-reason": cfg.supportReason ?? DEFAULT_SUPPORT_REASON,
     },
@@ -90,18 +106,27 @@ async function getJson<T>(
   return { ok: true, data };
 }
 
+/** This service, as the signed service token's caller. */
+export const EDFI_SEDM_CALLER = "integration-svc";
+/** iep-svc, as the signed service token's audience. */
+export const EDFI_SEDM_AUDIENCE = "iep-svc";
+
 /**
- * Mint a signed system JWT for a district-scoped export read. `DISTRICT_ADMIN`
- * is the least-privileged role iep-svc's authz recognizes for a cross-learner
- * export (see `resolveIepLearnerAccess`/`requireStaffOnLearner`); every read
- * still requires the `x-support-reason` header above (the same
- * `admin_requires_reason` gate any other admin drilldown goes through).
+ * The service credential for a district-scoped export read: a fresh signed
+ * service token per request (60 s, caller integration-svc, audience iep-svc,
+ * `tenantId` as a signed claim) plus, in accept mode, the legacy secret.
+ * iep-svc maps it to its district export principal (`DISTRICT_ADMIN` in that
+ * tenant, the least-privileged role its authz recognizes for a cross-learner
+ * export); every read still requires the `x-support-reason` header above.
  */
-export async function mintEdFiSedmServiceToken(tenantId: string): Promise<string> {
-  return signJWT(
-    { sub: "system:integration-svc:edfi-sedm-61", tenantId, role: "DISTRICT_ADMIN" },
-    "5m",
-  );
+export async function edfiSedmServiceHeaders(tenantId: string): Promise<Record<string, string>> {
+  const headers = internalServiceHeaders({
+    serviceName: EDFI_SEDM_CALLER,
+    audience: EDFI_SEDM_AUDIENCE,
+    tenantId,
+  });
+  delete headers["content-type"]; // GET requests carry no body
+  return headers;
 }
 
 export interface EdFiSedmSourceClient {

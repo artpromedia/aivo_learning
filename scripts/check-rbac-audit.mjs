@@ -189,6 +189,7 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/mfa/webauthn/login/options", // passkey ceremony open (customer door)
   "/api/auth/mfa/webauthn/login/verify",  // passkey ceremony completion (customer door)
   "/api/auth/logout",                     // logout invalidates session, pre-auth tolerant
+  "/api/auth/signout",                    // web sign-out: revokes and clears whatever session the cookie names, pre-auth tolerant (same class as logout)
   "/api/auth/send-verification-email",    // pre-auth email link sender
   "/api/auth/accept-invite",              // invite-token bearing pre-auth flow
   "/api/auth/discover",                   // pre-auth SSO discovery
@@ -700,6 +701,7 @@ const AUTH_SIGNAL_PATTERNS = [
   /\bresolveCallerTenant\b/,
   /\bgetCallerTenant\b/,
   /\bgetSession\s*\(/,       // Auth.js style
+  /\bresolveSession\s*\(/,    // apps/web lib/auth/session: the validated reader getSession() wraps
   /\bgetServerSession\s*\(/,
   /\bgetCurrentUser\s*\(/,
   /\bgetCurrentActor\s*\(/,
@@ -769,6 +771,7 @@ const ACTOR_REFERENCE_PATTERNS = [
   /\bcurrentActor\b/,
   /\bcallerSub\b/,
   /\bgetSession\s*\(/,
+  /\bresolveSession\s*\(/,
   /\bgetServerSession\s*\(/,
   /\bgetCurrentUser\s*\(/,
   /\bgetCurrentActor\s*\(/,

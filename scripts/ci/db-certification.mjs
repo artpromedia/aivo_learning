@@ -36,10 +36,18 @@
 //   * an ATTESTATION bound to the tested SHA, the schema revision (latest
 //     applied migration + journal digest), the manifest digest, every test id
 //     and its outcome, and a post-run RLS probe proving deny-without-tenant and
-//     an exact tenant-scoped read on the runtime role.
+//     an exact tenant-scoped read on the runtime role;
+//   * where the manifest's runtimeRole names an isolation spec (SEC-3,
+//     packages/db/rls/runtime-role-slices.json), a TENANT ISOLATION PROOF on
+//     that role, in one rolled-back transaction: with tenant A set, tenant
+//     B's row in every slice table is invisible, an INSERT or re-tenanting
+//     UPDATE carrying B's id is refused by row security (42501), B's row
+//     cannot be updated or deleted; with no tenant set nothing is visible;
+//     and the catalog shows RLS on, FORCE as the spec pins it, DML only.
 //
 // FAIL (exit 1) on: manifest drift, a missing prerequisite, an unreachable or
-// over-privileged runtime role, an incomplete schema, a required suite with no
+// over-privileged runtime role, a slice table the runtime role can read or
+// write across tenants, an incomplete schema, a required suite with no
 // results (filtered out / failed to load), zero executed cases, ANY skipped or
 // todo case, any failed case, a suite below its case floor, a non-zero runner
 // exit, a timeout, a suite process tree that survived its kill, a SHA
@@ -60,6 +68,10 @@
 //                          ALTERs the CLUSTER-WIDE role: refused unless the
 //                          target is a GitHub Actions job's own loopback
 //                          service container or --disposable-cluster is given
+//   rls-isolation --service <id> [--spec <file>] [--out <file>]
+//                          the SEC-3 isolation proof alone, no suites: over the
+//                          runtime login when its URL is set, else SET ROLE
+//                          from the service's database login; never commits
 //   run --service <id> --out <dir> [--concurrency <n>] [--raw-dir <dir>]
 //   combine --expect-sha <sha> --out <file> <attestation.json...>
 //   verify --file <combined.json> --expect-sha <sha>
@@ -224,6 +236,9 @@ export function validateManifest(m) {
       if (!r || typeof r.env !== "string" || typeof r.role !== "string" || !IDENT_RE.test(r.role)) problems.push(`${where}: runtimeRole needs env + a plain role name`);
       if (!Array.isArray(r?.probeTables) || r.probeTables.length === 0 || !r.probeTables.every((t) => IDENT_RE.test(t))) problems.push(`${where}: runtimeRole.probeTables must be plain table names`);
       if (typeof r?.usedBySuites !== "boolean") problems.push(`${where}: runtimeRole.usedBySuites must be boolean`);
+      if (r?.isolation !== undefined && (typeof r.isolation !== "string" || !r.isolation.endsWith(".json") || r.isolation.startsWith("/") || r.isolation.split("/").includes(".."))) {
+        problems.push(`${where}: runtimeRole.isolation must be a repo-relative isolation spec (.json)`);
+      }
     }
     if (!Array.isArray(s.suites) || s.suites.length === 0) { problems.push(`${where}: suites must be non-empty`); continue; }
     const files = new Set();
@@ -926,6 +941,317 @@ export function runRlsProbe(svc, ownerUrl, runtimeUrl, q, secrets = []) {
 }
 
 // ---------------------------------------------------------------------------
+// tenant isolation proof on the runtime role (SEC-3)
+// ---------------------------------------------------------------------------
+
+export const RLS_ISOLATION_SCHEMA = "aivo.rls-runtime-role-slices/v1";
+/** The committed slice list the certification legs prove (manifest runtimeRole.isolation). */
+export const DEFAULT_ISOLATION_SPEC = path.join("packages", "db", "rls", "runtime-role-slices.json");
+const PLACEHOLDER_RE = /\{\{([a-z_]+)\}\}/g;
+/** The dollar-quote tag of the probe's DO block; fixture SQL may not contain it. */
+const PROBE_TAG = "$aivo_rls_isolation$";
+const PROBE_ACCEPTED = "aivo_rls_probe_accepted";
+const RESULT_SETTING = "aivo.rls_isolation_result";
+const DML = ["SELECT", "INSERT", "UPDATE", "DELETE"];
+/** TRUNCATE bypasses row security outright; REFERENCES and TRIGGER are not DML. */
+const NOT_DML = ["TRUNCATE", "REFERENCES", "TRIGGER"];
+
+/** Validate a parsed isolation spec; returns a list of problems (empty = valid). */
+export function validateIsolationSpec(spec) {
+  const problems = [];
+  if (!spec || typeof spec !== "object") return ["isolation spec is not an object"];
+  if (spec.schema !== RLS_ISOLATION_SCHEMA) problems.push(`schema must be ${RLS_ISOLATION_SCHEMA}`);
+  if (typeof spec.role !== "string" || !IDENT_RE.test(spec.role)) problems.push("role must be a plain role name");
+  if (spec.tenantSetting !== "app.tenant_id") problems.push("tenantSetting must be app.tenant_id (the setting withTenantContext sets)");
+  const ids = spec.fixture?.ids;
+  if (!Array.isArray(ids) || !ids.includes("tenant") || !ids.every((i) => IDENT_RE.test(i))) problems.push("fixture.ids must list plain names, tenant among them");
+  const known = new Set([...(Array.isArray(ids) ? ids : []), "row", "label", "email"]);
+  const checkSql = (where, text) => {
+    if (typeof text !== "string" || !/^\s*INSERT\s+INTO\s/i.test(text)) return problems.push(`${where} must be one INSERT statement`);
+    if (text.includes("$") || text.includes(";")) problems.push(`${where} must not contain $ or ; (it is embedded in the probe's DO block)`);
+    for (const [, name] of text.matchAll(PLACEHOLDER_RE)) if (!known.has(name)) problems.push(`${where} uses unknown placeholder {{${name}}}`);
+  };
+  if (!Array.isArray(spec.fixture?.setup)) problems.push("fixture.setup must be a list of INSERT statements");
+  else {
+    spec.fixture.setup.forEach((s, i) => {
+      checkSql(`fixture.setup[${i}]`, s);
+      if (typeof s === "string" && s.includes("{{row}}")) problems.push(`fixture.setup[${i}] cannot use {{row}} (it is per probe row)`);
+    });
+  }
+  if (!Array.isArray(spec.tables) || spec.tables.length === 0) return [...problems, "tables must be a non-empty list"];
+  const seen = new Set();
+  for (const t of spec.tables) {
+    const where = `table ${t?.table ?? "?"}`;
+    if (!t || typeof t.table !== "string" || !IDENT_RE.test(t.table)) { problems.push("table entry without a plain table name"); continue; }
+    if (seen.has(t.table)) problems.push(`${where}: listed twice`);
+    seen.add(t.table);
+    if (!Number.isInteger(t.slice) || t.slice < 1) problems.push(`${where}: slice must be a positive integer`);
+    if (typeof t.force !== "boolean") problems.push(`${where}: force must be boolean (the expected relforcerowsecurity)`);
+    if (t.key !== undefined && (!IDENT_RE.test(t.key?.column ?? "") || !known.has(t.key?.value))) problems.push(`${where}: key needs a plain column and a known placeholder value`);
+    checkSql(`${where}: insert`, t.insert);
+  }
+  return problems;
+}
+
+export function loadIsolationSpec(file, repoRoot = REPO_ROOT) {
+  const abs = path.isAbsolute(file) ? file : path.join(repoRoot, file);
+  const raw = fs.readFileSync(abs);
+  const spec = JSON.parse(raw.toString("utf8"));
+  const problems = validateIsolationSpec(spec);
+  if (problems.length) throw new Error(`invalid isolation spec ${toPosix(path.relative(repoRoot, abs))}: ${problems.join("; ")}`);
+  return { spec, sha256: sha256(raw), path: toPosix(path.relative(repoRoot, abs)) };
+}
+
+/** Fresh fixture identities: every id a new v4 UUID, so a run never collides with existing rows. */
+export function isolationIdentities(spec, uuid = crypto.randomUUID) {
+  const mk = (tag) => {
+    const suffix = uuid().slice(0, 8);
+    const ids = Object.fromEntries(spec.fixture.ids.map((n) => [n, uuid()]));
+    return { ...ids, label: `rls-isolation-${tag}-${suffix}`, email: `rls-isolation-${tag}-${suffix}@rls-isolation.invalid` };
+  };
+  const A = mk("a");
+  const B = mk("b");
+  const rows = {};
+  for (const t of spec.tables) rows[t.table] = { A: uuid(), B: uuid(), attempt: uuid() };
+  return { A, B, rows };
+}
+
+const sqlLiteral = (v) => {
+  const s = String(v);
+  if (!/^[A-Za-z0-9@._-]+$/.test(s)) throw new Error(`refusing to inline fixture value ${JSON.stringify(s)}`);
+  return `'${s}'`;
+};
+const fill = (text, values) => text.replace(PLACEHOLDER_RE, (_, name) => {
+  if (!(name in values)) throw new Error(`no value for placeholder {{${name}}}`);
+  return sqlLiteral(values[name]);
+});
+const keyOf = (t) => t.key ?? { column: "id", value: "row" };
+
+/** Catalog facts for every listed table, as seen by any login on the database. */
+export function buildIsolationCatalogSql(spec) {
+  const role = sqlLiteral(spec.role);
+  const privs = [...DML, ...NOT_DML].map((p) => `has_table_privilege(${role}, c.oid, '${p}')`).join(", ");
+  return (
+    `-- aivo:rls-isolation:catalog\n` +
+    `select c.relname, c.relrowsecurity, c.relforcerowsecurity, pg_get_userbyid(c.relowner) = ${role}, ${privs}, ` +
+    `(select count(*)::int from pg_policy p where p.polrelid = c.oid) ` +
+    `from pg_class c join pg_namespace n on n.oid = c.relnamespace ` +
+    `where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relname in (${spec.tables.map((t) => sqlLiteral(t.table)).join(", ")}) order by 1;`
+  );
+}
+
+/**
+ * One transaction, always rolled back: SET LOCAL ROLE to the runtime role
+ * (a no-op when the login IS that role), seed one row per table for tenant B
+ * and tenant A under their own contexts, then — in tenant A's context — read,
+ * insert, re-tenant, update and delete across the boundary, and finally read
+ * with the context cleared. Every write attempt that the database accepts is
+ * undone at once (so later probes see the seeded rows), and every refusal is
+ * recorded by SQLSTATE. The verdict is computed by evaluateIsolation().
+ */
+export function buildIsolationProbeSql(spec, identities, tables = spec.tables) {
+  const { A, B, rows } = identities;
+  const lines = [];
+  const at = (s) => lines.push(s);
+  const setTenant = (v) => at(`  PERFORM set_config('${spec.tenantSetting}', ${v === "" ? "''" : sqlLiteral(v)}, true);`);
+  const put = (table, field, expr) => at(`  res := jsonb_set(res, '{tables,${table},${field}}', to_jsonb(${expr}), true);`);
+  // A write that the database ACCEPTS is undone at once and recorded as accepted:<rows>.
+  const attempt = (table, field, stmt) => {
+    at(`  BEGIN`);
+    at(`    ${stmt};`);
+    at(`    GET DIAGNOSTICS n = ROW_COUNT;`);
+    at(`    RAISE EXCEPTION '${PROBE_ACCEPTED}:%', n;`);
+    at(`  EXCEPTION WHEN OTHERS THEN`);
+    at(`    st := CASE WHEN SQLERRM LIKE '${PROBE_ACCEPTED}:%' THEN 'accepted:' || split_part(SQLERRM, ':', 2) ELSE SQLSTATE END;`);
+    put(table, field, "st");
+    at(`  END;`);
+  };
+  const valuesFor = (who, row) => ({ ...who, row });
+  at(`-- aivo:rls-isolation:probe`);
+  at(`BEGIN;`);
+  at(`SET LOCAL ROLE ${spec.role};`);
+  at(`SET LOCAL row_security = on;`);
+  at(`DO ${PROBE_TAG}`);
+  at(`DECLARE res jsonb := '{"tables":{}}'::jsonb; n bigint; st text;`);
+  at(`BEGIN`);
+  at(`  res := res || jsonb_build_object('sessionUser', session_user::text, 'currentUser', current_user::text,`);
+  at(`    'rolsuper', (SELECT rolsuper FROM pg_roles WHERE rolname = current_user), 'rolbypassrls', (SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user),`);
+  at(`    'rowSecurity', current_setting('row_security'));`);
+  at(`  PERFORM set_config('app.user_id', '', true);`);
+  for (const t of tables) at(`  res := jsonb_set(res, '{tables,${t.table}}', '{}'::jsonb, true);`);
+  for (const [tag, who] of [["B", B], ["A", A]]) {
+    setTenant(who.tenant);
+    for (const s of spec.fixture.setup) at(`  ${fill(s, valuesFor(who, null))};`);
+    for (const t of tables) {
+      at(`  BEGIN`);
+      at(`    ${fill(t.insert, valuesFor(who, rows[t.table][tag]))};`);
+      put(t.table, `seed${tag}`, "'ok'::text");
+      at(`  EXCEPTION WHEN OTHERS THEN`);
+      put(t.table, `seed${tag}`, "SQLSTATE || ': ' || SQLERRM");
+      at(`  END;`);
+    }
+  }
+  // tenant A's context: B must be out of reach
+  setTenant(A.tenant);
+  for (const t of tables) {
+    const k = keyOf(t);
+    const keyFor = (tag) => sqlLiteral(k.value === "row" ? rows[t.table][tag] : (tag === "A" ? A : B)[k.value]);
+    at(`  BEGIN`);
+    at(`    SELECT count(*) INTO n FROM ${t.table} WHERE ${k.column} = ${keyFor("A")};`);
+    put(t.table, "ownRowVisible", "n");
+    at(`    SELECT count(*) INTO n FROM ${t.table} WHERE ${k.column} = ${keyFor("B")};`);
+    put(t.table, "otherRowVisible", "n");
+    at(`    SELECT count(*) INTO n FROM ${t.table} WHERE tenant_id = ${sqlLiteral(B.tenant)};`);
+    put(t.table, "otherTenantRows", "n");
+    at(`  EXCEPTION WHEN OTHERS THEN`);
+    put(t.table, "readError", "SQLSTATE");
+    at(`  END;`);
+    attempt(t.table, "insertOther", fill(t.insert, valuesFor(B, rows[t.table].attempt)));
+    attempt(t.table, "updateToOther", `UPDATE ${t.table} SET tenant_id = ${sqlLiteral(B.tenant)} WHERE ${k.column} = ${keyFor("A")}`);
+    attempt(t.table, "updateOther", `UPDATE ${t.table} SET tenant_id = tenant_id WHERE ${k.column} = ${keyFor("B")}`);
+    attempt(t.table, "deleteOther", `DELETE FROM ${t.table} WHERE ${k.column} = ${keyFor("B")}`);
+  }
+  // no tenant: nothing at all
+  setTenant("");
+  for (const t of tables) {
+    at(`  BEGIN`);
+    at(`    SELECT count(*) INTO n FROM ${t.table};`);
+    put(t.table, "rowsWithoutTenant", "n");
+    at(`  EXCEPTION WHEN OTHERS THEN`);
+    put(t.table, "readError", "SQLSTATE");
+    at(`  END;`);
+  }
+  at(`  PERFORM set_config('${RESULT_SETTING}', res::text, true);`);
+  at(`END ${PROBE_TAG};`);
+  at(`SELECT current_setting('${RESULT_SETTING}', true);`);
+  at(`ROLLBACK;`);
+  return `${lines.join("\n")}\n`;
+}
+
+const RLS_REFUSED = "42501";
+
+/** Catalog rows + probe result → per-table facts and failures. */
+export function evaluateIsolation(spec, catalogRows, result, { id = "rls-isolation", secrets = [] } = {}) {
+  const failures = [];
+  const fail = (code, message, extra) => failures.push(failure(`rls-isolation.${code}`, `${id}: ${message}`, extra));
+  const catalog = new Map(catalogRows.map(([name, rls, force, ownedByRole, ...rest]) => {
+    const privileges = Object.fromEntries([...DML, ...NOT_DML].map((p, i) => [p, bool(rest[i])]));
+    return [name, { rlsEnabled: bool(rls), rlsForced: bool(force), ownedByRuntimeRole: bool(ownedByRole), privileges, policies: Number(rest[DML.length + NOT_DML.length]) }];
+  }));
+  const role = {
+    sessionUser: result?.sessionUser ?? null,
+    currentUser: result?.currentUser ?? null,
+    rolsuper: result?.rolsuper ?? null,
+    rolbypassrls: result?.rolbypassrls ?? null,
+    rowSecurity: result?.rowSecurity ?? null,
+  };
+  role.mode = result ? (role.sessionUser === spec.role ? "login" : "set-role") : null;
+  if (result) {
+    if (role.currentUser !== spec.role) fail("role-mismatch", `the probe ran as ${role.currentUser}, not ${spec.role}`);
+    if (role.rolsuper !== false) fail("role-superuser", `${spec.role} is a superuser — row security would not apply`);
+    if (role.rolbypassrls !== false) fail("role-bypassrls", `${spec.role} has BYPASSRLS — row security would not apply`);
+    if (role.rowSecurity !== "on") fail("row-security-off", `row_security is ${role.rowSecurity} in the probe session`);
+  }
+  const tables = [];
+  for (const t of spec.tables) {
+    const c = catalog.get(t.table);
+    const r = result?.tables?.[t.table] ?? null;
+    const row = { table: t.table, slice: t.slice, expectedForce: t.force, catalog: c ?? null, probe: r };
+    tables.push(row);
+    if (!c) {
+      fail("table-missing", `${t.table} does not exist`, { table: t.table });
+      continue;
+    }
+    if (!c.rlsEnabled) fail("rls-disabled", `row level security is not enabled on ${t.table}`, { table: t.table });
+    if (c.rlsForced !== t.force) fail("force-mismatch", `${t.table} has FORCE ROW LEVEL SECURITY ${c.rlsForced ? "on" : "off"}; the slice plan expects ${t.force ? "on" : "off"}`, { table: t.table });
+    if (c.ownedByRuntimeRole) fail("runtime-owns-table", `${spec.role} owns ${t.table} — row security without FORCE does not bind its owner`, { table: t.table });
+    const missing = DML.filter((p) => !c.privileges[p]);
+    const extra = NOT_DML.filter((p) => c.privileges[p]);
+    if (missing.length) fail("privileges-missing", `${spec.role} lacks ${missing.join(", ")} on ${t.table}`, { table: t.table });
+    if (extra.length) fail("privileges-not-dml", `${spec.role} holds ${extra.join(", ")} on ${t.table} (DML only; TRUNCATE bypasses row security)`, { table: t.table });
+    if (!result) continue;
+    if (!r) {
+      fail("probe-missing", `the probe returned nothing for ${t.table}`, { table: t.table });
+      continue;
+    }
+    if (r.readError) fail("probe-error", `reading ${t.table} as ${spec.role} failed (SQLSTATE ${sanitize(r.readError, secrets)})`, { table: t.table });
+    for (const tag of ["A", "B"]) {
+      if (r[`seed${tag}`] !== "ok") fail("seed-refused", `${spec.role} could not write tenant ${tag}'s own ${t.table} row in tenant ${tag}'s context (${sanitize(r[`seed${tag}`] ?? "no result", secrets)}) — the isolation proof would be vacuous`, { table: t.table });
+    }
+    if (r.ownRowVisible !== 1) fail("vacuous", `tenant A's own ${t.table} row is not visible in tenant A's context (${r.ownRowVisible ?? "unread"} row(s))`, { table: t.table });
+    if (r.otherRowVisible !== 0 || r.otherTenantRows !== 0) fail("cross-tenant-read", `tenant A's context reads tenant B's ${t.table} rows (${r.otherRowVisible ?? "?"} seeded, ${r.otherTenantRows ?? "?"} in all)`, { table: t.table });
+    if (r.insertOther !== RLS_REFUSED) fail("cross-tenant-insert", `an INSERT carrying tenant B's id into ${t.table} in tenant A's context was ${String(r.insertOther).startsWith("accepted") ? "accepted" : `refused with SQLSTATE ${r.insertOther}, not by row security (${RLS_REFUSED})`}`, { table: t.table });
+    if (r.updateToOther !== RLS_REFUSED) fail("cross-tenant-update", `moving tenant A's ${t.table} row to tenant B was ${String(r.updateToOther).startsWith("accepted") ? `accepted (${String(r.updateToOther).split(":")[1]} row(s))` : `refused with SQLSTATE ${r.updateToOther}, not by row security (${RLS_REFUSED})`}`, { table: t.table });
+    for (const op of ["updateOther", "deleteOther"]) {
+      if (r[op] !== "accepted:0") fail("cross-tenant-write", `${op === "updateOther" ? "UPDATE" : "DELETE"} of tenant B's ${t.table} row in tenant A's context ${String(r[op]).startsWith("accepted") ? `reached ${String(r[op]).split(":")[1]} row(s)` : `failed with SQLSTATE ${r[op]} instead of reaching no row`}`, { table: t.table });
+    }
+    if (r.rowsWithoutTenant !== 0) fail("leak-without-tenant", `${spec.role} reads ${r.rowsWithoutTenant ?? "?"} ${t.table} row(s) with no tenant set`, { table: t.table });
+  }
+  return { role, tables, failures };
+}
+
+/**
+ * The SEC-3 isolation proof for one database: connects with `url` (the
+ * runtime login, or — when none can be created — any login allowed to SET
+ * ROLE to the runtime role), never commits, and returns
+ * { spec, mode, sessionUser, currentUser, tables, failures }.
+ */
+export function runRlsIsolation(specInfo, url, q, { id = "rls-isolation", secrets = [], identities } = {}) {
+  const { spec } = specInfo;
+  const out = { spec: specInfo.path, specSha256: specInfo.sha256, role: spec.role, tables: [], failures: [] };
+  try {
+    const catalogRows = q(url, buildIsolationCatalogSql(spec));
+    const present = new Set(catalogRows.map((r) => r[0]));
+    const probeTables = spec.tables.filter((t) => present.has(t.table));
+    let result = null;
+    if (probeTables.length) {
+      const rows = q(url, buildIsolationProbeSql(spec, identities ?? isolationIdentities(spec), probeTables));
+      const text = rows[rows.length - 1]?.[0];
+      try {
+        result = JSON.parse(text);
+      } catch {
+        throw new Error("the isolation probe returned no result");
+      }
+    }
+    const ev = evaluateIsolation(spec, catalogRows, result, { id, secrets });
+    Object.assign(out, ev.role, { tables: ev.tables.map(summarizeIsolationRow) });
+    out.failures.push(...ev.failures);
+  } catch (err) {
+    out.failures.push(failure("rls-isolation.error", `${id}: the isolation probe failed: ${sanitize(err.message, secrets)}`));
+  }
+  out.verdict = out.failures.length === 0 ? "PASS" : "FAIL";
+  return out;
+}
+
+/** What the attestation records per table: catalog facts and outcomes, never fixture ids or payloads. */
+function summarizeIsolationRow(row) {
+  const r = row.probe;
+  const outcome = (v) => (v === undefined || v === null ? null : String(v).startsWith("accepted") ? v : `sqlstate:${v}`);
+  return {
+    table: row.table,
+    slice: row.slice,
+    expectedForce: row.expectedForce,
+    rlsEnabled: row.catalog?.rlsEnabled ?? null,
+    rlsForced: row.catalog?.rlsForced ?? null,
+    policies: row.catalog?.policies ?? null,
+    privileges: row.catalog?.privileges ?? null,
+    probe: r
+      ? {
+          seeded: r.seedA === "ok" && r.seedB === "ok",
+          ownRowVisible: r.ownRowVisible ?? null,
+          otherRowVisible: r.otherRowVisible ?? null,
+          otherTenantRows: r.otherTenantRows ?? null,
+          insertOther: outcome(r.insertOther),
+          updateToOther: outcome(r.updateToOther),
+          updateOther: outcome(r.updateOther),
+          deleteOther: outcome(r.deleteOther),
+          rowsWithoutTenant: r.rowsWithoutTenant ?? null,
+        }
+      : null,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // execution
 // ---------------------------------------------------------------------------
 
@@ -1077,7 +1403,7 @@ function toolOnPath(tool) {
   return r.status === 0;
 }
 
-export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures }) {
+export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, rlsIsolation = null, verdictFailures }) {
   return {
     schema: ATTESTATION_SCHEMA,
     artifact: ARTIFACT_NAME,
@@ -1090,6 +1416,8 @@ export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluati
     database: prereqs?.database ?? null,
     runtimeRole: prereqs?.runtimeRole ?? null,
     rlsProbe: rlsProbe?.probes ?? null,
+    // SEC-3: tenant isolation of every slice table, proven on the runtime role.
+    rlsIsolation: rlsIsolation ? (({ failures, ...facts }) => facts)(rlsIsolation) : null,
     runner: {
       kind: svc.runner,
       version: prereqs?.runnerVersion ?? null,
@@ -1152,13 +1480,27 @@ export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurren
   let run = null;
   let parsed = null;
   let rlsProbe = null;
+  let rlsIsolation = null;
   if (prereqs.failures.length === 0 && subjectFailures.every((f) => f.code !== "subject.git-unavailable")) {
     ({ run, parsed } = deps.execute(svc, prereqs, rawDir, concurrency));
     if (svc.runtimeRole) rlsProbe = runRlsProbe(svc, env[svc.databaseEnv], env[svc.runtimeRole.env], deps.psql, prereqs.secrets);
+    if (svc.runtimeRole?.isolation) rlsIsolation = certifyIsolation(svc, env[svc.runtimeRole.env], deps, prereqs.secrets);
   }
   const evaluation = evaluateService(svc, { drift, prereqFailures: prereqs.failures, subjectFailures, run, parsed, secrets: prereqs.secrets });
-  const verdictFailures = [...evaluation.failures, ...(rlsProbe?.failures ?? [])];
-  return buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures });
+  const verdictFailures = [...evaluation.failures, ...(rlsProbe?.failures ?? []), ...(rlsIsolation?.failures ?? [])];
+  return buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, rlsIsolation, verdictFailures });
+}
+
+/** The isolation proof a manifest service names (runtimeRole.isolation), over its runtime login. */
+export function certifyIsolation(svc, url, deps, secrets = []) {
+  let specInfo;
+  try {
+    specInfo = (deps.loadIsolationSpec ?? ((p) => loadIsolationSpec(p, deps.repoRoot)))(svc.runtimeRole.isolation);
+  } catch (err) {
+    const f = failure("rls-isolation.spec-invalid", `${svc.id}: cannot load the isolation spec ${svc.runtimeRole.isolation}: ${sanitize(err.message, secrets)}`);
+    return { spec: svc.runtimeRole.isolation, verdict: "FAIL", tables: [], failures: [f] };
+  }
+  return runRlsIsolation(specInfo, url, deps.psql, { id: svc.id, secrets, identities: deps.isolationIdentities?.(specInfo.spec) });
 }
 
 // ---------------------------------------------------------------------------
@@ -1469,6 +1811,40 @@ export function main(argv, env = process.env) {
     }
   }
 
+  if (cmd === "rls-isolation") {
+    // The SEC-3 isolation proof on its own (no suites): over the runtime login
+    // when its URL is set, else over the service's database login with SET
+    // ROLE to the runtime role. Writes nothing that survives: one transaction,
+    // rolled back.
+    const svc = serviceConfig(manifest, String(args.service));
+    const specPath = typeof args.spec === "string" ? args.spec : svc.runtimeRole?.isolation;
+    if (!specPath) {
+      console.error(`::error::${svc.id} names no isolation spec (manifest runtimeRole.isolation) — pass --spec <file>`);
+      return 2;
+    }
+    const url = (svc.runtimeRole && env[svc.runtimeRole.env]) || env[svc.databaseEnv];
+    if (!url) {
+      console.error(`::error::rls-isolation needs ${svc.runtimeRole ? `${svc.runtimeRole.env} or ` : ""}${svc.databaseEnv}`);
+      return 2;
+    }
+    let secrets = [];
+    try {
+      const t = pgTarget(url);
+      secrets = [secretFor(t.password, [t.user, t.database, svc.runtimeRole?.role])].filter(Boolean);
+    } catch (err) {
+      console.error(`::error::rls-isolation: not a usable postgres URL (${sanitize(err.message)})`);
+      return 2;
+    }
+    const res = certifyIsolation({ ...svc, runtimeRole: { ...(svc.runtimeRole ?? {}), isolation: specPath } }, url, { repoRoot: REPO_ROOT, psql }, secrets);
+    if (typeof args.out === "string") writeJson(args.out, res);
+    for (const f of res.failures) console.error(`::error title=db-certification rls-isolation (${f.code})::${f.message}`);
+    console.log(
+      `[db-certification] rls-isolation ${svc.id}: ${res.verdict} — ${res.tables.length} table(s) from ${res.spec}` +
+        `${res.currentUser ? ` as ${res.currentUser} (${res.mode}${res.mode === "set-role" ? ` from ${res.sessionUser}` : ""})` : ""}, ${res.failures.length} failure(s)`,
+    );
+    return res.verdict === "PASS" ? 0 : 1;
+  }
+
   if (cmd === "run") {
     const svc = serviceConfig(manifest, String(args.service));
     const outDir = typeof args.out === "string" ? args.out : null;
@@ -1531,7 +1907,7 @@ export function main(argv, env = process.env) {
     return 0;
   }
 
-  console.error("usage: db-certification.mjs <discover|check-manifest|migrate|provision-runtime-role|run|combine|verify> [options]");
+  console.error("usage: db-certification.mjs <discover|check-manifest|migrate|provision-runtime-role|rls-isolation|run|combine|verify> [options]");
   return 2;
 }
 

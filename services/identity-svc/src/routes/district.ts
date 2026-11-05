@@ -51,6 +51,7 @@ import {
   INVITE_EMAIL_EVENT,
 } from "../lib/staff-invite-operations.js";
 import { districtOperationActors, idempotencyKeyFrom, replayWithFlag } from "../lib/district-operations.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 import {
   loadReleaseTarget,
   parseReleaseBody,
@@ -270,6 +271,29 @@ export const PLATFORM_GOVERNED_OVERRIDE_KEYS = [
   "classroomSyncNotifications",
   "classroomSyncCalendars",
 ] as const;
+
+// SEC-4: keys with their own dedicated, two-person write path. The
+// district's approval of sensitive whole-learner (P8 health & SEL) content
+// changes ONLY through /api/district/whole-learner/policy — a step-up AND a
+// second district admin's approval, both audited with the value
+// (routes/district-whole-learner-policy.ts).
+export const DEDICATED_ROUTE_OVERRIDE_KEYS = ["wholeLearnerSensitiveContent"] as const;
+
+/** Every key the generic settings PUT refuses to change and carries through from the store. */
+export const GOVERNED_OVERRIDE_KEYS = [...PLATFORM_GOVERNED_OVERRIDE_KEYS, ...DEDICATED_ROUTE_OVERRIDE_KEYS] as const;
+
+function governedKeyDetail(keys: readonly string[]): string {
+  const wholeLearner = keys.some((k) => (DEDICATED_ROUTE_OVERRIDE_KEYS as readonly string[]).includes(k));
+  const classroom = keys.some((k) => (PLATFORM_GOVERNED_OVERRIDE_KEYS as readonly string[]).includes(k));
+  const parts: string[] = [];
+  if (classroom) parts.push("Classroom sync enablement is set by AIVO operators.");
+  if (wholeLearner) {
+    parts.push(
+      "Sensitive whole-learner content is changed only through /api/district/whole-learner/policy (step-up and a second district admin).",
+    );
+  }
+  return parts.join(" ");
+}
 
 function sameOverrideValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
@@ -1773,6 +1797,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       return reply.status(409).send({ error: op.conflict.message, code: "already_deactivated" });
     }
     if (op.replayed) return reply.status(op.status).send(replayWithFlag(op.body));
+    await notifyWebSessionsRevoked(id, "deactivated");
 
     await logActivity(
       db,
@@ -2189,6 +2214,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const tid = req.tenantId;
       const body = req.body as any;
       const updates: any = { updatedAt: new Date() };
+      // The plain (non-SQL) feature overrides for a first insert: no stored
+      // row means no governed key can be carried through.
+      let insertFeatureOverrides: Record<string, unknown> | undefined;
       if (body.notificationPrefs !== undefined) updates.notificationPrefs = body.notificationPrefs;
       // SSO config writes MUST go through `/api/district/sso` so the IdP cert
       // and SP private key are encrypted via @aivo/sso. Reject ssoConfig
@@ -2246,22 +2274,25 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .where(eq(districtSettings.tenantId, tid))
           .limit(1);
         const prior = (stored?.featureOverrides || {}) as Record<string, unknown>;
-        const changed = PLATFORM_GOVERNED_OVERRIDE_KEYS.filter(
+        const changed = GOVERNED_OVERRIDE_KEYS.filter(
           (key) => Object.prototype.hasOwnProperty.call(incoming, key) && !sameOverrideValue(incoming[key], prior[key]),
         );
         if (changed.length > 0) {
           return reply.status(403).send({
             error: "platform_governed_flag",
             keys: changed,
-            detail: "Classroom sync enablement is set by AIVO operators.",
+            detail: governedKeyDetail(changed),
           });
         }
         const next: Record<string, unknown> = { ...incoming };
-        for (const key of PLATFORM_GOVERNED_OVERRIDE_KEYS) {
-          if (Object.prototype.hasOwnProperty.call(prior, key)) next[key] = prior[key];
-          else delete next[key];
-        }
-        updates.featureOverrides = next;
+        for (const key of GOVERNED_OVERRIDE_KEYS) delete next[key];
+        // The governed keys are carried through from the row AS STORED AT
+        // WRITE TIME, inside the UPDATE itself — never from the value read
+        // above — so a settings save racing a dedicated-route write (an
+        // approval, a revocation, an operator flag change) can never put a
+        // stale governed value back.
+        updates.featureOverrides = sql`${JSON.stringify(next)}::jsonb || COALESCE((SELECT jsonb_object_agg(e.key, e.value) FROM jsonb_each(COALESCE(${districtSettings.featureOverrides}, '{}'::jsonb)) AS e(key, value) WHERE e.key = ANY(${sql.raw(`ARRAY[${GOVERNED_OVERRIDE_KEYS.map((k) => `'${k}'`).join(",")}]::text[]`)})), '{}'::jsonb)`;
+        insertFeatureOverrides = next;
       }
       // Wave C (G5): recommendation-approval delegation. Strictly-shaped:
       // exactly the two boolean switches, normalized so a truthy string can
@@ -2301,9 +2332,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           .where(eq(districtSettings.tenantId, tid))
           .returning();
       } else {
+        const values = { tenantId: tid, ...updates };
+        if (insertFeatureOverrides !== undefined) values.featureOverrides = insertFeatureOverrides;
         [result] = await db
           .insert(districtSettings)
-          .values({ tenantId: tid, ...updates })
+          .values(values)
           .returning();
       }
       await logActivity(

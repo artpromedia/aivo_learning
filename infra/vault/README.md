@@ -2,10 +2,20 @@
 
 The single source of truth for **where every AIVO runtime credential lives in
 Vault**. Every ExternalSecret `remoteRef` in
-`infra/helm/aivo-service/values-{staging,production}.yaml` and
-`infra/k8s/external-secrets/overlays/*` resolves against this layout; the
-seeding script `scripts/ops/vault-seed-paths.sh` scaffolds it; the terraform
-roots in `infra/terraform` write the machine-generated documents.
+`infra/helm/aivo-service/values-{staging,production}.yaml`, the per-service
+`infra/helm/aivo-service/values-{staging,production}-<service>.yaml` files and
+`infra/k8s/external-secrets/{staging,production}` resolves against this
+layout; the seeding script `scripts/ops/vault-seed-paths.sh` scaffolds it; the
+terraform roots in `infra/terraform` write the machine-generated documents.
+
+**Scoping (SEC-2, red team 2026-11-04).** A Helm service reads only the fields
+its code uses: the shared values file lists what every service reads
+(`externalSecrets.sharedData`), each service's own values file lists the rest,
+and `scripts/ci/check-secret-scoping.mjs` fails CI when a service would receive
+a field it never references, when a referenced field is not delivered, when
+`JWT_PRIVATE_KEY` reaches anything but identity-svc, or when a `remoteRef`
+names a field this table does not document. Helm pods no longer mount the
+whole-document `aivo-common-env` Secret.
 
 ## Mounts
 
@@ -38,6 +48,19 @@ are relative to the mount, e.g. `aivo-prod/billing`.
 | `storage/dgov` | `DGOV_EXPORT_S3_ACCESS_KEY_ID`, `DGOV_EXPORT_S3_SECRET_ACCESS_KEY` | DGOV-002 | **terraform** |
 | `storage/app-shared` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | STORE-009/005 (creds), AI-020 evidence upload | **terraform** |
 | `storage/backup` | `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY` | STORE-006/007 | **terraform** |
+| `service-keys/<service>` | `SERVICE_SIGNING_KEY`, `SERVICE_SIGNING_KEY_PENDING`, `SERVICE_PUBLIC_KEY` | SEC-2 | vault-seed-paths.sh (one Ed25519 pair per service in `SERVICE_KEY_SERVICES`, never regenerated while present). Two phases: seeding writes the public half, the private half as `SERVICE_SIGNING_KEY_PENDING` and an EMPTY `SERVICE_SIGNING_KEY` (the service's ExternalSecret resolves, the service does not sign yet); `--activate-service-keys` moves the pending key into `SERVICE_SIGNING_KEY` only after every receiver runs with `SERVICE_PUBLIC_KEYS_JSON` (a receiver refuses a signed token it cannot verify). `SERVICE_SIGNING_KEY` reaches only that service; `SERVICE_PUBLIC_KEY` is public — docs/security/secret-rotation-2026-11.md §4 |
+
+Fields a service's own ExternalSecret names but the operator may not have
+supplied are seeded as EMPTY strings (`operator-or-empty`) so the sync never
+stalls: `SENDGRID_API_KEY`, `SENDGRID_WEBHOOK_PUBLIC_KEY`, `SCHOOLOGY_*`, and
+(SEC-2) `GEOCODIO_API_KEY` (identity-svc) and `GEMINI_API_KEY` (ai-svc). The
+identity document also carries fields seeded outside the table above:
+`SURFACE_COOKIE_SECRET`, `CLERK_ISSUER`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`,
+`CLERK_METHOD_CAPABILITIES` (vault-seed-paths.sh and
+`.github/workflows/seed-clerk-vault.yml`); internal-auth carries the
+staging-only `FIXTURE_AUTH_TOKEN`; integration carries `LTI_PRIVATE_KEY`,
+`LTI_TARGET_ORIGIN_ALLOWLIST` and `SCHOOLOGY_CLIENT_ID/SECRET`; comms carries
+`SENDGRID_API_KEY` and `SENDGRID_WEBHOOK_PUBLIC_KEY`.
 
 Non-secret configuration (CORS_ORIGINS, WEBAUTHN_*, FROM_EMAIL routing,
 Stripe price IDs, Apple StoreKit identifiers, bucket names/endpoints/regions,

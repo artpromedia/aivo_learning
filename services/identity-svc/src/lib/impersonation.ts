@@ -14,6 +14,8 @@
  * the verified actor context from their own (non-impersonation) token.
  */
 
+import { CUSTOMER_PLANE_AUDIENCE } from "@aivo/security/audience";
+
 export type AdminRole = "platform_admin" | "district_admin" | "school_admin";
 export type AnyRole = AdminRole | "teacher" | "parent" | "learner" | "service";
 
@@ -248,6 +250,11 @@ export interface ImpersonationClaims {
   imp_writes_ok: boolean;
   imp_reason: string;
   imp_sid: string;
+  /**
+   * Audience (red team 2026-11-04, SEC-2): the subject is a customer-plane
+   * user, so the token carries the customer plane audience.
+   */
+  aud: string;
   email?: string;
   name?: string;
 }
@@ -289,6 +296,7 @@ export function buildImpersonationClaims(input: BuildClaimsInput): Impersonation
     imp_writes_ok: input.allowWrites,
     imp_reason: input.reason,
     imp_sid: input.sessionId,
+    aud: CUSTOMER_PLANE_AUDIENCE,
     email: input.subjectEmail,
     name: input.subjectName,
   };

@@ -18,3 +18,13 @@ labels:
 patches:
   - target: { kind: Deployment, name: web-platform-admin }
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
+  # Staging is not production: /api/ready treats an unset AIVO_DEPLOY_ENV as
+  # production and then requires Cloudflare Access enforcement (S5).
+  - target: { kind: ConfigMap, name: web-platform-admin-config }
+    patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: web-platform-admin-config
+      data:
+        AIVO_DEPLOY_ENV: "staging"

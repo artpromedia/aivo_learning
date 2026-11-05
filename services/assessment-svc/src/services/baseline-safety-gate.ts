@@ -2,9 +2,12 @@
  * Sprint 4 — orchestrates the safety gate that sits between
  * ai-svc's generated baseline questions and the parent UI.
  *
- * Pipeline (best-effort, fail-open):
+ * Pipeline (fail closed for the learner — SEC-3, red team 2026-11-04):
  *
  *   1. Run @aivo/responsible-ai-svc /evaluate on every AI question.
+ *      Guardrails are ON unless AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS is
+ *      explicitly off; an UNREACHABLE evaluator (null verdict) withholds
+ *      the item exactly like a block verdict — it used to ship unchecked.
  *   2. Partition into (allowed, blocked) by `recommendedAction`.
  *   3. For every blocked slot, draw a replacement from the Sprint 3
  *      fallback bank for the same subject (skipping ids that are
@@ -29,6 +32,7 @@ import {
 import {
   evaluateBaselineBatch,
   responsibleAiEnabled,
+  unavailableVerdict,
   type ResponsibleAiVerdict,
 } from "./responsible-ai-client.js";
 
@@ -105,7 +109,8 @@ export async function applySafetyGate(input: ApplySafetyGateInput): Promise<Appl
     return { questions, audits: [], hadReplacements: false, evaluatorSilent: true };
   }
 
-  // Evaluator off / unreachable → ship as-is, log nothing.
+  // Evaluator explicitly switched off (operator kill-switch) → ship as-is,
+  // log nothing. An unset flag is guardrails ON (SEC-3).
   if (!responsibleAiEnabled()) {
     return { questions, audits: [], hadReplacements: false, evaluatorSilent: true };
   }
@@ -120,15 +125,12 @@ export async function applySafetyGate(input: ApplySafetyGateInput): Promise<Appl
     policyMode,
   });
 
-  // Did every verdict come back null? That means the evaluator is
-  // disabled or unreachable across the batch — treat as silent: ship
-  // every AI item as-is and skip auditing (there is no signal to
-  // record). Sprint 4 contract: silent evaluator MUST NOT generate
-  // noise audit rows that would dilute the block-rate dashboard.
+  // Did every verdict come back null? The evaluator is unreachable
+  // across the batch. SEC-3: that is never a pass — every AI item is
+  // withheld below (RESPONSIBLE_AI_UNAVAILABLE) and replaced with a
+  // pre-vetted bank item; `evaluatorSilent` tells the caller no verdict
+  // was obtained (safetyEvaluated: false).
   const evaluatorSilent = verdicts.every((v) => v === null);
-  if (evaluatorSilent) {
-    return { questions, audits: [], hadReplacements: false, evaluatorSilent: true };
-  }
 
   // Build a pool of fallback questions per subject; only generated on
   // demand to avoid the cost when nothing was blocked. The pool is
@@ -160,13 +162,15 @@ export async function applySafetyGate(input: ApplySafetyGateInput): Promise<Appl
 
   for (let i = 0; i < questions.length; i += 1) {
     const q = questions[i];
-    const verdict = verdicts[i];
+    // Fail closed: an unreachable evaluator withholds the item.
+    const verdict = verdicts[i] ?? unavailableVerdict();
     const subj = typeof q.subject === "string" ? q.subject : "?";
     const qid = typeof q.id === "string" ? q.id : `idx-${i}`;
 
-    // Allow when the evaluator didn't speak, allowed it, or only asked
-    // for a non-block action (revise / escalate — logged, not swapped).
-    const shouldBlock = policyMode === "block" && verdict?.recommendedAction === "block";
+    // Allow when the evaluator allowed it or only asked for a non-block
+    // action (revise / escalate — logged, not swapped). A missing verdict
+    // is a block (see above), so an outage never ships unchecked items.
+    const shouldBlock = policyMode === "block" && verdict.recommendedAction === "block";
 
     if (!shouldBlock) {
       out.push(q);
@@ -174,11 +178,11 @@ export async function applySafetyGate(input: ApplySafetyGateInput): Promise<Appl
         questionId: qid,
         subject: subj,
         source: "ai",
-        recommendedAction: verdict?.recommendedAction ?? "allow",
-        severity: verdict?.severity ?? "none",
+        recommendedAction: verdict.recommendedAction,
+        severity: verdict.severity,
         shipped: "yes",
-        violationCodes: verdict?.violations?.map((v) => v.code) ?? [],
-        violationMessages: verdict?.violations?.map((v) => v.message) ?? [],
+        violationCodes: verdict.violations?.map((v) => v.code) ?? [],
+        violationMessages: verdict.violations?.map((v) => v.message) ?? [],
       });
       continue;
     }

@@ -40,6 +40,7 @@
  *   503 the ledger could not be read (never a grant)
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { consents, learners, withTenantContext } from "@aivo/db";
 import { isUuid } from "../auth.js";
 import { errorResponse, passthroughObject } from "./schemas.js";
@@ -83,12 +84,8 @@ function internalKeyAccepted(headerValue: unknown): boolean {
   const expectedKey =
     process.env.INTERNAL_SERVICE_KEY ||
     (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
-  return (
-    typeof headerValue === "string" &&
-    headerValue.length > 0 &&
-    !!expectedKey &&
-    headerValue === expectedKey
-  );
+  // Constant time; refused in AIVO_SERVICE_AUTH_MODE=enforce (SEC-2).
+  return matchesLegacyInternalSecret(headerValue, expectedKey);
 }
 
 const asDate = (v: unknown): Date | null => (v == null ? null : new Date(v as string | Date));

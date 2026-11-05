@@ -22,6 +22,7 @@ import { ALLOWED_HOSTS, CF_ACCESS } from "@/lib/env";
 import { isHostAllowed } from "@/lib/host";
 import { isAllowedPath, isHealthPath } from "@/lib/routes";
 import { verifyCfAccess, CF_ACCESS_HEADER } from "@/lib/cf-access";
+import { CF_ACCESS_EMAIL_HEADER, csrfVerdict, stripEdgeIdentityHeaders } from "@/lib/security/request-gate";
 
 // Strict CSP for an internal app: no third-party script/connect origins, no
 // framing, no object embedding. 'unsafe-inline' for script/style is the
@@ -65,6 +66,10 @@ function notFound(): NextResponse {
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
+  // Edge identity headers are set ONLY below, from a verified Access
+  // assertion (red team 4 Nov 2026, S5). Drop any the client sent, on every
+  // path, before any route can read them.
+  const requestHeaders = stripEdgeIdentityHeaders(req.headers);
 
   // 0. Health probes originate INSIDE the cluster (kubelet readiness/liveness,
   // in-cluster smoke) with a pod-IP / cluster-DNS Host that is deliberately NOT
@@ -72,7 +77,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // from host + route + CF-Access enforcement so the probe reaches the health
   // route (which returns only a non-sensitive status marker). Without this the
   // readiness probe 404s at host validation and the pod never becomes Ready.
-  if (isHealthPath(pathname)) return withSecurityHeaders(NextResponse.next());
+  if (isHealthPath(pathname)) return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
 
   const host = req.headers.get("host");
 
@@ -81,6 +86,15 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
 
   // 2. Route isolation — only the platform surface is permitted on this host.
   if (!isAllowedPath(pathname)) return notFound();
+
+  // 2b. CSRF: unsafe methods must come from this console's own origin.
+  const csrf = csrfVerdict(req.method, req.headers, ALLOWED_HOSTS);
+  if (!csrf.ok) {
+    console.warn(JSON.stringify({ level: "warn", msg: "csrf_refused", reason: csrf.reason, method: req.method, path: pathname }));
+    return withSecurityHeaders(
+      NextResponse.json({ error: "csrf_refused" }, { status: 403, headers: { "cache-control": "no-store" } }),
+    );
+  }
 
   // 3. Cloudflare Access enforcement (edge identity) — exempt health probes.
   if (CF_ACCESS.enforce && !isHealthPath(pathname)) {
@@ -91,12 +105,11 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
       return notFound();
     }
     // Forward the verified edge identity to downstream handlers (read-only hint).
-    const requestHeaders = new Headers(req.headers);
-    if (result.identity.email) requestHeaders.set("x-aivo-cf-access-email", result.identity.email);
+    if (result.identity.email) requestHeaders.set(CF_ACCESS_EMAIL_HEADER, result.identity.email);
     return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
-  return withSecurityHeaders(NextResponse.next());
+  return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
 }
 
 /** Apply to everything except Next internals + static assets. */

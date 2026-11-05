@@ -13,7 +13,8 @@
  */
 import { NextResponse } from "next/server";
 import { serviceBaseUrl } from "@/lib/services/registry";
-import { getSession, writeSession } from "@/lib/auth/session";
+import { resolveSession, writeImpersonatorRestore, writeSession } from "@/lib/auth/session";
+import { impersonationEndsAt } from "@/lib/auth/session-policy";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import type { Role } from "@/lib/contracts/types";
@@ -51,8 +52,8 @@ export async function POST(req: Request) {
   const base = serviceBaseUrl("identity");
   if (!base) return err("IDENTITY_UNCONFIGURED", "IDENTITY_SVC_URL not set", 503);
 
-  const session = await getSession();
-  if (!session) return err("UNAUTHENTICATED", "Sign in required", 401);
+  const { session, meta: adminMeta } = await resolveSession();
+  if (!session || !adminMeta) return err("UNAUTHENTICATED", "Sign in required", 401);
   if (!session.accessToken) {
     return err("REAL_LOGIN_REQUIRED", "Impersonation requires a live identity-svc session", 401);
   }
@@ -122,9 +123,24 @@ export async function POST(req: Request) {
   }
 
   const claims = decodeClaims(body.token);
+  // The impersonation's hard end (red team 4 Nov 2026, S1): imp_exp, bounded
+  // by the token's own exp. The subject cookie and its sealed envelope end
+  // there, so nothing can outlive the grant identity-svc issued.
+  const impEndsAt = impersonationEndsAt(body.token);
+  if (impEndsAt == null || impEndsAt <= Math.floor(Date.now() / 1000)) {
+    await auditAdminAction("Blocked", { code: "IMPERSONATION_TOKEN_INVALID", httpStatus: res.status });
+    return err("IMPERSONATION_TOKEN_INVALID", "Identity service returned an unusable impersonation token", 502);
+  }
   const subjectPermissions = Array.isArray((claims as { permissions?: unknown }).permissions)
     ? ((claims as { permissions: unknown[] }).permissions).filter((p): p is string => typeof p === "string")
     : undefined;
+  // The admin's own session survives in the restore cookie, with the admin's
+  // lifetime, so expiry or stop puts it back unchanged.
+  await writeImpersonatorRestore(session, adminMeta, {
+    impEndsAt,
+    impSessionId: body.session?.id,
+    subjectUserId: String(claims.sub ?? subjectUserId),
+  });
   await writeSession({
     userId: String(claims.sub ?? subjectUserId),
     role: mapRole(claims.role),
@@ -133,20 +149,21 @@ export async function POST(req: Request) {
     // An explicitly EMPTY subject bag is preserved: `[]` means "no
     // permissions" under the canonical policy, never "fall back to the role".
     ...(subjectPermissions != null ? { permissions: subjectPermissions } : {}),
+    // Identity only: the admin's token and permissions live in the restore
+    // cookie written above. Carrying a second access token here pushed the
+    // sealed cookie past the browser's 4 KB limit once tokens carry `aud`.
     impersonator: {
       userId: session.userId,
       role: session.role,
-      accessToken: session.accessToken,
       tenantId: session.tenantId,
-      ...(session.permissions != null ? { permissions: session.permissions } : {}),
     },
     impSessionId: body.session?.id,
-  });
+  }, { expiresAtMost: impEndsAt });
 
   await auditAdminAction("OK", { impSessionId: body.session?.id ?? "", subjectRole: mapRole(claims.role) });
 
   return NextResponse.json({
     status: "success",
-    data: { subjectName: (claims.name as string) || (claims.email as string) || subjectUserId, endsAt: body.session?.endsAt ?? "" },
+    data: { subjectName: (claims.name as string) || (claims.email as string) || subjectUserId, endsAt: new Date(impEndsAt * 1000).toISOString() },
   });
 }

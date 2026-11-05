@@ -34,6 +34,7 @@ import {
   speechBuddySessionsByIdEndSchema,
   getSpeechBuddySessionsByIdStreamSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 interface ChildJWT {
   sub: string;
@@ -108,7 +109,7 @@ async function requireChildAuth(
     return undefined;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7))) as unknown as ChildJWT;
+    const payload = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as unknown as ChildJWT;
     req.user = payload;
     return payload;
   } catch {
@@ -353,7 +354,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
       }
       let user: ChildJWT;
       try {
-        user = (await verifyJWT(token)) as unknown as ChildJWT;
+        user = (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as unknown as ChildJWT;
       } catch {
         send({ type: "error", error: "unauthorized" });
         conn.socket.close(4401, "unauthorized");

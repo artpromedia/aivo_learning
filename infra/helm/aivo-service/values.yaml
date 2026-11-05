@@ -209,16 +209,23 @@ externalSecrets:
   secretStoreRef:
     kind: ClusterSecretStore
     name: k8s-secret-store
+  # SEC-2 split (templates/externalsecret.yaml concatenates the lists):
+  # sharedData — values-<env>.yaml only: secrets EVERY service reads.
+  sharedData: []
+  # data — values-<env>-<service>.yaml: secrets THIS service's code reads.
   data: []
   #  - secretKey: DATABASE_URL
   #    remoteRef:
   #      key: aivo/database-url
-  # secretKeys from the fleet-wide `data` list that THIS release must not
-  # receive (per-service values file; merged, so `data` stays shared). Every
-  # name must exist in `data` or the render fails.
+  # dataFrom — values-<env>-<service>.yaml: `- extract: {key: <vault doc>}` of
+  # a document this service owns (every field read by it), for fields that may
+  # not exist in Vault yet. check-secret-scoping.mjs judges every field.
+  dataFrom: []
+  # secretKeys this release must NOT receive (map-merged). Every name must
+  # exist in sharedData/data/extraData or the render fails.
   excludeKeys: []
-  # Credentials only THIS release receives (per-service values file). A
-  # secretKey that is also in `data` fails the render.
+  # Compatibility alias of `data` (per-service values file). A secretKey listed
+  # twice across the lists fails the render.
   extraData: []
 
 # Agent certification scorecard mount (ai-svc / tutor-svc only).
@@ -319,6 +326,28 @@ networkPolicy:
     # ONE out-of-cluster Postgres host (private IPv4, rendered as <ip>/32 on
     # TCP 5432). The only ipBlock forbidIpBlockEgress admits; empty = none.
     externalDatabaseHost: ""
+  # ── Named allowances (SEC-2) ────────────────────────────────────────────
+  # Environment FACTS live once, in values-<env>.yaml, and are inert until a
+  # release sets enabled: true; each service's values-<env>-<service>.yaml
+  # only names which ones it uses. Unknown names fail the render.
+  #
+  # peerSets.<name>: a list of NetworkPolicyPeer (who may connect IN).
+  peerSets: {}
+  # egressSets.<name>: a list of NetworkPolicyEgressRule (where pods may go).
+  egressSets: {}
+  # allowFrom: ingress on service.targetPort from the named peerSets and from
+  # the pods of the named workloads in this namespace (label
+  # app.kubernetes.io/name: <workload>).
+  allowFrom:
+    peerSets: []
+    workloads: []
+  # allowTo: egress to the named egressSets and to the named workloads in this
+  # namespace on allowTo.workloadPort (every fleet service and the web BFF
+  # listen on 3000).
+  allowTo:
+    egressSets: []
+    workloads: []
+    workloadPort: 3000
   # `helm test` live allow/deny probe (templates/tests/test-networkpolicy-conformance.yaml).
   # The pod runs the release image with `command`; `podLabels` may add the
   # label of an ALLOWED CLIENT so the allowed-ingress direction is provable —

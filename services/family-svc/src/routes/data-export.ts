@@ -27,6 +27,7 @@ import {
 } from "@aivo/db";
 import { eq } from "drizzle-orm";
 import { getDataExportByLearnerIdSchema } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export async function registerDataExportRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -35,7 +36,7 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
     "/api/family/data-export/:learnerId",
     { schema: getDataExportByLearnerIdSchema },
     async (req, reply) => {
-      const auth = await verifyJWT(req.headers.authorization?.replace("Bearer ", "") || "");
+      const auth = await verifyJWT(req.headers.authorization?.replace("Bearer ", "") || "", { audience: BEARER_AUDIENCE });
       if (!auth) return reply.status(401).send({ error: "Unauthorized" });
 
       const { learnerId } = req.params as any;

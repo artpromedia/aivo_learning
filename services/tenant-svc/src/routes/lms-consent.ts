@@ -25,6 +25,8 @@ import {
   dpaAcceptances,
   STUDENT_DATA_CONSENT_BASES,
   tenantStudentDataConsent,
+  tenantVerificationRefusal,
+  tenantVerificationStatus,
   users,
 } from "@aivo/db";
 import { UUID_RE } from "../lib/internal-service-auth.js";
@@ -103,6 +105,12 @@ export function registerLmsConsentRoutes(app: FastifyInstance, db: any): void {
     const caller = resolveCaller(req, reply, WRITE_ROLES);
     if (!caller) return reply;
     if (!db) return reply.status(503).send({ error: "database_unavailable" });
+    // SEC-4: a self-registered district awaiting AIVO's verification cannot
+    // act as the school consent authority, so it cannot record a basis.
+    const verification = await tenantVerificationStatus(db, caller.tenantId);
+    if (verification !== "verified") {
+      return reply.status(403).send(tenantVerificationRefusal(verification));
+    }
     const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
     if (typeof body.basis !== "string" || !(STUDENT_DATA_CONSENT_BASES as readonly string[]).includes(body.basis)) {
       return reply.status(400).send({ error: "invalid_request", field: "basis" });

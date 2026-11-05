@@ -24,6 +24,7 @@
  */
 import { createHash, createPrivateKey, createPublicKey, randomUUID } from "node:crypto";
 import * as jose from "jose";
+import { PLATFORM_PLANE_AUDIENCE } from "@aivo/security/audience";
 import type { PlatformSession } from "@/lib/auth/claims";
 import { HUMAN_DELEGATION_HEADER } from "@/lib/platform-api/model-program-operations";
 
@@ -107,6 +108,9 @@ export async function mintPlatformServiceToken(session: PlatformSession): Promis
     // assurance context from the identity-issued token this session holds.
     token_use: "access",
     ...sessionContextClaims(session.accessToken),
+    // Platform-plane audience (red team 4 Nov 2026, SEC-2): only the services
+    // the console calls accept it; set last so nothing above can override it.
+    aud: PLATFORM_PLANE_AUDIENCE,
   };
   // Platform admins have no tenantId; only include it when present (e.g. an
   // operator scoped to a tenant for a specific impersonation/support session).

@@ -93,7 +93,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       count: ${{ steps.matrix.outputs.count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
@@ -163,16 +163,16 @@ jobs:
           fi
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ steps.sha.outputs.sha }}
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -194,7 +194,7 @@ jobs:
         id: upload_scorecard
         if: steps.live_eval.outcome == 'success'
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           # PRE-IMAGE artifact: a behavioral signal for reviewers. The release
           # path ignores it entirely — the authoritative certificate is the
@@ -206,7 +206,7 @@ jobs:
 
       - name: Retry pre-image scorecard upload
         if: ${{ !cancelled() && steps.upload_scorecard.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: agent-eval-preimage-scorecard
           path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
@@ -218,7 +218,7 @@ jobs:
         id: upload_diagnostics
         if: always() && steps.live_eval.outcome == 'failure'
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: agent-eval-diagnostics
           path: |
@@ -229,7 +229,7 @@ jobs:
 
       - name: Retry evaluation diagnostics upload
         if: ${{ !cancelled() && steps.upload_diagnostics.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: agent-eval-diagnostics
           path: |
@@ -294,7 +294,7 @@ jobs:
           fi
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ steps.sha.outputs.sha }}
           persist-credentials: false # no git operations after checkout
@@ -303,7 +303,7 @@ jobs:
       # post-image property (agent-certification.yml binds the sealed scorecard
       # to the pushed digests) and deploy MOUNTS it via Helm agentScorecard.* —
       # baking one in would let a stale verdict ride along with a rebuilt image.
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Log in to GHCR
         id: ghcr-login
@@ -313,7 +313,7 @@ jobs:
         # jobs, minutes after 10 sibling logins succeeded — GHCR intermediary
         # flap, not a permissions change). The retry step below is the gate.
         continue-on-error: true
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.repository_owner }}
@@ -344,7 +344,7 @@ jobs:
 
       - name: Docker metadata (immutable sha-<commit> tag)
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}
           # ONLY the immutable artifact tag. Never latest/main/stable/rolling.
@@ -376,7 +376,7 @@ jobs:
 
       - name: Build + push (SBOM + provenance attestations)
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         # GHCR's secondary rate limiter intermittently 403s a push (or the
         # login) under matrix bursts; continue-on-error + the retry step below
         # give it one backoff'd second chance before the leg fails for real.
@@ -403,7 +403,7 @@ jobs:
       - name: Build + push (retry after backoff)
         id: build-retry
         if: steps.build.outcome == 'failure'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: ${{ matrix.component.dockerfile }}
@@ -478,7 +478,7 @@ jobs:
       - name: Upload Trivy SARIF
         if: ${{ !cancelled() }}
         continue-on-error: true
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@9418214df1f2c4b8128c770156c409013b07d6b9 # v3.39.3
         with:
           sarif_file: trivy-${{ matrix.component.name }}.sarif
           category: trivy-image-${{ matrix.component.name }}
@@ -508,7 +508,7 @@ jobs:
       - name: Upload digest artifact
         id: upload_digest
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: digest-${{ matrix.component.name }}
           path: release/digests/${{ matrix.component.name }}.json
@@ -517,7 +517,7 @@ jobs:
 
       - name: Retry digest artifact upload
         if: ${{ !cancelled() && steps.upload_digest.outcome == 'failure' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: digest-${{ matrix.component.name }}
           path: release/digests/${{ matrix.component.name }}.json
@@ -552,13 +552,13 @@ jobs:
       # Explicit names (not a pattern): a missing digest artifact fails the
       # download action itself — certification can never start without both.
       - name: Download the ai-svc digest artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: digest-ai-svc
           path: release/digests-cert
 
       - name: Download the tutor-svc digest artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: digest-tutor-svc
           path: release/digests-cert
@@ -808,17 +808,17 @@ jobs:
           sha="${INPUT_SHA:-${GITHUB_SHA}}"
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ steps.sha.outputs.sha }}
           persist-credentials: false # no git operations after checkout
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
       - name: Download all per-component digest artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: digest-*
           path: release/digests-raw
@@ -827,7 +827,7 @@ jobs:
       # Sealed by the certify job in THIS run (agent-certification.yml uploads
       # it). Contains agent-eval-scorecard.json + agent-eval-evidence-manifest.json.
       - name: Download sealed certification scorecard (same run)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: agent-certification-scorecard
           path: release/certification
@@ -925,7 +925,7 @@ jobs:
             --evidence-manifest release/certification/agent-eval-evidence-manifest.json
 
       - name: Upload release manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-manifest
           path: release/release-manifest.json

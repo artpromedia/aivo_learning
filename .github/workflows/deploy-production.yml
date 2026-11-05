@@ -156,10 +156,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
       - name: Read back + verify main-branch governance (fail closed; explicit waiver only)
@@ -212,7 +212,7 @@ jobs:
     steps:
       - name: Resolve target commit SHA
         id: resolve-sha
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           INPUT_SHA: ${{ inputs.git_sha }}
         with:
@@ -235,7 +235,7 @@ jobs:
             }
 
       - name: Log in to GHCR
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.repository_owner }}
@@ -359,12 +359,12 @@ jobs:
     steps:
       # The verifier recomputes corpus/scenario/orchestrator hashes from the
       # working tree, so the checkout MUST be the promoted commit.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.verify-promotion.outputs.sha }}
           persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
@@ -441,7 +441,7 @@ jobs:
             --git-sha "${SHA}"
 
       - name: Upload verified scorecard (same-run, for the Secret publish)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: verified-certification-scorecard
           path: release/certification/agent-eval-scorecard.json
@@ -489,12 +489,12 @@ jobs:
             echo "  evidence and is NOT a store-submittable release."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: ${{ inputs.require_mobile }}
         with:
           persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: ${{ inputs.require_mobile }}
         with:
           node-version-file: ".nvmrc"
@@ -678,7 +678,7 @@ jobs:
       contents: read
       actions: read # gh run download of the seed workflow's capability manifest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
       - name: Gate self-test (pure logic)
@@ -811,12 +811,12 @@ jobs:
       verdict_sha256: ${{ steps.verdict.outputs.verdict_sha256 }}
       scope: ${{ steps.verdict.outputs.scope }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
 
       - name: Check out the candidate's DB-certification manifest (data only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.verify-promotion.outputs.sha }}
           path: candidate
@@ -825,7 +825,7 @@ jobs:
             scripts/ci/db-certification-manifest.json
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
@@ -833,7 +833,7 @@ jobs:
         run: node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs scripts/ci/__tests__/production-mutation-graph.test.mjs
 
       - name: Download the verified release manifest (same run)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: release-manifest
           path: release
@@ -881,7 +881,7 @@ jobs:
 
       - name: Upload the pre-mutation verdict (always — a HOLD verdict is evidence too)
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: candidate-evidence-pre-mutation
           path: candidate-evidence/
@@ -949,16 +949,16 @@ jobs:
     steps:
       # Checkout FIRST (it cleans the workspace) so the shared kubeconfig
       # helper is available, then download the scorecard artifact on top.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # kubectl only — no git operations after checkout
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
       - name: Download this run's pre-mutation verdict
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: candidate-evidence-pre-mutation
           path: pre-mutation
@@ -978,7 +978,7 @@ jobs:
             --enforce-max-age
 
       - name: Download verified scorecard
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: verified-certification-scorecard
           path: certification
@@ -1055,7 +1055,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Verify served marketing artifact matches the intended release
@@ -1079,16 +1079,16 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
       - name: Download the release manifest built for this commit
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: release-manifest
           path: release
@@ -1134,7 +1134,7 @@ jobs:
           fi
 
       - name: Re-upload verified manifest for the deploy job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-manifest
           path: release/release-manifest.json
@@ -1190,12 +1190,12 @@ jobs:
             echo "  the backup-restore-verify CronJob must publish a passing receipt before the next promotion."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: ${{ inputs.require_restore_drill }}
         with:
           persist-credentials: false # kubectl get only — no git operations after checkout
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: ${{ inputs.require_restore_drill }}
         with:
           node-version-file: ".nvmrc"
@@ -1206,7 +1206,7 @@ jobs:
 
       - name: Download the verified release manifest
         if: ${{ inputs.require_restore_drill }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: release-manifest
           path: release
@@ -1270,7 +1270,7 @@ jobs:
       # this job's conclusion, without holding the production key.
       - name: Publish the verified restore-drill receipt (P11 certificate evidence)
         if: ${{ inputs.require_restore_drill }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: restore-drill-receipt
           path: restore-drill/
@@ -1360,10 +1360,10 @@ jobs:
       PLATFORM_GATE_DISTRICT_PASSWORD: ${{ secrets.PRODUCTION_PLATFORM_GATE_DISTRICT_PASSWORD }}
       GATE_WAIVER: ${{ vars.PLATFORM_LOGIN_GATE_WAIVER }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
       - name: Operator password + MFA + session gate (public production host)
@@ -1421,12 +1421,12 @@ jobs:
       verdict_sha256: ${{ steps.verdict.outputs.verdict_sha256 }}
       scope: ${{ steps.verdict.outputs.scope }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
 
       - name: Check out the candidate's DB-certification manifest (data only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.verify-promotion.outputs.sha }}
           path: candidate
@@ -1435,18 +1435,18 @@ jobs:
             scripts/ci/db-certification-manifest.json
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
       - name: Download the verified release manifest (same run)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: release-manifest
           path: release
 
       - name: Download this run's pre-mutation verdict
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: candidate-evidence-pre-mutation
           path: pre-mutation
@@ -1495,7 +1495,7 @@ jobs:
 
       - name: Upload the post-rollout verdict (always — a HOLD verdict is evidence too)
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: candidate-evidence-post-rollout
           path: candidate-evidence/
@@ -1517,7 +1517,7 @@ jobs:
       deployments: write
     steps:
       - name: Record GitHub deployment marker
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           # env-indirected: job outputs are read via process.env, never expanded
           # into the script source (template-injection hardening).

@@ -350,7 +350,7 @@ test("partial reruns download plan and app artifacts from their producer attempt
   const appDownloads = [];
   for (const [jobName, job] of Object.entries(WORKFLOW.jobs)) {
     for (const step of job.steps ?? []) {
-      if (step.uses !== "actions/download-artifact@v4") continue;
+      if (!/^actions\/download-artifact@[0-9a-f]{40}$/.test(String(step.uses ?? ""))) continue;
       const artifact = [step.with?.name, step.with?.pattern].find((value) =>
         typeof value === "string" &&
         (value.startsWith("e2e-test-plan-") || value.startsWith("android-app-") || value.startsWith("ios-app-")),

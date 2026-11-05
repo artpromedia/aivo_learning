@@ -42,6 +42,12 @@ export function computeAuditHash(prevHash: string, payload: unknown): string {
   return createHash("sha256").update(prevHash).update("\x00").update(canonical(payload)).digest("hex");
 }
 
+/**
+ * The audit chain for events with no tenant of their own, such as a
+ * service-to-service session revocation (identity-svc names only the user).
+ */
+export const PLATFORM_AUDIT_TENANT = "platform";
+
 export interface AuditInput {
   tenantId: string;
   actorId?: string;

@@ -66,6 +66,7 @@ import {
   type Denominators,
   type PeriodRow,
 } from "../lib/service-cost/types.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const log = createLogger("billing-svc:service-cost");
 const PREFIX = "/api/billing/admin/service-cost";
@@ -98,7 +99,7 @@ async function requireFinance(req: FastifyRequest, reply: FastifyReply, permissi
   }
   let payload: Actor;
   try {
-    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as Actor;
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as Actor;
   } catch {
     fail(reply, 401, "UNAUTHENTICATED", "invalid token");
     return null;

@@ -93,8 +93,15 @@ function extractBearer(req: FastifyRequest): string | null {
  * Safe by construction: a real single-role caller sends its own role and
  * always passes; only a client claiming a role its token doesn't grant is
  * rejected. Skips OPTIONS / health / docs probes.
+ *
+ * `opts.audience` (SEC-2) is the service's bearer audiences
+ * (`bearerAudiences("<service>")`), passed through to `verifyJWT` so a token
+ * minted for another audience is treated like an invalid token here too.
  */
-export function registerActiveRoleHook(app: FastifyInstance): void {
+export function registerActiveRoleHook(
+  app: FastifyInstance,
+  opts: { audience?: string | readonly string[] } = {},
+): void {
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const headerValue = req.headers[ACTIVE_ROLE_HEADER];
     if (headerValue === undefined || headerValue === null || headerValue === "") {
@@ -117,7 +124,7 @@ export function registerActiveRoleHook(app: FastifyInstance): void {
 
     let payload: { sub?: string; role?: string; tenantId?: string; availableRoles?: string[] };
     try {
-      payload = await verifyJWT(token);
+      payload = await verifyJWT(token, opts.audience ? { audience: opts.audience } : {});
     } catch {
       return; // invalid token — the route's own auth will reject it
     }

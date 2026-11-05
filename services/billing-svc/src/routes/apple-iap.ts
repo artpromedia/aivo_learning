@@ -78,6 +78,7 @@ import {
   subscriptionStateTransitions,
   lifecycleTransitions,
 } from "../lib/metrics.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const log = createLogger("billing-svc.apple-iap");
 
@@ -99,7 +100,7 @@ export async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
   }
   let user: JWTPayload;
   try {
-    user = await verifyJWT(auth.slice(7));
+    user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

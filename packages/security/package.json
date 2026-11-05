@@ -14,6 +14,10 @@
       "types": "./dist/roles.d.ts",
       "import": "./dist/roles.js"
     },
+    "./audience": {
+      "types": "./dist/audience.d.ts",
+      "import": "./dist/audience.js"
+    },
     "./platform": {
       "types": "./dist/platform.d.ts",
       "import": "./dist/platform.js"
@@ -29,6 +33,18 @@
     "./outbound-url": {
       "types": "./dist/outbound-url.d.ts",
       "import": "./dist/outbound-url.js"
+    },
+    "./deploy-env": {
+      "types": "./dist/deploy-env.d.ts",
+      "import": "./dist/deploy-env.js"
+    },
+    "./service-token": {
+      "types": "./dist/service-token.d.ts",
+      "import": "./dist/service-token.js"
+    },
+    "./internal-service-token": {
+      "types": "./dist/internal-service-token.d.ts",
+      "import": "./dist/internal-service-token.js"
     }
   },
   "scripts": {

@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import { DEFAULT_PUBLIC_PATHS, registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
+import { corsPluginOptions } from "@aivo/security";
 import { createDb } from "@aivo/db";
 import { registerReportRoutes } from "./routes/reports.js";
 import { registerRoleExportRoutes, ROLE_EXPORT_DOWNLOAD_PATH } from "./routes/role-exports.js";
@@ -32,7 +33,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const app = Fastify({ logger: false });
   registerObservabilityPlugin(app, "reports-svc");
   registerOtelPlugin(app, "reports-svc");
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev. It used to be
+  // `origin: true` with credentials, which let any site make credentialed
+  // calls (red team 2026-11-04, SEC-2).
+  await app.register(cors, corsPluginOptions());
   registerEnterpriseHealth(app, "reports-svc");
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, {

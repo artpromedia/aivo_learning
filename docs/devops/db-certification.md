@@ -115,8 +115,25 @@ database contract. The manifest names it under `otherDbContractSuites`
    per-file workers → OCR tools), and a tree that survives fails the leg.
    It evaluates every case, and probes RLS on the runtime role after the run
    (zero rows without a tenant context, exactly one tenant's rows with it).
+   Where the service's `runtimeRole` names `isolation`
+   (`packages/db/rls/runtime-role-slices.json`; family-svc and iep-svc), it
+   then runs the SEC-3 tenant isolation proof on the runtime login, in one
+   transaction it always rolls back. For every slice table it requires the
+   following, failing with an `rls-isolation.*` code otherwise. In tenant A's
+   context, tenant B's row is invisible. An INSERT, or an UPDATE that moves a
+   row to tenant B, carrying B's id is refused by row security
+   (`42501`; any other refusal fails). An UPDATE or DELETE of B's row reaches
+   no row. With no tenant set, the table reads as empty. The catalog must
+   show RLS on, FORCE as the spec pins it, `app_runtime` owning nothing, and
+   DML only. The plan and the per-table FORCE schedule are in
+   `docs/security/rls-runtime-role-plan.md`. To run the proof alone, with no
+   suites:
+   `node scripts/ci/db-certification.mjs rls-isolation --service family-svc [--out <file>]`.
+   It uses the runtime URL, or SET ROLE from `DATABASE_URL` when no runtime
+   login exists.
 5. Writes a sanitized attestation (tested SHA, schema revision + journal path
-   and digest, manifest digest, runtime-role facts, RLS probe counts, every
+   and digest, manifest digest, runtime-role facts, RLS probe counts, the
+   isolation proof's per-table facts and outcomes, every
    case id/name/outcome, the other-contract suites it did NOT certify; no
    connection strings, passwords, tokens, e-mail addresses or test payloads)
    and uploads it as `db-certification-<service id>`. A password that is also

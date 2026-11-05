@@ -22,18 +22,21 @@
  *     request that merely CLAIMS an identity through x-aivo-user,
  *     x-fixture-auth or x-forwarded-for) is counted by socket address,
  *     exactly as before: the coarse unauthenticated abuse control stays.
- * `trustProxy` stays off: forwarded-for headers cannot mint new buckets.
+ * `trustProxy` honours only TRUSTED_PROXY_CIDRS (SEC-2; unset → trust none):
+ * a forwarded-for header from anywhere else cannot mint new buckets.
  * Route-level limits (`config.rateLimit`) still apply on top.
  *
- * Replicas: the store is the plugin's in-memory LocalStore, one per process.
- * With the HPA's 1–3 staging replicas (values-staging.yaml) a principal's
- * ceiling is 120/min per replica its requests land on, up to 360/min. That
- * is an abuse control, not a quota; a shared store is a separate change.
+ * Replicas (SEC-2): with REDIS_URL set the counter lives in Redis and is
+ * shared by every replica, namespaced `rl:family-svc:`; on a Redis error it
+ * fails closed to a per-replica window (never a 500, never unlimited).
+ * Without REDIS_URL it is the plugin's in-memory LocalStore, one per process.
  */
 import type { FastifyRequest } from "fastify";
 import type { RateLimitPluginOptions } from "@fastify/rate-limit";
 import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { resilientRedisStore, type RateLimitRedisClient } from "@aivo/rate-limit/fastify";
 import { extractToken } from "../auth.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 export const RATE_LIMIT_MAX = 120;
 export const RATE_LIMIT_WINDOW = "1 minute";
@@ -44,7 +47,7 @@ type Verify = (token: string) => Promise<JWTPayload>;
  * The accounting key for one request. Identity is taken ONLY from a verified
  * access token; no header can choose a bucket.
  */
-export async function rateLimitKey(request: FastifyRequest, verify: Verify = (t) => verifyJWT(t)): Promise<string> {
+export async function rateLimitKey(request: FastifyRequest, verify: Verify = (t) => verifyJWT(t, { audience: BEARER_AUDIENCE })): Promise<string> {
   const token = extractToken(request);
   if (token) {
     try {
@@ -60,10 +63,17 @@ export async function rateLimitKey(request: FastifyRequest, verify: Verify = (t)
 }
 
 /** The options src/index.ts registers @fastify/rate-limit with (tests register the same). */
-export function familyRateLimitOptions(verify?: Verify): RateLimitPluginOptions {
+export function familyRateLimitOptions(
+  verify?: Verify,
+  redis?: RateLimitRedisClient,
+  onDegraded?: (err: unknown) => void,
+): RateLimitPluginOptions {
   return {
     max: RATE_LIMIT_MAX,
     timeWindow: RATE_LIMIT_WINDOW,
     keyGenerator: (request) => rateLimitKey(request, verify),
+    ...(redis
+      ? { store: resilientRedisStore(redis, "rl:family-svc:", onDegraded) as unknown as RateLimitPluginOptions["store"] }
+      : {}),
   };
 }

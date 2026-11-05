@@ -28,7 +28,8 @@
         "probeTables": [
           "learners",
           "users"
-        ]
+        ],
+        "isolation": "packages/db/rls/runtime-role-slices.json"
       },
       "concurrency": 3,
       "runnerEnv": {
@@ -439,7 +440,7 @@
         },
         {
           "file": "test/teacher-enroll.test.ts",
-          "minCases": 1
+          "minCases": 2
         },
         {
           "file": "test/teacher-gradebook.test.ts",
@@ -516,6 +517,10 @@
         {
           "file": "test/tutor-consent-verify.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "test/sec4-whole-learner-consent.test.ts",
+          "minCases": 4
         }
       ]
     },
@@ -541,7 +546,8 @@
           "sped_goal_observations",
           "sped_consents",
           "sped_outbox"
-        ]
+        ],
+        "isolation": "packages/db/rls/runtime-role-slices.json"
       },
       "fileParallelism": false,
       "timeoutMinutes": 25,
@@ -1302,6 +1308,10 @@
         {
           "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/sec4-whole-learner-parent-consent.test.ts",
+          "minCases": 5
         }
       ]
     },

@@ -17,10 +17,14 @@ Security properties enforced here (the reason this module exists):
 - ``exp`` is always required and enforced — expired tokens are rejected.
 - ``iss`` is always required and must equal ``JWT_ISSUER`` (default
   ``aivo:identity-svc`` — the value ``@aivo/security`` signs with).
-- ``aud`` is enforced **only** when ``JWT_AUDIENCE`` is configured. Platform
-  access tokens do not currently set an audience, so requiring one by
-  default would reject every legitimate token; making it opt-in keeps us
-  forward-compatible without breaking today's callers.
+- ``aud`` (red team 2026-11-04, SEC-2): identity-svc stamps the list of
+  service audiences on access tokens and this service requires its own,
+  ``aivo:curriculum-svc`` (:mod:`curriculum_svc.token_audience`). A token
+  whose ``aud`` is present and does not include it is refused; a token
+  without ``aud`` is accepted while ``AIVO_JWT_AUDIENCE_MODE`` is ``accept``
+  (the default) and refused under ``enforce``. When ``JWT_AUDIENCE`` is
+  configured, PyJWT enforces exactly that audience instead (strict: a token
+  without ``aud`` is refused).
 
 The module never falls back to an unverified decode. A missing public key
 raises :class:`JWTConfigError` (a configuration fault) rather than quietly
@@ -32,6 +36,8 @@ import os
 from dataclasses import dataclass
 
 import jwt as pyjwt
+
+from curriculum_svc.token_audience import check_audience
 
 DEFAULT_ISSUER = "aivo:identity-svc"
 
@@ -88,6 +94,8 @@ def verify(token: str) -> VerifiedClaims:
                 "verify_aud": audience is not None,
             },
         )
+        if audience is None:
+            check_audience(payload)
     except (pyjwt.PyJWTError, ValueError, TypeError) as exc:
         raise JWTVerificationError(str(exc)) from exc
 

@@ -46,6 +46,18 @@ path: …` note; the registry of all of them lives in the runbook.
 All seed scripts read `DATABASE_URL` and are safe to run against a freshly
 migrated database. Each is idempotent (re-running is a no-op once seeded).
 
+**Demo seeds are local-only (SEC-3).** `db:seed`, `db:seed:demo`,
+`db:seed:district`, `db:seed:enterprise` and `db:seed:cert` refuse to run
+unless `NODE_ENV` or `AIVO_DEPLOY_ENV` is explicitly `development` or `test`
+and no deployment variable names production, staging, preview or live
+(`src/demo-seed-guard.ts`). Their admin, district and QA passwords and the
+step-up TOTP secret are generated per run and printed; set
+`AIVO_DEMO_ADMIN_PASSWORD`, `AIVO_DEMO_PASSWORD`, `AIVO_QA_PASSWORD` or
+`AIVO_DEMO_TOTP_SECRET` to pin one locally. Two values stay fixed because
+local tooling signs in with them: the demo family password (`db:seed:demo`;
+`scripts/dev-stack.sh`, `scripts/e2e-smoke.sh`) and `CERT_PASSWORD`
+(`db:seed:cert`; `e2e/fullstack/launcher.ts`).
+
 | Command | Produces |
 |---|---|
 | `db:seed` | Minimal base: one platform admin. |
@@ -75,7 +87,8 @@ Creates:
 - a **failed email event** (dead-lettered row in `email_outbox`)
 - **curriculum mappings at every granularity** — country default, state, city, ZIP, district, school (`curriculum_jurisdictions`)
 
-Seed users share the documented QA password (`AivoQa!2026`, stored as a sha256
-hash to match the legacy demo seeds); real authentication goes through
+Seed users share one QA password, generated per run and printed by the seed
+(`AIVO_QA_PASSWORD` pins it; stored as a sha256 hash to match the legacy demo
+seeds); real authentication goes through
 identity-svc. The seed bails early if its sentinel curriculum jurisdiction
 (`qa-us-default`) already exists, so it never double-seeds.

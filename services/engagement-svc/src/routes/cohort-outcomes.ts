@@ -24,6 +24,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { learners, lessonSessions } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export const COHORT_OUTCOMES_CONTRACT = "engagement-cohort-outcomes.v1" as const;
 
@@ -62,7 +63,7 @@ export function registerCohortOutcomeRoutes(app: FastifyInstance, db: any): void
       }
       let claims: Record<string, unknown>;
       try {
-        claims = (await verifyJWT(header.slice(7))) as Record<string, unknown>;
+        claims = (await verifyJWT(header.slice(7), { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
       } catch {
         return reply.code(401).send({ error: "Invalid token" });
       }

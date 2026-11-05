@@ -1,9 +1,9 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
-import { corsPluginOptions } from "@aivo/security";
+import { corsPluginOptions, trustedProxySetting } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
-import swagger from "@fastify/swagger";
-import swaggerUI from "@fastify/swagger-ui";
+import { closeRateLimitRedisOnShutdown, createRateLimitRedis } from "@aivo/rate-limit/fastify";
+import { tutorRateLimitOptions } from "./lib/rate-limit-options.js";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
@@ -37,6 +37,7 @@ import { registerRaiGateway } from "./lib/rai-gateway.js";
 import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from "./lib/outbox-drain.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 import { assertTutorBootEnv } from "./boot-env.js";
+import { registerTutorApiDocs } from "./lib/api-docs.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
@@ -59,7 +60,13 @@ export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   // 25 MB body limit (default is 1 MB): homework uploads carry a base64-encoded
   // photo of a worksheet, which routinely exceeds 1 MB → otherwise 413.
-  const app = Fastify({ logger: false, bodyLimit: 26_214_400 });
+  const app = Fastify({
+    logger: false,
+    bodyLimit: 26_214_400,
+    // SEC-2: X-Forwarded-For is honoured only from TRUSTED_PROXY_CIDRS
+    // (unset → trust none), so a client cannot pick its own request.ip.
+    trustProxy: trustedProxySetting("TUTOR_TRUSTED_PROXY_CIDRS"),
+  });
 
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "tutor-svc");
@@ -69,29 +76,23 @@ export async function buildApp() {
   // wildcard/localhost/non-TLS entries), reflect only in dev.
   await app.register(cors, corsPluginOptions());
 
-  // Global rate limit: 120 req / minute per IP. Defends every route
-  // (including the new EF partner endpoints) against amplification by
-  // an authenticated caller. Individual routes still apply tighter
+  // Global rate limit: 120 req / minute per verified principal (client IP
+  // when unauthenticated). Defends every AI route (including the EF partner
+  // endpoints) against amplification. Redis-backed and shared by every
+  // replica when REDIS_URL is set. Individual routes still apply tighter
   // caps via their per-subject token buckets.
-  await app.register(rateLimit, {
-    max: 120,
-    timeWindow: "1 minute",
-  });
+  const rateLimitRedis = createRateLimitRedis();
+  closeRateLimitRedisOnShutdown(app, rateLimitRedis);
+  await app.register(
+    rateLimit,
+    tutorRateLimitOptions(rateLimitRedis, undefined, (err) =>
+      logger.warn("rate_limit.store_degraded", { err: String(err) }),
+    ) as any,
+  );
 
-  await app.register(swagger, {
-    openapi: {
-      info: { title: "AIVO Tutor Service", version: "1.0.0" },
-      servers: process.env.SWAGGER_SERVER_URL
-        ? [{ url: process.env.SWAGGER_SERVER_URL }]
-        : process.env.NODE_ENV === "production"
-          ? []
-          : [{ url: `http://localhost:${PORT}` }],
-      components: {
-        securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
-      },
-    },
-  });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // OpenAPI + Swagger UI at /docs: development/test only, staging only with
+  // TUTOR_SVC_DOCS_ENABLED=1, never in production (red team 2026-11-04).
+  await registerTutorApiDocs(app, { port: PORT });
 
   // WebSocket support is REQUIRED for the Speech Buddy stream endpoint.
   // We register it eagerly so a missing dependency or registration

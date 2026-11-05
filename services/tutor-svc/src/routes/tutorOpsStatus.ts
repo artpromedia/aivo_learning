@@ -32,6 +32,7 @@ import {
 } from "../agent/agentic-availability.js";
 import { listTutorLifecyclesDetailed } from "../agent/tutor-lifecycle.js";
 import { isServiceCaller } from "../lib/scope.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 async function requireOperatorOrNamedService(
   req: FastifyRequest,
@@ -54,7 +55,7 @@ async function requireOperatorOrNamedService(
   }
   let claims: Record<string, unknown>;
   try {
-    claims = (await verifyJWT(bearer.slice(7))) as Record<string, unknown>;
+    claims = (await verifyJWT(bearer.slice(7), { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return false;

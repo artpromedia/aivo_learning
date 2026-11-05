@@ -74,10 +74,11 @@ podSecurityContext:
   seccompProfile:
     type: RuntimeDefault
 
-# Helm replaces lists: repeat the shared envFrom set.
+# Helm replaces lists: repeat the shared envFrom set. SEC-2: the fleet-wide
+# aivo-common-env Secret is no longer part of it; this release's credentials
+# come only from its own model-serving-svc-external Secret (externalSecrets at
+# the end of this file).
 envFrom:
-  - secretRef:
-      name: aivo-common-env
   - configMapRef:
       name: aivo-svc-urls
 
@@ -127,7 +128,7 @@ env:
   # is not the binding's. The hop token AIVO_MODEL_RUNTIME_<ID>_TOKEN (= the
   # balancer's AIVO_BALANCER_INBOUND_TOKEN) is a SECRET: it is NOT set here —
   # it arrives through the ESO-materialized runtime Secret (externalSecrets
-  # / aivo-common-env), never a values file. The tutor/reasoner pools remain
+  # extraData at the end of this file), never a values file. The tutor/reasoner pools remain
   # under their signed serving ceilings; a URL is reachability, never a stage.
   AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL: "http://aivo-runtime-balancer-tutor.aivo-staging.svc.cluster.local:9090"
   AIVO_MODEL_RUNTIME_AIVO_REASONER_URL: "http://aivo-runtime-balancer-reasoner.aivo-staging.svc.cluster.local:9090"
@@ -143,7 +144,7 @@ env:
   # github-jwks.json — never committed; shape in
   # docs/aivo-model-program/evidence/cc-05/k8s/model-serving-workload-trust.configmap.example.yaml).
   # Both issuers are jwksFile because the NetworkPolicy below leaves the gateway
-  # no internet egress. DATABASE_URL (aivo-common-env) is mandatory in dual/
+  # no internet egress. DATABASE_URL (externalSecrets) is mandatory in dual/
   # identity (PROD-AUTH-SHARED-STATE: replay + kill-switch state in migration 0258).
   MODEL_SERVING_WORKLOAD_TRUST_FILE: /var/run/aivo/workload-trust/trust.json
 
@@ -433,10 +434,23 @@ networkPolicy:
         print(json.dumps(summary, indent=2))
         sys.exit(1 if failures else 0)
 
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets model-serving-svc's code reads — and nothing else
+# (INTERNAL_SERVICE_TOKEN comes from values-staging.yaml sharedData).
+# scripts/ci/check-secret-scoping.mjs derives the set from source; the hop
+# tokens match the AIVO_MODEL_RUNTIME_<ID>_TOKEN name runtime_identity.py builds.
+#
 # The balancer hop tokens (AIVO_MODEL_RUNTIME_<ID>_TOKEN = each balancer's
 # AIVO_BALANCER_INBOUND_TOKEN, infra/runpod/balancer/k8s-dual-model.yaml) go to
 # this release only, from the same Vault path the balancers read.
 externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
+    # internal-auth
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
   extraData:
     - secretKey: AIVO_MODEL_RUNTIME_AIVO_TUTOR_TOKEN
       remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_INBOUND_TOKEN_TUTOR }

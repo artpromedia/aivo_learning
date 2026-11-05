@@ -1,8 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { learners, resolveLearnerAccess, type LearnerRelationship } from "@aivo/db";
 import { emitLessonAudit } from "./audit.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 import { learnersInCallerClasses } from "../services/classroom/authority.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,6 +13,13 @@ import {
   ACTIVE_ROLE_HEADER,
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
+  SIGNED_SERVICE_TOKEN_HEADER,
+  SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+  SERVICE_TOKEN_UNVERIFIABLE_EVENT,
+  isSignedTokenRolloutGap,
+  matchesLegacyInternalSecret,
+  resolveServiceIdentity,
+  serviceAuthMode,
 } from "@aivo/security";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
@@ -22,10 +29,118 @@ if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
   );
 }
 
+/** This service's audience in signed service tokens (`aud: "aivo:learning-svc"`). */
+export const LEARNING_SERVICE_AUDIENCE = "learning-svc";
+
+/** A service principal: transport identity only, never authority over a child. */
+export interface ServicePrincipal {
+  sub: "service";
+  role: "service";
+  /**
+   * The verified tenant claim of a signed service token, or "" (the legacy
+   * shared secret carries no verified tenant; learner gates read the
+   * delegated x-tenant-id themselves and log it as unverified).
+   */
+  tenantId: string;
+  /** Verified caller name (signed token only). */
+  serviceName?: string;
+  /** True only when the caller and tenant come from a verified signed service token. */
+  tenantVerified?: boolean;
+}
+
 declare module "fastify" {
   interface FastifyRequest {
-    auth?: JWTPayload | { sub: string; role: "service"; tenantId: string };
+    auth?: JWTPayload | ServicePrincipal;
   }
+}
+
+export type ServiceCallerResolution =
+  | { kind: "none" }
+  | { kind: "invalid"; reason: string }
+  | {
+      kind: "service";
+      /** Caller name: verified (signed) or the stated x-internal-service (legacy). */
+      serviceName: string | null;
+      /** Tenant scope: the verified claim (signed) or the stated x-tenant-id (legacy). */
+      tenantId: string | null;
+      tenantVerified: boolean;
+    };
+
+function firstHeader(raw: unknown): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+/** A credential header as presented (never trimmed: secrets compare exactly). */
+function credentialHeader(raw: unknown): string | undefined {
+  return typeof raw === "string" && raw.length > 0 ? raw : undefined;
+}
+
+/**
+ * Resolve an internal service caller (SEC-2). A signed service token
+ * (`x-aivo-service-token`) is verified first and is then the ONLY source of
+ * the caller and tenant: an x-tenant-id that disagrees with its claim makes
+ * the request invalid. Without one, the legacy x-service-token is accepted
+ * only in AIVO_SERVICE_AUTH_MODE=accept, compared in constant time, with the
+ * caller-stated headers (unverified). Enforce mode refuses the legacy secret.
+ */
+export function resolveServiceCaller(
+  request: FastifyRequest,
+  options: { expectedLegacyToken?: string; logRolloutGap?: boolean } = {},
+): ServiceCallerResolution {
+  const headers = request.headers as Record<string, unknown>;
+  let rolloutGap: string | null = null;
+  if (credentialHeader(headers[SIGNED_SERVICE_TOKEN_HEADER])) {
+    const resolved = resolveServiceIdentity(headers, { audience: LEARNING_SERVICE_AUDIENCE, legacyFallback: false });
+    if (resolved.kind === "service") {
+      return {
+        kind: "service",
+        serviceName: resolved.identity.serviceName,
+        tenantId: resolved.identity.tenantId ?? null,
+        tenantVerified: true,
+      };
+    }
+    const reason = resolved.kind === "invalid" ? resolved.reason : "service_token_invalid";
+    // Key distribution: this receiver cannot verify the caller's signed token
+    // YET (its key is not in SERVICE_PUBLIC_KEYS_JSON). In accept mode only,
+    // the legacy secret sent alongside decides, exactly as it would alone.
+    if (!isSignedTokenRolloutGap(reason) || serviceAuthMode() !== "accept") return { kind: "invalid", reason };
+    rolloutGap = reason;
+    if (options.logRolloutGap !== false) {
+      request.log?.warn?.(
+        { event: SERVICE_TOKEN_UNVERIFIABLE_EVENT, reason, route: request.url },
+        "signed service token cannot be verified here yet; falling back to the legacy service secret",
+      );
+    }
+  }
+  const presented = credentialHeader(headers["x-service-token"]);
+  if (!presented) return rolloutGap ? { kind: "invalid", reason: rolloutGap } : { kind: "none" };
+  if (serviceAuthMode() === "enforce") return { kind: "invalid", reason: "legacy_service_token_refused" };
+  if (!matchesLegacyInternalSecret(presented, options.expectedLegacyToken ?? expectedInternalServiceToken())) {
+    return { kind: "invalid", reason: "service_token_mismatch" };
+  }
+  return {
+    kind: "service",
+    serviceName: firstHeader(headers["x-internal-service"]) ?? null,
+    tenantId: firstHeader(headers["x-tenant-id"]) ?? null,
+    tenantVerified: false,
+  };
+}
+
+/** Structured warning for a service tenant taken from an unverified header. */
+export function logUnverifiedServiceTenant(
+  request: FastifyRequest,
+  caller: { serviceName: string | null; tenantId: string | null },
+): void {
+  request.log?.warn?.(
+    {
+      event: SERVICE_TENANT_HEADER_UNVERIFIED_EVENT,
+      service: caller.serviceName ?? "unknown",
+      tenantId: caller.tenantId,
+      route: request.url,
+    },
+    "service caller tenant taken from an unverified x-tenant-id header (legacy service secret)",
+  );
 }
 
 /**
@@ -51,6 +166,7 @@ export function expectedInternalServiceToken(): string {
  * keeps local hacking unblocked.
  */
 export function registerAuthHook(app: FastifyInstance): void {
+  // Resolved once at registration, as before: the legacy secret this hook accepts.
   const expectedServiceToken = expectedInternalServiceToken();
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
@@ -105,13 +221,19 @@ export function registerAuthHook(app: FastifyInstance): void {
       return;
     }
 
-    const serviceToken = req.headers["x-service-token"];
-    if (
-      expectedServiceToken &&
-      typeof serviceToken === "string" &&
-      serviceToken === expectedServiceToken
-    ) {
-      req.auth = { sub: "service", role: "service", tenantId: "" };
+    // A verified user bearer won above; its tenant is the JWT claim and no
+    // header can replace it. Otherwise: an internal service caller.
+    const service = resolveServiceCaller(req, { expectedLegacyToken: expectedServiceToken });
+    if (service.kind === "service") {
+      req.auth = service.tenantVerified
+        ? {
+            sub: "service",
+            role: "service",
+            tenantId: service.tenantId ?? "",
+            serviceName: service.serviceName ?? undefined,
+            tenantVerified: true,
+          }
+        : { sub: "service", role: "service", tenantId: "" };
       return;
     }
 
@@ -119,11 +241,16 @@ export function registerAuthHook(app: FastifyInstance): void {
   });
 }
 
+/**
+ * The verified user principal (bearer, else the access_token cookie). The
+ * token must carry learning-svc's audience (BEARER_AUDIENCE) when it carries
+ * one at all; AIVO_JWT_AUDIENCE_MODE=enforce also refuses tokens without one.
+ */
 export async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
   const authHeader = request.headers.authorization;
   if (authHeader?.startsWith("Bearer ")) {
     try {
-      return await verifyJWT(authHeader.slice(7));
+      return await verifyJWT(authHeader.slice(7), { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
@@ -132,7 +259,7 @@ export async function extractAuth(request: FastifyRequest): Promise<JWTPayload |
   const match = cookieHeader.match(/access_token=([^;]+)/);
   if (match) {
     try {
-      return await verifyJWT(match[1]);
+      return await verifyJWT(match[1], { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
@@ -210,29 +337,16 @@ function headerValue(request: FastifyRequest, name: string): string | null {
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
 
-function serviceTokenMatches(presented: string | null): boolean {
-  const expected = expectedInternalServiceToken();
-  if (!expected || !presented) return false;
-  const a = Buffer.from(presented);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-/** The named internal caller, when the request carries a valid service token. */
-function internalServiceName(request: FastifyRequest): string | null {
-  const name = headerValue(request, "x-internal-service");
-  if (!name) return null;
-  return serviceTokenMatches(headerValue(request, "x-service-token")) ? name : null;
-}
-
 /**
  * Relationship-checked learner authorization without sending a reply.
  *
  * Allowed callers (ADR 0011 — same-tenant membership is never a
  * relationship):
- *  - a named internal service (x-internal-service + a matching
- *    x-service-token, compared in constant time). A delegated x-tenant-id,
- *    when present, must be the learner's tenant.
+ *  - a named internal service: a verified signed service token (caller and
+ *    delegated tenant from its claims), or in accept mode x-internal-service
+ *    + a matching x-service-token compared in constant time, whose stated
+ *    x-tenant-id is logged as unverified. A delegated tenant, when present,
+ *    must be the learner's tenant.
  *  - a learner PIN / device session naming this learner (`learnerId` claim or
  *    `sub`), tenant-bound — the shared resolver cannot see that "self".
  *  - any active relationship `resolveLearnerAccess` finds: self, guardian,
@@ -252,8 +366,10 @@ export async function checkLearnerAccess(
   const auth = await extractAuth(request);
 
   if (!auth?.sub) {
-    const service = internalServiceName(request);
-    if (!service) return { ok: false, status: 401 };
+    // The global hook already logged a signed-token rollout gap for this request.
+    const caller = resolveServiceCaller(request, { logRolloutGap: false });
+    if (caller.kind !== "service" || !caller.serviceName) return { ok: false, status: 401 };
+    const service = caller.serviceName;
     let learnerTenantId: string | null = null;
     try {
       const [row] = await db
@@ -265,7 +381,8 @@ export async function checkLearnerAccess(
       learnerTenantId = null;
     }
     if (!learnerTenantId) return { ok: false, status: 404 };
-    const delegatedTenant = headerValue(request, "x-tenant-id");
+    const delegatedTenant = caller.tenantId;
+    if (delegatedTenant && !caller.tenantVerified) logUnverifiedServiceTenant(request, caller);
     if (delegatedTenant && delegatedTenant !== learnerTenantId) {
       request.log?.warn?.(
         { event: "learning.service_learner_access", service, learnerId, decision: "deny", reason: "tenant_scope_mismatch" },

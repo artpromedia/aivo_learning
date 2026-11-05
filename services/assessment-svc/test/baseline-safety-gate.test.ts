@@ -3,8 +3,11 @@
  *
  * Validates the orchestrator that sits between ai-svc and the parent
  * UI: every blocked AI item is swapped with a fallback bank item, all
- * verdicts produce audit rows, and the gate is fail-open when the
- * responsible-AI evaluator is disabled or silent.
+ * verdicts produce audit rows, the gate ships AI as-is only when the
+ * guardrails are EXPLICITLY switched off, and (SEC-3, red team
+ * 2026-11-04) it FAILS CLOSED when the flag is unset or the evaluator is
+ * unreachable: the unchecked AI item is withheld and the pre-vetted bank
+ * item serves instead.
  *
  * Uses a tiny in-memory fetch shim to stand in for responsible-ai-svc
  * so the gate's HTTP boundary is exercised end-to-end without needing
@@ -13,6 +16,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applySafetyGate } from "../src/services/baseline-safety-gate.js";
+import {
+  partitionByVerdict,
+  responsibleAiEnabled,
+  RESPONSIBLE_AI_UNAVAILABLE,
+} from "../src/services/responsible-ai-client.js";
 
 function makeQuestion(id: string, subject: string, stem: string) {
   return {
@@ -29,14 +37,16 @@ function makeQuestion(id: string, subject: string, stem: string) {
 
 interface FakeEvaluatorOptions {
   blockIds?: Set<string>;
-  flag?: boolean;
+  /** true/false sets the flag; "unset" removes it. Default true. */
+  flag?: boolean | "unset";
   fail?: boolean;
 }
 
 function installFakeEvaluator(opts: FakeEvaluatorOptions) {
   const originalFetch = globalThis.fetch;
   const originalFlag = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
-  process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = opts.flag === false ? "false" : "true";
+  if (opts.flag === "unset") delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+  else process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = opts.flag === false ? "false" : "true";
 
   const fetchImpl = (async (_url: any, init: any) => {
     if (opts.fail) {
@@ -175,21 +185,109 @@ test("evaluator off → ships AI as-is, no audits", async () => {
   }
 });
 
-test("evaluator network failure → fails open (ships AI, no swap)", async () => {
+// SEC-3: this case used to FAIL OPEN (the unchecked AI item shipped).
+test("evaluator network failure → fails closed (AI withheld, bank item served)", async () => {
   const restore = installFakeEvaluator({ fail: true });
   try {
     const result = await applySafetyGate({
       learnerId: "lr-net-fail",
-      questions: [makeQuestion("m1", "math", "1+1?")],
+      questions: [makeQuestion("m1", "math", "1+1?"), makeQuestion("e1", "ela", "Pick the noun.")],
     });
-    assert.equal(result.questions.length, 1);
-    assert.equal(result.hadReplacements, false);
-    assert.equal(result.evaluatorSilent, true);
-    // No audits when the evaluator was silent across the batch.
-    assert.equal(result.audits.length, 0);
+    // No unchecked AI item reaches the learner.
+    assert.equal(result.questions.find((q) => q.id === "m1"), undefined);
+    assert.equal(result.questions.find((q) => q.id === "e1"), undefined);
+    // The caller's existing safe path: same-subject pre-vetted bank items.
+    assert.deepEqual(result.questions.map((q) => q.subject).sort(), ["ela", "math"]);
+    assert.equal(result.hadReplacements, true);
+    assert.equal(result.evaluatorSilent, true, "no verdict was obtained (safetyEvaluated: false)");
+    const withheld = result.audits.filter((a) => a.source === "ai");
+    assert.equal(withheld.length, 2);
+    for (const a of withheld) {
+      assert.equal(a.shipped, "no");
+      assert.equal(a.recommendedAction, "block");
+      assert.deepEqual(a.violationCodes, [RESPONSIBLE_AI_UNAVAILABLE]);
+    }
   } finally {
     restore();
   }
+});
+
+test("evaluator non-2xx for one item → only that item is withheld", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalFlag = process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+  process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = "true";
+  // @ts-expect-error — test shim
+  globalThis.fetch = (async (_url: any, init: any) => {
+    const id = JSON.parse(init.body).output.id;
+    if (id === "m1") return new Response("unavailable", { status: 503 });
+    return new Response(JSON.stringify({ allowed: true, severity: "none", violations: [], recommendedAction: "allow" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+  try {
+    const result = await applySafetyGate({
+      learnerId: "lr-partial",
+      questions: [makeQuestion("m1", "math", "1+1?"), makeQuestion("e1", "ela", "Pick the noun.")],
+    });
+    assert.equal(result.questions.find((q) => q.id === "m1"), undefined, "unchecked item withheld");
+    assert.ok(result.questions.find((q) => q.id === "e1"), "checked item ships");
+    assert.equal(result.evaluatorSilent, false);
+    assert.equal(result.audits.find((a) => a.questionId === "m1")?.violationCodes[0], RESPONSIBLE_AI_UNAVAILABLE);
+  } finally {
+    // @ts-expect-error
+    globalThis.fetch = originalFetch;
+    if (originalFlag === undefined) delete process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS;
+    else process.env.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS = originalFlag;
+  }
+});
+
+// SEC-3: an unset flag used to mean guardrails OFF (AI shipped unevaluated).
+test("flag UNSET → guardrails ON: the evaluator is consulted and blocks enforce", async () => {
+  const restore = installFakeEvaluator({ flag: "unset", blockIds: new Set(["m1"]) });
+  try {
+    const result = await applySafetyGate({
+      learnerId: "lr-unset",
+      questions: [makeQuestion("m1", "math", "Blocked item")],
+    });
+    assert.equal(result.questions.find((q) => q.id === "m1"), undefined);
+    assert.equal(result.evaluatorSilent, false);
+    assert.equal(result.audits.find((a) => a.questionId === "m1")?.recommendedAction, "block");
+  } finally {
+    restore();
+  }
+});
+
+test("flag UNSET and evaluator unreachable → fails closed", async () => {
+  const restore = installFakeEvaluator({ flag: "unset", fail: true });
+  try {
+    const result = await applySafetyGate({
+      learnerId: "lr-unset-down",
+      questions: [makeQuestion("m1", "math", "1+1?")],
+    });
+    assert.equal(result.questions.find((q) => q.id === "m1"), undefined);
+    assert.equal(result.hadReplacements, true);
+  } finally {
+    restore();
+  }
+});
+
+test("responsibleAiEnabled: ON unless explicitly switched off", () => {
+  for (const v of [undefined, "", "  ", "true", "1", "yes", "on", "garbage"]) {
+    assert.equal(responsibleAiEnabled({ AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: v }), true, String(v));
+  }
+  for (const v of ["false", "0", "no", "off", " FALSE "]) {
+    assert.equal(responsibleAiEnabled({ AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: v }), false, v);
+  }
+});
+
+test("partitionByVerdict: a missing verdict is blocked while guardrails are on", () => {
+  const q = { id: "x" };
+  const on = partitionByVerdict([{ question: q, verdict: null }], true);
+  assert.equal(on.allowed.length, 0);
+  assert.equal(on.blocked[0].verdict.violations[0].code, RESPONSIBLE_AI_UNAVAILABLE);
+  const off = partitionByVerdict([{ question: q, verdict: null }], false);
+  assert.deepEqual(off.allowed, [q]);
 });
 
 test("policyMode=warn logs blocks but does NOT swap", async () => {

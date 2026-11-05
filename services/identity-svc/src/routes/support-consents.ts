@@ -1,13 +1,18 @@
-import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
-import { hasPlatformCapability, verifyJWT, supportReadRequestAllowed } from "@aivo/security";
+import {
+  hasPlatformCapability,
+  matchesLegacyInternalSecret,
+  verifyJWT,
+  supportReadRequestAllowed,
+} from "@aivo/security";
 import {
   assertSupportActorSession,
   SupportAccessError,
   verifyDurableSupportSession,
 } from "../lib/durable-impersonation.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const resultRows = (value: any): any[] =>
   Array.isArray(value) ? value : value.rows;
@@ -17,10 +22,8 @@ const uuid = (s: unknown): s is string =>
     s,
   );
 function sameSecret(actual: unknown, expected: string) {
-  if (typeof actual !== "string" || !expected) return false;
-  const a = Buffer.from(actual),
-    b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Digest compare (no length leak); refused in AIVO_SERVICE_AUTH_MODE=enforce.
+  return matchesLegacyInternalSecret(actual, expected);
 }
 function encodeSeqCursor(after: number, snapshot: number): string {
   return Buffer.from(JSON.stringify({ a: after, s: snapshot }), "utf8").toString("base64url");
@@ -43,7 +46,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
       return null;
     }
     try {
-      const claims = await verifyJWT(token);
+      const claims = await verifyJWT(token, { audience: BEARER_AUDIENCE });
       if (claims.imp) throw Error("support_cannot_consent");
       const row = resultRows(
         await db.execute(
@@ -173,7 +176,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
     }
     let claims: any;
     try {
-      claims = await verifyJWT(token);
+      claims = await verifyJWT(token, { audience: BEARER_AUDIENCE });
     } catch {
       reply.code(401).send({ error: "authentication_required", code: "authentication_required" });
       return null;

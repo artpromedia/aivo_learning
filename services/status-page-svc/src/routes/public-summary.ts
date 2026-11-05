@@ -21,6 +21,7 @@ import {
   overallStatus,
   type StatusPageRepository,
 } from "../statuspage/repository.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /** The public route's cache window (cache-control max-age). */
 export const PUBLIC_SUMMARY_MAX_AGE_SECONDS = 30;
@@ -117,7 +118,7 @@ async function requirePlatformStaff(req: FastifyRequest, reply: FastifyReply): P
   }
   let claims: Record<string, unknown>;
   try {
-    claims = (await verifyJWT(auth.slice(7).trim())) as Record<string, unknown>;
+    claims = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
   } catch {
     reply.code(401).send({ error: "invalid_token", code: "invalid_token" });
     return false;

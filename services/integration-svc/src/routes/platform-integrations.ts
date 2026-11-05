@@ -35,6 +35,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
 import { decidePlatformCapability, verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export const STALE_AFTER_HOURS = 26;
 const MAX_LIMIT = 200;
@@ -273,7 +274,7 @@ async function requireTenantsRead(req: FastifyRequest, reply: FastifyReply): Pro
   }
   let claims: Record<string, any>;
   try {
-    claims = (await verifyJWT(auth.slice(7).trim())) as Record<string, any>;
+    claims = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as Record<string, any>;
   } catch {
     reply.code(401).send({ error: "invalid_token", code: "invalid_token" });
     return null;

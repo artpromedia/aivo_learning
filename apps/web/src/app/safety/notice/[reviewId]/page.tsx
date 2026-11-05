@@ -59,7 +59,12 @@ function noticePath(reviewId: string): string {
 
 export default async function SafetyNoticePage({ params }: Params) {
   const { reviewId } = await params;
-  const session = await getSession();
+  // h4: a revocation-store outage (Redis down, REDIS_URL missing) must not
+  // turn this urgent page into a sign-in wall. Only this page accepts an
+  // unexpired session whose revocation cannot be checked right now; the
+  // recipient's authority below is still decided on every read, and a
+  // session the store says is revoked is refused.
+  const session = await getSession({ revocationOutage: "allow_unverified" });
   if (!session) redirect(`/signin?returnTo=${encodeURIComponent(noticePath(reviewId))}`);
   // Same tenant rule as the route handlers (core/http.ts resolveTenant, F-13):
   // a production session without a tenant cannot be scoped, so it sees the

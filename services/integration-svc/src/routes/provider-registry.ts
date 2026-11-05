@@ -40,6 +40,7 @@ import {
 import { verifyJWT } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { getInstructionalConnector, instructionalProviders } from "../instructional/registry.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -63,7 +64,7 @@ async function requirePlatformAdmin(req: any, reply: any): Promise<any | null> {
     return null;
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (payload.role !== "PLATFORM_ADMIN") {
       reply.status(403).send({ error: "Platform access required" });
       return null;

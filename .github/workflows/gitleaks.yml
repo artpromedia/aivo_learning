@@ -1,9 +1,16 @@
 name: gitleaks
 
 # Secret scanning on every push/PR. Fails the build if a credential is detected (config: .gitleaks.toml).
+#
+# SEC-3 (red team 2026-11-04): pushes to EVERY branch are scanned again.
+# 4f4b4785 narrowed the push trigger to main, so a secret pushed to a working
+# branch sat unscanned until (and unless) a PR was opened. This is a single
+# ~1-minute job, so it keeps its per-push cost low while the full suite stays
+# PR/main-only. The `scan` check remains required on main
+# (scripts/ci/check-branch-protection.mjs REQUIRED_CHECKS).
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
 
@@ -15,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false # gitleaks runs --no-git on the tree; no git ops
@@ -23,4 +30,14 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
-            detect --no-git --source /repo --no-banner --redact -c /repo/.gitleaks.toml
+            detect --no-git --source /repo --no-banner --redact -c /repo/.gitleaks.toml \
+            --report-format json --report-path /repo/.gitleaks-report.json
+      # The log alone says only "leaks found: N". Name each finding (rule,
+      # file, line) as an annotation; --redact keeps the values out of the
+      # report, and only those three fields are printed.
+      - name: List gitleaks findings (values redacted)
+        if: failure()
+        run: |
+          if [ -s .gitleaks-report.json ]; then
+            jq -r '.[] | (.File | sub("^/repo/"; "")) as $f | "::error file=\($f),line=\(.StartLine),title=gitleaks \(.RuleID)::\(.RuleID) at \($f):\(.StartLine)"' .gitleaks-report.json
+          fi

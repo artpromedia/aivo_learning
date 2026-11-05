@@ -15,6 +15,7 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -49,7 +50,7 @@ export async function authenticateRequest(
   }
   let payload: JWTPayload;
   try {
-    payload = await verifyJWT(token, { impersonationRequest: { method: request.method, path: request.url.split("?")[0], service: "family-svc" } });
+    payload = await verifyJWT(token, { audience: BEARER_AUDIENCE, impersonationRequest: { method: request.method, path: request.url.split("?")[0], service: "family-svc" } });
   } catch (_err: any) {
     reply.code(_err?.statusCode === 503 ? 503 : 401).send({ error: "Invalid token" });
     return null;

@@ -31,6 +31,7 @@ import { eq } from "drizzle-orm";
 import { districtSettings } from "@aivo/db";
 import { createTenantFlagResolver, isValidFlagKey, type TenantFlagResolver, type TenantOverrides } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 /** Retired legacy IEP writer prefixes (method ∈ POST/PUT/PATCH/DELETE). */
 export const RETIRED_IEP_WRITE_PREFIXES: readonly string[] = ["/api/iep/drafts", "/api/iep/amendments"];
@@ -117,7 +118,7 @@ export function registerLegacyIepWriteGate(app: FastifyInstance, db?: unknown): 
     if (!header?.startsWith("Bearer ")) return;
     let tenantId: string | undefined;
     try {
-      const claims = (await verifyJWT(header.slice(7))) as { tenantId?: string };
+      const claims = (await verifyJWT(header.slice(7), { audience: BEARER_AUDIENCE })) as { tenantId?: string };
       tenantId = claims.tenantId;
     } catch {
       return; // the route's own authenticate() answers 401

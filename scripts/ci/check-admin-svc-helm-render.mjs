@@ -17,9 +17,11 @@
  *   1. helm template succeeds (same invocation shape as
  *      scripts/deploy/deploy-from-manifest.sh);
  *   2. envFrom carries configMapRef aivo-enterprise-flags with
- *      optional: false — plus aivo-common-env and aivo-svc-urls, also
- *      non-optional (Helm lists REPLACE, so the per-service file must carry
- *      the full set);
+ *      optional: false — plus aivo-svc-urls and the release's own credential
+ *      Secret admin-svc-external (SEC-2: rendered from the release's
+ *      ExternalSecret; it replaced the fleet-wide aivo-common-env Secret),
+ *      also non-optional (Helm lists REPLACE, so the per-service file must
+ *      carry the full set);
  *   3. the readinessProbe targets /ready (the district-capability gate);
  *   4. the aivo-enterprise-flags ConfigMap sets a VALID, truthy
  *      AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE (the effective flag those
@@ -129,7 +131,10 @@ export function compareOverlays(byEnv) {
 }
 
 export const REQUIRED_REFS = [
-  { name: "aivo-common-env", kind: "secretRef" },
+  // SEC-2: the release's own non-optional credential Secret (chart
+  // templates/externalsecret.yaml target) — it replaced aivo-common-env, which
+  // carried every service's secrets; check-secret-scoping.mjs judges its keys.
+  { name: "admin-svc-external", kind: "secretRef" },
   { name: "aivo-svc-urls", kind: "configMapRef" },
   { name: "aivo-enterprise-flags", kind: "configMapRef" },
 ];

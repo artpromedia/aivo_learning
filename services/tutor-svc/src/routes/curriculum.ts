@@ -10,6 +10,7 @@ import {
   supportReasonFrom,
 } from "../lib/scope.js";
 import { legacyUploadsFallbackEnabled } from "../lib/curriculum-context.js";
+import { resolveServicePrincipal } from "../lib/tenant.js";
 import {
   tutorsCurriculumParsePreviewSchema,
   tutorsCurriculumUploadSchema,
@@ -18,6 +19,7 @@ import {
   getTutorsCurriculumLearnerByLearnerIdActiveSchema,
   deleteTutorsCurriculumByIdSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -106,41 +108,49 @@ if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
 /** Synthetic principal for a trusted service-to-service caller. */
 const SERVICE_ROLE = "SERVICE";
 
-async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
-  // Trusted inter-service caller: a valid shared service token authenticates
-  // the transport. Delegation context (which service, acting in which tenant)
-  // rides the canonical service-call headers and is enforced per learner by
-  // verifyLearnerOwnership — the token alone is not authority over any child.
-  const serviceToken = request.headers["x-service-token"];
-  if (
-    INTERNAL_SERVICE_TOKEN &&
-    typeof serviceToken === "string" &&
-    serviceToken === INTERNAL_SERVICE_TOKEN
-  ) {
-    const tenantHeader = request.headers["x-tenant-id"];
-    return {
-      sub: "service",
-      role: SERVICE_ROLE,
-      tenantId: typeof tenantHeader === "string" ? tenantHeader.trim() : "",
-    } as JWTPayload;
-  }
-
+async function extractUserAuth(request: FastifyRequest): Promise<JWTPayload | null> {
   const authHeader = request.headers.authorization;
   if (!authHeader?.startsWith("Bearer ")) {
     const cookieHeader = request.headers.cookie || "";
     const match = cookieHeader.match(/access_token=([^;]+)/);
     if (!match) return null;
     try {
-      return await verifyJWT(match[1]);
+      return await verifyJWT(match[1], { audience: BEARER_AUDIENCE });
     } catch {
       return null;
     }
   }
   try {
-    return await verifyJWT(authHeader.slice(7));
+    return await verifyJWT(authHeader.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return null;
   }
+}
+
+/** The curriculum routes' principal resolution (exported for tests). */
+export async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
+  // A verified user bearer / cookie wins, exactly as in the global auth hook:
+  // its tenant is the JWT claim and a caller-stated x-tenant-id can never
+  // replace it (SEC-2).
+  const user = await extractUserAuth(request);
+  if (user) return user;
+
+  // Trusted inter-service caller: a signed service token (caller and tenant
+  // from its verified claims) or, in accept mode, the legacy shared token
+  // compared in constant time. Delegation context (which service, acting in
+  // which tenant) is enforced per learner by verifyLearnerOwnership — the
+  // credential alone is not authority over any child. The global hook has
+  // already logged an unverified tenant header for this request.
+  const service = resolveServicePrincipal(request, {
+    expectedLegacyToken: INTERNAL_SERVICE_TOKEN,
+    logUnverifiedTenant: false,
+  });
+  if (service.kind !== "service") return null;
+  return {
+    sub: "service",
+    role: SERVICE_ROLE,
+    tenantId: service.principal.tenantId,
+  } as JWTPayload;
 }
 
 async function verifyLearnerOwnership(

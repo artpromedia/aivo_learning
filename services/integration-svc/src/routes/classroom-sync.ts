@@ -91,6 +91,7 @@ import {
   triggerSyncSchema,
   updatePolicySchema,
 } from "./classroom-sync-schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN"];
 const SCHOOL_ROLES = [...ADMIN_ROLES, "SCHOOL_ADMIN"];
@@ -105,7 +106,7 @@ async function requireRole(req: AnyReq, reply: AnyReply, roles: string[]): Promi
     return null;
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!roles.includes(String(payload.role))) {
       reply.status(403).send({ error: "Insufficient role" });
       return null;

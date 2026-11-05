@@ -12,6 +12,7 @@ import type { ResponseInterpretation } from "./score.js";
  */
 import { z } from "zod";
 import { ATTEMPT_KEY_INVALID_MESSAGE, ATTEMPT_KEY_MAX_LENGTH, isValidAttemptKey } from "./answer-receipt.js";
+import { WHOLE_LEARNER_PLACEHOLDER_CODES } from "./whole-learner/contract.js";
 import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
@@ -222,6 +223,13 @@ export const stepSchema = z.object({
   simplePrompt: z.string().optional(),
   /** Teach-step card title. */
   title: z.string().optional(),
+  /**
+   * SEC-4: set ONLY on the neutral placeholder the server sends in place of
+   * a withheld whole-learner (HAR-* / VIG-*) step. Clients translate the
+   * code; the English `title` / `prompt` on that placeholder are the
+   * deprecated fallback for older clients (removed one release later).
+   */
+  placeholderCode: z.enum(WHOLE_LEARNER_PLACEHOLDER_CODES).optional(),
   visual: visualSchema.optional(),
   /** Teach steps: one idea per chunk; chunked profiles page them one at a time. */
   chunks: z.array(z.string()).optional(),

@@ -13,7 +13,29 @@ import { hashEnrollToken, policyChecksum, PolicyConfig } from "../services/devic
 
 const daysFromNow = (d: number) => new Date(Date.now() + d * 86_400_000);
 
+/**
+ * SEC-3 (red team 2026-11-04): demo data is written only in an EXPLICITLY
+ * local environment — NODE_ENV "development"/"test" (and AIVO_DEPLOY_ENV, if
+ * set, also "development"/"test"). Anything else, including an unset
+ * NODE_ENV, refuses before a single row is written. client.ts shouldSeedDemo
+ * applies the same rule, so this throw is the backstop for direct callers.
+ */
+export function demoSeedAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  const local = new Set(["development", "test"]);
+  const deploy = (env.AIVO_DEPLOY_ENV ?? "").trim();
+  return local.has((env.NODE_ENV ?? "").trim()) && (deploy === "" || local.has(deploy));
+}
+
+function assertDemoSeedAllowed(): void {
+  if (!demoSeedAllowed()) {
+    throw new Error(
+      "web demo seed refused: NODE_ENV (and AIVO_DEPLOY_ENV when set) must be \"development\" or \"test\"",
+    );
+  }
+}
+
 export async function seedIfEmpty(db: Db): Promise<void> {
+  assertDemoSeedAllowed();
   const existing = await db.select({ id: s.tenants.id }).from(s.tenants).where(sql`${s.tenants.id} = ${T}`);
   if (existing.length === 0) await seed(db);
   // Blog seeds independently so it also populates databases created before the blog table existed.
@@ -67,6 +89,7 @@ export async function seedBlogIfEmpty(db: Db): Promise<void> {
 }
 
 export async function seed(db: Db): Promise<void> {
+  assertDemoSeedAllowed();
   await db.insert(s.tenants).values({ id: T, name: "Oakland Unified", type: "district", plan: "district" });
 
   // people (signers / providers)

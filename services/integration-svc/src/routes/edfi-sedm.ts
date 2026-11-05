@@ -13,10 +13,11 @@ import { resolveEdFiSedmCapabilities } from "../connectors/edfi_sedm/capabilitie
 import { runEdFiSedmExport } from "../connectors/edfi_sedm/adapter.js";
 import {
   createHttpEdFiSedmSourceClient,
-  mintEdFiSedmServiceToken,
+  edfiSedmServiceHeaders,
 } from "../connectors/edfi_sedm/source-client.js";
 import { ADAPTER_IDENTITY, EDFI_DATA_STANDARD_VERSION, MAPPING_VERSION } from "../connectors/edfi_sedm/types.js";
 import { getEdFiSedmCapabilitiesSchema, postEdFiSedmExportSchema } from "./edfi-sedm-schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 interface ExportBody {
   tenantId: string;
@@ -30,7 +31,7 @@ async function requireAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization header" });
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
       return reply.status(403).send({ error: "Admin access required" });
     }
@@ -85,7 +86,7 @@ export function registerEdFiSedmRoutes(app: FastifyInstance, db: any): void {
 
       const sourceClient = createHttpEdFiSedmSourceClient({
         baseUrl: iepSvcUrl,
-        getAuthToken: mintEdFiSedmServiceToken,
+        getAuthHeaders: edfiSedmServiceHeaders,
       });
 
       const result = await runEdFiSedmExport({

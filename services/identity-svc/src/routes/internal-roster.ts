@@ -16,10 +16,11 @@
  * basis. Without one the record is skipped with a 200 (a 4xx would make
  * HttpRosterWriter abort the whole run and block staff sync) and audited.
  */
-import { timingSafeEqual } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { auditEvents, appendAudit, rosterEntityLinks, users } from "@aivo/db";
+import { isTenantVerified } from "@aivo/db";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import {
   applyUserUpsert,
   applyUserDeactivate,
@@ -46,9 +47,8 @@ interface CanonicalUserRecord {
 }
 
 function bearerMatches(presented: string, expected: string): boolean {
-  const a = Buffer.from(presented);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Digest compare (no length leak); refused in AIVO_SERVICE_AUTH_MODE=enforce.
+  return matchesLegacyInternalSecret(presented, expected);
 }
 
 /**
@@ -165,6 +165,20 @@ async function upsertStudentRecord(
     return { ok: true, userId: result.user.id, deactivated: true };
   }
 
+  // SEC-4: an unverified (self-registered) tenant is never rostered into.
+  if (!(await isTenantVerified(db, tenantId))) {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId,
+      userId: null,
+      eventType: "ROSTER_STUDENT_SKIPPED_TENANT_UNVERIFIED",
+      resourceType: "user",
+      resourceId: null,
+      details: { provider: provider ?? null },
+      ipAddress: requestIp(req),
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+    return { ok: true, skipped: "tenant_verification_pending" };
+  }
   if (!(await hasLiveStudentDataConsent(db, tenantId))) {
     await appendAudit(db, "audit_events", auditEvents, {
       tenantId,

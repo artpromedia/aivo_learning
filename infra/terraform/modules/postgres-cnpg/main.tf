@@ -111,8 +111,14 @@ resource "kubernetes_manifest" "cluster" {
               key  = "ACCESS_SECRET_KEY"
             }
           }
-          wal  = { compression = "gzip" }
-          data = { compression = "gzip" }
+          # SEC-3 (red team 2026-11-04): server-side encryption of every WAL
+          # segment and base backup barman writes. AES256 asks the object
+          # store for SSE-S3 (MinIO encrypts with its KMS key — today the
+          # single static aivo-sse-1, see docs/devops/backup-encryption.md);
+          # "aws:kms" uses the bucket's default KMS key once per-bucket KES
+          # keys exist. Never unset: var.backup.encryption has no "none".
+          wal  = { compression = "gzip", encryption = var.backup.encryption }
+          data = { compression = "gzip", encryption = var.backup.encryption }
         }
       }
     } : {})

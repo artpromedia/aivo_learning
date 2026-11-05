@@ -50,6 +50,7 @@ import {
   loadWeeklyUsage,
 } from "../lib/learner-access.js";
 import { createUpgradeRequest } from "../lib/upgrade-requests.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const log = createLogger("billing-svc.learner-billing");
 
@@ -81,7 +82,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
   }
   let user: JWTPayload;
   try {
-    user = await verifyJWT(auth.slice(7));
+    user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;

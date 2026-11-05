@@ -20,7 +20,7 @@
 #   docker run --rm aivo-explainer-render-worker node dist/workers/explainer-render-worker.js --self-check
 
 # ---- Stage 1: build learning-svc and its workspace dependencies --------------
-FROM node:22-bookworm-slim AS builder
+FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS builder
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends g++ make python3 ca-certificates \
@@ -43,7 +43,7 @@ RUN pnpm turbo build --filter="@aivo/learning-svc..."
 RUN pnpm deploy --filter="@aivo/learning-svc" --prod --legacy /deploy
 
 # ---- Stage 2: runtime ----------------------------------------------------------
-FROM ubuntu:24.04 AS runner
+FROM ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852 AS runner
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fontconfig dumb-init ca-certificates \

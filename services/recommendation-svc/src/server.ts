@@ -1,7 +1,7 @@
 import { subjectFor, type EventName } from "@aivo/events";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { corsPluginOptions, resolveServiceIdentity } from "@aivo/security";
+import { corsPluginOptions, matchesLegacyInternalSecret, resolveServiceIdentity } from "@aivo/security";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
@@ -27,6 +27,7 @@ import { retryFailedNotificationDeliveriesOnce } from "./services/notification-r
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
 import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 
 const logger = createLogger("recommendation-svc");
 const SERVICE_NAME = "recommendation-svc";
@@ -70,12 +71,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       ...(internalToken
         ? {
             verify: async (token: string) => {
-              if (token === internalToken) {
+              if (matchesLegacyInternalSecret(token, internalToken)) {
                 return { sub: "service:internal", role: "service" };
               }
               try {
                 const { verifyJWT } = await import("@aivo/security");
-                return (await verifyJWT(token)) as Record<string, unknown>;
+                return (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as Record<string, unknown>;
               } catch {
                 return null;
               }

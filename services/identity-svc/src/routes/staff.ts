@@ -16,6 +16,8 @@ import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permis
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { requireStepUp } from "./step-up.js";
 import { sendStaffDirectoryV1 } from "./staff-v1.js";
+import { notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // The operator role sets are the SERVER-AUTHORITATIVE contract in
 // @aivo/security (operator-provisioning.ts, B07/BR08): the directory covers
@@ -63,7 +65,7 @@ export async function requirePlatformStaffActor(req: any, reply: any) {
   }
   let payload: any;
   try {
-    payload = await verifyJWT(auth.slice(7));
+    payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;
@@ -400,6 +402,7 @@ export async function registerStaffRoutes(app: FastifyInstance) {
           role: target.role,
         });
       });
+      await notifyWebSessionsRevoked(id, "password_reset");
 
       const dispatch = await sendPlatformStaffCredentials({
         to: target.email,
@@ -458,6 +461,7 @@ export async function registerStaffRoutes(app: FastifyInstance) {
           role: target.role,
         });
       });
+      await notifyWebSessionsRevoked(id, "deactivated");
       return { success: true };
     },
   );

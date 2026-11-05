@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
+import { anonymousRequest, authHeaders, expectOk, LEARNER_ID } from "../utils/session";
 
 /**
  * ADR 0010 — automated IEP lifecycle over the live API. Exercises the governed
@@ -85,7 +85,7 @@ test("caregiver CAN acknowledge (advisory) and the decision is recorded", async 
   expect(typeof data.decisionId).toBe("string");
 });
 
-test("versions timeline is immutable history; artifact route is scoped", async ({ request }) => {
+test("versions timeline is immutable history; artifact route is scoped", async ({ request, playwright, baseURL }) => {
   const res = await request.get(`/api/iep/${LEARNER_ID}/versions`, { headers: authHeaders("parent") });
   const versions = await expectOk<Array<{ id: string; versionNumber: number; versionHash: string; status: string }>>(res);
   expect(versions.length).toBeGreaterThan(0);
@@ -93,9 +93,11 @@ test("versions timeline is immutable history; artifact route is scoped", async (
   const detail = await request.get(`/api/iep/${LEARNER_ID}/versions/${versions[0].id}`, { headers: authHeaders("parent") });
   const version = await expectOk<{ content: Record<string, unknown> }>(detail);
   expect(version.content).toBeTruthy();
-  // Unauthenticated → 401.
-  const anon = await request.get(`/api/iep/${LEARNER_ID}/versions`);
+  // Unauthenticated → 401 (an empty cookie jar: `request` kept the upgraded session cookie).
+  const anonymous = await anonymousRequest(playwright, baseURL);
+  const anon = await anonymous.get(`/api/iep/${LEARNER_ID}/versions`);
   expect(anon.status()).toBe(401);
+  await anonymous.dispose();
 });
 
 test("recommendation inbox: parent sees the pending consent leg; caregiver cannot decide", async ({ request }) => {
@@ -117,7 +119,7 @@ test("recommendation inbox: parent sees the pending consent leg; caregiver canno
   expect(caregiverDecide.status()).toBe(403); // advisory members cannot decide
 });
 
-test("lifecycle timeline + tasks + notifications answer for authorized roles", async ({ request }) => {
+test("lifecycle timeline + tasks + notifications answer for authorized roles", async ({ request, playwright, baseURL }) => {
   const timeline = await request.get(`/api/iep/${LEARNER_ID}/timeline`, { headers: authHeaders("parent") });
   const transitions = await expectOk<unknown[]>(timeline);
   expect(Array.isArray(transitions)).toBe(true);
@@ -128,8 +130,10 @@ test("lifecycle timeline + tasks + notifications answer for authorized roles", a
   const notifications = await request.get(`/api/iep/notifications`, { headers: authHeaders("parent") });
   expect(Array.isArray(await expectOk<unknown[]>(notifications))).toBe(true);
 
-  const anon = await request.get(`/api/iep/tasks`);
+  const anonymous = await anonymousRequest(playwright, baseURL);
+  const anon = await anonymous.get(`/api/iep/tasks`);
   expect(anon.status()).toBe(401);
+  await anonymous.dispose();
 });
 
 test("admin analytics: district admin → aggregates; parent → 403", async ({ request }) => {

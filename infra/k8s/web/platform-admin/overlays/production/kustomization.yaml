@@ -50,3 +50,13 @@ patches:
         # model-readiness / intel consoles; without it they stay "not configured".
         MODEL_SERVING_SVC_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
         SENTRY_ENVIRONMENT: "platform-admin-prod"
+        # Red team 4 Nov 2026 (S5): production runs behind Cloudflare Access.
+        # /api/ready refuses a production pod with enforcement off, and
+        # scripts/ci/check-platform-admin-cf-access.mjs fails CI if this
+        # overlay stops setting it. OPERATOR PRECONDITION before the next
+        # production deploy: provision the Access application
+        # (infra/cloudflare/README.md) and deliver CF_ACCESS_AUD through
+        # web-platform-admin-secrets. Without CF_ACCESS_AUD the new pods stay
+        # unready and the rollout stalls on the previous ReplicaSet.
+        AIVO_DEPLOY_ENV: "production"
+        CF_ACCESS_ENFORCE: "true"

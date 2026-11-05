@@ -7,10 +7,11 @@
 # from values-staging.yaml, so every required entry is repeated here plus
 # aivo-enterprise-flags. All refs are non-optional: a missing map fails the
 # rollout loudly instead of booting a half-configured pod.
+#
+# SEC-2: credentials come ONLY from the chart's own non-optional
+# admin-svc-external Secret (externalSecrets below); the fleet-wide
+# aivo-common-env Secret is no longer mounted (values-staging.yaml).
 envFrom:
-  - secretRef:
-      name: aivo-common-env
-      optional: false
   - configMapRef:
       name: aivo-svc-urls
       optional: false
@@ -24,3 +25,67 @@ readinessProbe:
   httpGet:
     path: /ready
     port: http
+
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets admin-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-staging.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest admin-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
+    # internal-auth
+    - secretKey: AIVO_INTERNAL_SECRET
+      remoteRef: { key: aivo-staging/internal-auth, property: AIVO_INTERNAL_SECRET }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # identity
+    - secretKey: JWT_PUBLIC_KEY
+      remoteRef: { key: aivo-staging/identity, property: JWT_PUBLIC_KEY }
+    - secretKey: MFA_ENCRYPTION_KEY
+      remoteRef: { key: aivo-staging/identity, property: MFA_ENCRYPTION_KEY }
+    # storage/app-shared
+    - secretKey: AWS_ACCESS_KEY_ID
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_ACCESS_KEY_ID }
+    - secretKey: AWS_SECRET_ACCESS_KEY
+      remoteRef: { key: aivo-staging/storage/app-shared, property: AWS_SECRET_ACCESS_KEY }
+    # service-keys/admin-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-staging/service-keys/admin-svc, property: SERVICE_SIGNING_KEY }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-staging.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - ai-svc
+      - data-governance-svc
+      - status-page-svc
+      - web-learner
+      - web-platform-admin
+  allowTo:
+    egressSets: [database, objectStore, telemetry, internet]
+    workloads:
+      - ai-svc
+      - alerts-proxy-svc
+      - audit-svc
+      - billing-svc
+      - brain-svc
+      - comms-svc
+      - curriculum-svc
+      - identity-svc
+      - learning-svc
+      - web-learner

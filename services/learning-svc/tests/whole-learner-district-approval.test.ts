@@ -11,6 +11,15 @@
  * approval is revoked mid-task is recorded neutrally (no score, work kept)
  * and the task is not re-served; with the flag OFF no health/SEL task is
  * served for any tenant regardless of approval.
+ *
+ * SEC-4 changed what "approved" means, and these cases assert the new
+ * behaviour: the district's approval is the governed policy value
+ * identity-svc writes after a second admin approves (the retired
+ * `{ approved: true }` boolean reads as NOT approved), and a sensitive step
+ * additionally needs the learner's parent consent from family-svc for the
+ * topic's current policy binding. The family-svc answer is stubbed here
+ * (fetch); tests/sec4-whole-learner-parent-consent.test.ts covers the
+ * consent cases themselves.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -33,8 +42,14 @@ test("BH-09: the P8 health/SEL release flag is OFF by default in code and in the
   assert.match(configmap, /^\s{2}AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL: "false"$/m);
   assert.equal(resolveWholeLearnerDistrictPolicy(null).sensitiveApproved, false);
   assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: "true" } }).sensitiveApproved, false);
-  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: true } }).sensitiveApproved, true);
-  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: true } }).source, "district_settings");
+  // SEC-4: the retired boolean (writable by any district admin through the
+  // generic settings endpoint) no longer approves anything.
+  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: true } }).sensitiveApproved, false);
+  assert.equal(resolveWholeLearnerDistrictPolicy({ wholeLearnerSensitiveContent: { approved: true, version: 1 } }).source, "platform_default");
+  // Only the value identity-svc writes after a second admin's approval does.
+  const approved = resolveWholeLearnerDistrictPolicy(districtPolicy(true));
+  assert.equal(approved.sensitiveApproved, true);
+  assert.equal(approved.source, "district_settings");
 });
 
 // ---------------------------------------------------------------------------
@@ -44,13 +59,33 @@ test("BH-09: the P8 health/SEL release flag is OFF by default in code and in the
 const SKIP = dbSuiteSkip();
 let app: any, db: any, closeDb: any, dbmod: any, orm: any;
 const realFetch = globalThis.fetch;
+/** learnerId → tenantId for learners whose guardian consented (family-svc stub). */
+const consentedLearners = new Map<string, string>();
 let flagWas: string | undefined;
+
+const POLICY_ID = randomUUID();
+
+/** The governed value identity-svc writes on approval (SEC-4), for grade 9 (g912). */
+function districtPolicy(approved: boolean) {
+  const topic = { enabled: approved, gradeBands: ["g912"], consentMode: "parent_opt_in_written", noticeLeadDays: 14, binding: POLICY_ID };
+  return {
+    wholeLearnerSensitiveContent: {
+      approved,
+      version: 1,
+      policyId: POLICY_ID,
+      crisisProtocolOnFile: true,
+      decidedAt: new Date().toISOString(),
+      topics: approved ? { feelings_checkin: topic, mental_health_literacy: topic } : {},
+    },
+  };
+}
 
 const RESTRICTED_TOPIC = "Restricted health topic";
 const RESTRICTED_INFO = "Restricted health information the district has not approved";
 const SENSITIVE_LIT_PAYLOAD = {
   topic: RESTRICTED_TOPIC,
   sensitivity: "sensitive",
+  consentTopic: "mental_health_literacy",
   // Content LIES: approval must come from the server's tenant policy only.
   districtApproved: true,
   info: RESTRICTED_INFO,
@@ -72,7 +107,25 @@ before(async () => {
   db = dbmod.createDb(process.env.DATABASE_URL!);
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
-  globalThis.fetch = (async () => new Response(JSON.stringify({ error: "stubbed-out" }), { status: 503 })) as typeof fetch;
+  globalThis.fetch = (async (input: any) => {
+    // SEC-4: family-svc's internal consent read, answered for the learners
+    // whose guardian consented in this file; everything else is stubbed out.
+    const url = String(input?.url ?? input);
+    const m = /\/api\/family\/internal\/learners\/([^/]+)\/whole-learner\/consents/.exec(url);
+    const consented = m ? consentedLearners.get(decodeURIComponent(m[1]!)) : undefined;
+    if (m && consented) {
+      return new Response(
+        JSON.stringify({
+          learnerId: decodeURIComponent(m[1]!),
+          tenantId: consented,
+          rightsTransferred: false,
+          consents: ["feelings_checkin", "mental_health_literacy"].map((topic) => ({ topic, granted: true, policyVersion: POLICY_ID, decidedAt: new Date().toISOString(), effectiveUntil: null })),
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response(JSON.stringify({ error: "stubbed-out" }), { status: 503 });
+  }) as typeof fetch;
   flagWas = process.env[FLAG];
   delete process.env[FLAG];
 });
@@ -112,7 +165,7 @@ async function seedFamily(): Promise<Family> {
 
 /** The district's trusted approval of sensitive P8 content, in the existing per-tenant settings store. */
 async function setDistrictApproval(tenantId: string, approved: boolean) {
-  const featureOverrides = { wholeLearnerSensitiveContent: { approved, version: 1 } };
+  const featureOverrides = districtPolicy(approved);
   const [existing] = await db.select({ id: dbmod.districtSettings.id }).from(dbmod.districtSettings).where(orm.eq(dbmod.districtSettings.tenantId, tenantId));
   if (existing) await db.update(dbmod.districtSettings).set({ featureOverrides, updatedAt: new Date() }).where(orm.eq(dbmod.districtSettings.id, existing.id));
   else await db.insert(dbmod.districtSettings).values({ tenantId, featureOverrides } as any);
@@ -166,6 +219,7 @@ function assertWithheld(wire: any, step: Step) {
   assert.ok(wire, `${step.id} is still in the lesson (positions never shift)`);
   assert.equal(wire.kind, "teach");
   assert.equal(wire.prompt, WHOLE_LEARNER_WITHHELD_PROMPT);
+  assert.equal(wire.placeholderCode, "whole_learner.unavailable", "SEC-4: the typed code rides beside the deprecated English copy");
   assert.equal(wire.domainTask, undefined, "no P8 payload on the wire");
   assert.equal(wire.hintCount, 0);
   assert.equal(JSON.stringify(wire).includes(RESTRICTED_TOPIC), false);
@@ -215,9 +269,18 @@ test("BH-09: prepare never serializes a sensitive P8 payload (VIG-LIT sensitivit
     wire = await wireLesson(fam, sessionId);
     assertWithheld(wireStep(wire.steps, sensitive), sensitive);
 
-    // The district approves: the sensitive card serves with districtApproved
-    // stamped TRUE by the server; the check-in serves.
+    // SEC-4: the district approves, but no parent has consented — district
+    // approval alone is never enough.
     await setDistrictApproval(fam.tenantId, true);
+    wire = await wireLesson(fam, sessionId);
+    assertWithheld(wireStep(wire.steps, sensitive), sensitive);
+    assertWithheld(wireStep(wire.steps, checkIn), checkIn);
+    assert.equal(wire.text.includes(RESTRICTED_INFO), false);
+
+    // The guardian consents for the current policy binding: the sensitive
+    // card serves with districtApproved stamped TRUE by the server; the
+    // check-in serves.
+    consentedLearners.set(fam.learnerId, fam.tenantId);
     wire = await wireLesson(fam, sessionId);
     const servedSensitive = wireStep(wire.steps, sensitive);
     assert.equal(servedSensitive.kind, "guided");
@@ -235,6 +298,7 @@ test("BH-09: an answer for a sensitive P8 task after approval is revoked mid-tas
   try {
     const fam = await seedFamily();
     await setDistrictApproval(fam.tenantId, true);
+    consentedLearners.set(fam.learnerId, fam.tenantId);
     const sensitive = wholeLearnerStep("VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "nutrition");
     const { sessionId, stepIndex } = await sessionWithSteps(fam, [sensitive]);
     assert.equal(wireStep((await wireLesson(fam, sessionId)).steps, sensitive).domainTask.payload.districtApproved, true, "served while approved");

@@ -25,6 +25,7 @@ import {
   type EntitlementRows,
   type FieldIssue,
 } from "../lib/entitlement-preview.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PREVIEW_ROLES = new Set<string>([Role.FINANCE, Role.PLATFORM_ADMIN]);
@@ -51,7 +52,7 @@ async function requirePreviewCaller(req: FastifyRequest, reply: FastifyReply): P
   }
   let payload: { sub?: string; role?: string; permissions?: string[] };
   try {
-    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as typeof payload;
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as typeof payload;
   } catch {
     fail(reply, 401, "UNAUTHORIZED", "invalid token");
     return null;

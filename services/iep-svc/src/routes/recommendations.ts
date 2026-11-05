@@ -48,6 +48,7 @@ import {
   listIepPlanRecommendationsSchema,
   resumeIepApplySagaSchema,
 } from "./schemas.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 export interface CreateRecommendationInput {
   planId: string;
@@ -195,7 +196,7 @@ async function resolveCaller(req: FastifyRequest): Promise<{ claims: AuthClaims 
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) return { claims: null, isService: false };
   try {
-    const claims = await verifyJWT<AuthClaims>(header.slice(7));
+    const claims = await verifyJWT<AuthClaims>(header.slice(7), { audience: BEARER_AUDIENCE });
     return { claims, isService: false };
   } catch {
     return { claims: null, isService: false };

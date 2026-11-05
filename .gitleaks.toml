@@ -1,17 +1,56 @@
 title = "aivo-learning-enterprise-ready gitleaks"
 
-# Uses the gitleaks default ruleset (covers AWS, GCP, GitHub, Stripe, private keys, JWTs, etc.).
-# No custom rules needed; add [[rules]] here only to extend coverage.
+# Default ruleset (AWS, GCP, GitHub, Stripe, private keys, JWTs, generic API
+# keys, …). SEC-3 (red team 2026-11-04): without this `[extend]` block a
+# custom config loads NO rules at all — the previous file claimed the default
+# ruleset but scanned with none, so CI could never report a leak. Add
+# [[rules]] here only to extend coverage.
+[extend]
+useDefault = true
 
+# SEC-3: the allowlist used to skip every path CONTAINING test|spec|fixture|
+# seed|demo anywhere (4,633 of 16,795 tracked files — "latest", "inspect",
+# "contest", "demographic", every seed script, …). It now names only:
+#   - real test sources (test directories and test file names);
+#   - committed data whose matches are identifiers, not credentials;
+#   - value shapes that are labels or public keys by construction.
+# scripts/ci/__tests__/gitleaks-config.test.mjs pins this shape. A finding
+# outside it is a leak until proven otherwise: fix the file, never widen this
+# list without a reason on the line.
 [allowlist]
-description = "Files/paths that are safe by construction"
+description = "Real test fixtures and known non-secret identifiers only"
 paths = [
-  '''(.*?)(test|spec|fixture|seed|demo)(.*?)''',
-  '''pnpm-lock\.yaml''',
-  '''.*\.dc\.html''',
+  # Test sources: a tests/test/__tests__/e2e directory, or a test file name.
+  '''(^|/)(__tests__|tests?|e2e)/''',
+  '''\.(test|spec)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$''',
+  '''(^|/)test_[^/]+\.py$''',
+  # Lockfile integrity hashes and design-export HTML.
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''\.dc\.html$''',
+  # Committed evidence / content data: "key", "fetchKey", "itemKey",
+  # "sourceKey" and "idempotencyKey" identifiers, plus artifact digests.
+  '''(^|/)docs/aivo-model-program/evidence/''',
+  '''(^|/)docs/learning-experience/task-support/''',
+  '''(^|/)packages/item-bank/data/''',
+  '''(^|/)ml/datasets/licensed-corpus/training_sources\.json$''',
+  '''(^|/)infra/runpod/deployments/''',
 ]
-# Demo creds intentionally shipped for the local stack (never real secrets).
 regexes = [
-  '''Demo123!''',
-  '''parent@demo\.aivo''',
+  # Demo credentials for the LOCAL stack only (packages/db seed-demo.ts, behind
+  # the demo-seed guard; scripts/dev-stack.sh, scripts/e2e-smoke.sh).
+  '''^Demo123!$''',
+  '''^parent@demo\.aivo$''',
+  # Clerk PUBLISHABLE keys (pk_test_/pk_live_) are public by design — they
+  # ship in every client bundle (apps/mobile/eas.json build profiles).
+  '''^pk_(test|live)_[A-Za-z0-9]+$''',
+  # Versioned storage-key / label constants: aivo.focus.schedule.v1,
+  # aivo.familyIep.engage.meetingQuestions.v1., aivo-comms-unsubscribe-v1.
+  '''^aivo[.-][A-Za-z0-9.-]*v\d+\.?$''',
+  # Curriculum / evidence item keys used as field values in source
+  # (sage.sent.compose-picture.k2-002, strengths.STR-01).
+  '''^(sage|nova|lingua|spark|atlas|chrono|harmony|muse|vigor|forge|compass|pixel|echo|cadence)\.[a-z0-9.-]+$''',
+  '''^(strengths|communication|routines)\.[A-Z]{3}-\d{2}$''',
+  # Code references and secret NAMES (not values).
+  '''^ctx\.[A-Za-z0-9_.]+$''',
+  '''^"?redis-password"?$''',
 ]

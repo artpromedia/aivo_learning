@@ -1,0 +1,84 @@
+{
+  "schema": "aivo.rls-runtime-role-slices/v1",
+  "description": "SEC-3 tenant isolation on the non-owner app_runtime role. Every table listed under `tables` must carry tenant row-level security that scripts/ci/db-certification.mjs proves on every certification leg whose manifest runtimeRole names this file: as app_runtime, with tenant A set, tenant B's row is invisible, an INSERT or UPDATE carrying tenant B's id is refused (SQLSTATE 42501) and B's row cannot be updated or deleted; with no tenant set, nothing is visible. `force` is the expected relforcerowsecurity: a table is FORCEd only in the slice that moves its last owner-connection accessor to the runtime role or a GUC-setting path (docs/security/rls-runtime-role-plan.md). Fixture SQL runs as app_runtime inside one transaction that is always rolled back; {{name}} placeholders are replaced with quoted literals (fresh UUIDs per tenant, {{row}} per probe row).",
+  "role": "app_runtime",
+  "tenantSetting": "app.tenant_id",
+  "fixture": {
+    "ids": ["tenant", "user", "learner", "session", "district", "school", "plan", "version"],
+    "setup": [
+      "INSERT INTO tenants (id, name, type) VALUES ({{tenant}}, {{label}}, 'B2C_FAMILY')",
+      "INSERT INTO users (id, tenant_id, name, email, role) VALUES ({{user}}, {{tenant}}, {{label}}, {{email}}, 'PARENT')",
+      "INSERT INTO learners (id, tenant_id, user_id, parent_id, name) VALUES ({{learner}}, {{tenant}}, {{user}}, {{user}}, {{label}})",
+      "INSERT INTO lesson_sessions (id, tenant_id, learner_id, tutor_sku, subject) VALUES ({{session}}, {{tenant}}, {{learner}}, 'rls-isolation', 'math')",
+      "INSERT INTO sped_iep_plans (id, tenant_id, district_id, school_id, learner_id) VALUES ({{plan}}, {{tenant}}, {{district}}, {{school}}, {{learner}})",
+      "INSERT INTO sped_iep_versions (id, tenant_id, district_id, school_id, learner_id, plan_id, version_number, content_hash, reason) VALUES ({{version}}, {{tenant}}, {{district}}, {{school}}, {{learner}}, {{plan}}, 1, 'rls-isolation', 'rls-isolation')"
+    ]
+  },
+  "tables": [
+    {
+      "table": "learners",
+      "slice": 1,
+      "category": "learners",
+      "service": "identity-svc",
+      "force": false,
+      "insert": "INSERT INTO learners (id, tenant_id, user_id, parent_id, name) VALUES ({{row}}, {{tenant}}, {{user}}, {{user}}, {{label}})"
+    },
+    {
+      "table": "learner_profile_acknowledgements",
+      "slice": 1,
+      "category": "learner profiles",
+      "service": "assessment-svc",
+      "force": false,
+      "insert": "INSERT INTO learner_profile_acknowledgements (id, tenant_id, learner_id, profile_revision_id, profile_version, actor_user_id, actor_role, decision) VALUES ({{row}}, {{tenant}}, {{learner}}, {{row}}, 1, {{user}}, 'PARENT', 'acknowledged')"
+    },
+    {
+      "table": "tenant_student_data_consent",
+      "slice": 1,
+      "category": "consent",
+      "service": "tenant-svc",
+      "force": false,
+      "key": { "column": "tenant_id", "value": "tenant" },
+      "insert": "INSERT INTO tenant_student_data_consent (tenant_id, basis) VALUES ({{tenant}}, 'ferpa_school_official')"
+    },
+    {
+      "table": "sped_consents",
+      "slice": 1,
+      "category": "consent",
+      "service": "iep-svc",
+      "force": false,
+      "insert": "INSERT INTO sped_consents (id, tenant_id, district_id, school_id, learner_id, kind, consent_text, requested_at, requested_by) VALUES ({{row}}, {{tenant}}, {{district}}, {{school}}, {{learner}}, 'evaluation', 'rls-isolation', now(), {{user}})"
+    },
+    {
+      "table": "sped_iep_plans",
+      "slice": 1,
+      "category": "IEP",
+      "service": "iep-svc",
+      "force": false,
+      "insert": "INSERT INTO sped_iep_plans (id, tenant_id, district_id, school_id, learner_id) VALUES ({{row}}, {{tenant}}, {{district}}, {{school}}, {{learner}})"
+    },
+    {
+      "table": "sped_goals",
+      "slice": 1,
+      "category": "IEP",
+      "service": "iep-svc",
+      "force": false,
+      "insert": "INSERT INTO sped_goals (id, tenant_id, district_id, school_id, learner_id, plan_id, version_id, statement, domain, baseline_statement, target_statement) VALUES ({{row}}, {{tenant}}, {{district}}, {{school}}, {{learner}}, {{plan}}, {{version}}, 'rls-isolation', 'academic', 'rls-isolation', 'rls-isolation')"
+    },
+    {
+      "table": "iep_evaluations",
+      "slice": 1,
+      "category": "IEP",
+      "service": "assessment-svc",
+      "force": false,
+      "insert": "INSERT INTO iep_evaluations (id, tenant_id, learner_id, initiated_by_user_id) VALUES ({{row}}, {{tenant}}, {{learner}}, {{user}})"
+    },
+    {
+      "table": "whole_learner_share_requests",
+      "slice": 1,
+      "category": "whole learner",
+      "service": "learning-svc",
+      "force": false,
+      "insert": "INSERT INTO whole_learner_share_requests (id, tenant_id, learner_id, lesson_session_id, step_id, attempt_key, schema) VALUES ({{row}}, {{tenant}}, {{learner}}, {{session}}, 'rls-isolation', {{row}}, 'harmony-checkin@v1')"
+    }
+  ]
+}

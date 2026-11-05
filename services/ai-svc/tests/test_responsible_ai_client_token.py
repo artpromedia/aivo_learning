@@ -102,3 +102,29 @@ async def test_flag_off_makes_no_call(monkeypatch):
     monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", "false")
     assert await _evaluate() is None
     assert sent == []
+
+
+# ── SEC-3 (red team 2026-11-04): unset flag ⇒ guardrails ON ──────────────────
+
+
+@pytest.mark.parametrize("raw", [None, "", "  ", "true", "1", "yes", "on", "garbage"])
+def test_guardrails_on_unless_explicitly_off(monkeypatch, raw):
+    if raw is None:
+        monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
+    else:
+        monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raw)
+    assert rai_mod.responsible_ai_enabled() is True
+
+
+@pytest.mark.parametrize("raw", ["false", "0", "no", "off", " FALSE "])
+def test_explicit_kill_switch_turns_guardrails_off(monkeypatch, raw):
+    monkeypatch.setenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raw)
+    assert rai_mod.responsible_ai_enabled() is False
+
+
+@pytest.mark.asyncio
+async def test_unset_flag_still_calls_the_evaluator(monkeypatch):
+    sent = _capture(monkeypatch)
+    monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
+    assert await _evaluate() == {"allowed": True}
+    assert len(sent) == 1, "an unset flag must not skip the evaluation"

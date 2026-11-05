@@ -53,6 +53,10 @@ async def lifespan(app: FastAPI):
     yield
 
 
+from ._sentry import init_sentry  # noqa: E402
+
+init_sentry("model-serving-svc")  # scrubbed error tracking; a no-op unless SENTRY_DSN is set
+
 app = FastAPI(
     title="AIVO Model Serving Gateway",
     version="1.0.0",

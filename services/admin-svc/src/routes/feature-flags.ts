@@ -28,6 +28,7 @@ import {
   readBooleanFromSource,
   resolveEnterpriseFlags,
 } from "@aivo/feature-flags";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SUPPORT", "ENGINEERING", "DEVOPS"];
 
@@ -71,7 +72,7 @@ async function requireAdmin(req: any, reply: any): Promise<boolean> {
     return false;
   }
   try {
-    const payload = await verifyJWT(auth.slice(7));
+    const payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
     if (!ADMIN_ROLES.includes(payload.role as string)) {
       reply.status(403).send({ error: "Admin access required" });
       return false;
@@ -141,7 +142,7 @@ export function registerFeatureFlagRoutes(app: FastifyInstance, db: any): void {
       if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Missing authorization header" });
       let user: any;
       try {
-        user = await verifyJWT(auth.slice(7));
+        user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
       } catch {
         return reply.status(401).send({ error: "Invalid token" });
       }

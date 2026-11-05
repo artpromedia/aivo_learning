@@ -22,6 +22,8 @@ from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from ai_svc.token_audience import check_audience
+
 logger = logging.getLogger("ai-svc.auth")
 
 IDENTITY_SVC_URL = os.environ.get("IDENTITY_SVC_URL", "http://localhost:3001")
@@ -99,7 +101,10 @@ def require_auth(
             public_key,
             algorithms=["RS256"],
             issuer=JWT_ISSUER,
+            # Audience is checked explicitly below (accept/enforce rollout).
+            options={"verify_aud": False},
         )
+        check_audience(payload)
     except jwt.ExpiredSignatureError as err:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

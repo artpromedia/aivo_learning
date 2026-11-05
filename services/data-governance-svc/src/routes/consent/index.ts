@@ -19,6 +19,7 @@ import {
   isSchoolAdmin,
   tenantScopeFor,
 } from "../context.js";
+import { WHOLE_LEARNER_CONSENT_TYPE_PREFIX } from "@aivo/db";
 import { authorizeConsentWrite } from "./authorize.js";
 import {
   isUuid,
@@ -28,6 +29,7 @@ import {
   type ConsentRecord,
   type RecordConsentInput,
 } from "../../services/consent-store.js";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 
 interface InternalConsentUpsertBody {
   subjectId?: string;
@@ -38,6 +40,20 @@ interface InternalConsentUpsertBody {
   actorId?: string;
   actorRole?: string;
   tenantId?: string;
+}
+
+/**
+ * SEC-4: per-topic whole-learner (health & SEL) consent is owned by
+ * family-svc, which binds each decision to the district policy version the
+ * guardian was shown (PUT /api/family/learners/:id/whole-learner/consents).
+ * A grant or decision recorded here would carry no such binding, so this
+ * ledger's write routes refuse the namespace. Revocation stays open: it
+ * only ever stops sensitive content.
+ */
+export const FAMILY_OWNED_CONSENT_CODE = "consent_type_owned_by_family_svc";
+
+export function isFamilyOwnedConsentType(consentType: unknown): boolean {
+  return typeof consentType === "string" && consentType.trim().toLowerCase().startsWith(WHOLE_LEARNER_CONSENT_TYPE_PREFIX);
 }
 
 export function registerConsentRoutes(app: FastifyInstance, db: any = null): void {
@@ -51,6 +67,9 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
     }
     if (!isUuid(body.subjectId)) {
       return reply.code(400).send({ error: "subjectId must be a UUID" });
+    }
+    if (isFamilyOwnedConsentType(body.consentType)) {
+      return reply.code(403).send({ error: "This consent is recorded through family-svc", code: FAMILY_OWNED_CONSENT_CODE });
     }
     const authz = await authorizeConsentWrite(db, request, actor, body.subjectId, body.consentType);
     if (!authz.allow) {
@@ -159,7 +178,7 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
         return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
       }
       const presented = request.headers["x-service-token"];
-      if (typeof presented !== "string" || presented !== expected) {
+      if (!matchesLegacyInternalSecret(presented, expected)) {
         return reply.code(401).send({ error: "service token required" });
       }
 
@@ -177,6 +196,9 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
       }
       if (typeof granted !== "boolean") {
         return reply.code(400).send({ error: "granted (boolean) is required" });
+      }
+      if (granted && consentTypes.some(isFamilyOwnedConsentType)) {
+        return reply.code(403).send({ error: "This consent is recorded through family-svc", code: FAMILY_OWNED_CONSENT_CODE });
       }
 
       const source = typeof body.source === "string" && body.source ? body.source : "internal";

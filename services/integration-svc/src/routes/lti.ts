@@ -26,7 +26,7 @@ import {
 import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
 import { unassignableActivityReason } from "../lti/activity-catalog.js";
 import { requireFeature } from "../lib/feature-gate.js";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
 import { idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
@@ -61,6 +61,7 @@ import {
   type LtiDb,
   type PlatformLookupRecord,
 } from "../lti/persistence.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // Secret used to sign the short-lived aivo_lti_session token handed to the web
 // app after a validated LTI launch (consumed by apps/web
@@ -197,7 +198,7 @@ async function requireAgsScoreAccess(
 ): Promise<{ sub: string; role: string; tenantId: string } | null> {
   const expected = process.env.INTERNAL_SERVICE_TOKEN ?? "";
   const presented = req.headers["x-service-token"];
-  if (expected && typeof presented === "string" && presented === expected) {
+  if (matchesLegacyInternalSecret(presented, expected)) {
     return { sub: "internal-service", role: "service", tenantId: "" };
   }
   const auth = req.headers["authorization"];
@@ -223,7 +224,7 @@ async function requireAgsScoreAccess(
   }
 
   try {
-    const payload = (await verifyJWT(bearer)) as {
+    const payload = (await verifyJWT(bearer, { audience: BEARER_AUDIENCE })) as {
       sub: string;
       role: string;
       tenantId?: string;
@@ -272,7 +273,7 @@ async function requirePlatformAdmin(
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7))) as {
+    const payload = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as {
       sub: string;
       role: string;
       tenantId?: string;

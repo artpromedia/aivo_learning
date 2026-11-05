@@ -21,6 +21,7 @@ import {
   parentAssessmentIsRequirementGrade,
 } from "../services/baseline-readiness.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 // Which relationship authorizes `userId` to take the parent assessment for
 // `learnerId` (null = none). Three tiers share the instrument — their answers
@@ -74,7 +75,7 @@ async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
   try {
-    req.user = await verifyJWT(auth.slice(7));
+    req.user = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }

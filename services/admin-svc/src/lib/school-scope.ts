@@ -38,6 +38,7 @@ import {
   type SchoolAccessContext,
 } from "@aivo/db";
 import { createCounter, createLogger } from "@aivo/observability";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 export type { SchoolAccessContext };
 
@@ -82,7 +83,7 @@ export async function requireSchoolScope(
   }
   let payload: SchoolScopeActorClaims;
   try {
-    payload = (await verifyJWT(auth.slice(7).trim())) as unknown as SchoolScopeActorClaims;
+    payload = (await verifyJWT(auth.slice(7).trim(), { audience: BEARER_AUDIENCE })) as unknown as SchoolScopeActorClaims;
   } catch {
     scopeDenials.increment(1, { reason: "invalid_token", role: "unknown" });
     reply.code(401).send({ error: "invalid_token", code: "invalid_token" });

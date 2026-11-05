@@ -25,11 +25,13 @@ import {
   scimUnmappedGroups,
   tenantStudentDataConsent,
 } from "@aivo/db";
+import { isTenantVerified } from "@aivo/db";
 import {
   alignmentAfterGradeChange,
   alignmentWithEnrolledGrade,
 } from "./enrollment-alignment.js";
 import { enqueueEnrolledGradeCommand } from "../lib/brain-grade-command.js";
+import { notifyWebSessionsIfAccessChanged, notifyWebSessionsRevoked } from "../lib/web-session-revocation.js";
 
 export const PROVISIONABLE_ROLES = new Set([
   "DISTRICT_ADMIN",
@@ -137,6 +139,7 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
       })
       .where(eq(users.id, existing.id))
       .returning();
+    await notifyWebSessionsIfAccessChanged(existing.id, existing, updated);
     return { ok: true, user: updated, created: false };
   }
 
@@ -205,6 +208,7 @@ export async function applyUserDeactivate(
     .set({ deactivatedAt: new Date(), updatedAt: new Date() })
     .where(eq(users.id, row.id))
     .returning();
+  await notifyWebSessionsRevoked(row.id, "deactivated");
   return { ok: true, user: updated, created: false };
 }
 
@@ -216,8 +220,22 @@ export async function applyUserDeactivate(
 // the school-admin path (/api/school/learners), which creates a placeholder
 // "<name> Family" PARENT user the district can later hand to a real guardian.
 
-/** IX04 §A6 — the shared live-basis predicate every reader uses. */
+/** Thrown by createRosterLearner for a tenant that is not verified (SEC-4). */
+export class TenantVerificationPendingError extends Error {
+  readonly code = "tenant_verification_pending";
+  constructor() {
+    super("tenant_verification_pending");
+  }
+}
+
+/**
+ * IX04 §A6 — the shared live-basis predicate every reader uses.
+ * SEC-4: a tenant that is not verified (a self-registered district or
+ * school awaiting AIVO's review) cannot act as the school consent
+ * authority, so its recorded basis does not count.
+ */
 export async function hasLiveStudentDataConsent(db: any, tenantId: string): Promise<boolean> {
+  if (!(await isTenantVerified(db, tenantId))) return false;
   const [c] = await db
     .select({ basis: tenantStudentDataConsent.basis })
     .from(tenantStudentDataConsent)
@@ -254,6 +272,11 @@ export async function createRosterLearner(
   tx: any,
   input: RosterLearnerCreateInput,
 ): Promise<{ user: any; learner: any }> {
+  // SEC-4: never roster a learner into an unverified tenant (the learners
+  // trigger refuses it too; this fails before any placeholder row is written).
+  if (!(await isTenantVerified(tx, input.tenantId))) {
+    throw new TenantVerificationPendingError();
+  }
   const displayName = clip(input.name.trim() || "Student", 255);
   const [placeholderParent] = await tx
     .insert(users)

@@ -32,13 +32,82 @@ agentScorecard:
 # aivo-enterprise-flags. All refs are non-optional: a missing map fails the
 # rollout loudly instead of booting a half-configured pod. CI proves this
 # render via scripts/ci/check-guardrail-flags-render.mjs.
+#
+# SEC-2: credentials come ONLY from the chart's own non-optional
+# tutor-svc-external Secret (externalSecrets below); the fleet-wide
+# aivo-common-env Secret is no longer mounted (values-staging.yaml).
 envFrom:
-  - secretRef:
-      name: aivo-common-env
-      optional: false
   - configMapRef:
       name: aivo-svc-urls
       optional: false
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+
+# --- SEC-2 secret scoping ---------------------------------------------------
+# The Vault secrets tutor-svc's code reads — and nothing else. Every service gets
+# INTERNAL_SERVICE_TOKEN from values-staging.yaml externalSecrets.sharedData;
+# this list adds the rest (Helm replaces lists, so the two are concatenated by
+# templates/externalsecret.yaml). scripts/ci/check-secret-scoping.mjs derives
+# the set from source and fails on a secret delivered but never read, or read
+# but not delivered (--suggest tutor-svc prints the expected block).
+externalSecrets:
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-staging/platform, property: DATABASE_URL }
+    - secretKey: NATS_URL
+      remoteRef: { key: aivo-staging/platform, property: NATS_URL }
+    # internal-auth
+    - secretKey: FIXTURE_AUTH_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: FIXTURE_AUTH_TOKEN }
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_AI_TOKEN }
+    - secretKey: INTERNAL_SERVICE_KEY
+      remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_SERVICE_KEY }
+    # identity
+    - secretKey: JWT_PUBLIC_KEY
+      remoteRef: { key: aivo-staging/identity, property: JWT_PUBLIC_KEY }
+    # service-keys/tutor-svc
+    - secretKey: SERVICE_SIGNING_KEY
+      remoteRef: { key: aivo-staging/service-keys/tutor-svc, property: SERVICE_SIGNING_KEY }
+    # SEC-2: shared Redis store for the per-user/IP rate limiter (@aivo/rate-limit/fastify)
+    - secretKey: REDIS_URL
+      remoteRef: { key: aivo-staging/platform, property: REDIS_URL }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
+# are the workloads whose *_SVC_URL / *_URL the code reads; the named sets
+# (ingress controller, database, redis, nats, telemetry, objectStore,
+# internet) are the environment facts in values-staging.yaml. Staging first,
+# then production; rollback = enabled: false here
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - learning-svc
+      - status-page-svc
+      - web-learner
+      - web-platform-admin
+  allowTo:
+    egressSets: [database, redis, nats, telemetry]
+    workloads:
+      - ai-svc
+      - alerts-proxy-svc
+      - audit-svc
+      - brain-svc
+      - family-svc
+      - identity-svc
+      - integration-svc
+      - learning-svc
+      - math-recognizer-svc
+      - problem-session-svc
+      - recommendation-svc
+      - responsible-ai-svc
+      - science-solver-svc
+      - speech-eval-svc
+      - subject-brain-svc

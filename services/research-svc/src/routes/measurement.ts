@@ -90,6 +90,7 @@ import {
   users,
 } from "@aivo/db";
 import { and, asc, count, desc, eq, inArray, isNull, type SQL } from "drizzle-orm";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("research-svc", { component: "measurement" });
 
@@ -140,7 +141,7 @@ async function resolveCaller(req: FastifyRequest, reply: FastifyReply): Promise<
   }
   let payload: JWTPayload;
   try {
-    payload = await verifyJWT(auth.slice(7));
+    payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     refuse(reply, 401, "UNAUTHENTICATED", "Invalid token");
     return null;

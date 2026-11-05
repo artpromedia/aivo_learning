@@ -332,7 +332,7 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   assert.match(gateStep, /AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"/);
   assert.match(gateStep, /AIVO_RESTORE_DRILL_PG_BIN: \/usr\/lib\/postgresql\/15\/bin/);
   const dockerfile = readFileSync(join(ROOT, "docker", "Dockerfile.pgbackrest"), "utf8");
-  assert.match(dockerfile, /^FROM postgres:15-alpine$/m, "physical restore must match production PostgreSQL 15");
+  assert.match(dockerfile, /^FROM postgres:15-alpine@sha256:[0-9a-f]{64}$/m, "physical restore must match production PostgreSQL 15 (base pinned by digest)");
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   for (const t of ["verify-restore-fake.test.mjs", "verify-restore-c08-probe.test.mjs", "verify-restore-c08-verify1-probe.test.mjs", "verify-restore-c08-verify2-probe.test.mjs", "verify-restore-c08-verify3-probe.test.mjs", "verify-restore-c08-verify4-probe.test.mjs", "verify-restore-c08-verify5-probe.test.mjs", "restore-drill-gate.test.mjs", "render-backup-dr-cronjob.test.mjs", "verify-restore-real-postgres.test.mjs", "verify-restore-pgbackrest-c08-probe.test.mjs"]) {
     assert.ok(pkg.scripts["backup:restore:test"].includes(t), t);

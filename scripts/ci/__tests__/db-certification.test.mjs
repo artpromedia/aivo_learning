@@ -21,8 +21,10 @@
 //   report, a non-zero exit, a timeout, a suite process tree that outlives
 //   the run, manifest drift, SHA mismatch, tracked changes, RLS probe leaks,
 //   a web leg on another journal's database, a provisioning target that is
-//   not disposable, a runner whose version cannot be read — and the fan-in /
-//   release-binding checks. The worker flags are pinned per vitest major
+//   not disposable, a runner whose version cannot be read, a SEC-3 slice
+//   table the runtime role can read or write across tenants (or that shows
+//   rows with no tenant, lacks RLS, drifts from its pinned FORCE state, or
+//   grants more than DML) — and the fan-in / release-binding checks. The worker flags are pinned per vitest major
 //   (vitest 4 has no --minWorkers) against each leg's locked vitest.
 //
 // It also pins the REAL wiring: the committed manifest equals source
@@ -95,7 +97,7 @@ function manifest() {
         recursive: false,
         databaseEnv: "DATABASE_URL",
         dbMarkers: ["dbSuiteSkip(", "process.env.DATABASE_URL"],
-        runtimeRole: { env: "AIVO_RLS_RUNTIME_DATABASE_URL", role: "app_runtime", usedBySuites: true, probeTables: ["learners"] },
+        runtimeRole: { env: "AIVO_RLS_RUNTIME_DATABASE_URL", role: "app_runtime", usedBySuites: true, probeTables: ["learners"], isolation: "packages/db/rls/fixture-slices.json" },
         concurrency: 2,
         timeoutMinutes: 5,
         acceptance: { "runtime-role-read-matrix": ["test/beta.test.mjs"] },
@@ -172,6 +174,81 @@ const readFix = (name) => fs.readFileSync(path.join(FIX, name), "utf8");
 const svcOf = (m, id) => m.services.find((s) => s.id === id);
 
 // ---------------------------------------------------------------------------
+// SEC-3 isolation spec (fixture) and the isolated world a passing probe sees
+// ---------------------------------------------------------------------------
+
+const ISOLATION_SPEC = {
+  schema: cert.RLS_ISOLATION_SCHEMA,
+  role: "app_runtime",
+  tenantSetting: "app.tenant_id",
+  fixture: {
+    ids: ["tenant", "user", "learner"],
+    setup: [
+      "INSERT INTO tenants (id, name, type) VALUES ({{tenant}}, {{label}}, 'B2C_FAMILY')",
+      "INSERT INTO users (id, tenant_id, name, email, role) VALUES ({{user}}, {{tenant}}, {{label}}, {{email}}, 'PARENT')",
+      "INSERT INTO learners (id, tenant_id, user_id, parent_id, name) VALUES ({{learner}}, {{tenant}}, {{user}}, {{user}}, {{label}})",
+    ],
+  },
+  tables: [
+    { table: "learners", slice: 1, force: false, insert: "INSERT INTO learners (id, tenant_id, user_id, parent_id, name) VALUES ({{row}}, {{tenant}}, {{user}}, {{user}}, {{label}})" },
+    { table: "iep_evaluations", slice: 1, force: false, insert: "INSERT INTO iep_evaluations (id, tenant_id, learner_id, initiated_by_user_id) VALUES ({{row}}, {{tenant}}, {{learner}}, {{user}})" },
+    { table: "tenant_consent", slice: 1, force: false, key: { column: "tenant_id", value: "tenant" }, insert: "INSERT INTO tenant_consent (tenant_id, basis) VALUES ({{tenant}}, 'ferpa_school_official')" },
+  ],
+};
+const ISOLATION_SPEC_INFO = { spec: ISOLATION_SPEC, sha256: "isolation-spec-digest", path: "packages/db/rls/fixture-slices.json" };
+
+/** Catalog facts + probe outcomes of a table that IS tenant-isolated for app_runtime. */
+const isolatedTable = () => ({
+  rls: true,
+  force: false,
+  ownedByRole: false,
+  privileges: { SELECT: true, INSERT: true, UPDATE: true, DELETE: true, TRUNCATE: false, REFERENCES: false, TRIGGER: false },
+  policies: 1,
+  probe: {
+    seedA: "ok",
+    seedB: "ok",
+    ownRowVisible: 1,
+    otherRowVisible: 0,
+    otherTenantRows: 0,
+    insertOther: "42501",
+    updateToOther: "42501",
+    updateOther: "accepted:0",
+    deleteOther: "accepted:0",
+    rowsWithoutTenant: 0,
+  },
+});
+/** The same table before the slice migration: no RLS, so tenant A's context reaches tenant B. */
+const unprotectedTable = () => ({
+  ...isolatedTable(),
+  rls: false,
+  policies: 0,
+  probe: {
+    ...isolatedTable().probe,
+    otherRowVisible: 1,
+    otherTenantRows: 1,
+    insertOther: "accepted:1",
+    updateToOther: "accepted:1",
+    updateOther: "accepted:1",
+    deleteOther: "accepted:1",
+    rowsWithoutTenant: 2,
+  },
+});
+/** `tables` overrides per table name; null = the table does not exist. */
+function isolationWorld(tables = {}) {
+  const out = {};
+  for (const t of ISOLATION_SPEC.tables) {
+    const v = t.table in tables ? tables[t.table] : isolatedTable();
+    if (v !== null) out[t.table] = v;
+  }
+  return { role: { sessionUser: "app_runtime", currentUser: "app_runtime", rolsuper: false, rolbypassrls: false, rowSecurity: "on" }, tables: out };
+}
+/** Override one table's probe outcome (or catalog facts) in an otherwise isolated world. */
+const isoWith = (table, patch) => {
+  const base = isolatedTable();
+  return isolationWorld({ [table]: { ...base, ...patch, probe: { ...base.probe, ...(patch.probe ?? {}) }, privileges: { ...base.privileges, ...(patch.privileges ?? {}) } } });
+};
+
+// ---------------------------------------------------------------------------
 // fake database
 // ---------------------------------------------------------------------------
 
@@ -191,6 +268,8 @@ function fakeDb(overrides = {}) {
     top: [TENANT, "5"],
     runtimeNoTenant: 0,
     runtimeScoped: 5,
+    isolation: isolationWorld(),
+    isolationError: null,
     ...overrides,
   };
   const calls = [];
@@ -201,6 +280,18 @@ function fakeDb(overrides = {}) {
     if (runtime && !st.runtimeReachable) throw new Error(`password authentication failed for user "app_runtime" (${url})`);
     if (!runtime && !st.ownerReachable) throw new Error(`could not connect to server: Connection refused (${url})`);
     const t = (b) => (b ? "t" : "f");
+    // SEC-3 isolation probe (matched first: its catalog query reads pg_class too).
+    if (sql.includes("-- aivo:rls-isolation:catalog")) {
+      return Object.entries(st.isolation.tables).map(([name, v]) => [
+        name, t(v.rls), t(v.force), t(v.ownedByRole),
+        ...["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"].map((p) => t(v.privileges[p])),
+        String(v.policies),
+      ]);
+    }
+    if (sql.includes("-- aivo:rls-isolation:probe")) {
+      if (st.isolationError) throw new Error(st.isolationError);
+      return [[JSON.stringify({ ...st.isolation.role, tables: Object.fromEntries(Object.entries(st.isolation.tables).map(([n, v]) => [n, v.probe])) })]];
+    }
     if (sql.includes("current_setting('server_version')")) return [["aivo_cert", "postgres", "t", "16.4"]];
     if (sql.includes("count(*)::int, max(created_at)")) return [[String(st.applied), String(st.latestWhen)]];
     if (sql.includes("order by created_at desc limit 1")) return [[String(st.latestWhen), "migration-hash"]];
@@ -249,7 +340,7 @@ const fixtureRunnerVersion = (cli) => Object.entries(FIXTURE_RUNNER_VERSIONS).fi
  * `concurrency` is the CLI's --concurrency; `onExecute` sees what the real
  * executor would be handed.
  */
-function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover, runnerVersion = fixtureRunnerVersion, concurrency, onExecute } = {}) {
+function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover, runnerVersion = fixtureRunnerVersion, concurrency, onExecute, isolationSpec = () => ISOLATION_SPEC_INFO } = {}) {
   const svc = svcOf(m, id);
   let executed = false;
   const att = cert.certifyService({
@@ -264,6 +355,7 @@ function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra
       toolExists: tools,
       fileExists: () => true,
       runnerVersion,
+      loadIsolationSpec: isolationSpec,
       journal: journalFor,
       git: git ?? ((args) => (args[0] === "rev-parse" ? `${SHA}\n` : "")),
       discover:
@@ -338,6 +430,10 @@ describe("baseline — a complete run against a provisioned non-privileged role 
     );
     assert.deepEqual(r.att.rlsProbe[0], { table: "learners", ownerRows: 12, tenants: 4, runtimeRowsWithoutTenant: 0, ownerRowsInProbeTenant: 5, runtimeRowsInProbeTenant: 5 });
     assert.deepEqual(r.att.acceptance, [{ name: "runtime-role-read-matrix", suites: ["test/beta.test.mjs"], executedCases: 3, verdict: "PASS" }]);
+    assert.deepEqual(
+      { verdict: r.att.rlsIsolation.verdict, spec: r.att.rlsIsolation.spec, mode: r.att.rlsIsolation.mode, user: r.att.rlsIsolation.currentUser, tables: r.att.rlsIsolation.tables.map((t) => t.table) },
+      { verdict: "PASS", spec: "packages/db/rls/fixture-slices.json", mode: "login", user: "app_runtime", tables: ["learners", "iep_evaluations", "tenant_consent"] },
+    );
   });
 
   test("vitest leg (iepx): PASS", () => {
@@ -828,6 +924,159 @@ describe("post-run RLS probe on the runtime role", () => {
   });
   test("an empty table proves nothing → FAIL", () => {
     assertFails(certify("fam", { db: fakeDb({ ownerRows: 0, top: null }) }), "rls-probe.vacuous");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SEC-3: tenant isolation proven on the runtime role
+// ---------------------------------------------------------------------------
+
+describe("SEC-3 tenant isolation on the runtime role (runtimeRole.isolation)", () => {
+  const isoCodes = (r) => r.att.failures.filter((f) => f.code.startsWith("rls-isolation.")).map((f) => f.code);
+  const isoFails = (db, code, table) => {
+    const r = certify("fam", { db });
+    assertFails(r, code);
+    if (table) assert.ok(r.att.failures.some((f) => f.code === code && f.table === table), `${code} names ${table}: ${JSON.stringify(r.att.failures)}`);
+    return r;
+  };
+
+  test("an isolated world certifies; the attestation records catalog facts and outcomes, never fixture ids", () => {
+    const r = certify("fam");
+    assert.deepEqual(isoCodes(r), []);
+    const row = r.att.rlsIsolation.tables.find((t) => t.table === "tenant_consent");
+    assert.deepEqual(row.probe, { seeded: true, ownRowVisible: 1, otherRowVisible: 0, otherTenantRows: 0, insertOther: "sqlstate:42501", updateToOther: "sqlstate:42501", updateOther: "accepted:0", deleteOther: "accepted:0", rowsWithoutTenant: 0 });
+    assert.equal(row.rlsEnabled, true);
+    assert.equal(row.privileges.TRUNCATE, false);
+    assert.doesNotMatch(JSON.stringify(r.att.rlsIsolation), /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i, "no tenant or row id reaches the attestation");
+  });
+
+  test("BEFORE the slice migration (no RLS on two tables): every cross-tenant read and write, and the no-tenant leak, FAIL — only on those tables", () => {
+    const db = fakeDb({ isolation: isolationWorld({ iep_evaluations: unprotectedTable(), tenant_consent: unprotectedTable() }) });
+    const r = certify("fam", { db });
+    assert.equal(r.att.verdict, "FAIL");
+    for (const table of ["iep_evaluations", "tenant_consent"]) {
+      const codes = r.att.failures.filter((f) => f.table === table).map((f) => f.code);
+      for (const c of ["rls-disabled", "cross-tenant-read", "cross-tenant-insert", "cross-tenant-update", "cross-tenant-write", "leak-without-tenant"]) {
+        assert.ok(codes.includes(`rls-isolation.${c}`), `${table}: ${c} in ${codes}`);
+      }
+    }
+    assert.ok(!r.att.failures.some((f) => f.table === "learners"), "the protected table is not blamed");
+    assert.equal(r.att.rlsIsolation.verdict, "FAIL");
+  });
+
+  test("an INSERT carrying tenant B's id refused by something OTHER than row security (a unique key) proves nothing → FAIL", () => {
+    isoFails(fakeDb({ isolation: isoWith("tenant_consent", { probe: { insertOther: "23505" } }) }), "rls-isolation.cross-tenant-insert", "tenant_consent");
+  });
+
+  test("moving tenant A's row to tenant B accepted (no WITH CHECK) → FAIL", () => {
+    isoFails(fakeDb({ isolation: isoWith("iep_evaluations", { probe: { updateToOther: "accepted:1" } }) }), "rls-isolation.cross-tenant-update", "iep_evaluations");
+  });
+
+  test("tenant B's row visible, or updatable / deletable, from tenant A's context → FAIL", () => {
+    isoFails(fakeDb({ isolation: isoWith("learners", { probe: { otherTenantRows: 3 } }) }), "rls-isolation.cross-tenant-read", "learners");
+    isoFails(fakeDb({ isolation: isoWith("learners", { probe: { deleteOther: "accepted:1" } }) }), "rls-isolation.cross-tenant-write", "learners");
+    isoFails(fakeDb({ isolation: isoWith("learners", { probe: { updateOther: "40001" } }) }), "rls-isolation.cross-tenant-write", "learners");
+  });
+
+  test("rows visible with NO tenant set → FAIL", () => {
+    isoFails(fakeDb({ isolation: isoWith("iep_evaluations", { probe: { rowsWithoutTenant: 3 } }) }), "rls-isolation.leak-without-tenant", "iep_evaluations");
+  });
+
+  test("a policy that refuses even a same-tenant write (or a broken fixture) never passes vacuously → FAIL", () => {
+    const r = isoFails(
+      fakeDb({ isolation: isoWith("iep_evaluations", { probe: { seedA: "42501: new row violates row-level security policy", ownRowVisible: 0 } }) }),
+      "rls-isolation.seed-refused",
+      "iep_evaluations",
+    );
+    assert.ok(r.codes.includes("rls-isolation.vacuous"));
+  });
+
+  test("FORCE drifting from the slice plan → FAIL, in either direction", () => {
+    isoFails(fakeDb({ isolation: isoWith("learners", { force: true }) }), "rls-isolation.force-mismatch", "learners");
+    const forced = { ...ISOLATION_SPEC_INFO, spec: { ...ISOLATION_SPEC, tables: ISOLATION_SPEC.tables.map((t) => (t.table === "learners" ? { ...t, force: true } : t)) } };
+    const r = certify("fam", { isolationSpec: () => forced });
+    assertFails(r, "rls-isolation.force-mismatch");
+  });
+
+  test("app_runtime holding TRUNCATE (bypasses row security), REFERENCES or TRIGGER, or missing DML → FAIL", () => {
+    isoFails(fakeDb({ isolation: isoWith("learners", { privileges: { TRUNCATE: true } }) }), "rls-isolation.privileges-not-dml", "learners");
+    isoFails(fakeDb({ isolation: isoWith("learners", { privileges: { TRIGGER: true } }) }), "rls-isolation.privileges-not-dml", "learners");
+    isoFails(fakeDb({ isolation: isoWith("learners", { privileges: { INSERT: false } }) }), "rls-isolation.privileges-missing", "learners");
+  });
+
+  test("app_runtime owning a slice table, RLS disabled on it, or the table missing → FAIL", () => {
+    isoFails(fakeDb({ isolation: isoWith("learners", { ownedByRole: true }) }), "rls-isolation.runtime-owns-table", "learners");
+    isoFails(fakeDb({ isolation: isoWith("learners", { rls: false }) }), "rls-isolation.rls-disabled", "learners");
+    isoFails(fakeDb({ isolation: isolationWorld({ iep_evaluations: null }) }), "rls-isolation.table-missing", "iep_evaluations");
+  });
+
+  test("the probe did not run as a plain app_runtime with row security on → FAIL", () => {
+    const role = (patch) => fakeDb({ isolation: { ...isolationWorld(), role: { ...isolationWorld().role, ...patch } } });
+    isoFails(role({ currentUser: "postgres" }), "rls-isolation.role-mismatch");
+    isoFails(role({ rolsuper: true }), "rls-isolation.role-superuser");
+    isoFails(role({ rolbypassrls: true }), "rls-isolation.role-bypassrls");
+    isoFails(role({ rowSecurity: "off" }), "rls-isolation.row-security-off");
+  });
+
+  test("SET ROLE from another login is recorded as such and certifies like a direct login", () => {
+    const db = fakeDb({ isolation: { ...isolationWorld(), role: { ...isolationWorld().role, sessionUser: "postgres" } } });
+    const r = certify("fam", { db });
+    assert.deepEqual(isoCodes(r), []);
+    assert.deepEqual({ mode: r.att.rlsIsolation.mode, session: r.att.rlsIsolation.sessionUser }, { mode: "set-role", session: "postgres" });
+  });
+
+  test("the probe failing outright, or the spec not loading → FAIL, sanitized", () => {
+    const r = isoFails(fakeDb({ isolationError: `permission denied to set role "app_runtime" (${RUNTIME_URL})` }), "rls-isolation.error");
+    assert.ok(!JSON.stringify(r.att).includes(RUNTIME_PASSWORD), "the runtime credential never reaches the attestation");
+    const bad = certify("fam", { isolationSpec: () => { throw new Error("ENOENT: no such file"); } });
+    assertFails(bad, "rls-isolation.spec-invalid");
+  });
+
+  test("the probe SQL: one transaction as the runtime role with row security on, always rolled back, every placeholder filled", () => {
+    const ids = cert.isolationIdentities(ISOLATION_SPEC);
+    const sql = cert.buildIsolationProbeSql(ISOLATION_SPEC, ids);
+    assert.match(sql, /^-- aivo:rls-isolation:probe\nBEGIN;\nSET LOCAL ROLE app_runtime;\nSET LOCAL row_security = on;\n/);
+    assert.match(sql, /\nROLLBACK;\n$/);
+    assert.doesNotMatch(sql, /\bCOMMIT\b/);
+    assert.doesNotMatch(sql, /\{\{/);
+    for (const t of ISOLATION_SPEC.tables) {
+      assert.ok(sql.includes(`DELETE FROM ${t.table} WHERE`), `${t.table}: cross-tenant DELETE attempted`);
+      assert.ok(sql.includes(`UPDATE ${t.table} SET tenant_id = '${ids.B.tenant}'`), `${t.table}: re-tenanting UPDATE attempted`);
+    }
+    assert.ok(sql.includes(`WHERE tenant_id = '${ids.A.tenant}'`), "the key-by-tenant table is addressed by its tenant");
+    // seeds B then A, and tenant A's checks run before the context is cleared
+    const order = [ids.B.tenant, ids.A.tenant].map((t) => sql.indexOf(`set_config('app.tenant_id', '${t}', true)`));
+    assert.ok(order[0] > 0 && order[1] > order[0]);
+    assert.ok(sql.lastIndexOf("set_config('app.tenant_id', '', true)") > sql.lastIndexOf(`set_config('app.tenant_id', '${ids.A.tenant}', true)`));
+  });
+
+  test("a fixture value that is not a plain identifier is refused before any SQL is built (no injection through the spec)", () => {
+    const ids = cert.isolationIdentities(ISOLATION_SPEC);
+    ids.A.label = "x'); DROP TABLE learners; --";
+    assert.throws(() => cert.buildIsolationProbeSql(ISOLATION_SPEC, ids), /refusing to inline fixture value/);
+  });
+
+  test("spec validation: INSERT-only fixtures without $ or ;, known placeholders, boolean force, setup without {{row}}", () => {
+    assert.deepEqual(cert.validateIsolationSpec(ISOLATION_SPEC), []);
+    const withTable = (patch) => ({ ...ISOLATION_SPEC, tables: [{ ...ISOLATION_SPEC.tables[0], ...patch }] });
+    const problems = (s) => cert.validateIsolationSpec(s).join("; ");
+    assert.match(problems(withTable({ insert: "DELETE FROM learners" })), /must be one INSERT statement/);
+    assert.match(problems(withTable({ insert: "INSERT INTO learners (id) VALUES ({{row}}); DROP TABLE x" })), /must not contain \$ or ;/);
+    assert.match(problems(withTable({ insert: "INSERT INTO learners (id) VALUES ({{nope}})" })), /unknown placeholder \{\{nope\}\}/);
+    assert.match(problems(withTable({ force: "no" })), /force must be boolean/);
+    assert.match(problems({ ...ISOLATION_SPEC, fixture: { ...ISOLATION_SPEC.fixture, setup: ["INSERT INTO t (id) VALUES ({{row}})"] } }), /cannot use \{\{row\}\}/);
+    assert.match(problems({ ...ISOLATION_SPEC, tenantSetting: "app.other" }), /tenantSetting must be app.tenant_id/);
+    assert.match(problems({ ...ISOLATION_SPEC, tables: [] }), /non-empty/);
+  });
+
+  test("manifest validation: runtimeRole.isolation must be a repo-relative .json spec", () => {
+    const m = manifest();
+    svcOf(m, "fam").runtimeRole.isolation = "/etc/spec.json";
+    assert.ok(cert.validateManifest(m).some((p) => /runtimeRole.isolation/.test(p)));
+    svcOf(m, "fam").runtimeRole.isolation = "../outside.json";
+    assert.ok(cert.validateManifest(m).some((p) => /runtimeRole.isolation/.test(p)));
+    svcOf(m, "fam").runtimeRole.isolation = "packages/db/rls/fixture-slices.json";
+    assert.deepEqual(cert.validateManifest(m), []);
   });
 });
 
@@ -1552,6 +1801,64 @@ describe("the committed certification (real repository)", () => {
     assert.ok(job.services.postgres);
     assert.equal(step["continue-on-error"], undefined);
     assert.equal(job["continue-on-error"], undefined);
+  });
+
+  test("SEC-3: the family and IEP legs prove the committed isolation spec, and the spec agrees with the journaled migrations", () => {
+    const { spec, path: specPath } = cert.loadIsolationSpec(cert.DEFAULT_ISOLATION_SPEC);
+    assert.equal(specPath, "packages/db/rls/runtime-role-slices.json");
+    for (const id of ["family-svc", "iep-svc"]) assert.equal(cert.serviceConfig(real.manifest, id).runtimeRole.isolation, specPath, `${id} certifies the isolation spec`);
+    assert.equal(spec.role, "app_runtime");
+    // Replay every journaled migration (drizzle's array order) for the RLS state of each table.
+    const drizzleDir = path.join(REPO_ROOT, "packages", "db", "drizzle");
+    const strip = (s) => s.replace(/--[^\n]*/g, "");
+    const state = new Map();
+    const of = (t) => (state.has(t) ? state.get(t) : state.set(t, { rls: false, force: false, policies: new Set() }).get(t));
+    const ident = String.raw`"?(?:public"?\."?)?(\w+)"?`;
+    for (const e of JSON.parse(fs.readFileSync(path.join(drizzleDir, "meta", "_journal.json"), "utf8")).entries) {
+      const sql = strip(fs.readFileSync(path.join(drizzleDir, `${e.tag}.sql`), "utf8"));
+      for (const m of sql.matchAll(new RegExp(String.raw`ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?${ident}\s+(ENABLE|DISABLE|FORCE|NO\s+FORCE)\s+ROW\s+LEVEL\s+SECURITY`, "gi"))) {
+        const verb = m[2].toUpperCase().replace(/\s+/g, " ");
+        if (verb === "ENABLE" || verb === "DISABLE") of(m[1]).rls = verb === "ENABLE";
+        else of(m[1]).force = verb === "FORCE";
+      }
+      for (const m of sql.matchAll(new RegExp(String.raw`DROP\s+POLICY\s+(?:IF\s+EXISTS\s+)?"?(\w+)"?\s+ON\s+${ident}`, "gi"))) of(m[2]).policies.delete(m[1]);
+      for (const m of sql.matchAll(new RegExp(String.raw`CREATE\s+POLICY\s+"?(\w+)"?\s+ON\s+${ident}`, "gi"))) of(m[2]).policies.add(m[1]);
+    }
+    for (const t of spec.tables) {
+      const s = state.get(t.table);
+      assert.ok(s?.rls, `${t.table}: a journaled migration enables row level security`);
+      assert.ok(s.policies.size > 0, `${t.table}: a journaled migration leaves a policy on it`);
+      assert.equal(s.force, t.force, `${t.table}: FORCE in the migrations (${s.force}) equals the spec (${t.force})`);
+    }
+    // The slice-1 migration grants DML on, and revokes non-DML from, exactly the spec's slice-1 tables.
+    const slice1 = strip(fs.readFileSync(path.join(drizzleDir, "0382_rls_runtime_role_slice1.sql"), "utf8"));
+    const listed = (re) => (re.exec(slice1)?.[1] ?? "").split(",").map((s) => s.trim()).filter(Boolean).sort();
+    const want = spec.tables.filter((t) => t.slice === 1).map((t) => t.table).sort();
+    assert.deepEqual(listed(/GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE([\s\S]*?)TO app_runtime/), want);
+    assert.deepEqual(listed(/REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE([\s\S]*?)FROM app_runtime/), want);
+  });
+
+  test("CLI: rls-isolation needs a database (exit 2) and fails closed, sanitized, when it cannot reach one (exit 1)", () => {
+    const childEnv = { ...process.env };
+    for (const k of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "PGHOST", "PGPASSWORD", "NODE_TEST_CONTEXT"]) delete childEnv[k];
+    const none = spawnSync(process.execPath, [CLI, "rls-isolation", "--service", "family-svc"], { encoding: "utf8", env: childEnv });
+    assert.equal(none.status, 2, none.stderr);
+    assert.match(none.stderr, /rls-isolation needs AIVO_RLS_RUNTIME_DATABASE_URL or DATABASE_URL/);
+    const noSpec = spawnSync(process.execPath, [CLI, "rls-isolation", "--service", "learning-svc"], { encoding: "utf8", env: { ...childEnv, DATABASE_URL: OWNER_URL } });
+    assert.equal(noSpec.status, 2, noSpec.stderr);
+    assert.match(noSpec.stderr, /names no isolation spec/);
+    const out = path.join(SCRATCH, "rls-isolation-unreachable.json");
+    const secret = "Unreach4bleS3cretPw";
+    const res = spawnSync(process.execPath, [CLI, "rls-isolation", "--service", "family-svc", "--out", out], {
+      encoding: "utf8",
+      env: { ...childEnv, DATABASE_URL: `postgres://postgres:${secret}@127.0.0.1:1/aivo_cert` },
+      timeout: 60_000,
+    });
+    assert.equal(res.status, 1, `${res.stdout}${res.stderr}`);
+    const doc = JSON.parse(fs.readFileSync(out, "utf8"));
+    assert.equal(doc.verdict, "FAIL");
+    assert.deepEqual(doc.failures.map((f) => f.code), ["rls-isolation.error"]);
+    assert.ok(!`${res.stdout}${res.stderr}${JSON.stringify(doc)}`.includes(secret), "the credential is never printed");
   });
 
   test("ci.yml: one postgres:16 leg per manifest service, each fed to the fan-in, and `verify` cannot pass without them", () => {

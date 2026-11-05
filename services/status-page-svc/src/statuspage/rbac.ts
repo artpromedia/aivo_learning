@@ -25,6 +25,7 @@
  * policy, not drift.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const PLATFORM_ROLES = new Set(["platform_admin", "PLATFORM_ADMIN"]);
 const ADMIN_ROLES = new Set([
@@ -48,10 +49,12 @@ async function roleFromRequest(req: FastifyRequest): Promise<string | undefined>
     // request has no role — it never falls back to an unsigned header.
     try {
       const mod = (await import("@aivo/security")) as {
-        verifyJWT?: <T>(t: string) => Promise<T>;
+        verifyJWT?: <T>(t: string, opts?: { audience?: string | readonly string[] }) => Promise<T>;
       };
       if (!mod.verifyJWT) return undefined;
-      const payload = await mod.verifyJWT<{ role?: string }>(auth.slice(7));
+      const payload = await mod.verifyJWT<{ role?: string }>(auth.slice(7), {
+        audience: BEARER_AUDIENCE,
+      });
       return typeof payload?.role === "string" ? payload.role : undefined;
     } catch {
       return undefined;

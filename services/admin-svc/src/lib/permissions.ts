@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { Permission, hasEffectivePermission, verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 export interface AdminJwtPayload {
   sub: string;
@@ -25,7 +26,7 @@ export async function requirePermission(
   }
 
   try {
-    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as AdminJwtPayload;
+    const payload = (await verifyJWT(auth.slice("Bearer ".length).trim(), { audience: BEARER_AUDIENCE })) as AdminJwtPayload;
     // The bag rides the SIGNED token; a narrowed operator's token that says
     // `permissions: []` is 403'd here even though the role baseline wouldn't
     // be. Previously this check consulted the role alone, so narrowing was

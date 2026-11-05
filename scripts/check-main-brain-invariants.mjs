@@ -130,10 +130,30 @@ mustNotContain(
   ['role: "platform_admin"'],
   "an internal service credential must resolve to role service, never platform_admin",
 );
+// The legacy-secret comparison moved out of service-client.ts (SEC-2,
+// signed service tokens): resolveServiceIdentity verifies the signed token,
+// then calls matchesInternalServiceToken, which compares through
+// timingSafeEqualAny (digests + timingSafeEqual). The chain is checked link
+// by link, so dropping the constant-time step anywhere still fails here.
 mustContain(
   "packages/security/src/service-client.ts",
-  ['role: "service"', "timingSafeEqual"],
+  ['role: "service"', "verifyServiceToken(", "matchesInternalServiceToken("],
   "service identity resolution must be first-class and constant-time",
+);
+mustContain(
+  "packages/security/src/internal-service-token.ts",
+  ["timingSafeEqualAny(presented, internalServiceTokenCandidates())"],
+  "the internal service secret must be compared in constant time",
+);
+mustContain(
+  "packages/security/src/timing-safe.ts",
+  ["timingSafeEqual(presentedDigest, digest(candidate))", "timingSafeEqual(digest(presented), digest(expected))"],
+  "secret comparison must use crypto.timingSafeEqual over fixed-length digests",
+);
+mustNotContain(
+  "packages/security/src/service-client.ts",
+  ["=== presented", "presented ===", "=== internalServiceToken()"],
+  "the service secret must never be compared with ===",
 );
 
 // ── 5. Exhaustive recommendation effects (no default success) ──────────────

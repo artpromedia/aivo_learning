@@ -14,6 +14,7 @@ import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import { notificationTasks } from "@aivo/db";
 import { emitCommsAudit } from "../lib/audit.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 async function requireUser(req: any, reply: any): Promise<{ sub: string } | null> {
   const auth = req.headers.authorization;
@@ -22,7 +23,7 @@ async function requireUser(req: any, reply: any): Promise<{ sub: string } | null
     return null;
   }
   try {
-    const payload = (await verifyJWT(auth.slice(7))) as { sub?: string };
+    const payload = (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as { sub?: string };
     if (!payload?.sub) {
       reply.status(401).send({ error: "Invalid token" });
       return null;

@@ -110,7 +110,7 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
@@ -204,7 +204,7 @@ jobs:
       # evidence (mobile-release-evidence.json) and the store submissions are
       # traceably bound to the same E2E-certified binaries' commit (WS6).
       - name: Attach the verified certification to this release run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-e2e-certification
           path: ${{ runner.temp }}/certs
@@ -230,7 +230,7 @@ jobs:
     steps:
       # P01: build exactly the certified release SHA (the dispatched head
       # unless release_sha named another commit on its history).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.certification-gate.outputs.sha }}
           persist-credentials: false # no git operations after checkout
@@ -298,7 +298,7 @@ jobs:
           fi
           [ "${fail}" -eq 0 ] || exit 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: npm
@@ -353,7 +353,7 @@ jobs:
           echo "mode=${mode}" >> "$GITHUB_OUTPUT"
           echo "Store release mode for ${RELEASE_SHA}: **${mode}**" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # 8.2.1
         with:
           # Pinned, not `latest`. This pipeline needs `eas submit:view` (json
           # record + submittedBuild binding), which ships in eas-cli >= 21.5.0;
@@ -635,7 +635,7 @@ jobs:
 
       - name: Upload release evidence (always — red runs keep their proof too)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mobile-release-evidence
           path: apps/mobile/mobile-release-evidence.json

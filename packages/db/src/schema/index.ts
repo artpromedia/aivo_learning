@@ -167,3 +167,4 @@ export * from "./sales.js";
 
 // BH-04: P8 whole-learner share consent → adult delivery ledger (0381).
 export * from "./whole-learner-share.js";
+export * from "./whole-learner-policy.js";

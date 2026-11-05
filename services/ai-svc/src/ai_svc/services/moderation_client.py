@@ -26,7 +26,7 @@ INTERNAL_KEY = os.environ.get("INTERNAL_SERVICE_KEY") or (
     "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-key"
 )
 COMMS_SVC_URL = os.environ.get("COMMS_SVC_URL", "http://localhost:3010")
-ADMIN_ALERT_EMAIL = os.environ.get("ADMIN_ALERT_EMAIL", "safety@aivo.local")
+ADMIN_ALERT_EMAIL = os.environ.get("ADMIN_ALERT_EMAIL", "safety@aivolearning.com")
 LOCAL_LOG_PATH = Path(
     os.environ.get("CONTENT_MODERATION_LOG")
     or str(Path(tempfile.gettempdir()) / "aivo_content_moderation.log")

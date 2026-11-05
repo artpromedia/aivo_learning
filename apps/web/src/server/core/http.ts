@@ -2,13 +2,12 @@
  * Route-handler helpers: actor resolution from the session cookie, the {status,data} Result
  * envelope (identical to src/lib/contracts/types Result<T>), permission gating, and error capture.
  */
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
-import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, isAdmin, DEFAULT_TENANT_ID } from "./rbac";
 import { verifyServiceToken } from "@/lib/services/auth";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
-import { openSession } from "@/lib/auth/cookie-crypto";
+import { resolveSession } from "@/lib/auth/session";
 import {
   checkRateLimitPolicy,
   DEFAULT_LIMIT,
@@ -16,8 +15,6 @@ import {
   DEFAULT_WINDOW_MS,
 } from "./ratelimit";
 import { newCorrelationId, recordRequest, logEvent } from "./observability";
-
-const SESSION_COOKIE = "aivo_session";
 
 /**
  * Resolve a tenant for an actor. In production a session/token WITHOUT a resolved
@@ -42,14 +39,15 @@ function resolveTenant(tenantId: string | undefined): string | null {
  * production (F-13).
  */
 export async function getActor(): Promise<Actor | null> {
-  const store = await cookies();
-  const raw = store.get(SESSION_COOKIE)?.value;
-  const parsed = await openSession<{
-    userId: string;
-    role: Role;
-    tenantId?: string;
-    permissions?: unknown;
-  }>(raw);
+  // Same validation as getSession (red team 4 Nov 2026, S1/S6): absolute
+  // expiry, idle timeout, revocation and the impersonation hard expiry. The
+  // live Clerk round-trip stays in getSession only, as before.
+  const resolution = await resolveSession({ verifyClerk: false });
+  // A "View As" session that ended on THIS read restored the admin; the
+  // in-flight request was made as the subject, so it is refused rather than
+  // silently run as the admin.
+  if (resolution.impersonationEnded) return null;
+  const parsed = resolution.session;
   if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
     const tenantId = resolveTenant(parsed.tenantId);
     if (tenantId) {
@@ -62,6 +60,7 @@ export async function getActor(): Promise<Actor | null> {
         tenantId,
         // Canonical policy (Phase 1): explicit empty bags survive decoding.
         ...(permissions != null ? { permissions } : {}),
+        ...(parsed.impersonator ? { impersonatorId: parsed.impersonator.userId } : {}),
       };
     }
   }

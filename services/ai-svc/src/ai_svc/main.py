@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
+from ._sentry import init_sentry
 from .agent.tiering import assert_agent_tiers_self_hosted
 from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
@@ -27,6 +28,8 @@ from .routes.tutor_agent import router as tutor_agent_router
 from .services.anthropic_fallback import anthropic_fallback_config
 from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
+
+init_sentry("ai-svc")  # scrubbed error tracking; a no-op unless SENTRY_DSN is set
 
 app = FastAPI(
     title="AIVO AI Service",
@@ -137,9 +140,10 @@ def assert_guardrail_flags_configured(env: dict[str, str] | None = None) -> None
     aivo-enterprise-flags ConfigMap (infra/k8s/base/enterprise/
     feature-flags-configmap.yaml, envFrom'd by values-<env>-ai-svc.yaml).
     Its consumers (services/responsible_ai_client.responsible_ai_enabled)
-    resolve an ABSENT value as OFF, so a pod that never received the map
-    used to serve every child-facing reply with the guardrail plane silently
-    disabled. Presence of the key is the mount proof (the same trick
+    used to resolve an ABSENT value as OFF, so a pod that never received the
+    map served every child-facing reply with the guardrail plane silently
+    disabled (since SEC-3 an absent value is ON; this guard still refuses
+    the unmounted map so the operator kill-switch stays explicit). Presence of the key is the mount proof (the same trick
     admin-svc /ready uses with AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE).
 
     Rule, in production OR staging (NODE_ENV / ENV): the key must be present

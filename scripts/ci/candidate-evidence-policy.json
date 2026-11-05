@@ -325,6 +325,7 @@
               },
               "learning-svc": {
                 "tests/d1-project-capabilities-auth.test.ts": 4,
+                "tests/sec4-whole-learner-parent-consent.test.ts": 5,
                 "tests/ws5-mobile-read-states.test.ts": 5,
                 "tests/whole-learner-not-yet-route.test.ts": 2,
                 "tests/whole-learner-free-text-safety.test.ts": 7,

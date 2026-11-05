@@ -1,13 +1,14 @@
 import { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
 import { teacherAssessments, learners, learnerTeachers , recordSubmissionInsertVersion } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   announceCanonicalCompletion,
   teacherAssessmentIsRequirementGrade,
 } from "../services/baseline-readiness.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 /**
  * Teacher-led intake feeding the adaptive baseline generator.
@@ -42,7 +43,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
   // asymmetry that 403'd BFF-relayed teacher syncs was audit defect #2).
   const serviceToken = req.headers["x-service-token"];
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  if (serviceToken && expected && serviceToken === expected) {
+  if (matchesLegacyInternalSecret(serviceToken, expected)) {
     return {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",
@@ -55,7 +56,7 @@ async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
     return null;
   }
   try {
-    return (await verifyJWT(auth.slice(7))) as AuthClaims;
+    return (await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE })) as AuthClaims;
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

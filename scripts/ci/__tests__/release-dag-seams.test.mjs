@@ -256,7 +256,7 @@ test("build-artifacts: artifact uploads retry once without weakening the final f
     assert.notEqual(uploadIndex, -1, `${uploadId} must exist`);
     const upload = job.steps[uploadIndex];
     const retry = job.steps[uploadIndex + 1];
-    assert.equal(upload.uses, "actions/upload-artifact@v4");
+    assert.match(String(upload.uses), /^actions\/upload-artifact@[0-9a-f]{40}$/, "upload-artifact is SHA-pinned");
     assert.equal(upload["continue-on-error"], true);
     assert.equal(retry.name, retryName);
     assert.equal(retry.uses, upload.uses);

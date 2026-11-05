@@ -1,4 +1,5 @@
 import type { BootEnvContract } from "@aivo/security";
+import { validateOcrSvcUrlSetting } from "./lib/ocr-client.js";
 
 /**
  * Boot environment contract (validated via @aivo/security assertBootEnv
@@ -18,6 +19,10 @@ export const bootEnvContract: BootEnvContract = {
     // dispatch signs with the internal key (empty ⇒ silently dropped email).
     { name: "INTERNAL_SERVICE_TOKEN", kind: "secret" },
     { name: "INTERNAL_SERVICE_KEY", kind: "secret" },
+    // SEC-3: IEP document OCR. Required in production/staging so a missing
+    // provider is a recorded decision ("disabled") instead of a silent
+    // "unavailable" on every upload (credential matrix SEC-004).
+    { name: "OCR_SVC_URL", kind: "string", validate: validateOcrSvcUrlSetting },
     // Optional feature-flagged integrations — validated when set.
     { name: "PROBLEM_SESSION_SVC_URL", kind: "url", required: false },
     { name: "RESPONSIBLE_AI_SVC_URL", kind: "url", required: false },

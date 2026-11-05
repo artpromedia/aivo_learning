@@ -63,30 +63,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       - name: Verify tracked Dockerfile build contexts
         run: node scripts/ci/check-docker-build-context.mjs
+
+      # SEC-3 supply chain: remote actions pinned by commit SHA (no exceptions
+      # in deploy/release workflows), every Dockerfile FROM pinned by digest,
+      # no vLLM `latest`, python-service images installed from hash-pinned
+      # locks. The self-test proves each rule fails on a planted violation.
+      - name: Supply-chain pins gate
+        run: |
+          node --test scripts/ci/__tests__/check-supply-chain-pins.test.mjs
+          node scripts/ci/check-supply-chain-pins.mjs
 
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
       # job — two jobs saving the same key would race and drop one's outputs.
       - name: Restore turbo cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .turbo
           key: ${{ runner.os }}-turbo-static-${{ github.sha }}
@@ -193,6 +202,15 @@ jobs:
       # gate.
       - name: admin-svc render gate self-test
         run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
+
+      # Red team 4 Nov 2026 (S5): production platform-admin must enforce
+      # Cloudflare Access, and staging must label itself staging (readiness
+      # treats an unset deploy env as production).
+      - name: platform-admin Cloudflare Access gate
+        run: pnpm ci:platform-admin-cf-access
+
+      - name: platform-admin Cloudflare Access gate self-test
+        run: node --test scripts/ci/__tests__/check-platform-admin-cf-access.test.mjs
 
       # IX03: ai-svc and tutor-svc pods must mount aivo-enterprise-flags
       # non-optionally in production AND staging, with
@@ -389,6 +407,50 @@ jobs:
             scripts/ci/__tests__/verify-release-manifest.test.mjs \
             scripts/ci/__tests__/mobile-native-baseline.test.mjs
 
+      # SEC-3 (red team 2026-11-04): the credential matrix, the services' boot
+      # contracts (services/*/src/boot-env.ts) and the committed helm env must
+      # agree about production — a boot-required setting missing from the
+      # matrix, a matrix claim no contract backs, a required row with no
+      # recorded enforcement, or a non-secret boot requirement absent from
+      # values-{staging,production}.yaml fails here. check-env's production
+      # view shares the preflight's row semantics. Pure Node, no network.
+      - name: Credential matrix ⇔ boot contracts ⇔ helm parity (+ check-env self-tests)
+        run: |
+          node scripts/env/boot-contract-parity.mjs
+          node --test \
+            scripts/env/__tests__/boot-contract-parity.test.mjs \
+            scripts/env/__tests__/check-env.test.mjs
+
+      # SEC-3: no email values in admin-svc / identity-svc log calls (log the
+      # user id or emailLogHash), and no debug/trace LOG_LEVEL committed for a
+      # staging or production deploy (docs/devops/log-retention.md).
+      - name: Log hygiene (no emails in admin/identity logs, no debug LOG_LEVEL in deploy files)
+        run: |
+          node scripts/ci/check-log-pii.mjs
+          node --test scripts/ci/__tests__/check-log-pii.test.mjs
+
+      # SEC-3: .gitleaks.toml loads the default ruleset ([extend] useDefault —
+      # without it the config had NO rules) and allowlists only real test
+      # fixtures and named non-secret data, not every path containing "test".
+      - name: gitleaks config self-test
+        run: node --test scripts/ci/__tests__/gitleaks-config.test.mjs
+
+      # SEC-3: CloudNativePG barman WAL + base backups request server-side
+      # encryption and cannot be configured unencrypted
+      # (docs/devops/backup-encryption.md).
+      - name: Backup encryption pin (CNPG barman object store)
+        run: node --test scripts/ci/__tests__/cnpg-backup-encryption.test.mjs
+
+      # SEC-3: CI policy pins — agent-eval runs on PRs touching tutor/eval
+      # paths (plus dispatch); dependency review FAILS when GitHub does not
+      # serve it (runs the committed probe script against stubbed answers);
+      # gitleaks scans pushes to every branch.
+      - name: CI policy self-tests (agent-eval scope, dependency-review probe, gitleaks triggers)
+        run: |
+          node --test \
+            scripts/ci/__tests__/agent-eval-scope.test.mjs \
+            scripts/ci/__tests__/dependency-review-probe.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside
@@ -414,15 +476,15 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -441,21 +503,21 @@ jobs:
     # PGlite workers. Coverage and i18n remain mandatory in this same gate.
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
 
       - name: Restore turbo cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .turbo
           key: ${{ runner.os }}-turbo-test-${{ github.sha }}
@@ -491,21 +553,21 @@ jobs:
     # `turbo build --concurrency=2` measures ~11 min cold on top of install.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
 
       - name: Restore turbo cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .turbo
           key: ${{ runner.os }}-turbo-build-${{ github.sha }}
@@ -587,15 +649,15 @@ jobs:
       # family-svc's own contract: the owner connection is DATABASE_URL.
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_family_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -637,7 +699,7 @@ jobs:
 
       - name: Upload the sanitized family attestation (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-family-svc
           path: db-certification/
@@ -667,15 +729,15 @@ jobs:
       # iep-svc's own contract: its suites read AIVO_TEST_DATABASE_URL.
       AIVO_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_iep_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -708,7 +770,7 @@ jobs:
 
       - name: Upload the sanitized IEP attestation (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-iep-svc
           path: db-certification/
@@ -751,15 +813,15 @@ jobs:
       # The web app's own contract: DATABASE_URL is ITS database.
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_web_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -780,7 +842,7 @@ jobs:
 
       - name: Upload the sanitized web attestation (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-web
           path: db-certification/
@@ -830,15 +892,15 @@ jobs:
       # learning-svc's own contract: the owner connection is DATABASE_URL.
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_learning_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -871,7 +933,7 @@ jobs:
 
       - name: Upload the sanitized learning attestation (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-learning-svc
           path: db-certification/
@@ -905,15 +967,15 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_coverage_matrix
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -972,15 +1034,15 @@ jobs:
       # strict gate refuses an AIVO_TEST_DATABASE_URL naming another DB).
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_integration_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -1004,7 +1066,7 @@ jobs:
 
       - name: Upload the sanitized integration attestation (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-integration-svc
           path: db-certification/
@@ -1053,15 +1115,15 @@ jobs:
       # gate refuses an AIVO_TEST_DATABASE_URL naming another DB).
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_assessment_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -1092,7 +1154,7 @@ jobs:
 
       - name: Upload the sanitized assessment attestation (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-assessment-svc
           path: db-certification/
@@ -1120,11 +1182,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
@@ -1135,7 +1197,7 @@ jobs:
       # this job publishes (`db-certification-attestation`) can only match on
       # a re-run, and combine reads only <service>.attestation.json files.
       - name: Download the leg attestations
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: db-certification-*
           path: legs
@@ -1167,7 +1229,7 @@ jobs:
 
       - name: Upload the combined attestation (stable name for the release verifier)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: db-certification-attestation
           path: db-certification-attestation/
@@ -1232,7 +1294,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
@@ -1258,15 +1320,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
 
@@ -1316,7 +1378,7 @@ jobs:
 
       - name: Upload release-gate evidence (always, incl. failures)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-gate-report
           path: .sweep/
@@ -1385,15 +1447,15 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -1411,7 +1473,7 @@ jobs:
         run: pnpm --filter @aivo/curriculum-source-contract build && pnpm --filter @aivo/curriculum-source-contract schemas:check
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -1586,15 +1648,15 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -1634,6 +1696,28 @@ jobs:
 
       - name: NetworkPolicy render gate unit tests
         run: pnpm audit:network-policy-render:test
+
+      # SEC-2 secret scoping on the RENDERED chart: every Helm service, both
+      # environments, must receive exactly the Vault secrets its code reads
+      # (traced from source through workspace packages), JWT_PRIVATE_KEY must
+      # reach identity-svc only (web exceptions listed in the gate), and every
+      # remoteRef must name a documented, seeded Vault field. --self-test first
+      # proves planted violations are caught through the real render.
+      - name: Secret scoping gate (self-test first, then gate, then unit tests)
+        run: |
+          pnpm ci:secret-scoping:selftest
+          pnpm ci:secret-scoping
+          pnpm ci:secret-scoping:test
+
+      # SEC-2 default-deny policies: every in-namespace caller/callee edge the
+      # code names (its *_SVC_URL reads) must be admitted/allowed by the
+      # RENDERED policies, and no allowance may outlive the code that needs
+      # it. Probes bypass NetworkPolicy, so a missing edge would ship green.
+      - name: NetworkPolicy caller/callee edge gate (self-test first, then gate, then unit tests)
+        run: |
+          pnpm ci:network-policy-edges:selftest
+          pnpm ci:network-policy-edges
+          pnpm ci:network-policy-edges:test
 
       # Model-serving manifests + RunPod deployment configs: no mutable tags,
       # no inline secrets, no secret values in refs, hardened pod posture.
@@ -1677,7 +1761,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
       - name: Every python service participates in python-validate
@@ -1750,15 +1834,15 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
       AIVO_CERTIFICATION_TEST_REDIS_URL: redis://127.0.0.1:6379
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -1809,7 +1893,7 @@ jobs:
       # exercised against the production schema instead of import-skipping in
       # the infra-free python-validate matrix.
       - name: Set up Python 3.12 (curriculum PG store suite)
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
           cache: pip
@@ -1859,23 +1943,62 @@ jobs:
           python -m pip install -r services/ai-svc/requirements.txt -r services/ai-svc/requirements-dev.txt
           ( cd services/ai-svc && python -m pytest -q tests/test_budget_fleet.py tests/test_routing_receipts.py tests/test_tenant_media_authorization.py )
 
+  # SEC-3 (red team 2026-11-04): decides whether agent-eval runs. Pull
+  # requests run the live evaluation only when their diff touches tutor or
+  # evaluation paths (scripts/ci/agent-eval-scope.mjs, read from the PR head
+  # through the contents API — no checkout needed); push / dispatch always
+  # run it. An unreadable diff is in scope (fail closed).
+  agent-eval-scope:
+    if: (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      in_scope: ${{ steps.scope.outputs.in_scope }}
+    steps:
+      - name: Scope the live evaluation
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" != "pull_request" ]; then
+            echo "in_scope=true" >> "$GITHUB_OUTPUT"
+            echo "${EVENT_NAME}: the evaluation always runs."
+            exit 0
+          fi
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/compare/${BASE_SHA}...${HEAD_SHA}" --jq '.files[].filename' || true)"
+          if ! gh api -H "Accept: application/vnd.github.raw+json" \
+              "repos/${GITHUB_REPOSITORY}/contents/scripts/ci/agent-eval-scope.mjs?ref=${HEAD_SHA}" > "${RUNNER_TEMP}/agent-eval-scope.mjs"; then
+            echo "::warning::could not read scripts/ci/agent-eval-scope.mjs at ${HEAD_SHA}; running the evaluation (fail closed)"
+            echo "in_scope=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s\n' "${files}" | node "${RUNNER_TEMP}/agent-eval-scope.mjs" >> "$GITHUB_OUTPUT"
+
   agent-eval:
-    # The pre-merge live gate for a source branch: a `workflow_dispatch` on that
-    # branch (working-branch pushes no longer start CI). Skip the duplicate PR
-    # event; on main, build-artifacts.yml owns the exact-SHA evaluation.
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref != 'refs/heads/main'
+    # The pre-merge live gate for a source branch. SEC-3: since working-branch
+    # pushes stopped starting CI (4f4b4785) it only ran when dispatched by
+    # hand; it now also runs on every pull request that touches tutor or
+    # evaluation paths (agent-eval-scope above), and on a `workflow_dispatch`
+    # of a branch as before. Never on main: build-artifacts.yml owns the
+    # exact-SHA evaluation there.
+    needs: agent-eval-scope
+    if: (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref != 'refs/heads/main' && needs.agent-eval-scope.outputs.in_scope == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -1893,7 +2016,7 @@ jobs:
 
       - name: Upload exact-SHA live-model scorecard
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: agent-eval-scorecard
           path: services/tutor-svc/eval/scorecards/agent-eval-scorecard.json
@@ -1902,7 +2025,7 @@ jobs:
 
       - name: Upload failed evaluation diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: agent-eval-diagnostics
           path: |
@@ -1949,15 +2072,15 @@ jobs:
       NATS_URL: nats://127.0.0.1:14222
       E2E_NATS_MONITOR_URL: http://127.0.0.1:18222
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -2042,7 +2165,7 @@ jobs:
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: infra-integration-playwright-report
           path: e2e/playwright-report
@@ -2090,15 +2213,15 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_admin_cert
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -2155,15 +2278,15 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_journeys
       NATS_URL: nats://127.0.0.1:4222
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -2275,7 +2398,7 @@ jobs:
 
       - name: Upload the journey execution records (the certificate reads this artifact)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: real-service-journey-records
           path: ${{ runner.temp }}/journeys/
@@ -2291,7 +2414,7 @@ jobs:
       actions: read # listWorkflowRuns on mobile.yml
     steps:
       - name: Assert the Mobile workflow is green for this SHA
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             // For PRs, mobile.yml runs against the PR head SHA, while this job's

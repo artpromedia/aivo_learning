@@ -16,32 +16,67 @@
 #                       without it while its profile/state routes keep serving —
 #                       a silent fleet ConfigMap drift must not take Brain
 #                       generation down. Explicit env wins over envFrom.
-#   INTERNAL_AI_TOKEN   already delivered fleet-wide from the internal-auth
-#                       secret (externalSecrets in values-production.yaml).
+#   INTERNAL_AI_TOKEN   SEC-2: delivered to brain-svc by its own
+#                       externalSecrets.data below (no longer fleet-wide).
 #   AIVO_PLAYGROUND_BUDGET_TENANT (optional) the ISOLATED budget tenant the
 #                       admin-only operator playground is charged to, so
 #                       operator experiments never spend a real tenant's quota.
-# Provider API keys and AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS are no longer read
-# by brain-svc; none are set for it here, and the hosted-provider keys the
-# FLEET-WIDE externalSecrets.data list (values-production.yaml) would otherwise
-# materialise into this release's ExternalSecret are dropped by name below
-# (chart templates/externalsecret.yaml honours excludeKeys; an unknown name
-# fails the render). brain-svc's pod therefore receives no ANTHROPIC_API_KEY /
-# OPENAI_API_KEY from ESO. The operator-managed aivo-common-env Secret (envFrom
-# in values-production.yaml) is outside Git: if it still carries provider keys,
-# brain-svc still inherits them from there — keep those keys in
-# ai-common-secrets / the aivo-prod/ai Vault document only.
+# Provider API keys and AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS are not read by
+# brain-svc and it receives none: SEC-2 replaced the fleet-wide credential list
+# (and the excludeKeys that used to drop ANTHROPIC_API_KEY / OPENAI_API_KEY
+# from it) with this service's own list, and Helm pods no longer mount the
+# aivo-common-env Secret. scripts/ci/check-secret-scoping.mjs fails the build
+# if a provider key — or anything else brain-svc does not read — reaches it.
 # =============================================================================
 
 env:
   AI_SVC_URL: "http://ai-svc:3000"
   AIVO_PLAYGROUND_BUDGET_TENANT: "operator-playground"
 
-# CC-07 follow-up — brain-svc calls hosted models only through ai-svc, so it
-# must not RECEIVE hosted-provider credentials either. `externalSecrets` is a
-# map: this merges with values-production.yaml and keeps every other fleet
-# credential (DATABASE_URL, INTERNAL_AI_TOKEN, ...) exactly as before.
+# --- SEC-2 secret scoping (CC-07 kept: no hosted-provider key) -------------
+# The Vault secrets brain-svc's code reads — and nothing else; every service
+# also gets INTERNAL_SERVICE_TOKEN from values-production.yaml sharedData.
+# scripts/ci/check-secret-scoping.mjs derives the set from source.
 externalSecrets:
-  excludeKeys:
-    - ANTHROPIC_API_KEY
-    - OPENAI_API_KEY
+  data:
+    # platform
+    - secretKey: DATABASE_URL
+      remoteRef: { key: aivo-prod/platform, property: DATABASE_URL }
+    # internal-auth
+    - secretKey: INTERNAL_AI_TOKEN
+      remoteRef: { key: aivo-prod/internal-auth, property: INTERNAL_AI_TOKEN }
+
+# --- SEC-2 network policy ---------------------------------------------------
+# Default-deny in and out; callers/callees from the *_URL variables the code
+# reads (WEB_SVC_URL → web-learner). Rollback = enabled: false
+# (docs/devops/network-policy-rollout.md).
+networkPolicy:
+  enabled: true
+  metricsScrape:
+    enabled: true
+  allowFrom:
+    peerSets: [ingressController]
+    workloads:
+      - admin-svc
+      - assessment-svc
+      - engagement-svc
+      - family-svc
+      - identity-svc
+      - integration-svc
+      - learning-svc
+      - recommendation-svc
+      - status-page-svc
+      - tutor-svc
+      - web-learner
+  allowTo:
+    egressSets: [database, telemetry]
+    workloads:
+      - ai-svc
+      - assessment-svc
+      - audit-svc
+      - curriculum-svc
+      - identity-svc
+      - learning-svc
+      - mastery-svc
+      - recommendation-svc
+      - web-learner

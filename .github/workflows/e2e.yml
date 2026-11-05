@@ -82,24 +82,29 @@ jobs:
       AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
       # Staging-posture fixture gate for the LOCAL server under test only
       # (apps/web fixture-gate.ts triple gate: WEB_TEST_MODE=1, AIVO_DEPLOY_ENV
-      # unset ≠ production, and a matching x-fixture-auth token). No answer key
+      # an explicit non-production value, and a matching x-fixture-auth token).
+      # AIVO_DEPLOY_ENV is set explicitly: an UNSET value under
+      # NODE_ENV=production (a prebuilt `next start` via E2E_WEB_CMD) is
+      # production, which shuts the gate and refuses boot with WEB_TEST_MODE=1
+      # (SEC-3, packages/security/src/deploy-env.ts). No answer key
       # ships on the wire lesson any more (A06), so the lesson-shell specs
       # answer scored steps through /api/e2e-fixtures/lesson-shell/:id/keys;
       # without this they walk the honest ladder and SKIP the keyed cases
       # (ladder + solve-together reveal). Per-run value, never a deployed
       # secret: staging/production read their own configuration.
       WEB_TEST_MODE: "1"
+      AIVO_DEPLOY_ENV: "test"
       FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -288,7 +293,7 @@ jobs:
       # merely because a prior test step was cancelled.
       - name: Upload Playwright report (evidence, always)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-api
           path: |
@@ -438,24 +443,29 @@ jobs:
       AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
       # Staging-posture fixture gate for the LOCAL server under test only
       # (apps/web fixture-gate.ts triple gate: WEB_TEST_MODE=1, AIVO_DEPLOY_ENV
-      # unset ≠ production, and a matching x-fixture-auth token). No answer key
+      # an explicit non-production value, and a matching x-fixture-auth token).
+      # AIVO_DEPLOY_ENV is set explicitly: an UNSET value under
+      # NODE_ENV=production (a prebuilt `next start` via E2E_WEB_CMD) is
+      # production, which shuts the gate and refuses boot with WEB_TEST_MODE=1
+      # (SEC-3, packages/security/src/deploy-env.ts). No answer key
       # ships on the wire lesson any more (A06), so the lesson-shell specs
       # answer scored steps through /api/e2e-fixtures/lesson-shell/:id/keys;
       # without this they walk the honest ladder and SKIP the keyed cases
       # (ladder + solve-together reveal). Per-run value, never a deployed
       # secret: staging/production read their own configuration.
       WEB_TEST_MODE: "1"
+      AIVO_DEPLOY_ENV: "test"
       FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -505,7 +515,7 @@ jobs:
       # merely because a prior test step was cancelled.
       - name: Upload Playwright report (evidence, always)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-ui-${{ matrix.id }}
           path: |
@@ -594,15 +604,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -615,7 +625,7 @@ jobs:
 
       - name: Upload the per-test payload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: learning-loop-screenshots
           path: e2e/learning-loop/output/
@@ -638,15 +648,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
@@ -680,20 +690,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false # no git operations after checkout
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: "10.26.1"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.11"
           cache: pip
@@ -709,7 +719,7 @@ jobs:
 
       - name: Upload the lane's stack log and Playwright output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ix03-journeys-output
           path: e2e/ix03/output/

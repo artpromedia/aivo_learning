@@ -75,7 +75,7 @@ import {
   type LearnerReadPolicy,
   type PolicyDenyReason,
 } from "@aivo/db";
-import { verifyJWT, type RelationshipKind } from "@aivo/security";
+import { verifyJWT, type RelationshipKind, matchesLegacyInternalSecret } from "@aivo/security";
 import {
   CARE_TEAM_ROLES,
   CARE_TEAM_V1_ALWAYS_OMITTED_GROUPS,
@@ -84,6 +84,7 @@ import {
   type OmittedGroup,
 } from "@aivo/aivo-intelligence-contracts";
 import { emitAssessmentAudit } from "./audit.js";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 
 /* ------------------------------ Vocabulary ----------------------------- */
 
@@ -644,7 +645,7 @@ async function decideRawRevision(
 export async function authenticateProfileCaller(req: FastifyRequest, reply: FastifyReply): Promise<any | null> {
   const serviceToken = req.headers["x-service-token"];
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  if (serviceToken && expected && serviceToken === expected) {
+  if (matchesLegacyInternalSecret(serviceToken, expected)) {
     return { sub: `service:${req.headers["x-internal-service"] || "unknown"}`, role: "SERVICE", tenantId: "*" };
   }
   const auth = req.headers.authorization;
@@ -653,7 +654,7 @@ export async function authenticateProfileCaller(req: FastifyRequest, reply: Fast
     return null;
   }
   try {
-    return await verifyJWT(auth.slice(7));
+    return await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     reply.code(401).send({ error: "Invalid token" });
     return null;

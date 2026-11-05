@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WHOLE_LEARNER_LITERACY_TOPICS } from "./contract.js";
 
 const id = z.string().min(1);
 const text = z.string();
@@ -29,7 +30,7 @@ export const WHOLE_LEARNER_PAYLOAD_SCHEMAS = {
   "VIG-SORT@v1": sort,
   "VIG-PLAN@v1": z.discriminatedUnion("mode", [allocatorPayloadSchema.extend({ mode: z.literal("plate") }), z.object({ mode: z.literal("training"), days: count.refine(n => n > 0), activityTypes: z.array(id).min(1), minRestDays: count, minActivityTypes: count }).strict()]),
   "VIG-FEEL@v1": check,
-  "VIG-LIT@v1": z.object({ topic: id, sensitivity: z.enum(["general", "sensitive"]), districtApproved: z.boolean().optional(), info: id, options: z.array(option).min(1), acceptedAnswers: z.array(id).min(1) }).strict(),
+  "VIG-LIT@v1": z.object({ topic: id, sensitivity: z.enum(["general", "sensitive"]), districtApproved: z.boolean().optional(), /** SEC-4: the parent-consent topic a sensitive card belongs to; without one a sensitive card is never served. */ consentTopic: z.enum(WHOLE_LEARNER_LITERACY_TOPICS).optional(), info: id, options: z.array(option).min(1), acceptedAnswers: z.array(id).min(1) }).strict(),
   "CAD-SORT@v1": sort,
   "CAD-STAFF@v1": z.object({ meter: z.tuple([count.refine(n => n > 0), z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8), z.literal(16)])]), measures: count.refine(n => n > 0), pitches: z.array(id).min(1), mode: z.enum(["notate", "compose"]), constraints: z.object({ tonic: id.optional(), startOnTonic: z.boolean().optional(), endOnTonic: z.boolean().optional(), range: z.tuple([count, count]).optional() }).strict().optional() }).strict(),
   "CAD-CHORD@v1": z.object({ bars: count.refine(n => n > 0), chords: z.array(id).min(1), endsOn: id.optional(), cadence: z.tuple([id, id]).optional() }).strict(),

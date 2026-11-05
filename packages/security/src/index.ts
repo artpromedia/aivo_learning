@@ -1,4 +1,5 @@
 import { verifySupportRead, type SupportReadRequest } from "./support-read.js";
+import { assertTokenAudience, audienceMode } from "./audience.js";
 import * as jose from "jose";
 import * as fs from "fs";
 import * as path from "path";
@@ -233,6 +234,7 @@ export * from "./internal-service-token.js";
 export * from "./service-client.js";
 export * from "./pseudonym.js";
 export * from "./receipt-signing.js";
+export * from "./audience.js";
 
 export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "tenant:delete",
@@ -340,9 +342,23 @@ export interface StepUpJWT {
   acr?: string;
 }
 
-let privateKey: jose.CryptoKey | Uint8Array;
-let publicKey: jose.CryptoKey | Uint8Array;
+let privateKey: jose.CryptoKey | Uint8Array | undefined;
+let publicKey: jose.CryptoKey | Uint8Array | undefined;
 
+/** Message of the error `signJWT` throws in verify-only mode. */
+export const VERIFY_ONLY_SIGNING_ERROR =
+  "signing key not configured: this service is verify-only";
+
+/**
+ * Load the RS256 key material.
+ *
+ * - `JWT_PRIVATE_KEY` + `JWT_PUBLIC_KEY`: sign and verify (identity-svc).
+ * - `JWT_PUBLIC_KEY` alone: VERIFY-ONLY (red team 2026-11-04, SEC-2). A
+ *   service that only verifies tokens does not need to hold the signing
+ *   key. `verifyJWT` works; `signJWT` throws {@link VERIFY_ONLY_SIGNING_ERROR}.
+ * - neither: the key-dir / ephemeral development path below (refused in
+ *   production).
+ */
 export async function initKeys() {
   const privPem = process.env.JWT_PRIVATE_KEY;
   const pubPem = process.env.JWT_PUBLIC_KEY;
@@ -350,6 +366,12 @@ export async function initKeys() {
   if (privPem && pubPem) {
     privateKey = await jose.importPKCS8(privPem, "RS256");
     publicKey = await jose.importSPKI(pubPem, "RS256");
+    return;
+  }
+
+  if (pubPem && !privPem) {
+    publicKey = await jose.importSPKI(pubPem, "RS256");
+    privateKey = undefined;
     return;
   }
 
@@ -408,7 +430,10 @@ export async function signJWT<T extends object = JWTPayload>(
   payload: T,
   expiresIn = "15m",
 ): Promise<string> {
-  if (!privateKey) await initKeys();
+  if (!privateKey && !publicKey) await initKeys();
+  if (!privateKey) {
+    throw new Error(`@aivo/security signJWT: ${VERIFY_ONLY_SIGNING_ERROR}`);
+  }
   return new jose.SignJWT(payload as unknown as jose.JWTPayload)
     .setProtectedHeader({ alg: "RS256" })
     .setIssuedAt()
@@ -436,6 +461,33 @@ export interface VerifyJWTOpts {
    */
   tokenUse?: "access" | "exchange";
   impersonationRequest?: SupportReadRequest;
+  /**
+   * The audience(s) this verifier accepts (red team 2026-11-04, SEC-2):
+   * `bearerAudiences("<service dir name>")` for a service that verifies user
+   * bearers. The token passes when its `aud` contains ANY of them; a token
+   * whose `aud` is present and contains none is refused. A token with no
+   * `aud` is accepted while `AIVO_JWT_AUDIENCE_MODE` is "accept" (the
+   * default) and refused under "enforce". Omitted: no audience check, and a
+   * one-time warning is logged in production when an access token is
+   * verified that way.
+   */
+  audience?: string | readonly string[];
+}
+
+let warnedMissingAudience = false;
+
+function warnMissingAudienceOnce(): void {
+  if (warnedMissingAudience || process.env.NODE_ENV !== "production") return;
+  warnedMissingAudience = true;
+  console.warn(
+    "[@aivo/security] verifyJWT was called without an audience option, so the token audience " +
+      'is not checked. Pass { audience: bearerAudiences("<service>") }.',
+  );
+}
+
+/** Test-only: forget that the missing-audience warning was printed. */
+export function _resetVerifyJWTWarnings(): void {
+  warnedMissingAudience = false;
 }
 
 export async function verifyJWT<T = JWTPayload>(
@@ -443,9 +495,18 @@ export async function verifyJWT<T = JWTPayload>(
   opts: VerifyJWTOpts = {},
 ): Promise<T> {
   if (!publicKey) await initKeys();
+  if (!publicKey) throw new Error("@aivo/security verifyJWT: JWT public key is not configured");
   const { payload } = await jose.jwtVerify(token, publicKey, {
     issuer: "aivo:identity-svc",
   });
+  // Audience (SEC-2): checked here rather than through jose's `audience`
+  // option, because jose refuses every token without `aud` and the
+  // accept-mode rollout must still accept those.
+  if (opts.audience !== undefined) {
+    assertTokenAudience(payload.aud, opts.audience, audienceMode());
+  } else if ((opts.tokenUse ?? "access") === "access") {
+    warnMissingAudienceOnce();
+  }
   if ((opts.tokenUse ?? "access") === "access") {
     const p = payload as Record<string, unknown>;
     // Production support reads require explicit request context and a live,
@@ -554,5 +615,23 @@ export {
   type AssertBootEnvOptions,
 } from "./boot-env.js";
 
+export { emailLogHash } from "./log-redaction.js";
+
+export {
+  resolveDeployEnv,
+  isProductionDeploy,
+  enabledTestModeFlags,
+  testModeProblems,
+  assertNoTestModeInProduction,
+  TestModeInProductionError,
+  NON_PRODUCTION_DEPLOY_ENVS,
+  type DeployEnv,
+} from "./deploy-env.js";
+
 export { supportReadRequestAllowed, SupportReadUnavailable } from "./support-read.js";
 export type { SupportReadRequest } from "./support-read.js";
+
+// SEC-2: signed service-to-service tokens and constant-time secret compare.
+export * from "./service-token.js";
+export * from "./timing-safe.js";
+export * from "./trusted-proxy.js";

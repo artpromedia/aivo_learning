@@ -43,6 +43,7 @@ import {
   type ScopeErrorCode,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
+import { BEARER_AUDIENCE } from "../lib/bearer-audience.js";
 
 const logger = createLogger("identity-svc.school-scope");
 
@@ -147,7 +148,7 @@ export async function requireSchoolAdmin(req: any, reply: any) {
   }
   let payload: any;
   try {
-    payload = await verifyJWT(auth.slice(7));
+    payload = await verifyJWT(auth.slice(7), { audience: BEARER_AUDIENCE });
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
