@@ -1,0 +1,887 @@
+{
+  "kind": "aivo.k12-universe-source/1",
+  "subject": "speech",
+  "entries": [
+    {
+      "id": "u.speech.aivo.receptive-language.prek.follow-one-step",
+      "subDomain": "receptive-language",
+      "grade": "PreK",
+      "descriptor": "Follow one-step directions like 'get the ball' without a gesture or model"
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.find-named-things",
+      "subDomain": "receptive-language",
+      "grade": "PreK",
+      "descriptor": "Point to or look at common objects, people, and pictures when they are named"
+    },
+    {
+      "id": "u.speech.aivo.receptive-language.prek.show-position-words",
+      "subDomain": "receptive-language",
+      "grade": "PreK",
+      "descriptor": "Put an object in, on, or under a box when asked, showing early position words"
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.request-with-words",
+      "subDomain": "expressive-language",
+      "grade": "PreK",
+      "descriptor": "Say or select single words to ask for wanted items, actions, and help"
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.two-word-combos",
+      "subDomain": "expressive-language",
+      "grade": "PreK",
+      "descriptor": "Say or select two-word combinations like 'more juice' and 'daddy go'"
+    },
+    {
+      "id": "u.speech.aivo.expressive-language.prek.label-people-things",
+      "subDomain": "expressive-language",
+      "grade": "PreK",
+      "descriptor": "Say or select names for familiar people, objects, and actions in books and play"
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.greet-and-goodbye",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "PreK",
+      "descriptor": "Greet and part from familiar people with a wave, sign, word, or device message"
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.get-attention-first",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "PreK",
+      "descriptor": "Get a partner's attention with a tap, sound, or button before sending a message"
+    },
+    {
+      "id": "u.speech.aivo.pragmatics-social-communication.prek.share-interest",
+      "subDomain": "pragmatics-social-communication",
+      "grade": "PreK",
+      "descriptor": "Point to or show a toy to share interest with a partner, checking their face"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.imitate-early-sounds",
+      "subDomain": "articulation-phonology",
+      "grade": "PreK",
+      "descriptor": "Imitate early sounds p, b, m, and w in play syllables like 'ba-ba' during sound play"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.hear-minimal-pairs",
+      "subDomain": "articulation-phonology",
+      "grade": "PreK",
+      "descriptor": "Point to the named picture in a pair that differs by one sound, like 'bear' and 'pear'"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.prek.keep-final-sounds",
+      "subDomain": "articulation-phonology",
+      "grade": "PreK",
+      "descriptor": "Say the ending sound in simple words like 'cup' and 'hat' instead of leaving it off"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.k.produce-k-g-f",
+      "subDomain": "articulation-phonology",
+      "grade": "K",
+      "descriptor": "Produce k, g, f, and t correctly at the start of single words during picture naming"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.k.keep-both-syllables",
+      "subDomain": "articulation-phonology",
+      "grade": "K",
+      "descriptor": "Say both syllables of two-syllable words like 'cookie' and 'water' without dropping one"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.k.sort-beginning-sounds",
+      "subDomain": "articulation-phonology",
+      "grade": "K",
+      "descriptor": "Sort picture cards into groups by their beginning sound after hearing each word"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.1.produce-s-z-l",
+      "subDomain": "articulation-phonology",
+      "grade": "1",
+      "descriptor": "Produce s, z, and l correctly at the start, middle, and end of words"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.1.say-blends-whole",
+      "subDomain": "articulation-phonology",
+      "grade": "1",
+      "descriptor": "Say consonant clusters like st, pl, and br in words without dropping a sound"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.1.produce-sh-ch-j",
+      "subDomain": "articulation-phonology",
+      "grade": "1",
+      "descriptor": "Produce sh, ch, and j correctly in single words during structured practice"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.2.produce-r-words",
+      "subDomain": "articulation-phonology",
+      "grade": "2",
+      "descriptor": "Produce r and vocalic r, as in 'car' and 'bird', correctly in single words"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.2.produce-th-words",
+      "subDomain": "articulation-phonology",
+      "grade": "2",
+      "descriptor": "Produce voiced and voiceless th, as in 'this' and 'thumb', correctly in words"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.2.targets-in-sentences",
+      "subDomain": "articulation-phonology",
+      "grade": "2",
+      "descriptor": "Say practiced target sounds correctly in short sentences in 8 of 10 tries"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.3.multisyllable-words",
+      "subDomain": "articulation-phonology",
+      "grade": "3",
+      "descriptor": "Say three- and four-syllable words like 'umbrella' and 'alligator' with all syllables in order"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.3.sounds-in-reading",
+      "subDomain": "articulation-phonology",
+      "grade": "3",
+      "descriptor": "Produce all practiced sounds correctly while reading short passages aloud"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.3.tally-own-accuracy",
+      "subDomain": "articulation-phonology",
+      "grade": "3",
+      "descriptor": "Mark own productions right or wrong on a tally chart after each practice word"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.4.targets-in-retell",
+      "subDomain": "articulation-phonology",
+      "grade": "4",
+      "descriptor": "Keep target sounds correct while retelling a story in several connected sentences"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.4.fix-own-errors",
+      "subDomain": "articulation-phonology",
+      "grade": "4",
+      "descriptor": "Catch and fix own sound errors within a sentence without an adult pointing them out"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.5.targets-in-conversation",
+      "subDomain": "articulation-phonology",
+      "grade": "5",
+      "descriptor": "Keep target sounds correct through five minutes of conversation on a chosen topic"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.5.academic-word-clarity",
+      "subDomain": "articulation-phonology",
+      "grade": "5",
+      "descriptor": "Say subject-area words with heavy clusters, like 'ecosystem' and 'instrument', clearly"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.6.clear-group-presenting",
+      "subDomain": "articulation-phonology",
+      "grade": "6",
+      "descriptor": "Maintain clear speech while presenting to a group, slowing down on hard words"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.6.review-own-recording",
+      "subDomain": "articulation-phonology",
+      "grade": "6",
+      "descriptor": "Find own sound errors in a recording of own speech and say each word again correctly"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.7.all-day-carryover",
+      "subDomain": "articulation-phonology",
+      "grade": "7",
+      "descriptor": "Keep practiced sounds accurate across a full school day, self-rating at set check-ins"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.7.formal-precision",
+      "subDomain": "articulation-phonology",
+      "grade": "7",
+      "descriptor": "Increase articulation precision for formal speaking tasks like announcements and readings"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.8.repair-for-strangers",
+      "subDomain": "articulation-phonology",
+      "grade": "8",
+      "descriptor": "Repair misheard words for unfamiliar listeners by restating them slowly with clear sounds"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.8.rate-own-intelligibility",
+      "subDomain": "articulation-phonology",
+      "grade": "8",
+      "descriptor": "Rate own intelligibility from monthly recordings and pick one sound pattern to polish"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.9.intelligible-presentation",
+      "subDomain": "articulation-phonology",
+      "grade": "9",
+      "descriptor": "Deliver a class presentation with speech fully understood by listeners who know the speaker least"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.9.pace-technical-terms",
+      "subDomain": "articulation-phonology",
+      "grade": "9",
+      "descriptor": "Pace and chunk long technical terms from course readings so every syllable is heard"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.10.clear-in-discussion",
+      "subDomain": "articulation-phonology",
+      "grade": "10",
+      "descriptor": "Keep speech clear during fast group discussion without dropping word endings"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.10.personal-drill-list",
+      "subDomain": "articulation-phonology",
+      "grade": "10",
+      "descriptor": "Build and drill a personal list of hard-to-say words from courses and interests"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.11.interview-clarity",
+      "subDomain": "articulation-phonology",
+      "grade": "11",
+      "descriptor": "Use clear-speech strategies in a mock job or college interview rated by the listener"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.11.explain-speech-needs",
+      "subDomain": "articulation-phonology",
+      "grade": "11",
+      "descriptor": "Explain own speech pattern to a new listener and state what helps, when needed"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.12.adult-setting-clarity",
+      "subDomain": "articulation-phonology",
+      "grade": "12",
+      "descriptor": "Maintain intelligible speech across adult settings like work, phone calls, and appointments"
+    },
+    {
+      "id": "u.speech.aivo.articulation-phonology.12.maintenance-plan",
+      "subDomain": "articulation-phonology",
+      "grade": "12",
+      "descriptor": "Write and follow a personal plan for keeping speech clear after leaving school"
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.imitate-turtle-talk",
+      "subDomain": "fluency",
+      "grade": "PreK",
+      "descriptor": "Imitate slow, stretchy 'turtle talk' on single words during adult-modeled play"
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.hear-smooth-bumpy",
+      "subDomain": "fluency",
+      "grade": "PreK",
+      "descriptor": "Point to the smooth or bumpy road picture to show how a spoken sentence sounded"
+    },
+    {
+      "id": "u.speech.aivo.fluency.prek.unhurried-turns",
+      "subDomain": "fluency",
+      "grade": "PreK",
+      "descriptor": "Take unhurried speaking turns in play when the adult models slow pace and pausing"
+    },
+    {
+      "id": "u.speech.aivo.fluency.k.easy-first-sounds",
+      "subDomain": "fluency",
+      "grade": "K",
+      "descriptor": "Use an easy, stretched first sound on single words after a model"
+    },
+    {
+      "id": "u.speech.aivo.fluency.k.spot-own-bumps",
+      "subDomain": "fluency",
+      "grade": "K",
+      "descriptor": "Show whether own speech was smooth or bumpy by pointing or placing a chip"
+    },
+    {
+      "id": "u.speech.aivo.fluency.k.pacing-board-phrases",
+      "subDomain": "fluency",
+      "grade": "K",
+      "descriptor": "Pace short phrases by tapping one spot on a pacing board for each word"
+    },
+    {
+      "id": "u.speech.aivo.fluency.1.easy-onset-sentences",
+      "subDomain": "fluency",
+      "grade": "1",
+      "descriptor": "Use easy onsets at the start of short sentences during structured tasks"
+    },
+    {
+      "id": "u.speech.aivo.fluency.1.light-contact-sounds",
+      "subDomain": "fluency",
+      "grade": "1",
+      "descriptor": "Use light touches of lips and tongue on bumpy sounds instead of pressing hard"
+    },
+    {
+      "id": "u.speech.aivo.fluency.1.find-tension-spots",
+      "subDomain": "fluency",
+      "grade": "1",
+      "descriptor": "Point to where tension was felt, like lips, jaw, or chest, on a body picture after a hard word"
+    },
+    {
+      "id": "u.speech.aivo.fluency.2.stretch-in-reading",
+      "subDomain": "fluency",
+      "grade": "2",
+      "descriptor": "Stretch the first word of each sentence while reading short passages aloud"
+    },
+    {
+      "id": "u.speech.aivo.fluency.2.ease-out-of-stuck",
+      "subDomain": "fluency",
+      "grade": "2",
+      "descriptor": "Ease out of a stuck word by releasing it slowly instead of pushing through"
+    },
+    {
+      "id": "u.speech.aivo.fluency.2.chart-easy-hard-talks",
+      "subDomain": "fluency",
+      "grade": "2",
+      "descriptor": "Sort talking situations into easy and hard on a chart and share one feeling about each"
+    },
+    {
+      "id": "u.speech.aivo.fluency.3.tools-in-answers",
+      "subDomain": "fluency",
+      "grade": "3",
+      "descriptor": "Use chosen fluency tools, like easy onset and pausing, while answering questions in a small group"
+    },
+    {
+      "id": "u.speech.aivo.fluency.3.phrase-pausing",
+      "subDomain": "fluency",
+      "grade": "3",
+      "descriptor": "Pause at natural phrase breaks to slow overall rate while retelling a story"
+    },
+    {
+      "id": "u.speech.aivo.fluency.3.name-disfluency-types",
+      "subDomain": "fluency",
+      "grade": "3",
+      "descriptor": "Name the type of a disfluency heard in a recording, like repetition or block"
+    },
+    {
+      "id": "u.speech.aivo.fluency.4.pullouts-in-conversation",
+      "subDomain": "fluency",
+      "grade": "4",
+      "descriptor": "Use pull-outs to ease through stuck moments during conversation practice"
+    },
+    {
+      "id": "u.speech.aivo.fluency.4.easy-redo-after-stutter",
+      "subDomain": "fluency",
+      "grade": "4",
+      "descriptor": "Go back after a stuttered word and say it again with an easy, relaxed start"
+    },
+    {
+      "id": "u.speech.aivo.fluency.5.strategies-in-reports",
+      "subDomain": "fluency",
+      "grade": "5",
+      "descriptor": "Present a short report to the class using fluency strategies chosen in advance"
+    },
+    {
+      "id": "u.speech.aivo.fluency.5.face-avoided-words",
+      "subDomain": "fluency",
+      "grade": "5",
+      "descriptor": "List words and situations being avoided and say one avoided word on purpose each day"
+    },
+    {
+      "id": "u.speech.aivo.fluency.6.self-disclosure-line",
+      "subDomain": "fluency",
+      "grade": "6",
+      "descriptor": "Use a short self-disclosure line, like 'I stutter, so give me a second', when meeting new people"
+    },
+    {
+      "id": "u.speech.aivo.fluency.6.resist-time-pressure",
+      "subDomain": "fluency",
+      "grade": "6",
+      "descriptor": "Keep speaking at own pace when rushed, using pausing instead of speeding up"
+    },
+    {
+      "id": "u.speech.aivo.fluency.7.strategy-phone-calls",
+      "subDomain": "fluency",
+      "grade": "7",
+      "descriptor": "Make a phone or video call using planned strategies, rating fluency and effort afterward"
+    },
+    {
+      "id": "u.speech.aivo.fluency.7.reduce-secondaries",
+      "subDomain": "fluency",
+      "grade": "7",
+      "descriptor": "Spot own secondary behaviors, like eye blinks or fist tightening, on video and reduce one"
+    },
+    {
+      "id": "u.speech.aivo.fluency.8.chart-own-sample",
+      "subDomain": "fluency",
+      "grade": "8",
+      "descriptor": "Count and chart own disfluency types from a speech sample taken each month"
+    },
+    {
+      "id": "u.speech.aivo.fluency.8.request-accommodation",
+      "subDomain": "fluency",
+      "grade": "8",
+      "descriptor": "Ask a teacher for a needed speaking accommodation, like extra time, in own words or by note"
+    },
+    {
+      "id": "u.speech.aivo.fluency.9.voluntary-stuttering",
+      "subDomain": "fluency",
+      "grade": "9",
+      "descriptor": "Use voluntary easy stuttering on purpose in low-risk settings to lower fear"
+    },
+    {
+      "id": "u.speech.aivo.fluency.9.speak-in-debate",
+      "subDomain": "fluency",
+      "grade": "9",
+      "descriptor": "Take a stated position in a class discussion or debate, using strategies under pressure"
+    },
+    {
+      "id": "u.speech.aivo.fluency.10.manage-q-and-a",
+      "subDomain": "fluency",
+      "grade": "10",
+      "descriptor": "Answer unplanned questions after a presentation while keeping rate and tension managed"
+    },
+    {
+      "id": "u.speech.aivo.fluency.10.teach-about-stuttering",
+      "subDomain": "fluency",
+      "grade": "10",
+      "descriptor": "Teach a peer or family member two facts about stuttering and two ways listeners can help"
+    },
+    {
+      "id": "u.speech.aivo.fluency.11.interview-with-plan",
+      "subDomain": "fluency",
+      "grade": "11",
+      "descriptor": "Run a mock job or college interview, using disclosure and strategies planned beforehand"
+    },
+    {
+      "id": "u.speech.aivo.fluency.11.self-practice-routine",
+      "subDomain": "fluency",
+      "grade": "11",
+      "descriptor": "Build a weekly self-practice routine and track strategy use without reminders"
+    },
+    {
+      "id": "u.speech.aivo.fluency.12.post-school-fluency-plan",
+      "subDomain": "fluency",
+      "grade": "12",
+      "descriptor": "Write a personal fluency plan for work or college, naming triggers, tools, and supports"
+    },
+    {
+      "id": "u.speech.aivo.fluency.12.real-world-calls",
+      "subDomain": "fluency",
+      "grade": "12",
+      "descriptor": "Handle a real high-stakes call or appointment independently and debrief what worked"
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.match-loud-quiet",
+      "subDomain": "voice",
+      "grade": "PreK",
+      "descriptor": "Match loud and quiet toy sounds to big and small pictures during listening play"
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.imitate-high-low",
+      "subDomain": "voice",
+      "grade": "PreK",
+      "descriptor": "Imitate high and low voices, like a bird and a bear, during pretend play"
+    },
+    {
+      "id": "u.speech.aivo.voice.prek.inside-voice-cue",
+      "subDomain": "voice",
+      "grade": "PreK",
+      "descriptor": "Use a quiet play voice indoors when shown the 'inside voice' picture cue"
+    },
+    {
+      "id": "u.speech.aivo.voice.k.voice-level-chart",
+      "subDomain": "voice",
+      "grade": "K",
+      "descriptor": "Use the voice level named on a 1-to-5 chart for library, classroom, and playground"
+    },
+    {
+      "id": "u.speech.aivo.voice.k.sort-voice-habits",
+      "subDomain": "voice",
+      "grade": "K",
+      "descriptor": "Sort picture cards of voice habits into helpful, like water sips, and harmful, like screaming"
+    },
+    {
+      "id": "u.speech.aivo.voice.k.gentle-voice-start",
+      "subDomain": "voice",
+      "grade": "K",
+      "descriptor": "Take a breath before speaking and let words out gently without pushing"
+    },
+    {
+      "id": "u.speech.aivo.voice.1.hold-inside-voice",
+      "subDomain": "voice",
+      "grade": "1",
+      "descriptor": "Keep an inside voice level across a full classroom activity without reminders"
+    },
+    {
+      "id": "u.speech.aivo.voice.1.gentle-throat-clear",
+      "subDomain": "voice",
+      "grade": "1",
+      "descriptor": "Clear the throat with a sip of water or a hard swallow instead of a harsh scrape"
+    },
+    {
+      "id": "u.speech.aivo.voice.1.track-own-shouting",
+      "subDomain": "voice",
+      "grade": "1",
+      "descriptor": "Count own shouting moments across a day with a clicker or sticker chart"
+    },
+    {
+      "id": "u.speech.aivo.voice.2.belly-breath-speaking",
+      "subDomain": "voice",
+      "grade": "2",
+      "descriptor": "Breathe from the belly, feeling a hand rise on the stomach, before and during speaking"
+    },
+    {
+      "id": "u.speech.aivo.voice.2.hum-into-words",
+      "subDomain": "voice",
+      "grade": "2",
+      "descriptor": "Use a hum-to-word warm-up, sliding from 'mmm' into easy words and phrases"
+    },
+    {
+      "id": "u.speech.aivo.voice.2.rate-daily-voice",
+      "subDomain": "voice",
+      "grade": "2",
+      "descriptor": "Rate own voice as smooth, scratchy, or lost at the end of each day on a chart"
+    },
+    {
+      "id": "u.speech.aivo.voice.3.breath-groups-reading",
+      "subDomain": "voice",
+      "grade": "3",
+      "descriptor": "Keep a steady, easy voice while reading aloud without running out of breath mid-sentence"
+    },
+    {
+      "id": "u.speech.aivo.voice.3.vocal-care-checklist",
+      "subDomain": "voice",
+      "grade": "3",
+      "descriptor": "Follow a personal vocal care checklist, like water breaks and quiet time, for a week"
+    },
+    {
+      "id": "u.speech.aivo.voice.4.project-with-breath",
+      "subDomain": "voice",
+      "grade": "4",
+      "descriptor": "Speak louder for the back of the room using breath support instead of throat squeeze"
+    },
+    {
+      "id": "u.speech.aivo.voice.4.spot-vocal-fatigue",
+      "subDomain": "voice",
+      "grade": "4",
+      "descriptor": "Name early signs of vocal tiredness, like scratchiness, and choose a rest step"
+    },
+    {
+      "id": "u.speech.aivo.voice.5.vary-pitch-loudness",
+      "subDomain": "voice",
+      "grade": "5",
+      "descriptor": "Vary pitch and loudness on purpose to mark the key points of a short presentation"
+    },
+    {
+      "id": "u.speech.aivo.voice.5.plan-for-loud-events",
+      "subDomain": "voice",
+      "grade": "5",
+      "descriptor": "Plan voice-saving steps for loud events, like games and recess, and report how they went"
+    },
+    {
+      "id": "u.speech.aivo.voice.6.warmup-before-performing",
+      "subDomain": "voice",
+      "grade": "6",
+      "descriptor": "Warm up the voice with easy hums and pitch slides before singing, acting, or presenting"
+    },
+    {
+      "id": "u.speech.aivo.voice.6.track-voice-habits",
+      "subDomain": "voice",
+      "grade": "6",
+      "descriptor": "Track daily water intake and voice rest for a week and connect them to how the voice feels"
+    },
+    {
+      "id": "u.speech.aivo.voice.7.switch-voice-modes",
+      "subDomain": "voice",
+      "grade": "7",
+      "descriptor": "Switch between a projected performance voice and a conversational voice without strain"
+    },
+    {
+      "id": "u.speech.aivo.voice.7.hear-own-strain",
+      "subDomain": "voice",
+      "grade": "7",
+      "descriptor": "Find moments of strain, like pressed or breathy stretches, in a recording of own voice"
+    },
+    {
+      "id": "u.speech.aivo.voice.8.ride-voice-change",
+      "subDomain": "voice",
+      "grade": "8",
+      "descriptor": "Explain normal voice change in adolescence and keep an easy, unforced pitch through it"
+    },
+    {
+      "id": "u.speech.aivo.voice.8.safe-cheering",
+      "subDomain": "voice",
+      "grade": "8",
+      "descriptor": "Cheer or call out at events using breath power and planned breaks instead of screaming"
+    },
+    {
+      "id": "u.speech.aivo.voice.9.sustain-projection",
+      "subDomain": "voice",
+      "grade": "9",
+      "descriptor": "Sustain a projected voice through a full presentation or rehearsal without hoarseness after"
+    },
+    {
+      "id": "u.speech.aivo.voice.9.use-amplification",
+      "subDomain": "voice",
+      "grade": "9",
+      "descriptor": "Pick a tool, like a microphone or moving closer, instead of straining in large spaces"
+    },
+    {
+      "id": "u.speech.aivo.voice.10.budget-voice-day",
+      "subDomain": "voice",
+      "grade": "10",
+      "descriptor": "Pace voice use across a heavy speaking day, placing vocal rest breaks in the schedule"
+    },
+    {
+      "id": "u.speech.aivo.voice.10.compare-voice-states",
+      "subDomain": "voice",
+      "grade": "10",
+      "descriptor": "Compare recordings of own rested and tired voice and name what differs"
+    },
+    {
+      "id": "u.speech.aivo.voice.11.activity-voice-routine",
+      "subDomain": "voice",
+      "grade": "11",
+      "descriptor": "Build a voice care routine for a chosen activity, like debate, singing, or a job"
+    },
+    {
+      "id": "u.speech.aivo.voice.11.know-when-to-seek-help",
+      "subDomain": "voice",
+      "grade": "11",
+      "descriptor": "State when hoarseness needs medical help, like lasting over two weeks, and whom to tell"
+    },
+    {
+      "id": "u.speech.aivo.voice.12.independent-voice-routine",
+      "subDomain": "voice",
+      "grade": "12",
+      "descriptor": "Run a daily voice routine of warm-up, hydration, and rest without prompts"
+    },
+    {
+      "id": "u.speech.aivo.voice.12.plan-career-voice-care",
+      "subDomain": "voice",
+      "grade": "12",
+      "descriptor": "Assess the voice demands of a planned job or study program and plan protections for them"
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.switch-makes-it-go",
+      "subDomain": "aac",
+      "grade": "PreK",
+      "descriptor": "Press a switch or big button to start or continue a favorite toy, song, or game"
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.choose-between-two",
+      "subDomain": "aac",
+      "grade": "PreK",
+      "descriptor": "Choose between two real objects or symbols to request a snack or toy"
+    },
+    {
+      "id": "u.speech.aivo.aac.prek.one-button-greetings",
+      "subDomain": "aac",
+      "grade": "PreK",
+      "descriptor": "Press a single-message button to greet people or take a turn in a group routine"
+    },
+    {
+      "id": "u.speech.aivo.aac.k.use-core-words",
+      "subDomain": "aac",
+      "grade": "K",
+      "descriptor": "Find and press core words like 'more', 'stop', and 'go' on the home page of a device"
+    },
+    {
+      "id": "u.speech.aivo.aac.k.two-symbol-messages",
+      "subDomain": "aac",
+      "grade": "K",
+      "descriptor": "Combine two symbols, like 'want' plus 'ball', to make a request"
+    },
+    {
+      "id": "u.speech.aivo.aac.k.refuse-with-words",
+      "subDomain": "aac",
+      "grade": "K",
+      "descriptor": "Select 'no', 'stop', or 'all done' to refuse or end an activity instead of pushing it away"
+    },
+    {
+      "id": "u.speech.aivo.aac.1.navigate-to-folders",
+      "subDomain": "aac",
+      "grade": "1",
+      "descriptor": "Navigate from the home page into a category folder, like food or toys, and back to find a word"
+    },
+    {
+      "id": "u.speech.aivo.aac.1.comment-not-just-request",
+      "subDomain": "aac",
+      "grade": "1",
+      "descriptor": "Build two- and three-symbol messages that comment, like 'I like it', not only request"
+    },
+    {
+      "id": "u.speech.aivo.aac.1.answer-with-device",
+      "subDomain": "aac",
+      "grade": "1",
+      "descriptor": "Answer yes-no and 'what' questions about the here and now using the device"
+    },
+    {
+      "id": "u.speech.aivo.aac.2.core-plus-fringe",
+      "subDomain": "aac",
+      "grade": "2",
+      "descriptor": "Combine core and fringe words into three-symbol sentences across the school day"
+    },
+    {
+      "id": "u.speech.aivo.aac.2.repair-misunderstood",
+      "subDomain": "aac",
+      "grade": "2",
+      "descriptor": "Fix a misunderstood message by repeating it or choosing different words"
+    },
+    {
+      "id": "u.speech.aivo.aac.2.share-daily-news",
+      "subDomain": "aac",
+      "grade": "2",
+      "descriptor": "Tell one piece of personal news each morning using the device"
+    },
+    {
+      "id": "u.speech.aivo.aac.3.add-word-endings",
+      "subDomain": "aac",
+      "grade": "3",
+      "descriptor": "Add grammar endings, like -s and -ing, using the device's word forms"
+    },
+    {
+      "id": "u.speech.aivo.aac.3.ask-questions-device",
+      "subDomain": "aac",
+      "grade": "3",
+      "descriptor": "Ask questions with question words, like 'where is it', using the device"
+    },
+    {
+      "id": "u.speech.aivo.aac.3.stay-on-topic-turns",
+      "subDomain": "aac",
+      "grade": "3",
+      "descriptor": "Stay on one topic for two to three device turns with a partner"
+    },
+    {
+      "id": "u.speech.aivo.aac.4.spell-missing-words",
+      "subDomain": "aac",
+      "grade": "4",
+      "descriptor": "Spell new words letter by letter on the device keyboard when no symbol exists"
+    },
+    {
+      "id": "u.speech.aivo.aac.4.longer-conversations",
+      "subDomain": "aac",
+      "grade": "4",
+      "descriptor": "Hold a conversation of four or more turns, responding to what the partner just said"
+    },
+    {
+      "id": "u.speech.aivo.aac.4.retell-with-device",
+      "subDomain": "aac",
+      "grade": "4",
+      "descriptor": "Retell the main events of a story in order using device sentences"
+    },
+    {
+      "id": "u.speech.aivo.aac.5.add-own-words",
+      "subDomain": "aac",
+      "grade": "5",
+      "descriptor": "Add new needed words to the device with help, choosing the folder and symbol"
+    },
+    {
+      "id": "u.speech.aivo.aac.5.speed-up-messages",
+      "subDomain": "aac",
+      "grade": "5",
+      "descriptor": "Use word prediction and stored phrases to build messages faster"
+    },
+    {
+      "id": "u.speech.aivo.aac.5.answer-in-class",
+      "subDomain": "aac",
+      "grade": "5",
+      "descriptor": "Answer academic questions in class, like math and reading answers, using the device"
+    },
+    {
+      "id": "u.speech.aivo.aac.6.mix-stored-and-fresh",
+      "subDomain": "aac",
+      "grade": "6",
+      "descriptor": "Mix quick stored phrases for greetings with freshly built sentences in one conversation"
+    },
+    {
+      "id": "u.speech.aivo.aac.6.join-group-discussion",
+      "subDomain": "aac",
+      "grade": "6",
+      "descriptor": "Take part in a small-group discussion, adding at least two on-topic device messages"
+    },
+    {
+      "id": "u.speech.aivo.aac.6.use-all-modes",
+      "subDomain": "aac",
+      "grade": "6",
+      "descriptor": "Switch among device, gestures, and vocalizations, picking what fits the moment"
+    },
+    {
+      "id": "u.speech.aivo.aac.7.match-message-style",
+      "subDomain": "aac",
+      "grade": "7",
+      "descriptor": "Switch message style on the device, formal with teachers and casual with friends"
+    },
+    {
+      "id": "u.speech.aivo.aac.7.preload-key-messages",
+      "subDomain": "aac",
+      "grade": "7",
+      "descriptor": "Prepare messages ahead for predictable moments, like ordering food or class check-ins"
+    },
+    {
+      "id": "u.speech.aivo.aac.7.jokes-and-opinions",
+      "subDomain": "aac",
+      "grade": "7",
+      "descriptor": "Tell jokes and share opinions with the device, not only needs and answers"
+    },
+    {
+      "id": "u.speech.aivo.aac.8.present-with-device",
+      "subDomain": "aac",
+      "grade": "8",
+      "descriptor": "Give a short class presentation from prepared device messages, pacing playback to the room"
+    },
+    {
+      "id": "u.speech.aivo.aac.8.enter-conversations",
+      "subDomain": "aac",
+      "grade": "8",
+      "descriptor": "Get attention with an alert or phrase and join an ongoing conversation at a fitting pause"
+    },
+    {
+      "id": "u.speech.aivo.aac.9.organize-own-pages",
+      "subDomain": "aac",
+      "grade": "9",
+      "descriptor": "Reorganize own device pages, moving often-used words to faster places"
+    },
+    {
+      "id": "u.speech.aivo.aac.9.explain-own-system",
+      "subDomain": "aac",
+      "grade": "9",
+      "descriptor": "Describe own communication system to a new teacher or peer and state what helps"
+    },
+    {
+      "id": "u.speech.aivo.aac.10.community-transactions",
+      "subDomain": "aac",
+      "grade": "10",
+      "descriptor": "Order, ask for help, and pay in community places like stores and clinics using the device"
+    },
+    {
+      "id": "u.speech.aivo.aac.10.calls-with-device",
+      "subDomain": "aac",
+      "grade": "10",
+      "descriptor": "Hold a phone or video call using the device's speech output or text features"
+    },
+    {
+      "id": "u.speech.aivo.aac.11.interview-with-device",
+      "subDomain": "aac",
+      "grade": "11",
+      "descriptor": "Answer mock job interview questions with a mix of prepared and new device messages"
+    },
+    {
+      "id": "u.speech.aivo.aac.11.use-backup-system",
+      "subDomain": "aac",
+      "grade": "11",
+      "descriptor": "Switch to a backup, like a low-tech board or spelling card, when the device is unavailable"
+    },
+    {
+      "id": "u.speech.aivo.aac.12.full-conversation-control",
+      "subDomain": "aac",
+      "grade": "12",
+      "descriptor": "Start, maintain, and end conversations on own topics with familiar and new partners"
+    },
+    {
+      "id": "u.speech.aivo.aac.12.train-new-partners",
+      "subDomain": "aac",
+      "grade": "12",
+      "descriptor": "Teach a new communication partner how to wait, listen, and support device use"
+    }
+  ],
+  "gaps": [
+    {
+      "subDomain": "receptive-language",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.2-3 codes and the 9-12 band is authored in a later pass"
+    },
+    {
+      "subDomain": "expressive-language",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.4-6 codes and the 9-12 band is authored in a later pass"
+    },
+    {
+      "subDomain": "pragmatics-social-communication",
+      "grades": ["9", "10", "11", "12"],
+      "reason": "K12-0 speech scope authors PreK only here; K-8 seeds from CCSS SL.1 codes and the 9-12 band is authored in a later pass"
+    }
+  ]
+}
