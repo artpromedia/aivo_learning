@@ -30,6 +30,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.RF.3" }],
       prerequisites: [],
+      subDomain: "phonics-word-recognition",
+      universeRefs: ["u.reading.ccss.rf-1-3"],
+      evidenceStatements: [
+        "Applies taught grade-1 phonics patterns to read unpracticed words, aloud, with a speech device, or by matching print to speech or pictures",
+        "Uses word parts such as digraphs, vowel teams, and endings to work out an unfamiliar printed word",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (ccss-ela.K.RF.3, kindergarten phonics) lives in the ccss-ela-k
+      // graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-ela.1.RL.2",
@@ -39,6 +49,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.RL.2" }],
       prerequisites: [],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-1-2"],
+      evidenceStatements: [
+        "Retells a grade-1 story in order with its key details, using speech, sign, props, or picture sequencing",
+        "Tells or selects the story's central message or lesson and backs it with one detail from the story",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (ccss-ela.K.RL.2, retelling with support) lives in the
+      // k12w1-reading-k-8 graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-ela.1.L.1",
