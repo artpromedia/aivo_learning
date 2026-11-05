@@ -1,0 +1,96 @@
+{
+  "kind": "aivo.k12-subdomain-tags/1",
+  "subject": "music",
+  "tags": {
+    "ncas.music.10.create-perform-respond": {
+      "subDomain": "dynamics-expression",
+      "needsReview": true
+    },
+    "ncas.music.11.create-perform-respond": {
+      "subDomain": "listening",
+      "needsReview": true
+    },
+    "ncas.music.12.create-perform-respond": {
+      "subDomain": "composition",
+      "needsReview": true
+    },
+    "ncas.music.9.create-perform-respond": {
+      "subDomain": "composition",
+      "needsReview": true
+    },
+    "ncas.music.cn10.5": {
+      "subDomain": "listening",
+      "needsReview": true
+    },
+    "ncas.music.cn11.7": {
+      "subDomain": "listening",
+      "needsReview": true
+    },
+    "ncas.music.cr1.3": {
+      "subDomain": "composition"
+    },
+    "ncas.music.cr2.5": {
+      "subDomain": "composition"
+    },
+    "ncas.music.cr3.7": {
+      "subDomain": "composition"
+    },
+    "ncas.music.depth.1.create-ideas": {
+      "subDomain": "composition"
+    },
+    "ncas.music.depth.1.identify-concepts": {
+      "subDomain": "listening"
+    },
+    "ncas.music.depth.1.read-rhythm-notation": {
+      "subDomain": "notation"
+    },
+    "ncas.music.depth.2.describe-concept-purpose": {
+      "subDomain": "listening"
+    },
+    "ncas.music.depth.2.improvise-patterns": {
+      "subDomain": "composition"
+    },
+    "ncas.music.depth.2.read-melodic-notation": {
+      "subDomain": "notation"
+    },
+    "ncas.music.k2.connect.cultures": {
+      "subDomain": "listening",
+      "needsReview": true
+    },
+    "ncas.music.k2.create.idea": {
+      "subDomain": "composition"
+    },
+    "ncas.music.k2.perform.echo": {
+      "subDomain": "rhythm-meter"
+    },
+    "ncas.music.k2.perform.steady_beat": {
+      "subDomain": "rhythm-meter"
+    },
+    "ncas.music.k2.respond.fast_slow": {
+      "subDomain": "listening"
+    },
+    "ncas.music.pr4.3": {
+      "subDomain": "notation"
+    },
+    "ncas.music.pr5.5": {
+      "subDomain": "dynamics-expression",
+      "needsReview": true
+    },
+    "ncas.music.pr6.8": {
+      "subDomain": "dynamics-expression",
+      "needsReview": true
+    },
+    "ncas.music.re7.4": {
+      "subDomain": "listening"
+    },
+    "ncas.music.re8.6": {
+      "subDomain": "listening"
+    },
+    "ncas.music.re9.8": {
+      "subDomain": "listening"
+    },
+    "prek.music.keep-beat": {
+      "subDomain": "rhythm-meter"
+    }
+  }
+}

@@ -1,0 +1,3837 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "life",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 316,
+    "descriptorPending": 0,
+    "byGrade": {
+      "1": 21,
+      "2": 21,
+      "3": 21,
+      "4": 21,
+      "5": 21,
+      "6": 21,
+      "7": 21,
+      "8": 21,
+      "9": 21,
+      "10": 21,
+      "11": 25,
+      "12": 25,
+      "PreK": 13,
+      "K": 19,
+      "ADULT": 24
+    },
+    "bySubDomain": {
+      "daily-living": 47,
+      "everyday-sequencing": 21,
+      "safety": 45,
+      "self-advocacy": 45,
+      "community-access": 42,
+      "money": 42,
+      "digital-life": 39,
+      "vocational-skills": 24,
+      "transition": 11
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 0
+  },
+  "entries": [
+    {
+      "id": "u.life.aivo.daily-living.prek.arms-through-sleeves",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Push arms through sleeves and feet into shoes while a caregiver holds the clothing steady",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.drink-open-cup",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Drink from an open cup using two hands with only small spills",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.remove-shoes-socks",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take off own shoes and socks and put them in the cubby or bin when shown where",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.prek.wash-hands-pictures",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Wash hands at a sink by wetting, rubbing with soap, and rinsing while following a three-picture sequence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.first-then-board",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a first-then board: finish the first pictured activity, then start the second",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.order-two-pictures",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place two photo cards of a familiar routine, like wash then dry, in the order it happens",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.prek.two-step-routine",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out a two-step routine shown with pictures, like cup to table then sit down",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.prek.stay-in-boundaries",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stay inside marked boundaries like the fence, carpet, or taped line during activities",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.prek.stop-on-signal",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stop moving when an adult gives the stop word or sign, during play and on walks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.prek.use-stair-railing",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold the handrail and take one step at a time on stairs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.choose-between-two",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose between two offered items by pointing, reaching, or eye gaze",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.request-preferred-item",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Request a wanted item by reaching, pointing, exchanging a picture, or pressing an AAC button",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.prek.signal-no-done",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a no or all-done gesture, sign, or AAC symbol to end or refuse an activity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.k.match-helper-place",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match photos of community helpers to where they work, like firefighter to fire station",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.k.stay-with-group",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stay with the group on walks, holding the adult's hand or the travel ring the whole way",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.k.stop-at-signal",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stop at curbs and doorways on the adult's signal and wait for the go signal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.eat-with-utensils",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Eat a full meal with a spoon and fork with only small spills",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.fasten-buttons-zippers",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fasten large buttons and pull up a zipper once an adult starts it on the track",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.pack-unpack-backpack",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pack and unpack own backpack using a picture checklist, putting each item in its place",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.k.wash-dry-hands-routine",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Wash and dry hands at every routine time (before snack, after toilet) following the posted picture steps",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.k.act-out-routine",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show the steps of snack time in order using real objects: napkin, cup, eat, wipe, throw away",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.k.follow-picture-schedule",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move through two activity changes using a picture schedule, removing or checking each card when done",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.k.order-three-cards",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Put three picture cards of a daily routine in order and then do the routine",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.k.exchange-coin-item",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hand over a coin or token to get an item in a pretend store exchange",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.k.money-not-money",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort real money from buttons, chips, and play pieces into two bins",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.k.sort-coins-tray",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort mixed pennies, nickels, dimes, and quarters into a coin tray by matching to sample coins",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.k.avoid-danger-labels",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep hands away from items marked with hot, sharp, or danger pictures",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.k.come-when-called",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stop and come to the adult right away when called near doors, parking lots, or water",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.k.fire-drill-routine",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow the fire-drill routine: stop, line up, walk out, stay at the meeting spot",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.k.choice-board-selection",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick an activity from a choice board of three or four options and start it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.k.request-break-card",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Request a break with a break card or sign before leaving the activity",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.k.use-help-card",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask for help with a help card, sign, or AAC button when a task gets stuck",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.1.find-places-map",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to home, school, store, and park on a simple neighborhood picture map",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.1.read-community-symbols",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match common symbols (restroom, exit, stop, crosswalk) to what each one means",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.1.walk-school-route",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Walk a route inside school to the office or library following a picture route card",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.1.brush-teeth-timer",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Brush all tooth surfaces for two minutes using a visual timer or song",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.1.dress-in-order",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Put on shirt, pants, socks, and shoes in a workable order without physical help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.1.tidy-labeled-space",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Return toys and materials to their labeled places until the area matches a photo of the tidy space",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.1.ask-before-tapping",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask an adult before typing information or tapping pop-ups, prizes, or download buttons",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.1.device-time-schedule",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start and stop device use at the times shown on a visual schedule",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.1.operate-touch-device",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Open, use, and close an app on a tablet with taps and drags, following visual supports",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.1.find-missing-step",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point out the missing step when a four-step routine is shown with one step gone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.1.half-day-schedule",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a picture or word schedule for half a day, checking off each completed step",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.1.sequence-five-cards",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange four or five picture cards of getting ready for school in the right order",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.1.count-pennies-twenty",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count out up to 20 pennies to pay a marked price in a classroom store",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.1.match-coin-values",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match each coin to its value card (1, 5, 10, 25 cents) when shown",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.1.trade-single-coin",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trade the right single coin (nickel, dime, quarter) for items priced 5, 10, or 25 cents",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.1.cross-street-steps",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Cross at the corner with an adult: stop at the curb, look left-right-left, listen, then walk",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.1.find-safe-helpers",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick out safe people to ask for help when lost: staff with badges, officers, a parent with kids",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.1.show-identification-info",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show or state first and last name and a caregiver's name to a helping adult when asked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.1.ask-peer-for-turn",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask a peer for a turn or to share materials using words, signs, or AAC",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.1.report-a-problem",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Report a problem (hurt, broken, lost) to an adult right away",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.1.show-preference-reason",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell or show a preference during choice times and add a simple reason",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.2.cross-with-signal",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Cross with an adult at a controlled crossing: stop, press the button, wait for the walk signal, look",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.2.find-signs-building",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find the restroom and exit signs in a public building during an outing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.2.request-at-counter",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose and request an item at a counter using words, pictures, or AAC and accept the item",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.2.choose-weather-clothing",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick clothing that fits the day's weather after checking a window or forecast picture",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.2.fasten-shoes-independently",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tie shoelaces or fasten adaptive closures without help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.2.make-cold-snack",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a no-heat snack by spreading and pouring, then wipe the surface and put items away",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.2.login-logout",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Log in with own picture or text password and log out when finished",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.2.sort-private-public",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort example information into private (name, address, school) and okay-to-share piles",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.2.use-learning-app",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Work in an assigned learning app independently: choose the activity and follow its prompts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.2.build-routine-steps",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build the steps for packing a lunch using word-and-picture cards, then pack one to match",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.2.fix-scrambled-routine",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reorder a scrambled five-step routine and show what goes wrong when a step is skipped",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.2.full-day-schedule",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a full-day schedule, moving between activities with no more than one reminder",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.2.compare-two-prices",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two price tags and point to the one that costs more or less, as asked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.2.count-mixed-coins",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count mixed coins up to one dollar and say or show the total",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.2.exact-coins-purchase",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pay for an item with exact coins in a practice store and wait for the receipt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.2.know-emergency-number",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show, type, or state a caregiver's phone number, or present an ID card that carries it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.2.playground-rules",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow playground and equipment rules without reminders during recess",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.2.practice-911-call",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Practice a pretend 911 call: dial, give name and the problem, stay on the line until told to hang up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.2.ask-when-unclear",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask for directions to be repeated or shown another way when they are unclear",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.2.decline-unwanted-help",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Decline unwanted help politely and show the part they can do alone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.2.name-own-strengths",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name two things they do well and one thing they are working on",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.3.grocery-picture-list",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find three items in a grocery store from a picture or word list and put them in the cart",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.3.identify-store-helpers",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick out who works at a store by uniform, badge, or register, and ask one of them for help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.3.use-public-library",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose a book at the public library and check it out at the desk or self-checkout",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.3.make-simple-meal",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a no-cook meal like a sandwich, gathering all ingredients and tools before starting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.3.morning-hygiene-checklist",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a morning hygiene routine (face, teeth, hair) from a written checklist, marking each step done",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.3.sort-load-laundry",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort laundry into lights and darks and load the washer while an adult runs the controls",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.3.get-help-popups",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stop and get adult help for pop-ups, errors, or anything confusing or scary on screen",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.3.message-known-person",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Send a short, polite message to a known person using a class-approved tool",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.3.spot-ads-in-apps",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point out which parts of an app or game screen are ads and skip them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.3.before-after-timeline",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place daily events (lunch, recess, dismissal) before or after each other on a day timeline",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.3.checklist-class-job",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a multi-step class job from a checklist without adult prompts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.3.write-task-steps",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write or dictate the steps of a familiar task so a classmate can follow them exactly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.3.check-change-five",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check the change from a five-dollar purchase by counting on from the price",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.3.needs-versus-wants",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort needs from wants and pick one item to buy within a five-dollar limit, telling why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.3.pay-dollars-cents",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count out dollars and cents up to five dollars to pay a posted price",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.3.family-emergency-plan",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fill in own part of a family emergency plan: the meeting spot and who to contact",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.3.handle-sharp-tools",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry and use scissors and kitchen tools safely: point down, cut away from the body, pass handle-first",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.3.medicine-safety-rules",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State the medicine rule: take medicine only from a trusted adult, never share, never guess",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.3.ask-for-more-time",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask for a repeat, a rephrase, or extra time when a task moves too fast",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.3.describe-what-helps",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell a teacher what helps them learn: seating, breaks, timers, or quiet space",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.3.state-feelings-wants",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State feelings and wants in a small conflict using an I-statement before getting an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.4.complete-checkout",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Wait in line and complete a checkout: place items on the belt, pay, take the receipt and bags",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.4.find-aisle-directory",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use aisle signs or the store directory, or ask staff, to find a listed item",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.4.plan-short-outing",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a short local outing: choose the place, the route, and what to bring",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.4.heat-food-microwave",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Heat a snack in the microwave, setting the time, using safe containers, and checking it is not too hot",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.4.restock-hygiene-kit",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check personal care supplies weekly and list the items that are running low",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.4.weekly-chore-chart",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete an assigned weekly chore (trash, plants, pet bowl) on schedule using a chart for a month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.4.create-strong-password",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a password that meets strength rules and keep it private from everyone but caregivers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.4.respond-mean-messages",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep replies kind online, and save and show a mean message to an adult instead of replying",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.4.safe-search-basics",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Search with safe-search on and pick the result that best matches the question",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.4.order-around-fixed-event",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan the order of three after-school tasks around one fixed event like practice at 4:00",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.4.reroute-blocked-step",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pick the next workable step and return later when one step of a routine is blocked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.4.test-instructions-peer",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write instructions for a six-to-eight-step task and revise them after watching a peer try them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.4.add-two-prices",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add two item prices and decide whether a ten-dollar bill covers them before reaching the register",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.4.next-dollar-strategy",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use the next-dollar strategy: hand over enough whole dollars and wait for the change",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.4.savings-jar-goal",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a savings record toward a goal item, adding weekly amounts until the goal is met",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.4.bike-safety-basics",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ride a bike with a fitted helmet, use hand signals, and ride where the rules allow",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.4.body-safety-reporting",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name private body boundaries, say or signal no to unwanted touch, and report to a trusted adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.4.severe-weather-drill",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow severe-weather drill steps: move to the shelter spot and take the safe position",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.4.explain-own-supports",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tell an adult which classroom supports they use and how each one helps",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.4.set-track-goal",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set a personal goal with a teacher and track progress on it weekly for a month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.4.speak-up-unfair",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Speak up with respectful words when something feels unfair and say what they need instead",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.5.order-from-menu",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Order a meal from a picture or text menu in a restaurant and pay at the end",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.5.plan-around-hours",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use posted hours for the pool or library to plan a visit that fits the schedule",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.5.read-bus-map",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find the right bus number and stop for a planned trip on a simple route map",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.5.follow-written-recipe",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Prepare a snack from a written recipe of four to six steps, measuring with cups and spoons",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.5.laundry-start-to-finish",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a full laundry cycle: wash, dry, fold, and put the clothes away",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.5.plan-balanced-plate",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan one balanced meal using a food group guide and check the plate against it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.5.judge-website-trust",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Judge whether a page is trustworthy using a checklist: who wrote it, when, and why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.5.organize-digital-files",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Save, name, and find own documents in folders or a cloud drive",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.5.track-screen-time",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track own screen time for a week and compare it to the agreed plan",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.5.fix-direction-errors",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find and fix the out-of-order or missing steps in a written set of directions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.5.own-routine-checklist",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build own morning and evening checklists and follow them for a week, adjusting steps that fail",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.everyday-sequencing.5.plan-multi-day-sequence",
+      "subject": "life",
+      "subDomain": "everyday-sequencing",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a multi-day sequence like packing for a trip, with ordered steps and a date for each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.5.budget-small-event",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan purchases for a small class event within a fixed amount, listing items and prices",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.5.compare-unit-sizes",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare the same item in two sizes or stores and pick the better price, showing the math",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.5.verify-receipt",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check a receipt line by line against the items bought and flag any error",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.5.first-aid-minor-cuts",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Treat a minor cut or scrape: wash it, apply a bandage, and tell an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.5.refuse-and-report",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Say no, leave, and tell an adult in practiced unsafe peer-pressure scenes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.5.respond-smoke-alarm",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Respond to a smoke alarm in a drill: get low, get out, stay out, go to the meeting spot",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.5.ask-before-frustration",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask for a tool (break, timer, help) at the first signs of frustration, before the problem grows",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.5.describe-learning-difference",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe own learning difference in plain, positive words, when they choose to",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.5.share-at-own-meeting",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Share own strengths and needs at their IEP or support meeting, in person or by video or slides",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.6.navigate-large-store",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find two stores or departments in a mall or big store using the directory map",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.6.ride-bus-adult",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ride a city bus with an adult: pay or tap the fare, signal the stop, exit at the right place",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.6.shared-space-manners",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow shared-space expectations: keep media low, hold your spot in line, let riders exit first",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.6.change-bed-clean-room",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Change bedding and clean own room to a checklist standard once a week",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.6.cook-stovetop-supervised",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Cook a simple hot item on the stovetop with an adult nearby, using a timer and turning off the burner",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.6.keep-personal-calendar",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a week of chores and activities on a personal calendar and check it daily",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.6.email-a-teacher",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Email a teacher with a greeting, one clear question, and a sign-off",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.6.set-privacy-settings",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set a practice social account to private with an adult, choosing who can see and contact",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.6.spot-phishing",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sort sample messages into phishing or genuine, and report or delete the scams",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.6.debit-card-basics",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a practice debit purchase: insert or tap, enter the PIN out of others' view, take the receipt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.6.split-shared-cost",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Split a shared cost evenly among friends and check the split with a calculator",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.6.track-spending-log",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record every purchase for two weeks in a spending log and total each week",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.6.first-aid-burns-nosebleeds",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show the first-aid steps for minor burns and nosebleeds and when to get an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.6.follow-label-warnings",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use household chemicals and appliances only as their warning labels direct",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.6.refuse-unsafe-dares",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Refuse unsafe dares and challenges, online or offline, and report them to an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.6.present-one-pager",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present a one-page profile (strengths, supports, goals) at their IEP or support meeting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.6.script-new-teacher",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask a new teacher for their accommodations using a prepared script or card",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.6.voice-a-decision",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Weigh two options in a choice that affects them and voice the decision with reasons",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.6.check-work-quality",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Finish a three-step work task and check the result against a model before turning it in",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.6.complete-class-jobs",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Carry out an assigned class job reliably for a grading period, meeting its checklist",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.6.match-interests-jobs",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match own interests and strengths to job families using a picture or text inventory",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.7.mail-at-post-office",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Mail a letter or package at the counter, paying and keeping the receipt",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.7.multi-errand-order",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete two or three errands in a planned order (post office, store) from a written plan",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.7.plan-transit-app",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a transit trip in an app: pick the route, the departure time, and any transfer",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.7.basic-clothing-repair",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fix simple clothing problems: sew a button, use hem tape, or choose a repair service",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.7.plan-meals-groceries",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan meals for two days and write the grocery list that matches the plan",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.7.use-cleaners-safely",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clean a bathroom or kitchen using products as their labels direct, with gloves and fresh air",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.7.audit-digital-footprint",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "List what a sample account's posts reveal about its owner and what should come down",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.7.manage-group-chats",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use mute, leave, and report in group chats and name when a pile-on crosses the line",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.7.verify-surprising-content",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check a surprising image or claim with a reverse search or a trusted source before sharing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.7.compare-sale-offers",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare sale offers like percent-off versus dollars-off and pick the lower final price",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.7.monthly-budget-allowance",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a one-month budget from allowance or earnings, separating fixed and changing expenses",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.7.save-toward-date",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set a savings target with a date, work out the weekly amount needed, and track progress",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.7.aware-in-public",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep aware in public: watch surroundings, secure belongings, stay in lit and busy areas",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.7.lost-in-community-plan",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow the lost plan in the community: stop, stay visible, contact the planned person, or ask a safe helper",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.7.recognize-unsafe-relationships",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spot warning signs of controlling or unsafe relationships in scenarios and name whom to tell",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.7.disagree-respectfully",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Disagree respectfully with an adult decision and propose an alternative",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.7.map-trusted-people",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match problems (health, school, feelings, money) to the trusted person they would go to for each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.7.review-own-supports",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track which accommodations they used this term and tell which work and which do not",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.7.keep-work-routine",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a work routine for two weeks: arrive, gather materials, do the task, clean up",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.7.research-two-jobs",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Research two jobs and record the tasks, tools, hours, and training each one needs",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.7.workplace-communication",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use workplace communication: greet, ask for help, and request a break with words or AAC",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.8.ride-familiar-route",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ride a familiar bus or train route with support fading, handling one small change like a delay",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.8.rideshare-safety-check",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Verify a taxi or rideshare before entering: match the plate, car, and driver name, and share trip status",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.8.sign-up-program",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Register for a community program or class, completing the form with help as needed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.8.cook-two-dish-meal",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Cook a two-part meal, timing both dishes so they finish together",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.8.full-kitchen-cleanup",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Wash, dry, and put away all dishes and wipe every surface after cooking a meal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.8.track-household-supplies",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track household basics (soap, paper, detergent) and add items to the shopping list before they run out",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.8.enable-two-factor",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Turn on two-factor authentication on a practice account and store the backup codes safely",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.8.evaluate-online-contacts",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply the rule for online-only contacts: no personal info, no photos, never meet without a trusted adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.8.respond-cyberbullying",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Respond to cyberbullying as target or bystander: save evidence, block, report, tell an adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.8.keep-running-balance",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Record deposits and withdrawals in a register and keep a correct running balance for a month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.8.open-account-simulation",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a practice bank-account opening: fill the forms and choose checking or savings for a goal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.8.spot-spending-traps",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point out spending traps (in-app buys, auto-renew subscriptions, free trials) in sample offers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.8.choose-emergency-call",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match sample events to the right call: 911, poison control, nurse line, or a trusted adult",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.8.home-alone-checklist",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run the home-alone checklist: doors locked, never say you are alone, use the script for door and phone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.8.respond-to-bullying",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Respond to bullying or harassment as target or witness: keep evidence, report it, support the target",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.8.goal-steps-report",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Break a term goal into steps and report progress at a scheduled meeting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.8.privacy-of-information",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain in plain terms who may see their records and when they can say no to sharing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.8.raise-a-concern",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use the school's steps to raise a concern (counselor, form, meeting) on a real or practice issue",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.8.interview-basics-practice",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Practice interview basics: introduce self and answer two common questions with words or AAC",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.8.production-rate-accuracy",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a multi-step production task (assembly, collating) meeting set rate and accuracy targets",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.8.strengths-supports-profile",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a personal work profile: strengths, support needs, and the accommodations that help",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.9.find-local-services",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Locate a nearby clinic, DMV, and benefits office and record the address, hours, and how to get there",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.9.handle-missed-bus",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose a safe backup (next bus, call, agreed wait spot) after a missed connection in practice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.9.travel-rehearsed-route",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Travel one rehearsed route independently with a check-in call or message at each end",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.9.cook-full-dinner",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan and cook a full dinner for the household from a written plan, serving it on time",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.9.read-otc-label",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read an over-the-counter medicine label and show the correct adult dose and how often it may be taken",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.9.weekly-cleaning-schedule",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create and follow a weekly cleaning schedule for shared living spaces for a month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.9.digital-school-tools",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run schoolwork with digital tools: calendar, cloud docs, and reminders synced across devices",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.9.review-app-permissions",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Review app permissions (location, camera, contacts) and turn off what the app does not need",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.9.spot-online-money-traps",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spot online money traps in examples: loot boxes, auto-renew trials, and in-game currencies",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.9.adjust-budget-change",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rework a monthly budget when one expense rises, showing what gets cut or reduced",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.9.banking-app-practice",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use a practice banking app to check a balance, read transactions, and move money to savings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.9.read-pay-stub",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read a sample pay stub and point out gross pay, each deduction, and net pay",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.9.carry-emergency-card",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build and carry an up-to-date emergency card: contacts, conditions, and medications",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.9.rehearse-exit-strategies",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rehearse ways to leave risky situations (party, car, pressure to use substances) with a backup contact",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.9.workplace-safety-basics",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow workplace safety basics in a work setting: signs, equipment guards, and reporting hazards",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.9.ask-help-public",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Ask for help in public settings: a wrong order, needed directions, an item out of reach",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.9.co-lead-iep",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Co-lead part of their IEP meeting: run one agenda item and present a goal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.9.explain-iep-504",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain the difference between an IEP and a 504 plan in plain language",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.9.job-sampling-sessions",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete two job-sampling sessions and rate each for fit, interest, and support needed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.9.soft-skills-on-site",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show work habits on a work-based task: arrive on time, switch tasks when asked, accept feedback",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.9.starter-resume",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a starter resume listing experience, skills, and activities in a clean format",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.10.navigate-multi-floor",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find a suite or office in a multi-floor building using the directory, elevator, and room numbers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.10.plan-unfamiliar-trip",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan and take a trip to an unfamiliar place using a transit app plus one backup option",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.10.service-desk-errands",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete errands that need interaction: a pharmacy pickup and a return at a service desk",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.10.book-own-appointment",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Schedule a haircut, dental, or medical appointment by phone or online portal using a prepared script",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.10.laundry-care-tags",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Do all laundry steps including treating stains and following care tag symbols",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.10.meals-within-budget",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a week of meals within a set grocery budget and shop the list",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.10.buy-online-safely",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a practice online purchase on a secure site and keep the order confirmation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.10.clean-public-profiles",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Audit own public profiles and remove or restrict posts they would not show an employer",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.10.set-up-assistive-tech",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose and set up accessibility features that help them: text-to-speech, dictation, magnifier",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.10.cost-of-living-month",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Price real independent-living costs (phone plan, transit pass, groceries) and total a basic month",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.10.debit-versus-credit",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain debit versus credit in plain words and work out the interest cost of carrying a $200 balance",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.10.pay-bill-on-time",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pay a practice bill before its due date and save the confirmation number",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.10.medication-safety-own",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow personal medication safety: take only own prescriptions, never share, log doses taken",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.10.refuse-pressure-sales",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Refuse pressure sales and in-person scams using practiced lines and walking away",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.10.transport-safety-habits",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Use transport safety habits: seatbelt every ride, verify rideshares, share night travel plans",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.10.lead-own-meeting",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lead their IEP or person-centered meeting with prepared materials and invited guests",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.10.request-outside-accommodations",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Request accommodations beyond school (job, testing, DMV) and name the documents needed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.10.weigh-advice-decide",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Weigh advice from others against own goals and state own decision and why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.10.complete-job-application",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fill out a job application on paper and online, complete and accurate, with references ready",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.10.school-based-job",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Work a school-based job for a term and review the supervisor's rating of attendance and quality",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.10.workplace-problem-solving",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose workable responses to job problems: out of supplies, a coworker conflict, running late",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.11.adult-service-visit",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a practice visit to a bank teller or clinic check-in, handling the forms and questions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.11.attend-appointment-solo",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Get to a scheduled community appointment on time, arranging own transport",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.11.compare-commute-options",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare transport options for a regular commitment by time, cost, and reliability, and pick one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.11.batch-cook-store",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Batch-cook meals for three days and store them safely with labels and dates",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.11.monthly-deep-clean",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a monthly deep-cleaning task list (fridge, floors, bathroom) for own living space",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.11.weekly-med-organizer",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Fill a weekly pill organizer from labeled bottles and follow the labeled times, with an adult double-checking",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.11.compare-news-sources",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare how two sources cover one story and point out bias and what the feed algorithm favors",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.11.manage-adult-portals",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set up and use practice portal logins (health, school, bank) with recovery options recorded",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.11.video-call-etiquette",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Join a video call for an interview or telehealth visit with camera, mic, and background handled",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.11.automate-recurring-bills",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set up autopay or calendar reminders for recurring bills and track that each one was paid",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.11.compare-credit-offers",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two credit or loan offers using APR and fees and show which costs less over a year",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.11.month-budget-paycheck",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a month's budget from a sample paycheck including rent share, food, transport, and fun money",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.11.home-emergency-response",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Respond to home-emergency scenarios (gas smell, outage, leak): leave when needed and call the right service",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.11.match-care-level",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose the right care level (911, urgent care, clinic, self-care) for sample health events",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.11.outing-safety-plan",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make a safety plan for social outings: share location with a trusted person and set check-in times",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.11.advocacy-portfolio",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Assemble a self-advocacy portfolio: profile, supports list, emergency info, and who-helps contacts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.11.age-of-majority",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain in plain terms what changes at the age of majority and what supported decision-making is",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.11.push-back-provider",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Disagree with a service provider respectfully in practice and ask for alternatives in writing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.11.decision-support-options",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "List the decision-support options adults use (independent, supported decision-making, power of attorney, guardianship) in plain terms",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.11.explore-postsecondary-options",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Tour two or more post-school options (college program, trade training, supported work) and record pros and cons",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.11.gather-id-documents",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check which ID documents they have (state ID, Social Security card, birth certificate) and plan how to get missing ones",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.11.link-work-to-goals",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Connect current work experiences to post-school goals in their transition plan and spot the gaps",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.11.internship-goals",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold a work experience or internship role and meet its set goals over the term",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.11.mock-interview-unfamiliar",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a mock interview with an unfamiliar adult, using prepared answers and asking one question",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.11.use-job-accommodations",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Request and use needed accommodations at a work site and note which ones work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.12.commute-two-weeks",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Commute independently to a job or program site for two weeks, troubleshooting delays as they come",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.12.personal-community-directory",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a personal directory of key places (bank, clinic, store, transit) with hours and contacts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.12.use-membership-independently",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sign up for and use a gym, library, or recreation membership independently",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.12.home-maintenance-log",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a simple home maintenance log: change bulbs, reset a breaker, report repairs to the landlord",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.12.judge-food-safety",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Check dates, storage, and signs of spoilage to decide whether food is safe to keep or eat",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.12.run-week-household",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run a full week of household routines (meals, laundry, cleaning), tracking completion on own system",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.12.organize-digital-records",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Organize digital records: IDs, documents, and passwords in a manager, with backups",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.12.set-tech-boundaries",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set personal tech boundaries for sleep, driving, and work, and configure notifications to match",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.12.use-ai-tools-carefully",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Decide what is safe to share with AI tools and check their output against a reliable source",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.12.emergency-savings-plan",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build an emergency savings plan with a target of one month's expenses and a monthly set-aside",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.12.manage-account-term",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Manage a real or practice checking account for a term and reconcile the monthly statement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.12.practice-tax-return",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a practice tax return for a single filer with one W-2, using the form's own instructions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.12.authority-interaction-scripts",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Practice calm scripts for police or security interactions: show ID, keep hands visible, ask for a support person",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.12.home-safety-walkthrough",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pass a home-safety walkthrough of own space, finding and fixing hazards like cords and blocked exits",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.12.independent-living-safety-plan",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build a personal safety plan for living more independently: contacts, routines, locks, and visitors",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.12.direct-transition-talk",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State own preferences for living, work, and supports at transition meetings, leading the discussion",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.12.explain-needs-solo",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain own support needs to a new employer or instructor in practice, without staff present",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.12.find-advocacy-groups",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Find self-advocacy organizations and peer groups and record how to contact and join them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.12.apply-postsecondary",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply to a chosen post-school option, meeting its deadlines and document requirements",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.12.benefits-awareness",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain factually what SSI, Medicaid, and vocational rehabilitation are for and where official information comes from",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.12.independent-living-trial",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Complete a day-long or overnight independent-living trial and review which supports were needed",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.12.state-goals-meeting",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "State own post-school goals for living, learning, and work at the transition meeting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.12.hold-position-semester",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a paid or volunteer position for a semester, meeting attendance and quality expectations",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.12.maintain-work-portfolio",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Maintain a work portfolio: current resume, references, certificates, and sample evaluations",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.12.manage-work-logistics",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read a work schedule, record hours worked, and request a shift change through the right channel",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.join-community-group",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Join a community group or activity of own choosing and attend regularly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.keep-weekly-routines",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep weekly community routines (shopping, appointments, recreation) going with natural supports",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.community-access.adult.learn-new-route",
+      "subject": "life",
+      "subDomain": "community-access",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Learn a new route or service location when life changes, using maps, apps, or a travel trainer",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.keep-health-appointments",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Book, attend, and track routine health and dental appointments across a year",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.manage-own-medications",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Manage own medication routine including refill requests and pharmacy pickup, with supports they choose",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.daily-living.adult.sustain-household-routines",
+      "subject": "life",
+      "subDomain": "daily-living",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep up own household routines for a month with check-ins fading to weekly",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.keep-accounts-secure",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep own devices and accounts secure: updates on, scams screened, and a help source named",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.learn-new-tech",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Learn a new app or device when life changes, using built-in help, guides, or a trusted person",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.digital-life.adult.run-life-online",
+      "subject": "life",
+      "subDomain": "digital-life",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Handle everyday online tasks (orders, payments, bookings, benefit portals) independently or with chosen support",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.adult.choose-banking-option",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare account or benefits-card options with a chosen supporter and open the one that fits",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.adult.pay-rent-utilities",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pay rent and utilities on time for three straight months, keeping proof of payment",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.money.adult.run-monthly-budget",
+      "subject": "life",
+      "subDomain": "money",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Run own monthly budget from real income or benefits and review it at month's end",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.adult.check-unfamiliar-requests",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pause on unfamiliar requests or offers and get a second opinion from a trusted person before acting",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.adult.maintain-alarm-checks",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Test smoke and carbon monoxide alarms monthly and keep exits and walkways clear at home",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.safety.adult.update-emergency-plan",
+      "subject": "life",
+      "subDomain": "safety",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Review and update the personal emergency plan and contact card twice a year",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.direct-service-reviews",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Speak for self in service reviews, choosing who attends and what information is shared",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.file-complaint-appeal",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Raise a complaint or appeal with a service, landlord, or agency and follow it through, with chosen support",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.self-advocacy.adult.join-peer-group",
+      "subject": "life",
+      "subDomain": "self-advocacy",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Take an active role (member, speaker, officer) in a self-advocacy or peer group",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.adult.organize-adult-paperwork",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep benefits and ID paperwork organized and renew items on schedule, with support as chosen",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.adult.pursue-chosen-path",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow the chosen post-school path (job, classes, day program) and review it quarterly with their support circle",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.transition.adult.revisit-plan-choices",
+      "subject": "life",
+      "subDomain": "transition",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Try a new option when goals change and update their person-centered plan to match",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.learn-new-task",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Learn a new task on the job using written steps, modeling, and practice until independent",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.meet-job-expectations",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Meet the expectations of a paid or supported job for six months, using feedback to improve",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.life.aivo.vocational-skills.adult.quarterly-work-goal",
+      "subject": "life",
+      "subDomain": "vocational-skills",
+      "grade": "ADULT",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set one work goal each quarter and review it with a supervisor or job coach",
+      "flags": [],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": []
+}

@@ -1,0 +1,1173 @@
+{
+  "kind": "aivo.k12-framework-retrieval/1",
+  "framework": "CCSS-Math-HS",
+  "retrieved": true,
+  "universeEntries": false,
+  "sourceUrl": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-{number-and-quantity,algebra,functions,geometry,statistics-and-probability}",
+  "sourceUrls": [
+    "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-number-and-quantity",
+    "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-algebra",
+    "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-functions",
+    "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-geometry",
+    "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_high-school-statistics-and-probability"
+  ],
+  "retrievedAt": "2026-11-05T15:03:31Z",
+  "retrievalMethod": "curl plain GET (browser User-Agent, no API key) against the Common Standards Project API, jurisdiction 67810E9EF6944F9383DCC602A3484C23, document D10003FB; raw responses vendored verbatim under packages/content-pack/data/sources/ccss/math-hs-*.json",
+  "license": "CC BY 3.0 US (per each standard-set response's license block)",
+  "note": "CCSS high-school Mathematics content standards, complete across the five conceptual categories (HSN/HSA/HSF/HSG/HSS) including every lettered sub-standard and the (+) advanced standards. Cluster headers (e.g. CCSS.Math.Content.HSN-RN.A) and the 8 Standards for Mathematical Practice repeated in every set are excluded, mirroring services/curriculum-svc/scripts/import_ccss.py. Codes are the official statementNotation minus the CCSS.Math.Content. prefix; descriptors are short paraphrases of the official descriptions fetched this session. Per-category counts: Number and Quantity 32, Algebra 34, Functions 45, Geometry 45, Statistics and Probability 36",
+  "itemCount": 192,
+  "items": [
+    {
+      "code": "HSN-RN.A.1",
+      "descriptor": "Explain how rational exponents extend integer-exponent properties to define radical notation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-RN.A.2",
+      "descriptor": "Rewrite radical and rational-exponent expressions using exponent properties",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-RN.B.3",
+      "descriptor": "Explain why sums and products of rational and irrational numbers are rational or irrational",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-Q.A.1",
+      "descriptor": "Use and interpret units, scales and origins to guide multi-step problem solving",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-Q.A.2",
+      "descriptor": "Define appropriate quantities for descriptive modeling",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-Q.A.3",
+      "descriptor": "Choose a level of accuracy fitting measurement limitations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.A.1",
+      "descriptor": "Know i^2 = -1 and write complex numbers in a + bi form",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.A.2",
+      "descriptor": "Add, subtract and multiply complex numbers using i^2 = -1 and field properties",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.A.3",
+      "descriptor": "Find complex conjugates and use them for moduli and quotients",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.B.4",
+      "descriptor": "Represent complex numbers in rectangular and polar form on the complex plane",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.B.5",
+      "descriptor": "Represent complex-number arithmetic geometrically on the complex plane",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.B.6",
+      "descriptor": "Find distances and midpoints in the complex plane using moduli and averages",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.C.7",
+      "descriptor": "Solve quadratics with real coefficients that have complex solutions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.C.8",
+      "descriptor": "Extend polynomial identities to the complex numbers",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-CN.C.9",
+      "descriptor": "Know the Fundamental Theorem of Algebra and verify it for quadratics",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.A.1",
+      "descriptor": "Recognize vectors as magnitude-and-direction quantities and use vector notation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.A.2",
+      "descriptor": "Find vector components by subtracting initial from terminal coordinates",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.A.3",
+      "descriptor": "Solve velocity and other problems representable by vectors",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.4",
+      "descriptor": "Add and subtract vectors",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.4a",
+      "descriptor": "Add vectors end-to-end, component-wise and by the parallelogram rule",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.4b",
+      "descriptor": "Determine the magnitude and direction of the sum of two vectors given in magnitude-direction form",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.4c",
+      "descriptor": "Understand and perform vector subtraction as adding the additive inverse",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.5",
+      "descriptor": "Multiply a vector by a scalar",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.5a",
+      "descriptor": "Represent and compute scalar multiplication graphically and component-wise",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.B.5b",
+      "descriptor": "Compute the magnitude and direction of a scalar multiple of a vector",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.6",
+      "descriptor": "Use matrices to represent and manipulate data such as network payoffs",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.7",
+      "descriptor": "Multiply matrices by scalars to produce new matrices",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.8",
+      "descriptor": "Add, subtract and multiply matrices of appropriate dimensions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.9",
+      "descriptor": "Understand matrix multiplication is associative and distributive but not commutative",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.10",
+      "descriptor": "Understand zero and identity matrices and link nonzero determinants to invertibility",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.11",
+      "descriptor": "Multiply a vector by a matrix and work with matrices as vector transformations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSN-VM.C.12",
+      "descriptor": "Work with 2x2 matrices as plane transformations, relating the determinant's absolute value to area",
+      "gradeOrBand": "9-12",
+      "subDomain": "Number and Quantity"
+    },
+    {
+      "code": "HSA-SSE.A.1",
+      "descriptor": "Interpret expressions that represent a quantity in context",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.A.1a",
+      "descriptor": "Interpret parts of an expression such as terms, factors and coefficients",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.A.1b",
+      "descriptor": "Interpret complicated expressions by viewing parts as a single entity",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.A.2",
+      "descriptor": "Use the structure of an expression to identify ways to rewrite it",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.B.3",
+      "descriptor": "Produce equivalent expression forms that reveal properties of the quantity represented",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.B.3a",
+      "descriptor": "Factor a quadratic expression to reveal the zeros of its function",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.B.3b",
+      "descriptor": "Complete the square to reveal a quadratic's maximum or minimum value",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.B.3c",
+      "descriptor": "Use exponent properties to transform exponential expressions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-SSE.B.4",
+      "descriptor": "Derive and use the formula for the sum of a finite geometric series",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.A.1",
+      "descriptor": "Understand polynomial closure and add, subtract and multiply polynomials",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.B.2",
+      "descriptor": "Know and apply the Remainder Theorem",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.B.3",
+      "descriptor": "Identify polynomial zeros from factorizations and sketch rough graphs",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.C.4",
+      "descriptor": "Prove polynomial identities and use them to describe numerical relationships",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.C.5",
+      "descriptor": "Know and apply the Binomial Theorem",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.D.6",
+      "descriptor": "Rewrite simple rational expressions in quotient-plus-remainder form",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-APR.D.7",
+      "descriptor": "Understand closure of rational expressions and add, subtract, multiply and divide them",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-CED.A.1",
+      "descriptor": "Create and use one-variable equations and inequalities to solve problems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-CED.A.2",
+      "descriptor": "Create and graph equations in two or more variables to represent relationships",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-CED.A.3",
+      "descriptor": "Represent constraints with equations and inequalities and judge solution viability",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-CED.A.4",
+      "descriptor": "Rearrange formulas to highlight a quantity of interest",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.A.1",
+      "descriptor": "Justify each step of solving a simple equation and the solution method",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.A.2",
+      "descriptor": "Solve simple rational and radical equations, noting extraneous solutions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.B.3",
+      "descriptor": "Solve one-variable linear equations and inequalities, including literal coefficients",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.B.4",
+      "descriptor": "Solve quadratic equations in one variable",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.B.4a",
+      "descriptor": "Complete the square to transform quadratics and derive the quadratic formula",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.B.4b",
+      "descriptor": "Solve quadratics by inspection, square roots, completing the square, the formula or factoring, writing complex solutions as a +/- bi",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.C.5",
+      "descriptor": "Prove that replacing one equation with a linear combination keeps the same solutions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.C.6",
+      "descriptor": "Solve systems of linear equations exactly and approximately",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.C.7",
+      "descriptor": "Solve a linear-quadratic system in two variables algebraically and graphically",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.C.8",
+      "descriptor": "Represent a system of linear equations as a single matrix equation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.C.9",
+      "descriptor": "Find and use matrix inverses to solve systems of linear equations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.D.10",
+      "descriptor": "Understand the graph of a two-variable equation as its solution set",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.D.11",
+      "descriptor": "Explain and approximate solutions of f(x) = g(x) as intersection x-coordinates",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSA-REI.D.12",
+      "descriptor": "Graph linear inequalities and systems as half-planes and their intersections",
+      "gradeOrBand": "9-12",
+      "subDomain": "Algebra"
+    },
+    {
+      "code": "HSF-IF.A.1",
+      "descriptor": "Understand a function assigns each domain element exactly one range element, using f(x) notation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.A.2",
+      "descriptor": "Use function notation and evaluate and interpret functions in context",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.A.3",
+      "descriptor": "Recognize sequences as functions on integer subsets, sometimes defined recursively",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.B.4",
+      "descriptor": "Interpret and sketch key features of function graphs modeling relationships",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.B.5",
+      "descriptor": "Relate a function's domain to its graph and the relationship it describes",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.B.6",
+      "descriptor": "Calculate, interpret and estimate average rates of change over an interval",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.7",
+      "descriptor": "Graph symbolically defined functions and show key features",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.7a",
+      "descriptor": "Graph linear and quadratic functions showing intercepts, maxima and minima",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.7b",
+      "descriptor": "Graph square root, cube root and piecewise-defined functions including step and absolute value",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.7c",
+      "descriptor": "Graph polynomial functions showing zeros and end behavior",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.7d",
+      "descriptor": "Graph rational functions showing zeros, asymptotes and end behavior",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.7e",
+      "descriptor": "Graph exponential, logarithmic and trigonometric functions showing key features",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.8",
+      "descriptor": "Rewrite a function in equivalent forms to reveal different properties",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.8a",
+      "descriptor": "Factor and complete the square in quadratics to show zeros, extreme values and symmetry",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.8b",
+      "descriptor": "Use exponent properties to interpret expressions for exponential functions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-IF.C.9",
+      "descriptor": "Compare properties of two functions represented in different ways",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.A.1",
+      "descriptor": "Write a function describing a relationship between two quantities",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.A.1a",
+      "descriptor": "Determine explicit expressions, recursive processes or calculation steps from context",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.A.1b",
+      "descriptor": "Combine standard function types using arithmetic operations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.A.1c",
+      "descriptor": "Compose functions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.A.2",
+      "descriptor": "Write arithmetic and geometric sequences recursively and explicitly to model situations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.3",
+      "descriptor": "Identify graph effects of f(x)+k, kf(x), f(kx) and f(x+k), including even and odd functions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.4",
+      "descriptor": "Find inverse functions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.4a",
+      "descriptor": "Solve f(x) = c for a simple invertible function and write an expression for the inverse",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.4b",
+      "descriptor": "Verify by composition that one function is the inverse of another",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.4c",
+      "descriptor": "Read values of an inverse function from a graph or table",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.4d",
+      "descriptor": "Produce an invertible function by restricting the domain",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-BF.B.5",
+      "descriptor": "Use the inverse relationship between exponents and logarithms to solve problems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.1",
+      "descriptor": "Distinguish situations modeled by linear versus exponential functions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.1a",
+      "descriptor": "Prove linear growth by equal differences and exponential growth by equal factors",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.1b",
+      "descriptor": "Recognize situations with a constant rate of change per unit interval",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.1c",
+      "descriptor": "Recognize situations with constant-percent growth or decay per unit interval",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.2",
+      "descriptor": "Construct linear and exponential functions from graphs, descriptions or input-output pairs",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.3",
+      "descriptor": "Observe that exponential growth eventually exceeds linear, quadratic or polynomial growth",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.A.4",
+      "descriptor": "Express solutions of ab^(ct) = d as logarithms and evaluate using technology",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-LE.B.5",
+      "descriptor": "Interpret the parameters of a linear or exponential function in context",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.A.1",
+      "descriptor": "Understand radian measure as subtended arc length on the unit circle",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.A.2",
+      "descriptor": "Explain how the unit circle extends trigonometric functions to all real numbers",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.A.3",
+      "descriptor": "Use special triangles and unit-circle symmetry for exact trigonometric values",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.A.4",
+      "descriptor": "Use the unit circle to explain symmetry and periodicity of trigonometric functions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.B.5",
+      "descriptor": "Model periodic phenomena with trigonometric functions of given amplitude, frequency and midline",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.B.6",
+      "descriptor": "Understand that restricting a trigonometric function's domain allows an inverse",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.B.7",
+      "descriptor": "Use inverse trigonometric functions to solve modeling equations and interpret solutions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.C.8",
+      "descriptor": "Prove and apply the Pythagorean identity for sine, cosine and tangent",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSF-TF.C.9",
+      "descriptor": "Prove and use addition and subtraction formulas for sine, cosine and tangent",
+      "gradeOrBand": "9-12",
+      "subDomain": "Functions"
+    },
+    {
+      "code": "HSG-CO.A.1",
+      "descriptor": "Know precise definitions of angle, circle, perpendicular and parallel lines, and segment",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.A.2",
+      "descriptor": "Represent and compare plane transformations as functions on points",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.A.3",
+      "descriptor": "Describe the rotations and reflections that carry a polygon onto itself",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.A.4",
+      "descriptor": "Develop definitions of rotations, reflections and translations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.A.5",
+      "descriptor": "Draw transformed figures and specify transformation sequences between figures",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.B.6",
+      "descriptor": "Use rigid motions to transform figures and decide congruence",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.B.7",
+      "descriptor": "Show triangle congruence as matching sides and angles under rigid motions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.B.8",
+      "descriptor": "Explain the ASA, SAS and SSS criteria from the rigid-motion definition of congruence",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.C.9",
+      "descriptor": "Prove theorems about lines and angles",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.C.10",
+      "descriptor": "Prove theorems about triangles",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.C.11",
+      "descriptor": "Prove theorems about parallelograms",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.D.12",
+      "descriptor": "Make formal geometric constructions with a variety of tools and methods",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-CO.D.13",
+      "descriptor": "Construct an equilateral triangle, square and regular hexagon inscribed in a circle",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.A.1",
+      "descriptor": "Verify experimentally the properties of dilations given a center and scale factor",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.A.1a",
+      "descriptor": "Show a dilation maps lines to parallel lines, fixing lines through the center",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.A.1b",
+      "descriptor": "Show a dilation scales segment lengths by the scale factor",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.A.2",
+      "descriptor": "Use similarity transformations to decide and explain similarity of figures",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.A.3",
+      "descriptor": "Establish the AA criterion for triangle similarity using similarity transformations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.B.4",
+      "descriptor": "Prove theorems about triangles involving similarity",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.B.5",
+      "descriptor": "Use congruence and similarity criteria for triangles to solve problems and prove relationships",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.C.6",
+      "descriptor": "Understand right-triangle side ratios define trigonometric ratios of acute angles",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.C.7",
+      "descriptor": "Explain and use the relationship between sine and cosine of complementary angles",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.C.8",
+      "descriptor": "Use trigonometric ratios and the Pythagorean Theorem to solve right triangles",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.D.9",
+      "descriptor": "Derive the triangle area formula A = 1/2 ab sin(C)",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.D.10",
+      "descriptor": "Prove the Laws of Sines and Cosines and use them to solve problems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-SRT.D.11",
+      "descriptor": "Apply the Laws of Sines and Cosines to find unknown measurements in triangles",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-C.A.1",
+      "descriptor": "Prove that all circles are similar",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-C.A.2",
+      "descriptor": "Identify and describe relationships among inscribed angles, radii and chords",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-C.A.3",
+      "descriptor": "Construct inscribed and circumscribed circles and prove inscribed-quadrilateral angle properties",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-C.A.4",
+      "descriptor": "Construct a tangent line to a circle from an external point",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-C.B.5",
+      "descriptor": "Derive arc-length proportionality, radian measure and the sector area formula",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.A.1",
+      "descriptor": "Derive and use the equation of a circle via the Pythagorean Theorem and completing the square",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.A.2",
+      "descriptor": "Derive the equation of a parabola given a focus and directrix",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.A.3",
+      "descriptor": "Derive the equations of ellipses and hyperbolas given the foci",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.B.4",
+      "descriptor": "Use coordinates to prove simple geometric theorems algebraically",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.B.5",
+      "descriptor": "Prove and use the slope criteria for parallel and perpendicular lines",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.B.6",
+      "descriptor": "Find the point partitioning a directed segment in a given ratio",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GPE.B.7",
+      "descriptor": "Compute polygon perimeters and areas using coordinates and the distance formula",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GMD.A.1",
+      "descriptor": "Give informal arguments for circle, cylinder, pyramid and cone measurement formulas",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GMD.A.2",
+      "descriptor": "Argue sphere and other solid volume formulas using Cavalieri's principle",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GMD.A.3",
+      "descriptor": "Use volume formulas for cylinders, pyramids, cones and spheres to solve problems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-GMD.B.4",
+      "descriptor": "Identify cross-sections of three-dimensional objects and solids of rotation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-MG.A.1",
+      "descriptor": "Describe objects using geometric shapes, their measures and properties",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-MG.A.2",
+      "descriptor": "Apply area- and volume-based density concepts in modeling situations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSG-MG.A.3",
+      "descriptor": "Apply geometric methods to solve design problems",
+      "gradeOrBand": "9-12",
+      "subDomain": "Geometry"
+    },
+    {
+      "code": "HSS-ID.A.1",
+      "descriptor": "Represent data with dot plots, histograms and box plots",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.A.2",
+      "descriptor": "Compare center and spread of data sets with statistics fitting the distribution shape",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.A.3",
+      "descriptor": "Interpret differences in shape, center and spread in context, accounting for outliers",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.A.4",
+      "descriptor": "Fit data to a normal distribution and estimate population percentages",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.B.5",
+      "descriptor": "Summarize and interpret categorical data in two-way frequency tables",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.B.6",
+      "descriptor": "Represent and describe two quantitative variables on a scatter plot",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.B.6a",
+      "descriptor": "Fit a function to data and use it to solve problems in context",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.B.6b",
+      "descriptor": "Assess the fit of a function informally by plotting and analyzing residuals",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.B.6c",
+      "descriptor": "Fit a linear function to a scatter plot that suggests linear association",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.C.7",
+      "descriptor": "Interpret the slope and intercept of a linear model in context",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.C.8",
+      "descriptor": "Compute and interpret the correlation coefficient of a linear fit",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-ID.C.9",
+      "descriptor": "Distinguish between correlation and causation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-IC.A.1",
+      "descriptor": "Understand statistics as inference about population parameters from random samples",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-IC.A.2",
+      "descriptor": "Decide whether a model is consistent with results from a data-generating process",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-IC.B.3",
+      "descriptor": "Recognize purposes and differences among surveys, experiments and observational studies",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-IC.B.4",
+      "descriptor": "Estimate a population mean or proportion and develop a margin of error via simulation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-IC.B.5",
+      "descriptor": "Compare two treatments from a randomized experiment, judging significance via simulation",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-IC.B.6",
+      "descriptor": "Evaluate reports based on data",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.A.1",
+      "descriptor": "Describe events as subsets, unions, intersections or complements of a sample space",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.A.2",
+      "descriptor": "Use the product characterization of probabilities to determine independence",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.A.3",
+      "descriptor": "Understand conditional probability and interpret independence through it",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.A.4",
+      "descriptor": "Use two-way frequency tables to judge independence and approximate conditional probabilities",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.A.5",
+      "descriptor": "Explain conditional probability and independence in everyday language and situations",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.B.6",
+      "descriptor": "Find conditional probability as a fraction of outcomes and interpret it in the model",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.B.7",
+      "descriptor": "Apply the Addition Rule and interpret the answer in terms of the model",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.B.8",
+      "descriptor": "Apply the general Multiplication Rule and interpret the answer in terms of the model",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-CP.B.9",
+      "descriptor": "Use permutations and combinations to compute probabilities of compound events",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.A.1",
+      "descriptor": "Define a random variable and graph its probability distribution",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.A.2",
+      "descriptor": "Calculate expected value as the mean of a probability distribution",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.A.3",
+      "descriptor": "Develop a theoretical probability distribution and find its expected value",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.A.4",
+      "descriptor": "Develop an empirical probability distribution and find its expected value",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.B.5",
+      "descriptor": "Weigh possible decision outcomes using probabilities and expected payoff values",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.B.5a",
+      "descriptor": "Find the expected payoff for a game of chance",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.B.5b",
+      "descriptor": "Evaluate and compare strategies on the basis of expected values",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.B.6",
+      "descriptor": "Use probabilities to make fair decisions",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    },
+    {
+      "code": "HSS-MD.B.7",
+      "descriptor": "Analyze decisions and strategies using probability concepts",
+      "gradeOrBand": "9-12",
+      "subDomain": "Statistics and Probability"
+    }
+  ]
+}

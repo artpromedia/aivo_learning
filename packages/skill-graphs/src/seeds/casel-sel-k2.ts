@@ -26,6 +26,16 @@ export const caselSelK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Awareness" }],
       prerequisites: [],
+      // K12-2 completion — annotation fields only (id, title, description,
+      // frameworkRefs and prerequisites untouched).
+      subDomain: "self-awareness",
+      universeRefs: ["u.social.aivo.self-awareness.k.five-feeling-checkin"],
+      evidenceStatements: [
+        "At daily check-in, chooses among five feeling symbols (happy, sad, mad, scared, excited) to show own current feeling",
+        "Names, signs, or points to the feeling word that matches own face in a mirror or photo during a feelings game",
+      ],
+      // Deliberate K strand opener for the self-awareness competency.
+      entryPoint: true,
     },
     {
       id: "casel.k2.self_management.calm",
@@ -36,6 +46,13 @@ export const caselSelK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CASEL", code: "Self-Management" }],
       prerequisites: ["casel.k2.self_awareness.feelings"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "self-management",
+      universeRefs: ["u.social.aivo.self-management.k.pick-from-calm-menu"],
+      evidenceStatements: [
+        "When a feeling gets big, picks one calming step from a visual menu (breaths, water, squeeze, quiet corner) and does it, with an adult reminder as needed",
+        "Matches calm-down picture cards to moments when each one would help",
+      ],
     },
     {
       id: "casel.k2.social_awareness.perspective",
@@ -45,6 +62,13 @@ export const caselSelK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CASEL", code: "Social Awareness" }],
       prerequisites: ["casel.k2.self_awareness.feelings"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "social-awareness",
+      universeRefs: ["u.social.aivo.social-awareness.k.match-classmate-feeling"],
+      evidenceStatements: [
+        "During a circle-time feelings game, matches a feeling card to a classmate's real face or body",
+        "Points to the feeling face that fits a character after watching a short acted scene",
+      ],
     },
     {
       id: "casel.k2.relationship.share",
@@ -54,6 +78,18 @@ export const caselSelK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CASEL", code: "Relationship Skills" }],
       prerequisites: ["casel.k2.social_awareness.perspective"],
+      // K12-2 completion — annotation fields only. One lesson honestly
+      // teaches both turn-taking entries: the skill's own description is
+      // "take turns and share".
+      subDomain: "relationship-skills",
+      universeRefs: [
+        "u.social.aivo.relationship-skills.k.follow-turn-cards",
+        "u.social.aivo.relationship-skills.k.share-with-timer",
+      ],
+      evidenceStatements: [
+        "Takes own turn and waits through others' turns in a small-group game, following the visual turn-order cards",
+        "Shares or trades a wanted material during a joint activity, using a sand timer when both children want the same item",
+      ],
     },
     {
       id: "casel.k2.decision.safe",
@@ -63,6 +99,13 @@ export const caselSelK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "CASEL", code: "Responsible Decision-Making" }],
       prerequisites: ["casel.k2.self_management.calm", "casel.k2.relationship.share"],
+      // K12-2 completion — annotation fields only.
+      subDomain: "responsible-decision-making",
+      universeRefs: ["u.social.aivo.responsible-decision-making.k.sort-safe-not-safe"],
+      evidenceStatements: [
+        "Sorts picture cards into safe and not-safe piles",
+        "Takes a not-safe card to an adult, or points to the adult who should see it",
+      ],
     },
   ],
 };

@@ -1,0 +1,2850 @@
+{
+  "kind": "aivo.k12-universe/1",
+  "subject": "music",
+  "version": "0.1.0-proposed",
+  "status": "proposed",
+  "note": "DRAFT universe (K12-0). Owner approval freezes it; afterwards removing an entry needs an approved exclusion. descriptor_pending entries are incomplete by definition.",
+  "counts": {
+    "entries": 234,
+    "descriptorPending": 0,
+    "byGrade": {
+      "1": 17,
+      "2": 18,
+      "3": 21,
+      "4": 21,
+      "5": 21,
+      "6": 19,
+      "7": 18,
+      "8": 15,
+      "9": 14,
+      "10": 14,
+      "11": 14,
+      "12": 14,
+      "PreK": 12,
+      "K": 16
+    },
+    "bySubDomain": {
+      "dynamics-expression": 35,
+      "listening": 35,
+      "pitch-melody": 37,
+      "rhythm-meter": 38,
+      "composition": 31,
+      "notation": 33,
+      "harmony": 25
+    },
+    "gapsWithReason": 0,
+    "cellsMissingReason": 0
+  },
+  "entries": [
+    {
+      "id": "u.music.aivo.dynamics-expression.prek.copy-loud-quiet",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a drum loudly or quietly, copying an adult's loud or quiet model",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.prek.move-to-volume",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make big movements for loud music and small movements for quiet music",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.prek.stop-start-play",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start and stop playing a shaker together with the music's starts and stops",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.prek.find-the-sound",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Turn toward or point to where a sound is coming from in the room",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.prek.match-sound-instrument",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the drum or the bell to show which one just made the sound",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.prek.move-and-freeze",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Start moving when the music starts and freeze when the music stops",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.prek.match-high-low-picture",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the bird for a high sound and the bear for a low sound after each one plays",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.prek.show-high-low",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Reach up tall for high sounds and crouch low for low sounds while sounds play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.prek.trace-sound-direction",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trace a rising or falling siren sound in the air with an arm motion",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.prek.copy-one-move",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Copy a single clap or stomp right after an adult or peer models it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.prek.move-fast-slow",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move the body quickly or slowly to match fast or slow music, switching when the music changes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.prek.pat-steady-beat",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "PreK",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pat a steady beat on knees or a drum along with a familiar song for at least eight beats",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.k.create-sound-pattern",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a four-sound pattern with classroom instruments and play it the same way twice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.k.sounds-for-story",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose instrument sounds for story moments like a storm or tiptoeing and play each on cue",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.k.match-dynamic-cards",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match loud, quiet, fast and slow picture cards to short music clips",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.k.play-to-dynamic-cues",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a classroom instrument loudly or quietly following a big or small picture cue",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.k.show-dynamic-changes",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Spread hands wide or bring them close to show music getting louder or softer",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.k.move-to-changes",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Change movement when the music changes between fast and slow or loud and quiet",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.k.point-to-instrument",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Point to the classroom instrument that made a heard sound, like drum, shaker or triangle",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.k.same-or-different",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show whether two short patterns are the same or different using cards or an AAC symbol",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.k.read-icon-rhythms",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clap four-beat patterns read from picture icons that show long and short sounds",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.k.sequence-sound-cards",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange picture cards left to right to match the order of sounds just heard",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.k.compare-two-pitches",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose the up or down arrow to show whether the second of two notes is higher or lower",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.k.echo-sol-mi",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Echo two-pitch call patterns by humming, singing or playing them on a barred instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.k.trace-melodic-contour",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move a hand up, down or level to trace the shape of a short heard melody",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.k.echo-short-patterns",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Echo two- and four-beat clapped patterns immediately after hearing them",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.k.keep-beat-sticks",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a steady beat with rhythm sticks or body percussion through a whole short song",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.k.show-long-short",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "K",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show long and short sounds with stretched or chopped arm motions while sounds play",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.1.answer-pattern-improv",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make up and perform a four-beat answer to a clapped question pattern",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.1.compose-rhythm-cards",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a four-beat rhythm by arranging ta, ti-ti and rest cards, then perform it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.1.legato-staccato-movement",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Move a scarf smoothly for legato music and in sharp dabs for staccato music",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.1.make-crescendo-decrescendo",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Make one sound grow gradually louder, then gradually softer, on a drum roll or held tone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.1.use-forte-piano",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform songs at forte and piano on cue and point to the matching symbol f or p",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.1.describe-with-cards",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe short clips as loud or quiet, fast or slow, smooth or choppy with word or symbol cards",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.1.move-to-sections",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Change to a new movement each time a short piece reaches a new section",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.1.voices-or-instruments",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Select the matching picture to show whether a recording uses voices or instruments",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.1.play-from-icons",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a two-pitch pattern on a barred instrument by reading left-to-right icon notation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.1.read-stick-notation",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clap four-beat patterns read from stick notation with ta and ti-ti at a steady tempo",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.1.write-heard-rhythms",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a heard four-beat rhythm using rhythm cards or stick notation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.1.echo-three-note-patterns",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Echo three-note patterns like mi-re-do in tune by voice or on a barred instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.1.match-a-pitch",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Match a given pitch within a five-note range by voice, slide whistle or barred instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.1.steps-versus-leaps",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Show steps and leaps in a heard melody by stepping or jumping in place",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.1.beat-versus-rhythm",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "March the steady beat while clapping the rhythm of the words in a familiar song",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.1.clap-quarter-eighth",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Clap echo patterns mixing quarter notes and paired eighth notes, keeping the two durations distinct",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.1.hold-group-beat",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "1",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Keep a steady beat in a group piece while another group claps a different pattern",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.2.new-lyrics-known-tune",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write new words for a known melody so the syllables fit the rhythm",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.2.pentatonic-improv",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Improvise an eight-beat pentatonic melody over a steady bordun accompaniment",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.2.two-section-rhythm",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose an eight-beat rhythm piece with two different sections and notate it with sticks or icons",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.2.four-dynamic-levels",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform at four dynamic levels, pp, p, f and ff, following the printed symbols",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.2.match-mood-choices",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Choose a tempo and dynamic for a known song to fit a mood and show the difference",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.2.perform-articulations",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform short detached staccato notes and smooth connected legato notes as marked",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.2.describe-musical-changes",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe how a piece changes from beginning to end using music words or symbols",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.2.hear-ab-aba",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold up letter cards in time to show AB or ABA form while a piece plays",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.2.hear-instrument-families",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify percussion, string, brass and woodwind sounds by matching each sound to its family",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.2.place-notes-staff",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place note heads on a two- or three-line staff to show higher and lower pitches",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.2.read-rests-half-notes",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read and perform rhythms that include quarter rests and half notes from notation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.2.read-sol-mi-la",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read sol-mi-la patterns from a staff and perform them by voice or barred instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.2.label-melodic-direction",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Label each phrase of a heard melody as moving up, moving down or staying the same",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.2.pentatonic-melodies",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sing or play pentatonic melodies within an octave, keeping the pitches in tune",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.2.play-by-ear-simple",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a short familiar tune by ear on a barred instrument after repeated listening",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.2.feel-twos-threes",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sway or conduct to show whether a song moves in groups of two or three beats",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.2.perform-with-rests",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform four-beat patterns that include quarter rests, staying silent for the full rest",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.2.play-longer-values",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "2",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play half notes and whole notes on classroom percussion, holding each for its full length",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.3.compose-pentatonic-melody",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a four-measure pentatonic melody and write it in stick or staff notation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.3.design-a-soundscape",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design a soundscape for a poem or scene, choosing sounds and a start-stop plan",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.3.question-answer-melody",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Create a question-and-answer melody pair whose answer ends on the home tone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.3.follow-tempo-cues",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a conductor through gradual tempo changes, speeding up and slowing down together",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.3.order-dynamic-marks",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Order the dynamic marks from pp to ff and perform each level on cue",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.3.shape-a-phrase",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Shape a sung or played phrase so it rises toward its peak note and relaxes after",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.3.one-or-two-sounds",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Signal whether one note or two different notes are sounding together",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.3.play-bordun-accompaniment",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a steady do-sol bordun on a barred instrument while classmates perform the melody",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.3.sing-round-parts",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold one part of a two-group round while the other group performs the same tune later",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.3.compare-two-versions",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe what changed between two versions of one song, such as tempo or instruments",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.3.name-orchestral-instruments",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify flute, trumpet, violin and timpani by sound in orchestral excerpts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.3.verse-and-refrain",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Signal each return of the refrain while listening to a verse-refrain song",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.3.read-treble-patterns",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read and perform do-re-mi patterns written on the five-line treble staff",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.3.treble-note-names",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Name the treble-staff lines and spaces for notes within one octave",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.3.write-barred-rhythms",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write four-measure rhythms in 2/4 and 4/4 with correctly placed bar lines",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.3.major-scale-patterns",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sing or play do-to-do major scale patterns and point out do as the home tone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.3.play-melody-by-ear",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a four-measure melody by ear on a melodic instrument after three hearings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.3.step-skip-repeat",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify step, skip and repeat motion in a four-bar melody and echo each pattern",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.3.conduct-simple-meters",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Conduct two- and three-beat patterns while recorded music plays, staying with the meter",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.3.maintain-ostinato",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Maintain a four-beat rhythmic ostinato on percussion against a contrasting class rhythm",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.3.sixteenth-note-patterns",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "3",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform rhythm patterns combining sixteenth-note pairs with eighths and quarters at a steady tempo",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.4.arrange-loops-digital",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange loops in a digital tool into a piece with a beginning, middle and end",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.4.compose-aba-piece",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a piece in ABA form with a contrasting middle section and notate it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.4.compose-ostinato",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a rhythmic ostinato accompaniment for a class song and notate it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.4.compare-interpretations",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two recordings of one piece and describe differences in tempo and dynamics",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.4.italian-tempo-terms",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Demonstrate largo, andante, allegro and presto by moving or performing at each tempo",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.4.perform-accents",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform accented notes and sforzandos where marked without rushing the tempo",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.4.hear-chord-changes",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Raise a card at each chord change while a two-chord song plays",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.4.melodic-ostinato-part",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform a short melodic ostinato as a partner part against a class song",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.4.partner-songs",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform one melody of a partner-song pair, staying on part against the other melody",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.4.follow-listening-map",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Track themes and sections of a longer orchestral work on a listening map",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.4.rondo-and-variations",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify rondo and theme-and-variations forms by signaling each section change",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.4.world-music-features",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Describe the instruments, scales and rhythms heard in music from three studied traditions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.4.read-treble-melodies",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform melodies read from treble-staff notation within a one-octave range",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.4.rhythm-dictation",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notate a dictated four-beat rhythm in standard notation after three hearings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.4.sight-read-sixteenths",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sight-read eight-beat rhythm patterns that include sixteenth notes and dotted figures",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.4.full-diatonic-melodies",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform melodies that use fa and ti, completing all seven notes of the scale",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.4.major-versus-minor",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sing or play short melodies in major and in minor and identify which mode was heard",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.4.transpose-familiar-melody",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Transpose a familiar melody to begin on a different pitch on a barred instrument or keyboard",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.4.dotted-syncopated-rhythms",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform rhythms with dotted quarter-eighth figures and simple syncopation over a steady beat",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.4.identify-meter-conduct",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify heard music as being in 2/4, 3/4 or 4/4 and conduct the matching pattern",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.4.independent-rhythm-part",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "4",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold an independent rhythm part in a three-part percussion piece for sixteen measures",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.5.eight-measure-melody",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose an eight-measure melody whose phrases end on strong resting tones and notate it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.5.revise-after-feedback",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Revise a draft composition using peer feedback and explain what changed and why",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.5.set-text-to-melody",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Set a short text to an original melody, matching word stress to strong beats",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.5.plan-dynamic-map",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan a dynamic map for a piece, marking where levels change, and perform from it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.5.ritardando-fermata",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform marked ritardandos and fermatas together with the group, watching the leader",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.5.taper-phrase-endings",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform phrases with clear beginnings and tapered, unaccented endings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.5.major-minor-chords",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify single heard chords as major or minor",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.5.play-i-v-roots",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Accompany a two-chord song by playing the I and V chord roots in time with each change",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.5.two-part-harmony",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sing or play the harmony line of a two-part piece moving in thirds or sixths",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.5.explain-mood-choices",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Explain how a composer creates a mood, citing moments where dynamics, tempo or instruments change",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.5.identify-ensemble-types",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify orchestra, concert band, choir and jazz combo by ear in recordings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.5.rubric-evaluate",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rate a performance with a simple rubric for steady beat, tuning and togetherness",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.5.basic-key-signatures",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify the key signatures of C, G and F major and apply them while reading",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.5.melodic-dictation-steps",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notate a short stepwise melody on the treble staff after three hearings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.5.read-six-eight",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read and perform notation in 6/8 time, grouping the eighth notes in threes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.5.map-phrase-structure",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Map a melody's phrases with letters, marking each as same, similar or different",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.5.melodic-leaps",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sing or play melodies with leaps of a fourth, fifth and octave while staying in tune",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.5.melodic-variation",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Improvise a variation on a known tune by ornamenting notes or changing its rhythm",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.5.count-with-system",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Count and clap sixteen-bar rhythms using a counting system of numbers or syllables",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.5.perform-six-eight",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform rhythm patterns in 6/8 time, feeling two big beats per measure",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.5.rhythmic-question-answer",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "5",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Improvise a four-beat rhythmic answer to a partner's four-beat question on percussion",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.6.layer-tracks-daw",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce a short piece in a sequencer or DAW with at least three layered tracks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.6.theme-and-variation",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a theme and one variation that changes its rhythm, mode or texture",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.6.vamp-improvisation",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Improvise over a two-chord vamp, staying within the given scale",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.6.apply-articulation-marks",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply slur, staccato, accent and tenuto markings accurately while performing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.6.balance-melody",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Adjust volume in ensemble playing so the melody sounds above the accompaniment",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.6.build-triads",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Build major and minor triads from any root on a keyboard or barred instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.6.i-iv-v-accompaniment",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Accompany songs with I, IV and V chords, switching chords on cue without stopping",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.6.three-part-canon",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Hold an independent line in a three-part round or canon without drifting to the melody",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.6.compare-era-styles",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two pieces from different eras, describing the style traits heard in each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.6.identify-textures",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify heard textures as one melody alone, melody with accompaniment, or interweaving melodies",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.6.enter-notation-software",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Enter a four-measure rhythm and melody correctly into notation software or an app",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.6.read-bass-clef",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read bass-clef note names and perform simple bass-clef parts on a pitched instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.6.sight-read-with-markings",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sight-read eight-measure melodies, observing the printed dynamics and articulations",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.6.by-ear-two-keys",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play a melody by ear in two different keys, adjusting every note to the new key",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.6.hear-basic-intervals",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify unisons, thirds, fifths and octaves by ear from paired notes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.6.natural-minor-scales",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sing or play natural minor scales and compare their step pattern with major",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.6.subdivide-for-entries",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Subdivide the beat silently to place off-beat and after-rest entries accurately",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.6.switch-mixed-meters",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Step or tap rhythms that shift between 3/4 and 4/4 on cue without losing the pulse",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.6.ties-across-beat",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "6",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform syncopated patterns with ties across the beat at both slow and fast tempos",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.7.percussion-trio",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a short percussion trio with contrasting parts and a notated score",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.7.twelve-bar-blues",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a 12-bar blues with a melody and chord symbols, then perform or sequence it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.7.perform-simple-rubato",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Stretch and ease the tempo expressively within a solo phrase and return cleanly to time",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.7.show-expression-terms",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Translate common expression terms like dolce and maestoso and show each in performance",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.7.add-harmony-line",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Add a harmony line a third above or below a given melody by voice or instrument",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.7.hear-i-iv-v",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify I, IV and V chords by ear in a familiar song and signal each change in time",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.7.play-from-chord-symbols",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform a progression from letter chord symbols on a keyboard, barred instrument or app",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.7.analyze-song-production",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how a popular track is built from layered parts, hooks and effects across a full listen",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.7.map-pop-song-form",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Map a popular song's form with timestamps for intro, verse, chorus, bridge and outro",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.7.follow-roadmap-signs",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow repeat signs, first and second endings, D.C. and D.S. while performing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.7.more-key-signatures",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Read key signatures up to two sharps and two flats and name each major key",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.7.sight-read-syncopation",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sight-read rhythms containing syncopation and ties across the bar line",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.7.blues-scale-improv",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Improvise a melody from the blues scale over a backing track for one full chorus",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.7.identify-scale-types",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify major, minor and pentatonic scales by ear and by their written step patterns",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.7.melodies-with-accidentals",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform melodies containing accidentals, placing each altered pitch accurately",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.7.asymmetric-meters",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform rhythms in 5/4 and 7/8, grouping the beats as marked, such as 2+3 or 3+2+2",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.7.layer-contrasting-patterns",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Layer a rhythm against a partner's contrasting pattern and hold it steady for 32 beats",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.7.sustain-timeline-pattern",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "7",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sustain a repeating bell or clave timeline while classmates improvise around it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.8.score-video-clip",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Score a 30-second video clip, syncing musical events to the on-screen action",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.8.verse-chorus-song",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a song verse and chorus with lyrics, melody and chords",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.8.design-an-interpretation",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Design an interpretation of a short piece, choosing its dynamics, tempo and articulation, and defend it",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.8.same-melody-two-styles",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform one melody in two contrasting styles, changing articulation and dynamics to suit each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.8.analyze-chord-loop",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze a pop song's repeating four-chord loop by ear and label it with Roman numerals",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.8.v7-resolution",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Play V7-to-I cadences in several keys and explain the pull of the leading tone",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.8.evidence-based-critique",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write a short critique of a performance using agreed criteria and cited listening evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.8.trace-style-influence",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Trace one style's influence on another across two recordings, citing heard evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.8.notate-full-melody",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notate an eight-measure melody with correct stems, beams, rests and spacing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.8.sight-read-both-clefs",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sight-read melodies with accidentals in treble and bass clef at a moderate tempo",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.8.all-diatonic-intervals",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify all diatonic intervals within an octave by ear and perform them from a given note",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.8.analyze-melodic-design",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze a melody's range, climax and cadences, then perform it to bring out that design",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.8.analyze-groove",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze a song's groove, then demonstrate its backbeat and syncopations by tapping along",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.8.faster-syncopation",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform sixteenth-note syncopated patterns at a performance tempo without rushing",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.8.two-against-three",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "8",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform two-against-three polyrhythms between the hands or between voice and hands",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.9.develop-a-motif",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Develop one motif through sequence, inversion and augmentation in a short study",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.9.ternary-form-duo",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a ternary-form piece for two performers with a complete notated score",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.9.execute-all-markings",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Execute every printed dynamic, articulation and tempo change in an ensemble work",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.9.rehearse-and-select",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Rehearse a phrase several contrasting ways and select the most convincing version",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.9.harmonize-a-melody",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Harmonize a diatonic melody with I, IV, V and vi chords, choosing changes that fit the tune",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.9.identify-cadence-types",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify authentic, plagal and half cadences by ear and in short score examples",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.9.analyze-large-work",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze one movement of a large work, describing its themes, form and orchestration",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.9.compare-performances",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compare two performers' interpretations of one work and argue a preference with evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.9.circle-of-fifths",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Write and identify all major key signatures using the circle of fifths",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.9.read-ensemble-parts",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform an ensemble part at sight, executing its tempo, dynamic and expression marks",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.9.hear-common-modes",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify dorian and mixolydian melodies by ear in folk and popular examples",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.9.sight-sing-major",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sight-sing or play at sight melodies in major keys up to two sharps and flats",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.9.follow-tempo-changes",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform parts with accelerando and ritardando, following a conductor or click track",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.9.swing-versus-straight",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "9",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform the same rhythm in swing, straight and shuffle feels and name each feel by ear",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.10.arrange-for-ensemble",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Arrange an existing melody for three or more voices or instruments and notate the parts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.10.produce-full-track",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Produce a complete track in a DAW with clear structure, balanced levels and automation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.10.pace-long-climaxes",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Pace dynamics across an entire piece so the main climax lands where planned",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.10.style-ornamentation",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Apply style-appropriate ornaments and articulation to a baroque or folk melody",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.10.roman-numeral-analysis",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze diatonic progressions with Roman numerals, including ii, vi and first inversions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.10.voice-leading-basics",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Connect I-IV-V-I chords with smooth voice leading, keeping common tones in the same voice",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.10.analyze-media-scoring",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how the music in a film or game scene shapes its meaning, citing specific cues",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.10.hear-historical-periods",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Place unfamiliar works in a historical period from heard style traits and justify the placement",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.10.read-lead-sheets",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform a song's harmony and melody from a lead sheet with chord symbols",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.10.transcribe-to-software",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Transcribe a heard eight-measure melody with its rhythm into notation software",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.10.melodic-dictation",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Transcribe short diatonic melodies by ear into notation after no more than four hearings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.10.sight-sing-minor",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Sight-sing or play at sight minor-key melodies, handling the raised seventh degree",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.10.changing-meter-passages",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform extended passages that change among 3/4, 7/8 and 4/4 without losing the pulse",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.10.perform-tuplets",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "10",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform triplet and other tuplet figures accurately against a steady click",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.11.revise-after-reading",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Revise a composition after a live read-through, documenting each change and its reason",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.11.style-composition",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Compose a short work in a studied style, applying its harmonic and rhythmic conventions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.11.justify-interpretation",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Develop a personal interpretation of a solo work and justify it against the score",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.11.lead-sectional-feedback",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lead a sectional rehearsal, giving specific feedback on blend, balance and articulation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.11.hear-modulations",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Identify modulations to the dominant or relative key in scores and recordings",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.11.secondary-dominants",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze and perform progressions containing secondary dominants and resolve each one",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.11.aural-form-diagram",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Diagram the form of an unfamiliar piece by ear, marking sections, keys and cadences",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.11.context-shapes-hearing",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Present the cultural context of a studied work and explain how context changes what is heard",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.11.follow-full-score",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Follow a multi-staff score while listening, marking entrances and theme returns",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.11.transposing-instruments",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Notate parts for B-flat and E-flat transposing instruments at correct written pitch",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.11.chromatic-melodies",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform melodies with chromatic passing and neighbor tones while keeping the key center",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.11.motivic-transformations",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze how a theme is developed by sequence and inversion and demonstrate each device",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.11.lead-rhythm-group",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Lead a drum circle or rhythm section, setting the tempo and cueing entries and stops",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.11.metric-modulation",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "11",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze a metric modulation in a recording or score and tap both tempos in sequence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.12.portfolio-three-works",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Assemble a portfolio of three contrasting original works with program notes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.composition.12.premiere-extended-work",
+      "subject": "music",
+      "subDomain": "composition",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Plan, compose and premiere an extended piece, preparing parts and leading rehearsal",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.12.annotated-expressive-plan",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform a program work from an annotated score documenting every expressive decision",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.dynamics-expression.12.revise-own-expression",
+      "subject": "music",
+      "subDomain": "dynamics-expression",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate expression in a recording of one's own performance and revise the interpretation",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.12.chorale-harmonization",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Harmonize a given melody in four parts, following basic voice-leading conventions",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.harmony.12.extended-chord-analysis",
+      "subject": "music",
+      "subDomain": "harmony",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Analyze seventh, ninth and borrowed chords in jazz or pop excerpts and label each",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.12.curate-listening-program",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Curate an annotated listening program around a theme, justifying every selection",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.listening.12.defend-work-interpretation",
+      "subject": "music",
+      "subDomain": "listening",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Defend an interpretation of a work's meaning using both score details and heard evidence",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.12.engrave-arrangement",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Engrave a complete ensemble arrangement in notation software with clean layout and parts",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.notation.12.interpret-graphic-scores",
+      "subject": "music",
+      "subDomain": "notation",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Interpret graphic and nonstandard notation in a contemporary score and perform a realization",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.12.advanced-melodic-performance",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform an extended melodic solo with controlled intonation and phrasing across registers",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.pitch-melody.12.evaluate-own-intonation",
+      "subject": "music",
+      "subDomain": "pitch-melody",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate intonation in a recording of one's own playing or singing and correct flagged spots",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.12.evaluate-rhythmic-precision",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Evaluate rhythmic precision in a recording of one's own ensemble and propose specific fixes",
+      "flags": [],
+      "status": "proposed"
+    },
+    {
+      "id": "u.music.aivo.rhythm-meter.12.master-complex-rhythms",
+      "subject": "music",
+      "subDomain": "rhythm-meter",
+      "grade": "12",
+      "source": {
+        "aivoScope": true
+      },
+      "descriptor": "Perform a self-chosen work with complex rhythms, documenting the practice strategies used",
+      "flags": [],
+      "status": "proposed"
+    }
+  ],
+  "gaps": [],
+  "cellsMissingReason": []
+}

@@ -1,0 +1,84 @@
+{
+  "kind": "aivo.k12-framework-blockers/1",
+  "note": "Official framework code lists K12-0 could NOT retrieve because the cloud session's network policy denies the hosts (egress proxy CONNECT 403 / host not in allowed domains). Per the seeding rules, no list is ever reconstructed from memory: the affected subjects carry explicit gap reasons in their universe files and stay incomplete until these domains are allowed and the retrieval re-runs. Remedy: the environment owner adds the domains below under Allowed domains in the environment's Network access settings, then the retrieval workflow re-runs.",
+  "domainsNeeded": [
+    "api.commonstandardsproject.com",
+    "www.nextgenscience.org",
+    "csteachers.org",
+    "www.nationalartsstandards.org",
+    "www.shapeamerica.org",
+    "www.schoolhealtheducation.org",
+    "education.nationalgeographic.org",
+    "www.socialstudies.org",
+    "www.iteea.org",
+    "www.actfl.org"
+  ],
+  "blocked": [
+    {
+      "framework": "CCSS Mathematics \u2014 High School (conceptual categories N, A, F, G, S)",
+      "attemptedUrl": "https://api.commonstandardsproject.com/api/v1/jurisdictions/67810E9EF6944F9383DCC602A3484C23",
+      "attemptedAt": "2026-11-05T12:19:01Z",
+      "failureReason": "No live fetch succeeded and no committed licensed HS source exists in the repo. (1) Repo check: the vendored, license-cleared CCSS sources at packages/content-pack/data/sources/ccss/ cover Mathematics and ELA K-8 only (math-grade-k.json through math-grade-8.json; confirmed against grounding-registry.json, which lists no high-school entry, and packages/content-pack/data/us-ccss/ which is built from those same K-8 files). (2) Live fetch: every official host is outside this cloud session's allowed network domains \u2014 curl to api.commonstandardsproject.com:443 was refused by the egress proxy (CONNEC"
+    },
+    {
+      "framework": "CCSS ELA-Literacy, grades 9-10 and 11-12 (strands RL, RI, W, SL, L)",
+      "attemptedUrl": "https://api.commonstandardsproject.com/api/v1/jurisdictions/67810E9EF6944F9383DCC602A3484C23 (attempted; also attempted https://www.thecorestandards.org/ELA-Literacy/RL/9-10/ \u2014 both denied by session network policy)",
+      "attemptedAt": "2026-11-05T12:20:13Z",
+      "failureReason": "Could not retrieve the grades 9-10 / 11-12 CCSS ELA-Literacy code list from any permitted source. (1) Repo check: /home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/content-pack/data/sources/ccss/ vendors official CSP standard-set files (CC BY 3.0 US, sha256-pinned in grounding-registry.json) for ELA grades K-8 ONLY \u2014 there is no ela-grades-09-10 or ela-grades-11-12 file, and the README confirms coverage is K-8. The only repo file with HS ELA codes, /home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/skill-graphs/src/seeds/ccss-ela-9-12.ts, is explicitly marked \"AI-DRAFT ... representative skil"
+    },
+    {
+      "framework": "NGSS performance expectations, K-12 (DCI arrangements)",
+      "attemptedUrl": "https://www.nextgenscience.org/sites/default/files/AllDCI.pdf",
+      "attemptedAt": "2026-11-05T12:22:28Z",
+      "failureReason": "Could not fetch any official or officially-licensed NGSS source this session. The cloud session's network policy blocks the required hosts: curl to www.nextgenscience.org received a 403 CONNECT denial from the agent proxy, and WebFetch to www.nextgenscience.org and ngss.nsta.org both failed with ENOTFOUND (host outside the session's allowed network domains; only package registries and Anthropic endpoints are reachable). WebSearch works but returns only titles/snippets, not the PE statements, so no item is traceable to fetched text. The repository vendors no official NGSS list either: packages/"
+    },
+    {
+      "framework": "CSTA K-12 Computer Science Standards (2017 revision)",
+      "attemptedUrl": "https://csteachers.org/wp-content/uploads/2025/03/csta-k-12-computer-science-standards-revised.pdf",
+      "attemptedAt": "2026-11-05T12:20:47Z",
+      "failureReason": "Could not retrieve the standards list this session. (1) Repo check: no complete committed copy exists. packages/skill-graphs/src/seeds/csta-coding-k2.ts and csta-coding-3-12.ts vendor only an 18-code partial slice explicitly marked \"AI-DRAFT ... NOT YET reviewed by a credentialed CS educator\" \u2014 not usable as the complete official list. The rights source card docs/aivo-model-program/evidence/cc-13/source-cards/csta-k12-cs-standards.json shows the full-page snapshot was never stored in-repo (evidenceStoreStatus BLOCKED_REAL_ENV) and records suggestedClassification REJECTED (non-commercial + shar"
+    },
+    {
+      "framework": "NCAS (National Core Arts Standards) \u2014 Music performance standards, PK-8 + HS proficiency levels",
+      "attemptedUrl": "https://www.nationalartsstandards.org/ (attempted, NOT retrieved \u2014 host blocked by session network policy)",
+      "attemptedAt": "2026-11-05T12:23:30Z",
+      "failureReason": "Could not retrieve any official NCAS Music standards text this session. (1) Live fetch blocked: www.nationalartsstandards.org and nationalartsstandards.org fail DNS resolution via WebFetch (\"outside the session's allowed network domains\") and curl via the agent proxy gets CONNECT 403 (policy denial) \u2014 nationalartsstandards.org must be added to the session's allowed network domains. The fallback licensed mirror api.commonstandardsproject.com is blocked the same way. (2) No committed official copy in the repo: packages/content-pack/data/sources/ vendors only CCSS (ccss/), NCES districts (nces/) "
+    },
+    {
+      "framework": "NCAS Visual Arts (National Core Arts Standards, 2014) \u2014 PK-8 + HS performance standards",
+      "attemptedUrl": "https://www.nationalartsstandards.org/",
+      "attemptedAt": "2026-11-05T12:24:01Z",
+      "failureReason": "Could not retrieve any official NCAS Visual Arts standards text this session. (1) Repo check: /home/user/AIVO-LEARNING-ENTERPRISE-READY has no vendored NCAS dataset \u2014 packages/content-pack/data/sources/ contains only ccss, nces, and aivo-owned material; the source card docs/aivo-model-program/evidence/cc-13/source-cards/ncas-national-core-arts-standards.json records the site snapshot as HOLD_RIGHTS_UNCLEAR (\"rights not established\", licence 404) and contains no standards content; the only VA codes in the repo are ~12 scattered references in AIVO-authored seed files (packages/skill-graphs/src/s"
+    },
+    {
+      "framework": "SHAPE America National Physical Education Standards, 2024 revision (4 standards with grade-span learning indicators for PreK-2, 3-5, 6-8, 9-12)",
+      "attemptedUrl": "https://www.shapeamerica.org/standards/pe",
+      "attemptedAt": "2026-11-05T12:25:14Z",
+      "failureReason": "All retrieval paths were blocked by the session's egress network policy, so no indicator text or codes were fetched this session and none are reported. Specifics: (1) https://www.shapeamerica.org/standards/pe/ and https://shapeamerica.org/standards/pe/ \u2014 agent proxy refused CONNECT with 403 (curl) and WebFetch got DNS ENOTFOUND (host outside allowed network domains). (2) Officially-licensed state DOE copies also blocked: https://education.vermont.gov/sites/aoe/files/documents/2024_National_Physical_Education_Standards_Educator_Kit.pdf and https://www.marylandpublicschools.org/about/documents/d"
+    },
+    {
+      "framework": "National Health Education Standards (NHES) \u2014 edition not retrievable this session; intended: NHES 3rd edition (2022, National Consensus for School Health Education / published by SHAPE America) or 2007 2nd edition with performance indicators per grade span",
+      "attemptedUrl": "https://www.schoolhealtheducation.org/",
+      "attemptedAt": "2026-11-05T12:25:33Z",
+      "failureReason": "Could not fetch any official NHES source from this session. The session's network allowlist blocks every candidate host: WebFetch failed with DNS ENOTFOUND (host outside allowed network domains) for archive.cdc.gov (archived cdc.gov/healthyschools SHER standards pages), www.schoolhealtheducation.org (National Consensus for School Health Education), and www.shapeamerica.org (current publisher of NHES 3rd edition); curl to https://www.cdc.gov/robots.txt was rejected by the agent proxy with CONNECT 403 (policy denial). These hosts must be allowed in the session's network settings before the list "
+    },
+    {
+      "framework": "National Geography Standards (Geography for Life, 2nd edition \u2014 NCGE/GENIP, 2012)",
+      "attemptedUrl": "https://education.nationalgeographic.org/resource/national-geography-standards-index/",
+      "attemptedAt": "2026-11-05T12:27:15Z",
+      "failureReason": "Could not retrieve the official standards text from any live official source: the session's network policy blocks all candidate official hosts. WebFetch to education.nationalgeographic.org and ncge.org failed DNS resolution (hosts outside the session's allowed network domains), and curl via the agent proxy got \"CONNECT tunnel failed, response 403\" (policy denial) for education.nationalgeographic.org, ncge.org, and www.nationalgeographic.org. The proxy status log shows the same 403 policy denials for sibling workflow fetches (nextgenscience.org, csteachers.org, api.commonstandardsproject.com), "
+    },
+    {
+      "framework": "C3 Framework for Social Studies State Standards (NCSS, College, Career, and Civic Life), Dimensions D1-D4",
+      "attemptedUrl": "https://www.socialstudies.org/standards/c3",
+      "attemptedAt": "2026-11-05T12:29:58Z",
+      "failureReason": "Could not retrieve any C3 indicator text this session. (1) Live fetch blocked by session network policy: WebFetch of https://www.socialstudies.org/standards/c3 failed with getaddrinfo ENOTFOUND (host outside this session's allowed network domains), and curl of the PDF at https://www.socialstudies.org/sites/default/files/c3/c3-framework-for-social-studies-rev0617.pdf failed with proxy CONNECT tunnel 403 connect_rejected (egress gateway policy denial, confirmed via the agent-proxy status endpoint, which also shows the same 403 policy denials for other standards hosts in this workflow: nextgensci"
+    },
+    {
+      "framework": "ITEEA STEL (Standards for Technological and Engineering Literacy, 2020)",
+      "attemptedUrl": "https://www.iteea.org/stel.aspx",
+      "attemptedAt": "2026-11-05T12:30:42Z",
+      "failureReason": "Could not fetch any STEL standard or benchmark text this session. (1) Repo check: no vendored STEL file exists \u2014 packages/content-pack/data/sources/ holds only ccss/, nces/, aivo-owned/; services/curriculum-svc data files have no STEL list; scripts/curriculum/build-k12-universe.mjs expects sources/frameworks/stel.json but no frameworks/ directory exists in the repository. (2) Live fetch: www.iteea.org fails DNS resolution via WebFetch (host outside this session's allowed network domains), and ITEEA's official asset host assets-002.noviams.com is refused by the egress proxy (CONNECT 403 policy "
+    }
+  ]
+}

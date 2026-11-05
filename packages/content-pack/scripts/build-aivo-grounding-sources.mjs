@@ -10,10 +10,14 @@
  * design-approved instructional copy in packages/content-pack/src/lessons.
  * This script compiles that text, per matrix subject and band group, into
  * `reference-passages-jsonl/1` files plus a registry whose every entry is
- * `servingClearance: "pending-governance-D-25"` — the curriculum-svc
- * grounding provider REFUSES to load them until a human flips D-25
- * (docs/launch-redteam-2026-10-27/05-human-decisions.md). Nothing here
- * clears a right or serves a passage.
+ * `servingClearance: "cleared"` under decision D-25, decided 2026-11-05 by
+ * the owner (docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25):
+ * AIVO-owned text is the grounding reference source for all 14 subjects.
+ * The curriculum-svc grounding provider still REFUSES any source whose
+ * clearance is not "cleared", and serving to learners stays gated by the
+ * coverage matrix (unsupported until qualified) and the eval-lane flags.
+ * Nothing here clears a third-party right: third-party sources live in
+ * grounding-registry.json and are untouched by D-25.
  *
  * Provenance rules (fail closed, recorded in the build report):
  *   1. Every skill passage must come from a committed seed file under
@@ -316,12 +320,13 @@ function buildOutputs(buckets) {
         url: "https://aivolearning.com",
         rightsHolder: "AIVO Learning",
         attribution: "AIVO Learning — AIVO-authored skill summaries and lesson copy.",
-        servingClearance: "pending-governance-D-25",
+        servingClearance: "cleared",
         clearanceBasis:
-          "AIVO owns this text (authored skill summaries and design-package lesson copy); " +
-          "whether it is the authority the tutor cites is editorial-governance decision D-25 " +
-          "(docs/launch-redteam-2026-10-27/05-human-decisions.md). The provider refuses to " +
-          "load this source until a human flips servingClearance to \"cleared\".",
+          "Decision D-25, decided 2026-11-05 by the owner: AIVO owns this text (authored " +
+          "skill summaries and design-package lesson copy) and it is the grounding " +
+          "reference source for all 14 subjects " +
+          "(docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). Clears no " +
+          "third-party right: framework codes are stored as references only.",
         recordedIn: [
           "docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25",
           "packages/content-pack/scripts/build-aivo-grounding-sources.mjs",
@@ -332,16 +337,17 @@ function buildOutputs(buckets) {
   }
   const registry = {
     kind: "aivo.grounding-reference-registry/1",
-    version: "2026-10-25.aivo-owned.1",
+    version: "2026-11-05.aivo-owned.2",
     description:
       "AIVO-owned grounding reference sources (B24, decision D-25): AIVO-authored skill " +
       "summaries from the planner skill graphs and authored lesson copy, compiled per " +
       "coverage-matrix subject and band group by " +
       "packages/content-pack/scripts/build-aivo-grounding-sources.mjs (--check verifies " +
-      "drift). Every entry is servingClearance pending-governance-D-25, so the " +
-      "curriculum-svc provider REFUSES to load this registry until the D-25 decision flips " +
-      "it to cleared. This file is deliberately SEPARATE from grounding-registry.json: a " +
-      "pending source must never block the cleared registry from loading.",
+      "drift). Every entry is servingClearance cleared under decision D-25, decided " +
+      "2026-11-05 by the owner " +
+      "(docs/launch-redteam-2026-10-27/05-human-decisions.md#d-25). This file is " +
+      "deliberately SEPARATE from grounding-registry.json (third-party sources, " +
+      "untouched by D-25).",
     sources: registrySources,
   };
   return { files, registry, counts };
@@ -407,8 +413,9 @@ async function main() {
   }
   console.log(`exclusions: ${exclusions.length} (see ${REPORT_OUT})`);
   console.log(
-    "NOTE: every source is servingClearance pending-governance-D-25 — the provider refuses " +
-      "to serve them until the D-25 decision flips the entries to \"cleared\".",
+    "NOTE: every source is servingClearance cleared under decision D-25 (decided " +
+      "2026-11-05). Serving to learners stays gated by the coverage matrix and the " +
+      "eval-lane flags; the provider still refuses any source that is not \"cleared\".",
   );
 }
 

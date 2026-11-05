@@ -27,6 +27,14 @@ export const c3SocialStudiesK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D1.1.K-2" }],
       prerequisites: [],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d1-1-k-2"],
+      evidenceStatements: [
+        "Asks or selects a big question about people or the past and shows or tells why they personally care about it",
+        "Picks from a set of class questions the one they most want to find out about and gives a personal reason",
+      ],
+      // Deliberate progression start: opens the K-2 inquiry arc.
+      entryPoint: true,
     },
     {
       id: "c3.k2.D2.His.1",
@@ -55,6 +63,12 @@ export const c3SocialStudiesK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D3.1.K-2" }],
       prerequisites: ["c3.k2.D2.His.1"],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d3-1-k-2"],
+      evidenceStatements: [
+        "With support, finds one piece of information in a provided photo or short text that helps answer the class question",
+        "Chooses between two offered sources the one that is about the class topic, after hearing what each one is",
+      ],
     },
     {
       id: "c3.k2.D4.Com.1",
@@ -65,6 +79,12 @@ export const c3SocialStudiesK2: SkillGraph = {
       gradeBand: "K",
       frameworkRefs: [{ framework: "C3", code: "D4.1.K-2" }],
       prerequisites: ["c3.k2.D3.Src.1"],
+      subDomain: "inquiry-and-sources",
+      universeRefs: ["u.social-studies.c3.d4-1-k-2"],
+      evidenceStatements: [
+        "States or selects a claim about the class question and gives one reason with it",
+        "Pairs reason cards with the claim each one supports",
+      ],
     },
   ],
 };

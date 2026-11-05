@@ -1,0 +1,480 @@
+{
+  "kind": "aivo.skill-id-crosswalk-adjudications/1",
+  "entries": {
+    "creative_arts.1.color-mixing": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.arts.depth.1.explore-tools (band 1, VA:Cr2.1.1a): same band and paint as the material, but the seed assesses the color-mixing fact (blue+yellow=green) while the catalogue skill assesses open-ended exploration of tools."
+    },
+    "creative_arts.10.art-history": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.ca.cn11.12 (relate work to society/culture/history) is the only art-history node but sits at band 12 vs seed band 10; the band-10 node ncas.ca.re8.10 is interpretation of a work, not Renaissance-perspective fact knowledge."
+    },
+    "creative_arts.10.formal-analysis": {
+      "graphId": "ncas.ca.re8.10",
+      "confidence": "medium",
+      "evidence": "Band 10 both sides; picking the formal-analysis statement (diagonal lines guide the eye to the lit figure) = 'interpret a work by analyzing artistic choices' (NCAS Re8.1)."
+    },
+    "creative_arts.11.interpretation": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncas.ca.re8.10 (interpretation backed by evidence from the work, band 10) and ncas.ca.re9.11 (criteria-based evaluation, band 11): the described skill matches the band-10 node, the grade matches the band-11 node."
+    },
+    "creative_arts.11.photography": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No photography/exposure node at any band (aperture and f-numbers appear nowhere in the catalogue); the band-11 art node is criteria-based evaluation."
+    },
+    "creative_arts.12.art-history": {
+      "graphId": "ncas.ca.cn11.12",
+      "confidence": "medium",
+      "evidence": "Band 12 both sides; distinguishing Cubism from earlier representational painting relates creative work to its art-historical context (NCAS Cn11.1), the band's only connecting node."
+    },
+    "creative_arts.12.portfolio": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncas.ca.pr6.9 (present work to convey meaning, band 9) and ncas.music.12.create-perform-respond (band-12 portfolio presentation but subject music): no band-12 visual-art presenting node for the artist-statement item."
+    },
+    "creative_arts.2.pattern": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No principles-of-design node (pattern/repetition) at any band; band-2 art nodes are brainstorming approaches, discussing choices, and experimenting with materials."
+    },
+    "creative_arts.3.collage": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncas.ca.cr2.5 (choose materials/techniques, band 5) and ncas.arts.depth.2.experiment-materials (band 2): collage-recognition is media-technique knowledge but no band-3 technique node exists (band 3 is idea generation, ncas.ca.cr1.3)."
+    },
+    "creative_arts.4.texture": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No elements-of-art node (implied texture) at any band; the band-4 art node is selecting work to present (ncas.ca.pr4.4), a different skill."
+    },
+    "creative_arts.5.space": {
+      "graphId": "ncas.ca.cr2.5",
+      "confidence": "medium",
+      "evidence": "Band 5 both sides; choosing the technique that makes a mountain read as distant (smaller, higher, overlapped) = 'choose materials and techniques that fit what I'm trying to make' (NCAS Cr2.1)."
+    },
+    "creative_arts.6.critique": {
+      "graphId": "ncas.ca.re7.6",
+      "confidence": "medium",
+      "evidence": "Band 6 both sides; the critique 'describe' step (list what is actually seen, without judging) sits inside 'perceive and analyze artistic work' (NCAS Re7.1), the band's responding node."
+    },
+    "creative_arts.7.color-theory": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No color-theory node (complementary colors / color wheel) at any band; the band-7 art node is revising work with feedback (ncas.ca.cr3.7)."
+    },
+    "creative_arts.7.shading": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.ca.cr2.5 (band 5, materials and techniques) fits the stippling-technique content but the grade is off by two; the band-7 node is revision with feedback, a different skill."
+    },
+    "creative_arts.8.art-history": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.ca.cn11.12 (relate work to history/culture) is the only art-history node but sits at band 12 vs seed band 8; the band-8 node (ncas.ca.cn10.8) is connecting work to personal experience."
+    },
+    "creative_arts.8.emphasis": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No principles-of-design node (emphasis/focal point) at any band; the band-8 art nodes are personal-experience connection, not design principles."
+    },
+    "creative_arts.9.balance": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No principles-of-design node (symmetrical/asymmetrical balance) at any band; the band-9 art node is presenting work to convey meaning."
+    },
+    "creative_arts.9.printmaking": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No printmaking/process node at any band; ncas.ca.cr2.5 (band 5) concerns choosing techniques for one's own work, four bands below and not relief-printing process knowledge."
+    },
+    "creative_arts.K.line": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No elements-of-art node (line types) at any band; band-K art nodes cover drafting, imagining, revising, sharing, and responding to art, not element vocabulary."
+    },
+    "geography.1.relative-location": {
+      "graphId": "ncge.depth.1.s3.position",
+      "confidence": "high",
+      "evidence": "NCGE Standard 3 at band 1 both sides; seed item ('beside' tells where the library is) = 'describe where places are with position words (near, far, next to, between)'."
+    },
+    "geography.10.cultural-diffusion": {
+      "graphId": "ncge.std10.hs",
+      "confidence": "medium",
+      "evidence": "Band 10 both sides; cultural diffusion (sushi/K-pop/Hollywood spreading across regions) sits inside NCGE Standard 10 'analyze how culture shapes and is shaped by places and regions', the only HS cultural node."
+    },
+    "geography.10.language-geography": {
+      "graphId": "ncge.std10.hs",
+      "confidence": "medium",
+      "evidence": "Band 10 both sides; the Swahili/trade item's point ('trade routes shape a region's languages and culture over time') restates the NCGE Standard 10 cultural-mosaics skill."
+    },
+    "geography.11.sustainability": {
+      "graphId": "ncge.std15.hs",
+      "confidence": "high",
+      "evidence": "Band 11 both sides; aquifer-depletion policy item = 'evaluate the environmental consequences of human decisions and propose alternatives' (NCGE Standard 15)."
+    },
+    "geography.11.watersheds": {
+      "graphId": "ncge.std15.hs",
+      "confidence": "medium",
+      "evidence": "Band 11 both sides; Gulf dead-zone item evaluates environmental consequences of upstream human decisions and their management, within the NCGE Standard 15 sustainability node."
+    },
+    "geography.12.geospatial-data": {
+      "graphId": "ncge.std18.hs",
+      "confidence": "medium",
+      "evidence": "Band 12 both sides; interpreting paired choropleth maps (compare patterns, then examine data statistically) is applying geographic thinking to interpretation under NCGE Standard 18, the only band-12 geography node."
+    },
+    "geography.12.gis-analysis": {
+      "graphId": "ncge.std18.hs",
+      "confidence": "medium",
+      "evidence": "Band 12 both sides; GIS layered siting analysis = 'apply geographic thinking to interpret the present and plan for the future' (NCGE Standard 18), the only band-12 geography node."
+    },
+    "geography.2.continents-oceans": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncge.k2.s3.1 'Locate continents and oceans' matches the described skill exactly but carries gradeBand K, not 2; no band-2 node covers continents (band-2 nodes are directions, settlement, compare-places)."
+    },
+    "geography.3.landforms": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncge.std4.elem (landforms within 'describe what a place is like', band 4); seed band is 3, where the only node (ncge.std1.elem, maps and spatial tools) is a different skill."
+    },
+    "geography.4.regions": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncge.std4.elem (band 4, physical characteristics of places, not regions) and ncge.std5.ms (regions proper, NCGE Standard 5, but band 6): each fits one leg of the bar, neither fits both."
+    },
+    "geography.5.coordinates": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "No band-5 map-skills node (band-5 node ncge.std9.elem is people changing places); contender ncge.std1.elem (maps/spatial tools umbrella, band 3) covers latitude/longitude only generically and the grade disagrees."
+    },
+    "geography.6.river-settlement": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncge.depth.2.s12.settlement ('towns grow near rivers, farmland', NCGE Standard 12) matches the described skill exactly but is band 2 vs seed band 6; the band-6 node (ncge.std5.ms, regions) is a different skill."
+    },
+    "geography.7.interdependence": {
+      "graphId": "ncge.std11.ms",
+      "confidence": "high",
+      "evidence": "NCGE Standard 11 at band 7 both sides; smartphone supply-chain item = 'analyze the patterns and networks of economic interdependence'."
+    },
+    "geography.7.population-density": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue skill at any band describes population density; the band-7 geography node is economic interdependence (NCGE Standard 11), a different skill."
+    },
+    "geography.8.human-environment": {
+      "graphId": "ncge.std14.ms",
+      "confidence": "high",
+      "evidence": "NCGE Standard 14 at band 8 both sides; paved-wetlands-then-flooding item = 'explain how human activities change the physical environment'."
+    },
+    "geography.8.migration": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue skill at any band covers migration or push/pull factors (no NCGE Standard 9 middle-school node); the band-8 node is environment modification."
+    },
+    "geography.9.map-projections": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No HS map-representation node; ncge.std2.hs (band 9) is mental maps and ncge.std1.elem (band 3) is basic map use, neither describes projection distortion analysis."
+    },
+    "geography.9.population-structure": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue skill at any band covers population pyramids or age structure; the band-9 geography node is mental maps (NCGE Standard 2)."
+    },
+    "geography.K.globe-basics": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncge.k2.s1.1 (use maps and globes to find places, band K) and ncge.k2.s3.1 (locate continents and oceans, band K): the blue-means-water globe item part-fits both, neither is exactly globe-feature recognition."
+    },
+    "music.1.rhythm": {
+      "graphId": "ncas.music.depth.1.read-rhythm-notation",
+      "confidence": "medium",
+      "evidence": "Band 1 both sides; counting sounds in a ta/ti-ti pattern is reading rhythm patterns in iconic notation (MU:Pr4.2.1b); the other band-1 nodes (create ideas, beat/pitch concepts) are different skills."
+    },
+    "music.10.analysis": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No harmony-theory node (triad quality) at any band; the band-10 music node is refining a performance with feedback."
+    },
+    "music.10.form": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No node covers sonata form or form identification at the HS bands; the band-10 music node is refining a performance."
+    },
+    "music.11.analysis": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.music.11.create-perform-respond ('analyze how musical choices create meaning', band 11): grade and analysis strand match, but cadence naming (V-I = authentic) is technical harmony identification rather than meaning-oriented analysis."
+    },
+    "music.11.ensemble": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No node at any band covers instrument transposition (B-flat clarinet reading); the band-11 node is analysis of musical choices and the performance nodes (pr5.5/pr6.8) do not describe transposition."
+    },
+    "music.12.analysis": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.music.11.create-perform-respond (analysis of musical choices, band 11 vs seed band 12): modulation analysis fits the analysis strand but not the grade; the band-12 node is portfolio presentation."
+    },
+    "music.12.form": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No node covers fugue vocabulary or form identification at any band; the band-12 music node is presenting a portfolio."
+    },
+    "music.2.notation": {
+      "graphId": "ncas.music.depth.2.read-melodic-notation",
+      "confidence": "high",
+      "evidence": "Band 2 both sides; melodic-direction-on-the-staff item = 'read rhythmic and melodic patterns using iconic or standard notation' (MU:Pr4.2.2b)."
+    },
+    "music.3.notation": {
+      "graphId": "ncas.music.pr4.3",
+      "confidence": "high",
+      "evidence": "Band 3 both sides; half-notes-per-4/4-measure item = 'read basic notation (quarter, eighth, half notes and a five-note scale)' (MU:Pr4.2.E.3a)."
+    },
+    "music.4.form": {
+      "graphId": "ncas.music.re7.4",
+      "confidence": "medium",
+      "evidence": "Band 4 both sides; naming ABA form is describing music with element vocabulary (MU:Re7.2.E.4a), the band's only responding node; no form-specific node exists."
+    },
+    "music.5.notation": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncas.music.pr5.5 (band 5, rehearsing with expression, where a crescendo mark is applied) and ncas.music.pr4.3 (notation reading, band 3): no band-5 notation-reading node for the crescendo-wedge item."
+    },
+    "music.6.rhythm": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No catalogue node at any band covers meter or time signatures (the 3/4 top-number item); the band-6 music node is interpreting expressive intent."
+    },
+    "music.7.ensemble": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncas.music.pr5.5 (rehearse to improve, band 5) and ncas.music.pr6.8 (ensemble performance, band 8): the rehearsal-balance item fits both strands but no band-7 performing node exists (band-7 nodes are culture connection and composition feedback)."
+    },
+    "music.7.notation": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender ncas.music.pr4.3 (quarter/half note values) matches the complete-the-measure content almost exactly but is band 3 vs seed band 7; the band-7 nodes (culture, composition feedback) are different skills."
+    },
+    "music.8.analysis": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No written-theory node at any band (natural-minor scale structure); the band-8 music nodes are performing with accuracy (pr6.8) and evaluating with criteria (re9.8)."
+    },
+    "music.8.form": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No band-8 node covers form identification (theme and variations); nearest vocabulary node ncas.music.re7.4 is band 4 and its summary (tempo, dynamics, timbre) does not describe form."
+    },
+    "music.9.analysis": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No interval-theory node at any band; the band-9 music node is developing a musical idea (creating), not interval identification."
+    },
+    "music.9.rhythm": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No node at any band covers compound meter (6/8 beat grouping); the band-9 music node is developing a musical idea."
+    },
+    "music.K.rhythm": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders ncas.music.k2.perform.steady_beat and ncas.music.k2.perform.echo (both band K): the rest-in-a-clap-pattern item part-fits each performing skill, but neither summary mentions rests/planned silence."
+    },
+    "pe_health.1.heart-health": {
+      "graphId": "shape.depth.1.s3.heart-muscle",
+      "confidence": "high",
+      "evidence": "SHAPE S3.E3.1 at band 1 both sides; identical described skill: the heart is a muscle that grows stronger with activity."
+    },
+    "pe_health.10.conflict-resolution": {
+      "graphId": "shape.pe.s4.10",
+      "confidence": "high",
+      "evidence": "SHAPE S4.H at band 10 both sides; resolving a pickup-game foul dispute calmly = 'lead, collaborate, and resolve conflicts in physical-activity settings'."
+    },
+    "pe_health.10.training-principles": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender shape.pe.s3.11 names progressive overload verbatim among its training principles but sits at band 11 vs seed band 10; the band-10 node (shape.pe.s4.10) is collaboration/conflict, a different skill."
+    },
+    "pe_health.11.health-information": {
+      "graphId": "nhes.s3.11",
+      "confidence": "high",
+      "evidence": "NHES Standard 3 at band 11 both sides; vetting supplement claims against peer-reviewed sources = 'access and evaluate valid health information, products, and services'."
+    },
+    "pe_health.11.specificity": {
+      "graphId": "shape.pe.s3.11",
+      "confidence": "high",
+      "evidence": "SHAPE S3.H at band 11 both sides; the catalogue node names specificity verbatim ('apply training principles (FITT, overload, specificity) to my fitness plan')."
+    },
+    "pe_health.12.advocacy": {
+      "graphId": "nhes.s8.12",
+      "confidence": "high",
+      "evidence": "NHES Standard 8 at band 12 both sides; evidence-based cafeteria proposal = 'advocate for personal, family, and community health'."
+    },
+    "pe_health.12.lifetime-fitness": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No node covers lifetime-activity adherence/valuing activity; shape.pe.s2.12 shares only the phrase 'lifetime sports' while assessing movement tactics analysis, and nhes.s8.12 is advocacy."
+    },
+    "pe_health.2.nutrition": {
+      "graphId": "shape.depth.2.s3.nutrition-balance",
+      "confidence": "high",
+      "evidence": "SHAPE S3.E6.2 at band 2 both sides; food-as-fuel-for-an-active-day item matches the node summary ('food is fuel; healthy eating and being active work together') directly."
+    },
+    "pe_health.3.throwing": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender shape.pe.s1.5 (band 5, combine locomotor and manipulative skills including throwing): no band-3 manipulative node exists (band-3 nodes are fitness concept and safe independence), and mature-throw opposition mechanics is narrower than the contender."
+    },
+    "pe_health.4.fitness-components": {
+      "graphId": "shape.pe.s3.4",
+      "confidence": "high",
+      "evidence": "SHAPE S3.E at band 4 both sides; knowing which activity builds cardiorespiratory endurance = 'participate in activities that build my fitness and explain why each matters' (the same-band rung of the S3 progression; depth.3.s3.fitness-concept is the band-3 rung)."
+    },
+    "pe_health.5.game-strategy": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender shape.pe.s2.8 (band 8, apply strategies in modified game play): open-space passing tactics fit SHAPE S2 but no band-5 S2 node exists (band-5 nodes are skill combinations and health behaviors)."
+    },
+    "pe_health.6.warmup-cooldown": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders shape.k2.s3.warmup (exact warm-up-before-activity skill, band K) and shape.pe.s4.6 (same band 6, but a responsibility/safety-procedures umbrella): skill matches the K node, grade matches the band-6 node."
+    },
+    "pe_health.7.exertion": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No node at any band covers heart-rate/intensity monitoring; the S3 rungs at bands 4/9/11 describe participation, plan design, and training principles, and the band-7 node is health decision-making."
+    },
+    "pe_health.7.refusal-skills": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender nhes.s5.7 (band 7, NHES Standard 5 decision-making): grade matches, but refusal skills belong to NHES Standard 4 interpersonal communication, which the catalogue lacks at any band."
+    },
+    "pe_health.8.media-literacy": {
+      "graphId": "nhes.s2.8",
+      "confidence": "medium",
+      "evidence": "NHES Standard 2 at band 8 both sides; the energy-drink-ad item analyzes how media influence health choices ('analyze how family, peers, culture, media, and technology influence health'); the answer's check-valid-sources angle also brushes Std 3 (nhes.s3.11, band 11), hence medium."
+    },
+    "pe_health.8.tactics": {
+      "graphId": "shape.pe.s2.8",
+      "confidence": "high",
+      "evidence": "SHAPE S2.M at band 8 both sides; creating space on offense in invasion games = 'apply offensive and defensive strategies in modified game play'."
+    },
+    "pe_health.9.fitness-planning": {
+      "graphId": "shape.pe.s3.9",
+      "confidence": "medium",
+      "evidence": "Band 9 both sides and the stem is explicitly about designing a personal fitness plan, matching 'design a personal fitness plan with goals, activities, and tracking' (SHAPE S3.H); FITT is also named at shape.pe.s3.11, the band-11 rung of the same S3 progression."
+    },
+    "pe_health.9.goal-setting": {
+      "graphId": "nhes.s6.9",
+      "confidence": "high",
+      "evidence": "NHES Standard 6 at band 9 both sides; choosing the measurable health goal = 'set realistic health goals and track my progress toward them'."
+    },
+    "pe_health.K.personal-space": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders shape.k2.s1.locomotor (band K, summary says 'without bumping into things' but the skill is locomotor movement) and shape.depth.1.s2.space-awareness (exact self-space/general-space skill, band 1): skill matches the band-1 node, grade matches the K node."
+    },
+    "world_languages.1.vocabulary": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender actfl.world-languages.2.communication ('identify familiar words', band 2) fits the animal-vocabulary skill but not the grade; the band-1 node (actfl.world-languages.1.communication, exchange names) is a different skill."
+    },
+    "world_languages.10.grammar": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Catalogue models ACTFL communicative modes only; no grammar/forms node at any band for imperfect-tense conjugation (band-10 nodes are the three Intermediate-Low modes)."
+    },
+    "world_languages.10.interpretive": {
+      "graphId": "actfl.il.interp.10",
+      "confidence": "high",
+      "evidence": "ACTFL Intermediate-Low Interpretive at band 10 both sides; article main-idea item ('what is the article most likely about') matches 'understand the main idea and some details of a short text' exactly."
+    },
+    "world_languages.11.grammar": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No grammar/forms node at any band for subjunctive conjugation; band-11 nodes are Intermediate-Mid interpretive/interpersonal and cross-discipline connections."
+    },
+    "world_languages.11.presentational": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "No band-11 presentational node; contenders actfl.il.present.10 (band 10) and actfl.im.present.12 (band 12) bracket the seed's formal-register writing item, and the band-11 interpersonal node (im.inters.11) is a different mode."
+    },
+    "world_languages.12.interpretive": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contender actfl.im.interp.11 ('including some unfamiliar vocabulary in context', matching the agotada-in-context item exactly) sits at band 11 vs seed band 12; band-12 nodes are presentational and communities."
+    },
+    "world_languages.12.presentational": {
+      "graphId": "actfl.im.present.12",
+      "confidence": "high",
+      "evidence": "ACTFL Intermediate-Mid Presentational at band 12 both sides; choosing the contrast connector for a presentation = 'present on familiar topics with some detail and connected sentences'."
+    },
+    "world_languages.2.numbers": {
+      "graphId": "actfl.world-languages.2.communication",
+      "confidence": "medium",
+      "evidence": "ACTFL Communication.2 at band 2 both sides; Spanish number words in a simple story are 'identify familiar words' content (with a one-step counting twist)."
+    },
+    "world_languages.3.family": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders actfl.world-languages.2.communication (identify familiar words, band 2) and actfl.world-languages.4.communication (describe familiar people, band 4): the band-3 node (ask a simple practiced question) is a different skill than family-vocabulary completion."
+    },
+    "world_languages.4.calendar": {
+      "graphId": "needs_review",
+      "confidence": "medium",
+      "evidence": "Contenders actfl.world-languages.2.communication (familiar words, band 2, grade off two) and actfl.world-languages.4.communication (same band, but 'describe familiar people, places, or things' is not day-of-week sequence vocabulary)."
+    },
+    "world_languages.5.interpretive": {
+      "graphId": "actfl.world-languages.5.communication",
+      "confidence": "high",
+      "evidence": "ACTFL Communication.5 at band 5 both sides; reading the 'Silencio, por favor' sign = 'understand the main idea of a short familiar message' (actfl.nl.interp.menu at band 6 is the next rung)."
+    },
+    "world_languages.6.conversation": {
+      "graphId": "actfl.nl.com.ask",
+      "confidence": "high",
+      "evidence": "ACTFL Novice-Low Interpersonal at band 6 both sides; answering '¿De dónde eres?' = 'ask and answer questions about name, age, where I live'."
+    },
+    "world_languages.7.interpersonal": {
+      "graphId": "actfl.nm.inters.7",
+      "confidence": "high",
+      "evidence": "ACTFL Novice-Mid Interpersonal at band 7 both sides; the memorized transactional request ('Quisiera una limonada, por favor') matches 'communicate with memorized expressions'."
+    },
+    "world_languages.7.interpretive": {
+      "graphId": "actfl.nm.interp.7",
+      "confidence": "high",
+      "evidence": "ACTFL Novice-Mid Interpretive at band 7 both sides; reading a class schedule ('ciencias — 10:30') = 'understand simple words and phrases about familiar topics when I read or hear them'."
+    },
+    "world_languages.8.grammar": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "Catalogue models ACTFL communicative modes only; no grammar/forms node at any band for present-tense subject agreement (the band-8 node is interpretive main idea)."
+    },
+    "world_languages.8.interpretive": {
+      "graphId": "actfl.nh.interp.8",
+      "confidence": "high",
+      "evidence": "ACTFL Novice-High Interpretive at band 8 both sides; extracting the stated reason from a short text message = 'understand the main idea of a short, simple text on a familiar topic'."
+    },
+    "world_languages.9.grammar": {
+      "graphId": "unmapped",
+      "confidence": "high",
+      "evidence": "No grammar/forms node at any band for preterite conjugation; band-9 nodes are Novice-High interpersonal exchange and cultural investigation."
+    },
+    "world_languages.9.interpersonal": {
+      "graphId": "actfl.nh.inters.9",
+      "confidence": "medium",
+      "evidence": "ACTFL Novice-High Interpersonal at band 9 both sides; understanding a host's dinner invitation is the receptive half of 'exchange simple information about familiar topics with short conversations', hence medium."
+    },
+    "world_languages.K.greetings": {
+      "graphId": "actfl.world-languages.k.communication",
+      "confidence": "high",
+      "evidence": "ACTFL Communication.K at band K both sides; recognizing 'adiós' as a farewell = 'recognize and use a greeting'."
+    }
+  }
+}
