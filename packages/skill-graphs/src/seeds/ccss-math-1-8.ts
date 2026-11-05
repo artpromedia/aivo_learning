@@ -133,6 +133,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.OA.B.2" }],
       prerequisites: ["ccss-math.1.OA.A.1"],
+      subDomain: "operations-algebraic-thinking",
+      universeRefs: ["u.math.ccss.2-oa-b-2"],
+      evidenceStatements: [
+        "Gives, shows, or selects any sum or difference within 20 using mental strategies, at the learner's own pace",
+        "Produces all sums of two one-digit numbers from memory or an efficient derived-fact strategy, at the learner's own pace",
+      ],
     },
     {
       id: "ccss-math.2.NBT.A.1",
@@ -142,6 +148,14 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.NBT.A.1" }],
       prerequisites: ["ccss-math.1.NBT.B.2"],
+      subDomain: "place-value-base-ten",
+      // The lettered parts 2.NBT.A.1a/1b are separate draft skills in the
+      // k12w1-math-k-8 expansion graph (bundling ten tens, whole hundreds).
+      universeRefs: ["u.math.ccss.2-nbt-a-1"],
+      evidenceStatements: [
+        "Builds a three-digit number with hundreds, tens, and ones materials and points to or states what each digit stands for",
+        "Shows that a 0 digit holds a place, such as modeling 460 with hundreds, tens, and no loose ones",
+      ],
     },
     {
       id: "ccss-math.2.NBT.B.5",
@@ -151,6 +165,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.NBT.B.5" }],
       prerequisites: ["ccss-math.2.NBT.A.1"],
+      subDomain: "place-value-base-ten",
+      universeRefs: ["u.math.ccss.2-nbt-b-5"],
+      evidenceStatements: [
+        "Adds or subtracts any pair of numbers within 100 using a place-value strategy, the relationship between addition and subtraction, or a known fact, at the learner's own pace",
+        "Shows one solution path with a model or jotting, such as adding the tens and then the ones",
+      ],
     },
     {
       id: "ccss-math.2.G.A.1",
@@ -160,6 +180,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.G.A.1" }],
       prerequisites: [],
+      subDomain: "geometry-k5",
+      universeRefs: ["u.math.ccss.2-g-a-1"],
+      evidenceStatements: [
+        "Names a shown shape as a triangle, quadrilateral, pentagon, hexagon, or cube by counting its sides, angles, or faces",
+        "Draws or builds a shape that fits a stated attribute, such as a closed shape with five angles",
+      ],
+      // Graph-local entry point: the true prerequisites (grade-1 shape
+      // attributes, ccss-math.1.G.A.1) live in the k12w1-math-k-8 graph,
+      // which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-math.2.MD.A.1",
@@ -169,6 +199,16 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-Math", code: "2.MD.A.1" }],
       prerequisites: [],
+      subDomain: "measurement-data",
+      universeRefs: ["u.math.ccss.2-md-a-1"],
+      evidenceStatements: [
+        "Chooses a sensible tool (ruler, yardstick, meter stick, or measuring tape) for the object being measured and tells or shows why",
+        "Measures an object's length to the nearest whole unit, starting from the zero mark and reading the scale",
+      ],
+      // Graph-local entry point: the true prerequisite (measuring with
+      // repeated units, ccss-math.1.MD.A.2) lives in the k12w1-math-k-8
+      // graph, which this graph cannot reference.
+      entryPoint: true,
     },
 
     // ---- Grade 3 ----

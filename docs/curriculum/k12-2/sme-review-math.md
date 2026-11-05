@@ -115,3 +115,62 @@ No id, title, description, frameworkRefs or prerequisites were changed.
   write-or-build alternative; 1.MD.B.3 evidence now names digital as
   well as analog clocks; K.OA.A.3, K.OA.A.4 and 1.G.A.3 reworded away
   from their universe descriptors.
+
+## Grades 2-8
+
+Scope: the 268 math universe entries with grades 2-8 (manifest rows;
+grades K-1 were the pilot above). Same program rules: everything DRAFT,
+provenance `ai_drafted`, reviewer `null`. New skills live in the
+expansion graph `k12w1-math-k-8`; completions touch annotation fields
+only in the attested `ccss-math-1-8` graph.
+
+### Grade 2 (28 entries)
+
+5 existing skills completed (annotation fields only), 2 parent-standard
+judgment calls (both new lettered skills), 21 new skills — 23 new draft
+skills in all.
+
+#### Parent-standard decisions
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.math.ccss.2-nbt-a-1a` | `ccss-math.2.NBT.A.1` | new lettered skill | Bundling ten tens into one hundred is its own instructional moment; the parent's read-and-write description does not teach it (mirrors the 1.NBT.B.2a-c pilot split). |
+| `u.math.ccss.2-nbt-a-1b` | `ccss-math.2.NBT.A.1` | new lettered skill | Whole hundreds (n hundreds, zero tens, zero ones) are a focal case parallel to the grade-1 decades decision. |
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.2.OA.B.2` | `u.math.ccss.2-oa-b-2` | 2.OA.B.2 | 2 | operations-algebraic-thinking | 1.OA.A.1 | any sum/difference within 20 mentally, own pace; one-digit sums from memory or derived fact | fluency stated without timed pressure; attested description says "quickly" — SME to confirm own-pace evidence satisfies it |
+| `ccss-math.2.NBT.A.1` | `u.math.ccss.2-nbt-a-1` | 2.NBT.A.1 | 2 | place-value-base-ten | 1.NBT.B.2 | builds 3-digit number, states digit meanings; 0 as placeholder (460) | lettered parts are draft skills 2.NBT.A.1a/1b |
+| `ccss-math.2.NBT.B.5` | `u.math.ccss.2-nbt-b-5` | 2.NBT.B.5 | 2 | place-value-base-ten | 2.NBT.A.1 | adds/subtracts within 100 by place-value strategy or known fact, own pace; shows one path | fluency stated without timed pressure |
+| `ccss-math.2.G.A.1` | `u.math.ccss.2-g-a-1` | 2.G.A.1 | 2 | geometry-k5 | (none, EP) | names triangle/quadrilateral/pentagon/hexagon/cube by counting parts; draws shape for stated attribute | graph_local_entry_point (true prereq `ccss-math.1.G.A.1` in k12w1 graph) |
+| `ccss-math.2.MD.A.1` | `u.math.ccss.2-md-a-1` | 2.MD.A.1 | 2 | measurement-data | (none, EP) | chooses fitting tool and says why; measures from zero mark to nearest whole unit | graph_local_entry_point (true prereq `ccss-math.1.MD.A.2` in k12w1 graph) |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.2.OA.A.1` | `u.math.ccss.2-oa-a-1` | 2.OA.A.1 | 2 | operations-algebraic-thinking | 1.OA.A.2, 1.OA.D.8 | models any one-step story within 100 with unknown-symbol equation; splits two-step story into steps | |
+| `ccss-math.2.OA.C.3` | `u.math.ccss.2-oa-c-3` | 2.OA.C.3 | 2 | operations-algebraic-thinking | 1.OA.C.6 | pairs <=20 objects, odd when one left over; even number as two equal addends | |
+| `ccss-math.2.OA.C.4` | `u.math.ccss.2-oa-c-4` | 2.OA.C.4 | 2 | operations-algebraic-thinking | 2.OA.C.3 | totals <=5x5 array by row/column addition; repeated-addition equation | |
+| `ccss-math.2.NBT.A.1a` | `u.math.ccss.2-nbt-a-1a` | 2.NBT.A.1a | 2 | place-value-base-ten | 1.NBT.B.2c | bundles ten ten-rods into a hundred-flat, shows same amount; hundred holds ten tens | |
+| `ccss-math.2.NBT.A.1b` | `u.math.ccss.2-nbt-a-1b` | 2.NBT.A.1b | 2 | place-value-base-ten | 2.NBT.A.1a | builds whole hundreds from flats only, states count; 0 digits mean no loose tens/ones | |
+| `ccss-math.2.NBT.A.2` | `u.math.ccss.2-nbt-a-2` | 2.NBT.A.2 | 2 | place-value-base-ten | 1.NBT.A.1, 1.NBT.C.5 | continues count within 1000 (speech/sign/AAC); skip-counts by 5s/10s/100s | |
+| `ccss-math.2.NBT.A.3` | `u.math.ccss.2-nbt-a-3` | 2.NBT.A.3 | 2 | place-value-base-ten | 2.NBT.A.1b | numeral, number name, expanded form for same number; converts between forms | |
+| `ccss-math.2.NBT.A.4` | `u.math.ccss.2-nbt-a-4` | 2.NBT.A.4 | 2 | place-value-base-ten | 2.NBT.A.3, 1.NBT.B.3 | compares digit by digit from hundreds, records >, =, <; why more hundreds wins | |
+| `ccss-math.2.NBT.B.6` | `u.math.ccss.2-nbt-b-6` | 2.NBT.B.6 | 2 | place-value-base-ten | 1.NBT.C.4.regrouping, 1.OA.B.3 | adds up to four 2-digit numbers grouping tens-makers first; same total two ways | |
+| `ccss-math.2.NBT.B.7` | `u.math.ccss.2-nbt-b-7` | 2.NBT.B.7 | 2 | place-value-base-ten | 2.NBT.A.1a, 1.NBT.C.4.regrouping | adds/subtracts within 1000 with models, composing/decomposing tens and hundreds | |
+| `ccss-math.2.NBT.B.8` | `u.math.ccss.2-nbt-b-8` | 2.NBT.B.8 | 2 | place-value-base-ten | 1.NBT.C.5, 2.NBT.A.1a | mental +/-10 and +/-100 on 100-900; tells which digit changed | |
+| `ccss-math.2.NBT.B.9` | `u.math.ccss.2-nbt-b-9` | 2.NBT.B.9 | 2 | place-value-base-ten | 2.NBT.B.7 | explains why composing a ten keeps total; justifies steps via place value | |
+| `ccss-math.2.MD.A.2` | `u.math.ccss.2-md-a-2` | 2.MD.A.2 | 2 | measurement-data | 1.MD.A.2 | measures one object in two units; smaller unit gives larger count | |
+| `ccss-math.2.MD.A.3` | `u.math.ccss.2-md-a-3` | 2.MD.A.3 | 2 | measurement-data | 2.MD.A.2 | benchmark-based estimates in in/ft/cm/m; checks by measuring | |
+| `ccss-math.2.MD.A.4` | `u.math.ccss.2-md-a-4` | 2.MD.A.4 | 2 | measurement-data | 1.MD.A.2 | measures two objects in same unit, finds difference; states full comparison | |
+| `ccss-math.2.MD.B.5` | `u.math.ccss.2-md-b-5` | 2.MD.B.5 | 2 | measurement-data | 2.MD.A.4, 2.OA.A.1 | diagrams length story within 100; unknown-symbol equation solved | |
+| `ccss-math.2.MD.B.6` | `u.math.ccss.2-md-b-6` | 2.MD.B.6 | 2 | measurement-data | 1.MD.A.2, 1.NBT.A.1 | marks whole numbers on equally spaced line; shows +/- as hops | |
+| `ccss-math.2.MD.C.7` | `u.math.ccss.2-md-c-7` | 2.MD.C.7 | 2 | measurement-data | 2.NBT.A.2 | reads analog to 5 min by skip-counting fives; a.m./p.m. for daily activities | true time prereq `ccss-math.1.MD.B.3` in attested graph (in-graph prereq is skip-counting) |
+| `ccss-math.2.MD.C.8` | `u.math.ccss.2-md-c-8` | 2.MD.C.8 | 2 | measurement-data | 2.NBT.A.2, 2.OA.A.1 | totals mixed bills/coins counting by 5s/10s; one-step money story with $/¢ | |
+| `ccss-math.2.MD.D.9` | `u.math.ccss.2-md-d-9` | 2.MD.D.9 | 2 | measurement-data | 1.MD.A.2, 1.MD.C.4 | measures set to whole unit; line plot with one mark each, most-often length | |
+| `ccss-math.2.MD.D.10` | `u.math.ccss.2-md-d-10` | 2.MD.D.10 | 2 | measurement-data | 1.MD.C.4 | builds picture/single-unit bar graph <=4 categories; compare questions from bars | |
+| `ccss-math.2.G.A.2` | `u.math.ccss.2-g-a-2` | 2.G.A.2 | 2 | geometry-k5 | 1.G.A.3, 2.OA.C.4 | tiles rectangle into equal rows/columns of squares; totals by counting or row addition | |
+| `ccss-math.2.G.A.3` | `u.math.ccss.2-g-a-3` | 2.G.A.3 | 2 | geometry-k5 | 1.G.A.3 | partitions into halves/thirds/fourths, names shares; equal fourths shaped differently, whole = four fourths | new at gr.2 vs 1.G.A.3: thirds + equal-shares-different-shapes |
