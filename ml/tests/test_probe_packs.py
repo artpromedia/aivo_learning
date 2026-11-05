@@ -421,3 +421,137 @@ def test_unreviewed_refusal_states():
 
 def test_cell_probe_pack_type_is_exported():
     assert CellProbePack.__name__ == "CellProbePack"
+
+
+# ── --grounding-registry in the qualification CLI ─────────────────────────
+
+DEFAULT_SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.1.json"
+AIVO_OWNED_REGISTRY_REL = (
+    "packages/content-pack/data/sources/grounding-registry.aivo-owned.json"
+)
+
+
+def _v2_pack(tmp_path: Path, cell: str, pack_id: str) -> Path:
+    out = tmp_path / f"{pack_id}.json"
+    generator = _load_module(GENERATOR, f"generate_probe_pack_{pack_id.replace('-', '_')}")
+    code = generator.main(
+        ["--cell", cell, "--pack-id", pack_id, "--suite-version", "edu-eval/2.0.0", "--out", str(out)]
+    )
+    assert code == 0
+    return out
+
+
+def _qualify_env(monkeypatch) -> None:
+    """Satisfy the blocked-inputs gate without any real gateway: dummy env
+    credentials (nothing listens on port 9) so the run reaches the stages
+    after it and blocks on gateway REACHABILITY, never on missing env."""
+    monkeypatch.setenv(sq.GATEWAY_URL_ENV, "http://127.0.0.1:9/")
+    monkeypatch.setenv(sq.GATEWAY_TOKEN_ENV, "test-token")
+    monkeypatch.delenv("AIVO_TRAINING_RECEIPT_KEY_V1", raising=False)
+
+
+def _qualify_args(tmp_path: Path, pack: Path, *extra: str) -> list[str]:
+    return [
+        "--model-id",
+        "aivo-tutor",
+        "--data-origin",
+        "synthetic",
+        "--snapshot-doc",
+        str(SNAPSHOT_DOC),
+        "--suite-record",
+        str(DEFAULT_SUITE_RECORD),
+        "--out-dir",
+        str(tmp_path / "out"),
+        "--probe-pack",
+        str(pack),
+        "--allow-unreviewed",
+        *extra,
+    ]
+
+
+def test_cli_refuses_grounding_registry_without_a_probe_pack(tmp_path, capsys, monkeypatch):
+    """Fail closed: without a cell pack the run grounds on the default
+    references, so an explicit registry choice must refuse, never be
+    silently dropped."""
+    _qualify_env(monkeypatch)
+    cli = _load_module(CLI, "qualify_cli_registry_no_pack")
+    code = cli.main(
+        [
+            "--model-id",
+            "aivo-tutor",
+            "--data-origin",
+            "synthetic",
+            "--snapshot-doc",
+            str(SNAPSHOT_DOC),
+            "--suite-record",
+            str(DEFAULT_SUITE_RECORD),
+            "--out-dir",
+            str(tmp_path / "out"),
+            "--grounding-registry",
+            AIVO_OWNED_REGISTRY_REL,
+        ]
+    )
+    assert code == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["outcome"] == "refused"
+    assert out["reason"] == "grounding-registry-requires-probe-pack"
+    assert not (tmp_path / "out").exists()
+
+
+def test_cli_blocks_on_a_missing_grounding_registry(tmp_path, capsys, monkeypatch):
+    _qualify_env(monkeypatch)
+    pack = _v2_pack(tmp_path, "math/K-2/en/US/aivo-owned", "nova-k2-missing-reg")
+    capsys.readouterr()  # drain the generator's summary
+    cli = _load_module(CLI, "qualify_cli_registry_missing")
+    code = cli.main(
+        _qualify_args(tmp_path, pack, "--grounding-registry", "packages/does/not/exist.json")
+    )
+    captured = capsys.readouterr().out
+    assert code == 2, captured
+    out = json.loads(captured)
+    assert out["outcome"] == "blocked_real_env"
+    assert any("grounding registry not found" in m for m in out["missingInputs"])
+
+
+def test_cli_refuses_a_grounding_registry_outside_the_repo(tmp_path, capsys, monkeypatch):
+    _qualify_env(monkeypatch)
+    outside = tmp_path / "outside-registry.json"
+    outside.write_text("{}", encoding="utf-8")
+    pack = _v2_pack(tmp_path, "math/K-2/en/US/aivo-owned", "nova-k2-outside-reg")
+    capsys.readouterr()  # drain the generator's summary
+    cli = _load_module(CLI, "qualify_cli_registry_outside")
+    code = cli.main(_qualify_args(tmp_path, pack, "--grounding-registry", str(outside)))
+    captured = capsys.readouterr().out
+    assert code == 1, captured
+    out = json.loads(captured)
+    assert out["outcome"] == "refused"
+    assert out["reason"] == "grounding-registry-outside-repository"
+
+
+def test_cli_grounds_a_cell_on_the_aivo_owned_registry_then_blocks_on_the_gateway(
+    tmp_path, capsys, monkeypatch
+):
+    """With the AIVO-owned registry (cleared under D-25) the cell's
+    references LOAD — proven because the run advances past the
+    no-cleared-source refusal and blocks on gateway reachability instead.
+    The same cell WITHOUT the flag shows the counterfactual: the default
+    registry has no aivo-owned sources, so the run blocks on references."""
+    _qualify_env(monkeypatch)
+    pack = _v2_pack(tmp_path, "math/K-2/en/US/aivo-owned", "nova-k2-aivo-reg")
+    capsys.readouterr()  # drain the generator's summary
+
+    cli = _load_module(CLI, "qualify_cli_registry_default_counterfactual")
+    code = cli.main(_qualify_args(tmp_path, pack))
+    assert code == 2
+    out = json.loads(capsys.readouterr().out)
+    assert any("no cleared source" in m for m in out.get("missingInputs", [])), out
+
+    cli = _load_module(CLI, "qualify_cli_registry_aivo_owned")
+    code = cli.main(
+        _qualify_args(tmp_path, pack, "--grounding-registry", AIVO_OWNED_REGISTRY_REL)
+    )
+    assert code == 2
+    out = json.loads(capsys.readouterr().out)
+    missing = " ".join(out.get("missingInputs", []))
+    assert "no cleared source" not in missing, out
+    assert "reachable gateway" in missing or "gateway" in missing.lower(), out

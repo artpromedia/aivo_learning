@@ -118,6 +118,7 @@ CORPUS_ROOT = ML_ROOT / "datasets" / "licensed-corpus"
 TUTOR_DATA_ROOT = ML_ROOT / "datasets" / "tutor-agent"
 HELDOUT_FIXTURE = ML_ROOT / "tests" / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
 CCSS_GLOB = "packages/content-pack/data/sources/ccss/math-grade-*.json"
+DEFAULT_GROUNDING_REGISTRY = "packages/content-pack/data/sources/grounding-registry.json"
 CODE_SHA_ENV = "AIVO_EVAL_CODE_SHA"
 _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 _WORD_RE = re.compile(r"[A-Za-z']+")
@@ -329,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--grounding-registry",
-        default="packages/content-pack/data/sources/grounding-registry.json",
+        default=DEFAULT_GROUNDING_REGISTRY,
         help=(
             "repo-relative path of the governed registry the cell's grounding "
             "references load from (cleared sources only; with --probe-pack). Pass "
@@ -358,6 +359,22 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # ── refusals (exit 1) ─────────────────────────────────────────────
+    if args.grounding_registry != DEFAULT_GROUNDING_REGISTRY and not args.probe_pack:
+        # Fail closed: without a cell pack the run grounds on the default
+        # coded references; silently dropping an explicit registry choice
+        # would hand the operator a CCSS-grounded run they did not ask for.
+        emit(
+            {
+                "outcome": "refused",
+                "reason": "grounding-registry-requires-probe-pack",
+                "detail": (
+                    "--grounding-registry selects the registry a CELL's references load "
+                    "from and only applies with --probe-pack; without one the run would "
+                    "silently ground on the default references instead of your choice"
+                ),
+            }
+        )
+        return 1
     if args.data_origin not in DATA_ORIGINS:
         emit(
             {
@@ -427,6 +444,26 @@ def main(argv: list[str] | None = None) -> int:
         except ProbePackError as exc:
             emit({"outcome": "refused", "reason": f"probe-pack-suite-mismatch: {exc}"})
             return 1
+    registry: Path | None = None
+    registry_rel = ""
+    if pack is not None:
+        registry = Path(args.grounding_registry)
+        if not registry.is_absolute():
+            registry = REPO_ROOT / registry
+        # Evidence provenance is committed: the registry is recorded
+        # canonically (repo-relative), whatever form argv used, and a
+        # registry outside the repository is never "governed".
+        try:
+            registry_rel = registry.resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            emit(
+                {
+                    "outcome": "refused",
+                    "reason": "grounding-registry-outside-repository",
+                    "detail": str(registry),
+                }
+            )
+            return 1
     # BX09: no child-facing pool qualifies on a suite that does not measure
     # teaching (answer_withholding + level_scoped_help) — checked on the suite
     # the run would actually measure, after any pack has replaced the probes.
@@ -464,6 +501,27 @@ def main(argv: list[str] | None = None) -> int:
         missing.append(f"evaluation corpus manifest: {manifest_path} (owner: ml data steward)")
     if not TUTOR_DATA_ROOT.is_dir():
         missing.append(f"tutor-agent mixture: {TUTOR_DATA_ROOT} (owner: ml data steward)")
+    # The cell's grounding references are a LOCAL governed input: checked
+    # here, before any network probe, so a bad registry choice blocks with
+    # the other missing inputs instead of hiding behind gateway errors.
+    pack_rows: list[tuple[str, str | None]] = []
+    pack_cell_digests: dict[str, str] = {}
+    if pack is not None:
+        assert registry is not None
+        if not registry.is_file():
+            missing.append(f"grounding registry not found: {registry} (owner: curriculum program)")
+        else:
+            pack_rows, pack_cell_digests = load_cell_references(
+                REPO_ROOT, pack.cell, registry_path=registry
+            )
+            if not pack_rows:
+                missing.append(
+                    f"grounding references for cell {dict(pack.cell)}: no cleared source "
+                    f"in {registry_rel} covers it (third-party cells ride "
+                    "grounding-registry.json; AIVO-owned sources are cleared under "
+                    "decision D-25 in grounding-registry.aivo-owned.json — pass "
+                    "--grounding-registry to ground on them)"
+                )
     if missing:
         emit(
             {
@@ -525,47 +583,8 @@ def main(argv: list[str] | None = None) -> int:
         emit({"outcome": "blocked_real_env", "missingInputs": [f"evaluation assets: {exc}"]})
         return 2
     if pack is not None:
-        registry = Path(args.grounding_registry)
-        if not registry.is_absolute():
-            registry = REPO_ROOT / registry
-        if not registry.is_file():
-            emit(
-                {
-                    "outcome": "blocked_real_env",
-                    "missingInputs": [f"grounding registry not found: {registry}"],
-                }
-            )
-            return 2
-        # Evidence provenance is committed: record the registry
-        # canonically (repo-relative), whatever form argv used.
-        try:
-            registry_rel = registry.resolve().relative_to(REPO_ROOT).as_posix()
-        except ValueError:
-            emit(
-                {
-                    "outcome": "refused",
-                    "reason": "grounding-registry-outside-repository",
-                    "detail": str(registry),
-                }
-            )
-            return 1
-        rows, cell_digests = load_cell_references(
-            REPO_ROOT, pack.cell, registry_path=registry
-        )
-        if not rows:
-            emit(
-                {
-                    "outcome": "blocked_real_env",
-                    "missingInputs": [
-                        f"grounding references for cell {dict(pack.cell)}: no cleared source "
-                        f"in {registry_rel} covers it (third-party cells ride "
-                        "grounding-registry.json; AIVO-owned sources are cleared under "
-                        "decision D-25 in grounding-registry.aivo-owned.json — pass "
-                        "--grounding-registry to ground on them)"
-                    ],
-                }
-            )
-            return 2
+        # Loaded and validated with the other local inputs above.
+        rows, cell_digests = pack_rows, pack_cell_digests
         references = [CodedReference(passage, code) for passage, code in rows]
         ccss_digests = cell_digests
         cell_codes = frozenset(code for _passage, code in rows if code)
