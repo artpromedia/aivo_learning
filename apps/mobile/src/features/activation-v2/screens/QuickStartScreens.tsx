@@ -92,7 +92,7 @@ export function LearnerBasicsScreen(p: {
       <Text style={{ fontSize: 13, fontWeight: "800", color: C.ink2, marginTop: 18 }}>{tal("exactGrade")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }} accessibilityRole="radiogroup">
         {ACTIVATION_GRADES.map((g) => (
-          <Chip key={g} label={gradeLabel(g)} selected={grade === g} onPress={() => setGrade(g)} testID={`act-basics-grade-${g}`} />
+          <Chip key={g} role="radio" label={gradeLabel(g)} selected={grade === g} onPress={() => setGrade(g)} testID={`act-basics-grade-${g}`} />
         ))}
       </View>
       {error ? (

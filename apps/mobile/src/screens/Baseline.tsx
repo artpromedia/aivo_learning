@@ -304,6 +304,7 @@ export function Baseline({
               testID="baseline-consent-attest"
               accessibilityRole="checkbox"
               accessibilityState={{ checked: attested }}
+              aria-checked={attested}
               onPress={() => setAttested((v) => !v)}
               style={{ flexDirection: "row", gap: SPACE.sm, alignItems: "flex-start", minHeight: TARGET.min, paddingVertical: SPACE.sm }}
             >

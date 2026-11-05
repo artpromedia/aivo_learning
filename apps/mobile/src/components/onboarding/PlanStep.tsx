@@ -764,7 +764,7 @@ const s = StyleSheet.create({
   errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, padding: 13, marginTop: 14 },
   errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   errRef: { color: C.dangerInk, fontWeight: "600", fontSize: 12, lineHeight: 16, marginTop: 4, fontFamily: FONT.adultRegular },
-  freeInstead: { marginTop: 10, minHeight: 40, justifyContent: "center" },
+  freeInstead: { marginTop: 10, minHeight: 44, justifyContent: "center" },
   freeInsteadText: { fontWeight: "800", fontSize: 13, color: C.primary },
   doneBadge: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, alignItems: "center", justifyContent: "center", marginBottom: 12 },
 });

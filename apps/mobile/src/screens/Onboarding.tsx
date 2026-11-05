@@ -584,14 +584,14 @@ function StationBar({
 }
 function Chip({ label, active, onPress, testID }: { label: string; active: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} testID={testID} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }} accessibilityLabel={label} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
+    <Pressable onPress={onPress} testID={testID} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }} aria-checked={active} accessibilityLabel={label} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
       <Text style={[s.chipText, active && { color: C.primary }]}>{label}</Text>
     </Pressable>
   );
 }
 function Cta({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
+    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
       <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}><Text style={s.ctaText}>{label}</Text></LinearGradient>
     </Pressable>
   );
@@ -613,7 +613,7 @@ const s = StyleSheet.create({
   label: { fontWeight: "800", fontSize: 13.5, color: C.ink2, marginTop: 16, marginBottom: 9 },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.ink, fontWeight: "600" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
+  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, minHeight: 44, justifyContent: "center" },
   chipText: { fontWeight: "800", fontSize: 13.5, color: C.ink2 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 12, marginTop: 18 },
   privacyText: { flex: 1, fontSize: 12.5, color: C.teal, fontWeight: "600" },
