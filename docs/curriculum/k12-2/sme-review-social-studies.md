@@ -191,3 +191,155 @@ Universe entry column abbreviates `u.social-studies.aivo.<subDomain>.<grade>.`.
 | `aivo.social-studies.2.local-landmark-story` | local-landmark-story | 2 | history | c3.k2.D2.His.10 | identifies what a landmark honors (fact card provided); states one fact | assessment items must use synthetic landmarks, not real local ones |
 | `aivo.social-studies.2.cheaper-choice` | cheaper-choice | 2 | personal-finance | 1.spend-three-tokens | picks cheaper of two similar items; states tokens saved | |
 | `aivo.social-studies.2.ten-day-savings-chart` | ten-day-savings-chart | 2 | personal-finance | 1.save-toward-goal | marks daily progress on 10-day chart; mid-point on-track check | |
+
+## Grade 3
+
+Scope: the 87 social-studies universe entries with grade 3 (the C3 3-5
+band sits at the band start). 10 existing skills in
+`c3-social-studies-3-8` completed (annotation fields only), 82 new
+draft skills (63 C3-coded, 15 Aivo-scope, 4 scope-remainder variants)
+in `k12w1-social-studies-k-8`. Grade-3 C3 skills chain to their K-2
+counterparts inside the expansion graph wherever the counterpart lives
+there (the band-start chaining the conventions call for).
+
+### Scope decisions on matched existing skills (grade-3 band)
+
+| entry / code | existing skill | decision | reason |
+|---|---|---|---|
+| `d1-1-3-5` D1.1.3-5 | `c3.3.D1.Q1` | annotate | Skill asks focused community questions; evidence adds the entry's "matters to others" element — **scope_stretch** flagged below. |
+| `d2-civ-2-3-5` D2.Civ.2.3-5 | `c3.5.D2.Civ.2` | annotate | Rights/responsibilities description honestly carries "what responsible participation implies for individuals". |
+| `d2-civ-6-3-5` D2.Civ.6.3-5 | `c3.3.D2.Civ.6` | annotate + remainder | Description teaches community jobs/leader selection; the entry's benefits-and-challenges-of-working-together analysis is the new `c3.3.D2.Civ.6.benefits-challenges` (**scope_conflict**). |
+| `d2-eco-1-3-5` D2.Eco.1.3-5 | `c3.4.D2.Eco.1` | annotate | "How they decide" is honestly evidenced as benefit-cost comparison. |
+| `d2-geo-2-3-5` D2.Geo.2.3-5 | `c3.3.D2.Geo.2` | annotate + remainder | Description is map-reading only; satellite-image/photo work relating location to environment is the new `c3.3.D2.Geo.2.images` (**scope_conflict**). |
+| `d2-geo-6-3-5` D2.Geo.6.3-5 | `c3.4.D2.Geo.6` | annotate + remainder | Description covers environmental settlement reasons; cultural pull factors are the new `c3.3.D2.Geo.6.cultural-reasons` (**scope_conflict**). |
+| `d2-his-1-3-5` D2.His.1.3-5 | `c3.3.D2.His.1`, `c3.5.D2.His.3` | annotate both + remainder | Both carry the code and honestly sequence; the entry's compare-simultaneous-developments part is the new `c3.3.D2.His.1.parallel-timelines` (**scope_conflict**). |
+| `d2-his-4-3-5` D2.His.4.3-5 | `c3.4.D2.His.2` | annotate | Compare-perspectives description matches the entry. |
+| `d3-1-3-5` D3.1.3-5 | `c3.5.D3.Src.1` | annotate | Source selection/bias description honestly covers gathering guided by origin. |
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `c3.3.D1.Q1` | `...d1-1-3-5` | D1.1.3-5 | 3 | inquiry-and-sources | (none, EP) | focused community question; why peers/adults would care | graph_local_entry_point; **scope_stretch** (matters-to-others beyond attested description) |
+| `c3.3.D2.His.1` | `...d2-his-1-3-5` | D2.His.1.3-5 | 3 | history | (none, EP) | orders community changes, marks continuity; dates one change | graph_local_entry_point |
+| `c3.3.D2.Geo.2` | `...d2-geo-2-3-5` | D2.Geo.2.3-5 | 3 | geography-in-social-studies | (none, EP) | key/scale/compass to describe location; answers location questions | graph_local_entry_point |
+| `c3.3.D2.Civ.6` | `...d2-civ-6-3-5` | D2.Civ.6.3-5 | 3 | civics | (none, EP) | community jobs + shared needs; how leaders are chosen | graph_local_entry_point; scope_conflict (see remainder) |
+| `c3.4.D2.His.2` | `...d2-his-4-3-5` | D2.His.4.3-5 | 3 | history | c3.3.D2.His.1 | retells event from two viewpoints; explains why views differ | |
+| `c3.4.D2.Geo.6` | `...d2-geo-6-3-5` | D2.Geo.6.3-5 | 3 | geography-in-social-studies | c3.3.D2.Geo.2 | explains settlement near river/coast/pass; predicts settled site with reason | scope_conflict (see remainder) |
+| `c3.4.D2.Eco.1` | `...d2-eco-1-3-5` | D2.Eco.1.3-5 | 3 | economics | (none, EP) | benefit + cost listed per option; decision by comparison | graph_local_entry_point |
+| `c3.5.D2.His.3` | `...d2-his-1-3-5` | D2.His.1.3-5 | 3 | history | c3.4.D2.His.2 | early-American timeline with era labels; which development came first | |
+| `c3.5.D2.Civ.2` | `...d2-civ-2-3-5` | D2.Civ.2.3-5 | 3 | civics | c3.3.D2.Civ.6 | rights + paired responsibilities with examples; matches scenarios | |
+| `c3.5.D3.Src.1` | `...d3-1-3-5` | D3.1.3-5 | 3 | inquiry-and-sources | c3.3.D1.Q1 | sorts sources helps/doesn't-help; maker+date affects trust | |
+
+### New draft skills — expansion graph `k12w1-social-studies-k-8`
+
+Universe entries abbreviate `u.social-studies.`; `k2.X` prerequisites are
+`c3.k2.X`, bare `3.X` are `c3.3.X`, `aivo:` prefixes are
+`aivo.social-studies.`.
+
+| skill id | universe entry | code | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `aivo.social-studies.3.community-decisions` | `aivo...3.community-decisions` | aivo | civics | k2.D2.Civ.11 | describes vote/meeting/council example; who had a say, how decided | |
+| `aivo.social-studies.3.laws-prevent-harm` | `aivo...3.laws-prevent-harm` | aivo | civics | aivo:1.match-rule-reasons | pairs 3 laws with prevented harms; why law kept despite inconvenience | |
+| `aivo.social-studies.3.three-branches-jobs` | `aivo...3.three-branches-jobs` | aivo | civics | k2.D2.Civ.5 | matches branches to makes/carries-out/interprets; sorts example actions | |
+| `c3.3.D2.Civ.1` | `...d2-civ-1-3-5` | D2.Civ.1.3-5 | civics | k2.D2.Civ.5 | sorts duties for mayor/governor/judge; power one has that another lacks | |
+| `c3.3.D2.Civ.3` | `...d2-civ-3-3-5` | D2.Civ.3.3-5 | civics | k2.D2.Civ.3 | origin+purpose of rule and law; constitutional idea → protecting scenario | |
+| `c3.3.D2.Civ.4` | `...d2-civ-4-3-5` | D2.Civ.4.3-5 | civics | k2.D2.Civ.3 | duty created + freedom protected per rule; drafts fair rule, labels both | |
+| `c3.3.D2.Civ.5` | `...d2-civ-5-3-5` | D2.Civ.5.3-5 | civics | k2.D2.Civ.5 | labels local/state/national jobs; compares leader selection in two systems | |
+| `c3.3.D2.Civ.6.benefits-challenges` | `...d2-civ-6-3-5` | D2.Civ.6.3-5 | civics | k2.D2.Civ.6 | benefit of group work; challenge + how members handle it | scope-remainder of attested c3.3.D2.Civ.6 |
+| `c3.3.D2.Civ.7` | `...d2-civ-7-3-5` | D2.Civ.7.3-5 | civics | k2.D2.Civ.7 | role-keeping + crediting others in group task; names virtue shown | |
+| `c3.3.D2.Civ.8` | `...d2-civ-8-3-5` | D2.Civ.8.3-5 | civics | k2.D2.Civ.8 | matches equality/liberty/common-good to scenarios; which principle a rule serves | |
+| `c3.3.D2.Civ.9` | `...d2-civ-9-3-5` | D2.Civ.9.3-5 | civics | k2.D2.Civ.9 | restates peer point before adding own; options+reasons before vote | |
+| `c3.3.D2.Civ.10` | `...d2-civ-10-3-5` | D2.Civ.10.3-5 | civics | k2.D2.Civ.10 | own position + value behind it; believable value behind other position | |
+| `c3.3.D2.Civ.11` | `...d2-civ-11-3-5` | D2.Civ.11.3-5 | civics | k2.D2.Civ.11 | who-decides-how chart for class/school/town; why town is more formal | |
+| `c3.3.D2.Civ.12` | `...d2-civ-12-3-5` | D2.Civ.12.3-5 | civics | k2.D2.Civ.12 | law → behavior change; residents → rule change | |
+| `c3.3.D2.Civ.13` | `...d2-civ-13-3-5` | D2.Civ.13.3-5 | civics | 3.D2.Civ.12 | orders policy-story steps; names problem a policy targeted | |
+| `c3.3.D2.Civ.14` | `...d2-civ-14-3-5` | D2.Civ.14.3-5 | civics | k2.D2.Civ.14 | historical + current organizing example; names method used | |
+| `aivo.social-studies.3.price-up-or-down` | `aivo...3.price-up-or-down` | aivo | economics | k2.D2.Eco.5 | predicts rise/fall with shortage/surplus reason; sorts scenario cards | |
+| `aivo.social-studies.3.three-resource-types` | `aivo...3.three-resource-types` | aivo | economics | k2.D2.Eco.13 | natural/human/capital for one product; sorts cards for second product | |
+| `aivo.social-studies.3.why-people-trade` | `aivo...3.why-people-trade` | aivo | economics | k2.D2.Eco.14 | explains game trade via what each makes best; predicts no-trade outcome | |
+| `c3.3.D2.Eco.2` | `...d2-eco-2-3-5` | D2.Eco.2.3-5 | economics | k2.D2.Eco.2 | labels incentives positive/negative; which choice pushed toward | |
+| `c3.3.D2.Eco.3` | `...d2-eco-3-3-5` | D2.Eco.3.3-5 | economics | aivo:3.three-resource-types | human/physical capital + natural resource for a business; hardest to replace | |
+| `c3.3.D2.Eco.4` | `...d2-eco-4-3-5` | D2.Eco.4.3-5 | economics | aivo:3.why-people-trade | why baker buys flour; specialization example + reliance on others | |
+| `c3.3.D2.Eco.5` | `...d2-eco-5-3-5` | D2.Eco.5.3-5 | economics | aivo:2.barter-vs-money | two barter problems money fixes; steps saved in money version | |
+| `c3.3.D2.Eco.6` | `...d2-eco-6-3-5` | D2.Eco.6.3-5 | economics | 3.D2.Eco.3 | training → output/earnings; matches learning investments to abilities | |
+| `c3.3.D2.Eco.7` | `...d2-eco-7-3-5` | D2.Eco.7.3-5 | economics | k2.D2.Eco.7 | computes simple profit/loss; predicts restocking from result | |
+| `c3.3.D2.Eco.8` | `...d2-eco-8-3-5` | D2.Eco.8.3-5 | economics | 3.D2.Eco.2 | names helped/harmed bystanders; sorts neighbor benefits vs costs | |
+| `c3.3.D2.Eco.9` | `...d2-eco-9-3-5` | D2.Eco.9.3-5 | economics | k2.D2.Eco.9 | matches bank/credit union/insurer to service; picks institution for need | |
+| `c3.3.D2.Eco.10` | `...d2-eco-10-3-5` | D2.Eco.10.3-5 | economics | aivo:3.bank-savings-grow | explains 5% for saver and borrower; computes one-year interest | |
+| `c3.3.D2.Eco.11` | `...d2-eco-11-3-5` | D2.Eco.11.3-5 | economics | aivo:3.price-up-or-down | matches inflation/deflation/unemployment to plain language; family effect | |
+| `c3.3.D2.Eco.12` | `...d2-eco-12-3-5` | D2.Eco.12.3-5 | economics | k2.D2.Eco.12 | traces taxes → funded service; what unfunded if tax disappears | |
+| `c3.3.D2.Eco.13` | `...d2-eco-13-3-5` | D2.Eco.13.3-5 | economics | k2.D2.Eco.13 | output comparison shovel vs blower; training-only productivity example | |
+| `c3.3.D2.Eco.14` | `...d2-eco-14-3-5` | D2.Eco.14.3-5 | economics | k2.D2.Eco.14 | maps countries behind one product; what each loses if trade stops | |
+| `c3.3.D2.Eco.15` | `...d2-eco-15-3-5` | D2.Eco.15.3-5 | economics | 3.D2.Eco.14 | names gaining group + squeezed group in trade story; one sentence each | |
+| `aivo.social-studies.3.bank-savings-grow` | `aivo...3.bank-savings-grow` | aivo | personal-finance | aivo:2.ten-day-savings-chart | adds simple interest twice, records balance; where extra came from | |
+| `aivo.social-studies.3.first-budget` | `aivo...3.first-budget` | aivo | personal-finance | aivo:1.needs-first-shopping | spend/save/share budget totals allowance; rebalances after surprise | |
+| `aivo.social-studies.3.ways-to-pay` | `aivo...3.ways-to-pay` | aivo | personal-finance | k2.D2.Eco.9 | acts out cash vs card with money source; card is not extra money | |
+| `aivo.social-studies.3.continents-oceans-locate` | `aivo...3.continents-oceans-locate` | aivo | geography-in-social-studies | aivo:2.nested-maps-locate | locates 7 continents + 5 oceans unlabeled; continent+ocean of mystery point | |
+| `aivo.social-studies.3.environment-use-compare` | `aivo...3.environment-use-compare` | aivo | geography-in-social-studies | k2.D2.Geo.9 | compares farming valley vs fishing port; environmental reason for difference | |
+| `aivo.social-studies.3.location-shapes-settlement` | `aivo...3.location-shapes-settlement` | aivo | geography-in-social-studies | k2.D2.Geo.9 | explains growth at river/harbor/crossroads from labeled map; points to feature | |
+| `c3.3.D2.Geo.1` | `...d2-geo-1-3-5` | D2.Geo.1.3-5 | geography-in-social-studies | aivo:2.grid-map-directions | constructs map of unfamiliar place (title/key/compass); graphs place data | |
+| `c3.3.D2.Geo.2.images` | `...d2-geo-2-3-5` | D2.Geo.2.3-5 | geography-in-social-studies | aivo:2.nested-maps-locate | matches satellite/ground images to map locations; location ↔ surroundings | scope-remainder of attested c3.3.D2.Geo.2 |
+| `c3.3.D2.Geo.3` | `...d2-geo-3-3-5` | D2.Geo.3.3-5 | geography-in-social-studies | aivo:2.nested-maps-locate | picks right scale per question; describes feature at two scales | |
+| `c3.3.D2.Geo.4` | `...d2-geo-4-3-5` | D2.Geo.4.3-5 | geography-in-social-studies | k2.D2.Geo.5 | foodways/building traditions shape land; two adaptations to similar environment | |
+| `c3.3.D2.Geo.5` | `...d2-geo-5-3-5` | D2.Geo.5.3-5 | geography-in-social-studies | k2.D2.Geo.10 | environmental + cultural change from dated maps; likely reason with clue | |
+| `c3.3.D2.Geo.6.cultural-reasons` | `...d2-geo-6-3-5` | D2.Geo.6.3-5 | geography-in-social-studies | aivo:3.location-shapes-settlement | cultural pull in settlement story; sorts environmental vs cultural reasons | scope-remainder of attested c3.4.D2.Geo.6 |
+| `c3.3.D2.Geo.7` | `...d2-geo-7-3-5` | D2.Geo.7.3-5 | geography-in-social-studies | k2.D2.Geo.7 | why route follows valley/coast; cultural feature easing movement | |
+| `c3.3.D2.Geo.8` | `...d2-geo-8-3-5` | D2.Geo.8.3-5 | geography-in-social-studies | aivo:3.location-shapes-settlement | predicts settlement from resource map; movement toward a resource | |
+| `c3.3.D2.Geo.9` | `...d2-geo-9-3-5` | D2.Geo.9.3-5 | geography-in-social-studies | k2.D2.Geo.12 | damage + relocation/rebuilding from case; natural vs technological event | |
+| `c3.3.D2.Geo.10` | `...d2-geo-10-3-5` | D2.Geo.10.3-5 | geography-in-social-studies | aivo:3.continents-oceans-locate | explains regional difference via equator/oceans/mountains; matches climate cards | |
+| `c3.3.D2.Geo.11` | `...d2-geo-11-3-5` | D2.Geo.11.3-5 | geography-in-social-studies | 3.D2.Geo.5 | work change tied to environment (logging→tourism); maps old vs new clusters | |
+| `c3.3.D2.Geo.12` | `...d2-geo-12-3-5` | D2.Geo.12.3-5 | geography-in-social-studies | 3.D2.Geo.9 | chains disaster → distant effect; names carrying connection | |
+| `aivo.social-studies.3.cause-effect-chain` | `aivo...3.cause-effect-chain` | aivo | history | k2.D2.His.14 | three-link community-change chain; why middle link belongs | |
+| `aivo.social-studies.3.community-change-timeline` | `aivo...3.community-change-timeline` | aivo | history | aivo:2.three-generation-timeline | places 4 community changes; life before vs after one change | |
+| `aivo.social-studies.3.indigenous-nation-change` | `aivo...3.indigenous-nation-change` | aivo | history | 3.D2.His.2 | nation-specific daily life pre-contact; one change after contact, cited | **sme_accuracy**: region/nation-specific; items must name a real nation accurately, note nations continue today, no generic-"Indians" framing |
+| `c3.3.D2.His.1.parallel-timelines` | `...d2-his-1-3-5` | D2.His.1.3-5 | history | aivo:3.community-change-timeline | two-row timeline same span; same-period vs one-row-only events | scope-remainder (simultaneous developments) |
+| `c3.3.D2.His.2` | `...d2-his-2-3-5` | D2.His.2.3-5 | history | aivo:2.task-across-time | then/now chart for named period; one improvement + one trade-off | |
+| `c3.3.D2.His.3` | `...d2-his-3-3-5` | D2.His.3.3-5 | history | k2.D2.His.3 | questions on pushers/resisters of change; answerable vs needs-more-sources | |
+| `c3.3.D2.His.5` | `...d2-his-5-3-5` | D2.His.5.3-5 | history | k2.D2.His.4 | period beliefs explain reaction; matches statements to period conditions | |
+| `c3.3.D2.His.6` | `...d2-his-6-3-5` | D2.His.6.3-5 | history | k2.D2.His.6 | maker's position ↔ included/omitted details; predicts third observer | |
+| `c3.3.D2.His.9` | `...d2-his-9-3-5` | D2.His.9.3-5 | history | k2.D2.His.9 | source type per question with why; what each type reveals best | |
+| `c3.3.D2.His.10` | `...d2-his-10-3-5` | D2.His.10.3-5 | history | k2.D2.His.10 | only-in-A / only-in-B / in-both facts; which source answers better | |
+| `c3.3.D2.His.11` | `...d2-his-11-3-5` | D2.His.11.3-5 | history | k2.D2.His.11 | infers audience with cited clue; labels purpose for three sources | |
+| `c3.3.D2.His.12` | `...d2-his-12-3-5` | D2.His.12.3-5 | history | k2.D2.His.12 | question two sources answer differently; which extra source settles it | |
+| `c3.3.D2.His.13` | `...d2-his-13-3-5` | D2.His.13.3-5 | history | 3.D2.His.11 | usefulness checklist with verdict; ranks two sources, defends | |
+| `c3.3.D2.His.14` | `...d2-his-14-3-5` | D2.His.14.3-5 | history | k2.D2.His.14, aivo:3.cause-effect-chain | cause-event-effect organizer with source backing; likely vs just-possible | |
+| `c3.3.D2.His.16` | `...d2-his-16-3-5` | D2.His.16.3-5 | history | k2.D2.His.16 | claim + two supporting details; rejects non-supporting detail | |
+| `c3.3.D2.His.17` | `...d2-his-17-3-5` | D2.His.17.3-5 | history | 3.D2.His.9 | one-sentence summary of secondary passage's claim; picks claim sentence | |
+| `c3.3.D1.Q2` | `...d1-2-3-5` | D1.2.3-5 | inquiry-and-sources | k2.D1.Q2 | lists key concepts in question; names multi-reading concept | |
+| `c3.3.D1.Q3` | `...d1-3-3-5` | D1.3.3-5 | inquiry-and-sources | k2.D1.Q3 | concept per supporting question; factual vs interpretive marking | |
+| `c3.3.D1.Q4` | `...d1-4-3-5` | D1.4.3-5 | inquiry-and-sources | k2.D1.Q4 | contribution line per supporting question; names uncovered gap | |
+| `c3.3.D1.Q5` | `...d1-5-3-5` | D1.5.3-5 | inquiry-and-sources | k2.D1.Q5 | two source types per question justified; predicts disagreement point | |
+| `c3.3.D3.Src.2` | `...d3-2-3-5` | D3.2.3-5 | inquiry-and-sources | k2.D3.Src.2 | highlights facts vs opinions across sources; ranks credibility | |
+| `c3.3.D3.Evi.3` | `...d3-3-3-5` | D3.3.3-5 | inquiry-and-sources | 3.D3.Src.2 | 3+ evidence notes from 2+ sources, tagged; crosses out irrelevant note | |
+| `c3.3.D3.Evi.4` | `...d3-4-3-5` | D3.4.3-5 | inquiry-and-sources | 3.D3.Evi.3 | claim citing two notes; revises on conflicting evidence | |
+| `c3.3.D4.Com.1` | `...d4-1-3-5` | D4.1.3-5 | inquiry-and-sources | 3.D3.Evi.4 | claim + 2 reasons tied to named sources; answers challenge via source | |
+| `c3.3.D4.Com.2` | `...d4-2-3-5` | D4.2.3-5 | inquiry-and-sources | k2.D4.Com.2 | ordered explanation with 2+ relevant examples; cuts irrelevant detail | |
+| `c3.3.D4.Com.3` | `...d4-3-3-5` | D4.3.3-5 | inquiry-and-sources | k2.D4.Com.3 | summary for real outside audience; adapts wording/visuals with reason | |
+| `c3.3.D4.Com.4` | `...d4-4-3-5` | D4.4.3-5 | inquiry-and-sources | k2.D4.Com.4 | identifies claim + reasons; one strength + one weakness | |
+| `c3.3.D4.Com.5` | `...d4-5-3-5` | D4.5.3-5 | inquiry-and-sources | k2.D4.Com.5 | marks skipped step/off-topic; suggests one structural fix | |
+| `c3.3.D4.Act.6` | `...d4-6-3-5` | D4.6.3-5 | inquiry-and-sources | k2.D4.Act.6 | local problem via 2+ disciplinary angles; challenge + opportunity | |
+| `c3.3.D4.Act.7` | `...d4-7-3-5` | D4.7.3-5 | inquiry-and-sources | k2.D4.Act.7 | individual + group strategy with predictions; which first and why | |
+| `c3.3.D4.Act.8` | `...d4-8-3-5` | D4.8.3-5 | inquiry-and-sources | k2.D4.Act.8 | named role in decision process; documents steps and follow-through | |
+
+### Open flags for the SME — grade 3
+
+- **graph_local_entry_point** (5 annotated skills above): `validateGraph`
+  rejects cross-graph prerequisites, so grade-3 spine openers in the
+  attested `c3-social-studies-3-8` graph whose true prerequisites are
+  K-2 skills in other graphs carry `entryPoint: true` as a graph-scoped
+  marker.
+- **scope_stretch on `c3.3.D1.Q1` (and the K-2 `c3.k2.D1.Q1`,
+  `c3.k2.D4.Com.1` annotations)**: evidence includes an element of the
+  entry (why the question matters to others / argument-with-reasons)
+  that slightly exceeds the attested description's literal wording. An
+  SME should either ratify this reading or ask for remainder skills.
+- Four **scope-remainder draft skills** (Civ.6, Geo.2, Geo.6, His.1)
+  share their entry with the annotated attested skill; the PR
+  description should surface this judgment per the conventions.
+- `aivo.social-studies.3.indigenous-nation-change` carries the
+  subject's strongest **sme_accuracy** flag (see its row).
+- Economics at the 3-5 band introduces interest, inflation and
+  externalities in plain language; an SME should confirm the
+  simplifications (e.g. interest as "price of borrowing / reward for
+  saving") match district expectations.
