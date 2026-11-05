@@ -1843,5 +1843,544 @@ export const k12w1ScienceK8: SkillGraph = {
         "Constructs an argument, citing that information, that digitized signals encode and transmit information more reliably",
       ],
     },
+
+    // Life science (grade 6 band-start placement)
+    {
+      id: "ngss.MS-LS1-2.g6",
+      title: "Cell parts, cell jobs",
+      description:
+        "I can model a cell and explain how its parts keep the whole cell working.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-2" }],
+      // True disciplinary prerequisite (ngss.MS-LS1-1.g6, all living
+      // things are made of cells) is attested in ngss-science-3-8;
+      // in-graph the skill leans on the system-modeling practice.
+      prerequisites: ["aivo.science.6.model-system-parts"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-2"],
+      evidenceStatements: [
+        "Builds or labels a cell model and states the function of key parts such as the nucleus, membrane, and chloroplasts or mitochondria",
+        "Uses the model to explain how one part's job supports the whole cell's function, such as the membrane controlling what enters and leaves",
+      ],
+    },
+    {
+      id: "ngss.MS-LS1-3.g6",
+      title: "A body of systems",
+      description:
+        "I can argue from evidence that my body works as interacting systems built from groups of cells.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-3" }],
+      prerequisites: ["ngss.MS-LS1-2.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-3"],
+      evidenceStatements: [
+        "Uses evidence, such as heart rate rising during exercise, to argue that two body systems interact",
+        "Traces one function, such as getting oxygen to muscles, across the systems and the cell groups that carry it out",
+      ],
+    },
+    {
+      id: "ngss.MS-LS1-4.g6",
+      title: "Built and behaving to reproduce",
+      description:
+        "I can explain with evidence how animal behaviors and plant structures raise the chance of successful reproduction.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-4" }],
+      prerequisites: ["ngss.4-LS1-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-4"],
+      evidenceStatements: [
+        "Supports an explanation with examples such as courtship displays, bright flowers attracting pollinators, or seed-protecting structures",
+        "Connects each example's behavior or structure to the higher odds of producing offspring, citing the evidence used",
+      ],
+    },
+    {
+      id: "ngss.MS-LS1-5.g6",
+      title: "Genes and environment grow the organism",
+      description:
+        "I can explain with evidence how both inherited factors and living conditions shape how an organism grows.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-5" }],
+      prerequisites: ["ngss.3-LS3-2"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-5"],
+      evidenceStatements: [
+        "Uses cases such as identical plants grown in different light, or size differences between breeds, to separate genetic from environmental influences on growth",
+        "Explains one case where both influences act together, citing the evidence",
+      ],
+    },
+    {
+      id: "ngss.MS-LS1-6.g6",
+      title: "Photosynthesis feeds the world",
+      description:
+        "I can explain with evidence how photosynthesis moves matter and energy into living things.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-6" }],
+      prerequisites: ["ngss.5-LS1-1", "ngss.5-PS3-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-6"],
+      evidenceStatements: [
+        "Constructs an explanation, from investigation results or data, that plants build sugar from carbon dioxide and water using light energy",
+        "Traces matter into the plant and sunlight energy into stored chemical energy on a diagram",
+      ],
+    },
+    {
+      id: "ngss.MS-LS1-7.g6",
+      title: "Food becomes you",
+      description:
+        "I can model how food molecules are rearranged by chemical reactions to build the body or release energy.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-7" }],
+      prerequisites: ["ngss.MS-LS1-6.g6", "ngss.MS-PS1-2.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-7"],
+      evidenceStatements: [
+        "Models food molecules being broken apart and reassembled into new molecules that build body structures",
+        "Uses the model to show the alternative path where reactions release the food's stored energy",
+      ],
+    },
+    {
+      id: "ngss.MS-LS1-8.g6",
+      title: "From senses to memories",
+      description:
+        "I can gather information on how sense receptors send signals the brain uses right away or stores as memories.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS1-8" }],
+      prerequisites: ["ngss.4-LS1-2"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls1-8"],
+      evidenceStatements: [
+        "Summarizes gathered information on the path from a named receptor type to the brain and the immediate or stored response",
+        "Presents one example of an immediate behavioral response and one of a stored memory, citing the sources used",
+      ],
+    },
+    {
+      id: "ngss.MS-LS2-1.g6",
+      title: "Resources rule populations",
+      description:
+        "I can analyze data to show how the resources available shape organisms and their populations.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS2-1" }],
+      prerequisites: ["ngss.3-LS4-3"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls2-1"],
+      evidenceStatements: [
+        "Analyzes population data against resource availability, such as food or water, and describes the relationship",
+        "Predicts from the data what happens to a population when a resource grows scarce or plentiful, citing the values used",
+      ],
+    },
+    {
+      id: "ngss.MS-LS2-2.g6",
+      title: "Predators, partners, and competitors",
+      description:
+        "I can describe the interaction patterns, like predation and mutualism, that repeat across ecosystems.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS2-2" }],
+      prerequisites: ["ngss.MS-LS2-1.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls2-2"],
+      evidenceStatements: [
+        "Classifies described organism interactions as predatory, competitive, or mutually beneficial",
+        "Constructs an explanation that a named interaction pattern appears across different ecosystems, giving two examples",
+      ],
+    },
+    {
+      id: "ngss.MS-LS2-3.g6",
+      title: "Ecosystem matter and energy loops",
+      description:
+        "I can model how matter cycles and energy flows among the living and nonliving parts of an ecosystem.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS2-3" }],
+      prerequisites: ["ngss.5-LS2-1", "ngss.MS-LS1-6.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls2-3"],
+      evidenceStatements: [
+        "Builds an ecosystem model with arrows separating matter cycling from energy flow among producers, consumers, decomposers, and the nonliving environment",
+        "Uses the model to trace a carbon atom or an energy input through the system",
+      ],
+    },
+    {
+      id: "ngss.MS-LS2-5.g6",
+      title: "Keep ecosystems serving",
+      description:
+        "I can evaluate rival plans for protecting biodiversity and the services ecosystems give us.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS2-5" }],
+      // True disciplinary prerequisite (ngss.MS-LS2-4.g7, ecosystem
+      // disruption) is attested in ngss-science-3-8; in-graph the skill
+      // builds on resource-population analysis and the ETS evaluation
+      // process it exercises.
+      prerequisites: ["ngss.MS-LS2-1.g6", "ngss.MS-ETS1-2.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls2-5"],
+      evidenceStatements: [
+        "Evaluates competing design solutions for maintaining biodiversity or an ecosystem service against shared criteria, including social and economic constraints",
+        "Recommends one solution and defends it with the criteria comparison",
+      ],
+    },
+    {
+      id: "ngss.MS-LS3-1.g6",
+      title: "When genes change",
+      description:
+        "I can model why changes to genes can alter proteins and help, harm, or not affect an organism.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS3-1" }],
+      prerequisites: ["ngss.3-LS3-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls3-1"],
+      evidenceStatements: [
+        "Models the chain from gene to protein to trait and shows where a mutation enters it",
+        "Sorts example mutations into harmful, helpful, and neutral effects on structure and function, justifying each placement",
+      ],
+    },
+    {
+      id: "ngss.MS-LS3-2.g6",
+      title: "Why offspring differ — or don't",
+      description:
+        "I can model why asexual reproduction copies genes exactly while sexual reproduction mixes them.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS3-2" }],
+      prerequisites: ["ngss.MS-LS3-1.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls3-2"],
+      evidenceStatements: [
+        "Models asexual reproduction producing offspring with identical genetic information",
+        "Models sexual reproduction combining genetic information from two parents and uses it to explain the resulting variation",
+      ],
+    },
+    {
+      id: "ngss.MS-LS4-1.g6",
+      title: "Life's story in the fossil record",
+      description:
+        "I can analyze fossil-record patterns showing life appearing, changing, and going extinct through Earth's history.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS4-1" }],
+      prerequisites: ["ngss.4-ESS1-1"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls4-1"],
+      evidenceStatements: [
+        "Analyzes a fossil-record data set to order organism groups by when they appear in the rock layers",
+        "Identifies patterns such as extinctions and new body plans appearing, stating the assumption that natural laws stayed constant",
+      ],
+    },
+    {
+      id: "ngss.MS-LS4-2.g6",
+      title: "Family resemblances across species",
+      description:
+        "I can use anatomy comparisons among living things and fossils to infer evolutionary relationships.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS4-2" }],
+      prerequisites: ["ngss.MS-LS4-1.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls4-2"],
+      evidenceStatements: [
+        "Compares corresponding structures, such as forelimb bones across mammals, and records similarities and differences",
+        "Uses the comparisons, including a fossil form, to infer which organisms share closer ancestry",
+      ],
+    },
+    {
+      id: "ngss.MS-LS4-3.g6",
+      title: "Embryos tell a hidden story",
+      description:
+        "I can compare pictured embryos across species to find relationships adult bodies hide.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS4-3" }],
+      prerequisites: ["ngss.MS-LS4-2.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls4-3"],
+      evidenceStatements: [
+        "Compares embryo image series across several species and records which features look alike at early stages",
+        "Uses the pattern of early similarity to infer relatedness not obvious from the adult forms",
+      ],
+    },
+    {
+      id: "ngss.MS-LS4-4.g6",
+      title: "Variation tips the odds",
+      description:
+        "I can explain with evidence how genetic differences give some individuals better odds of surviving and reproducing.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS4-4" }],
+      prerequisites: ["ngss.3-LS4-2"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls4-4"],
+      evidenceStatements: [
+        "Constructs an explanation from a case, such as beak size in a drought, that a genetic variant raised survival or reproduction odds in that environment",
+        "Supports the explanation with the case's data, naming the match between trait and environment",
+      ],
+    },
+    {
+      id: "ngss.MS-LS4-5.g6",
+      title: "Choosing tomorrow's traits",
+      description:
+        "I can research how technologies let people influence which traits organisms inherit.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS4-5" }],
+      prerequisites: ["ngss.MS-LS3-2.g6"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls4-5"],
+      evidenceStatements: [
+        "Gathers and synthesizes information on technologies such as selective breeding or genetic modification",
+        "Reports how a chosen technology changes trait inheritance, plus one benefit and one concern, citing sources",
+      ],
+    },
+    {
+      id: "ngss.MS-LS4-6.g6",
+      title: "Natural selection, by the numbers",
+      description:
+        "I can use math to show how natural selection shifts how common traits are over generations.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-LS4-6" }],
+      prerequisites: ["ngss.MS-LS4-4.g6", "aivo.science.6.compute-from-data"],
+      subDomain: "life-science",
+      universeRefs: ["u.science.ngss.ms-ls4-6"],
+      evidenceStatements: [
+        "Uses counts, percentages, or simple probability across simulated generations to show a trait becoming more or less common",
+        "Explains how the numbers support natural selection acting on the trait in that environment",
+      ],
+    },
+
+    // Earth & space science (grade 6 band-start placement)
+    {
+      id: "ngss.MS-ESS1-2.g6",
+      title: "Gravity builds the solar system's paths",
+      description:
+        "I can model how gravity shapes the motions of planets, moons, and galaxies.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS1-2" }],
+      prerequisites: ["ngss.MS-PS2-4.g6"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess1-2"],
+      evidenceStatements: [
+        "Uses or builds a model showing gravity holding planets in orbits and stars gathered in galaxies",
+        "Uses the model to explain one observed motion, such as moons orbiting planets or the solar system's flattened layout",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS1-3.g6",
+      title: "How big, how far?",
+      description:
+        "I can analyze data to compare the sizes, distances, and other scale properties of solar system objects.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS1-3" }],
+      prerequisites: ["ngss.MS-ESS1-2.g6", "aivo.science.6.compute-from-data"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess1-3"],
+      evidenceStatements: [
+        "Analyzes tables or scale models of planet sizes, distances, and compositions to compare solar-system objects",
+        "Computes or interprets a scale comparison, such as how many Earths would fit across Jupiter or the sun",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS1-4.g6",
+      title: "Deep time in the strata",
+      description:
+        "I can explain how layers of rock organize Earth's 4.6-billion-year history on the geologic time scale.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS1-4" }],
+      prerequisites: ["ngss.4-ESS1-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess1-4"],
+      evidenceStatements: [
+        "Uses rock-strata evidence, such as layer order and the fossils within layers, to place events in relative order",
+        "Explains how the geologic time scale organizes major events, citing the strata evidence used",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS2-1.g6",
+      title: "Earth's recycling machine",
+      description:
+        "I can model how Earth's materials are melted, cooled, squeezed, and moved in cycles driven by flowing energy.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS2-1" }],
+      prerequisites: ["ngss.4-ESS1-1", "aivo.science.6.model-system-parts"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess2-1"],
+      evidenceStatements: [
+        "Builds a rock-cycle or materials-cycle model naming the processes that move matter between forms",
+        "Labels the energy sources, such as Earth's interior heat and the sun, that drive each process in the model",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS2-2.g6",
+      title: "Fast quakes, slow canyons",
+      description:
+        "I can explain with evidence how Earth's surface has been reshaped by processes acting at very different speeds and sizes.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS2-2" }],
+      prerequisites: ["ngss.4-ESS2-2", "ngss.2-ESS1-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess2-2"],
+      evidenceStatements: [
+        "Constructs an explanation pairing surface features with the processes that formed them, from sudden landslides to slow plate motion",
+        "Cites evidence for one fast-process feature and one slow-process feature",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS2-3.g6",
+      title: "The case for moving plates",
+      description:
+        "I can use fossil, rock, and seafloor patterns as evidence that Earth's plates have moved.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS2-3" }],
+      prerequisites: ["ngss.MS-ESS2-2.g6"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess2-3"],
+      evidenceStatements: [
+        "Analyzes matching fossils and rock formations across continents, continent shapes, and seafloor age patterns",
+        "Uses at least two of the data sets to support the claim that the plates have moved over time",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS2-4.g6",
+      title: "Water's endless journey",
+      description:
+        "I can model how the sun's energy and gravity drive water through Earth's systems.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS2-4" }],
+      prerequisites: ["ngss.5-ESS2-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess2-4"],
+      evidenceStatements: [
+        "Builds a water-cycle model where sunlight drives evaporation and transpiration and gravity returns water as precipitation and flow",
+        "Traces one water parcel through at least four parts of the cycle, naming the energy or force moving it at each step",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS2-5.g6",
+      title: "When air masses collide",
+      description:
+        "I can collect data showing how moving and meeting air masses change the weather.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS2-5" }],
+      prerequisites: ["ngss.3-ESS2-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess2-5"],
+      evidenceStatements: [
+        "Collects or analyzes weather-map and station data tracking an air mass or front as it moves",
+        "Uses the data to connect the air-mass interaction to the observed weather change, such as a temperature drop or a storm line",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS2-6.g6",
+      title: "Why climates sit where they do",
+      description:
+        "I can model how uneven heating and Earth's rotation move air and ocean water to set regional climates.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS2-6" }],
+      prerequisites: ["ngss.MS-ESS2-5.g6", "ngss.3-ESS2-2"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess2-6"],
+      evidenceStatements: [
+        "Uses or builds a circulation model showing warm air and water moving from the equator and Earth's rotation bending the flows",
+        "Uses the model to explain one regional climate, such as a mild coastal region warmed by an ocean current",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS3-1.g6",
+      title: "Why resources are where they are",
+      description:
+        "I can explain with evidence why minerals, energy sources, and groundwater are spread unevenly over Earth.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS3-1" }],
+      prerequisites: ["ngss.MS-ESS2-1.g6", "ngss.4-ESS3-1"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess3-1"],
+      evidenceStatements: [
+        "Constructs an explanation linking a resource's locations to the past or present geoscience process that concentrated it",
+        "Supports the explanation with map or data evidence for at least one mineral, energy, or groundwater example",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS3-2.g6",
+      title: "Reading disaster's warning signs",
+      description:
+        "I can analyze hazard data to forecast future events and inform technology that reduces their damage.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS3-2" }],
+      prerequisites: ["ngss.4-ESS3-2"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess3-2"],
+      evidenceStatements: [
+        "Analyzes records of a natural hazard, such as earthquake or flood history, to describe where and how often events recur",
+        "Uses the pattern to justify a forecast and name one mitigation technology the data supports",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS3-3.g6",
+      title: "Design a lighter footprint",
+      description:
+        "I can design a method for monitoring and reducing one human impact on the environment.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS3-3" }],
+      prerequisites: ["ngss.5-ESS3-1", "ngss.MS-ETS1-1.g6"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess3-3"],
+      evidenceStatements: [
+        "Designs a monitoring-plus-mitigation method for one impact, such as litter, runoff, or energy waste, with measurable indicators",
+        "Applies scientific principles to justify why the method should reduce the impact",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS3-4.g6",
+      title: "More people, more pressure",
+      description:
+        "I can argue from evidence how population growth and per-person consumption strain Earth's systems.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS3-4" }],
+      prerequisites: ["ngss.5-ESS3-1", "aivo.science.6.sort-evidence-from-opinion"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess3-4"],
+      evidenceStatements: [
+        "Constructs an argument linking data on population or per-capita consumption to impacts on a named Earth system",
+        "Addresses one counterclaim, such as efficiency gains, using the evidence gathered",
+      ],
+    },
+    {
+      id: "ngss.MS-ESS3-5.g6",
+      title: "Question the warming data",
+      description:
+        "I can ask sharp questions about the evidence for what has raised global temperatures over the last century.",
+      subject: "science",
+      gradeBand: "6",
+      frameworkRefs: [{ framework: "NGSS", code: "MS-ESS3-5" }],
+      prerequisites: ["ngss.MS-ESS2-6.g6", "aivo.science.6.refine-to-measurable"],
+      subDomain: "earth-space-science",
+      universeRefs: ["u.science.ngss.ms-ess3-5"],
+      evidenceStatements: [
+        "Asks questions that identify which factors, human activities and natural processes alike, the temperature-rise evidence can distinguish",
+        "Matches each question to the data set, such as atmospheric carbon dioxide records or solar output measurements, that could answer it",
+      ],
+    },
   ],
 };

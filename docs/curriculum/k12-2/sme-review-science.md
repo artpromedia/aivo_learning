@@ -302,3 +302,63 @@ stem_engineering skills).
   description says "relationships ... to mass and speed" without the
   square; the proportional phrasing stays within graph-reading scope.
   SME to confirm (sme_accuracy).
+
+## Grade 6 — part 2: life science, earth & space science
+
+Scope: the remaining 33 grade-6 entries (19 life-science, 14
+earth-space-science), all new draft skills in `k12w1-science-k-8`, all
+gradeBand 6, **all flagged `band_scope_sequence_pending`** (MS
+band-start placement).
+
+### New draft skills — expansion graph `k12w1-science-k-8` (all gradeBand 6, all band_scope_sequence_pending)
+
+| skill id | universe entries | code | subDomain | prerequisites | evidence (abbrev.) | extra flags/notes |
+|---|---|---|---|---|---|---|
+| `ngss.MS-LS1-2.g6` | `u.science.ngss.ms-ls1-2` | MS-LS1-2 | life-science | 6.model-system-parts | labeled cell model with part functions; one part's job → whole-cell function | true prereq `ngss.MS-LS1-1.g6` attested |
+| `ngss.MS-LS1-3.g6` | `u.science.ngss.ms-ls1-3` | MS-LS1-3 | life-science | MS-LS1-2.g6 | exercise heart-rate evidence of interacting systems; traces one function across systems | |
+| `ngss.MS-LS1-4.g6` | `u.science.ngss.ms-ls1-4` | MS-LS1-4 | life-science | 4-LS1-1 | courtship/flower/seed-structure examples; each linked to offspring odds | |
+| `ngss.MS-LS1-5.g6` | `u.science.ngss.ms-ls1-5` | MS-LS1-5 | life-science | 3-LS3-2 | separates genetic vs environmental growth influences; one both-at-once case | |
+| `ngss.MS-LS1-6.g6` | `u.science.ngss.ms-ls1-6` | MS-LS1-6 | life-science | 5-LS1-1, 5-PS3-1 | CO2+water+light → sugar explanation from data; matter/energy traced on diagram | |
+| `ngss.MS-LS1-7.g6` | `u.science.ngss.ms-ls1-7` | MS-LS1-7 | life-science | MS-LS1-6.g6, MS-PS1-2.g6 | food molecules rearranged to build body; alternative energy-release path | |
+| `ngss.MS-LS1-8.g6` | `u.science.ngss.ms-ls1-8` | MS-LS1-8 | life-science | 4-LS1-2 | receptor→brain→response/memory path from sources; immediate vs stored examples | |
+| `ngss.MS-LS2-1.g6` | `u.science.ngss.ms-ls2-1` | MS-LS2-1 | life-science | 3-LS4-3 | population vs resource data relationship; cited prediction under scarcity | |
+| `ngss.MS-LS2-2.g6` | `u.science.ngss.ms-ls2-2` | MS-LS2-2 | life-science | MS-LS2-1.g6 | classifies predation/competition/mutualism; pattern across ecosystems with two examples | |
+| `ngss.MS-LS2-3.g6` | `u.science.ngss.ms-ls2-3` | MS-LS2-3 | life-science | 5-LS2-1, MS-LS1-6.g6 | model separating matter cycling from energy flow; traces carbon or energy through | |
+| `ngss.MS-LS2-5.g6` | `u.science.ngss.ms-ls2-5` | MS-LS2-5 | life-science | MS-LS2-1.g6, MS-ETS1-2.g6 | biodiversity-solution evaluation incl. social/economic criteria; defended recommendation | true prereq `ngss.MS-LS2-4.g7` attested |
+| `ngss.MS-LS3-1.g6` | `u.science.ngss.ms-ls3-1` | MS-LS3-1 | life-science | 3-LS3-1 | gene→protein→trait model with mutation entry point; harmful/helpful/neutral sort | |
+| `ngss.MS-LS3-2.g6` | `u.science.ngss.ms-ls3-2` | MS-LS3-2 | life-science | MS-LS3-1.g6 | identical-genes asexual model; two-parent mixing model explains variation | |
+| `ngss.MS-LS4-1.g6` | `u.science.ngss.ms-ls4-1` | MS-LS4-1 | life-science | 4-ESS1-1 | orders organism groups by fossil appearance; extinction/new-form patterns + uniformity assumption | |
+| `ngss.MS-LS4-2.g6` | `u.science.ngss.ms-ls4-2` | MS-LS4-2 | life-science | MS-LS4-1.g6 | corresponding-structure comparisons incl. fossil; closer-ancestry inference | |
+| `ngss.MS-LS4-3.g6` | `u.science.ngss.ms-ls4-3` | MS-LS4-3 | life-science | MS-LS4-2.g6 | early-stage embryo similarities recorded; relatedness inference | |
+| `ngss.MS-LS4-4.g6` | `u.science.ngss.ms-ls4-4` | MS-LS4-4 | life-science | 3-LS4-2 | case-based explanation of variant raising odds; trait-environment match named | |
+| `ngss.MS-LS4-5.g6` | `u.science.ngss.ms-ls4-5` | MS-LS4-5 | life-science | MS-LS3-2.g6 | selective breeding / genetic modification synthesis; benefit + concern cited | |
+| `ngss.MS-LS4-6.g6` | `u.science.ngss.ms-ls4-6` | MS-LS4-6 | life-science | MS-LS4-4.g6, 6.compute-from-data | trait frequency math across generations; numbers tied to selection | |
+| `ngss.MS-ESS1-2.g6` | `u.science.ngss.ms-ess1-2` | MS-ESS1-2 | earth-space-science | MS-PS2-4.g6 | gravity-holds-orbits model; explains one observed motion | |
+| `ngss.MS-ESS1-3.g6` | `u.science.ngss.ms-ess1-3` | MS-ESS1-3 | earth-space-science | MS-ESS1-2.g6, 6.compute-from-data | scale-property comparison from tables/models; computed scale comparison | |
+| `ngss.MS-ESS1-4.g6` | `u.science.ngss.ms-ess1-4` | MS-ESS1-4 | earth-space-science | 4-ESS1-1 | relative ordering from strata+fossils; geologic time scale explained with evidence | |
+| `ngss.MS-ESS2-1.g6` | `u.science.ngss.ms-ess2-1` | MS-ESS2-1 | earth-space-science | 4-ESS1-1, 6.model-system-parts | materials-cycle model with named processes; energy sources labeled | |
+| `ngss.MS-ESS2-2.g6` | `u.science.ngss.ms-ess2-2` | MS-ESS2-2 | earth-space-science | 4-ESS2-2, 2-ESS1-1 | features paired to forming processes across time/space scales; fast + slow evidence | |
+| `ngss.MS-ESS2-3.g6` | `u.science.ngss.ms-ess2-3` | MS-ESS2-3 | earth-space-science | MS-ESS2-2.g6 | fossil/rock/continent-shape/seafloor data; 2+ data sets support plate motion | |
+| `ngss.MS-ESS2-4.g6` | `u.science.ngss.ms-ess2-4` | MS-ESS2-4 | earth-space-science | 5-ESS2-1 | sun+gravity water-cycle model; parcel traced through 4+ steps | |
+| `ngss.MS-ESS2-5.g6` | `u.science.ngss.ms-ess2-5` | MS-ESS2-5 | earth-space-science | 3-ESS2-1 | tracks air mass/front in map+station data; interaction tied to weather change | |
+| `ngss.MS-ESS2-6.g6` | `u.science.ngss.ms-ess2-6` | MS-ESS2-6 | earth-space-science | MS-ESS2-5.g6, 3-ESS2-2 | uneven-heating + rotation circulation model; explains one regional climate | |
+| `ngss.MS-ESS3-1.g6` | `u.science.ngss.ms-ess3-1` | MS-ESS3-1 | earth-space-science | MS-ESS2-1.g6, 4-ESS3-1 | resource locations ← concentrating geoscience process; map/data evidence | |
+| `ngss.MS-ESS3-2.g6` | `u.science.ngss.ms-ess3-2` | MS-ESS3-2 | earth-space-science | 4-ESS3-2 | hazard recurrence analysis; forecast + mitigation technology justified | |
+| `ngss.MS-ESS3-3.g6` | `u.science.ngss.ms-ess3-3` | MS-ESS3-3 | earth-space-science | 5-ESS3-1, MS-ETS1-1.g6 | monitoring+mitigation method with measurable indicators; principle-based justification | |
+| `ngss.MS-ESS3-4.g6` | `u.science.ngss.ms-ess3-4` | MS-ESS3-4 | earth-space-science | 5-ESS3-1, 6.sort-evidence-from-opinion | population/consumption data → Earth-system impact argument; answers a counterclaim | |
+| `ngss.MS-ESS3-5.g6` | `u.science.ngss.ms-ess3-5` | MS-ESS3-5 | earth-space-science | MS-ESS2-6.g6, 6.refine-to-measurable | questions distinguishing warming factors; each matched to the data set answering it | |
+
+### Open flags for the SME (grade 6, part 2)
+
+- `ngss.MS-LS4-3.g6` uses "pictured embryos" (the PE's own framing of
+  comparing embryological development in diagrams); evidence avoids
+  the discredited strong recapitulation claim and sticks to observed
+  early-stage similarity (sme_accuracy).
+- `ngss.MS-ESS3-5.g6` keeps the factor question open-ended (human
+  activities and natural processes both named as candidates the data
+  can distinguish), per the PE's "clarify evidence of the factors";
+  SME to confirm the framing is acceptable where districts expect the
+  attribution conclusion stated outright (sme_accuracy).
+- `ngss.MS-LS3-1.g6` compresses gene→protein→trait to a model without
+  transcription/translation detail, consistent with the MS assessment
+  boundary (no biochemical mechanism); SME to confirm.
