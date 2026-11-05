@@ -59,9 +59,14 @@ export const ccssWritingK8: SkillGraph = {
       prerequisites: [],
       subDomain: "narrative",
       universeRefs: ["u.writing.ccss.w-k-3"],
+      // K12-2 adversarial-review fix: the attested description has no
+      // reaction component, so W.K.3's provide-a-reaction clause moved to
+      // the scope remainder ccss-writing.K.W.3.reaction in
+      // k12w1-writing-k-8 (both list the entry; scope_conflict in the SME
+      // sheet).
       evidenceStatements: [
         "Narrates a real event by drawing, dictating, writing, or sequencing picture cards in the order it happened",
-        "Adds a reaction to what happened, by telling, selecting a feeling word, or drawing",
+        "Tells, signs, or shows which part of their piece happened first and which came after",
       ],
       // K12-2 annotation: deliberate progression start for the narrative
       // strand.
@@ -99,9 +104,14 @@ export const ccssWritingK8: SkillGraph = {
       prerequisites: ["ccss-writing.K.W.1"],
       subDomain: "revision",
       universeRefs: ["u.writing.ccss.w-1-5"],
+      // K12-2 adversarial-review fix: the attested description is
+      // feedback-response only, so W.1.5's focus-on-a-topic clause moved
+      // to the scope remainder ccss-writing.1.W.5.topic-focus in
+      // k12w1-writing-k-8 (both list the entry; scope_conflict in the SME
+      // sheet).
       evidenceStatements: [
         "After hearing a peer's or adult's question or suggestion, adds a detail or word that strengthens the draft",
-        "Keeps the piece focused on its topic, revising a part that wanders, with support",
+        "Shows or tells which suggestion they acted on and where the piece changed",
       ],
     },
 
@@ -117,9 +127,15 @@ export const ccssWritingK8: SkillGraph = {
       prerequisites: ["ccss-writing.1.W.2"],
       subDomain: "opinion-argument",
       universeRefs: ["u.writing.ccss.w-2-1"],
+      // K12-2 adversarial-review fix: the attested description promises
+      // only an opinion piece that uses linking words, so W.2.1's
+      // supply-reasons and concluding-statement clauses moved to the
+      // scope remainder ccss-writing.2.W.1.reasons-closure in
+      // k12w1-writing-k-8 (both list the entry; scope_conflict in the SME
+      // sheet).
       evidenceStatements: [
-        "Writes, types, or dictates an opinion piece that names its topic or book, states an opinion, and gives supporting reasons",
-        "Joins the opinion and reasons with linking words such as because and also, and ends with a concluding sentence",
+        "Writes, types, or dictates an opinion piece that names its topic or book and states an opinion about it",
+        "Joins the opinion and the ideas around it with linking words such as because and also",
       ],
     },
     {
@@ -204,14 +220,19 @@ export const ccssWritingK8: SkillGraph = {
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.W.1" }],
       prerequisites: ["ccss-writing.2.W.1"],
       subDomain: "opinion-argument",
-      // Parent extension: the attested description ("groups my reasons
-      // logically and supports them with facts") honestly covers the
-      // umbrella plus letters a (logically grouped structure) and b
-      // (reasons backed by facts, in order); letters c and d are K12-2
-      // draft skills in k12w1-writing-k-8.
-      universeRefs: ["u.writing.ccss.w-5-1", "u.writing.ccss.w-5-1a", "u.writing.ccss.w-5-1b"],
+      // Parent extension, narrowed by the K12-2 adversarial review: the
+      // attested description ("groups my reasons logically and supports
+      // them with facts") honestly covers only letter a's STRUCTURE
+      // clause and letter b (reasons backed by facts, in order). W.5.1a's
+      // introduce-the-topic/state-an-opinion clause moved to the scope
+      // remainder ccss-writing.5.W.1.intro-stance in k12w1-writing-k-8
+      // (both list w-5-1a; scope_conflict in the SME sheet), and the
+      // w-5-1 umbrella is carried by the whole-piece integration skill
+      // ccss-writing.5.W.1.whole-piece there, not by this skill. Letters
+      // c and d are K12-2 draft skills in k12w1-writing-k-8.
+      universeRefs: ["u.writing.ccss.w-5-1a", "u.writing.ccss.w-5-1b"],
       evidenceStatements: [
-        "Introduces a topic or text, states an opinion, and organizes the reasons into logical groups",
+        "Groups the reasons of an opinion piece into logical clusters, keeping related reasons together",
         "Orders the reasons deliberately and backs each with facts and details",
       ],
     },
@@ -248,8 +269,11 @@ export const ccssWritingK8: SkillGraph = {
       prerequisites: [],
       subDomain: "research",
       universeRefs: ["u.writing.ccss.w-6-9"],
+      // K12-2 adversarial-review fix: first evidence statement rewritten
+      // as an item-level behavior (was the W.6.9 standard text with
+      // "written" inserted, same defect as the grade-7/8 W.9 umbrellas).
       evidenceStatements: [
-        "Draws evidence from literary or informational texts to support written analysis, reflection, or research",
+        "Backs a point in their own written analysis with a passage chosen from a story or an article, naming where it came from",
         "Ties each piece of cited evidence to the specific idea it supports",
       ],
       // K12-2 annotation: graph-local entry point — its true
@@ -294,8 +318,10 @@ export const ccssWritingK8: SkillGraph = {
       prerequisites: ["ccss-writing.3.W.4"],
       subDomain: "revision",
       universeRefs: ["u.writing.ccss.w-8-4"],
+      // K12-2 adversarial-review fix: first evidence statement rewritten
+      // as an item-level behavior (was the W.8.4 standard text verbatim).
       evidenceStatements: [
-        "Produces clear, coherent writing in which the development, organization, and style are appropriate to task, purpose, and audience",
+        "Given two assignments with different purposes and audiences, drafts each so a peer can tell from the writing alone which assignment it answers",
         "Matches structure and register choices to the assignment across different genres",
       ],
     },

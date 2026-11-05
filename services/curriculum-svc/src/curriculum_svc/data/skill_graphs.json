@@ -30498,7 +30498,7 @@
       "source": "CCSS.Math.Content.K.OA.A.5"
     },
     {
-      "id": "ccss.writing.1.l.1",
+      "id": "ccss.writing.1.l.1.word-forms",
       "subject": "writing",
       "gradeBand": "1",
       "normalizedGradeBands": [
@@ -30511,7 +30511,7 @@
         "ccss.writing.1.l.1e",
         "ccss.writing.1.l.1j"
       ],
-      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.1)"
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.1.word-forms)"
     },
     {
       "id": "ccss.writing.1.l.1a",
@@ -30793,6 +30793,20 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.1.W.5)"
     },
     {
+      "id": "ccss.writing.1.w.5.topic-focus",
+      "subject": "writing",
+      "gradeBand": "1",
+      "normalizedGradeBands": [
+        "1"
+      ],
+      "label": "Keep your piece about one topic",
+      "summary": "I can check that every part of my piece stays about my one topic.",
+      "prerequisites": [
+        "ccss.writing.k.w.5"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.W.5.topic-focus)"
+    },
+    {
       "id": "ccss.writing.1.w.6",
       "subject": "writing",
       "gradeBand": "1",
@@ -30889,6 +30903,7 @@
       "prerequisites": [
         "ccss.writing.2.l.1b",
         "ccss.writing.2.l.1d",
+        "ccss.writing.2.l.1e",
         "ccss.writing.2.l.1f"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.2.L.1)"
@@ -31107,6 +31122,20 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.2.W.1)"
     },
     {
+      "id": "ccss.writing.2.w.1.reasons-closure",
+      "subject": "writing",
+      "gradeBand": "2",
+      "normalizedGradeBands": [
+        "2"
+      ],
+      "label": "Back your opinion and land the ending",
+      "summary": "I can add reasons that tell why I think what I think, and finish my piece with an ending.",
+      "prerequisites": [
+        "ccss.writing.1.w.1"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.2.W.1.reasons-closure)"
+    },
+    {
       "id": "ccss.writing.2.w.2",
       "subject": "writing",
       "gradeBand": "2",
@@ -31200,6 +31229,8 @@
       "label": "Carry your grammar into every sentence kind",
       "summary": "I can keep agreement, tenses, and word forms correct across simple, compound, and complex sentences.",
       "prerequisites": [
+        "ccss.writing.3.l.1d",
+        "ccss.writing.3.l.1e",
         "ccss.writing.3.l.1f",
         "ccss.writing.3.l.1i"
       ],
@@ -31347,6 +31378,7 @@
       "prerequisites": [
         "ccss.writing.3.l.2a",
         "ccss.writing.3.l.2c",
+        "ccss.writing.3.l.2d",
         "ccss.writing.3.l.2e"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.3.L.2)"
@@ -31561,7 +31593,7 @@
         "3"
       ],
       "label": "Link opinion and reasons with signal words",
-      "summary": "I can connect my opinion to my reasons with words like because, since, and for example.",
+      "summary": "When I give a reason, I can put a signal word in front of it so readers see how it backs my opinion.",
       "prerequisites": [
         "ccss.writing.3.w.1b"
       ],
@@ -31589,7 +31621,7 @@
         "3"
       ],
       "label": "Examine a topic and teach it clearly",
-      "summary": "I can study a topic and write a whole piece that shares its ideas and information clearly.",
+      "summary": "I can turn what I learned about a topic into a start-to-finish piece that teaches it to someone else.",
       "prerequisites": [
         "ccss.writing.3.w.2a",
         "ccss.writing.3.w.2b",
@@ -31809,7 +31841,9 @@
       "label": "Write with grade-four grammar working together",
       "summary": "I can use progressive tenses, helper verbs, and full sentences correctly in one piece of writing.",
       "prerequisites": [
+        "ccss.writing.4.l.1a",
         "ccss.writing.4.l.1b",
+        "ccss.writing.4.l.1c",
         "ccss.writing.4.l.1f"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.4.L.1)"
@@ -32113,7 +32147,7 @@
         "4"
       ],
       "label": "Bridge ideas with richer connectors",
-      "summary": "I can link my opinion and reasons with phrases like for instance, in order to, and in addition.",
+      "summary": "I can move past plain 'because', choosing a bridging phrase that fits the job each reason does in my piece.",
       "prerequisites": [
         "ccss.writing.3.w.1c"
       ],
@@ -32148,6 +32182,23 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.4.W.2)"
     },
     {
+      "id": "ccss.writing.4.w.2.whole-piece",
+      "subject": "writing",
+      "gradeBand": "4",
+      "normalizedGradeBands": [
+        "4"
+      ],
+      "label": "Assemble a complete grade-four article",
+      "summary": "I can bring my sections, support, links, and subject words together into one article that teaches my topic.",
+      "prerequisites": [
+        "ccss.writing.4.w.2a",
+        "ccss.writing.4.w.2b",
+        "ccss.writing.4.w.2c",
+        "ccss.writing.4.w.2d"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.4.W.2.whole-piece)"
+    },
+    {
       "id": "ccss.writing.4.w.2a",
       "subject": "writing",
       "gradeBand": "4",
@@ -32169,7 +32220,7 @@
         "4"
       ],
       "label": "Develop your topic from every angle",
-      "summary": "I can flesh out a topic with facts, definitions, concrete details, quotations, and examples.",
+      "summary": "I can grow each paragraph by mixing different kinds of support, from a quoted line to a defined term.",
       "prerequisites": [
         "ccss.writing.3.w.2b"
       ],
@@ -32183,7 +32234,7 @@
         "4"
       ],
       "label": "Link facts so the thread shows",
-      "summary": "I can connect the ideas in my explanation with words and phrases like another, for example, and because.",
+      "summary": "I can slip joining words between my facts so one idea hands the reader on to the next.",
       "prerequisites": [
         "ccss.writing.3.w.2c"
       ],
@@ -32197,7 +32248,7 @@
         "4"
       ],
       "label": "Teach with the subject's own words",
-      "summary": "I can use precise wording and the vocabulary of the subject when I explain a topic.",
+      "summary": "I can trade everyday words for the exact terms people who study my topic would pick.",
       "prerequisites": [
         "ccss.writing.3.l.3a"
       ],
@@ -32501,8 +32552,10 @@
       "label": "Punctuate like a grade-five editor",
       "summary": "I can carry series commas, opener commas, aside commas, and title marks through a full piece.",
       "prerequisites": [
+        "ccss.writing.5.l.2a",
         "ccss.writing.5.l.2b",
         "ccss.writing.5.l.2c",
+        "ccss.writing.5.l.2d",
         "ccss.writing.5.l.2e"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.5.L.2)"
@@ -32633,6 +32686,36 @@
         "ccss.writing.2.w.1"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.5.W.1)"
+    },
+    {
+      "id": "ccss.writing.5.w.1.intro-stance",
+      "subject": "writing",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Open with your topic and your stand",
+      "summary": "I can open my opinion piece by naming my topic and telling readers exactly where I stand.",
+      "prerequisites": [
+        "ccss.writing.4.w.1a"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.5.W.1.intro-stance)"
+    },
+    {
+      "id": "ccss.writing.5.w.1.whole-piece",
+      "subject": "writing",
+      "gradeBand": "5",
+      "normalizedGradeBands": [
+        "5"
+      ],
+      "label": "Build a grade-five opinion piece end to end",
+      "summary": "I can carry one point of view from my opening stand through my grouped reasons to a closing that seals it.",
+      "prerequisites": [
+        "ccss.writing.5.w.1.intro-stance",
+        "ccss.writing.5.w.1c",
+        "ccss.writing.5.w.1d"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.5.W.1.whole-piece)"
     },
     {
       "id": "ccss.writing.5.w.10",
@@ -33260,6 +33343,24 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.6.W.2)"
     },
     {
+      "id": "ccss.writing.6.w.2.whole-piece",
+      "subject": "writing",
+      "gradeBand": "6",
+      "normalizedGradeBands": [
+        "6"
+      ],
+      "label": "Deliver a grade-six explanation whole",
+      "summary": "I can run one organizing strategy, clear transitions, exact terms, and a formal voice through a single finished explanation.",
+      "prerequisites": [
+        "ccss.writing.6.w.2a",
+        "ccss.writing.6.w.2c",
+        "ccss.writing.6.w.2d",
+        "ccss.writing.6.w.2e",
+        "ccss.writing.6.w.2f"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.6.W.2.whole-piece)"
+    },
+    {
       "id": "ccss.writing.6.w.2a",
       "subject": "writing",
       "gradeBand": "6",
@@ -33453,7 +33554,7 @@
         "6"
       ],
       "label": "Publish three keyboard-fluent pages",
-      "summary": "I can use technology to produce, publish, and collaborate on writing, typing three or more pages in a sitting.",
+      "summary": "I can draft long pieces straight at the keyboard, put them online, and build on my teammates' changes.",
       "prerequisites": [
         "ccss.writing.5.w.6"
       ],
@@ -33668,6 +33769,23 @@
         "ccss.writing.5.w.1"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.7.W.1)"
+    },
+    {
+      "id": "ccss.writing.7.w.1.whole-piece",
+      "subject": "writing",
+      "gradeBand": "7",
+      "normalizedGradeBands": [
+        "7"
+      ],
+      "label": "Carry a whole argument from claim to close",
+      "summary": "I can join sourced reasoning, cohesion, formality, and a supporting close into one finished argument.",
+      "prerequisites": [
+        "ccss.writing.7.w.1b",
+        "ccss.writing.7.w.1c",
+        "ccss.writing.7.w.1d",
+        "ccss.writing.7.w.1e"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.1.whole-piece)"
     },
     {
       "id": "ccss.writing.7.w.10",
@@ -33912,7 +34030,7 @@
         "7"
       ],
       "label": "Write action a reader can feel",
-      "summary": "I can capture action and experience with precise words, relevant details, and sensory language.",
+      "summary": "I can write a scene so the reader sees the movement and feels what it was like to be there.",
       "prerequisites": [
         "ccss.writing.6.w.3d"
       ],
@@ -33940,7 +34058,7 @@
         "7"
       ],
       "label": "Deliver reader-ready work on any task",
-      "summary": "I can produce writing whose development, organization, and style fit whatever task, purpose, and audience I am given.",
+      "summary": "I can reshape the same ideas for different assignments, changing how much I say, in what order, and in what voice.",
       "prerequisites": [
         "ccss.writing.6.w.4"
       ],
@@ -34450,7 +34568,7 @@
         "8"
       ],
       "label": "Add reflection to your narrative toolkit",
-      "summary": "I can develop events and characters with dialogue, pacing, description, and moments of reflection.",
+      "summary": "I can let my characters talk, act, and then pause to think, so each scene deepens the story.",
       "prerequisites": [
         "ccss.writing.7.w.3b"
       ],
@@ -34635,6 +34753,8 @@
       "prerequisites": [
         "ccss.writing.k.l.1a",
         "ccss.writing.k.l.1c",
+        "ccss.writing.k.l.1d",
+        "ccss.writing.k.l.1e",
         "ccss.writing.k.l.1f"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.K.L.1)"
@@ -34828,6 +34948,18 @@
       "summary": "I can draw or write about something that happened to me, in the order it happened.",
       "prerequisites": [],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.K.W.3)"
+    },
+    {
+      "id": "ccss.writing.k.w.3.reaction",
+      "subject": "writing",
+      "gradeBand": "K",
+      "normalizedGradeBands": [
+        "K"
+      ],
+      "label": "Add your reaction to a story",
+      "summary": "I can show how I felt about the thing that happened in my story.",
+      "prerequisites": [],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.K.W.3.reaction)"
     },
     {
       "id": "ccss.writing.k.w.5",
@@ -42122,7 +42254,7 @@
         "aivo.writing.k.print-first-name",
         "aivo.writing.k.three-finger-grip",
         "aivo.writing.k.type-own-name",
-        "ccss.writing.1.l.1",
+        "ccss.writing.1.l.1.word-forms",
         "ccss.writing.1.l.1a",
         "ccss.writing.1.l.1b",
         "ccss.writing.1.l.1c",
@@ -42143,6 +42275,7 @@
         "ccss.writing.1.w.2",
         "ccss.writing.1.w.3",
         "ccss.writing.1.w.5",
+        "ccss.writing.1.w.5.topic-focus",
         "ccss.writing.1.w.6",
         "ccss.writing.1.w.7",
         "ccss.writing.1.w.8",
@@ -42165,6 +42298,7 @@
         "ccss.writing.2.l.3",
         "ccss.writing.2.l.3a",
         "ccss.writing.2.w.1",
+        "ccss.writing.2.w.1.reasons-closure",
         "ccss.writing.2.w.2",
         "ccss.writing.2.w.3",
         "ccss.writing.2.w.5",
@@ -42237,6 +42371,7 @@
         "ccss.writing.4.w.1c",
         "ccss.writing.4.w.1d",
         "ccss.writing.4.w.2",
+        "ccss.writing.4.w.2.whole-piece",
         "ccss.writing.4.w.2a",
         "ccss.writing.4.w.2b",
         "ccss.writing.4.w.2c",
@@ -42271,6 +42406,8 @@
         "ccss.writing.5.l.3a",
         "ccss.writing.5.l.3b",
         "ccss.writing.5.w.1",
+        "ccss.writing.5.w.1.intro-stance",
+        "ccss.writing.5.w.1.whole-piece",
         "ccss.writing.5.w.10",
         "ccss.writing.5.w.1c",
         "ccss.writing.5.w.1d",
@@ -42314,6 +42451,7 @@
         "ccss.writing.6.w.1d",
         "ccss.writing.6.w.1e",
         "ccss.writing.6.w.2",
+        "ccss.writing.6.w.2.whole-piece",
         "ccss.writing.6.w.2a",
         "ccss.writing.6.w.2c",
         "ccss.writing.6.w.2d",
@@ -42343,6 +42481,7 @@
         "ccss.writing.7.l.3",
         "ccss.writing.7.l.3a",
         "ccss.writing.7.w.1",
+        "ccss.writing.7.w.1.whole-piece",
         "ccss.writing.7.w.10",
         "ccss.writing.7.w.1b",
         "ccss.writing.7.w.1c",
@@ -42424,6 +42563,7 @@
         "ccss.writing.k.w.1",
         "ccss.writing.k.w.2",
         "ccss.writing.k.w.3",
+        "ccss.writing.k.w.3.reaction",
         "ccss.writing.k.w.5",
         "ccss.writing.k.w.6",
         "ccss.writing.k.w.7",
@@ -47258,5 +47398,5 @@
       "frameworkCode": "US-CCSS"
     }
   ],
-  "curriculumVersion": "cv-885dd3432889a2c4"
+  "curriculumVersion": "cv-0466f38f4a37be67"
 }

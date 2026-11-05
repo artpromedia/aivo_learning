@@ -1,7 +1,7 @@
 {
   "generator": "services/curriculum-svc/scripts/build_coverage_matrix.py",
   "generatedFrom": {
-    "curriculumVersion": "cv-885dd3432889a2c4",
+    "curriculumVersion": "cv-0466f38f4a37be67",
     "graphVersion": "cag-f75e67554498d8f4",
     "snapshot": "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json",
     "authorityGraph": "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
@@ -42,7 +42,7 @@
       "ZA"
     ],
     "contentPacks": 62,
-    "uniqueSkills": 2812,
+    "uniqueSkills": 2820,
     "districts": 106,
     "cells": 248,
     "cellsByStatus": {
@@ -7024,8 +7024,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 28,
-        "skillsServed": 28,
+        "skillsIngested": 29,
+        "skillsServed": 29,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -7152,8 +7152,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 25,
-        "skillsServed": 25,
+        "skillsIngested": 26,
+        "skillsServed": 26,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -7216,8 +7216,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 45,
-        "skillsServed": 45,
+        "skillsIngested": 46,
+        "skillsServed": 46,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -7248,8 +7248,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 42,
-        "skillsServed": 42,
+        "skillsIngested": 44,
+        "skillsServed": 44,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -7280,8 +7280,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 39,
-        "skillsServed": 39,
+        "skillsIngested": 40,
+        "skillsServed": 40,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -7312,8 +7312,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 36,
-        "skillsServed": 36,
+        "skillsIngested": 37,
+        "skillsServed": 37,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1
@@ -7408,8 +7408,8 @@
         }
       ],
       "counts": {
-        "skillsIngested": 23,
-        "skillsServed": 23,
+        "skillsIngested": 24,
+        "skillsServed": 24,
         "packs": 1,
         "importedPacks": 0,
         "seedPacks": 1

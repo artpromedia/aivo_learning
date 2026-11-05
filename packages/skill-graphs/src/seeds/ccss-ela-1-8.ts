@@ -79,7 +79,8 @@ export const ccssEla1To8: SkillGraph = {
       // K steps are K12-2 draft skills in k12w1-writing-k-8 (see
       // sme-review-writing.md). Evidence stays within this skill's
       // attested "complete sentences" scope; the umbrella entry's word-form
-      // remainder is the draft skill ccss-writing.1.L.1 (scope_conflict).
+      // remainder is the draft skill ccss-writing.1.L.1.word-forms
+      // (scope_conflict).
       entryPoint: true,
     },
 

@@ -122,17 +122,17 @@
         {
           "path": "aivo-owned/ela-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "c1a55c4f8bd44720edf6f98f5a1280685ec9c39d08e115feb98f6ca0e6f63cac"
+          "sha256": "986ac26028e423f89671eb71b55459c291116330be502953c36ad1c18ee7b035"
         },
         {
           "path": "aivo-owned/ela-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "fd01030de05d2656757a372281824669bda475baea9635a2940650c51ea8478e"
+          "sha256": "115598c00e746068c9bdb98dc25118954a760ce373c31e3ba82757bb6ef4e386"
         },
         {
           "path": "aivo-owned/ela-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "f38962d38895336e1d835799b8c8510b8f421c923d7891bca51a5551a41f88ce"
+          "sha256": "d3451ad06d352234981722680e2aebecf9c13bc1e84f32f259b97a61dc33a51d"
         },
         {
           "path": "aivo-owned/ela-9-12.jsonl",

@@ -5,8 +5,8 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 328,
-    "withExistingSkill": 302,
-    "withParentStandardSkill": 5,
+    "withExistingSkill": 303,
+    "withParentStandardSkill": 4,
     "needingNewSkill": 21
   },
   "entries": [
@@ -162,8 +162,8 @@
       "existingSkillIds": [],
       "candidates": [
         "aivo.writing.4.choose-writing-tool",
-        "ccss.writing.4.w.4",
-        "ccss.writing.4.l.1e"
+        "ccss.writing.4.w.1c",
+        "ccss.writing.4.w.4"
       ]
     },
     {
@@ -292,7 +292,7 @@
       "code": "L.1.1",
       "existingSkillIds": [
         "ccss.ela.1.l.1",
-        "ccss.writing.1.l.1"
+        "ccss.writing.1.l.1.word-forms"
       ]
     },
     {
@@ -1744,7 +1744,8 @@
       "framework": "CCSS-ELA",
       "code": "W.1.5",
       "existingSkillIds": [
-        "ccss.writing.1.w.5"
+        "ccss.writing.1.w.5",
+        "ccss.writing.1.w.5.topic-focus"
       ]
     },
     {
@@ -1788,7 +1789,8 @@
       "framework": "CCSS-ELA",
       "code": "W.2.1",
       "existingSkillIds": [
-        "ccss.writing.2.w.1"
+        "ccss.writing.2.w.1",
+        "ccss.writing.2.w.1.reasons-closure"
       ]
     },
     {
@@ -2168,7 +2170,8 @@
       "framework": "CCSS-ELA",
       "code": "W.4.2",
       "existingSkillIds": [
-        "ccss.writing.4.w.2"
+        "ccss.writing.4.w.2",
+        "ccss.writing.4.w.2.whole-piece"
       ]
     },
     {
@@ -2224,7 +2227,8 @@
       "code": "W.4.2e",
       "existingSkillIds": [],
       "parentStandardSkillIds": [
-        "ccss.writing.4.w.2"
+        "ccss.writing.4.w.2",
+        "ccss.writing.4.w.2.whole-piece"
       ]
     },
     {
@@ -2389,7 +2393,8 @@
       "framework": "CCSS-ELA",
       "code": "W.5.1",
       "existingSkillIds": [
-        "ccss.writing.5.w.1"
+        "ccss.writing.5.w.1",
+        "ccss.writing.5.w.1.whole-piece"
       ]
     },
     {
@@ -2413,9 +2418,8 @@
       "descriptor": "Introduce the topic or text clearly, state an opinion, and build a structure that groups ideas logically to serve your purpose",
       "framework": "CCSS-ELA",
       "code": "W.5.1a",
-      "existingSkillIds": [],
-      "parentStandardSkillIds": [
-        "ccss.writing.5.w.1"
+      "existingSkillIds": [
+        "ccss.writing.5.w.1.intro-stance"
       ]
     },
     {
@@ -2427,7 +2431,8 @@
       "code": "W.5.1b",
       "existingSkillIds": [],
       "parentStandardSkillIds": [
-        "ccss.writing.5.w.1"
+        "ccss.writing.5.w.1",
+        "ccss.writing.5.w.1.whole-piece"
       ]
     },
     {
@@ -2760,7 +2765,8 @@
       "framework": "CCSS-ELA",
       "code": "W.6.2",
       "existingSkillIds": [
-        "ccss.writing.6.w.2"
+        "ccss.writing.6.w.2",
+        "ccss.writing.6.w.2.whole-piece"
       ]
     },
     {
@@ -2783,7 +2789,8 @@
       "code": "W.6.2b",
       "existingSkillIds": [],
       "parentStandardSkillIds": [
-        "ccss.writing.6.w.2"
+        "ccss.writing.6.w.2",
+        "ccss.writing.6.w.2.whole-piece"
       ]
     },
     {
@@ -2992,7 +2999,8 @@
       "framework": "CCSS-ELA",
       "code": "W.7.1",
       "existingSkillIds": [
-        "ccss.writing.7.w.1"
+        "ccss.writing.7.w.1",
+        "ccss.writing.7.w.1.whole-piece"
       ]
     },
     {
@@ -3018,7 +3026,8 @@
       "code": "W.7.1a",
       "existingSkillIds": [],
       "parentStandardSkillIds": [
-        "ccss.writing.7.w.1"
+        "ccss.writing.7.w.1",
+        "ccss.writing.7.w.1.whole-piece"
       ]
     },
     {
@@ -3638,7 +3647,8 @@
       "framework": "CCSS-ELA",
       "code": "W.K.3",
       "existingSkillIds": [
-        "ccss.writing.k.w.3"
+        "ccss.writing.k.w.3",
+        "ccss.writing.k.w.3.reaction"
       ]
     },
     {

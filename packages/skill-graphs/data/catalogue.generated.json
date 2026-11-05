@@ -29685,7 +29685,7 @@
       "source": "CCSS-Math — Common Core State Standards for Mathematics, Kindergarten (2010) (seed ccss-math-k, original id ccss-math.K.OA.A.5)"
     },
     {
-      "id": "ccss.writing.1.l.1",
+      "id": "ccss.writing.1.l.1.word-forms",
       "subject": "writing",
       "gradeBand": "1",
       "label": "Use grade-one grammar in your own sentences",
@@ -29709,7 +29709,7 @@
         "While writing or dictating a few sentences, keeps nouns and verbs matched and verb tenses sensible",
         "Finds and fixes one grammar slip in their own sentence when it is read back"
       ],
-      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.1)"
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.1.word-forms)"
     },
     {
       "id": "ccss.writing.1.l.1a",
@@ -29986,8 +29986,8 @@
         "u.writing.ccss.l-1-2"
       ],
       "evidenceStatements": [
-        "In a self-produced piece of a few sentences, applies capitals for names and sentence starts, end marks, and taught spellings",
-        "Checks a draft against a simple rules list and fixes at least one capital, punctuation, or spelling slip"
+        "In a self-produced piece of a few sentences, handwritten, typed, or assembled, applies capitals for names and sentence starts, end marks, and taught spellings",
+        "Checks a draft against a simple rules list and fixes at least one capital, punctuation, or spelling slip by writing, typing, or selecting the correction"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.2)"
     },
@@ -30061,8 +30061,8 @@
         "u.writing.ccss.l-1-2c"
       ],
       "evidenceStatements": [
-        "Places commas correctly in a date and in a list of three single words",
-        "Finds the missing comma in a short list sentence"
+        "Writes, types, or places comma tiles correctly in a date and in a list of three single words",
+        "Finds the missing comma in a short list sentence and points to, marks, or selects where it goes"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.2c)"
     },
@@ -30111,8 +30111,8 @@
         "u.writing.ccss.l-1-2e"
       ],
       "evidenceStatements": [
-        "Writes an untaught word so that every sound is shown by a sensible letter choice",
-        "Reads back their invented spelling so a listener can recognize the intended word"
+        "Writes, types, or assembles an untaught word from letter tiles so that every sound is shown by a sensible letter choice",
+        "Reads back their invented spelling, aloud, by sign, or through a speech device, so a listener can recognize the intended word"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.L.2e)"
     },
@@ -30209,9 +30209,34 @@
       ],
       "evidenceStatements": [
         "After hearing a peer's or adult's question or suggestion, adds a detail or word that strengthens the draft",
-        "Keeps the piece focused on its topic, revising a part that wanders, with support"
+        "Shows or tells which suggestion they acted on and where the piece changed"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.1.W.5)"
+    },
+    {
+      "id": "ccss.writing.1.w.5.topic-focus",
+      "subject": "writing",
+      "gradeBand": "1",
+      "label": "Keep your piece about one topic",
+      "summary": "I can check that every part of my piece stays about my one topic.",
+      "prerequisites": [
+        "ccss.writing.k.w.5"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.1.5"
+        }
+      ],
+      "subDomain": "revision",
+      "universeRefs": [
+        "u.writing.ccss.w-1-5"
+      ],
+      "evidenceStatements": [
+        "While revising with support, tells, signs, or shows for each part of the piece whether it is about the topic",
+        "Removes or redirects a sentence or drawing that wanders off the topic, with adult or peer support"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.1.W.5.topic-focus)"
     },
     {
       "id": "ccss.writing.1.w.6",
@@ -30352,6 +30377,7 @@
       "prerequisites": [
         "ccss.writing.2.l.1b",
         "ccss.writing.2.l.1d",
+        "ccss.writing.2.l.1e",
         "ccss.writing.2.l.1f"
       ],
       "frameworkRefs": [
@@ -30744,10 +30770,35 @@
         "u.writing.ccss.w-2-1"
       ],
       "evidenceStatements": [
-        "Writes, types, or dictates an opinion piece that names its topic or book, states an opinion, and gives supporting reasons",
-        "Joins the opinion and reasons with linking words such as because and also, and ends with a concluding sentence"
+        "Writes, types, or dictates an opinion piece that names its topic or book and states an opinion about it",
+        "Joins the opinion and the ideas around it with linking words such as because and also"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.2.W.1)"
+    },
+    {
+      "id": "ccss.writing.2.w.1.reasons-closure",
+      "subject": "writing",
+      "gradeBand": "2",
+      "label": "Back your opinion and land the ending",
+      "summary": "I can add reasons that tell why I think what I think, and finish my piece with an ending.",
+      "prerequisites": [
+        "ccss.writing.1.w.1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.2.1"
+        }
+      ],
+      "subDomain": "opinion-argument",
+      "universeRefs": [
+        "u.writing.ccss.w-2-1"
+      ],
+      "evidenceStatements": [
+        "Adds at least two of their own reasons that tell why they hold the stated opinion, by writing, typing, or dictating",
+        "Writes or dictates a concluding sentence that closes the piece instead of stopping after the last reason"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.2.W.1.reasons-closure)"
     },
     {
       "id": "ccss.writing.2.w.2",
@@ -30907,6 +30958,8 @@
       "label": "Carry your grammar into every sentence kind",
       "summary": "I can keep agreement, tenses, and word forms correct across simple, compound, and complex sentences.",
       "prerequisites": [
+        "ccss.writing.3.l.1d",
+        "ccss.writing.3.l.1e",
         "ccss.writing.3.l.1f",
         "ccss.writing.3.l.1i"
       ],
@@ -31164,6 +31217,7 @@
       "prerequisites": [
         "ccss.writing.3.l.2a",
         "ccss.writing.3.l.2c",
+        "ccss.writing.3.l.2d",
         "ccss.writing.3.l.2e"
       ],
       "frameworkRefs": [
@@ -31543,7 +31597,7 @@
       "subject": "writing",
       "gradeBand": "3",
       "label": "Link opinion and reasons with signal words",
-      "summary": "I can connect my opinion to my reasons with words like because, since, and for example.",
+      "summary": "When I give a reason, I can put a signal word in front of it so readers see how it backs my opinion.",
       "prerequisites": [
         "ccss.writing.3.w.1b"
       ],
@@ -31593,7 +31647,7 @@
       "subject": "writing",
       "gradeBand": "3",
       "label": "Examine a topic and teach it clearly",
-      "summary": "I can study a topic and write a whole piece that shares its ideas and information clearly.",
+      "summary": "I can turn what I learned about a topic into a start-to-finish piece that teaches it to someone else.",
       "prerequisites": [
         "ccss.writing.3.w.2a",
         "ccss.writing.3.w.2b",
@@ -31978,7 +32032,9 @@
       "label": "Write with grade-four grammar working together",
       "summary": "I can use progressive tenses, helper verbs, and full sentences correctly in one piece of writing.",
       "prerequisites": [
+        "ccss.writing.4.l.1a",
         "ccss.writing.4.l.1b",
+        "ccss.writing.4.l.1c",
         "ccss.writing.4.l.1f"
       ],
       "frameworkRefs": [
@@ -32513,7 +32569,7 @@
       "subject": "writing",
       "gradeBand": "4",
       "label": "Bridge ideas with richer connectors",
-      "summary": "I can link my opinion and reasons with phrases like for instance, in order to, and in addition.",
+      "summary": "I can move past plain 'because', choosing a bridging phrase that fits the job each reason does in my piece.",
       "prerequisites": [
         "ccss.writing.3.w.1c"
       ],
@@ -32585,6 +32641,34 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.4.W.2)"
     },
     {
+      "id": "ccss.writing.4.w.2.whole-piece",
+      "subject": "writing",
+      "gradeBand": "4",
+      "label": "Assemble a complete grade-four article",
+      "summary": "I can bring my sections, support, links, and subject words together into one article that teaches my topic.",
+      "prerequisites": [
+        "ccss.writing.4.w.2a",
+        "ccss.writing.4.w.2b",
+        "ccss.writing.4.w.2c",
+        "ccss.writing.4.w.2d"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.4.2"
+        }
+      ],
+      "subDomain": "informative",
+      "universeRefs": [
+        "u.writing.ccss.w-4-2"
+      ],
+      "evidenceStatements": [
+        "Drafts an informative piece whose introduction, grouped sections, linking words, precise vocabulary, and closing all appear and all serve the same topic",
+        "Checks their own draft against a parts checklist and repairs the element that is missing or off-topic"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.4.W.2.whole-piece)"
+    },
+    {
       "id": "ccss.writing.4.w.2a",
       "subject": "writing",
       "gradeBand": "4",
@@ -32614,7 +32698,7 @@
       "subject": "writing",
       "gradeBand": "4",
       "label": "Develop your topic from every angle",
-      "summary": "I can flesh out a topic with facts, definitions, concrete details, quotations, and examples.",
+      "summary": "I can grow each paragraph by mixing different kinds of support, from a quoted line to a defined term.",
       "prerequisites": [
         "ccss.writing.3.w.2b"
       ],
@@ -32639,7 +32723,7 @@
       "subject": "writing",
       "gradeBand": "4",
       "label": "Link facts so the thread shows",
-      "summary": "I can connect the ideas in my explanation with words and phrases like another, for example, and because.",
+      "summary": "I can slip joining words between my facts so one idea hands the reader on to the next.",
       "prerequisites": [
         "ccss.writing.3.w.2c"
       ],
@@ -32664,7 +32748,7 @@
       "subject": "writing",
       "gradeBand": "4",
       "label": "Teach with the subject's own words",
-      "summary": "I can use precise wording and the vocabulary of the subject when I explain a topic.",
+      "summary": "I can trade everyday words for the exact terms people who study my topic would pick.",
       "prerequisites": [
         "ccss.writing.3.l.3a"
       ],
@@ -33199,8 +33283,10 @@
       "label": "Punctuate like a grade-five editor",
       "summary": "I can carry series commas, opener commas, aside commas, and title marks through a full piece.",
       "prerequisites": [
+        "ccss.writing.5.l.2a",
         "ccss.writing.5.l.2b",
         "ccss.writing.5.l.2c",
+        "ccss.writing.5.l.2d",
         "ccss.writing.5.l.2e"
       ],
       "frameworkRefs": [
@@ -33437,15 +33523,66 @@
       ],
       "subDomain": "opinion-argument",
       "universeRefs": [
-        "u.writing.ccss.w-5-1",
         "u.writing.ccss.w-5-1a",
         "u.writing.ccss.w-5-1b"
       ],
       "evidenceStatements": [
-        "Introduces a topic or text, states an opinion, and organizes the reasons into logical groups",
+        "Groups the reasons of an opinion piece into logical clusters, keeping related reasons together",
         "Orders the reasons deliberately and backs each with facts and details"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.5.W.1)"
+    },
+    {
+      "id": "ccss.writing.5.w.1.intro-stance",
+      "subject": "writing",
+      "gradeBand": "5",
+      "label": "Open with your topic and your stand",
+      "summary": "I can open my opinion piece by naming my topic and telling readers exactly where I stand.",
+      "prerequisites": [
+        "ccss.writing.4.w.1a"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.5.1a"
+        }
+      ],
+      "subDomain": "opinion-argument",
+      "universeRefs": [
+        "u.writing.ccss.w-5-1a"
+      ],
+      "evidenceStatements": [
+        "Writes an opening paragraph that names the topic or text and makes the writer's opinion unmistakable",
+        "Revises a vague opening so a reader can point to the sentence that states the opinion"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.5.W.1.intro-stance)"
+    },
+    {
+      "id": "ccss.writing.5.w.1.whole-piece",
+      "subject": "writing",
+      "gradeBand": "5",
+      "label": "Build a grade-five opinion piece end to end",
+      "summary": "I can carry one point of view from my opening stand through my grouped reasons to a closing that seals it.",
+      "prerequisites": [
+        "ccss.writing.5.w.1.intro-stance",
+        "ccss.writing.5.w.1c",
+        "ccss.writing.5.w.1d"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.5.1"
+        }
+      ],
+      "subDomain": "opinion-argument",
+      "universeRefs": [
+        "u.writing.ccss.w-5-1"
+      ],
+      "evidenceStatements": [
+        "Writes a full opinion piece in which the stated opinion, each grouped reason, and the conclusion can all be traced to one point of view",
+        "Repairs a draft whose body argues a different opinion than its opening states"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.5.W.1.whole-piece)"
     },
     {
       "id": "ccss.writing.5.w.10",
@@ -34490,7 +34627,7 @@
         "u.writing.ccss.w-6-1d"
       ],
       "evidenceStatements": [
-        "Establishes and maintains a formal style across an argument piece",
+        "Drafts an argument free of slang, text-speak, and direct chat with the reader, keeping the register even from first claim to last",
         "Revises informal wording, such as slang or chatty asides, into formal equivalents"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.6.W.1d)"
@@ -34545,6 +34682,35 @@
         "Draws that development from sources, keeping each piece of information relevant to its section"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.6.W.2)"
+    },
+    {
+      "id": "ccss.writing.6.w.2.whole-piece",
+      "subject": "writing",
+      "gradeBand": "6",
+      "label": "Deliver a grade-six explanation whole",
+      "summary": "I can run one organizing strategy, clear transitions, exact terms, and a formal voice through a single finished explanation.",
+      "prerequisites": [
+        "ccss.writing.6.w.2a",
+        "ccss.writing.6.w.2c",
+        "ccss.writing.6.w.2d",
+        "ccss.writing.6.w.2e",
+        "ccss.writing.6.w.2f"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.6.2"
+        }
+      ],
+      "subDomain": "informative",
+      "universeRefs": [
+        "u.writing.ccss.w-6-2"
+      ],
+      "evidenceStatements": [
+        "Writes an informative piece in which the chosen organizing strategy, transitions, domain vocabulary, formal style, and conclusion each do their job in the same draft",
+        "Diagnoses which craft element a flawed explanation is missing and supplies it"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.6.W.2.whole-piece)"
     },
     {
       "id": "ccss.writing.6.w.2a",
@@ -34641,7 +34807,7 @@
         "u.writing.ccss.w-6-2e"
       ],
       "evidenceStatements": [
-        "Establishes and maintains a formal, neutral style across an informative piece",
+        "Writes an explanation in a neutral, impersonal register, with no jokes, personal opinions, or asides breaking the teaching voice",
         "Spots and revises spots where the explanation drifts into casual or opinionated wording"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.6.W.2e)"
@@ -34880,7 +35046,7 @@
       "subject": "writing",
       "gradeBand": "6",
       "label": "Publish three keyboard-fluent pages",
-      "summary": "I can use technology to produce, publish, and collaborate on writing, typing three or more pages in a sitting.",
+      "summary": "I can draft long pieces straight at the keyboard, put them online, and build on my teammates' changes.",
       "prerequisites": [
         "ccss.writing.5.w.6"
       ],
@@ -34968,7 +35134,7 @@
         "u.writing.ccss.w-6-9"
       ],
       "evidenceStatements": [
-        "Draws evidence from literary or informational texts to support written analysis, reflection, or research",
+        "Backs a point in their own written analysis with a passage chosen from a story or an article, naming where it came from",
         "Ties each piece of cited evidence to the specific idea it supports"
       ],
       "entryPoint": true,
@@ -35278,6 +35444,34 @@
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.7.W.1)"
     },
     {
+      "id": "ccss.writing.7.w.1.whole-piece",
+      "subject": "writing",
+      "gradeBand": "7",
+      "label": "Carry a whole argument from claim to close",
+      "summary": "I can join sourced reasoning, cohesion, formality, and a supporting close into one finished argument.",
+      "prerequisites": [
+        "ccss.writing.7.w.1b",
+        "ccss.writing.7.w.1c",
+        "ccss.writing.7.w.1d",
+        "ccss.writing.7.w.1e"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.7.1"
+        }
+      ],
+      "subDomain": "opinion-argument",
+      "universeRefs": [
+        "u.writing.ccss.w-7-1"
+      ],
+      "evidenceStatements": [
+        "Produces an argument whose acknowledged counterclaims, sourced reasoning, formal register, and supporting conclusion operate as one case",
+        "Identifies the weakest element of a provided argument draft and strengthens it without breaking the others"
+      ],
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.1.whole-piece)"
+    },
+    {
       "id": "ccss.writing.7.w.10",
       "subject": "writing",
       "gradeBand": "7",
@@ -35374,7 +35568,7 @@
         "u.writing.ccss.w-7-1d"
       ],
       "evidenceStatements": [
-        "Maintains a formal style throughout an argument, including where it addresses opposing claims",
+        "Keeps the same measured register when rebutting an opposing view as when stating their own, with the rebuttal free of loaded or dismissive wording",
         "Rewrites dismissive or mocking treatment of an opposing view into respectful, formal counterargument"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.1d)"
@@ -35504,7 +35698,7 @@
         "u.writing.ccss.w-7-2c"
       ],
       "evidenceStatements": [
-        "Uses appropriate transitions to create cohesion and clarify the relationships among ideas and concepts",
+        "Chooses, for each paragraph seam in an explanation, a transition that names the relation being crossed, such as contrast, cause, or example",
         "Audits a draft's transitions and upgrades those that connect without clarifying"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.2c)"
@@ -35554,7 +35748,7 @@
         "u.writing.ccss.w-7-2e"
       ],
       "evidenceStatements": [
-        "Establishes and maintains a formal style across all elements of an informative piece, including headings and captions",
+        "Writes headings, captions, and asides in the same register as the body text, so no element of the piece reads casual",
         "Normalizes a draft whose body is formal but whose titles or asides slip casual"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.2e)"
@@ -35579,7 +35773,7 @@
         "u.writing.ccss.w-7-2f"
       ],
       "evidenceStatements": [
-        "Writes a concluding statement or section that follows from and supports the information or explanation presented",
+        "Ends an explanation with a closing section that restates its central idea in new words and adds one reason the idea matters",
         "Strengthens an ending so it reinforces the explanation's central idea rather than trailing off"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.2f)"
@@ -35683,7 +35877,7 @@
         "u.writing.ccss.w-7-3c"
       ],
       "evidenceStatements": [
-        "Uses a variety of transition words, phrases, and clauses to convey sequence and signal shifts from one time frame or setting to another",
+        "Given a draft whose scenes jump between two time frames, marks each jump with a different transition so a peer can retell the events in order",
         "Makes a nonlinear passage, such as a flashback, readable through its transitions"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.3c)"
@@ -35693,7 +35887,7 @@
       "subject": "writing",
       "gradeBand": "7",
       "label": "Write action a reader can feel",
-      "summary": "I can capture action and experience with precise words, relevant details, and sensory language.",
+      "summary": "I can write a scene so the reader sees the movement and feels what it was like to be there.",
       "prerequisites": [
         "ccss.writing.6.w.3d"
       ],
@@ -35743,7 +35937,7 @@
       "subject": "writing",
       "gradeBand": "7",
       "label": "Deliver reader-ready work on any task",
-      "summary": "I can produce writing whose development, organization, and style fit whatever task, purpose, and audience I am given.",
+      "summary": "I can reshape the same ideas for different assignments, changing how much I say, in what order, and in what voice.",
       "prerequisites": [
         "ccss.writing.6.w.4"
       ],
@@ -35884,7 +36078,7 @@
         "u.writing.ccss.w-7-9"
       ],
       "evidenceStatements": [
-        "Draws evidence from literary or informational texts to support analysis, reflection, and research",
+        "For a claim about a text, finds two candidate passages, quotes or paraphrases the fitting one, and ties it to the claim in their own sentence",
         "Selects the strongest available evidence for a claim and explains or shows why it beats the alternatives"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.7.W.9)"
@@ -36369,7 +36563,7 @@
         "u.writing.ccss.w-8-1d"
       ],
       "evidenceStatements": [
-        "Establishes and maintains a formal style across an argument that includes counterclaims, citations, and rebuttal",
+        "Holds one consistent formal register through the claim, counterclaim, citation, and rebuttal sections of a single argument",
         "Keeps the register steady at the piece's most heated point of disagreement"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.8.W.1d)"
@@ -36499,7 +36693,7 @@
         "u.writing.ccss.w-8-2c"
       ],
       "evidenceStatements": [
-        "Uses appropriate and varied transitions to create cohesion and clarify the relationships among ideas and concepts",
+        "Links the sections of an explanation with at least three different transition forms, each matched to the relation it marks",
         "Replaces repetitive connective patterns with varied ones that preserve the logic"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.8.W.2c)"
@@ -36549,7 +36743,7 @@
         "u.writing.ccss.w-8-2e"
       ],
       "evidenceStatements": [
-        "Establishes and maintains a formal style across text and non-text elements, including multimedia captions",
+        "Matches the register of multimedia captions, graphic labels, and other non-text elements to the formal body text of one piece",
         "Audits a multimodal draft for register breaks and normalizes them"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.8.W.2e)"
@@ -36638,7 +36832,7 @@
       "subject": "writing",
       "gradeBand": "8",
       "label": "Add reflection to your narrative toolkit",
-      "summary": "I can develop events and characters with dialogue, pacing, description, and moments of reflection.",
+      "summary": "I can let my characters talk, act, and then pause to think, so each scene deepens the story.",
       "prerequisites": [
         "ccss.writing.7.w.3b"
       ],
@@ -36753,7 +36947,7 @@
         "u.writing.ccss.w-8-4"
       ],
       "evidenceStatements": [
-        "Produces clear, coherent writing in which the development, organization, and style are appropriate to task, purpose, and audience",
+        "Given two assignments with different purposes and audiences, drafts each so a peer can tell from the writing alone which assignment it answers",
         "Matches structure and register choices to the assignment across different genres"
       ],
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.8.W.4)"
@@ -36879,7 +37073,7 @@
         "u.writing.ccss.w-8-9"
       ],
       "evidenceStatements": [
-        "Draws evidence from literary or informational texts to support analysis, reflection, and research",
+        "Builds a written analysis in which every claim is paired with a quoted or paraphrased passage and a sentence saying what that passage proves",
         "Weighs competing pieces of evidence and justifies or shows which carries the claim"
       ],
       "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.8.W.9)"
@@ -36959,6 +37153,8 @@
       "prerequisites": [
         "ccss.writing.k.l.1a",
         "ccss.writing.k.l.1c",
+        "ccss.writing.k.l.1d",
+        "ccss.writing.k.l.1e",
         "ccss.writing.k.l.1f"
       ],
       "frameworkRefs": [
@@ -37320,10 +37516,34 @@
       ],
       "evidenceStatements": [
         "Narrates a real event by drawing, dictating, writing, or sequencing picture cards in the order it happened",
-        "Adds a reaction to what happened, by telling, selecting a feeling word, or drawing"
+        "Tells, signs, or shows which part of their piece happened first and which came after"
       ],
       "entryPoint": true,
       "source": "CCSS-ELA — Common Core State Standards for ELA Writing strand, Grades K–8 (2010) (seed ccss-writing-k-8, original id ccss-writing.K.W.3)"
+    },
+    {
+      "id": "ccss.writing.k.w.3.reaction",
+      "subject": "writing",
+      "gradeBand": "K",
+      "label": "Add your reaction to a story",
+      "summary": "I can show how I felt about the thing that happened in my story.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "CCSS-ELA",
+          "code": "W.K.3"
+        }
+      ],
+      "subDomain": "narrative",
+      "universeRefs": [
+        "u.writing.ccss.w-k-3"
+      ],
+      "evidenceStatements": [
+        "Adds a reaction to the event in their piece by telling, signing, selecting a feeling word or symbol, or drawing it",
+        "Points to or tells which part of the event the reaction goes with"
+      ],
+      "entryPoint": true,
+      "source": "CCSS-ELA — K12-2 Wave 1 — authored against data/k12-universe/writing.json (seed k12w1-writing-k-8, original id ccss-writing.K.W.3.reaction)"
     },
     {
       "id": "ccss.writing.k.w.5",
@@ -46661,7 +46881,7 @@
         "aivo.writing.k.print-first-name",
         "aivo.writing.k.three-finger-grip",
         "aivo.writing.k.type-own-name",
-        "ccss.writing.1.l.1",
+        "ccss.writing.1.l.1.word-forms",
         "ccss.writing.1.l.1a",
         "ccss.writing.1.l.1b",
         "ccss.writing.1.l.1c",
@@ -46682,6 +46902,7 @@
         "ccss.writing.1.w.2",
         "ccss.writing.1.w.3",
         "ccss.writing.1.w.5",
+        "ccss.writing.1.w.5.topic-focus",
         "ccss.writing.1.w.6",
         "ccss.writing.1.w.7",
         "ccss.writing.1.w.8",
@@ -46704,6 +46925,7 @@
         "ccss.writing.2.l.3",
         "ccss.writing.2.l.3a",
         "ccss.writing.2.w.1",
+        "ccss.writing.2.w.1.reasons-closure",
         "ccss.writing.2.w.2",
         "ccss.writing.2.w.3",
         "ccss.writing.2.w.5",
@@ -46776,6 +46998,7 @@
         "ccss.writing.4.w.1c",
         "ccss.writing.4.w.1d",
         "ccss.writing.4.w.2",
+        "ccss.writing.4.w.2.whole-piece",
         "ccss.writing.4.w.2a",
         "ccss.writing.4.w.2b",
         "ccss.writing.4.w.2c",
@@ -46810,6 +47033,8 @@
         "ccss.writing.5.l.3a",
         "ccss.writing.5.l.3b",
         "ccss.writing.5.w.1",
+        "ccss.writing.5.w.1.intro-stance",
+        "ccss.writing.5.w.1.whole-piece",
         "ccss.writing.5.w.10",
         "ccss.writing.5.w.1c",
         "ccss.writing.5.w.1d",
@@ -46853,6 +47078,7 @@
         "ccss.writing.6.w.1d",
         "ccss.writing.6.w.1e",
         "ccss.writing.6.w.2",
+        "ccss.writing.6.w.2.whole-piece",
         "ccss.writing.6.w.2a",
         "ccss.writing.6.w.2c",
         "ccss.writing.6.w.2d",
@@ -46882,6 +47108,7 @@
         "ccss.writing.7.l.3",
         "ccss.writing.7.l.3a",
         "ccss.writing.7.w.1",
+        "ccss.writing.7.w.1.whole-piece",
         "ccss.writing.7.w.10",
         "ccss.writing.7.w.1b",
         "ccss.writing.7.w.1c",
@@ -46963,6 +47190,7 @@
         "ccss.writing.k.w.1",
         "ccss.writing.k.w.2",
         "ccss.writing.k.w.3",
+        "ccss.writing.k.w.3.reaction",
         "ccss.writing.k.w.5",
         "ccss.writing.k.w.6",
         "ccss.writing.k.w.7",

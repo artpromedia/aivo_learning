@@ -34239,12 +34239,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.k.w.3"
+            "ccss.writing.k.w.3",
+            "ccss.writing.k.w.3.reaction"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.k.w.3#0:easier, ccss.writing.k.w.3#0:on_level, ccss.writing.k.w.3#0:harder, ccss.writing.k.w.3#1:easier, ccss.writing.k.w.3#1:on_level, ccss.writing.k.w.3#1:harder"
+          "reason": "missing items: ccss.writing.k.w.3#0:easier, ccss.writing.k.w.3#0:on_level, ccss.writing.k.w.3#0:harder, ccss.writing.k.w.3#1:easier, ccss.writing.k.w.3#1:on_level, ccss.writing.k.w.3#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -34996,12 +34997,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.1.w.5"
+            "ccss.writing.1.w.5",
+            "ccss.writing.1.w.5.topic-focus"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.1.w.5#0:easier, ccss.writing.1.w.5#0:on_level, ccss.writing.1.w.5#0:harder, ccss.writing.1.w.5#1:easier, ccss.writing.1.w.5#1:on_level, ccss.writing.1.w.5#1:harder"
+          "reason": "missing items: ccss.writing.1.w.5#0:easier, ccss.writing.1.w.5#0:on_level, ccss.writing.1.w.5#0:harder, ccss.writing.1.w.5#1:easier, ccss.writing.1.w.5#1:on_level, ccss.writing.1.w.5#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -35053,7 +35055,7 @@
           "complete": true,
           "skillIds": [
             "ccss.ela.1.l.1",
-            "ccss.writing.1.l.1"
+            "ccss.writing.1.l.1.word-forms"
           ]
         },
         "items": {
@@ -35669,12 +35671,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.2.w.1"
+            "ccss.writing.2.w.1",
+            "ccss.writing.2.w.1.reasons-closure"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.2.w.1#0:easier, ccss.writing.2.w.1#0:on_level, ccss.writing.2.w.1#0:harder, ccss.writing.2.w.1#1:easier, ccss.writing.2.w.1#1:on_level, ccss.writing.2.w.1#1:harder"
+          "reason": "missing items: ccss.writing.2.w.1#0:easier, ccss.writing.2.w.1#0:on_level, ccss.writing.2.w.1#0:harder, ccss.writing.2.w.1#1:easier, ccss.writing.2.w.1#1:on_level, ccss.writing.2.w.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -37601,12 +37604,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.4.w.2"
+            "ccss.writing.4.w.2",
+            "ccss.writing.4.w.2.whole-piece"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.4.w.2#0:easier, ccss.writing.4.w.2#0:on_level, ccss.writing.4.w.2#0:harder, ccss.writing.4.w.2#1:easier, ccss.writing.4.w.2#1:on_level, ccss.writing.4.w.2#1:harder"
+          "reason": "missing items: ccss.writing.4.w.2#0:easier, ccss.writing.4.w.2#0:on_level, ccss.writing.4.w.2#0:harder, ccss.writing.4.w.2#1:easier, ccss.writing.4.w.2#1:on_level, ccss.writing.4.w.2#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -39225,12 +39229,12 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.5.w.1"
+            "ccss.writing.5.w.1.whole-piece"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.5.w.1#0:easier, ccss.writing.5.w.1#0:on_level, ccss.writing.5.w.1#0:harder, ccss.writing.5.w.1#1:easier, ccss.writing.5.w.1#1:on_level, ccss.writing.5.w.1#1:harder"
+          "reason": "missing items: ccss.writing.5.w.1.whole-piece#0:easier, ccss.writing.5.w.1.whole-piece#0:on_level, ccss.writing.5.w.1.whole-piece#0:harder, ccss.writing.5.w.1.whole-piece#1:easier, ccss.writing.5.w.1.whole-piece#1:on_level, ccss.writing.5.w.1.whole-piece#1:harder"
         },
         "lesson": {
           "complete": false,
@@ -39253,12 +39257,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.5.w.1"
+            "ccss.writing.5.w.1",
+            "ccss.writing.5.w.1.intro-stance"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.5.w.1#0:easier, ccss.writing.5.w.1#0:on_level, ccss.writing.5.w.1#0:harder, ccss.writing.5.w.1#1:easier, ccss.writing.5.w.1#1:on_level, ccss.writing.5.w.1#1:harder"
+          "reason": "missing items: ccss.writing.5.w.1#0:easier, ccss.writing.5.w.1#0:on_level, ccss.writing.5.w.1#0:harder, ccss.writing.5.w.1#1:easier, ccss.writing.5.w.1#1:on_level, ccss.writing.5.w.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -40037,12 +40042,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.6.w.2"
+            "ccss.writing.6.w.2",
+            "ccss.writing.6.w.2.whole-piece"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.6.w.2#0:easier, ccss.writing.6.w.2#0:on_level, ccss.writing.6.w.2#0:harder, ccss.writing.6.w.2#1:easier, ccss.writing.6.w.2#1:on_level, ccss.writing.6.w.2#1:harder"
+          "reason": "missing items: ccss.writing.6.w.2#0:easier, ccss.writing.6.w.2#0:on_level, ccss.writing.6.w.2#0:harder, ccss.writing.6.w.2#1:easier, ccss.writing.6.w.2#1:on_level, ccss.writing.6.w.2#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
@@ -41521,12 +41527,13 @@
         "skill": {
           "complete": true,
           "skillIds": [
-            "ccss.writing.7.w.1"
+            "ccss.writing.7.w.1",
+            "ccss.writing.7.w.1.whole-piece"
           ]
         },
         "items": {
           "complete": false,
-          "reason": "missing items: ccss.writing.7.w.1#0:easier, ccss.writing.7.w.1#0:on_level, ccss.writing.7.w.1#0:harder, ccss.writing.7.w.1#1:easier, ccss.writing.7.w.1#1:on_level, ccss.writing.7.w.1#1:harder"
+          "reason": "missing items: ccss.writing.7.w.1#0:easier, ccss.writing.7.w.1#0:on_level, ccss.writing.7.w.1#0:harder, ccss.writing.7.w.1#1:easier, ccss.writing.7.w.1#1:on_level, ccss.writing.7.w.1#1:harder +6 more"
         },
         "lesson": {
           "complete": false,
