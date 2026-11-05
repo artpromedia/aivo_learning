@@ -343,3 +343,46 @@ Universe entries abbreviate `u.social-studies.`; `k2.X` prerequisites are
   externalities in plain language; an SME should confirm the
   simplifications (e.g. interest as "price of borrowing / reward for
   saving") match district expectations.
+
+## Grades 4-5
+
+Scope: the 29 social-studies universe entries with grade 4 or 5 — all
+Aivo-scope (state/region year at 4, early-US year at 5). 29 new draft
+skills, empty frameworkRefs, in `k12w1-social-studies-k-8`; all chain
+to grade-3 (or earlier) skills in-graph. No existing-skill completions.
+
+### New draft skills — expansion graph `k12w1-social-studies-k-8`
+
+Prerequisite shorthand as in the grade-3 section.
+
+| skill id | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|
+| `aivo.social-studies.4.state-government-parts` | 4 | civics | aivo:3.three-branches-jobs | matches governor/legislature/courts to jobs; which part handles a situation | |
+| `aivo.social-studies.4.rights-responsibilities` | 4 | civics | 3.D2.Civ.4 | lists 2 rights + 2 responsibilities; real-life example of each | |
+| `aivo.social-studies.4.idea-to-rule` | 4 | civics | aivo:3.community-decisions, 3.D2.Civ.13 | traces proposal→discussion→vote; what could stop it per stage | |
+| `aivo.social-studies.4.opportunity-cost-choice` | 4 | economics | aivo:1.spend-three-tokens | names next-best option given up; distinguishes it among three options | |
+| `aivo.social-studies.4.competition-prices` | 4 | economics | 3.D2.Eco.7 | competition pushes price down/quality up; predicts rival response | |
+| `aivo.social-studies.4.resources-shape-work` | 4 | economics | aivo:3.environment-use-compare, aivo:3.three-resource-types | region resources → common jobs (2 regions); predicts industry for third | |
+| `aivo.social-studies.4.latitude-longitude-cities` | 4 | geography-in-social-studies | aivo:3.continents-oceans-locate | places 5 cities by lat/long; N/S of equator, E/W of meridian | |
+| `aivo.social-studies.4.state-landforms-settlement` | 4 | geography-in-social-studies | aivo:3.location-shapes-settlement | names 2 landforms on state physical map; landform → settlement | |
+| `aivo.social-studies.4.change-environment-costs` | 4 | geography-in-social-studies | 3.D2.Geo.4 | describes dam/canal/irrigation change; one benefit + one cost | |
+| `aivo.social-studies.4.state-eras-timeline` | 4 | history | aivo:3.community-change-timeline, aivo:3.indigenous-nation-change | sequences state eras incl. Indigenous nations first; places event card | sme_accuracy: era names/cuts vary by state; "newcomers and settlement" framing kept neutral, Indigenous era is not framed as ended |
+| `aivo.social-studies.4.push-pull-migration` | 4 | history | 3.D2.Geo.8 | one push + one pull factor for a regional migration; sorts factor cards | |
+| `aivo.social-studies.4.two-accounts-compare` | 4 | history | 3.D2.His.10 | one difference between two accounts of a state event; reason for difference | |
+| `aivo.social-studies.4.ad-tricks-spot` | 4 | personal-finance | 3.D3.Src.2 | spots 2 persuasion tricks in sample ads; restates just the facts | |
+| `aivo.social-studies.4.unit-price-deal` | 4 | personal-finance | aivo:2.cheaper-choice | finds better deal by unit price; justifies with per-unit math | |
+| `aivo.social-studies.4.weeks-to-goal` | 4 | personal-finance | aivo:3.first-budget | computes weeks to goal at set weekly amount; recomputes on change | |
+| `aivo.social-studies.5.constitution-purpose` | 5 | civics | aivo:3.three-branches-jobs | Constitution as plan: 2 set-ups + 1 limit; sorts jobs into set-up/limit | |
+| `aivo.social-studies.5.bill-of-rights-match` | 5 | civics | aivo:5.constitution-purpose | matches speech/press/religion to scenarios; explains one match | |
+| `aivo.social-studies.5.compare-government-forms` | 5 | civics | 3.D2.Civ.5 | monarchy vs representative democracy on leaders+laws; classifies fictional cases | |
+| `aivo.social-studies.5.incentives-change-behavior` | 5 | economics | 3.D2.Eco.2 | identifies sale/fine/reward incentives; predicts + checks behavior change | |
+| `aivo.social-studies.5.market-day-prices` | 5 | economics | aivo:3.price-up-or-down, aivo:4.competition-prices | records a changed market-day price; names the supply/demand shift | |
+| `aivo.social-studies.5.public-goods-payers` | 5 | economics | 3.D2.Eco.12 | who pays / who benefits / why not sold in stores; classifies items | |
+| `aivo.social-studies.5.colonies-geography-economy` | 5 | geography-in-social-studies | aivo:4.resources-shape-work | maps 3 colonial regions; geography → economy incl. who did the labor | sme_accuracy: evidence names enslaved labor on Southern plantations explicitly (descriptor omitted it); SME to confirm grade-5 framing |
+| `aivo.social-studies.5.migration-route-factors` | 5 | geography-in-social-studies | aivo:4.push-pull-migration | traces major migration route; one geographic push/pull factor | |
+| `aivo.social-studies.5.columbian-exchange-effects` | 5 | history | aivo:3.indigenous-nation-change | names crossings both directions; effect of each incl. on Indigenous peoples | sme_accuracy: disease toll on Indigenous peoples must be stated honestly, age-appropriately |
+| `aivo.social-studies.5.revolution-causes` | 5 | history | 3.D2.His.14 | links 2 British policies to colonial responses; orders pairs toward 1775 | |
+| `aivo.social-studies.5.three-perspectives-1770s` | 5 | history | aivo:4.two-accounts-compare | retells 1770s event from colonist/British official/Native leader; names each one's concern | sme_accuracy: Native leader should be nation-specific where sources allow, not a generic figure |
+| `aivo.social-studies.5.simple-interest-compute` | 5 | personal-finance | 3.D2.Eco.10 | simple interest over 1 and 3 years; triple time → triple interest | |
+| `aivo.social-studies.5.class-economy-ledger` | 5 | personal-finance | aivo:3.first-budget | month-long balanced ledger; finds and fixes a sample error | |
+| `aivo.social-studies.5.windfall-split` | 5 | personal-finance | aivo:3.first-budget | splits windfall spend/save/give; two-sentence justification | |
