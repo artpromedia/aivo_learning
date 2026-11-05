@@ -499,3 +499,82 @@ new draft skills in `k12w1-writing-k-8`.
   framing: home/community language varieties are rule-governed and
   valid; the skills target audience-matching, not correction of
   identity.
+
+## Grade 8
+
+Scope: the 39 writing universe entries with grade 8; no aivoScope and
+no parent-standard rows. 2 existing skills completed (annotation
+fields only), 37 new draft skills in `k12w1-writing-k-8`.
+
+### Skills completed in existing (attested) graphs — annotation fields only
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-writing.8.W.4` | `w-8-4` | 8.W.4 | 8 | revision | ccss-writing.3.W.4 | development/organization/style fit task+purpose+audience; cross-genre matching | |
+| `ccss-writing.8.W.5` | `w-8-5` | 8.W.5 | 8 | revision | ccss-writing.4.W.5 | plan/revise/edit/rewrite/new approach with some support; changes judged by purpose+audience | |
+
+### New draft skills — grade 8 (expansion graph `k12w1-writing-k-8`)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-writing.8.L.1a` | `l-8-1a` | L.8.1a | 8 | sentence-construction | 7.L.1a | gerund/participle/infinitive identification + function; job in THAT sentence | |
+| `ccss-writing.8.L.1b` | `l-8-1b` | L.8.1b | 8 | sentence-construction | 5.L.1c | forms both voices for one event; names the doer in each | |
+| `ccss-writing.8.L.1c` | `l-8-1c` | L.8.1c | 8 | sentence-construction | 5.L.1c | five moods formed; mood-to-use matching (subjunctive wish) | |
+| `ccss-writing.8.L.1d` | `l-8-1d` | L.8.1d | 8 | sentence-construction | 8.L.1b, 8.L.1c | voice/mood shift fixes; purposeful vs accidental | |
+| `ccss-writing.8.L.1` | `l-8-1` | L.8.1 | 8 | sentence-construction | 8.L.1a, 8.L.1d | verbal + voices + moods controlled in one passage; combined edit | umbrella integration skill |
+| `ccss-writing.8.L.2a` | `l-8-2a` | L.8.2a | 8 | sentence-construction | 6.L.2a | comma/ellipsis/dash each for a pause; effect-matched choice | |
+| `ccss-writing.8.L.2b` | `l-8-2b` | L.8.2b | 8 | sentence-construction | 4.L.2b | ellipsis omission keeping quoted meaning; distorting cut restored | |
+| `ccss-writing.8.L.2c` | `l-8-2c` | L.8.2c | 8 | sentence-construction | 7.L.2b | conventional spelling, fully self-monitored | new vs gr.7: independence of monitoring |
+| `ccss-writing.8.L.2` | `l-8-2` | L.8.2 | 8 | sentence-construction | 8.L.2a, 8.L.2c | gr-8 marks across finished piece; punctuation choice tied to meaning | umbrella integration skill |
+| `ccss-writing.8.L.3a` | `l-8-3a` | L.8.3a | 8 | sentence-construction | 8.L.1b, 8.L.1c | voice/mood for named effects (actor emphasis, uncertainty); fit justified | |
+| `ccss-writing.8.L.3` | `l-8-3` | L.8.3 | 8 | sentence-construction | 8.L.3a | voice/mood choices serve purpose+tone across draft; reading-to-writing transfer | umbrella integration skill |
+| `ccss-writing.8.W.1a` | `w-8-1a` | W.8.1a | 8 | opinion-argument | 6.W.1a | acknowledges AND DISTINGUISHES from counterclaims; contrast kept visible | gr-7 counterpart (1a) covered by attested parent — in-graph lean on 6.W.1a |
+| `ccss-writing.8.W.1b` | `w-8-1b` | W.8.1b | 8 | opinion-argument | 7.W.1b | evidence that survives a skeptic; weak point shored | |
+| `ccss-writing.8.W.1c` | `w-8-1c` | W.8.1c | 8 | opinion-argument | 7.W.1c | COUNTERCLAIMS wired into cohesion; turn signaled | |
+| `ccss-writing.8.W.1d` | `w-8-1d` | W.8.1d | 8 | opinion-argument | 7.W.1d | formality through counterclaims + citations + rebuttal | |
+| `ccss-writing.8.W.1e` | `w-8-1e` | W.8.1e | 8 | opinion-argument | 7.W.1e | conclusion draws on the counterclaim's defeat/concession | |
+| `ccss-writing.8.W.1` | `w-8-1` | W.8.1 | 8 | opinion-argument | 8.W.1a-e | complete two-sided argument; logic+cohesion+formality sustained | umbrella composition skill |
+| `ccss-writing.8.W.2a` | `w-8-2a` | W.8.2a | 8 | informative | 7.W.2a | BROADER-category organization; formatting aids category structure | |
+| `ccss-writing.8.W.2b` | `w-8-2b` | W.8.2b | 8 | informative | 7.W.2b | WELL-CHOSEN over available; ranked selection defended | |
+| `ccss-writing.8.W.2c` | `w-8-2c` | W.8.2c | 8 | informative | 7.W.2c | VARIED transitions; mechanical patterns replaced | |
+| `ccss-writing.8.W.2d` | `w-8-2d` | W.8.2d | 8 | informative | 7.W.2d | precision across category span; cross-section terminology aligned | |
+| `ccss-writing.8.W.2e` | `w-8-2e` | W.8.2e | 8 | informative | 7.W.2e | register uniform across text + graphics + captions | |
+| `ccss-writing.8.W.2f` | `w-8-2f` | W.8.2f | 8 | informative | 7.W.2f | conclusion SYNTHESIZES across categories | |
+| `ccss-writing.8.W.2` | `w-8-2` | W.8.2 | 8 | informative | 8.W.2a-f | whole-system explanation; all crafts to a synthesizing close | umbrella composition skill |
+| `ccss-writing.8.W.3a` | `w-8-3a` | W.8.3a | 8 | narrative | 7.W.3a | context + viewpoint launch logical flow | |
+| `ccss-writing.8.W.3b` | `w-8-3b` | W.8.3b | 8 | narrative | 7.W.3b | REFLECTION joins dialogue/pacing/description; character processes meaning | new at gr.8: reflection as technique |
+| `ccss-writing.8.W.3c` | `w-8-3c` | W.8.3c | 8 | narrative | 7.W.3c | transitions show how events RELATE (cause/consequence), not just when | |
+| `ccss-writing.8.W.3d` | `w-8-3d` | W.8.3d | 8 | narrative | 7.W.3d | sensory precision SUSTAINED across all scenes; weak scene raised | |
+| `ccss-writing.8.W.3e` | `w-8-3e` | W.8.3e | 8 | narrative | 7.W.3e | closing reflection tied back to established viewpoint | |
+| `ccss-writing.8.W.3` | `w-8-3` | W.8.3 | 8 | narrative | 8.W.3a-e | full-command narrative; viewpoint/relations/reflection coherent | umbrella composition skill |
+| `ccss-writing.8.W.6` | `w-8-6` | W.8.6 | 8 | revision | 7.W.6 | publishes so idea RELATIONSHIPS display (links/structure/visuals); collaborative coherence | |
+| `ccss-writing.8.W.7` | `w-8-7` | W.8.7 | 8 | research | 7.W.7 | SELF-GENERATED question; multiple avenues opened | |
+| `ccss-writing.8.W.8` | `w-8-8` | W.8.8 | 8 | research | 7.W.8 | full pipeline: search terms, credibility, citation format project-wide | |
+| `ccss-writing.8.W.9a` | `w-8-9a` | W.8.9a | 8 | research | 7.W.9a | modern work drawing on myths/traditional stories; both texts cited | reading-standards dependency in attested ELA graphs |
+| `ccss-writing.8.W.9b` | `w-8-9b` | W.8.9b | 8 | research | 7.W.9b | sound-reasoning evaluation; IRRELEVANT evidence called out | |
+| `ccss-writing.8.W.9` | `w-8-9` | W.8.9 | 8 | research | 8.W.9a, 8.W.9b | competing evidence weighed and justified | umbrella |
+| `ccss-writing.8.W.10` | `w-8-10` | W.8.10 | 8 | revision | 8.W.1, 8.W.2, 8.W.3 | self-set checkpoints across weeks; single-sitting range, own pace | subdomain_mapping_soft carried |
+
+## Wave-1 writing totals (final)
+
+All 328 manifest entries (grades K-8) are skill-layer complete; none
+were uncoverable. Per grade — new draft skills / completed existing
+skills / parent-row decisions / aivoScope skills:
+
+| grade | new | completed existing | parent rows (extend / new skill) | aivoScope |
+|---|---|---|---|---|
+| K | 21 | 3 (covering 2 entries) | 0 | 4 |
+| 1 | 26 | 3 | 10 (0 / 10) | 4 |
+| 2 | 23 | 2 | 0 | 3 |
+| 3 | 45 | 1 | 0 | 4 |
+| 4 | 43 | 2 | 5 (1 / 4) | 3 |
+| 5 | 41 | 1 | 4 (2 / 2) | 3 |
+| 6 | 37 | 2 | 8 (1 / 7) | 0 |
+| 7 | 35 | 1 | 5 (1 / 4) | 0 |
+| 8 | 37 | 2 | 0 | 0 |
+| **total** | **308** | **17 skills (16 manifest rows)** | **32 (5 / 27)** | **21** |
+
+Everything above is DRAFT (provenance `ai_drafted`, reviewer `null`).
+No attestation was added or modified; completion edits to attested
+graphs are annotation-only (`subDomain`, `universeRefs`,
+`evidenceStatements`, `entryPoint`).

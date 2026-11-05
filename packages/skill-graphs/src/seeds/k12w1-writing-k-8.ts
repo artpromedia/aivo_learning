@@ -4547,5 +4547,631 @@ export const k12w1WritingK8: SkillGraph = {
         "Writes routinely in shorter time frames for a range of discipline-specific tasks, purposes, and audiences, at the learner's own pace",
       ],
     },
+
+    // ---- Grade 8 ----
+    // Sentence construction — L.8.1 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.8.L.1a",
+      title: "Put verbs to work as other parts of speech",
+      description:
+        "I can explain how verb forms like running, broken, and to win act as nouns or describers in a sentence.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.1a" }],
+      prerequisites: ["ccss-writing.7.L.1a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-1a"],
+      evidenceStatements: [
+        "Identifies gerunds, participles, and infinitives in sentences and names each verbal's general function",
+        "Explains or shows the job a particular verbal does in that sentence, such as a gerund acting as the subject",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.1b",
+      title: "Flip between active and passive voice",
+      description:
+        "I can write a sentence in active or passive voice and convert one into the other.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.1b" }],
+      prerequisites: ["ccss-writing.5.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-1b"],
+      evidenceStatements: [
+        "Forms verbs in both active and passive voice for the same event",
+        "Identifies whether a given sentence is active or passive and names the doer in each",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.1c",
+      title: "Shift a verb through its moods",
+      description:
+        "I can form verbs that state, command, ask, suppose, and wish — each mood on purpose.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.1c" }],
+      prerequisites: ["ccss-writing.5.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-1c"],
+      evidenceStatements: [
+        "Forms verbs in the indicative, imperative, interrogative, conditional, and subjunctive moods",
+        "Matches each mood to its use, such as subjunctive for a wish ('if I were taller')",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.1d",
+      title: "Settle jolts in voice and mood",
+      description:
+        "I can catch a sentence that lurches between active and passive, or between moods, and steady it.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.1d" }],
+      prerequisites: ["ccss-writing.8.L.1b", "ccss-writing.8.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-1d"],
+      evidenceStatements: [
+        "Finds inappropriate shifts in verb voice and mood within a passage and corrects them",
+        "Distinguishes a purposeful voice change from an accidental lurch, keeping the first and fixing the second",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.1",
+      title: "Handle the full verb system in your prose",
+      description:
+        "I can use verbals, voices, and moods deliberately, with no accidental shifts, across a piece.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.1" }],
+      prerequisites: ["ccss-writing.8.L.1a", "ccss-writing.8.L.1d"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-1"],
+      evidenceStatements: [
+        "Writes a passage using a verbal, both voices, and more than one mood, all grammatically controlled",
+        "Edits a flawed passage for verbal use and voice or mood consistency in one pass",
+      ],
+    },
+
+    // Sentence construction — L.8.2 lettered parts, then the umbrella.
+    {
+      id: "ccss-writing.8.L.2a",
+      title: "Choose the mark that makes the pause",
+      description:
+        "I can pick a comma, ellipsis, or dash to create exactly the pause or break I want.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.2a" }],
+      prerequisites: ["ccss-writing.6.L.2a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-2a"],
+      evidenceStatements: [
+        "Uses a comma, an ellipsis, and a dash each to indicate a pause or break in their own sentences",
+        "Chooses between the three marks for a described pause effect, such as a trailing hesitation versus a sharp interruption",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.2b",
+      title: "Trim quotations with honest dots",
+      description:
+        "I can use an ellipsis to show where I left words out of a quotation without changing its meaning.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.2b" }],
+      prerequisites: ["ccss-writing.4.L.2b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-2b"],
+      evidenceStatements: [
+        "Shortens a quotation with an ellipsis marking the omission, keeping the quoted meaning intact",
+        "Spots an omission that distorts the source's meaning and restores or re-cuts it fairly",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.2c",
+      title: "Leave no spelling for the editor",
+      description:
+        "I can hand in writing whose spelling needs no outside correction, monitoring it myself.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.2c" }],
+      prerequisites: ["ccss-writing.7.L.2b"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-2c"],
+      evidenceStatements: [
+        "Produces final work with conventional spelling throughout, across genres and vocabulary tiers",
+        "Self-monitors independently, choosing when to verify a word and with what tool",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.2",
+      title: "Punctuate for meaning, down to the dots",
+      description:
+        "I can use pause marks, omission dots, and clean spelling so my mechanics carry my meaning.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.2" }],
+      prerequisites: ["ccss-writing.8.L.2a", "ccss-writing.8.L.2c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-2"],
+      evidenceStatements: [
+        "Applies grade-8 punctuation and spelling conventions, including ellipses and dashes, across a finished piece",
+        "Explains or shows how a punctuation choice in the piece serves its meaning",
+      ],
+    },
+
+    // Sentence construction — L.8.3 lettered part, then the umbrella.
+    {
+      id: "ccss-writing.8.L.3a",
+      title: "Angle the verb for the effect you want",
+      description:
+        "I can choose passive voice to spotlight the receiver, or the subjunctive to signal doubt, on purpose.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.3a" }],
+      prerequisites: ["ccss-writing.8.L.1b", "ccss-writing.8.L.1c"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-3a"],
+      evidenceStatements: [
+        "Uses active and passive voice and the conditional and subjunctive moods to achieve named effects, such as emphasizing the actor or expressing uncertainty",
+        "Explains or shows why a particular voice or mood choice fits the sentence's purpose",
+      ],
+    },
+    {
+      id: "ccss-writing.8.L.3",
+      title: "Make grammar itself a stylistic instrument",
+      description:
+        "I can apply voice and mood choices across a piece so the grammar reinforces what it says.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "L.8.3" }],
+      prerequisites: ["ccss-writing.8.L.3a"],
+      subDomain: "sentence-construction",
+      universeRefs: ["u.writing.ccss.l-8-3"],
+      evidenceStatements: [
+        "Revises a draft so voice and mood choices consistently serve its purpose and tone",
+        "Carries a grammar-as-style observation from reading into a deliberate choice in their own writing",
+      ],
+    },
+
+    // Argument writing — W.8.1 and its lettered parts.
+    {
+      id: "ccss-writing.8.W.1a",
+      title: "Set your claim apart from the counterclaims",
+      description:
+        "I can introduce my claim, present the opposing claims fairly, and make clear how mine differs.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.1a" }],
+      prerequisites: ["ccss-writing.6.W.1a"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-8-1a"],
+      evidenceStatements: [
+        "Introduces claims, acknowledges opposing claims, and distinguishes the writer's claims from them explicitly",
+        "Organizes reasons and evidence logically so the claim-counterclaim contrast stays visible",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.1b",
+      title: "Argue from evidence that survives scrutiny",
+      description:
+        "I can support claims with reasoning and evidence an informed skeptic would accept as accurate.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.1b" }],
+      prerequisites: ["ccss-writing.7.W.1b"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-8-1b"],
+      evidenceStatements: [
+        "Supports claims with logical reasoning and relevant evidence from accurate, credible sources, demonstrating command of the topic or text",
+        "Anticipates how a skeptical reader would test the evidence and shores up the weak point",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.1c",
+      title: "Wire counterclaims into the argument's logic",
+      description:
+        "I can use connectors that show how my claims, the counterclaims, reasons, and evidence all relate.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.1c" }],
+      prerequisites: ["ccss-writing.7.W.1c"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-8-1c"],
+      evidenceStatements: [
+        "Uses words, phrases, and clauses to create cohesion and clarify relationships among claims, counterclaims, reasons, and evidence",
+        "Signals the turn from counterclaim back to claim so the reader never loses the thread",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.1d",
+      title: "Keep formality through the full apparatus",
+      description:
+        "I can hold a formal style while juggling counterclaims, citations, and rebuttals in one argument.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.1d" }],
+      prerequisites: ["ccss-writing.7.W.1d"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-8-1d"],
+      evidenceStatements: [
+        "Establishes and maintains a formal style across an argument that includes counterclaims, citations, and rebuttal",
+        "Keeps the register steady at the piece's most heated point of disagreement",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.1e",
+      title: "Conclude a case that weighed both sides",
+      description:
+        "I can end with a conclusion that supports my argument precisely because it faced the counterclaims.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.1e" }],
+      prerequisites: ["ccss-writing.7.W.1e"],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-8-1e"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that follows from and supports the argument presented",
+        "Draws the counterclaim's defeat or concession into the conclusion rather than ignoring it",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.1",
+      title: "Mount a complete two-sided argument",
+      description:
+        "I can write an argument that states, opposes, supports, and concludes a claim as one reasoned whole.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.1" }],
+      prerequisites: [
+        "ccss-writing.8.W.1a",
+        "ccss-writing.8.W.1b",
+        "ccss-writing.8.W.1c",
+        "ccss-writing.8.W.1d",
+        "ccss-writing.8.W.1e",
+      ],
+      subDomain: "opinion-argument",
+      universeRefs: ["u.writing.ccss.w-8-1"],
+      evidenceStatements: [
+        "Produces a complete written argument supporting claims with clear reasons and relevant evidence while engaging counterclaims",
+        "Sustains logic, cohesion, and formality from the distinguished claim to the supporting conclusion",
+      ],
+    },
+
+    // Informative writing — W.8.2 and its lettered parts.
+    {
+      id: "ccss-writing.8.W.2a",
+      title: "Organize ideas into broader categories",
+      description:
+        "I can preview my topic and gather its ideas into wider categories that structure the whole piece.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2a" }],
+      prerequisites: ["ccss-writing.7.W.2a"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2a"],
+      evidenceStatements: [
+        "Introduces a topic clearly, previewing what follows, and organizes ideas into broader categories",
+        "Uses formatting, graphics, or multimedia where they aid comprehension of the category structure",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.2b",
+      title: "Develop with the well-chosen, not the available",
+      description:
+        "I can build out a topic with the facts, details, and quotations that serve it best, not just any that fit.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2b" }],
+      prerequisites: ["ccss-writing.7.W.2b"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2b"],
+      evidenceStatements: [
+        "Develops the topic with relevant, well-chosen facts, definitions, concrete details, quotations, and examples",
+        "Ranks candidate support for a section and defends or shows the selection made",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.2c",
+      title: "Vary the connective tissue",
+      description:
+        "I can vary my transitions so cohesion never turns mechanical while relationships stay clear.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2c" }],
+      prerequisites: ["ccss-writing.7.W.2c"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2c"],
+      evidenceStatements: [
+        "Uses appropriate and varied transitions to create cohesion and clarify the relationships among ideas and concepts",
+        "Replaces repetitive connective patterns with varied ones that preserve the logic",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.2d",
+      title: "Keep precision across the category span",
+      description:
+        "I can hold precise, subject-specific wording steady across every category my piece covers.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2d" }],
+      prerequisites: ["ccss-writing.7.W.2d"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2d"],
+      evidenceStatements: [
+        "Uses precise language and domain-specific vocabulary consistently across the piece's broader categories",
+        "Aligns terminology between sections so the same concept keeps the same precise name",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.2e",
+      title: "Formalize every channel of the piece",
+      description:
+        "I can keep the formal register uniform across my text, headings, graphics, and multimedia captions.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2e" }],
+      prerequisites: ["ccss-writing.7.W.2e"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2e"],
+      evidenceStatements: [
+        "Establishes and maintains a formal style across text and non-text elements, including multimedia captions",
+        "Audits a multimodal draft for register breaks and normalizes them",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.2f",
+      title: "Synthesize the categories in your close",
+      description:
+        "I can end an explanation by drawing its separate categories together into one supported takeaway.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2f" }],
+      prerequisites: ["ccss-writing.7.W.2f"],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2f"],
+      evidenceStatements: [
+        "Writes a concluding statement or section that follows from and supports the information presented, synthesizing across its categories",
+        "Upgrades a single-section recap into a conclusion that spans the whole explanation",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.2",
+      title: "Explain at the level of a whole system",
+      description:
+        "I can select, organize, and analyze content so categories, evidence, and style explain a topic as one system.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.2" }],
+      prerequisites: [
+        "ccss-writing.8.W.2a",
+        "ccss-writing.8.W.2b",
+        "ccss-writing.8.W.2c",
+        "ccss-writing.8.W.2d",
+        "ccss-writing.8.W.2e",
+        "ccss-writing.8.W.2f",
+      ],
+      subDomain: "informative",
+      universeRefs: ["u.writing.ccss.w-8-2"],
+      evidenceStatements: [
+        "Produces a complete informative piece examining a topic through selected, organized, and analyzed content in broader categories",
+        "Sustains well-chosen support, varied cohesion, precision, and formality to a synthesizing conclusion",
+      ],
+    },
+
+    // Narrative writing — W.8.3 and its lettered parts.
+    {
+      id: "ccss-writing.8.W.3a",
+      title: "Open with context, viewpoint, and momentum",
+      description:
+        "I can engage the reader with an opening whose context and point of view launch a logical event flow.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3a" }],
+      prerequisites: ["ccss-writing.7.W.3a"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-8-3a"],
+      evidenceStatements: [
+        "Engages and orients the reader by establishing a context and point of view and introducing a narrator or characters",
+        "Organizes an event sequence that unfolds naturally and logically from that opening",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.3b",
+      title: "Add reflection to your narrative toolkit",
+      description:
+        "I can develop events and characters with dialogue, pacing, description, and moments of reflection.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3b" }],
+      prerequisites: ["ccss-writing.7.W.3b"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-8-3b"],
+      evidenceStatements: [
+        "Uses narrative techniques including dialogue, pacing, description, and reflection to develop experiences, events, and characters",
+        "Writes a reflective beat in which a character processes what an event means",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.3c",
+      title: "Show how the events bear on each other",
+      description:
+        "I can use transitions that reveal not just when events happen but how they connect and matter.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3c" }],
+      prerequisites: ["ccss-writing.7.W.3c"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-8-3c"],
+      evidenceStatements: [
+        "Uses a variety of transition words, phrases, and clauses to convey sequence, signal shifts in time frame or setting, and show the relationships among experiences and events",
+        "Clarifies a cause-or-consequence link between two events through the transition that joins them",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.3d",
+      title: "Hold sensory precision through every scene",
+      description:
+        "I can sustain precise wording, telling details, and sensory language from first scene to last.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3d" }],
+      prerequisites: ["ccss-writing.7.W.3d"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-8-3d"],
+      evidenceStatements: [
+        "Captures action and conveys experiences with precise words, relevant descriptive details, and sensory language across all scenes",
+        "Brings a neglected scene up to the sensory standard of the story's strongest one",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.3e",
+      title: "Reflect on the journey at the close",
+      description:
+        "I can end with a conclusion that follows the events and says what the experience came to mean.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3e" }],
+      prerequisites: ["ccss-writing.7.W.3e"],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-8-3e"],
+      evidenceStatements: [
+        "Writes a conclusion that follows from and reflects on the narrated experiences or events",
+        "Connects the closing reflection to the story's point of view established at the start",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.3",
+      title: "Deliver a narrative with full command",
+      description:
+        "I can write a story that runs viewpoint, technique, connected events, and reflection as one craft.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.3" }],
+      prerequisites: [
+        "ccss-writing.8.W.3a",
+        "ccss-writing.8.W.3b",
+        "ccss-writing.8.W.3c",
+        "ccss-writing.8.W.3d",
+        "ccss-writing.8.W.3e",
+      ],
+      subDomain: "narrative",
+      universeRefs: ["u.writing.ccss.w-8-3"],
+      evidenceStatements: [
+        "Produces a complete real or imagined narrative with effective technique, relevant details, well-structured sequences, and reflection",
+        "Keeps viewpoint, event relationships, and reflective close coherent through the whole story",
+      ],
+    },
+
+    // Production, technology, research — W.8 codes.
+    {
+      id: "ccss-writing.8.W.6",
+      title: "Publish work that displays its connections",
+      description:
+        "I can use digital tools to present writing so the relationships between its ideas show, and build it with others.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.6" }],
+      prerequisites: ["ccss-writing.7.W.6"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-8-6"],
+      evidenceStatements: [
+        "Uses technology to produce and publish writing and to present the relationships between information and ideas efficiently, such as with links, structure, or visuals",
+        "Collaborates with others through the tool while keeping the piece's idea-structure coherent",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.7",
+      title: "Research a question you posed yourself",
+      description:
+        "I can pose my own research question, pursue it across sources, and surface the next questions it opens.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.7" }],
+      prerequisites: ["ccss-writing.7.W.7"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-8-7"],
+      evidenceStatements: [
+        "Conducts a short research project answering a question, including a self-generated one, drawing on several sources",
+        "Generates additional related, focused questions that allow for multiple avenues of exploration",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.8",
+      title: "Run a clean, cited research pipeline",
+      description:
+        "I can search effectively, judge each source, and move its ideas into my work only with quotes or credit.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.8" }],
+      prerequisites: ["ccss-writing.7.W.8"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-8-8"],
+      evidenceStatements: [
+        "Gathers information from multiple print and digital sources using effective search terms and assesses each source's credibility and accuracy",
+        "Quotes or paraphrases while avoiding plagiarism and following a standard citation format throughout a project",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.9a",
+      title: "Trace the old stories inside the new",
+      description:
+        "I can write about how a modern story draws on myths, older fiction, or traditional tales, with evidence.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.9a" }],
+      prerequisites: ["ccss-writing.7.W.9a"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-8-9a"],
+      evidenceStatements: [
+        "Writes about literature applying grade-8 analysis, such as showing how a modern work draws on themes or characters from myths or traditional stories",
+        "Supports each connection with cited details from both the modern and the source material",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.9b",
+      title: "Call out the irrelevant evidence in writing",
+      description:
+        "I can write about nonfiction by judging its reasoning and flagging evidence that does not belong.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.9b" }],
+      prerequisites: ["ccss-writing.7.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-8-9b"],
+      evidenceStatements: [
+        "Writes about literary nonfiction applying grade-8 analysis, evaluating whether reasoning is sound and evidence relevant and sufficient",
+        "Identifies where irrelevant evidence is introduced and shows why it does not support the claim",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.9",
+      title: "Let the evidence argue for you",
+      description:
+        "I can anchor any analysis, reflection, or research claim in the exact textual evidence that proves it.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.9" }],
+      prerequisites: ["ccss-writing.8.W.9a", "ccss-writing.8.W.9b"],
+      subDomain: "research",
+      universeRefs: ["u.writing.ccss.w-8-9"],
+      evidenceStatements: [
+        "Draws evidence from literary or informational texts to support analysis, reflection, and research",
+        "Weighs competing pieces of evidence and justifies or shows which carries the claim",
+      ],
+    },
+    {
+      id: "ccss-writing.8.W.10",
+      title: "Own your writing schedule end to end",
+      description:
+        "I can plan my own extended and single-sitting writing across subjects and see each piece through.",
+      subject: "writing",
+      gradeBand: "8",
+      frameworkRefs: [{ framework: "CCSS-ELA", code: "W.8.10" }],
+      prerequisites: ["ccss-writing.8.W.1", "ccss-writing.8.W.2", "ccss-writing.8.W.3"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-8-10"],
+      evidenceStatements: [
+        "Plans and carries an extended piece through research, reflection, and revision over multiple weeks with self-set checkpoints",
+        "Produces single-sitting pieces across discipline-specific tasks, purposes, and audiences, at the learner's own pace",
+      ],
+    },
   ],
 };

@@ -292,6 +292,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.W.4" }],
       prerequisites: ["ccss-writing.3.W.4"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-8-4"],
+      evidenceStatements: [
+        "Produces clear, coherent writing in which the development, organization, and style are appropriate to task, purpose, and audience",
+        "Matches structure and register choices to the assignment across different genres",
+      ],
     },
     {
       id: "ccss-writing.8.W.5",
@@ -302,6 +308,12 @@ export const ccssWritingK8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.W.5" }],
       prerequisites: ["ccss-writing.4.W.5"],
+      subDomain: "revision",
+      universeRefs: ["u.writing.ccss.w-8-5"],
+      evidenceStatements: [
+        "Strengthens a piece through planning, revising, editing, rewriting, or trying a new approach, with some peer and adult support",
+        "Judges each change by how well purpose and audience have been addressed",
+      ],
     },
   ],
 };
