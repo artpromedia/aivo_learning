@@ -195,6 +195,7 @@
     "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA",
     "auth:migrate:clerk": "pnpm --filter @aivo/identity-svc run auth:migrate:clerk --",
     "e2e:golden-journey": "bash e2e/golden-journey/scripts/run.sh",
+    "e2e:baseline-readiness": "bash e2e/baseline-readiness/scripts/run.sh",
     "e2e:learning-loop": "bash e2e/learning-loop/scripts/run.sh",
     "e2e:lms-passback": "bash e2e/lms-passback/scripts/run.sh",
     "e2e:ix03": "bash e2e/ix03/scripts/run.sh",
