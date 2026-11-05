@@ -25,7 +25,7 @@
     "perApp": {
       "web": {
         "routes": 371,
-        "apis": 283,
+        "apis": 285,
         "controls": 725
       },
       "platform-admin": {
@@ -46,7 +46,7 @@
     },
     "repo": {
       "routes": 467,
-      "apis": 308,
+      "apis": 310,
       "screens": 107,
       "controls": 1741
     }

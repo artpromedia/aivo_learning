@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 371,
-        "apis": 283,
+        "apis": 285,
         "controls": 725
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 467,
-      "apis": 308,
+      "apis": 310,
       "screens": 107,
       "controls": 1741
     }
@@ -7706,6 +7706,12 @@
           ]
         },
         {
+          "route": "/api/auth/signout",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
           "route": "/api/auth/switch-workspace",
           "methods": [
             "POST"
@@ -8510,6 +8516,12 @@
         },
         {
           "route": "/api/internal/pad-deposits/[id]/refund",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/internal/sessions/revoke",
           "methods": [
             "POST"
           ]
