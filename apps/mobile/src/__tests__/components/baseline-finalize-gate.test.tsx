@@ -27,6 +27,11 @@ const learnerId = "l-ada";
 // jest.mock is hoisted above the module body; requireActual keeps the REAL
 // classifier (finalizeFailureFrom) and typed-code constants in play — only
 // the network calls are mocked.
+// COPPA ordering: these runs belong to an already-consented learner.
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
+}));
 jest.mock("@/lib/api/baseline-new", () => {
   const actual = jest.requireActual("@/lib/api/baseline-new");
   return {

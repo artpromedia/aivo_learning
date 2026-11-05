@@ -1004,7 +1004,8 @@
       "guardianAttest": "我是家长或法定监护人，已年满 18 岁，正在为我的家庭设置 Aivo。",
       "childDataNote": "接下来我们会询问您的学习者的情况——这些信息会安全地保存在 Aivo 中，绝不会进入您的登录资料。",
       "cta": "继续",
-      "confirmSaveError": "暂时无法记录您的同意。没有任何内容丢失——请重试。"
+      "confirmSaveError": "暂时无法记录您的同意。没有任何内容丢失——请重试。",
+      "confirmFailed": "无法保存你的确认，请重试。"
     },
     "context": {
       "multiTitle": "您今天以什么身份登录？",
@@ -1256,7 +1257,28 @@
       "suggestChange": "更改",
       "useSuggested": "使用建议的年级({grade})",
       "overrideNote": "这与出生日期推算的年级略有不同——没关系，您最了解 {name}。",
-      "yourLearner": "您的孩子"
+      "yourLearner": "您的孩子",
+      "dobDay": "日",
+      "dobMonth": "月",
+      "dobYear": "年",
+      "dobDayPlaceholder": "日",
+      "dobYearPlaceholder": "年",
+      "dobMonthPlaceholder": "选择月份",
+      "dobInvalid": "请检查日期。它应是过去真实存在的一天。",
+      "gradeAfterDob": "添加出生日期和居住地，我们会建议年级。",
+      "gradeSuggestionLoading": "正在查找通常的年级…",
+      "gradeSuggestion": "{name} 本学年（{schoolYear}）很可能在{grade}。",
+      "gradeConfirm": "是的，没错",
+      "gradeChange": "更改年级",
+      "gradeNearCutoff": "{name} 的生日接近入学截止日期，所以可能在两个年级中的任何一个。请选择正确的年级。",
+      "gradeCheckNote": "请核实。你附近的学校可能使用不同的生日截止日期。",
+      "gradeTooYoungNote": "{name} 比大多数学前班孩子年纪小。你仍然可以从学前班开始。",
+      "gradePastTwelveNote": "{name} 已超过 12 年级的通常年龄。12 年级是我们提供的最接近的年级。",
+      "gradeFarNote": "没关系。很多孩子所在的年级与年龄推算的不同。",
+      "gradeSuggestionFailed": "暂时无法建议年级。请选择 {name} 所在的年级。",
+      "gradeBackToSuggestion": "使用建议的年级（{grade}）",
+      "correctionsNotApplied": "已添加 {name}，但你最近的更改未保存。",
+      "correctionsFix": "查看 {name} 的信息"
     },
     "assessment": {
       "sections": {
@@ -1746,7 +1768,8 @@
       "summaryFirstPaidNote": "— 付费学习者 {position}",
       "summaryDiscountAuto": "按家庭位置自动应用",
       "summaryTotalLabel": "您家庭的每月总额",
-      "ladderBody": "{name} 是一位学习者、一份订阅。之后添加更多学习者，每位都会在自己方案的价格上自动省得更多："
+      "ladderBody": "{name} 是一位学习者、一份订阅。之后添加更多学习者，每位都会在自己方案的价格上自动省得更多：",
+      "freeErrContinueNote": "你现在可以在没有确认套餐的情况下继续，稍后可在“设置 → 账单”中选择套餐。"
     },
     "school": {
       "title": "{name}在哪里上学？",
@@ -4798,6 +4821,15 @@
         "saving": "保存中…",
         "later": "稍后",
         "error": "保存失败——请重试。"
+      },
+      "learnerDetails": {
+        "dobTitle": "添加 {name} 的出生日期",
+        "gradeTitle": "核对 {name} 的年级",
+        "dobBody": "我们用它来建议合适的年级。仅限你的家庭可见。",
+        "gradeBody": "确认年级，让课程与 {name} 班级的学习内容一致。",
+        "dobCta": "添加出生日期",
+        "gradeCta": "核对年级",
+        "later": "暂不"
       }
     },
     "learnerProfile": {
@@ -4989,7 +5021,8 @@
         "dobOnFile": "出生日期已登记。仅在需要更正时输入日期。",
         "gradeConfirmHint": "请确认年级——它来自较早的设置。",
         "dateRefused": "该出生日期未被接受——请检查后重试。",
-        "gradeRefused": "该年级未被接受——请从列表中选择。"
+        "gradeRefused": "该年级未被接受——请从列表中选择。",
+        "dobKeep": "如需保留已保存的出生日期，请留空。"
       },
       "editProfile": "编辑档案",
       "gradebook": {

@@ -58,7 +58,7 @@ describe("createConsentedLearner", () => {
 
     const res = await bind().createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: AFFIRMATION,
     });
 
@@ -66,7 +66,7 @@ describe("createConsentedLearner", () => {
     expect(mocked.createLearner).toHaveBeenCalledWith(
       expect.objectContaining({
         firstName: "Alex",
-        grade: "g3_5",
+        grade: "3",
         idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
       }),
     );
@@ -88,7 +88,7 @@ describe("createConsentedLearner", () => {
 
     await bind().createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: { ...AFFIRMATION, aiProcessingAllowed: true },
     });
 
@@ -104,12 +104,12 @@ describe("createConsentedLearner", () => {
 
     const bound = bind();
     await expect(
-      bound.createConsentedLearner({ nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION }),
+      bound.createConsentedLearner({ nickname: "Alex", grade: "3", affirmation: AFFIRMATION }),
     ).rejects.toThrow(/grantConsent/);
 
     const res = await bound.createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: AFFIRMATION,
     });
 
@@ -124,7 +124,7 @@ describe("createConsentedLearner", () => {
       .mockResolvedValueOnce({ status: "success", data: { id: "l-1", firstName: "Alex" } });
     (mocked.grantConsent as jest.Mock).mockResolvedValue({ status: "success", data: { id: "c-1", status: "active" } });
     const bound = bind();
-    const input = { nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION };
+    const input = { nickname: "Alex", grade: "3", affirmation: AFFIRMATION };
 
     await expect(bound.createConsentedLearner(input)).rejects.toThrow(/createLearner/);
     await bound.createConsentedLearner(input);
@@ -144,7 +144,7 @@ describe("createConsentedLearner", () => {
 
     const res = await bind().createConsentedLearner({
       nickname: "Alex",
-      gradeBand: "g3_5",
+      grade: "3",
       affirmation: AFFIRMATION,
     });
 
@@ -159,7 +159,7 @@ describe("createConsentedLearner", () => {
       error: { code: "VALIDATION", message: "bad" },
     });
     await expect(
-      bind().createConsentedLearner({ nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION }),
+      bind().createConsentedLearner({ nickname: "Alex", grade: "3", affirmation: AFFIRMATION }),
     ).rejects.toThrow(/createLearner/);
     expect(mocked.grantConsent).not.toHaveBeenCalled();
   });

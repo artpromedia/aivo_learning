@@ -1004,7 +1004,8 @@
       "guardianAttest": "Ich bin Elternteil oder Erziehungsberechtigte:r, mindestens 18 Jahre alt, und richte Aivo für meine Familie ein.",
       "childDataNote": "Als Nächstes fragen wir nach Ihrem Kind — seine Angaben bleiben sicher in Aivo und landen nie in Ihrem Anmeldeprofil.",
       "cta": "Weiter",
-      "confirmSaveError": "Ihre Zustimmung konnte gerade nicht gespeichert werden. Es ist nichts verloren gegangen — bitte versuchen Sie es erneut."
+      "confirmSaveError": "Ihre Zustimmung konnte gerade nicht gespeichert werden. Es ist nichts verloren gegangen — bitte versuchen Sie es erneut.",
+      "confirmFailed": "Ihre Bestätigungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
     },
     "context": {
       "multiTitle": "Wie möchten Sie sich heute anmelden?",
@@ -1256,7 +1257,28 @@
       "suggestChange": "Ändern",
       "useSuggested": "Vorgeschlagene Klassenstufe verwenden ({grade})",
       "overrideNote": "Das weicht etwas von dem ab, was das Geburtsdatum nahelegt — kein Problem, Sie kennen {name} am besten.",
-      "yourLearner": "Ihr Kind"
+      "yourLearner": "Ihr Kind",
+      "dobDay": "Tag",
+      "dobMonth": "Monat",
+      "dobYear": "Jahr",
+      "dobDayPlaceholder": "TT",
+      "dobYearPlaceholder": "JJJJ",
+      "dobMonthPlaceholder": "Monat wählen",
+      "dobInvalid": "Prüfen Sie das Datum. Es muss ein echter Tag in der Vergangenheit sein.",
+      "gradeAfterDob": "Geben Sie das Geburtsdatum und Ihren Wohnort ein, dann schlagen wir die Klassenstufe vor.",
+      "gradeSuggestionLoading": "Übliche Klassenstufe wird ermittelt…",
+      "gradeSuggestion": "{name} ist in diesem Schuljahr ({schoolYear}) wahrscheinlich in {grade}.",
+      "gradeConfirm": "Ja, das stimmt",
+      "gradeChange": "Klassenstufe ändern",
+      "gradeNearCutoff": "Der Geburtstag von {name} liegt nahe am Einschulungsstichtag, daher kommen beide Klassenstufen infrage. Wählen Sie die richtige.",
+      "gradeCheckNote": "Bitte prüfen Sie das. Schulen in Ihrer Nähe nutzen eventuell einen anderen Stichtag.",
+      "gradeTooYoungNote": "{name} ist jünger als die meisten Vorschulkinder. Sie können trotzdem mit der Vorschule beginnen.",
+      "gradePastTwelveNote": "{name} hat das übliche Alter der 12. Klasse überschritten. Die 12. Klasse ist die nächstliegende Stufe, die wir anbieten.",
+      "gradeFarNote": "Kein Problem. Viele Kinder sind in einer anderen Klassenstufe, als ihr Alter vermuten lässt.",
+      "gradeSuggestionFailed": "Wir konnten gerade keine Klassenstufe vorschlagen. Wählen Sie die Klassenstufe von {name}.",
+      "gradeBackToSuggestion": "Vorgeschlagene Klassenstufe verwenden ({grade})",
+      "correctionsNotApplied": "{name} wurde hinzugefügt, aber Ihre letzten Änderungen wurden nicht gespeichert.",
+      "correctionsFix": "Angaben zu {name} prüfen"
     },
     "assessment": {
       "sections": {
@@ -1746,7 +1768,8 @@
       "summaryFirstPaidNote": "— bezahlte:r Lernende:r {position}",
       "summaryDiscountAuto": "wird automatisch nach Haushaltsposition angewendet",
       "summaryTotalLabel": "Monatssumme deines Haushalts",
-      "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:"
+      "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:",
+      "freeErrContinueNote": "Sie können jetzt ohne bestätigten Tarif weitermachen und später unter Einstellungen → Abrechnung einen auswählen."
     },
     "school": {
       "title": "Wo geht {name} zur Schule?",
@@ -4755,6 +4778,15 @@
         "saving": "Wird gespeichert…",
         "later": "Später",
         "error": "Speichern fehlgeschlagen — bitte erneut versuchen."
+      },
+      "learnerDetails": {
+        "dobTitle": "Geburtsdatum von {name} hinzufügen",
+        "gradeTitle": "Klassenstufe von {name} prüfen",
+        "dobBody": "Wir nutzen es, um die passende Klassenstufe vorzuschlagen. Es bleibt privat in Ihrer Familie.",
+        "gradeBody": "Bestätigen Sie die Klassenstufe, damit die Lektionen zum Unterricht von {name} passen.",
+        "dobCta": "Geburtsdatum hinzufügen",
+        "gradeCta": "Klassenstufe prüfen",
+        "later": "Nicht jetzt"
       }
     },
     "calendar": {
@@ -4989,7 +5021,8 @@
         "dobOnFile": "Das Geburtsdatum ist hinterlegt. Geben Sie nur zum Korrigieren ein Datum ein.",
         "gradeConfirmHint": "Bitte bestätigen Sie die Klassenstufe — sie stammt aus einer älteren Einrichtung.",
         "dateRefused": "Dieses Geburtsdatum wurde nicht akzeptiert — bitte prüfen und erneut versuchen.",
-        "gradeRefused": "Diese Klassenstufe wurde nicht akzeptiert — wählen Sie eine aus der Liste."
+        "gradeRefused": "Diese Klassenstufe wurde nicht akzeptiert — wählen Sie eine aus der Liste.",
+        "dobKeep": "Lassen Sie das Geburtsdatum leer, um das gespeicherte zu behalten."
       },
       "editProfile": "Profil bearbeiten",
       "gradebook": {

@@ -23,6 +23,7 @@ import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { LearnerSwitcher } from "@mobile/components/LearnerPicker";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
+import { LearnerDetailsCardNative } from "@mobile/components/home/LearnerDetailsCardNative";
 import { CompactEmptyState, HomeContextHeader, HomeMobileSection, HomeSectionHeader, HomeSkeleton, MetricChipRow, PartialDataState, PrimaryActionCard, PriorityInbox, type MetricChipData } from "@mobile/components/home/HomeKit";
 import { isOpenHomework, resolveNeedsBaseline, resolveParentPrimary, type HomeTask, type ParentPrimaryKind } from "@/components/home/contract";
 
@@ -479,6 +480,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             freshness={dashFailed ? { unavailable: true } : { readAt: dashReadAt }}
           />
           <LxCapabilityLinks variant="parent" learnerId={active.id} />
+          <LearnerDetailsCardNative learnerId={active.id} name={name} onOpen={() => navigate("learner-edit", { detail: activeDetail })} />
           <View style={s.adaptiveLinks}>
             <Pressable accessibilityRole="button" onPress={() => openAdaptive("this-week")}><Text style={s.adaptiveLink}>{adaptiveT("common.viewOverview")}</Text></Pressable>
             <Pressable accessibilityRole="button" onPress={() => openAdaptive("plan-changes")}><Text style={s.adaptiveLink}>{adaptiveT("common.viewPlanChanges")}</Text></Pressable>

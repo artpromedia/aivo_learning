@@ -1004,7 +1004,8 @@
       "guardianAttest": "Je suis un parent ou un tuteur légal, âgé de 18 ans ou plus, et je configure Aivo pour ma famille.",
       "childDataNote": "Nous vous poserons ensuite quelques questions sur votre élève — ses informations restent en sécurité dans Aivo, jamais dans votre profil de connexion.",
       "cta": "Continuer",
-      "confirmSaveError": "Impossible d’enregistrer votre consentement pour le moment. Rien n’a été perdu — veuillez réessayer."
+      "confirmSaveError": "Impossible d’enregistrer votre consentement pour le moment. Rien n’a été perdu — veuillez réessayer.",
+      "confirmFailed": "Nous n’avons pas pu enregistrer vos confirmations. Veuillez réessayer."
     },
     "context": {
       "multiTitle": "Comment vous connectez-vous aujourd'hui ?",
@@ -1256,7 +1257,28 @@
       "suggestChange": "Modifier",
       "useSuggested": "Utiliser la classe suggérée ({grade})",
       "overrideNote": "C’est un peu différent de ce que suggère la date de naissance — pas de souci, vous connaissez {name} mieux que personne.",
-      "yourLearner": "votre enfant"
+      "yourLearner": "votre enfant",
+      "dobDay": "Jour",
+      "dobMonth": "Mois",
+      "dobYear": "Année",
+      "dobDayPlaceholder": "JJ",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Choisir le mois",
+      "dobInvalid": "Vérifiez la date. Elle doit correspondre à un vrai jour passé.",
+      "gradeAfterDob": "Ajoutez la date de naissance et votre lieu de résidence, et nous suggérerons la classe.",
+      "gradeSuggestionLoading": "Recherche de la classe habituelle…",
+      "gradeSuggestion": "{name} est probablement en {grade} cette année scolaire ({schoolYear}).",
+      "gradeConfirm": "Oui, c'est exact",
+      "gradeChange": "Changer de classe",
+      "gradeNearCutoff": "L'anniversaire de {name} est proche de la date d'entrée à l'école : il ou elle peut être dans l'une ou l'autre classe. Choisissez la sienne.",
+      "gradeCheckNote": "Merci de vérifier. Les écoles près de chez vous peuvent utiliser une autre date limite.",
+      "gradeTooYoungNote": "{name} est plus jeune que la plupart des enfants de prématernelle. Vous pouvez quand même commencer en prématernelle.",
+      "gradePastTwelveNote": "{name} a dépassé l'âge habituel de la 12e année. La 12e année est la classe la plus proche que nous proposons.",
+      "gradeFarNote": "Aucun souci. Beaucoup d'enfants sont dans une autre classe que celle suggérée par leur âge.",
+      "gradeSuggestionFailed": "Nous n'avons pas pu suggérer de classe pour le moment. Choisissez la classe de {name}.",
+      "gradeBackToSuggestion": "Utiliser la classe suggérée ({grade})",
+      "correctionsNotApplied": "{name} a été ajouté, mais vos dernières modifications n’ont pas été enregistrées.",
+      "correctionsFix": "Vérifier les informations de {name}"
     },
     "assessment": {
       "sections": {
@@ -1746,7 +1768,8 @@
       "summaryFirstPaidNote": "— apprenant payant {position}",
       "summaryDiscountAuto": "appliquée automatiquement selon la position dans le foyer",
       "summaryTotalLabel": "Total mensuel de votre foyer",
-      "ladderBody": "{name} : un apprenant, un abonnement. Ajoutez d'autres apprenants plus tard et chacun économise davantage — automatiquement, sur le prix de son propre forfait :"
+      "ladderBody": "{name} : un apprenant, un abonnement. Ajoutez d'autres apprenants plus tard et chacun économise davantage — automatiquement, sur le prix de son propre forfait :",
+      "freeErrContinueNote": "Vous pouvez continuer maintenant sans forfait confirmé et en choisir un plus tard dans Paramètres → Facturation."
     },
     "school": {
       "title": "À quelle école va {name} ?",
@@ -4798,6 +4821,15 @@
         "saving": "Enregistrement…",
         "later": "Plus tard",
         "error": "Échec de l’enregistrement — veuillez réessayer."
+      },
+      "learnerDetails": {
+        "dobTitle": "Ajoutez la date de naissance de {name}",
+        "gradeTitle": "Vérifiez la classe de {name}",
+        "dobBody": "Elle nous sert à suggérer la bonne classe. Elle reste privée à votre famille.",
+        "gradeBody": "Confirmez la classe pour que les leçons suivent ce qu'apprend la classe de {name}.",
+        "dobCta": "Ajouter la date de naissance",
+        "gradeCta": "Vérifier la classe",
+        "later": "Plus tard"
       }
     },
     "learnerProfile": {
@@ -4989,7 +5021,8 @@
         "dobOnFile": "La date de naissance est enregistrée. Saisissez une date uniquement pour la corriger.",
         "gradeConfirmHint": "Merci de confirmer la classe — elle provient d’une ancienne configuration.",
         "dateRefused": "Cette date de naissance n’a pas été acceptée — vérifiez-la et réessayez.",
-        "gradeRefused": "Cette classe n’a pas été acceptée — choisissez-en une dans la liste."
+        "gradeRefused": "Cette classe n’a pas été acceptée — choisissez-en une dans la liste.",
+        "dobKeep": "Laissez la date de naissance vide pour garder celle enregistrée."
       },
       "editProfile": "Modifier le profil",
       "gradebook": {

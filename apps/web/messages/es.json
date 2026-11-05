@@ -1004,7 +1004,8 @@
       "guardianAttest": "Soy padre, madre o tutor legal, mayor de 18 años, y estoy configurando Aivo para mi familia.",
       "childDataNote": "Después te preguntaremos por tu estudiante — sus datos se quedan seguros en Aivo, nunca en tu perfil de inicio de sesión.",
       "cta": "Continuar",
-      "confirmSaveError": "No pudimos registrar tu consentimiento en este momento. No se perdió nada; inténtalo de nuevo."
+      "confirmSaveError": "No pudimos registrar tu consentimiento en este momento. No se perdió nada; inténtalo de nuevo.",
+      "confirmFailed": "No pudimos guardar tus confirmaciones. Inténtalo de nuevo."
     },
     "context": {
       "multiTitle": "¿Cómo vas a entrar hoy?",
@@ -1256,7 +1257,28 @@
       "suggestChange": "Cambiar",
       "useSuggested": "Usar el grado sugerido ({grade})",
       "overrideNote": "Difiere un poco de lo que sugiere la fecha de nacimiento; no pasa nada, tú conoces mejor a {name}.",
-      "yourLearner": "tu estudiante"
+      "yourLearner": "tu estudiante",
+      "dobDay": "Día",
+      "dobMonth": "Mes",
+      "dobYear": "Año",
+      "dobDayPlaceholder": "dd",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Elige el mes",
+      "dobInvalid": "Revisa la fecha. Debe ser un día real del pasado.",
+      "gradeAfterDob": "Añade la fecha de nacimiento y dónde vives, y te sugeriremos el grado.",
+      "gradeSuggestionLoading": "Buscando el grado habitual…",
+      "gradeSuggestion": "Es probable que {name} esté en {grade} este año escolar ({schoolYear}).",
+      "gradeConfirm": "Sí, es correcto",
+      "gradeChange": "Cambiar grado",
+      "gradeNearCutoff": "El cumpleaños de {name} está cerca de la fecha de ingreso escolar, así que podría estar en cualquiera de los dos grados. Elige el suyo.",
+      "gradeCheckNote": "Compruébalo, por favor. Las escuelas de tu zona pueden usar otra fecha límite de cumpleaños.",
+      "gradeTooYoungNote": "{name} es menor que la mayoría de los niños de prekínder. Aun así puedes empezar con prekínder.",
+      "gradePastTwelveNote": "{name} supera la edad habitual del grado 12. El grado 12 es el más cercano que ofrecemos.",
+      "gradeFarNote": "Está bien. Muchos niños están en un grado distinto al que sugiere su edad.",
+      "gradeSuggestionFailed": "Ahora no pudimos sugerir un grado. Elige el grado en el que está {name}.",
+      "gradeBackToSuggestion": "Usar el grado sugerido ({grade})",
+      "correctionsNotApplied": "{name} se ha añadido, pero tus últimos cambios no se guardaron.",
+      "correctionsFix": "Revisar los datos de {name}"
     },
     "assessment": {
       "sections": {
@@ -1746,7 +1768,8 @@
       "summaryFirstPaidNote": "— estudiante de pago {position}",
       "summaryDiscountAuto": "se aplica automáticamente según la posición en el hogar",
       "summaryTotalLabel": "Total mensual de tu hogar",
-      "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:"
+      "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:",
+      "freeErrContinueNote": "Puedes continuar ahora sin un plan confirmado y elegir uno más tarde en Configuración → Facturación."
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -4798,6 +4821,15 @@
         "saving": "Guardando…",
         "later": "Más tarde",
         "error": "No se pudo guardar; inténtalo de nuevo."
+      },
+      "learnerDetails": {
+        "dobTitle": "Añade la fecha de nacimiento de {name}",
+        "gradeTitle": "Revisa el grado de {name}",
+        "dobBody": "La usamos para sugerir el grado correcto. Se mantiene privada para tu familia.",
+        "gradeBody": "Confirma el grado para que las lecciones coincidan con lo que aprende la clase de {name}.",
+        "dobCta": "Añadir fecha de nacimiento",
+        "gradeCta": "Revisar grado",
+        "later": "Ahora no"
       }
     },
     "learnerProfile": {
@@ -4989,7 +5021,8 @@
         "dobOnFile": "La fecha de nacimiento ya está registrada. Introduce una fecha solo para corregirla.",
         "gradeConfirmHint": "Confirma el grado: proviene de una configuración anterior.",
         "dateRefused": "Esa fecha de nacimiento no se aceptó; revísala e inténtalo de nuevo.",
-        "gradeRefused": "Ese grado no se aceptó; elige uno de los grados de la lista."
+        "gradeRefused": "Ese grado no se aceptó; elige uno de los grados de la lista.",
+        "dobKeep": "Deja la fecha de nacimiento en blanco para conservar la que ya tenemos."
       },
       "editProfile": "Editar perfil",
       "gradebook": {

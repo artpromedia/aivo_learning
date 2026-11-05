@@ -1208,7 +1208,8 @@
       "guardianAttest": "I'm a parent or legal guardian, 18 or older, setting up Aivo for my family.",
       "childDataNote": "We'll ask about your learner next — their details stay safely in Aivo, never in your sign-in profile.",
       "cta": "Continue",
-      "confirmSaveError": "We couldn’t record your consent just now. Nothing was lost — please try again."
+      "confirmSaveError": "We couldn’t record your consent just now. Nothing was lost — please try again.",
+      "confirmFailed": "We couldn’t save your confirmations. Please try again."
     },
     "context": {
       "multiTitle": "How are you signing in today?",
@@ -1460,7 +1461,28 @@
       "suggestChange": "Change",
       "useSuggested": "Use the suggested grade ({grade})",
       "overrideNote": "That’s a bit different from what the date of birth suggests — that’s okay, you know {name} best.",
-      "yourLearner": "your learner"
+      "yourLearner": "your learner",
+      "dobDay": "Day",
+      "dobMonth": "Month",
+      "dobYear": "Year",
+      "dobDayPlaceholder": "DD",
+      "dobYearPlaceholder": "YYYY",
+      "dobMonthPlaceholder": "Choose month",
+      "dobInvalid": "Check the date. It should be a real day in the past.",
+      "gradeAfterDob": "Add the date of birth and where you live, and we'll suggest the grade.",
+      "gradeSuggestionLoading": "Finding the usual grade…",
+      "gradeSuggestion": "{name} is likely in {grade} this school year ({schoolYear}).",
+      "gradeConfirm": "Yes, that's right",
+      "gradeChange": "Change grade",
+      "gradeNearCutoff": "{name}'s birthday is close to the school-entry date, so they could be in either grade. Pick the one they're in.",
+      "gradeCheckNote": "Please check this. Schools near you may use a different birthday cutoff.",
+      "gradeTooYoungNote": "{name} is younger than most Pre-K children. You can still start with Pre-K.",
+      "gradePastTwelveNote": "{name} is past the usual Grade 12 age. Grade 12 is the closest grade we offer.",
+      "gradeFarNote": "That's fine. Many children are in a different grade than their age suggests.",
+      "gradeSuggestionFailed": "We couldn't suggest a grade right now. Pick the grade {name} is in.",
+      "gradeBackToSuggestion": "Use the suggested grade ({grade})",
+      "correctionsNotApplied": "{name} is added, but your latest changes weren’t saved.",
+      "correctionsFix": "Review {name}’s details"
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
@@ -1950,7 +1972,8 @@
       "summaryFirstPaidNote": "— {position} paid learner",
       "summaryDiscountAuto": "applied automatically by household position",
       "summaryTotalLabel": "Your household monthly total",
-      "ladderBody": "{name} is one learner, one subscription. Add more learners later and each one saves more — automatically, on their own plan's price:"
+      "ladderBody": "{name} is one learner, one subscription. Add more learners later and each one saves more — automatically, on their own plan's price:",
+      "freeErrContinueNote": "You can keep going now without a confirmed plan and choose one later in Settings → Billing."
     },
     "school": {
       "title": "Where does {name} go to school?",
@@ -2390,6 +2413,15 @@
         "saving": "Saving…",
         "later": "Later",
         "error": "Couldn’t save — please try again."
+      },
+      "learnerDetails": {
+        "dobTitle": "Add {name}'s date of birth",
+        "gradeTitle": "Check {name}'s grade",
+        "dobBody": "We use it to suggest the right grade. It stays private to your family.",
+        "gradeBody": "Confirm the grade so lessons match what {name}'s class is learning.",
+        "dobCta": "Add date of birth",
+        "gradeCta": "Check grade",
+        "later": "Not now"
       }
     },
     "shell": {
@@ -2622,7 +2654,8 @@
         "dobOnFile": "The date of birth is on file. Enter a date only to correct it.",
         "gradeConfirmHint": "Please confirm the grade — it was carried over from an older setup.",
         "dateRefused": "That date of birth was not accepted — check it and try again.",
-        "gradeRefused": "That grade was not accepted — pick one of the listed grades."
+        "gradeRefused": "That grade was not accepted — pick one of the listed grades.",
+        "dobKeep": "Leave the date of birth blank to keep the one on file."
       },
       "notFound": "We couldn’t find that learner.",
       "tabs": {

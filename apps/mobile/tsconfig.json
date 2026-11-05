@@ -58,6 +58,9 @@
       "@aivo/billing-entitlements": [
         "../../packages/billing-entitlements/src/index"
       ],
+      "@aivo/grade-placement": [
+        "../../packages/grade-placement/src/index"
+      ],
       "@aivo/accessibility-contract": [
         "../../packages/accessibility-contract/src/index"
       ],

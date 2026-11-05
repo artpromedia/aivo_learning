@@ -76,7 +76,7 @@ tags:
       FIELD_ID: "act-basics-nickname"
 - hideKeyboard
 - tapOn:
-    id: "act-basics-band-g3_5"
+    id: "act-basics-grade-3"
 - tapOn:
     id: "act-basics-continue"
 # C2 priorities → C3 sensory.

@@ -30,7 +30,8 @@ test("both surfaces use the shared ZIP helpers", () => {
 });
 
 test("mobile Continue is gated on a valid ZIP or country, and forwards it", () => {
-  assert.match(mobile, /disabled=\{!name\.trim\(\) \|\| !placeOk \|\| busy\} onPress=\{createLearner\}/);
+  assert.match(mobile, /const canCreate = !!name\.trim\(\) && dobState\.kind === "ok" && !serverDobProblem && !!grade && placeOk;/);
+  assert.match(mobile, /disabled=\{!canCreate \|\| busy\} onPress=\{createLearner\}/);
   assert.match(mobile, /submitLearnerCreate\(pendingLearnerCreateRef\.current,/);
   assert.match(mobile, /pendingLearnerCreateRef\.current = pending/);
   assert.match(operation, /create\(\{ \.\.\.pending\.body, idempotencyKey: pending\.key \}\)/);

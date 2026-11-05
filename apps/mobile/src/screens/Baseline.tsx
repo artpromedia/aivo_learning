@@ -21,6 +21,7 @@ import {
   type DiscoveryBundleCoverage,
 } from "@aivo/aivo-intelligence-contracts";
 import { listProfileRevisions } from "@/lib/api/profile-revisions";
+import { getConsentStatus, grantConsent } from "@/lib/api";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
@@ -28,6 +29,9 @@ import { Icon } from "@mobile/icons";
 
 type Phase =
   | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
+  // COPPA ordering (M06): the guardian consents before the child's own
+  // responses are collected — the server refuses the run otherwise.
+  | "guardianConsent"
   // The bank cannot measure this learner's grade band (503 bank_insufficient)
   // or no qualified adult instrument exists (409). Deterministic content gap,
   // NOT transient — no retry button (it can never succeed); the parent
@@ -78,6 +82,25 @@ export function Baseline({
   // extra break).
   const [discovery, setDiscovery] = React.useState<DiscoveryBundleCoverage | null>(null);
   const [showBreak, setShowBreak] = React.useState(false);
+  // "unknown" until the consent ledger answers; a learner-run baseline only
+  // reaches this screen already consented (the server gate still holds).
+  const [consentState, setConsentState] = React.useState<"unknown" | "needed" | "active">(
+    audience === "learner" ? "active" : "unknown",
+  );
+  const [attested, setAttested] = React.useState(false);
+  const [consentBusy, setConsentBusy] = React.useState(false);
+  const [consentErr, setConsentErr] = React.useState(false);
+  React.useEffect(() => {
+    if (audience === "learner" || !learnerId) return;
+    let alive = true;
+    void getConsentStatus(learnerId).then((res) => {
+      if (!alive) return;
+      setConsentState(res.status === "success" && res.data?.active ? "active" : "needed");
+    });
+    return () => {
+      alive = false;
+    };
+  }, [audience, learnerId]);
 
   // AIVO Focus (Phase 14): the adaptive baseline is a protectable session
   // type. Engages while items are being served (policy + entitlement
@@ -165,6 +188,10 @@ export function Baseline({
         shownAt.current = Date.now();
         setPhase("item");
       }
+    } else if (r.status === "error" && r.error?.code === "COPPA_CONSENT_REQUIRED") {
+      // Retrying can never clear a missing consent — ask for it instead.
+      setConsentState("needed");
+      setPhase("guardianConsent");
     } else if (r.status === "error" && isBaselinePrereqIncomplete(r.error)) {
       // 409 baseline_prerequisites_incomplete (ADR 0014): the required adult
       // inputs aren't confirmed yet, and the server created NO session. This
@@ -233,6 +260,81 @@ export function Baseline({
     onComplete();
   }, [learnerId, sessionId, discovery, onComplete]);
 
+  const grantGuardianConsent = async () => {
+    if (consentBusy || !attested) return;
+    setConsentBusy(true);
+    setConsentErr(false);
+    // The honest method for an authenticated guardian's on-screen
+    // affirmation — never recorded as a signed form (M06).
+    const res = await grantConsent(learnerId, undefined, "in_app_attestation", {
+      evidenceRef: "mobile/onboarding/baseline#guardian-consent",
+    });
+    setConsentBusy(false);
+    if (res.status === "success") {
+      setConsentState("active");
+      void start();
+    } else {
+      setConsentErr(true);
+    }
+  };
+
+  // Consent already on file (or the ledger answered while the card was
+  // open): continue straight into the run — never re-ask.
+  React.useEffect(() => {
+    if (phase === "guardianConsent" && consentState === "active") void start();
+  }, [phase, consentState, start]);
+
+  const begin = () => {
+    if (consentState === "active") void start();
+    else setPhase("guardianConsent");
+  };
+
+  if (phase === "guardianConsent") {
+    return (
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card}>
+            <Text style={s.eyebrow}>{tae("consentGate.kicker")}</Text>
+            <Text style={s.title} accessibilityRole="header">{tae("consentGate.title", { name })}</Text>
+            <Text style={s.sub}>{tae("consentGate.body", { name })}</Text>
+            {(["point1", "point2", "point3"] as const).map((k) => (
+              <Text key={k} style={s.sub}>{tae(`consentGate.${k}`, { name })}</Text>
+            ))}
+            <Pressable
+              testID="baseline-consent-attest"
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: attested }}
+              aria-checked={attested}
+              onPress={() => setAttested((v) => !v)}
+              style={{ flexDirection: "row", gap: SPACE.sm, alignItems: "flex-start", minHeight: TARGET.min, paddingVertical: SPACE.sm }}
+            >
+              <View
+                style={{
+                  width: 22, height: 22, borderRadius: RADIUS.sm, borderWidth: 2, marginTop: 2,
+                  borderColor: C.primary, backgroundColor: attested ? C.primary : "transparent",
+                  alignItems: "center", justifyContent: "center",
+                }}
+              >
+                {attested ? <Icon name="check" size={14} color={C.white} /> : null}
+              </View>
+              <Text style={[s.sub, { flex: 1, marginTop: 0 }]}>{tae("consentGate.attest", { name })}</Text>
+            </Pressable>
+            {consentErr ? (
+              <Text accessibilityLiveRegion="polite" style={[s.sub, { color: C.dangerInk }]}>{tae("consentGate.error")}</Text>
+            ) : null}
+            <MobileButton
+              label={consentBusy ? tae("consentGate.saving") : tae("consentGate.cta")}
+              onPress={grantGuardianConsent}
+              disabled={!attested || consentBusy}
+              testID="baseline-consent-grant"
+            />
+            <MobileButton label={tae("consentGate.notNow")} onPress={onComplete} variant="outline" testID="baseline-consent-not-now" />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
+    );
+  }
+
   if (phase === "intro") {
     return (
       <MobileThemeProvider tone={tone}>
@@ -241,7 +343,7 @@ export function Baseline({
             <Text style={s.eyebrow}>{t("eyebrow")}</Text>
             <Text style={s.title}>{t("introTitle", { name })}</Text>
             <Text style={s.sub}>{t("introSub")}</Text>
-            <MobileButton label={t("startCta", { name })} onPress={start} testID="baseline-start" />
+            <MobileButton label={t("startCta", { name })} onPress={begin} testID="baseline-start" />
             <MobileButton label={t("saveLater")} onPress={onComplete} variant="outline" testID="baseline-save-later" />
           </MobileCard>
         </View>

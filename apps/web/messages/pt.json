@@ -1004,7 +1004,8 @@
       "guardianAttest": "Sou pai, mãe ou responsável legal, tenho 18 anos ou mais e estou configurando o Aivo para minha família.",
       "childDataNote": "Depois perguntaremos sobre seu aluno — os dados dele ficam seguros no Aivo, nunca no seu perfil de login.",
       "cta": "Continuar",
-      "confirmSaveError": "Não foi possível registrar seu consentimento agora. Nada se perdeu — tente de novo."
+      "confirmSaveError": "Não foi possível registrar seu consentimento agora. Nada se perdeu — tente de novo.",
+      "confirmFailed": "Não foi possível salvar suas confirmações. Tente novamente."
     },
     "context": {
       "multiTitle": "Como você vai entrar hoje?",
@@ -1256,7 +1257,28 @@
       "suggestChange": "Alterar",
       "useSuggested": "Usar a série sugerida ({grade})",
       "overrideNote": "É um pouco diferente do que a data de nascimento sugere — tudo bem, você conhece {name} melhor que ninguém.",
-      "yourLearner": "seu estudante"
+      "yourLearner": "seu estudante",
+      "dobDay": "Dia",
+      "dobMonth": "Mês",
+      "dobYear": "Ano",
+      "dobDayPlaceholder": "dd",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Escolha o mês",
+      "dobInvalid": "Confira a data. Ela deve ser um dia real no passado.",
+      "gradeAfterDob": "Adicione a data de nascimento e onde vocês moram, e sugeriremos a série.",
+      "gradeSuggestionLoading": "Buscando a série habitual…",
+      "gradeSuggestion": "{name} provavelmente está em {grade} neste ano letivo ({schoolYear}).",
+      "gradeConfirm": "Sim, está certo",
+      "gradeChange": "Mudar série",
+      "gradeNearCutoff": "O aniversário de {name} está perto da data de ingresso escolar, então pode estar em qualquer uma das duas séries. Escolha a correta.",
+      "gradeCheckNote": "Confira, por favor. As escolas da sua região podem usar outra data de corte.",
+      "gradeTooYoungNote": "{name} é mais novo que a maioria das crianças da pré-escola. Você ainda pode começar pela pré-escola.",
+      "gradePastTwelveNote": "{name} passou da idade habitual da 12ª série. A 12ª série é a mais próxima que oferecemos.",
+      "gradeFarNote": "Tudo bem. Muitas crianças estão em uma série diferente da que a idade sugere.",
+      "gradeSuggestionFailed": "Não conseguimos sugerir uma série agora. Escolha a série em que {name} está.",
+      "gradeBackToSuggestion": "Usar a série sugerida ({grade})",
+      "correctionsNotApplied": "{name} foi adicionado, mas suas últimas alterações não foram salvas.",
+      "correctionsFix": "Revisar os dados de {name}"
     },
     "assessment": {
       "sections": {
@@ -1746,7 +1768,8 @@
       "summaryFirstPaidNote": "— aluno pagante {position}",
       "summaryDiscountAuto": "aplicado automaticamente pela posição na família",
       "summaryTotalLabel": "Total mensal da sua família",
-      "ladderBody": "{name} é um aluno, uma assinatura. Adicione mais alunos depois e cada um economiza mais — automaticamente, sobre o preço do próprio plano:"
+      "ladderBody": "{name} é um aluno, uma assinatura. Adicione mais alunos depois e cada um economiza mais — automaticamente, sobre o preço do próprio plano:",
+      "freeErrContinueNote": "Você pode continuar agora sem um plano confirmado e escolher um depois em Configurações → Cobrança."
     },
     "school": {
       "title": "Onde {name} estuda?",
@@ -4798,6 +4821,15 @@
         "saving": "Salvando…",
         "later": "Depois",
         "error": "Não foi possível salvar — tente de novo."
+      },
+      "learnerDetails": {
+        "dobTitle": "Adicione a data de nascimento de {name}",
+        "gradeTitle": "Confira a série de {name}",
+        "dobBody": "Usamos para sugerir a série certa. Ela fica privada para a sua família.",
+        "gradeBody": "Confirme a série para que as lições acompanhem o que a turma de {name} aprende.",
+        "dobCta": "Adicionar data de nascimento",
+        "gradeCta": "Conferir série",
+        "later": "Agora não"
       }
     },
     "learnerProfile": {
@@ -4989,7 +5021,8 @@
         "dobOnFile": "A data de nascimento já está registrada. Informe uma data apenas para corrigi-la.",
         "gradeConfirmHint": "Confirme a série — ela veio de uma configuração antiga.",
         "dateRefused": "Essa data de nascimento não foi aceita — confira e tente de novo.",
-        "gradeRefused": "Essa série não foi aceita — escolha uma das séries listadas."
+        "gradeRefused": "Essa série não foi aceita — escolha uma das séries listadas.",
+        "dobKeep": "Deixe a data de nascimento em branco para manter a que já está salva."
       },
       "editProfile": "Editar perfil",
       "gradebook": {

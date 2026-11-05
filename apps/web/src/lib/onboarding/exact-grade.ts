@@ -74,3 +74,9 @@ export function normalizeIepAnswer(input: unknown): IepAnswer | undefined {
     ? (input as IepAnswer)
     : undefined;
 }
+
+/** A stored grade ("Grade 6", "6", "K", "PreK") as an exact grade, or "" for anything else (old bands). */
+export function exactGradeOf(stored: string | null | undefined): ExactGrade | "" {
+  const g = (stored ?? "").trim().replace(/^grade\s+/i, "");
+  return isExactGrade(g) ? g : "";
+}
