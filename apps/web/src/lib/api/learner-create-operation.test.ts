@@ -14,6 +14,10 @@ const failure = (code: string, details?: Record<string, unknown>): Result<Learne
   status: "error",
   error: { code, message: code, details },
 });
+const typedFailure = (code: string, retryable: boolean): Result<Learner> => ({
+  status: "error",
+  error: { code, message: code, retryable },
+});
 const requestBody = ({ idempotencyKey: _idempotencyKey, ...input }: CreateInput) => input;
 
 describe("submitLearnerCreate", () => {
@@ -84,6 +88,40 @@ describe("submitLearnerCreate", () => {
     expect(calls[1]?.idempotencyKey).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/);
     expect(calls[1]?.idempotencyKey).not.toBe(pending.key);
     expect(submitted).toEqual({ result: success("learner-new"), pending: null });
+  });
+
+  it("keeps the pending operation when the error carries top-level retryable: true, whatever the code", async () => {
+    const calls: CreateInput[] = [];
+    const results: Result<Learner>[] = [typedFailure("SOME_FUTURE_CODE", true), success()];
+    const create: Create = async (input) => {
+      calls.push(input);
+      return results.shift()!;
+    };
+
+    const first = await submitLearnerCreate(null, body, create);
+    expect(first.pending).not.toBeNull();
+    const second = await submitLearnerCreate(first.pending, body, create);
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toEqual(calls[0]);
+    expect(second).toEqual({ result: success(), pending: null });
+  });
+
+  it("treats top-level retryable: false as a certain failure, so the next submit mints a new key", async () => {
+    const calls: CreateInput[] = [];
+    const results: Result<Learner>[] = [typedFailure("INVALID_DATE_OF_BIRTH", false), success()];
+    const create: Create = async (input) => {
+      calls.push(input);
+      return results.shift()!;
+    };
+
+    const first = await submitLearnerCreate(null, body, create);
+    expect(first.pending).toBeNull();
+    const second = await submitLearnerCreate(first.pending, body, create);
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.idempotencyKey).not.toBe(calls[0]?.idempotencyKey);
+    expect(second).toEqual({ result: success(), pending: null });
   });
 
   it("clears a definitive learner-limit refusal and gives the next submit a new key", async () => {

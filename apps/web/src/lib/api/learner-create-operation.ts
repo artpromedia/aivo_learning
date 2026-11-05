@@ -11,10 +11,11 @@ export interface PendingLearnerCreate {
 
 export function isUncertainLearnerCreate(result: Result<unknown>): boolean {
   if (result.status !== "error" || !result.error) return false;
-  const { code, details } = result.error;
+  const { code, retryable, details } = result.error;
   return code === "NETWORK"
     || code === "REQUEST_TIMEOUT"
     || code === "IDENTITY_UNAVAILABLE"
+    || retryable === true
     || details?.retryable === true;
 }
 
