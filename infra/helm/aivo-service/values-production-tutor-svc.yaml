@@ -82,6 +82,9 @@ externalSecrets:
     # service-keys/tutor-svc
     - secretKey: SERVICE_SIGNING_KEY
       remoteRef: { key: aivo-prod/service-keys/tutor-svc, property: SERVICE_SIGNING_KEY }
+    # SEC-2: shared Redis store for the per-user/IP rate limiter (@aivo/rate-limit/fastify)
+    - secretKey: REDIS_URL
+      remoteRef: { key: aivo-prod/platform, property: REDIS_URL }
 
 # --- SEC-2 network policy ---------------------------------------------------
 # Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
@@ -102,7 +105,7 @@ networkPolicy:
       - web-learner
       - web-platform-admin
   allowTo:
-    egressSets: [database, nats, telemetry]
+    egressSets: [database, redis, nats, telemetry]
     workloads:
       - ai-svc
       - alerts-proxy-svc

@@ -161,6 +161,11 @@ export const PENDING_REFERENCES = Object.freeze([
 const APNS_LITERAL_ONLY =
   "named only as a config-key string in @aivo/mobile-store-contract (index.ts maps contract fields to " +
   "env names); billing-svc never reads it — the APNs topic is comms-svc's";
+/** SEC-2: these receivers now go through @aivo/security's legacy-secret helper, which reads both names. */
+const INTERNAL_SERVICE_KEY_ALIAS = "same secret as INTERNAL_SERVICE_TOKEN (delivered from sharedData): the shared @aivo/security helper reads " +
+  "either name, so a second copy of the value adds exposure and nothing else";
+const ALIAS_ONLY = Object.freeze({ INTERNAL_SERVICE_KEY: INTERNAL_SERVICE_KEY_ALIAS });
+
 export const WITHHELD = Object.freeze({
   production: {
     "*": {
@@ -169,9 +174,17 @@ export const WITHHELD = Object.freeze({
         "(values-production.yaml *_TEST_MODE=0) and Vault aivo-prod/internal-auth has no such field",
     },
     "billing-svc": { APNS_BUNDLE_ID: APNS_LITERAL_ONLY },
+    "alerts-proxy-svc": ALIAS_ONLY,
+    "math-recognizer-svc": ALIAS_ONLY,
+    "responsible-ai-svc": ALIAS_ONLY,
+    "science-solver-svc": ALIAS_ONLY,
   },
   staging: {
     "billing-svc": { APNS_BUNDLE_ID: APNS_LITERAL_ONLY },
+    "alerts-proxy-svc": ALIAS_ONLY,
+    "math-recognizer-svc": ALIAS_ONLY,
+    "responsible-ai-svc": ALIAS_ONLY,
+    "science-solver-svc": ALIAS_ONLY,
     "identity-svc": {
       SCIM_TOKEN:
         "production-only field (vault-seed-paths.sh seeds it prod-only, so aivo-staging/identity may not " +

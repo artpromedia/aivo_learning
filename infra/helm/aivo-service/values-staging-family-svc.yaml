@@ -41,6 +41,9 @@ externalSecrets:
     # service-keys/family-svc
     - secretKey: SERVICE_SIGNING_KEY
       remoteRef: { key: aivo-staging/service-keys/family-svc, property: SERVICE_SIGNING_KEY }
+    # SEC-2: shared Redis store for the per-user/IP rate limiter (@aivo/rate-limit/fastify)
+    - secretKey: REDIS_URL
+      remoteRef: { key: aivo-staging/platform, property: REDIS_URL }
 
 # --- SEC-2 network policy ---------------------------------------------------
 # Default-deny in and out (templates/networkpolicy.yaml). Callers and callees
@@ -65,7 +68,7 @@ networkPolicy:
       # Red team 4 Nov 2026 (SEC-4): learning-svc checks per-topic whole-learner parent consent with family-svc
       - learning-svc
   allowTo:
-    egressSets: [database, nats, objectStore, telemetry]
+    egressSets: [database, redis, nats, objectStore, telemetry]
     workloads:
       - ai-svc
       - alerts-proxy-svc

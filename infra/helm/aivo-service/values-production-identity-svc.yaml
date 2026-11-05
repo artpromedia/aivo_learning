@@ -126,6 +126,8 @@ networkPolicy:
       - tutor-svc
       - web-learner
       - web-platform-admin
+      # SEC-2: verifyJWT confirms View As tokens with identity-svc in production; homework-svc now verifies bearers
+      - homework-svc
   allowTo:
     egressSets: [database, redis, objectStore, telemetry, internet]
     workloads:
