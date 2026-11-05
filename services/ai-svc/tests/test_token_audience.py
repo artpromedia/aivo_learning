@@ -1,8 +1,9 @@
 """Access-token audience (red team 2026-11-04, SEC-2).
 
-identity-svc stamps ``aud`` on access tokens; ai-svc requires
-``aivo:ai-svc``. A token for another audience is refused; a token without
-``aud`` is accepted in ``accept`` mode (the default) and refused in
+identity-svc stamps one plane audience on access tokens. ai-svc is called by
+the platform admin console, so it accepts ``aivo:ai-svc``, ``aivo:customer``
+and ``aivo:platform``. A token for another audience is refused; a token
+without ``aud`` is accepted in ``accept`` mode (the default) and refused in
 ``enforce`` mode.
 """
 
@@ -18,9 +19,12 @@ from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
 from ai_svc import auth as auth_module
-from ai_svc.token_audience import SERVICE_AUDIENCE, audience_mode, check_audience
-
-CUSTOMER_AUDIENCES = ["aivo:web", "aivo:ai-svc", "aivo:tutor-svc", "aivo:learning-svc"]
+from ai_svc.token_audience import (
+    ACCEPTED_AUDIENCES,
+    SERVICE_AUDIENCE,
+    audience_mode,
+    check_audience,
+)
 
 
 @pytest.fixture
@@ -53,12 +57,14 @@ def _bearer(private_pem: bytes, **claims) -> HTTPAuthorizationCredentials:
 
 def test_service_audience_is_the_service_directory():
     assert SERVICE_AUDIENCE == "aivo:ai-svc"
+    assert ACCEPTED_AUDIENCES == ("aivo:ai-svc", "aivo:customer", "aivo:platform")
 
 
 def test_wrong_audience_is_refused(private_pem):
     with pytest.raises(HTTPException) as exc:
         auth_module.require_auth(_bearer(private_pem, aud=["aivo:web", "aivo:tutor-svc"]))
     assert exc.value.status_code == 401
+    # A token minted for another service is refused.
     with pytest.raises(HTTPException):
         auth_module.require_auth(_bearer(private_pem, aud="aivo:billing-svc"))
 
@@ -66,9 +72,8 @@ def test_wrong_audience_is_refused(private_pem):
 def test_right_audience_passes_in_both_modes(private_pem, monkeypatch):
     for mode in ("accept", "enforce"):
         monkeypatch.setenv("AIVO_JWT_AUDIENCE_MODE", mode)
-        claims = auth_module.require_auth(_bearer(private_pem, aud=CUSTOMER_AUDIENCES))
-        assert claims.sub == "user-123"
-        assert auth_module.require_auth(_bearer(private_pem, aud="aivo:ai-svc")).sub == "user-123"
+        for aud in ("aivo:customer", "aivo:platform", "aivo:ai-svc", ["aivo:x-svc", "aivo:customer"]):
+            assert auth_module.require_auth(_bearer(private_pem, aud=aud)).sub == "user-123"
 
 
 def test_missing_audience_accepted_in_accept_mode_refused_in_enforce(private_pem, monkeypatch):

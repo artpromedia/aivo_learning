@@ -17,6 +17,9 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+// The audience map is a dependency-free module (no jose, no AWS SDK), so it
+// is imported statically even though the verifier itself stays dynamic.
+import { bearerAudiences } from "@aivo/security/audience";
 import {
   createRequestContext,
   type RequestContext,
@@ -79,11 +82,13 @@ export interface EnterpriseAuthOptions {
   /** Service name written into `RequestContext.sourceService`. */
   sourceService: string;
   /**
-   * Audience the default verifier requires on user bearer tokens (red team
+   * Audience(s) the default verifier accepts on user bearer tokens (red team
    * 2026-11-04, SEC-2), passed to @aivo/security `verifyJWT`. Defaults to
-   * `aivo:<sourceService>`, i.e. `serviceAudience(sourceService)`.
+   * `bearerAudiences(sourceService)`: the service's own audience, the
+   * customer plane, and the platform plane when the platform console calls
+   * the service.
    */
-  audience?: string;
+  audience?: string | readonly string[];
   /** Routes the hook skips (e.g. `/healthz`, `/metrics`). */
   skipPaths?: string[];
   /**
@@ -165,12 +170,16 @@ async function loadServiceIdentityResolver(): Promise<ServiceIdentityResolver | 
   return null;
 }
 
-/** `aivo:<service>` — mirrors @aivo/security `serviceAudience`. */
-export function enterpriseAuthAudience(options: EnterpriseAuthOptions): string {
-  return options.audience ?? `aivo:${options.sourceService}`;
+/**
+ * The audience(s) the default verifier passes to `verifyJWT`: the explicit
+ * `audience` option, else `bearerAudiences(sourceService)`, which throws for
+ * a service missing from @aivo/security's BEARER_VERIFYING_SERVICES.
+ */
+export function enterpriseAuthAudience(options: EnterpriseAuthOptions): string | readonly string[] {
+  return options.audience ?? bearerAudiences(options.sourceService);
 }
 
-async function loadSecurityVerifier(audience: string): Promise<
+async function loadSecurityVerifier(audience: string | readonly string[]): Promise<
   | ((
       token: string,
       request?: { method: string; path: string; service: string },
@@ -223,6 +232,9 @@ export function registerEnterpriseAuthHook(
   options: EnterpriseAuthOptions,
 ): void {
   const skip = new Set(options.skipPaths ?? DEFAULT_PUBLIC_PATHS);
+  // Resolved at registration so a service missing from the audience map
+  // fails at boot, not on its first authenticated request.
+  const audience = options.verify ? undefined : enterpriseAuthAudience(options);
   let cachedVerifier:
     | ((token: string) => Promise<Record<string, unknown> | null>)
     | null = null;
@@ -291,7 +303,7 @@ export function registerEnterpriseAuthHook(
         const verifier =
           options.verify ??
           cachedVerifier ??
-          (await loadSecurityVerifier(enterpriseAuthAudience(options)));
+          (await loadSecurityVerifier(audience ?? enterpriseAuthAudience(options)));
         if (verifier && !options.verify) cachedVerifier = verifier;
         if (verifier) {
           try {

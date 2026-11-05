@@ -1,23 +1,26 @@
 /**
  * Access-token audience (red team 2026-11-04, SEC-2).
  *
- * identity-svc stamps `aud` on every access token it mints: the web app plus
- * every service that verifies user bearers (platform operators also get
- * aivo:platform-admin). Purpose-carrying exchange tokens get none. And
- * identity-svc's own bearer checks pass `aivo:identity-svc`, so a token
- * minted for another audience is refused here.
+ * identity-svc stamps exactly one PLANE audience on every access token it
+ * mints: `aivo:customer`, or `aivo:platform` for platform operators
+ * (impersonation tokens are customer-plane). Purpose-carrying exchange tokens
+ * get none. identity-svc's own bearer checks pass
+ * `bearerAudiences("identity-svc")`, so a token minted for another audience
+ * is refused here. One plane audience also keeps tokens small enough for the
+ * web session cookie.
  *
  * Runs without a database (fake db for the claim builder, in-memory
  * impersonation store).
  */
-import { after, afterEach, before, describe, it } from "node:test";
+import { afterEach, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import Fastify from "fastify";
 import {
-  CUSTOMER_ACCESS_AUDIENCES,
-  PLATFORM_ACCESS_AUDIENCES,
+  CUSTOMER_PLANE_AUDIENCE,
+  PLATFORM_PLANE_AUDIENCE,
+  bearerAudiences,
   initKeys,
-  serviceAudience,
   signJWT,
   verifyJWT,
   type JWTPayload,
@@ -55,29 +58,36 @@ function decode(token: string): Record<string, unknown> {
 }
 
 describe("identity-svc bearer audience", () => {
-  it("is aivo:identity-svc", () => {
-    assert.equal(BEARER_AUDIENCE, "aivo:identity-svc");
+  it("accepts its own audience and both planes", () => {
+    assert.deepEqual([...BEARER_AUDIENCE], [
+      "aivo:identity-svc",
+      CUSTOMER_PLANE_AUDIENCE,
+      PLATFORM_PLANE_AUDIENCE,
+    ]);
   });
 });
 
-describe("access tokens carry aud", () => {
-  it("customer access tokens (signAccessToken) carry the customer audiences", async () => {
+describe("access tokens carry exactly one plane audience", () => {
+  it("customer tokens (signAccessToken) carry aivo:customer", async () => {
     const token = await signAccessToken({ sub: "u1", tenantId: "t1", role: "TEACHER" });
-    assert.deepEqual(decode(token).aud, [...CUSTOMER_ACCESS_AUDIENCES]);
+    assert.equal(decode(token).aud, CUSTOMER_PLANE_AUDIENCE);
     process.env.AIVO_JWT_AUDIENCE_MODE = "enforce";
-    for (const svc of ["tutor-svc", "identity-svc", "admin-svc", "learning-svc"]) {
-      const claims = await verifyJWT<JWTPayload>(token, { audience: serviceAudience(svc) });
+    for (const svc of ["tutor-svc", "identity-svc", "research-svc", "learning-svc"]) {
+      const claims = await verifyJWT<JWTPayload>(token, { audience: bearerAudiences(svc) });
       assert.equal(claims.sub, "u1");
     }
-    await assert.rejects(verifyJWT(token, { audience: "aivo:platform-admin" }), /does not include/);
   });
 
-  it("platform operator tokens carry the platform audiences", async () => {
+  it("platform operator tokens carry aivo:platform", async () => {
     const token = await signAccessToken({ sub: "op1", tenantId: "", role: "PLATFORM_ADMIN" });
-    assert.deepEqual(decode(token).aud, [...PLATFORM_ACCESS_AUDIENCES]);
-    assert.ok((decode(token).aud as string[]).includes("aivo:platform-admin"));
-    assert.deepEqual(accessTokenAudience("SUPPORT"), [...PLATFORM_ACCESS_AUDIENCES]);
-    assert.deepEqual(accessTokenAudience("PARENT"), [...CUSTOMER_ACCESS_AUDIENCES]);
+    assert.equal(decode(token).aud, PLATFORM_PLANE_AUDIENCE);
+    assert.equal(accessTokenAudience("SUPPORT"), PLATFORM_PLANE_AUDIENCE);
+    assert.equal(accessTokenAudience("PARENT"), CUSTOMER_PLANE_AUDIENCE);
+    assert.equal(accessTokenAudience("DISTRICT_ADMIN"), CUSTOMER_PLANE_AUDIENCE);
+    // Refused by a service the platform console does not call.
+    process.env.AIVO_JWT_AUDIENCE_MODE = "enforce";
+    await assert.rejects(verifyJWT(token, { audience: bearerAudiences("research-svc") }), /includes none of/);
+    assert.equal((await verifyJWT<JWTPayload>(token, { audience: BEARER_AUDIENCE })).sub, "op1");
   });
 
   it("a caller-supplied aud cannot replace the stamped audience", async () => {
@@ -85,9 +95,9 @@ describe("access tokens carry aud", () => {
       sub: "u2",
       tenantId: "t1",
       role: "TEACHER",
-      aud: "aivo:somewhere-else",
+      aud: ["aivo:somewhere-else", "aivo:platform"],
     });
-    assert.deepEqual(decode(token).aud, [...CUSTOMER_ACCESS_AUDIENCES]);
+    assert.equal(decode(token).aud, CUSTOMER_PLANE_AUDIENCE);
   });
 
   it("buildAccessTokenClaims / mintAccessToken stamp aud by plane", async () => {
@@ -97,7 +107,7 @@ describe("access tokens carry aud", () => {
       role: "PARENT",
       email: "p@example.test",
     } as never);
-    assert.deepEqual(parent.aud, [...CUSTOMER_ACCESS_AUDIENCES]);
+    assert.equal(parent.aud, CUSTOMER_PLANE_AUDIENCE);
     assert.equal(parent.token_use, "access");
 
     const operator = await buildAccessTokenClaims(noDb, {
@@ -105,15 +115,16 @@ describe("access tokens carry aud", () => {
       tenantId: null,
       role: "PLATFORM_ADMIN",
     } as never);
-    assert.deepEqual(operator.aud, [...PLATFORM_ACCESS_AUDIENCES]);
+    assert.equal(operator.aud, PLATFORM_PLANE_AUDIENCE);
 
     const minted = await mintAccessToken(noDb, { id: "p1", tenantId: "t1", role: "PARENT" } as never);
+    assert.equal(decode(minted).aud, CUSTOMER_PLANE_AUDIENCE);
     process.env.AIVO_JWT_AUDIENCE_MODE = "enforce";
-    const claims = await verifyJWT<JWTPayload>(minted, { audience: serviceAudience("family-svc") });
+    const claims = await verifyJWT<JWTPayload>(minted, { audience: bearerAudiences("family-svc") });
     assert.equal(claims.sub, "p1");
   });
 
-  it("impersonation claims carry the customer audiences", () => {
+  it("impersonation claims carry the customer plane audience", () => {
     const claims = buildImpersonationClaims({
       actorId: "admin-1",
       subject: { userId: "u2", role: "learner", tenantId: "t1" },
@@ -122,7 +133,44 @@ describe("access tokens carry aud", () => {
       allowWrites: false,
       sessionId: "imp_1",
     });
-    assert.deepEqual(claims.aud, [...CUSTOMER_ACCESS_AUDIENCES]);
+    assert.equal(claims.aud, CUSTOMER_PLANE_AUDIENCE);
+  });
+
+  // Budget check for the web session cookie (one plane aud instead of a
+  // 30-entry list). A district-scoped admin with the full DISTRICT_ADMIN
+  // permission set (11), MFA session context, a 48-character email, a name
+  // and three school ids in availableSchoolIds. The RS256 signature alone is
+  // 342 bytes; the payload is the rest.
+  it("a district admin token with 11 permissions, a long email and 3 schoolIds stays under 1,400 bytes", async () => {
+    const email = "alexandra.montgomery@springfield-usd.example.org";
+    assert.equal(email.length, 48);
+    const claims = await buildAccessTokenClaims(
+      noDb,
+      {
+        id: crypto.randomUUID(),
+        tenantId: crypto.randomUUID(),
+        role: "DISTRICT_ADMIN",
+        email,
+        name: "Alexandra Montgomery",
+      } as never,
+      {
+        sid: crypto.randomUUID(),
+        amr: ["pwd", "mfa"],
+        acr: "aal2",
+        authTime: Date.now(),
+      },
+    );
+    assert.equal((claims.permissions as string[]).length, 11);
+    const token = await signJWT(
+      {
+        ...claims,
+        availableSchoolIds: [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()],
+      },
+      "15m",
+    );
+    const bytes = Buffer.byteLength(token, "utf8");
+    assert.equal(decode(token).aud, CUSTOMER_PLANE_AUDIENCE);
+    assert.ok(bytes < 1400, `district admin access token is ${bytes} bytes`);
   });
 });
 
@@ -176,17 +224,13 @@ async function startImpersonation(actorAud?: unknown) {
 }
 
 describe("POST /api/impersonation/start audience", () => {
-  after(() => {
-    delete process.env.AIVO_JWT_AUDIENCE_MODE;
-  });
-
-  it("the minted impersonation token carries the customer audiences", async () => {
-    const res = await startImpersonation([...PLATFORM_ACCESS_AUDIENCES]);
+  it("the minted impersonation token carries the customer plane audience", async () => {
+    const res = await startImpersonation(PLATFORM_PLANE_AUDIENCE);
     assert.equal(res.statusCode, 201);
-    assert.deepEqual(decode(res.json().token).aud, [...CUSTOMER_ACCESS_AUDIENCES]);
+    assert.equal(decode(res.json().token).aud, CUSTOMER_PLANE_AUDIENCE);
   });
 
-  it("refuses an actor bearer minted for another audience", async () => {
+  it("refuses an actor bearer minted for another service", async () => {
     const res = await startImpersonation(["aivo:web", "aivo:tutor-svc"]);
     assert.equal(res.statusCode, 401);
   });

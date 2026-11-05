@@ -5,9 +5,11 @@ import { enterpriseAuthAudience, registerEnterpriseAuthHook } from "../fastify-a
 
 /**
  * Token audience through the shared enterprise auth hook (red team
- * 2026-11-04, SEC-2): the default verifier passes `aivo:<sourceService>` to
- * @aivo/security `verifyJWT`, so a bearer minted for another audience is
- * refused by every service that uses the hook.
+ * 2026-11-04, SEC-2): the default verifier passes
+ * `bearerAudiences(sourceService)` to @aivo/security `verifyJWT`, so a
+ * bearer minted for another audience is refused by every service that uses
+ * the hook. homework-svc is not called by the platform admin console, so it
+ * accepts aivo:homework-svc and aivo:customer only.
  */
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", {
@@ -49,9 +51,28 @@ afterEach(() => {
 });
 
 describe("registerEnterpriseAuthHook audience", () => {
-  it("defaults the audience to aivo:<sourceService>", () => {
-    expect(enterpriseAuthAudience({ sourceService: "homework-svc" })).toBe("aivo:homework-svc");
+  it("defaults the audience to bearerAudiences(sourceService)", () => {
+    expect([...(enterpriseAuthAudience({ sourceService: "homework-svc" }) as string[])]).toEqual([
+      "aivo:homework-svc",
+      "aivo:customer",
+    ]);
+    expect([...(enterpriseAuthAudience({ sourceService: "audit-svc" }) as string[])]).toEqual([
+      "aivo:audit-svc",
+      "aivo:customer",
+      "aivo:platform",
+    ]);
     expect(enterpriseAuthAudience({ sourceService: "x-svc", audience: "aivo:other" })).toBe("aivo:other");
+  });
+
+  it("refuses to register for a service missing from the audience map", () => {
+    const other = Fastify();
+    expect(() => registerEnterpriseAuthHook(other, { sourceService: "unlisted-svc" })).toThrow(
+      /not in BEARER_VERIFYING_SERVICES/,
+    );
+    // A service that brings its own verifier is not affected.
+    expect(() =>
+      registerEnterpriseAuthHook(other, { sourceService: "unlisted-svc", verify: async () => null }),
+    ).not.toThrow();
   });
 
   it("refuses a bearer whose aud names another service", async () => {
@@ -63,15 +84,27 @@ describe("registerEnterpriseAuthHook audience", () => {
     expect(res.statusCode).toBe(401);
   });
 
-  it("accepts a bearer whose aud includes the service", async () => {
+  it("refuses a platform-plane bearer (the console does not call homework-svc)", async () => {
     process.env.AIVO_JWT_AUDIENCE_MODE = "enforce";
     const res = await app.inject({
       method: "GET",
       url: "/api/whoami",
-      headers: { authorization: await bearer({ aud: ["aivo:web", "aivo:homework-svc"] }) },
+      headers: { authorization: await bearer({ aud: "aivo:platform" }) },
     });
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ actorId: "u1" });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("accepts a customer-plane bearer and one minted for the service", async () => {
+    process.env.AIVO_JWT_AUDIENCE_MODE = "enforce";
+    for (const aud of ["aivo:customer", "aivo:homework-svc"]) {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/whoami",
+        headers: { authorization: await bearer({ aud }) },
+      });
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toEqual({ actorId: "u1" });
+    }
   });
 
   it("accepts a bearer without aud in accept mode and refuses it in enforce mode", async () => {

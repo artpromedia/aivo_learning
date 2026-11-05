@@ -1,8 +1,11 @@
 /**
- * The audience identity-svc requires on user bearer tokens (red team 2026-11-04,
- * SEC-2). Every bearer `verifyJWT` call in this service passes it, so a
- * token minted for a different audience is refused here.
+ * The audiences identity-svc accepts on user bearer tokens (red team 2026-11-04,
+ * SEC-2): its own `aivo:identity-svc`, the customer plane, and the platform plane
+ * when the platform admin console calls it (see BEARER_VERIFYING_SERVICES in
+ * @aivo/security/audience). A token whose `aud` names none of them is
+ * refused.
+ * Every bearer `verifyJWT` call in this service passes it.
  */
-import { serviceAudience } from "@aivo/security/audience";
+import { bearerAudiences } from "@aivo/security/audience";
 
-export const BEARER_AUDIENCE = serviceAudience("identity-svc");
+export const BEARER_AUDIENCE = bearerAudiences("identity-svc");

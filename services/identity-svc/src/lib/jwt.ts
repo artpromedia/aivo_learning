@@ -14,23 +14,23 @@
  * the step-up exchange route their access tokens through here.
  */
 import {
-  CUSTOMER_ACCESS_AUDIENCES,
-  PLATFORM_ACCESS_AUDIENCES,
+  CUSTOMER_PLANE_AUDIENCE,
+  PLATFORM_PLANE_AUDIENCE,
   isPlatformRole,
   signJWT,
 } from "@aivo/security";
 
 /**
- * The `aud` an access token carries (red team 2026-11-04, SEC-2): every
- * service that verifies user bearers passes its own audience to `verifyJWT`,
- * so the token names the web app and those services. Platform operators
- * (PLATFORM_ADMIN and the scoped internal roles) get the platform list, which
- * adds `aivo:platform-admin`. Purpose-carrying exchange tokens (MFA, step-up,
- * WebAuthn, enroll, OIDC transaction) never get an `aud`.
+ * The `aud` an access token carries (red team 2026-11-04, SEC-2): exactly
+ * one PLANE audience. Platform operators (PLATFORM_ADMIN and the scoped
+ * internal roles) get `aivo:platform`; everyone else `aivo:customer`. Each
+ * service accepts the planes it serves (`bearerAudiences`). Purpose-carrying
+ * exchange tokens (MFA, step-up, WebAuthn, enroll, OIDC transaction) never
+ * get an `aud`.
  */
-export function accessTokenAudience(role: unknown): string[] {
+export function accessTokenAudience(role: unknown): string {
   const canonical = typeof role === "string" ? role.trim().toUpperCase() : "";
-  return [...(isPlatformRole(canonical) ? PLATFORM_ACCESS_AUDIENCES : CUSTOMER_ACCESS_AUDIENCES)];
+  return isPlatformRole(canonical) ? PLATFORM_PLANE_AUDIENCE : CUSTOMER_PLANE_AUDIENCE;
 }
 
 /** Authentication Method Reference: password / knowledge factor. */

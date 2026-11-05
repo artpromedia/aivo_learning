@@ -863,7 +863,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           : {}),
         impersonatedBy: adminUser.sub,
         impersonationStartedAt: startedAt,
-        // Audience (SEC-2): the impersonated customer user's audiences.
+        // Audience (SEC-2): the impersonated user's plane (aivo:customer).
         aud: accessTokenAudience(targetUser.role),
       });
 
@@ -961,7 +961,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         role: admin.role,
         email: admin.email || "",
         name: admin.name,
-        // Audience (SEC-2): the admin's own plane.
+        // Audience (SEC-2): the admin's own plane audience.
         aud: accessTokenAudience(admin.role),
       });
 

@@ -824,9 +824,8 @@ export async function buildAccessTokenClaims(
       : {}),
     ...(user.learnerId ? { learnerId: user.learnerId } : {}),
     ...sessionCtxClaims(sessionCtx),
-    // Audience (red team 2026-11-04, SEC-2): the web app plus every service
-    // that verifies user bearers; platform operators also get
-    // aivo:platform-admin.
+    // Audience (red team 2026-11-04, SEC-2): one plane audience,
+    // aivo:customer, or aivo:platform for platform operators.
     aud: accessTokenAudience(user.role),
   };
 }

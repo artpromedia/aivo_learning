@@ -462,15 +462,16 @@ export interface VerifyJWTOpts {
   tokenUse?: "access" | "exchange";
   impersonationRequest?: SupportReadRequest;
   /**
-   * The audience this verifier requires (red team 2026-11-04, SEC-2):
-   * `serviceAudience("<service dir name>")` for a service that verifies user
-   * bearers. A token whose `aud` is present and does not include it is
-   * refused. A token with no `aud` is accepted while
-   * `AIVO_JWT_AUDIENCE_MODE` is "accept" (the default) and refused under
-   * "enforce". Omitted: no audience check, and a one-time warning is logged
-   * in production when an access token is verified that way.
+   * The audience(s) this verifier accepts (red team 2026-11-04, SEC-2):
+   * `bearerAudiences("<service dir name>")` for a service that verifies user
+   * bearers. The token passes when its `aud` contains ANY of them; a token
+   * whose `aud` is present and contains none is refused. A token with no
+   * `aud` is accepted while `AIVO_JWT_AUDIENCE_MODE` is "accept" (the
+   * default) and refused under "enforce". Omitted: no audience check, and a
+   * one-time warning is logged in production when an access token is
+   * verified that way.
    */
-  audience?: string;
+  audience?: string | readonly string[];
 }
 
 let warnedMissingAudience = false;
@@ -480,7 +481,7 @@ function warnMissingAudienceOnce(): void {
   warnedMissingAudience = true;
   console.warn(
     "[@aivo/security] verifyJWT was called without an audience option, so the token audience " +
-      'is not checked. Pass { audience: serviceAudience("<service>") }.',
+      'is not checked. Pass { audience: bearerAudiences("<service>") }.',
   );
 }
 

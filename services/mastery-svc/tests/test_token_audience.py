@@ -1,9 +1,10 @@
 """Access-token audience (red team 2026-11-04, SEC-2).
 
-identity-svc stamps ``aud`` on access tokens; mastery-svc requires
-``aivo:mastery-svc``. A token for another audience is refused; a token without
-``aud`` is accepted in ``accept`` mode (the default) and refused in
-``enforce`` mode.
+identity-svc stamps one plane audience on access tokens. mastery-svc is not
+called by the platform admin console, so it accepts ``aivo:mastery-svc`` and
+``aivo:customer`` only: a platform-plane token, or a token for another
+service, is refused; a token without ``aud`` is accepted in ``accept`` mode
+(the default) and refused in ``enforce`` mode.
 """
 
 from __future__ import annotations
@@ -18,9 +19,7 @@ from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
 from mastery_svc import auth as auth_module
-from mastery_svc.token_audience import SERVICE_AUDIENCE, audience_mode
-
-CUSTOMER_AUDIENCES = ["aivo:web", "aivo:mastery-svc", "aivo:tutor-svc"]
+from mastery_svc.token_audience import ACCEPTED_AUDIENCES, SERVICE_AUDIENCE, audience_mode
 
 
 @pytest.fixture
@@ -55,18 +54,31 @@ def _auth(private_pem: bytes, **claims):
 
 def test_service_audience_is_the_service_directory():
     assert SERVICE_AUDIENCE == "aivo:mastery-svc"
+    assert ACCEPTED_AUDIENCES == ("aivo:mastery-svc", "aivo:customer")
 
 
 def test_wrong_audience_is_refused(private_pem):
     with pytest.raises(HTTPException) as exc:
         _auth(private_pem, aud=["aivo:web", "aivo:tutor-svc"])
     assert exc.value.status_code == 401
+    # A token minted for another service is refused.
+    with pytest.raises(HTTPException):
+        _auth(private_pem, aud="aivo:billing-svc")
+
+
+def test_platform_plane_token_is_refused(private_pem, monkeypatch):
+    for mode in ("accept", "enforce"):
+        monkeypatch.setenv("AIVO_JWT_AUDIENCE_MODE", mode)
+        with pytest.raises(HTTPException) as exc:
+            _auth(private_pem, aud="aivo:platform")
+        assert exc.value.status_code == 401
 
 
 def test_right_audience_passes_in_both_modes(private_pem, monkeypatch):
     for mode in ("accept", "enforce"):
         monkeypatch.setenv("AIVO_JWT_AUDIENCE_MODE", mode)
-        assert _auth(private_pem, aud=CUSTOMER_AUDIENCES).sub == "user-123"
+        for aud in ("aivo:customer", "aivo:mastery-svc", ["aivo:x-svc", "aivo:customer"]):
+            assert _auth(private_pem, aud=aud).sub == "user-123"
 
 
 def test_missing_audience_accepted_in_accept_mode_refused_in_enforce(private_pem, monkeypatch):

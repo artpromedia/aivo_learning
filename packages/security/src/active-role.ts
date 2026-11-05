@@ -94,13 +94,13 @@ function extractBearer(req: FastifyRequest): string | null {
  * always passes; only a client claiming a role its token doesn't grant is
  * rejected. Skips OPTIONS / health / docs probes.
  *
- * `opts.audience` (SEC-2) is the service's own bearer audience
- * (`serviceAudience("<service>")`), passed through to `verifyJWT` so a token
+ * `opts.audience` (SEC-2) is the service's bearer audiences
+ * (`bearerAudiences("<service>")`), passed through to `verifyJWT` so a token
  * minted for another audience is treated like an invalid token here too.
  */
 export function registerActiveRoleHook(
   app: FastifyInstance,
-  opts: { audience?: string } = {},
+  opts: { audience?: string | readonly string[] } = {},
 ): void {
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const headerValue = req.headers[ACTIVE_ROLE_HEADER];
