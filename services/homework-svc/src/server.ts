@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import { resolveCorsOrigins } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
 import { corsPluginOptions, trustedProxySetting, verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./lib/bearer-audience.js";
 import {
   closeRateLimitRedisOnShutdown,
   createRateLimitRedis,
@@ -54,7 +55,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     sharedRateLimitOptions({
       max: 120,
       timeWindow: "1 minute",
-      verify: (async (token: string) => verifyJWT(token)) as unknown as VerifyBearer,
+      verify: (async (token: string) => verifyJWT(token, { audience: BEARER_AUDIENCE })) as unknown as VerifyBearer,
       redis: rateLimitRedis,
       nameSpace: "rl:homework-svc:",
       onDegraded: (err) => logger.warn("rate_limit.store_degraded", { err: String(err) }),

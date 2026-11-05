@@ -391,10 +391,9 @@ describe("BEARER_VERIFYING_SERVICES", () => {
  * identity work (SEC-2 step 3), which owns them. Each must pass
  * `{ audience: BEARER_AUDIENCE }` once that lands; remove the entry then.
  */
-const AUDIENCE_PENDING_OTHER_CHANGE = new Set([
-  "services/learning-svc/src/lib/tenant.ts",
-  "services/tutor-svc/src/lib/tenant.ts",
-]);
+// Both tenant helpers pass an audience since the service-identity change;
+// nothing is exempt from the guard any more.
+const AUDIENCE_PENDING_OTHER_CHANGE = new Set<string>([]);
 
 /** Each verifyJWT call in `text` with its argument text. */
 function verifyCalls(text: string): string[] {

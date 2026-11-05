@@ -5,6 +5,7 @@
  * limiter production registers.
  */
 import { verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 import {
   resilientRedisStore,
   principalOrIpRateLimitKey,
@@ -14,7 +15,7 @@ import {
 import { isRateLimitExemptServiceCall } from "../routes/internal-roster.js";
 
 const verifyAccessToken: VerifyBearer = async (token) =>
-  (await verifyJWT(token)) as unknown as Awaited<ReturnType<VerifyBearer>>;
+  (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as unknown as Awaited<ReturnType<VerifyBearer>>;
 
 export function identityRateLimitOptions(
   redis?: unknown,

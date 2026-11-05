@@ -10,13 +10,14 @@
  * Individual routes still apply tighter per-subject buckets.
  */
 import { verifyJWT } from "@aivo/security";
+import { BEARER_AUDIENCE } from "./bearer-audience.js";
 import { sharedRateLimitOptions, type RateLimitRedisClient, type VerifyBearer } from "@aivo/rate-limit/fastify";
 
 export const TUTOR_RATE_LIMIT_MAX = 120;
 export const TUTOR_RATE_LIMIT_WINDOW = "1 minute";
 
 const verifyAccessToken: VerifyBearer = async (token) =>
-  (await verifyJWT(token)) as unknown as Awaited<ReturnType<VerifyBearer>>;
+  (await verifyJWT(token, { audience: BEARER_AUDIENCE })) as unknown as Awaited<ReturnType<VerifyBearer>>;
 
 export function tutorRateLimitOptions(
   redis?: RateLimitRedisClient,
