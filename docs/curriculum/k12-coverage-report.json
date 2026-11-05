@@ -43632,16 +43632,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ess2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ess2-1#0:easier, ngss.k-ess2-1#0:on_level, ngss.k-ess2-1#0:harder, ngss.k-ess2-1#1:easier, ngss.k-ess2-1#1:on_level, ngss.k-ess2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43658,16 +43660,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ess2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ess2-2#0:easier, ngss.k-ess2-2#0:on_level, ngss.k-ess2-2#0:harder, ngss.k-ess2-2#1:easier, ngss.k-ess2-2#1:on_level, ngss.k-ess2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43684,16 +43688,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ess3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ess3-1#0:easier, ngss.k-ess3-1#0:on_level, ngss.k-ess3-1#0:harder, ngss.k-ess3-1#1:easier, ngss.k-ess3-1#1:on_level, ngss.k-ess3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43710,16 +43716,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ess3-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ess3-2#0:easier, ngss.k-ess3-2#0:on_level, ngss.k-ess3-2#0:harder, ngss.k-ess3-2#1:easier, ngss.k-ess3-2#1:on_level, ngss.k-ess3-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43736,16 +43744,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ess3-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ess3-3#0:easier, ngss.k-ess3-3#0:on_level, ngss.k-ess3-3#0:harder, ngss.k-ess3-3#1:easier, ngss.k-ess3-3#1:on_level, ngss.k-ess3-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43762,16 +43772,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-2-ets1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-2-ets1-1#0:easier, ngss.k-2-ets1-1#0:on_level, ngss.k-2-ets1-1#0:harder, ngss.k-2-ets1-1#1:easier, ngss.k-2-ets1-1#1:on_level, ngss.k-2-ets1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43788,16 +43800,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-2-ets1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-2-ets1-2#0:easier, ngss.k-2-ets1-2#0:on_level, ngss.k-2-ets1-2#0:harder, ngss.k-2-ets1-2#1:easier, ngss.k-2-ets1-2#1:on_level, ngss.k-2-ets1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43814,16 +43828,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-2-ets1-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-2-ets1-3#0:easier, ngss.k-2-ets1-3#0:on_level, ngss.k-2-ets1-3#0:harder, ngss.k-2-ets1-3#1:easier, ngss.k-2-ets1-3#1:on_level, ngss.k-2-ets1-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43840,16 +43856,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ls1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ls1-1#0:easier, ngss.k-ls1-1#0:on_level, ngss.k-ls1-1#0:harder, ngss.k-ls1-1#1:easier, ngss.k-ls1-1#1:on_level, ngss.k-ls1-1#1:harder +3 more"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43866,16 +43884,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ps2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ps2-1#0:easier, ngss.k-ps2-1#0:on_level, ngss.k-ps2-1#0:harder, ngss.k-ps2-1#1:easier, ngss.k-ps2-1#1:on_level, ngss.k-ps2-1#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "spark.stage-handoff.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -43892,16 +43914,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ps2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ps2-2#0:easier, ngss.k-ps2-2#0:on_level, ngss.k-ps2-2#0:harder, ngss.k-ps2-2#1:easier, ngss.k-ps2-2#1:on_level, ngss.k-ps2-2#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "spark.all-tutors.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -43918,16 +43944,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ps3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ps3-1#0:easier, ngss.k-ps3-1#0:on_level, ngss.k-ps3-1#0:harder, ngss.k-ps3-1#1:easier, ngss.k-ps3-1#1:on_level, ngss.k-ps3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43944,16 +43972,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.k-ps3-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.k-ps3-2#0:easier, ngss.k-ps3-2#0:on_level, ngss.k-ps3-2#0:harder, ngss.k-ps3-2#1:easier, ngss.k-ps3-2#1:on_level, ngss.k-ps3-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43970,16 +44000,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.k.ask-with-question-card"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.k.ask-with-question-card#0:easier, aivo.science.k.ask-with-question-card#0:on_level, aivo.science.k.ask-with-question-card#0:harder, aivo.science.k.ask-with-question-card#1:easier, aivo.science.k.ask-with-question-card#1:on_level, aivo.science.k.ask-with-question-card#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -43996,16 +44028,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.k.measure-with-cubes"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.k.measure-with-cubes#0:easier, aivo.science.k.measure-with-cubes#0:on_level, aivo.science.k.measure-with-cubes#0:harder, aivo.science.k.measure-with-cubes#1:easier, aivo.science.k.measure-with-cubes#1:on_level, aivo.science.k.measure-with-cubes#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44022,16 +44056,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.k.point-to-evidence"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.k.point-to-evidence#0:easier, aivo.science.k.point-to-evidence#0:on_level, aivo.science.k.point-to-evidence#0:harder, aivo.science.k.point-to-evidence#1:easier, aivo.science.k.point-to-evidence#1:on_level, aivo.science.k.point-to-evidence#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44048,16 +44084,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.k.record-two-features"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.k.record-two-features#0:easier, aivo.science.k.record-two-features#0:on_level, aivo.science.k.record-two-features#0:harder, aivo.science.k.record-two-features#1:easier, aivo.science.k.record-two-features#1:on_level, aivo.science.k.record-two-features#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44074,16 +44112,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ess1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ess1-1#0:easier, ngss.1-ess1-1#0:on_level, ngss.1-ess1-1#0:harder, ngss.1-ess1-1#1:easier, ngss.1-ess1-1#1:on_level, ngss.1-ess1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44100,16 +44140,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ess1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ess1-2#0:easier, ngss.1-ess1-2#0:on_level, ngss.1-ess1-2#0:harder, ngss.1-ess1-2#1:easier, ngss.1-ess1-2#1:on_level, ngss.1-ess1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44126,16 +44168,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ls1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ls1-1#0:easier, ngss.1-ls1-1#0:on_level, ngss.1-ls1-1#0:harder, ngss.1-ls1-1#1:easier, ngss.1-ls1-1#1:on_level, ngss.1-ls1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44152,16 +44196,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ls1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ls1-2#0:easier, ngss.1-ls1-2#0:on_level, ngss.1-ls1-2#0:harder, ngss.1-ls1-2#1:easier, ngss.1-ls1-2#1:on_level, ngss.1-ls1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44178,16 +44224,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ls3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ls3-1#0:easier, ngss.1-ls3-1#0:on_level, ngss.1-ls3-1#0:harder, ngss.1-ls3-1#1:easier, ngss.1-ls3-1#1:on_level, ngss.1-ls3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44204,16 +44252,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ps4-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ps4-1#0:easier, ngss.1-ps4-1#0:on_level, ngss.1-ps4-1#0:harder, ngss.1-ps4-1#1:easier, ngss.1-ps4-1#1:on_level, ngss.1-ps4-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44230,16 +44280,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ps4-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ps4-2#0:easier, ngss.1-ps4-2#0:on_level, ngss.1-ps4-2#0:harder, ngss.1-ps4-2#1:easier, ngss.1-ps4-2#1:on_level, ngss.1-ps4-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44256,16 +44308,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ps4-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ps4-3#0:easier, ngss.1-ps4-3#0:on_level, ngss.1-ps4-3#0:harder, ngss.1-ps4-3#1:easier, ngss.1-ps4-3#1:on_level, ngss.1-ps4-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44282,16 +44336,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.1-ps4-4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.1-ps4-4#0:easier, ngss.1-ps4-4#0:on_level, ngss.1-ps4-4#0:harder, ngss.1-ps4-4#1:easier, ngss.1-ps4-4#1:on_level, ngss.1-ps4-4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44308,16 +44364,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.1.chart-change-over-time"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.1.chart-change-over-time#0:easier, aivo.science.1.chart-change-over-time#0:on_level, aivo.science.1.chart-change-over-time#0:harder, aivo.science.1.chart-change-over-time#1:easier, aivo.science.1.chart-change-over-time#1:on_level, aivo.science.1.chart-change-over-time#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44334,16 +44392,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.1.measure-nonstandard-units"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.1.measure-nonstandard-units#0:easier, aivo.science.1.measure-nonstandard-units#0:on_level, aivo.science.1.measure-nonstandard-units#0:harder, aivo.science.1.measure-nonstandard-units#1:easier, aivo.science.1.measure-nonstandard-units#1:on_level, aivo.science.1.measure-nonstandard-units#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44360,16 +44420,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.1.model-a-real-thing"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.1.model-a-real-thing#0:easier, aivo.science.1.model-a-real-thing#0:on_level, aivo.science.1.model-a-real-thing#0:harder, aivo.science.1.model-a-real-thing#1:easier, aivo.science.1.model-a-real-thing#1:on_level, aivo.science.1.model-a-real-thing#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44386,16 +44448,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.1.sort-testable-questions"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.1.sort-testable-questions#0:easier, aivo.science.1.sort-testable-questions#0:on_level, aivo.science.1.sort-testable-questions#0:harder, aivo.science.1.sort-testable-questions#1:easier, aivo.science.1.sort-testable-questions#1:on_level, aivo.science.1.sort-testable-questions#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44412,16 +44476,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ess1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ess1-1#0:easier, ngss.2-ess1-1#0:on_level, ngss.2-ess1-1#0:harder, ngss.2-ess1-1#1:easier, ngss.2-ess1-1#1:on_level, ngss.2-ess1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44438,16 +44504,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ess2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ess2-1#0:easier, ngss.2-ess2-1#0:on_level, ngss.2-ess2-1#0:harder, ngss.2-ess2-1#1:easier, ngss.2-ess2-1#1:on_level, ngss.2-ess2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44464,16 +44532,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ess2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ess2-2#0:easier, ngss.2-ess2-2#0:on_level, ngss.2-ess2-2#0:harder, ngss.2-ess2-2#1:easier, ngss.2-ess2-2#1:on_level, ngss.2-ess2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44490,16 +44560,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ess2-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ess2-3#0:easier, ngss.2-ess2-3#0:on_level, ngss.2-ess2-3#0:harder, ngss.2-ess2-3#1:easier, ngss.2-ess2-3#1:on_level, ngss.2-ess2-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44516,16 +44588,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ls2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ls2-1#0:easier, ngss.2-ls2-1#0:on_level, ngss.2-ls2-1#0:harder, ngss.2-ls2-1#1:easier, ngss.2-ls2-1#1:on_level, ngss.2-ls2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44542,16 +44616,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ls2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ls2-2#0:easier, ngss.2-ls2-2#0:on_level, ngss.2-ls2-2#0:harder, ngss.2-ls2-2#1:easier, ngss.2-ls2-2#1:on_level, ngss.2-ls2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44568,16 +44644,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ls4-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ls4-1#0:easier, ngss.2-ls4-1#0:on_level, ngss.2-ls4-1#0:harder, ngss.2-ls4-1#1:easier, ngss.2-ls4-1#1:on_level, ngss.2-ls4-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44594,16 +44672,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ps1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ps1-1#0:easier, ngss.2-ps1-1#0:on_level, ngss.2-ps1-1#0:harder, ngss.2-ps1-1#1:easier, ngss.2-ps1-1#1:on_level, ngss.2-ps1-1#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "spark.sink-or-float-lab.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -44620,16 +44702,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ps1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ps1-2#0:easier, ngss.2-ps1-2#0:on_level, ngss.2-ps1-2#0:harder, ngss.2-ps1-2#1:easier, ngss.2-ps1-2#1:on_level, ngss.2-ps1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44646,16 +44730,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ps1-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ps1-3#0:easier, ngss.2-ps1-3#0:on_level, ngss.2-ps1-3#0:harder, ngss.2-ps1-3#1:easier, ngss.2-ps1-3#1:on_level, ngss.2-ps1-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44672,16 +44758,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.2-ps1-4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.2-ps1-4#0:easier, ngss.2-ps1-4#0:on_level, ngss.2-ps1-4#0:harder, ngss.2-ps1-4#1:easier, ngss.2-ps1-4#1:on_level, ngss.2-ps1-4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44698,16 +44786,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.2.claim-with-one-support"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.2.claim-with-one-support#0:easier, aivo.science.2.claim-with-one-support#0:on_level, aivo.science.2.claim-with-one-support#0:harder, aivo.science.2.claim-with-one-support#1:easier, aivo.science.2.claim-with-one-support#1:on_level, aivo.science.2.claim-with-one-support#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44724,16 +44814,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.2.compare-model-to-real"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.2.compare-model-to-real#0:easier, aivo.science.2.compare-model-to-real#0:on_level, aivo.science.2.compare-model-to-real#0:harder, aivo.science.2.compare-model-to-real#1:easier, aivo.science.2.compare-model-to-real#1:on_level, aivo.science.2.compare-model-to-real#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44750,16 +44842,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.2.keep-science-notebook"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.2.keep-science-notebook#0:easier, aivo.science.2.keep-science-notebook#0:on_level, aivo.science.2.keep-science-notebook#0:harder, aivo.science.2.keep-science-notebook#1:easier, aivo.science.2.keep-science-notebook#1:on_level, aivo.science.2.keep-science-notebook#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44776,16 +44870,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.2.measure-in-centimeters"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.2.measure-in-centimeters#0:easier, aivo.science.2.measure-in-centimeters#0:on_level, aivo.science.2.measure-in-centimeters#0:harder, aivo.science.2.measure-in-centimeters#1:easier, aivo.science.2.measure-in-centimeters#1:on_level, aivo.science.2.measure-in-centimeters#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44802,16 +44898,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ess2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ess2-1#0:easier, ngss.3-ess2-1#0:on_level, ngss.3-ess2-1#0:harder, ngss.3-ess2-1#1:easier, ngss.3-ess2-1#1:on_level, ngss.3-ess2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44828,16 +44926,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ess2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ess2-2#0:easier, ngss.3-ess2-2#0:on_level, ngss.3-ess2-2#0:harder, ngss.3-ess2-2#1:easier, ngss.3-ess2-2#1:on_level, ngss.3-ess2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44854,16 +44954,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ess3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ess3-1#0:easier, ngss.3-ess3-1#0:on_level, ngss.3-ess3-1#0:harder, ngss.3-ess3-1#1:easier, ngss.3-ess3-1#1:on_level, ngss.3-ess3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44880,16 +44982,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-5-ets1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-5-ets1-1#0:easier, ngss.3-5-ets1-1#0:on_level, ngss.3-5-ets1-1#0:harder, ngss.3-5-ets1-1#1:easier, ngss.3-5-ets1-1#1:on_level, ngss.3-5-ets1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44906,16 +45010,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-5-ets1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-5-ets1-2#0:easier, ngss.3-5-ets1-2#0:on_level, ngss.3-5-ets1-2#0:harder, ngss.3-5-ets1-2#1:easier, ngss.3-5-ets1-2#1:on_level, ngss.3-5-ets1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44932,16 +45038,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-5-ets1-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-5-ets1-3#0:easier, ngss.3-5-ets1-3#0:on_level, ngss.3-5-ets1-3#0:harder, ngss.3-5-ets1-3#1:easier, ngss.3-5-ets1-3#1:on_level, ngss.3-5-ets1-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -44958,16 +45066,20 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls1-1#0:easier, ngss.3-ls1-1#0:harder, ngss.3-ls1-1#1:easier, ngss.3-ls1-1#1:harder"
         },
         "lesson": {
-          "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "complete": true,
+          "templateIds": [
+            "spark.what-plants-need.v1"
+          ]
         },
         "quality": {
           "complete": true
@@ -44984,16 +45096,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls2-1#0:easier, ngss.3-ls2-1#0:on_level, ngss.3-ls2-1#0:harder, ngss.3-ls2-1#1:easier, ngss.3-ls2-1#1:on_level, ngss.3-ls2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45010,16 +45124,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls3-1#0:easier, ngss.3-ls3-1#0:on_level, ngss.3-ls3-1#0:harder, ngss.3-ls3-1#1:easier, ngss.3-ls3-1#1:on_level, ngss.3-ls3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45036,16 +45152,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls3-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls3-2#0:easier, ngss.3-ls3-2#0:on_level, ngss.3-ls3-2#0:harder, ngss.3-ls3-2#1:easier, ngss.3-ls3-2#1:on_level, ngss.3-ls3-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45062,16 +45180,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls4-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls4-1#0:easier, ngss.3-ls4-1#0:on_level, ngss.3-ls4-1#0:harder, ngss.3-ls4-1#1:easier, ngss.3-ls4-1#1:on_level, ngss.3-ls4-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45088,16 +45208,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls4-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls4-2#0:easier, ngss.3-ls4-2#0:on_level, ngss.3-ls4-2#0:harder, ngss.3-ls4-2#1:easier, ngss.3-ls4-2#1:on_level, ngss.3-ls4-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45114,16 +45236,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls4-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls4-3#0:easier, ngss.3-ls4-3#0:on_level, ngss.3-ls4-3#0:harder, ngss.3-ls4-3#1:easier, ngss.3-ls4-3#1:on_level, ngss.3-ls4-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45140,16 +45264,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ls4-4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ls4-4#0:easier, ngss.3-ls4-4#0:on_level, ngss.3-ls4-4#0:harder, ngss.3-ls4-4#1:easier, ngss.3-ls4-4#1:on_level, ngss.3-ls4-4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45166,16 +45292,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ps2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ps2-1#0:easier, ngss.3-ps2-1#0:on_level, ngss.3-ps2-1#0:harder, ngss.3-ps2-1#1:easier, ngss.3-ps2-1#1:on_level, ngss.3-ps2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45192,16 +45320,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ps2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ps2-2#0:easier, ngss.3-ps2-2#0:on_level, ngss.3-ps2-2#0:harder, ngss.3-ps2-2#1:easier, ngss.3-ps2-2#1:on_level, ngss.3-ps2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45218,16 +45348,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ps2-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ps2-3#0:easier, ngss.3-ps2-3#0:on_level, ngss.3-ps2-3#0:harder, ngss.3-ps2-3#1:easier, ngss.3-ps2-3#1:on_level, ngss.3-ps2-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45244,16 +45376,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.3-ps2-4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.3-ps2-4#0:easier, ngss.3-ps2-4#0:on_level, ngss.3-ps2-4#0:harder, ngss.3-ps2-4#1:easier, ngss.3-ps2-4#1:on_level, ngss.3-ps2-4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45270,16 +45404,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.3.claim-because-evidence"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.3.claim-because-evidence#0:easier, aivo.science.3.claim-because-evidence#0:on_level, aivo.science.3.claim-because-evidence#0:harder, aivo.science.3.claim-because-evidence#1:easier, aivo.science.3.claim-because-evidence#1:on_level, aivo.science.3.claim-because-evidence#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45296,16 +45432,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.3.frame-testable-question"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.3.frame-testable-question#0:easier, aivo.science.3.frame-testable-question#0:on_level, aivo.science.3.frame-testable-question#0:harder, aivo.science.3.frame-testable-question#1:easier, aivo.science.3.frame-testable-question#1:on_level, aivo.science.3.frame-testable-question#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45322,16 +45460,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.3.graph-collected-data"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.3.graph-collected-data#0:easier, aivo.science.3.graph-collected-data#0:on_level, aivo.science.3.graph-collected-data#0:harder, aivo.science.3.graph-collected-data#1:easier, aivo.science.3.graph-collected-data#1:on_level, aivo.science.3.graph-collected-data#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45348,16 +45488,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.3.predict-with-model"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.3.predict-with-model#0:easier, aivo.science.3.predict-with-model#0:on_level, aivo.science.3.predict-with-model#0:harder, aivo.science.3.predict-with-model#1:easier, aivo.science.3.predict-with-model#1:on_level, aivo.science.3.predict-with-model#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45374,16 +45516,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ess1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ess1-1#0:easier, ngss.4-ess1-1#0:on_level, ngss.4-ess1-1#0:harder, ngss.4-ess1-1#1:easier, ngss.4-ess1-1#1:on_level, ngss.4-ess1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45400,16 +45544,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ess2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ess2-1#0:easier, ngss.4-ess2-1#0:harder, ngss.4-ess2-1#1:easier, ngss.4-ess2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45426,16 +45572,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ess2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ess2-2#0:easier, ngss.4-ess2-2#0:on_level, ngss.4-ess2-2#0:harder, ngss.4-ess2-2#1:easier, ngss.4-ess2-2#1:on_level, ngss.4-ess2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45452,16 +45600,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ess3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ess3-1#0:easier, ngss.4-ess3-1#0:on_level, ngss.4-ess3-1#0:harder, ngss.4-ess3-1#1:easier, ngss.4-ess3-1#1:on_level, ngss.4-ess3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45478,16 +45628,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ess3-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ess3-2#0:easier, ngss.4-ess3-2#0:on_level, ngss.4-ess3-2#0:harder, ngss.4-ess3-2#1:easier, ngss.4-ess3-2#1:on_level, ngss.4-ess3-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45504,16 +45656,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ls1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ls1-1#0:easier, ngss.4-ls1-1#0:on_level, ngss.4-ls1-1#0:harder, ngss.4-ls1-1#1:easier, ngss.4-ls1-1#1:on_level, ngss.4-ls1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45530,16 +45684,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ls1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ls1-2#0:easier, ngss.4-ls1-2#0:on_level, ngss.4-ls1-2#0:harder, ngss.4-ls1-2#1:easier, ngss.4-ls1-2#1:on_level, ngss.4-ls1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45556,16 +45712,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps3-1#0:easier, ngss.4-ps3-1#0:harder, ngss.4-ps3-1#1:easier, ngss.4-ps3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45582,16 +45740,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps3-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps3-2#0:easier, ngss.4-ps3-2#0:on_level, ngss.4-ps3-2#0:harder, ngss.4-ps3-2#1:easier, ngss.4-ps3-2#1:on_level, ngss.4-ps3-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45608,16 +45768,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps3-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps3-3#0:easier, ngss.4-ps3-3#0:on_level, ngss.4-ps3-3#0:harder, ngss.4-ps3-3#1:easier, ngss.4-ps3-3#1:on_level, ngss.4-ps3-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45634,16 +45796,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps3-4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps3-4#0:easier, ngss.4-ps3-4#0:on_level, ngss.4-ps3-4#0:harder, ngss.4-ps3-4#1:easier, ngss.4-ps3-4#1:on_level, ngss.4-ps3-4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45660,16 +45824,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps4-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps4-1#0:easier, ngss.4-ps4-1#0:on_level, ngss.4-ps4-1#0:harder, ngss.4-ps4-1#1:easier, ngss.4-ps4-1#1:on_level, ngss.4-ps4-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45686,16 +45852,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps4-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps4-2#0:easier, ngss.4-ps4-2#0:on_level, ngss.4-ps4-2#0:harder, ngss.4-ps4-2#1:easier, ngss.4-ps4-2#1:on_level, ngss.4-ps4-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45712,16 +45880,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.4-ps4-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.4-ps4-3#0:easier, ngss.4-ps4-3#0:on_level, ngss.4-ps4-3#0:harder, ngss.4-ps4-3#1:easier, ngss.4-ps4-3#1:on_level, ngss.4-ps4-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45738,16 +45908,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.4.choose-tools-and-units"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.4.choose-tools-and-units#0:easier, aivo.science.4.choose-tools-and-units#0:on_level, aivo.science.4.choose-tools-and-units#0:harder, aivo.science.4.choose-tools-and-units#1:easier, aivo.science.4.choose-tools-and-units#1:on_level, aivo.science.4.choose-tools-and-units#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45764,16 +45936,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.4.plan-a-fair-test"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.4.plan-a-fair-test#0:easier, aivo.science.4.plan-a-fair-test#0:on_level, aivo.science.4.plan-a-fair-test#0:harder, aivo.science.4.plan-a-fair-test#1:easier, aivo.science.4.plan-a-fair-test#1:on_level, aivo.science.4.plan-a-fair-test#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45790,16 +45964,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.4.revise-a-model"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.4.revise-a-model#0:easier, aivo.science.4.revise-a-model#0:on_level, aivo.science.4.revise-a-model#0:harder, aivo.science.4.revise-a-model#1:easier, aivo.science.4.revise-a-model#1:on_level, aivo.science.4.revise-a-model#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45816,16 +45992,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.4.weigh-a-classmates-claim"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.4.weigh-a-classmates-claim#0:easier, aivo.science.4.weigh-a-classmates-claim#0:on_level, aivo.science.4.weigh-a-classmates-claim#0:harder, aivo.science.4.weigh-a-classmates-claim#1:easier, aivo.science.4.weigh-a-classmates-claim#1:on_level, aivo.science.4.weigh-a-classmates-claim#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45842,16 +46020,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ess1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ess1-1#0:easier, ngss.5-ess1-1#0:harder, ngss.5-ess1-1#1:easier, ngss.5-ess1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45868,16 +46048,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ess1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ess1-2#0:easier, ngss.5-ess1-2#0:on_level, ngss.5-ess1-2#0:harder, ngss.5-ess1-2#1:easier, ngss.5-ess1-2#1:on_level, ngss.5-ess1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45894,16 +46076,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ess2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ess2-1#0:easier, ngss.5-ess2-1#0:on_level, ngss.5-ess2-1#0:harder, ngss.5-ess2-1#1:easier, ngss.5-ess2-1#1:on_level, ngss.5-ess2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45920,16 +46104,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ess2-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ess2-2#0:easier, ngss.5-ess2-2#0:on_level, ngss.5-ess2-2#0:harder, ngss.5-ess2-2#1:easier, ngss.5-ess2-2#1:on_level, ngss.5-ess2-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45946,16 +46132,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ess3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ess3-1#0:easier, ngss.5-ess3-1#0:on_level, ngss.5-ess3-1#0:harder, ngss.5-ess3-1#1:easier, ngss.5-ess3-1#1:on_level, ngss.5-ess3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45972,16 +46160,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ls1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ls1-1#0:easier, ngss.5-ls1-1#0:on_level, ngss.5-ls1-1#0:harder, ngss.5-ls1-1#1:easier, ngss.5-ls1-1#1:on_level, ngss.5-ls1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -45998,16 +46188,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ls2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ls2-1#0:easier, ngss.5-ls2-1#0:on_level, ngss.5-ls2-1#0:harder, ngss.5-ls2-1#1:easier, ngss.5-ls2-1#1:on_level, ngss.5-ls2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46024,16 +46216,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ps1-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ps1-1#0:easier, ngss.5-ps1-1#0:harder, ngss.5-ps1-1#1:easier, ngss.5-ps1-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46050,16 +46244,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ps1-2"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ps1-2#0:easier, ngss.5-ps1-2#0:on_level, ngss.5-ps1-2#0:harder, ngss.5-ps1-2#1:easier, ngss.5-ps1-2#1:on_level, ngss.5-ps1-2#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46076,16 +46272,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ps1-3"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ps1-3#0:easier, ngss.5-ps1-3#0:on_level, ngss.5-ps1-3#0:harder, ngss.5-ps1-3#1:easier, ngss.5-ps1-3#1:on_level, ngss.5-ps1-3#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46102,16 +46300,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ps1-4"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ps1-4#0:easier, ngss.5-ps1-4#0:on_level, ngss.5-ps1-4#0:harder, ngss.5-ps1-4#1:easier, ngss.5-ps1-4#1:on_level, ngss.5-ps1-4#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46128,16 +46328,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ps2-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ps2-1#0:easier, ngss.5-ps2-1#0:on_level, ngss.5-ps2-1#0:harder, ngss.5-ps2-1#1:easier, ngss.5-ps2-1#1:on_level, ngss.5-ps2-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46154,16 +46356,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.5-ps3-1"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.5-ps3-1#0:easier, ngss.5-ps3-1#0:on_level, ngss.5-ps3-1#0:harder, ngss.5-ps3-1#1:easier, ngss.5-ps3-1#1:on_level, ngss.5-ps3-1#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46180,16 +46384,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.5.average-repeated-trials"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.5.average-repeated-trials#0:easier, aivo.science.5.average-repeated-trials#0:on_level, aivo.science.5.average-repeated-trials#0:harder, aivo.science.5.average-repeated-trials#1:easier, aivo.science.5.average-repeated-trials#1:on_level, aivo.science.5.average-repeated-trials#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46206,16 +46412,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.5.claim-evidence-reasoning"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.5.claim-evidence-reasoning#0:easier, aivo.science.5.claim-evidence-reasoning#0:on_level, aivo.science.5.claim-evidence-reasoning#0:harder, aivo.science.5.claim-evidence-reasoning#1:easier, aivo.science.5.claim-evidence-reasoning#1:on_level, aivo.science.5.claim-evidence-reasoning#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46232,16 +46440,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.5.model-unseen-process"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.5.model-unseen-process#0:easier, aivo.science.5.model-unseen-process#0:on_level, aivo.science.5.model-unseen-process#0:harder, aivo.science.5.model-unseen-process#1:easier, aivo.science.5.model-unseen-process#1:on_level, aivo.science.5.model-unseen-process#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46258,16 +46468,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.5.name-the-variables"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.5.name-the-variables#0:easier, aivo.science.5.name-the-variables#0:on_level, aivo.science.5.name-the-variables#0:harder, aivo.science.5.name-the-variables#1:easier, aivo.science.5.name-the-variables#1:on_level, aivo.science.5.name-the-variables#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46284,16 +46496,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess1-1.g8"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess1-1.g8#0:easier, ngss.ms-ess1-1.g8#0:on_level, ngss.ms-ess1-1.g8#0:harder, ngss.ms-ess1-1.g8#1:easier, ngss.ms-ess1-1.g8#1:on_level, ngss.ms-ess1-1.g8#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46310,16 +46524,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess1-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess1-2.g6#0:easier, ngss.ms-ess1-2.g6#0:on_level, ngss.ms-ess1-2.g6#0:harder, ngss.ms-ess1-2.g6#1:easier, ngss.ms-ess1-2.g6#1:on_level, ngss.ms-ess1-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46336,16 +46552,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess1-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess1-3.g6#0:easier, ngss.ms-ess1-3.g6#0:on_level, ngss.ms-ess1-3.g6#0:harder, ngss.ms-ess1-3.g6#1:easier, ngss.ms-ess1-3.g6#1:on_level, ngss.ms-ess1-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46362,16 +46580,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess1-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess1-4.g6#0:easier, ngss.ms-ess1-4.g6#0:on_level, ngss.ms-ess1-4.g6#0:harder, ngss.ms-ess1-4.g6#1:easier, ngss.ms-ess1-4.g6#1:on_level, ngss.ms-ess1-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46388,16 +46608,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess2-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess2-1.g6#0:easier, ngss.ms-ess2-1.g6#0:on_level, ngss.ms-ess2-1.g6#0:harder, ngss.ms-ess2-1.g6#1:easier, ngss.ms-ess2-1.g6#1:on_level, ngss.ms-ess2-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46414,16 +46636,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess2-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess2-2.g6#0:easier, ngss.ms-ess2-2.g6#0:on_level, ngss.ms-ess2-2.g6#0:harder, ngss.ms-ess2-2.g6#1:easier, ngss.ms-ess2-2.g6#1:on_level, ngss.ms-ess2-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46440,16 +46664,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess2-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess2-3.g6#0:easier, ngss.ms-ess2-3.g6#0:on_level, ngss.ms-ess2-3.g6#0:harder, ngss.ms-ess2-3.g6#1:easier, ngss.ms-ess2-3.g6#1:on_level, ngss.ms-ess2-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46466,16 +46692,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess2-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess2-4.g6#0:easier, ngss.ms-ess2-4.g6#0:on_level, ngss.ms-ess2-4.g6#0:harder, ngss.ms-ess2-4.g6#1:easier, ngss.ms-ess2-4.g6#1:on_level, ngss.ms-ess2-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46492,16 +46720,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess2-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess2-5.g6#0:easier, ngss.ms-ess2-5.g6#0:on_level, ngss.ms-ess2-5.g6#0:harder, ngss.ms-ess2-5.g6#1:easier, ngss.ms-ess2-5.g6#1:on_level, ngss.ms-ess2-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46518,16 +46748,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess2-6.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess2-6.g6#0:easier, ngss.ms-ess2-6.g6#0:on_level, ngss.ms-ess2-6.g6#0:harder, ngss.ms-ess2-6.g6#1:easier, ngss.ms-ess2-6.g6#1:on_level, ngss.ms-ess2-6.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46544,16 +46776,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess3-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess3-1.g6#0:easier, ngss.ms-ess3-1.g6#0:on_level, ngss.ms-ess3-1.g6#0:harder, ngss.ms-ess3-1.g6#1:easier, ngss.ms-ess3-1.g6#1:on_level, ngss.ms-ess3-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46570,16 +46804,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess3-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess3-2.g6#0:easier, ngss.ms-ess3-2.g6#0:on_level, ngss.ms-ess3-2.g6#0:harder, ngss.ms-ess3-2.g6#1:easier, ngss.ms-ess3-2.g6#1:on_level, ngss.ms-ess3-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46596,16 +46832,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess3-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess3-3.g6#0:easier, ngss.ms-ess3-3.g6#0:on_level, ngss.ms-ess3-3.g6#0:harder, ngss.ms-ess3-3.g6#1:easier, ngss.ms-ess3-3.g6#1:on_level, ngss.ms-ess3-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46622,16 +46860,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess3-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess3-4.g6#0:easier, ngss.ms-ess3-4.g6#0:on_level, ngss.ms-ess3-4.g6#0:harder, ngss.ms-ess3-4.g6#1:easier, ngss.ms-ess3-4.g6#1:on_level, ngss.ms-ess3-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46648,16 +46888,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ess3-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ess3-5.g6#0:easier, ngss.ms-ess3-5.g6#0:on_level, ngss.ms-ess3-5.g6#0:harder, ngss.ms-ess3-5.g6#1:easier, ngss.ms-ess3-5.g6#1:on_level, ngss.ms-ess3-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46674,16 +46916,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ets1-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ets1-1.g6#0:easier, ngss.ms-ets1-1.g6#0:on_level, ngss.ms-ets1-1.g6#0:harder, ngss.ms-ets1-1.g6#1:easier, ngss.ms-ets1-1.g6#1:on_level, ngss.ms-ets1-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46700,16 +46944,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ets1-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ets1-2.g6#0:easier, ngss.ms-ets1-2.g6#0:on_level, ngss.ms-ets1-2.g6#0:harder, ngss.ms-ets1-2.g6#1:easier, ngss.ms-ets1-2.g6#1:on_level, ngss.ms-ets1-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46726,16 +46972,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ets1-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ets1-3.g6#0:easier, ngss.ms-ets1-3.g6#0:on_level, ngss.ms-ets1-3.g6#0:harder, ngss.ms-ets1-3.g6#1:easier, ngss.ms-ets1-3.g6#1:on_level, ngss.ms-ets1-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46752,16 +47000,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ets1-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ets1-4.g6#0:easier, ngss.ms-ets1-4.g6#0:on_level, ngss.ms-ets1-4.g6#0:harder, ngss.ms-ets1-4.g6#1:easier, ngss.ms-ets1-4.g6#1:on_level, ngss.ms-ets1-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46778,16 +47028,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-1.g6#0:easier, ngss.ms-ls1-1.g6#0:harder, ngss.ms-ls1-1.g6#1:easier, ngss.ms-ls1-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46804,16 +47056,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-2.g6#0:easier, ngss.ms-ls1-2.g6#0:on_level, ngss.ms-ls1-2.g6#0:harder, ngss.ms-ls1-2.g6#1:easier, ngss.ms-ls1-2.g6#1:on_level, ngss.ms-ls1-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46830,16 +47084,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-3.g6#0:easier, ngss.ms-ls1-3.g6#0:on_level, ngss.ms-ls1-3.g6#0:harder, ngss.ms-ls1-3.g6#1:easier, ngss.ms-ls1-3.g6#1:on_level, ngss.ms-ls1-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46856,16 +47112,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-4.g6#0:easier, ngss.ms-ls1-4.g6#0:on_level, ngss.ms-ls1-4.g6#0:harder, ngss.ms-ls1-4.g6#1:easier, ngss.ms-ls1-4.g6#1:on_level, ngss.ms-ls1-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46882,16 +47140,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-5.g6#0:easier, ngss.ms-ls1-5.g6#0:on_level, ngss.ms-ls1-5.g6#0:harder, ngss.ms-ls1-5.g6#1:easier, ngss.ms-ls1-5.g6#1:on_level, ngss.ms-ls1-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46908,16 +47168,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-6.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-6.g6#0:easier, ngss.ms-ls1-6.g6#0:on_level, ngss.ms-ls1-6.g6#0:harder, ngss.ms-ls1-6.g6#1:easier, ngss.ms-ls1-6.g6#1:on_level, ngss.ms-ls1-6.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46934,16 +47196,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-7.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-7.g6#0:easier, ngss.ms-ls1-7.g6#0:on_level, ngss.ms-ls1-7.g6#0:harder, ngss.ms-ls1-7.g6#1:easier, ngss.ms-ls1-7.g6#1:on_level, ngss.ms-ls1-7.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46960,16 +47224,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls1-8.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls1-8.g6#0:easier, ngss.ms-ls1-8.g6#0:on_level, ngss.ms-ls1-8.g6#0:harder, ngss.ms-ls1-8.g6#1:easier, ngss.ms-ls1-8.g6#1:on_level, ngss.ms-ls1-8.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -46986,16 +47252,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls2-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls2-1.g6#0:easier, ngss.ms-ls2-1.g6#0:on_level, ngss.ms-ls2-1.g6#0:harder, ngss.ms-ls2-1.g6#1:easier, ngss.ms-ls2-1.g6#1:on_level, ngss.ms-ls2-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47012,16 +47280,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls2-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls2-2.g6#0:easier, ngss.ms-ls2-2.g6#0:on_level, ngss.ms-ls2-2.g6#0:harder, ngss.ms-ls2-2.g6#1:easier, ngss.ms-ls2-2.g6#1:on_level, ngss.ms-ls2-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47038,16 +47308,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls2-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls2-3.g6#0:easier, ngss.ms-ls2-3.g6#0:on_level, ngss.ms-ls2-3.g6#0:harder, ngss.ms-ls2-3.g6#1:easier, ngss.ms-ls2-3.g6#1:on_level, ngss.ms-ls2-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47064,16 +47336,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls2-4.g7"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls2-4.g7#0:easier, ngss.ms-ls2-4.g7#0:harder, ngss.ms-ls2-4.g7#1:easier, ngss.ms-ls2-4.g7#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47090,16 +47364,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls2-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls2-5.g6#0:easier, ngss.ms-ls2-5.g6#0:on_level, ngss.ms-ls2-5.g6#0:harder, ngss.ms-ls2-5.g6#1:easier, ngss.ms-ls2-5.g6#1:on_level, ngss.ms-ls2-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47116,16 +47392,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls3-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls3-1.g6#0:easier, ngss.ms-ls3-1.g6#0:on_level, ngss.ms-ls3-1.g6#0:harder, ngss.ms-ls3-1.g6#1:easier, ngss.ms-ls3-1.g6#1:on_level, ngss.ms-ls3-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47142,16 +47420,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls3-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls3-2.g6#0:easier, ngss.ms-ls3-2.g6#0:on_level, ngss.ms-ls3-2.g6#0:harder, ngss.ms-ls3-2.g6#1:easier, ngss.ms-ls3-2.g6#1:on_level, ngss.ms-ls3-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47168,16 +47448,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls4-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls4-1.g6#0:easier, ngss.ms-ls4-1.g6#0:on_level, ngss.ms-ls4-1.g6#0:harder, ngss.ms-ls4-1.g6#1:easier, ngss.ms-ls4-1.g6#1:on_level, ngss.ms-ls4-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47194,16 +47476,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls4-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls4-2.g6#0:easier, ngss.ms-ls4-2.g6#0:on_level, ngss.ms-ls4-2.g6#0:harder, ngss.ms-ls4-2.g6#1:easier, ngss.ms-ls4-2.g6#1:on_level, ngss.ms-ls4-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47220,16 +47504,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls4-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls4-3.g6#0:easier, ngss.ms-ls4-3.g6#0:on_level, ngss.ms-ls4-3.g6#0:harder, ngss.ms-ls4-3.g6#1:easier, ngss.ms-ls4-3.g6#1:on_level, ngss.ms-ls4-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47246,16 +47532,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls4-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls4-4.g6#0:easier, ngss.ms-ls4-4.g6#0:on_level, ngss.ms-ls4-4.g6#0:harder, ngss.ms-ls4-4.g6#1:easier, ngss.ms-ls4-4.g6#1:on_level, ngss.ms-ls4-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47272,16 +47560,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls4-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls4-5.g6#0:easier, ngss.ms-ls4-5.g6#0:on_level, ngss.ms-ls4-5.g6#0:harder, ngss.ms-ls4-5.g6#1:easier, ngss.ms-ls4-5.g6#1:on_level, ngss.ms-ls4-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47298,16 +47588,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ls4-6.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ls4-6.g6#0:easier, ngss.ms-ls4-6.g6#0:on_level, ngss.ms-ls4-6.g6#0:harder, ngss.ms-ls4-6.g6#1:easier, ngss.ms-ls4-6.g6#1:on_level, ngss.ms-ls4-6.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47324,16 +47616,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps1-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps1-1.g6#0:easier, ngss.ms-ps1-1.g6#0:on_level, ngss.ms-ps1-1.g6#0:harder, ngss.ms-ps1-1.g6#1:easier, ngss.ms-ps1-1.g6#1:on_level, ngss.ms-ps1-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47350,16 +47644,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps1-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps1-2.g6#0:easier, ngss.ms-ps1-2.g6#0:on_level, ngss.ms-ps1-2.g6#0:harder, ngss.ms-ps1-2.g6#1:easier, ngss.ms-ps1-2.g6#1:on_level, ngss.ms-ps1-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47376,16 +47672,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps1-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps1-3.g6#0:easier, ngss.ms-ps1-3.g6#0:on_level, ngss.ms-ps1-3.g6#0:harder, ngss.ms-ps1-3.g6#1:easier, ngss.ms-ps1-3.g6#1:on_level, ngss.ms-ps1-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47402,16 +47700,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps1-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps1-4.g6#0:easier, ngss.ms-ps1-4.g6#0:on_level, ngss.ms-ps1-4.g6#0:harder, ngss.ms-ps1-4.g6#1:easier, ngss.ms-ps1-4.g6#1:on_level, ngss.ms-ps1-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47428,16 +47728,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps1-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps1-5.g6#0:easier, ngss.ms-ps1-5.g6#0:on_level, ngss.ms-ps1-5.g6#0:harder, ngss.ms-ps1-5.g6#1:easier, ngss.ms-ps1-5.g6#1:on_level, ngss.ms-ps1-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47454,16 +47756,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps1-6.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps1-6.g6#0:easier, ngss.ms-ps1-6.g6#0:on_level, ngss.ms-ps1-6.g6#0:harder, ngss.ms-ps1-6.g6#1:easier, ngss.ms-ps1-6.g6#1:on_level, ngss.ms-ps1-6.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47480,16 +47784,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps2-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps2-1.g6#0:easier, ngss.ms-ps2-1.g6#0:on_level, ngss.ms-ps2-1.g6#0:harder, ngss.ms-ps2-1.g6#1:easier, ngss.ms-ps2-1.g6#1:on_level, ngss.ms-ps2-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47506,16 +47812,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps2-2.g7"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps2-2.g7#0:easier, ngss.ms-ps2-2.g7#0:harder, ngss.ms-ps2-2.g7#1:easier, ngss.ms-ps2-2.g7#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47532,16 +47840,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps2-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps2-3.g6#0:easier, ngss.ms-ps2-3.g6#0:on_level, ngss.ms-ps2-3.g6#0:harder, ngss.ms-ps2-3.g6#1:easier, ngss.ms-ps2-3.g6#1:on_level, ngss.ms-ps2-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47558,16 +47868,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps2-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps2-4.g6#0:easier, ngss.ms-ps2-4.g6#0:on_level, ngss.ms-ps2-4.g6#0:harder, ngss.ms-ps2-4.g6#1:easier, ngss.ms-ps2-4.g6#1:on_level, ngss.ms-ps2-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47584,16 +47896,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps2-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps2-5.g6#0:easier, ngss.ms-ps2-5.g6#0:on_level, ngss.ms-ps2-5.g6#0:harder, ngss.ms-ps2-5.g6#1:easier, ngss.ms-ps2-5.g6#1:on_level, ngss.ms-ps2-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47610,16 +47924,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps3-1.g8"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps3-1.g8#0:easier, ngss.ms-ps3-1.g8#0:on_level, ngss.ms-ps3-1.g8#0:harder, ngss.ms-ps3-1.g8#1:easier, ngss.ms-ps3-1.g8#1:on_level, ngss.ms-ps3-1.g8#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47636,16 +47952,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps3-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps3-2.g6#0:easier, ngss.ms-ps3-2.g6#0:on_level, ngss.ms-ps3-2.g6#0:harder, ngss.ms-ps3-2.g6#1:easier, ngss.ms-ps3-2.g6#1:on_level, ngss.ms-ps3-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47662,16 +47980,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps3-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps3-3.g6#0:easier, ngss.ms-ps3-3.g6#0:on_level, ngss.ms-ps3-3.g6#0:harder, ngss.ms-ps3-3.g6#1:easier, ngss.ms-ps3-3.g6#1:on_level, ngss.ms-ps3-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47688,16 +48008,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps3-4.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps3-4.g6#0:easier, ngss.ms-ps3-4.g6#0:on_level, ngss.ms-ps3-4.g6#0:harder, ngss.ms-ps3-4.g6#1:easier, ngss.ms-ps3-4.g6#1:on_level, ngss.ms-ps3-4.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47714,16 +48036,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps3-5.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps3-5.g6#0:easier, ngss.ms-ps3-5.g6#0:on_level, ngss.ms-ps3-5.g6#0:harder, ngss.ms-ps3-5.g6#1:easier, ngss.ms-ps3-5.g6#1:on_level, ngss.ms-ps3-5.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47740,16 +48064,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps4-1.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps4-1.g6#0:easier, ngss.ms-ps4-1.g6#0:on_level, ngss.ms-ps4-1.g6#0:harder, ngss.ms-ps4-1.g6#1:easier, ngss.ms-ps4-1.g6#1:on_level, ngss.ms-ps4-1.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47766,16 +48092,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps4-2.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps4-2.g6#0:easier, ngss.ms-ps4-2.g6#0:on_level, ngss.ms-ps4-2.g6#0:harder, ngss.ms-ps4-2.g6#1:easier, ngss.ms-ps4-2.g6#1:on_level, ngss.ms-ps4-2.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47792,16 +48120,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "ngss.ms-ps4-3.g6"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: ngss.ms-ps4-3.g6#0:easier, ngss.ms-ps4-3.g6#0:on_level, ngss.ms-ps4-3.g6#0:harder, ngss.ms-ps4-3.g6#1:easier, ngss.ms-ps4-3.g6#1:on_level, ngss.ms-ps4-3.g6#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47818,16 +48148,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.6.compute-from-data"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.6.compute-from-data#0:easier, aivo.science.6.compute-from-data#0:on_level, aivo.science.6.compute-from-data#0:harder, aivo.science.6.compute-from-data#1:easier, aivo.science.6.compute-from-data#1:on_level, aivo.science.6.compute-from-data#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47844,16 +48176,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.6.model-system-parts"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.6.model-system-parts#0:easier, aivo.science.6.model-system-parts#0:on_level, aivo.science.6.model-system-parts#0:harder, aivo.science.6.model-system-parts#1:easier, aivo.science.6.model-system-parts#1:on_level, aivo.science.6.model-system-parts#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47870,16 +48204,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.6.refine-to-measurable"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.6.refine-to-measurable#0:easier, aivo.science.6.refine-to-measurable#0:on_level, aivo.science.6.refine-to-measurable#0:harder, aivo.science.6.refine-to-measurable#1:easier, aivo.science.6.refine-to-measurable#1:on_level, aivo.science.6.refine-to-measurable#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47896,16 +48232,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.6.sort-evidence-from-opinion"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.6.sort-evidence-from-opinion#0:easier, aivo.science.6.sort-evidence-from-opinion#0:on_level, aivo.science.6.sort-evidence-from-opinion#0:harder, aivo.science.6.sort-evidence-from-opinion#1:easier, aivo.science.6.sort-evidence-from-opinion#1:on_level, aivo.science.6.sort-evidence-from-opinion#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47922,16 +48260,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.7.argue-with-counterargument"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.7.argue-with-counterargument#0:easier, aivo.science.7.argue-with-counterargument#0:on_level, aivo.science.7.argue-with-counterargument#0:harder, aivo.science.7.argue-with-counterargument#1:easier, aivo.science.7.argue-with-counterargument#1:on_level, aivo.science.7.argue-with-counterargument#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47948,16 +48288,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.7.find-patterns-and-error"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.7.find-patterns-and-error#0:easier, aivo.science.7.find-patterns-and-error#0:on_level, aivo.science.7.find-patterns-and-error#0:harder, aivo.science.7.find-patterns-and-error#1:easier, aivo.science.7.find-patterns-and-error#1:on_level, aivo.science.7.find-patterns-and-error#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -47974,16 +48316,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.7.justify-trials-and-controls"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.7.justify-trials-and-controls#0:easier, aivo.science.7.justify-trials-and-controls#0:on_level, aivo.science.7.justify-trials-and-controls#0:harder, aivo.science.7.justify-trials-and-controls#1:easier, aivo.science.7.justify-trials-and-controls#1:on_level, aivo.science.7.justify-trials-and-controls#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -48000,16 +48344,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.7.test-model-limits"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.7.test-model-limits#0:easier, aivo.science.7.test-model-limits#0:on_level, aivo.science.7.test-model-limits#0:harder, aivo.science.7.test-model-limits#1:easier, aivo.science.7.test-model-limits#1:on_level, aivo.science.7.test-model-limits#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -48026,16 +48372,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.8.compare-competing-models"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.8.compare-competing-models#0:easier, aivo.science.8.compare-competing-models#0:on_level, aivo.science.8.compare-competing-models#0:harder, aivo.science.8.compare-competing-models#1:easier, aivo.science.8.compare-competing-models#1:on_level, aivo.science.8.compare-competing-models#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -48052,16 +48400,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.8.evaluate-published-claims"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.8.evaluate-published-claims#0:easier, aivo.science.8.evaluate-published-claims#0:on_level, aivo.science.8.evaluate-published-claims#0:harder, aivo.science.8.evaluate-published-claims#1:easier, aivo.science.8.evaluate-published-claims#1:on_level, aivo.science.8.evaluate-published-claims#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -48078,16 +48428,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.8.question-to-decide"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.8.question-to-decide#0:easier, aivo.science.8.question-to-decide#0:on_level, aivo.science.8.question-to-decide#0:harder, aivo.science.8.question-to-decide#1:easier, aivo.science.8.question-to-decide#1:on_level, aivo.science.8.question-to-decide#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true
@@ -48104,16 +48456,18 @@
       "complete": false,
       "layers": {
         "skill": {
-          "complete": false,
-          "reason": "no graph skill references this entry (universeRefs)"
+          "complete": true,
+          "skillIds": [
+            "aivo.science.8.read-relationships-from-graphs"
+          ]
         },
         "items": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "missing items: aivo.science.8.read-relationships-from-graphs#0:easier, aivo.science.8.read-relationships-from-graphs#0:on_level, aivo.science.8.read-relationships-from-graphs#0:harder, aivo.science.8.read-relationships-from-graphs#1:easier, aivo.science.8.read-relationships-from-graphs#1:on_level, aivo.science.8.read-relationships-from-graphs#1:harder"
         },
         "lesson": {
           "complete": false,
-          "reason": "blocked: skill layer incomplete"
+          "reason": "no authored template binds a covering skill"
         },
         "quality": {
           "complete": true

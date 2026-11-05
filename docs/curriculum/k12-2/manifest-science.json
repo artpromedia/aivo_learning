@@ -5,9 +5,9 @@
   "gradeScope": "K-8",
   "summary": {
     "entries": 173,
-    "withExistingSkill": 24,
+    "withExistingSkill": 137,
     "withParentStandardSkill": 0,
-    "needingNewSkill": 149
+    "needingNewSkill": 36
   },
   "entries": [
     {
@@ -18,8 +18,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.1-ps4-1",
-        "ngss.1-ps4-3"
+        "aivo.science.1.chart-change-over-time",
+        "aivo.science.1.measure-nonstandard-units",
+        "ngss.1-ess1-2"
       ]
     },
     {
@@ -30,8 +31,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.1-ps4-1",
-        "ngss.1-ps4-4"
+        "aivo.science.1.measure-nonstandard-units",
+        "aivo.science.1.chart-change-over-time",
+        "ngss.1-ess1-1"
       ]
     },
     {
@@ -42,8 +44,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.1-ps4-1",
-        "ngss.1-ps4-3"
+        "aivo.science.1.model-a-real-thing",
+        "aivo.science.1.chart-change-over-time",
+        "aivo.science.1.measure-nonstandard-units"
       ]
     },
     {
@@ -54,9 +57,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.1-ps4-1",
-        "ngss.1-ps4-2",
-        "ngss.1-ps4-3"
+        "aivo.science.1.sort-testable-questions",
+        "ngss.1-ess1-1",
+        "ngss.1-ess1-2"
       ]
     },
     {
@@ -67,9 +70,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.science.2.claim-with-one-support",
         "ngss.2-ps1-2",
-        "ngss.2-ps1-3",
-        "ngss.2-ps1-1"
+        "aivo.science.2.compare-model-to-real"
       ]
     },
     {
@@ -80,9 +83,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.2-ps1-2",
-        "ngss.2-ps1-1",
-        "ngss.2-ps1-3"
+        "aivo.science.2.compare-model-to-real",
+        "ngss.2-ls2-2",
+        "ngss.2-ls4-1"
       ]
     },
     {
@@ -93,9 +96,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.2-ps1-1",
-        "ngss.2-ps1-3",
-        "ngss.2-ps1-2"
+        "aivo.science.2.keep-science-notebook",
+        "aivo.science.2.measure-in-centimeters",
+        "aivo.science.2.claim-with-one-support"
       ]
     },
     {
@@ -106,8 +109,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.2-ps1-1",
-        "ngss.2-ps1-3"
+        "aivo.science.2.measure-in-centimeters",
+        "ngss.2-ls4-1",
+        "aivo.science.2.compare-model-to-real"
       ]
     },
     {
@@ -116,7 +120,12 @@
       "subDomain": "science-practices",
       "descriptor": "Write or state a claim with 'because', citing one piece of recorded data as the evidence",
       "aivoScope": true,
-      "existingSkillIds": []
+      "existingSkillIds": [],
+      "candidates": [
+        "aivo.science.3.claim-because-evidence",
+        "ngss.3-5-ets1-2",
+        "ngss.3-ls3-2"
+      ]
     },
     {
       "entryId": "u.science.aivo.science-practices.3.frame-testable-question",
@@ -126,8 +135,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.3-ls1-1",
-        "ngss.3-ps2-1"
+        "aivo.science.3.frame-testable-question",
+        "aivo.science.3.graph-collected-data",
+        "ngss.3-5-ets1-2"
       ]
     },
     {
@@ -138,8 +148,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.3-ls1-1",
-        "ngss.3-ps2-1"
+        "aivo.science.3.graph-collected-data",
+        "aivo.science.3.claim-because-evidence",
+        "ngss.3-ess2-1"
       ]
     },
     {
@@ -150,8 +161,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.3-ls1-1",
-        "ngss.3-ps2-1"
+        "aivo.science.3.predict-with-model",
+        "ngss.3-5-ets1-3",
+        "ngss.3-ps2-2"
       ]
     },
     {
@@ -162,8 +174,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.4-ps3-1",
-        "ngss.4-ess2-1"
+        "aivo.science.4.choose-tools-and-units",
+        "ngss.4-ls1-1",
+        "aivo.science.4.plan-a-fair-test"
       ]
     },
     {
@@ -174,8 +187,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.4-ps3-1",
-        "ngss.4-ess2-1"
+        "aivo.science.4.plan-a-fair-test",
+        "aivo.science.4.revise-a-model",
+        "ngss.4-ess1-1"
       ]
     },
     {
@@ -186,8 +200,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.4-ess2-1",
-        "ngss.4-ps3-1"
+        "aivo.science.4.revise-a-model",
+        "ngss.4-ess1-1",
+        "ngss.4-ess2-1"
       ]
     },
     {
@@ -198,8 +213,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.4-ess2-1",
-        "ngss.4-ps3-1"
+        "aivo.science.4.weigh-a-classmates-claim",
+        "ngss.4-ess1-1",
+        "ngss.4-ess3-1"
       ]
     },
     {
@@ -210,8 +226,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.5-ess1-1",
-        "ngss.5-ps1-1"
+        "aivo.science.5.average-repeated-trials",
+        "ngss.5-ess1-2",
+        "aivo.science.5.claim-evidence-reasoning"
       ]
     },
     {
@@ -222,8 +239,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.5-ess1-1",
-        "ngss.5-ps1-1"
+        "aivo.science.5.claim-evidence-reasoning",
+        "ngss.5-ls1-1",
+        "ngss.5-ps2-1"
       ]
     },
     {
@@ -234,8 +252,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.5-ess1-1",
-        "ngss.5-ps1-1"
+        "aivo.science.5.model-unseen-process",
+        "ngss.5-ls2-1",
+        "aivo.science.5.claim-evidence-reasoning"
       ]
     },
     {
@@ -246,7 +265,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.5-ess1-1"
+        "aivo.science.5.name-the-variables",
+        "aivo.science.5.average-repeated-trials",
+        "aivo.science.5.claim-evidence-reasoning"
       ]
     },
     {
@@ -257,8 +278,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ls1-1.g6",
-        "ngss.ms-ps1-1.g6"
+        "aivo.science.6.compute-from-data",
+        "ngss.ms-ps2-3.g6",
+        "aivo.science.6.refine-to-measurable"
       ]
     },
     {
@@ -269,8 +291,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ls1-1.g6",
-        "ngss.ms-ps1-1.g6"
+        "aivo.science.6.model-system-parts",
+        "ngss.ms-ls1-2.g6",
+        "ngss.ms-ess1-2.g6"
       ]
     },
     {
@@ -281,8 +304,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ls1-1.g6",
-        "ngss.ms-ps1-1.g6"
+        "aivo.science.6.refine-to-measurable",
+        "aivo.science.6.compute-from-data",
+        "ngss.ms-ps2-3.g6"
       ]
     },
     {
@@ -293,7 +317,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ls1-1.g6"
+        "aivo.science.6.sort-evidence-from-opinion",
+        "ngss.ms-ess3-4.g6",
+        "ngss.ms-ps2-4.g6"
       ]
     },
     {
@@ -304,8 +330,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ls2-4.g7",
-        "ngss.ms-ps2-2.g7"
+        "aivo.science.7.argue-with-counterargument",
+        "aivo.science.7.justify-trials-and-controls",
+        "ngss.ms-ls2-4.g7"
       ]
     },
     {
@@ -316,7 +343,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ps2-2.g7"
+        "aivo.science.7.find-patterns-and-error",
+        "aivo.science.7.test-model-limits",
+        "aivo.science.7.justify-trials-and-controls"
       ]
     },
     {
@@ -327,8 +356,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.science.7.justify-trials-and-controls",
         "ngss.ms-ps2-2.g7",
-        "ngss.ms-ls2-4.g7"
+        "aivo.science.7.argue-with-counterargument"
       ]
     },
     {
@@ -339,6 +369,8 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.science.7.test-model-limits",
+        "aivo.science.7.find-patterns-and-error",
         "ngss.ms-ps2-2.g7"
       ]
     },
@@ -350,8 +382,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ess1-1.g8",
-        "ngss.ms-ps3-1.g8"
+        "aivo.science.8.compare-competing-models",
+        "aivo.science.8.question-to-decide",
+        "aivo.science.8.read-relationships-from-graphs"
       ]
     },
     {
@@ -362,8 +395,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ess1-1.g8",
-        "ngss.ms-ps3-1.g8"
+        "aivo.science.8.evaluate-published-claims",
+        "aivo.science.8.compare-competing-models",
+        "aivo.science.8.read-relationships-from-graphs"
       ]
     },
     {
@@ -374,8 +408,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.ms-ess1-1.g8",
-        "ngss.ms-ps3-1.g8"
+        "aivo.science.8.question-to-decide",
+        "aivo.science.8.compare-competing-models",
+        "aivo.science.8.read-relationships-from-graphs"
       ]
     },
     {
@@ -386,6 +421,7 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.science.8.read-relationships-from-graphs",
         "ngss.ms-ess1-1.g8",
         "ngss.ms-ps3-1.g8"
       ]
@@ -398,8 +434,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.k-ps2-1",
-        "ngss.k-ps2-2"
+        "aivo.science.k.ask-with-question-card",
+        "aivo.science.k.record-two-features",
+        "ngss.k-ess3-2"
       ]
     },
     {
@@ -410,9 +447,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
+        "aivo.science.k.measure-with-cubes",
         "ngss.k-ps2-1",
-        "ngss.k-ps3-1",
-        "ngss.k-ps2-2"
+        "aivo.science.k.point-to-evidence"
       ]
     },
     {
@@ -423,9 +460,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.k-ps2-1",
-        "ngss.k-ps2-2",
-        "ngss.k-ps3-1"
+        "aivo.science.k.point-to-evidence",
+        "ngss.k-2-ets1-2",
+        "ngss.k-ess2-2"
       ]
     },
     {
@@ -436,9 +473,9 @@
       "aivoScope": true,
       "existingSkillIds": [],
       "candidates": [
-        "ngss.k-ps2-1",
-        "ngss.k-ps2-2",
-        "ngss.k-ps3-1"
+        "aivo.science.k.record-two-features",
+        "aivo.science.k.measure-with-cubes",
+        "ngss.k-ps2-1"
       ]
     },
     {
@@ -448,7 +485,9 @@
       "descriptor": "Describe predictable patterns in the sun, moon, and stars based on your own observations of the sky.",
       "framework": "NGSS",
       "code": "1-ESS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.1-ess1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.1-ess1-2",
@@ -457,7 +496,9 @@
       "descriptor": "Track how long daylight lasts at different times of year and link the amount of daylight to the time of year.",
       "framework": "NGSS",
       "code": "1-ESS1-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.1-ess1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.1-ls1-1",
@@ -466,7 +507,9 @@
       "descriptor": "Solve a human problem by designing something that copies how plant or animal outer parts help them survive, grow, and meet needs.",
       "framework": "NGSS",
       "code": "1-LS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.1-ls1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.1-ls1-2",
@@ -475,7 +518,9 @@
       "descriptor": "Find patterns, using books and media, in how parents and their young behave in ways that help the young survive.",
       "framework": "NGSS",
       "code": "1-LS1-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.1-ls1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.1-ls3-1",
@@ -484,7 +529,9 @@
       "descriptor": "Use what you observe to explain that young plants and animals resemble their parents without being exact copies.",
       "framework": "NGSS",
       "code": "1-LS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.1-ls3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.1-ps4-1",
@@ -537,7 +584,9 @@
       "descriptor": "Pull evidence from several sources to show that some Earth events happen fast and others happen slowly.",
       "framework": "NGSS",
       "code": "2-ESS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ess1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ess2-1",
@@ -546,7 +595,9 @@
       "descriptor": "Weigh several designs meant to stop or slow wind or water from reshaping the land.",
       "framework": "NGSS",
       "code": "2-ESS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ess2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ess2-2",
@@ -555,7 +606,9 @@
       "descriptor": "Model an area to show its landforms and bodies of water, including their shapes and kinds.",
       "framework": "NGSS",
       "code": "2-ESS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ess2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ess2-3",
@@ -564,7 +617,9 @@
       "descriptor": "Gather information to find out where Earth's water is and to show it exists as both solid and liquid.",
       "framework": "NGSS",
       "code": "2-ESS2-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ess2-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ls2-1",
@@ -573,7 +628,9 @@
       "descriptor": "Set up and run a test to find out whether plants need sunlight and water to grow.",
       "framework": "NGSS",
       "code": "2-LS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ls2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ls2-2",
@@ -582,7 +639,9 @@
       "descriptor": "Build a simple model that works the way an animal does when it spreads seeds or pollinates plants.",
       "framework": "NGSS",
       "code": "2-LS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ls2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ls4-1",
@@ -591,7 +650,9 @@
       "descriptor": "Observe plants and animals in different habitats and compare how varied the life in each one is.",
       "framework": "NGSS",
       "code": "2-LS4-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.2-ls4-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.2-ps1-1",
@@ -647,7 +708,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-5-ets1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-5-ets1-2",
@@ -659,7 +722,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-5-ets1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-5-ets1-3",
@@ -671,7 +736,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-5-ets1-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ess2-1",
@@ -680,7 +747,9 @@
       "descriptor": "Organize weather data into tables and graphs that describe the conditions typically expected in a particular season.",
       "framework": "NGSS",
       "code": "3-ESS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ess2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ess2-2",
@@ -689,7 +758,9 @@
       "descriptor": "Pull together information from sources to describe the climates found in different world regions.",
       "framework": "NGSS",
       "code": "3-ESS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ess2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ess3-1",
@@ -698,7 +769,9 @@
       "descriptor": "State and support a claim about how well a design lessens the impacts of a weather-related hazard.",
       "framework": "NGSS",
       "code": "3-ESS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ess3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls1-1",
@@ -718,7 +791,9 @@
       "descriptor": "Build an argument that forming groups helps the members of some animal species survive.",
       "framework": "NGSS",
       "code": "3-LS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls3-1",
@@ -727,7 +802,9 @@
       "descriptor": "Use data as evidence that plants and animals inherit traits from parents and that traits vary within a group of similar organisms.",
       "framework": "NGSS",
       "code": "3-LS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls3-2",
@@ -736,7 +813,9 @@
       "descriptor": "Back up with evidence the idea that an organism's traits can be shaped by its environment.",
       "framework": "NGSS",
       "code": "3-LS3-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls3-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls4-1",
@@ -745,7 +824,9 @@
       "descriptor": "Examine fossil data for evidence of which organisms lived long ago and what their environments were like.",
       "framework": "NGSS",
       "code": "3-LS4-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls4-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls4-2",
@@ -754,7 +835,9 @@
       "descriptor": "Explain with evidence how differences among individuals of one species can give some an edge in surviving, finding mates, and reproducing.",
       "framework": "NGSS",
       "code": "3-LS4-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls4-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls4-3",
@@ -763,7 +846,9 @@
       "descriptor": "Argue from evidence that within a given habitat some organisms thrive, some barely get by, and some cannot survive at all.",
       "framework": "NGSS",
       "code": "3-LS4-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls4-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ls4-4",
@@ -772,7 +857,9 @@
       "descriptor": "Judge the worth of a solution to a problem that arises when an environment changes and the plants and animals living there may change too.",
       "framework": "NGSS",
       "code": "3-LS4-4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ls4-4"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ps2-1",
@@ -792,7 +879,9 @@
       "descriptor": "Observe or measure an object's motion to show that a pattern in it can be used to predict how it will move in the future.",
       "framework": "NGSS",
       "code": "3-PS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ps2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ps2-3",
@@ -801,7 +890,9 @@
       "descriptor": "Pose questions that uncover cause and effect in electric or magnetic interactions between two objects that are not touching.",
       "framework": "NGSS",
       "code": "3-PS2-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ps2-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.3-ps2-4",
@@ -810,7 +901,9 @@
       "descriptor": "State a simple design problem that science ideas about magnets could help solve.",
       "framework": "NGSS",
       "code": "3-PS2-4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.3-ps2-4"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ess1-1",
@@ -819,7 +912,9 @@
       "descriptor": "Spot evidence in rock formations and fossils within rock layers that backs an explanation of how a landscape changed over time.",
       "framework": "NGSS",
       "code": "4-ESS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ess1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ess2-1",
@@ -839,7 +934,9 @@
       "descriptor": "Read map data closely to describe the patterns formed by Earth's features.",
       "framework": "NGSS",
       "code": "4-ESS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ess2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ess3-1",
@@ -848,7 +945,9 @@
       "descriptor": "Research and combine information showing that energy and fuels come from natural resources and that using them affects the environment.",
       "framework": "NGSS",
       "code": "4-ESS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ess3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ess3-2",
@@ -857,7 +956,9 @@
       "descriptor": "Come up with several ways to lessen how natural Earth processes affect people, and compare them.",
       "framework": "NGSS",
       "code": "4-ESS3-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ess3-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ls1-1",
@@ -866,7 +967,9 @@
       "descriptor": "Argue that inside and outside structures of plants and animals work to support survival, growth, behavior, and reproduction.",
       "framework": "NGSS",
       "code": "4-LS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ls1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ls1-2",
@@ -875,7 +978,9 @@
       "descriptor": "Show with a model how animals take in information through their senses, process it in the brain, and respond in different ways.",
       "framework": "NGSS",
       "code": "4-LS1-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ls1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ps3-1",
@@ -895,7 +1000,9 @@
       "descriptor": "Collect observations showing that sound, light, heat, and electric currents all move energy from place to place.",
       "framework": "NGSS",
       "code": "4-PS3-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ps3-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ps3-3",
@@ -904,7 +1011,9 @@
       "descriptor": "Raise questions and predict what will happen to energy when objects collide.",
       "framework": "NGSS",
       "code": "4-PS3-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ps3-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ps3-4",
@@ -913,7 +1022,9 @@
       "descriptor": "Design, test, and improve a device that changes energy from one form into another, using science ideas to guide the work.",
       "framework": "NGSS",
       "code": "4-PS3-4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ps3-4"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ps4-1",
@@ -922,7 +1033,9 @@
       "descriptor": "Model waves to show their patterns of amplitude and wavelength and to show that waves can make objects move.",
       "framework": "NGSS",
       "code": "4-PS4-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ps4-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ps4-2",
@@ -931,7 +1044,9 @@
       "descriptor": "Create a model showing that we see objects when light bounces off them and enters the eye.",
       "framework": "NGSS",
       "code": "4-PS4-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ps4-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.4-ps4-3",
@@ -940,7 +1055,9 @@
       "descriptor": "Invent several ways to send information using patterns, then compare the solutions.",
       "framework": "NGSS",
       "code": "4-PS4-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.4-ps4-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ess1-1",
@@ -960,7 +1077,9 @@
       "descriptor": "Graph data to reveal patterns in daily shadow length and direction, day and night, and which stars appear in the sky by season.",
       "framework": "NGSS",
       "code": "5-ESS1-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ess1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ess2-1",
@@ -969,7 +1088,9 @@
       "descriptor": "Use an example to model ways that the geosphere, biosphere, hydrosphere, or atmosphere interact with one another.",
       "framework": "NGSS",
       "code": "5-ESS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ess2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ess2-2",
@@ -978,7 +1099,9 @@
       "descriptor": "Graph and describe how much salt water and fresh water different reservoirs hold as evidence of how Earth's water is distributed.",
       "framework": "NGSS",
       "code": "5-ESS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ess2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ess3-1",
@@ -987,7 +1110,9 @@
       "descriptor": "Research how individual communities put science ideas to work protecting Earth's resources and environment.",
       "framework": "NGSS",
       "code": "5-ESS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ess3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ls1-1",
@@ -996,7 +1121,9 @@
       "descriptor": "Back up the argument that the materials plants need to grow come mostly from air and water.",
       "framework": "NGSS",
       "code": "5-LS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ls1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ls2-1",
@@ -1005,7 +1132,9 @@
       "descriptor": "Model how matter moves among plants, animals, decomposers, and their environment.",
       "framework": "NGSS",
       "code": "5-LS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ls2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ps1-1",
@@ -1025,7 +1154,9 @@
       "descriptor": "Measure and graph to show that total weight stays the same no matter what change heating, cooling, or mixing causes in substances.",
       "framework": "NGSS",
       "code": "5-PS1-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ps1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ps1-3",
@@ -1034,7 +1165,9 @@
       "descriptor": "Identify materials by observing and measuring their properties.",
       "framework": "NGSS",
       "code": "5-PS1-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ps1-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ps1-4",
@@ -1043,7 +1176,9 @@
       "descriptor": "Investigate whether mixing two or more substances produces new substances.",
       "framework": "NGSS",
       "code": "5-PS1-4",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ps1-4"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ps2-1",
@@ -1052,7 +1187,9 @@
       "descriptor": "Back the argument that the gravitational force Earth exerts on objects points down.",
       "framework": "NGSS",
       "code": "5-PS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ps2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.5-ps3-1",
@@ -1061,7 +1198,9 @@
       "descriptor": "Show with models that the energy in animals' food, which fuels repair, growth, motion, and body warmth, started out as sunlight energy.",
       "framework": "NGSS",
       "code": "5-PS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.5-ps3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-2-ets1-1",
@@ -1073,7 +1212,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-2-ets1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-2-ets1-2",
@@ -1085,7 +1226,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-2-ets1-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-2-ets1-3",
@@ -1097,7 +1240,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-2-ets1-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ess2-1",
@@ -1106,7 +1251,9 @@
       "descriptor": "Record local weather day after day, share what you see, and describe the patterns that show up over time.",
       "framework": "NGSS",
       "code": "K-ESS2-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-ess2-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ess2-2",
@@ -1115,7 +1262,9 @@
       "descriptor": "Argue from evidence that plants and animals, people included, change their surroundings to meet their needs.",
       "framework": "NGSS",
       "code": "K-ESS2-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-ess2-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ess3-1",
@@ -1124,7 +1273,9 @@
       "descriptor": "Show with a model how what different plants or animals, people included, need connects to where they live.",
       "framework": "NGSS",
       "code": "K-ESS3-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-ess3-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ess3-2",
@@ -1133,7 +1284,9 @@
       "descriptor": "Ask questions to learn how weather forecasts help people get ready for and respond to severe weather.",
       "framework": "NGSS",
       "code": "K-ESS3-2",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-ess3-2"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ess3-3",
@@ -1142,7 +1295,9 @@
       "descriptor": "Share ideas for lessening the harm people cause to local land, water, air, or living things.",
       "framework": "NGSS",
       "code": "K-ESS3-3",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-ess3-3"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ls1-1",
@@ -1151,7 +1306,9 @@
       "descriptor": "Describe, from your own observations, the patterns in what plants and animals, people included, need to stay alive.",
       "framework": "NGSS",
       "code": "K-LS1-1",
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.k-ls1-1"
+      ]
     },
     {
       "entryId": "u.science.ngss.k-ps2-1",
@@ -1221,7 +1378,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess1-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess1-3",
@@ -1233,7 +1392,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess1-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess1-4",
@@ -1245,7 +1406,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess1-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess2-1",
@@ -1257,7 +1420,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess2-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess2-2",
@@ -1269,7 +1434,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess2-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess2-3",
@@ -1281,7 +1448,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess2-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess2-4",
@@ -1293,7 +1462,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess2-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess2-5",
@@ -1305,7 +1476,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess2-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess2-6",
@@ -1317,7 +1490,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess2-6.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess3-1",
@@ -1329,7 +1504,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess3-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess3-2",
@@ -1341,7 +1518,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess3-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess3-3",
@@ -1353,7 +1532,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess3-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess3-4",
@@ -1365,7 +1546,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess3-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ess3-5",
@@ -1377,7 +1560,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ess3-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ets1-1",
@@ -1389,7 +1574,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ets1-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ets1-2",
@@ -1401,7 +1588,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ets1-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ets1-3",
@@ -1413,7 +1602,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ets1-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ets1-4",
@@ -1425,7 +1616,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ets1-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-1",
@@ -1451,7 +1644,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-3",
@@ -1463,7 +1658,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-4",
@@ -1475,7 +1672,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-5",
@@ -1487,7 +1686,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-6",
@@ -1499,7 +1700,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-6.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-7",
@@ -1511,7 +1714,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-7.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls1-8",
@@ -1523,7 +1728,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls1-8.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls2-1",
@@ -1535,7 +1742,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls2-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls2-2",
@@ -1547,7 +1756,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls2-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls2-3",
@@ -1559,7 +1770,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls2-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls2-4",
@@ -1585,7 +1798,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls2-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls3-1",
@@ -1597,7 +1812,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls3-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls3-2",
@@ -1609,7 +1826,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls3-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls4-1",
@@ -1621,7 +1840,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls4-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls4-2",
@@ -1633,7 +1854,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls4-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls4-3",
@@ -1645,7 +1868,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls4-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls4-4",
@@ -1657,7 +1882,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls4-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls4-5",
@@ -1669,7 +1896,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls4-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ls4-6",
@@ -1681,7 +1910,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ls4-6.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps1-1",
@@ -1707,7 +1938,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps1-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps1-3",
@@ -1719,7 +1952,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps1-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps1-4",
@@ -1731,7 +1966,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps1-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps1-5",
@@ -1743,7 +1980,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps1-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps1-6",
@@ -1755,7 +1994,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps1-6.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps2-1",
@@ -1767,7 +2008,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps2-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps2-2",
@@ -1793,7 +2036,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps2-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps2-4",
@@ -1805,7 +2050,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps2-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps2-5",
@@ -1817,7 +2064,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps2-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps3-1",
@@ -1843,7 +2092,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps3-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps3-3",
@@ -1855,7 +2106,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps3-3.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps3-4",
@@ -1867,7 +2120,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps3-4.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps3-5",
@@ -1879,7 +2134,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps3-5.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps4-1",
@@ -1891,7 +2148,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps4-1.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps4-2",
@@ -1903,7 +2162,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps4-2.g6"
+      ]
     },
     {
       "entryId": "u.science.ngss.ms-ps4-3",
@@ -1915,7 +2176,9 @@
       "flags": [
         "band_scope_sequence_pending"
       ],
-      "existingSkillIds": []
+      "existingSkillIds": [
+        "ngss.ms-ps4-3.g6"
+      ]
     }
   ]
 }

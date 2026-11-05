@@ -1,6 +1,57 @@
+{"passage":"Say it with 'because': I can make a claim about an investigation and add 'because' with the data that supports it.","aliases":["aivo.science.3.claim-because-evidence"]}
+{"passage":"Turn a wondering into a test: I can turn my wondering into a question that names what to change and what to watch.","aliases":["aivo.science.3.frame-testable-question"]}
+{"passage":"Table it, then graph it: I can record repeated measurements in a table and turn them into a bar graph.","aliases":["aivo.science.3.graph-collected-data"]}
+{"passage":"Predict with a model, then check: I can use a model to predict what will happen, then test it and mark whether I was right.","aliases":["aivo.science.3.predict-with-model"]}
+{"passage":"Pick the right tool and unit: I can choose the right tool and unit to measure something and record the value with its unit.","aliases":["aivo.science.4.choose-tools-and-units"]}
+{"passage":"Keep it fair: one change at a time: I can plan a test that changes just one thing and keeps everything else the same.","aliases":["aivo.science.4.plan-a-fair-test"]}
+{"passage":"Make the model better: I can change my model after new observations and explain what I changed and why.","aliases":["aivo.science.4.revise-a-model"]}
+{"passage":"Does the data back that claim?: I can check whether the numbers in a data table really support someone else's claim.","aliases":["aivo.science.4.weigh-a-classmates-claim"]}
+{"passage":"Average your trials: I can average repeated trials to even out small differences and graph the averages.","aliases":["aivo.science.5.average-repeated-trials"]}
+{"passage":"Claim, evidence, reasoning: I can write a paragraph that states a claim, gives my data as evidence, and links them with a science idea.","aliases":["aivo.science.5.claim-evidence-reasoning"]}
+{"passage":"Model what you cannot watch: I can model a process that cannot be watched directly and trace a full path through it.","aliases":["aivo.science.5.model-unseen-process"]}
+{"passage":"Name the variables: I can name the variable I change, the one I measure, and what I keep constant.","aliases":["aivo.science.5.name-the-variables"]}
+{"passage":"Define a problem with criteria and limits: I can describe a design problem and list what counts as success and what limits I must work within.","aliases":["ngss.3-5-ets1-1"]}
+{"passage":"Compare possible solutions fairly: I can come up with several solutions and judge each one against the same criteria and limits.","aliases":["ngss.3-5-ets1-2"]}
+{"passage":"Test a model to find weak points: I can run fair tests on a model and use the failures to find what to improve.","aliases":["ngss.3-5-ets1-3"]}
+{"passage":"Season-by-season weather data: I can organize weather records into tables and graphs that show what a season is usually like.","aliases":["ngss.3-ess2-1"]}
+{"passage":"Climates around the world: I can use maps and texts to describe how climate differs from one world region to another.","aliases":["ngss.3-ess2-2"]}
+{"passage":"Does this hazard plan hold up?: I can make a claim about how well a design reduces damage from a weather hazard and support it.","aliases":["ngss.3-ess3-1"]}
 {"passage":"Life cycles of organisms: I can describe that living things have unique life cycles but go through birth, growth, reproduction, and death.","aliases":["ngss.3-ls1-1"]}
+{"passage":"Why animals form groups: I can argue with evidence that living in groups helps some animals survive.","aliases":["ngss.3-ls2-1"]}
+{"passage":"Traits run in families: I can use data to show that offspring inherit traits from parents and that individuals still vary.","aliases":["ngss.3-ls3-1"]}
+{"passage":"The environment shapes traits: I can use evidence to show that surroundings can change the traits an organism ends up with.","aliases":["ngss.3-ls3-2"]}
+{"passage":"What fossils tell us: I can study fossils and the rocks around them for clues about long-ago living things and their homes.","aliases":["ngss.3-ls4-1"]}
+{"passage":"Small differences, big advantages: I can explain how a trait difference can help one individual survive or reproduce better than another.","aliases":["ngss.3-ls4-2"]}
+{"passage":"Who survives where?: I can argue from evidence that a habitat suits some organisms well, some poorly, and some not at all.","aliases":["ngss.3-ls4-3"]}
+{"passage":"When a habitat changes: I can weigh a plan for helping living things when their environment changes.","aliases":["ngss.3-ls4-4"]}
 {"passage":"Balanced and unbalanced forces on motion: I can investigate how balanced and unbalanced forces affect an object's motion.","aliases":["ngss.3-ps2-1"]}
+{"passage":"Motion you can count on: I can observe a repeating motion, find its pattern, and use it to say what happens next.","aliases":["ngss.3-ps2-2"]}
+{"passage":"Ask how magnets and static act at a distance: I can ask cause-and-effect questions about magnets or static electricity working without touching.","aliases":["ngss.3-ps2-3"]}
+{"passage":"A problem magnets could solve: I can define a simple problem that magnets could help solve.","aliases":["ngss.3-ps2-4"]}
+{"passage":"Read the rock layers: I can use rock layers and the fossils in them to explain how a landscape changed over time.","aliases":["ngss.4-ess1-1"]}
 {"passage":"Weathering and erosion: I can make observations and measurements to show how rocks change over time due to weathering.","aliases":["ngss.4-ess2-1"]}
+{"passage":"Patterns on Earth maps: I can read maps to find patterns in where mountains, volcanoes, earthquakes, and oceans are.","aliases":["ngss.4-ess2-2"]}
+{"passage":"Where our energy comes from: I can gather information on how people get energy from nature and how using it affects the environment.","aliases":["ngss.4-ess3-1"]}
+{"passage":"Plan for Earth's hazards: I can come up with ways to protect people from earthquakes, floods, or volcanoes and compare them.","aliases":["ngss.4-ess3-2"]}
+{"passage":"Body parts with jobs: I can argue that the inside and outside parts of plants and animals have jobs that help them live.","aliases":["ngss.4-ls1-1"]}
+{"passage":"Sense, think, react: I can model how information from the senses travels to the brain and leads to an action.","aliases":["ngss.4-ls1-2"]}
 {"passage":"Energy and motion: I can explain that the faster an object moves, the more energy it has.","aliases":["ngss.4-ps3-1"]}
+{"passage":"Energy on the move: I can gather evidence that sound, light, heat, and electric currents carry energy from place to place.","aliases":["ngss.4-ps3-2"]}
+{"passage":"What happens when things collide?: I can ask questions and predict how energy changes when two objects crash together.","aliases":["ngss.4-ps3-3"]}
+{"passage":"Build an energy changer: I can design and test a device that changes energy from one form to another.","aliases":["ngss.4-ps3-4"]}
+{"passage":"Model a wave: I can model waves to show their height and spacing and how they make things move.","aliases":["ngss.4-ps4-1"]}
+{"passage":"How light lets us see: I can model how light bounces off things and enters our eyes so we see them.","aliases":["ngss.4-ps4-2"]}
+{"passage":"Send a message in code: I can design ways to send information using patterns and compare which design works best.","aliases":["ngss.4-ps4-3"]}
 {"passage":"Stars and the Sun: I can explain that the Sun is a star and looks brighter than other stars because it is closer to Earth.","aliases":["ngss.5-ess1-1"]}
+{"passage":"Graph the sky's patterns: I can graph sky data to reveal daily and seasonal patterns of shadows, day length, and stars.","aliases":["ngss.5-ess1-2"]}
+{"passage":"Earth's systems talk to each other: I can model one example of Earth's air, water, land, and living things affecting one another.","aliases":["ngss.5-ess2-1"]}
+{"passage":"Earth's water budget: I can graph how much of Earth's water is salty and how little is fresh, and where each kind is.","aliases":["ngss.5-ess2-2"]}
+{"passage":"Science protecting Earth at home: I can research real ways communities use science ideas to protect land, water, air, or living things.","aliases":["ngss.5-ess3-1"]}
+{"passage":"What plants are made from: I can argue from evidence that plants build their bodies mostly from air and water, not soil.","aliases":["ngss.5-ls1-1"]}
+{"passage":"Matter moves through the food web: I can model how matter cycles among plants, animals, decomposers, and the environment.","aliases":["ngss.5-ls2-1"]}
 {"passage":"Particle model of matter: I can use a model to show that matter is made of particles too small to be seen.","aliases":["ngss.5-ps1-1"]}
+{"passage":"Weight doesn't vanish: I can measure to show that total weight stays the same when stuff melts, dissolves, or is mixed.","aliases":["ngss.5-ps1-2"]}
+{"passage":"Identify the mystery material: I can use measured properties to figure out which material something is.","aliases":["ngss.5-ps1-3"]}
+{"passage":"Did mixing make something new?: I can test whether mixing two substances makes a new substance or just a mixture.","aliases":["ngss.5-ps1-4"]}
+{"passage":"Gravity pulls toward Earth's center: I can argue with evidence that Earth's gravity pulls objects toward the planet, which we call down.","aliases":["ngss.5-ps2-1"]}
+{"passage":"Sunlight on your plate: I can use a model to show that the energy in food started as sunlight captured by plants.","aliases":["ngss.5-ps3-1"]}

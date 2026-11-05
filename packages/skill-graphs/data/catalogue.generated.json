@@ -455,6 +455,723 @@
       "source": "ACTFL — ACTFL World-Readiness Standards, novice learner progression (seed actfl-world-languages-k-5, original id actfl.world-languages.K.communication)"
     },
     {
+      "id": "aivo.science.1.chart-change-over-time",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Chart what changed and what stayed",
+      "summary": "I can look at the same thing at two times and chart what changed and what stayed the same.",
+      "prerequisites": [
+        "aivo.science.k.record-two-features"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.1.chart-change-over-time"
+      ],
+      "evidenceStatements": [
+        "Observes the same object or spot at two different times and marks what changed and what stayed the same on a two-column chart with drawings or picture labels",
+        "Points to one recorded change and one stayed-the-same item when asked"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.1.chart-change-over-time)"
+    },
+    {
+      "id": "aivo.science.1.measure-nonstandard-units",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Measure with paper clips and check again",
+      "summary": "I can measure an object with units like paper clips, record the count, and measure again to check.",
+      "prerequisites": [
+        "aivo.science.k.measure-with-cubes"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.1.measure-nonstandard-units"
+      ],
+      "evidenceStatements": [
+        "Measures an object with same-size nonstandard units laid end to end and records the count",
+        "Repeats the measurement and shows whether the two counts match, fixing gaps or overlaps if they do not"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.1.measure-nonstandard-units)"
+    },
+    {
+      "id": "aivo.science.1.model-a-real-thing",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Build a model of a real thing",
+      "summary": "I can build or draw a simple model and show what each part stands for.",
+      "prerequisites": [
+        "aivo.science.k.record-two-features"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.1.model-a-real-thing"
+      ],
+      "evidenceStatements": [
+        "Builds or draws a simple model of a real thing, such as a classroom map",
+        "Points first to a part of the model and then to the real thing that part stands for"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.1.model-a-real-thing)"
+    },
+    {
+      "id": "aivo.science.1.sort-testable-questions",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Which questions can we test?",
+      "summary": "I can sort questions into ones we can answer by trying or observing and ones we must look up.",
+      "prerequisites": [
+        "aivo.science.k.ask-with-question-card"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.1.sort-testable-questions"
+      ],
+      "evidenceStatements": [
+        "Sorts question cards into a 'we can observe or try it' group and a 'we need a book or an adult' group",
+        "Picks one testable question and shows or tells what the class could do to answer it"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.1.sort-testable-questions)"
+    },
+    {
+      "id": "aivo.science.2.claim-with-one-support",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Make a claim and back it up",
+      "summary": "I can say what happened in a test and point to the observation that backs me up.",
+      "prerequisites": [
+        "aivo.science.k.point-to-evidence"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.2.claim-with-one-support"
+      ],
+      "evidenceStatements": [
+        "States, signs, or selects a claim about what happened in a test and points to the recorded observation or count that supports it",
+        "Picks which of two recorded observations actually supports a given claim"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.2.claim-with-one-support)"
+    },
+    {
+      "id": "aivo.science.2.compare-model-to-real",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "How good is my model?",
+      "summary": "I can compare a model to the real thing and mark one match and one difference.",
+      "prerequisites": [
+        "aivo.science.1.model-a-real-thing"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.2.compare-model-to-real"
+      ],
+      "evidenceStatements": [
+        "Marks or tells one way a model is like the real thing it represents and one way it is not",
+        "Suggests or selects one change that would make the model more like the real thing"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.2.compare-model-to-real)"
+    },
+    {
+      "id": "aivo.science.2.keep-science-notebook",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Keep a science notebook",
+      "summary": "I can record what I observe so a partner can understand it later.",
+      "prerequisites": [
+        "aivo.science.1.chart-change-over-time"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.2.keep-science-notebook"
+      ],
+      "evidenceStatements": [
+        "Makes a notebook entry with pictures plus words or picture labels that records an investigation's observations",
+        "A partner looks at the entry and correctly shows or tells what was observed"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.2.keep-science-notebook)"
+    },
+    {
+      "id": "aivo.science.2.measure-in-centimeters",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Measure in centimeters",
+      "summary": "I can measure lengths in centimeters with a ruler and record them in a table.",
+      "prerequisites": [
+        "aivo.science.1.measure-nonstandard-units"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.2.measure-in-centimeters"
+      ],
+      "evidenceStatements": [
+        "Measures objects in centimeters starting from the ruler's zero mark and records each value in a table",
+        "Uses the table to show which measured object is longest and which is shortest"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.2.measure-in-centimeters)"
+    },
+    {
+      "id": "aivo.science.3.claim-because-evidence",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Say it with 'because'",
+      "summary": "I can make a claim about an investigation and add 'because' with the data that supports it.",
+      "prerequisites": [
+        "aivo.science.2.claim-with-one-support"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.3.claim-because-evidence"
+      ],
+      "evidenceStatements": [
+        "Writes or states a claim about an investigation using 'because', citing one piece of recorded data as the evidence",
+        "Picks, from a data table, the row or value that best supports a given claim"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.3.claim-because-evidence)"
+    },
+    {
+      "id": "aivo.science.3.frame-testable-question",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Turn a wondering into a test",
+      "summary": "I can turn my wondering into a question that names what to change and what to watch.",
+      "prerequisites": [
+        "aivo.science.1.sort-testable-questions"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.3.frame-testable-question"
+      ],
+      "evidenceStatements": [
+        "Restates a wondering as a testable question that names the one thing to change and the one thing to observe",
+        "Sorts proposed questions by whether they name something changeable and something observable"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.3.frame-testable-question)"
+    },
+    {
+      "id": "aivo.science.3.graph-collected-data",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Table it, then graph it",
+      "summary": "I can record repeated measurements in a table and turn them into a bar graph.",
+      "prerequisites": [
+        "aivo.science.2.measure-in-centimeters"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.3.graph-collected-data"
+      ],
+      "evidenceStatements": [
+        "Collects repeated measurements into a labeled data table",
+        "Builds a bar graph from the table with labeled axes and bars that match the recorded values"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.3.graph-collected-data)"
+    },
+    {
+      "id": "aivo.science.3.predict-with-model",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Predict with a model, then check",
+      "summary": "I can use a model to predict what will happen, then test it and mark whether I was right.",
+      "prerequisites": [
+        "aivo.science.2.compare-model-to-real"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.3.predict-with-model"
+      ],
+      "evidenceStatements": [
+        "Uses a diagram or physical model to make a prediction about what happens next",
+        "Runs the test or observation and marks whether the prediction held, with one sentence or selection about why"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.3.predict-with-model)"
+    },
+    {
+      "id": "aivo.science.4.choose-tools-and-units",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Pick the right tool and unit",
+      "summary": "I can choose the right tool and unit to measure something and record the value with its unit.",
+      "prerequisites": [
+        "aivo.science.2.measure-in-centimeters"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.4.choose-tools-and-units"
+      ],
+      "evidenceStatements": [
+        "Chooses the right tool and unit to measure mass, volume, length, or temperature for a given task",
+        "Records each measurement with its unit and explains or shows why the chosen tool fit the job"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.4.choose-tools-and-units)"
+    },
+    {
+      "id": "aivo.science.4.plan-a-fair-test",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Keep it fair: one change at a time",
+      "summary": "I can plan a test that changes just one thing and keeps everything else the same.",
+      "prerequisites": [
+        "aivo.science.3.frame-testable-question"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.4.plan-a-fair-test"
+      ],
+      "evidenceStatements": [
+        "Plans an investigation naming the one variable to change and listing the conditions kept the same",
+        "Spots the unfairness in a flawed plan, such as two things changing at once, and fixes it"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.4.plan-a-fair-test)"
+    },
+    {
+      "id": "aivo.science.4.revise-a-model",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Make the model better",
+      "summary": "I can change my model after new observations and explain what I changed and why.",
+      "prerequisites": [
+        "aivo.science.3.predict-with-model"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.4.revise-a-model"
+      ],
+      "evidenceStatements": [
+        "Revises a drawn model after making new observations",
+        "Labels or tells what changed in the model and the observation that caused the change"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.4.revise-a-model)"
+    },
+    {
+      "id": "aivo.science.4.weigh-a-classmates-claim",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Does the data back that claim?",
+      "summary": "I can check whether the numbers in a data table really support someone else's claim.",
+      "prerequisites": [
+        "aivo.science.3.claim-because-evidence"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.4.weigh-a-classmates-claim"
+      ],
+      "evidenceStatements": [
+        "Explains how specific values in a data table support or fail to support a classmate's claim",
+        "Suggests what extra data would settle the claim when the table is not enough"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.4.weigh-a-classmates-claim)"
+    },
+    {
+      "id": "aivo.science.5.average-repeated-trials",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Average your trials",
+      "summary": "I can average repeated trials to even out small differences and graph the averages.",
+      "prerequisites": [
+        "aivo.science.4.choose-tools-and-units"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.5.average-repeated-trials"
+      ],
+      "evidenceStatements": [
+        "Computes the average of repeated trial measurements for each condition",
+        "Plots the averages on a graph and tells why averaging beats trusting a single trial"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.5.average-repeated-trials)"
+    },
+    {
+      "id": "aivo.science.5.claim-evidence-reasoning",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Claim, evidence, reasoning",
+      "summary": "I can write a paragraph that states a claim, gives my data as evidence, and links them with a science idea.",
+      "prerequisites": [
+        "aivo.science.4.weigh-a-classmates-claim"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.5.claim-evidence-reasoning"
+      ],
+      "evidenceStatements": [
+        "Writes a claim-evidence-reasoning paragraph where the reasoning names the science idea connecting the data to the claim",
+        "Identifies the claim, the evidence, and the reasoning parts in a peer's or model paragraph"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.5.claim-evidence-reasoning)"
+    },
+    {
+      "id": "aivo.science.5.model-unseen-process",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Model what you cannot watch",
+      "summary": "I can model a process that cannot be watched directly and trace a full path through it.",
+      "prerequisites": [
+        "aivo.science.4.revise-a-model"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.5.model-unseen-process"
+      ],
+      "evidenceStatements": [
+        "Creates a labeled model of a process that cannot be watched directly, such as water cycling",
+        "Traces one complete path through the model, naming each step in order"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.5.model-unseen-process)"
+    },
+    {
+      "id": "aivo.science.5.name-the-variables",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Name the variables",
+      "summary": "I can name the variable I change, the one I measure, and what I keep constant.",
+      "prerequisites": [
+        "aivo.science.4.plan-a-fair-test"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.5.name-the-variables"
+      ],
+      "evidenceStatements": [
+        "Labels the independent (changed) and dependent (measured) variables in a planned investigation",
+        "Lists the conditions held constant and tells why one of them matters"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.5.name-the-variables)"
+    },
+    {
+      "id": "aivo.science.6.compute-from-data",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Crunch the numbers",
+      "summary": "I can organize data in a table or spreadsheet and compute the totals, differences, or rates that answer my question.",
+      "prerequisites": [
+        "aivo.science.5.average-repeated-trials"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.6.compute-from-data"
+      ],
+      "evidenceStatements": [
+        "Organizes collected data in a table or spreadsheet with labeled columns",
+        "Computes a total, difference, or rate from the data and states what it says about the question"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.6.compute-from-data)"
+    },
+    {
+      "id": "aivo.science.6.model-system-parts",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Map the system",
+      "summary": "I can model a system's parts, inputs, and outputs and use it to explain how the parts interact.",
+      "prerequisites": [
+        "aivo.science.5.model-unseen-process"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.6.model-system-parts"
+      ],
+      "evidenceStatements": [
+        "Builds a model naming a system's parts, inputs, and outputs",
+        "Uses the model to explain one interaction between parts, such as what happens when an input changes"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.6.model-system-parts)"
+    },
+    {
+      "id": "aivo.science.6.refine-to-measurable",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Make the question measurable",
+      "summary": "I can sharpen a research question until it names measurable quantities and a relationship data could show.",
+      "prerequisites": [
+        "aivo.science.5.name-the-variables"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.6.refine-to-measurable"
+      ],
+      "evidenceStatements": [
+        "Rewrites a broad question so it names measurable quantities and the relationship between them",
+        "Checks a question against the available tools and says whether the data could actually answer it"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.6.refine-to-measurable)"
+    },
+    {
+      "id": "aivo.science.6.sort-evidence-from-opinion",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Evidence or opinion?",
+      "summary": "I can tell apart evidence, opinion, and inference when I read a science claim in an article.",
+      "prerequisites": [
+        "aivo.science.5.claim-evidence-reasoning"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.6.sort-evidence-from-opinion"
+      ],
+      "evidenceStatements": [
+        "Marks which statements in a short article are evidence, which are opinion, and which are inference",
+        "Explains which statements actually support the article's claim and which only sound supportive"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.6.sort-evidence-from-opinion)"
+    },
+    {
+      "id": "aivo.science.7.argue-with-counterargument",
+      "subject": "science",
+      "gradeBand": "7",
+      "label": "Argue and answer back",
+      "summary": "I can write an argument with at least two pieces of evidence that also answers a counterargument.",
+      "prerequisites": [
+        "aivo.science.6.sort-evidence-from-opinion"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.7.argue-with-counterargument"
+      ],
+      "evidenceStatements": [
+        "Writes an argument using at least two pieces of evidence from data or sources",
+        "States one counterargument fairly and answers it with evidence or reasoning"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.7.argue-with-counterargument)"
+    },
+    {
+      "id": "aivo.science.7.find-patterns-and-error",
+      "subject": "science",
+      "gradeBand": "7",
+      "label": "Patterns, outliers, and error",
+      "summary": "I can find patterns and outliers in a data set and explain how possible errors could change the conclusion.",
+      "prerequisites": [
+        "aivo.science.6.compute-from-data"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.7.find-patterns-and-error"
+      ],
+      "evidenceStatements": [
+        "Identifies patterns and outliers in a data set and marks likely sources of measurement error",
+        "Describes how a named error source could change or weaken the conclusion"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.7.find-patterns-and-error)"
+    },
+    {
+      "id": "aivo.science.7.justify-trials-and-controls",
+      "subject": "science",
+      "gradeBand": "7",
+      "label": "How many trials is enough?",
+      "summary": "I can design an investigation that controls variables and justify how many trials it needs.",
+      "prerequisites": [
+        "aivo.science.6.refine-to-measurable"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.7.justify-trials-and-controls"
+      ],
+      "evidenceStatements": [
+        "Designs an investigation that names the controlled variables and states the number of trials",
+        "Justifies the trial count, such as planning more trials where results vary more"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.7.justify-trials-and-controls)"
+    },
+    {
+      "id": "aivo.science.7.test-model-limits",
+      "subject": "science",
+      "gradeBand": "7",
+      "label": "Where the model breaks",
+      "summary": "I can test a model against new data and tell what it predicts well and where it fails.",
+      "prerequisites": [
+        "aivo.science.6.model-system-parts"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.7.test-model-limits"
+      ],
+      "evidenceStatements": [
+        "Tests a model's predictions against new data and records the hits and misses",
+        "Describes one condition where the model predicts well and one where it breaks down"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.7.test-model-limits)"
+    },
+    {
+      "id": "aivo.science.8.compare-competing-models",
+      "subject": "science",
+      "gradeBand": "8",
+      "label": "Two models, one phenomenon",
+      "summary": "I can compare two competing models of the same thing and argue which explains more of the evidence.",
+      "prerequisites": [
+        "aivo.science.7.test-model-limits"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.8.compare-competing-models"
+      ],
+      "evidenceStatements": [
+        "Lists which observations each competing model explains and which it cannot",
+        "Argues from that comparison which model explains more, citing the observations"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.8.compare-competing-models)"
+    },
+    {
+      "id": "aivo.science.8.evaluate-published-claims",
+      "subject": "science",
+      "gradeBand": "8",
+      "label": "How strong is that study?",
+      "summary": "I can judge the strength of a claim in an article by checking its sample size, controls, and repeatability.",
+      "prerequisites": [
+        "aivo.science.7.argue-with-counterargument"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.8.evaluate-published-claims"
+      ],
+      "evidenceStatements": [
+        "Rates the evidence behind an article's claim by checking sample size, control conditions, and whether the results repeat",
+        "Explains which weakness, if any, most undercuts the claim"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.8.evaluate-published-claims)"
+    },
+    {
+      "id": "aivo.science.8.question-to-decide",
+      "subject": "science",
+      "gradeBand": "8",
+      "label": "The question that decides",
+      "summary": "I can generate questions about a phenomenon and pick the one whose answer best separates two explanations.",
+      "prerequisites": [
+        "aivo.science.7.justify-trials-and-controls"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.8.question-to-decide"
+      ],
+      "evidenceStatements": [
+        "Generates several questions about a phenomenon that has two candidate explanations",
+        "Picks the question whose answer would best tell the explanations apart and says what each outcome would mean"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.8.question-to-decide)"
+    },
+    {
+      "id": "aivo.science.8.read-relationships-from-graphs",
+      "subject": "science",
+      "gradeBand": "8",
+      "label": "What the graph is really saying",
+      "summary": "I can decide from a graph whether a relationship is linear and estimate values between measured points.",
+      "prerequisites": [
+        "aivo.science.7.find-patterns-and-error"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.8.read-relationships-from-graphs"
+      ],
+      "evidenceStatements": [
+        "Decides from graphed data whether the relationship is linear and explains the visual evidence",
+        "Estimates a value between measured points and states how much confidence the data allows"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.8.read-relationships-from-graphs)"
+    },
+    {
+      "id": "aivo.science.k.ask-with-question-card",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Ask a question about what you notice",
+      "summary": "I can use a question card, a sign, or my words to ask about something interesting I see.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.k.ask-with-question-card"
+      ],
+      "evidenceStatements": [
+        "During exploration of an object or event, asks a question by pointing to a question picture card, signing, or saying it",
+        "Chooses between two question cards, such as 'what is it?' and 'what does it do?', to ask about a new object"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.k.ask-with-question-card)"
+    },
+    {
+      "id": "aivo.science.k.measure-with-cubes",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Measure length with snap cubes",
+      "summary": "I can line up snap cubes along an object and show how many cubes long it is.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.k.measure-with-cubes"
+      ],
+      "evidenceStatements": [
+        "Lines up snap cubes end to end along an object with no big gaps and shows the count with cubes or a number card",
+        "Uses the cube counts to show which of two objects is longer"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.k.measure-with-cubes)"
+    },
+    {
+      "id": "aivo.science.k.point-to-evidence",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Show how you know",
+      "summary": "I can answer 'how do you know?' by showing the thing I observed.",
+      "prerequisites": [
+        "aivo.science.k.record-two-features"
+      ],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.k.point-to-evidence"
+      ],
+      "evidenceStatements": [
+        "When asked 'how do you know?', points to the object, picture, or drawing that shows what was observed",
+        "Picks, from two or three choices, the drawing or photo that matches what the group observed"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.k.point-to-evidence)"
+    },
+    {
+      "id": "aivo.science.k.record-two-features",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Look closely and record two things",
+      "summary": "I can look at one object closely and record two things I notice about it.",
+      "prerequisites": [],
+      "frameworkRefs": [],
+      "subDomain": "science-practices",
+      "universeRefs": [
+        "u.science.aivo.science-practices.k.record-two-features"
+      ],
+      "evidenceStatements": [
+        "After looking at an object with a hand lens, draws or places picture labels for two features the object really has",
+        "Points to each recorded feature on the real object when asked to show where it is"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id aivo.science.k.record-two-features)"
+    },
+    {
       "id": "aivo.sel.1.choose-strength-card",
       "subject": "social",
       "gradeBand": "1",
@@ -10221,6 +10938,132 @@
       "source": "NCGE — National Geography Standards (Geography for Life, 2nd ed., 2012) (seed ncge-geography-3-12, original id ncge.std9.elem)"
     },
     {
+      "id": "ngss.1-ess1-1",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Patterns of the sun, moon, and stars",
+      "summary": "I can describe sky patterns that repeat, like the sun rising and setting.",
+      "prerequisites": [
+        "ngss.k-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "1-ESS1-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.1-ess1-1"
+      ],
+      "evidenceStatements": [
+        "Uses recorded sky observations to show a repeating pattern, such as the sun up in the day and stars out at night",
+        "Orders picture cards of the sun's place in the sky through a day into the pattern that repeats"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.1-ESS1-1)"
+    },
+    {
+      "id": "ngss.1-ess1-2",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Daylight through the seasons",
+      "summary": "I can use records of sunrise and sunset to show which times of year have long days and which have short ones.",
+      "prerequisites": [
+        "ngss.1-ess1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "1-ESS1-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.1-ess1-2"
+      ],
+      "evidenceStatements": [
+        "Places or marks daylight-length records for different months on a chart and points to when days are longest and shortest",
+        "Matches a season to the amount of daylight it usually brings"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.1-ESS1-2)"
+    },
+    {
+      "id": "ngss.1-ls1-1",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Copy nature to solve a problem",
+      "summary": "I can design something that works like a plant or animal part to solve a people problem.",
+      "prerequisites": [
+        "ngss.k-2-ets1-2",
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "1-LS1-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.1-ls1-1"
+      ],
+      "evidenceStatements": [
+        "Matches a plant or animal outer part, such as a turtle shell or a thorn, to the job it does for the living thing",
+        "Designs or builds a solution that copies that part, such as a helmet shaped like a shell, and shows which part it copies"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.1-LS1-1)"
+    },
+    {
+      "id": "ngss.1-ls1-2",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "How parents help their young",
+      "summary": "I can find patterns in how animal parents and their babies help the babies survive.",
+      "prerequisites": [
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "1-LS1-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.1-ls1-2"
+      ],
+      "evidenceStatements": [
+        "After hearing or viewing sources about animal families, matches parent behaviors, such as feeding or calling back, to how each helps the young",
+        "Shows or tells one behavior pattern seen across different animal families, such as babies signaling and parents responding"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.1-LS1-2)"
+    },
+    {
+      "id": "ngss.1-ls3-1",
+      "subject": "science",
+      "gradeBand": "1",
+      "label": "Young look like their parents, mostly",
+      "summary": "I can show that young plants and animals look much like their parents but not exactly the same.",
+      "prerequisites": [
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "1-LS3-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.1-ls3-1"
+      ],
+      "evidenceStatements": [
+        "Matches pictures of young plants or animals to their parents and points to one way each pair is alike",
+        "Points to or names one way a young plant or animal differs from its parent, such as size or spot pattern"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.1-LS3-1)"
+    },
+    {
       "id": "ngss.1-ps4-1",
       "subject": "science",
       "gradeBand": "1",
@@ -10235,6 +11078,14 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.1-ps4-1"
+      ],
+      "evidenceStatements": [
+        "Makes a rubber band, drum, or tuning fork sound and points to or describes the part that is shaking",
+        "Shows that a sound can make rice or paper pieces move on a drumhead, and that stopping the shaking stops the sound"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.1-PS4-1)"
     },
     {
@@ -10252,6 +11103,14 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.1-ps4-2"
+      ],
+      "evidenceStatements": [
+        "Predicts and then shows that an object in a dark box can only be seen when a light is turned on or let in",
+        "Uses the dark-box observations to tell, sign, or select the statement that we need light to see things"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.1-PS4-2)"
     },
     {
@@ -10271,6 +11130,13 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.1-ps4-3"
+      ],
+      "evidenceStatements": [
+        "Sorts materials into see-through, blurry, light-blocking, and mirror-like groups after shining a light at each one",
+        "Predicts and then checks what a light beam will do when a chosen material is placed in its path"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.1-PS4-3)"
     },
     {
@@ -10291,7 +11157,191 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.1-ps4-4"
+      ],
+      "evidenceStatements": [
+        "Builds a device such as a flashlight code, bell signal, or string telephone that sends a simple message across the room",
+        "Shows a partner receiving the message and tells or points to what each signal means"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.1-PS4-4)"
+    },
+    {
+      "id": "ngss.2-ess1-1",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Fast and slow Earth changes",
+      "summary": "I can use information from different sources to show that some Earth changes happen quickly and some take a very long time.",
+      "prerequisites": [
+        "ngss.k-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-ESS1-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.2-ess1-1"
+      ],
+      "evidenceStatements": [
+        "Sorts pictured Earth events, such as a volcano erupting, an earthquake, and a canyon forming, into fast and slow groups",
+        "Uses information from one source to support where an event was sorted"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-ESS1-1)"
+    },
+    {
+      "id": "ngss.2-ess2-1",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Slow down wind and water",
+      "summary": "I can compare different designs that stop wind or water from carrying land away.",
+      "prerequisites": [
+        "ngss.2-ess1-1",
+        "ngss.k-2-ets1-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-ESS2-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.2-ess2-1"
+      ],
+      "evidenceStatements": [
+        "Tests or reviews two designs, such as a barrier and planted grass, against poured water or fanned air on a sand tray",
+        "Shows or tells which design held the land better and gives one reason from the test"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-ESS2-1)"
+    },
+    {
+      "id": "ngss.2-ess2-2",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Map land and water",
+      "summary": "I can make a map or model of an area that shows its hills, flat places, and water.",
+      "prerequisites": [
+        "aivo.science.1.model-a-real-thing"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-ESS2-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.2-ess2-2"
+      ],
+      "evidenceStatements": [
+        "Builds or draws a map of a real or given area with its landforms and bodies of water shown",
+        "Points on the map to a named landform or kind of water body, such as a hill, lake, or river"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-ESS2-2)"
+    },
+    {
+      "id": "ngss.2-ess2-3",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Where Earth's water is",
+      "summary": "I can find out where water is found on Earth and show it as liquid or solid.",
+      "prerequisites": [
+        "ngss.2-ess2-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-ESS2-3"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.2-ess2-3"
+      ],
+      "evidenceStatements": [
+        "Marks on a map or globe places where water is found, including oceans, lakes, rivers, and ice",
+        "Sorts pictures of Earth's water, such as glaciers and lakes, into solid and liquid groups"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-ESS2-3)"
+    },
+    {
+      "id": "ngss.2-ls2-1",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Do plants need light and water?",
+      "summary": "I can run a test to find out whether plants need sunlight and water to grow.",
+      "prerequisites": [
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-LS2-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.2-ls2-1"
+      ],
+      "evidenceStatements": [
+        "Helps set up matched plants where only light or only water differs, and predicts what will happen",
+        "Records how the plants change over days and uses the results to show or tell what plants need"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-LS2-1)"
+    },
+    {
+      "id": "ngss.2-ls2-2",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Act like an animal that helps plants",
+      "summary": "I can build a model that spreads seeds or moves pollen the way an animal does.",
+      "prerequisites": [
+        "aivo.science.1.model-a-real-thing",
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-LS2-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.2-ls2-2"
+      ],
+      "evidenceStatements": [
+        "Builds a device or model that picks up and drops seeds, or moves pretend pollen between paper flowers, the way an animal would",
+        "Points to the animal behavior the model copies, such as fur carrying burrs"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-LS2-2)"
+    },
+    {
+      "id": "ngss.2-ls4-1",
+      "subject": "science",
+      "gradeBand": "2",
+      "label": "Who lives in each habitat?",
+      "summary": "I can observe different habitats and compare how many kinds of living things each one has.",
+      "prerequisites": [
+        "ngss.k-ess3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "2-LS4-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.2-ls4-1"
+      ],
+      "evidenceStatements": [
+        "Records the kinds of plants and animals observed in two different habitats, such as a lawn and a garden bed",
+        "Compares the records to show which habitat had more kinds of living things"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.2-LS4-1)"
     },
     {
       "id": "ngss.2-ps1-1",
@@ -10308,6 +11358,14 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.2-ps1-1"
+      ],
+      "evidenceStatements": [
+        "Sorts a set of materials by an observable property such as hardness, texture, color, or bendiness and names, signs, or points to the sorting rule",
+        "Records observations of several materials in a chart with drawings, words, or picture labels"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.2-PS1-1)"
     },
     {
@@ -10327,6 +11385,13 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.2-ps1-2"
+      ],
+      "evidenceStatements": [
+        "Uses test results in a chart to pick which material fits a job, such as the most absorbent paper for a spill, and points to the data that supports the pick",
+        "Rejects one material for the job and shows the recorded result that rules it out"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.2-PS1-2)"
     },
     {
@@ -10346,6 +11411,13 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.2-ps1-3"
+      ],
+      "evidenceStatements": [
+        "Builds an object from a small set of blocks or pieces, takes it apart, and builds a different object from the same pieces",
+        "Shows with before-and-after photos, drawings, or telling that the pieces stayed the same while the object changed"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.2-PS1-3)"
     },
     {
@@ -10365,7 +11437,167 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.2-ps1-4"
+      ],
+      "evidenceStatements": [
+        "Sorts picture cards of changes such as melting ice, frozen juice, a baked cake, and burned toast into can-be-undone and cannot-be-undone groups",
+        "Uses one observed example as evidence to argue, with words, signs, or selected cards, whether a heating or cooling change can be reversed"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.2-PS1-4)"
+    },
+    {
+      "id": "ngss.3-5-ets1-1",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Define a problem with criteria and limits",
+      "summary": "I can describe a design problem and list what counts as success and what limits I must work within.",
+      "prerequisites": [
+        "ngss.k-2-ets1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-5-ETS1-1"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.3-5-ets1-1"
+      ],
+      "evidenceStatements": [
+        "States a design problem from a given need or want and lists at least two success criteria",
+        "Names the limits on the design, such as allowed materials, time, or cost"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-5-ETS1-1)"
+    },
+    {
+      "id": "ngss.3-5-ets1-2",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Compare possible solutions fairly",
+      "summary": "I can come up with several solutions and judge each one against the same criteria and limits.",
+      "prerequisites": [
+        "ngss.3-5-ets1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-5-ETS1-2"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.3-5-ets1-2"
+      ],
+      "evidenceStatements": [
+        "Generates at least two different solutions to the same problem",
+        "Scores or ranks each solution against the shared criteria and constraints and shows the comparison"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-5-ETS1-2)"
+    },
+    {
+      "id": "ngss.3-5-ets1-3",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Test a model to find weak points",
+      "summary": "I can run fair tests on a model and use the failures to find what to improve.",
+      "prerequisites": [
+        "aivo.science.3.frame-testable-question",
+        "ngss.3-5-ets1-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-5-ETS1-3"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.3-5-ets1-3"
+      ],
+      "evidenceStatements": [
+        "Plans a fair test of a prototype, changing one variable at a time",
+        "Records where the model performed poorly or failed and names one improvement the results point to"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-5-ETS1-3)"
+    },
+    {
+      "id": "ngss.3-ess2-1",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Season-by-season weather data",
+      "summary": "I can organize weather records into tables and graphs that show what a season is usually like.",
+      "prerequisites": [
+        "aivo.science.3.graph-collected-data",
+        "ngss.k-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-ESS2-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.3-ess2-1"
+      ],
+      "evidenceStatements": [
+        "Enters weather measurements, such as temperature or rainfall, into a table organized by season",
+        "Makes a graph from the table and uses it to state, write, or select the conditions typical for a named season"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-ESS2-1)"
+    },
+    {
+      "id": "ngss.3-ess2-2",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Climates around the world",
+      "summary": "I can use maps and texts to describe how climate differs from one world region to another.",
+      "prerequisites": [
+        "ngss.3-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-ESS2-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.3-ess2-2"
+      ],
+      "evidenceStatements": [
+        "Gathers climate facts for two or more world regions from maps, tables, or texts",
+        "Describes how the regions' typical temperature and precipitation differ, citing the source used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-ESS2-2)"
+    },
+    {
+      "id": "ngss.3-ess3-1",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Does this hazard plan hold up?",
+      "summary": "I can make a claim about how well a design reduces damage from a weather hazard and support it.",
+      "prerequisites": [
+        "aivo.science.3.claim-because-evidence",
+        "ngss.3-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-ESS3-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.3-ess3-1"
+      ],
+      "evidenceStatements": [
+        "Makes a claim about the merit of a design, such as a lightning rod or a levee, that reduces a weather-related hazard's impact",
+        "Supports the claim with at least one piece of evidence about how the design works"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-ESS3-1)"
     },
     {
       "id": "ngss.3-ls1-1",
@@ -10381,7 +11613,191 @@
         }
       ],
       "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls1-1"
+      ],
+      "evidenceStatements": [
+        "Builds or completes a life-cycle diagram for a chosen plant or animal, placing birth, growth, reproduction, and death stages in order",
+        "Compares the life-cycle diagrams of two organisms, such as a butterfly and a bean plant, pointing out stages that look different but serve the same step"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.3-LS1-1)"
+    },
+    {
+      "id": "ngss.3-ls2-1",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Why animals form groups",
+      "summary": "I can argue with evidence that living in groups helps some animals survive.",
+      "prerequisites": [
+        "ngss.1-ls1-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS2-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls2-1"
+      ],
+      "evidenceStatements": [
+        "States a claim that group living helps a named animal, supported by evidence such as shared defense, hunting together, or raising young",
+        "Matches examples of group behavior, such as a bee hive or a wolf pack, to the survival help each provides"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS2-1)"
+    },
+    {
+      "id": "ngss.3-ls3-1",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Traits run in families",
+      "summary": "I can use data to show that offspring inherit traits from parents and that individuals still vary.",
+      "prerequisites": [
+        "ngss.1-ls3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS3-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls3-1"
+      ],
+      "evidenceStatements": [
+        "Uses trait data, such as flower color or coat pattern, to show offspring resembling their parents",
+        "Points out variation in one trait among siblings or members of the same group in the data"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS3-1)"
+    },
+    {
+      "id": "ngss.3-ls3-2",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "The environment shapes traits",
+      "summary": "I can use evidence to show that surroundings can change the traits an organism ends up with.",
+      "prerequisites": [
+        "ngss.3-ls3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS3-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls3-2"
+      ],
+      "evidenceStatements": [
+        "Matches cases, such as a well-watered versus dry plant or a well-fed versus underfed animal, to the environmental cause of the trait difference",
+        "Uses one case's evidence to explain that the trait change came from the environment rather than from inheritance"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS3-2)"
+    },
+    {
+      "id": "ngss.3-ls4-1",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "What fossils tell us",
+      "summary": "I can study fossils and the rocks around them for clues about long-ago living things and their homes.",
+      "prerequisites": [
+        "ngss.2-ls4-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS4-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls4-1"
+      ],
+      "evidenceStatements": [
+        "Examines fossil pictures or casts and records what kind of organism each one was",
+        "Uses fossil evidence, such as a fish fossil found in a desert, to infer what the environment was like long ago"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS4-1)"
+    },
+    {
+      "id": "ngss.3-ls4-2",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Small differences, big advantages",
+      "summary": "I can explain how a trait difference can help one individual survive or reproduce better than another.",
+      "prerequisites": [
+        "ngss.3-ls3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS4-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls4-2"
+      ],
+      "evidenceStatements": [
+        "Given two individuals of one species with different versions of a trait, such as thicker thorns, explains which is more likely to survive a named pressure and why",
+        "Cites evidence from a card set or data table when making the comparison"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS4-2)"
+    },
+    {
+      "id": "ngss.3-ls4-3",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Who survives where?",
+      "summary": "I can argue from evidence that a habitat suits some organisms well, some poorly, and some not at all.",
+      "prerequisites": [
+        "ngss.2-ls4-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS4-3"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls4-3"
+      ],
+      "evidenceStatements": [
+        "Sorts organisms into thrive, struggle, and cannot-survive groups for a described habitat and defends each placement with a need-based reason",
+        "Uses evidence about one organism's needs to argue why it cannot survive in a named habitat"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS4-3)"
+    },
+    {
+      "id": "ngss.3-ls4-4",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "When a habitat changes",
+      "summary": "I can weigh a plan for helping living things when their environment changes.",
+      "prerequisites": [
+        "ngss.3-5-ets1-2",
+        "ngss.3-ls4-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-LS4-4"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.3-ls4-4"
+      ],
+      "evidenceStatements": [
+        "Describes a given environmental change, such as a drained pond or a cleared field, and which organisms it affects",
+        "Judges a proposed solution, such as a wildlife corridor, by how well it helps the affected organisms, citing evidence"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-LS4-4)"
     },
     {
       "id": "ngss.3-ps2-1",
@@ -10397,7 +11813,116 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.3-ps2-1"
+      ],
+      "evidenceStatements": [
+        "Plans and runs a test, such as a tug-of-war or a rolling cart, that shows an object staying still when forces balance and moving when they do not",
+        "Records what happened to the object's motion in each trial and states, writes, or selects which trials had unbalanced forces"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.3-PS2-1)"
+    },
+    {
+      "id": "ngss.3-ps2-2",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Motion you can count on",
+      "summary": "I can observe a repeating motion, find its pattern, and use it to say what happens next.",
+      "prerequisites": [
+        "aivo.science.3.predict-with-model"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-PS2-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.3-ps2-2"
+      ],
+      "evidenceStatements": [
+        "Observes or measures a repeating motion, such as a swing or a bouncing ball, and records its pattern",
+        "Uses the recorded pattern to predict the object's next motion and checks the prediction"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-PS2-2)"
+    },
+    {
+      "id": "ngss.3-ps2-3",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "Ask how magnets and static act at a distance",
+      "summary": "I can ask cause-and-effect questions about magnets or static electricity working without touching.",
+      "prerequisites": [
+        "aivo.science.3.frame-testable-question"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-PS2-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.3-ps2-3"
+      ],
+      "evidenceStatements": [
+        "After exploring magnets or statically charged objects, writes or states a cause-and-effect question about two objects interacting without touching",
+        "Sorts the group's questions by whether an investigation with the available materials could answer them"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-PS2-3)"
+    },
+    {
+      "id": "ngss.3-ps2-4",
+      "subject": "science",
+      "gradeBand": "3",
+      "label": "A problem magnets could solve",
+      "summary": "I can define a simple problem that magnets could help solve.",
+      "prerequisites": [
+        "ngss.3-5-ets1-1",
+        "ngss.3-ps2-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "3-PS2-4"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.3-ps2-4"
+      ],
+      "evidenceStatements": [
+        "States a problem, such as keeping a cabinet door shut, and explains how a magnet's properties could solve it",
+        "Lists at least one success criterion the magnetic solution would need to meet"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.3-PS2-4)"
+    },
+    {
+      "id": "ngss.4-ess1-1",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Read the rock layers",
+      "summary": "I can use rock layers and the fossils in them to explain how a landscape changed over time.",
+      "prerequisites": [
+        "ngss.3-ls4-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-ESS1-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.4-ess1-1"
+      ],
+      "evidenceStatements": [
+        "Puts rock-layer cards or diagrams in order from oldest to newest and tells how they show change over time",
+        "Uses a fossil found in a layer, such as a shell high in a canyon wall, as evidence for how the place once looked"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-ESS1-1)"
     },
     {
       "id": "ngss.4-ess2-1",
@@ -10413,7 +11938,141 @@
         }
       ],
       "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.4-ess2-1"
+      ],
+      "evidenceStatements": [
+        "Runs a tray or stream-table test and records how moving water, ice, wind, or plant roots broke down or carried away material",
+        "Measures or compares before-and-after amounts of material moved and matches each change to its cause"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.4-ESS2-1)"
+    },
+    {
+      "id": "ngss.4-ess2-2",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Patterns on Earth maps",
+      "summary": "I can read maps to find patterns in where mountains, volcanoes, earthquakes, and oceans are.",
+      "prerequisites": [
+        "ngss.2-ess2-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-ESS2-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.4-ess2-2"
+      ],
+      "evidenceStatements": [
+        "Marks or traces on a map where mountain ranges, volcanoes, earthquake zones, or ocean trenches cluster",
+        "Describes one pattern the map shows, such as volcanoes ringing an ocean"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-ESS2-2)"
+    },
+    {
+      "id": "ngss.4-ess3-1",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Where our energy comes from",
+      "summary": "I can gather information on how people get energy from nature and how using it affects the environment.",
+      "prerequisites": [
+        "ngss.4-ps3-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-ESS3-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.4-ess3-1"
+      ],
+      "evidenceStatements": [
+        "Builds a chart from research showing energy sources, whether each is renewable, and one environmental effect of using it",
+        "Cites the sources used and compares two energy sources on one environmental effect"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-ESS3-1)"
+    },
+    {
+      "id": "ngss.4-ess3-2",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Plan for Earth's hazards",
+      "summary": "I can come up with ways to protect people from earthquakes, floods, or volcanoes and compare them.",
+      "prerequisites": [
+        "ngss.3-5-ets1-2",
+        "ngss.3-ess3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-ESS3-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.4-ess3-2"
+      ],
+      "evidenceStatements": [
+        "Generates at least two solutions that reduce a chosen natural hazard's impact on people",
+        "Compares the solutions against shared criteria, such as cost and protection, and shows the comparison"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-ESS3-2)"
+    },
+    {
+      "id": "ngss.4-ls1-1",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Body parts with jobs",
+      "summary": "I can argue that the inside and outside parts of plants and animals have jobs that help them live.",
+      "prerequisites": [
+        "ngss.1-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-LS1-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.4-ls1-1"
+      ],
+      "evidenceStatements": [
+        "Matches structures, such as thorns, heart, roots, or wings, to the survival, growth, behavior, or reproduction job each does",
+        "States a claim about one structure's job and supports it with observed or researched evidence"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-LS1-1)"
+    },
+    {
+      "id": "ngss.4-ls1-2",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Sense, think, react",
+      "summary": "I can model how information from the senses travels to the brain and leads to an action.",
+      "prerequisites": [
+        "ngss.4-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-LS1-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.4-ls1-2"
+      ],
+      "evidenceStatements": [
+        "Builds or completes a model tracing a stimulus from a sense organ to the brain to a response, such as pulling a hand from heat",
+        "Uses the model to compare two responses, such as an instant reaction and a remembered choice"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-LS1-2)"
     },
     {
       "id": "ngss.4-ps3-1",
@@ -10431,7 +12090,165 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps3-1"
+      ],
+      "evidenceStatements": [
+        "Explains, after rolling the same ball at different speeds into a cup or block, that the faster ball moved the target farther because it carried more energy",
+        "Uses observations from two collisions to state, write, or select which moving object had more energy and the evidence for it"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.4-PS3-1)"
+    },
+    {
+      "id": "ngss.4-ps3-2",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Energy on the move",
+      "summary": "I can gather evidence that sound, light, heat, and electric currents carry energy from place to place.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-PS3-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps3-2"
+      ],
+      "evidenceStatements": [
+        "Records observations from stations where sound, light, heat, or an electric circuit makes something happen at a distance",
+        "Uses two of the recorded observations as evidence that energy moved from one place to another"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-PS3-2)"
+    },
+    {
+      "id": "ngss.4-ps3-3",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "What happens when things collide?",
+      "summary": "I can ask questions and predict how energy changes when two objects crash together.",
+      "prerequisites": [
+        "ngss.4-ps3-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-PS3-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps3-3"
+      ],
+      "evidenceStatements": [
+        "Asks a question and makes a prediction about what will change when two objects collide, such as marbles or carts",
+        "After the collision, describes where the energy appears to have gone — into motion, sound, heat, or shape change"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-PS3-3)"
+    },
+    {
+      "id": "ngss.4-ps3-4",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Build an energy changer",
+      "summary": "I can design and test a device that changes energy from one form to another.",
+      "prerequisites": [
+        "ngss.3-5-ets1-3",
+        "ngss.4-ps3-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-PS3-4"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps3-4"
+      ],
+      "evidenceStatements": [
+        "Builds and tests a device that converts energy, such as a rubber-band car or a simple circuit lighting a bulb",
+        "Names the energy form going in and the form coming out, and improves the device after a test"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-PS3-4)"
+    },
+    {
+      "id": "ngss.4-ps4-1",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Model a wave",
+      "summary": "I can model waves to show their height and spacing and how they make things move.",
+      "prerequisites": [
+        "aivo.science.4.revise-a-model"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-PS4-1"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps4-1"
+      ],
+      "evidenceStatements": [
+        "Builds a wave model with a rope, spring, or water tray and points out amplitude (height) and wavelength (spacing)",
+        "Uses the model to show that waves can make a floating object move or bob in place"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-PS4-1)"
+    },
+    {
+      "id": "ngss.4-ps4-2",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "How light lets us see",
+      "summary": "I can model how light bounces off things and enters our eyes so we see them.",
+      "prerequisites": [
+        "aivo.science.4.revise-a-model"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-PS4-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps4-2"
+      ],
+      "evidenceStatements": [
+        "Draws or builds a model tracing light from a source, off an object, and into the eye",
+        "Uses the model to explain why the object cannot be seen when the light path is blocked or absent"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-PS4-2)"
+    },
+    {
+      "id": "ngss.4-ps4-3",
+      "subject": "science",
+      "gradeBand": "4",
+      "label": "Send a message in code",
+      "summary": "I can design ways to send information using patterns and compare which design works best.",
+      "prerequisites": [
+        "ngss.3-5-ets1-2",
+        "ngss.4-ps4-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "4-PS4-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.4-ps4-3"
+      ],
+      "evidenceStatements": [
+        "Designs a way to send a short message using a pattern, such as light flashes, drum beats, or symbols",
+        "Compares two pattern solutions against the same criteria, such as speed and accuracy, and picks one with reasons"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.4-PS4-3)"
     },
     {
       "id": "ngss.5-ess1-1",
@@ -10447,7 +12264,167 @@
         }
       ],
       "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.5-ess1-1"
+      ],
+      "evidenceStatements": [
+        "States the claim that the sun looks brightest because it is the closest star and supports it with a distance comparison, such as identical flashlights viewed near and far",
+        "Orders star cards by distance from Earth and matches each to how bright it would appear in our sky"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.5-ESS1-1)"
+    },
+    {
+      "id": "ngss.5-ess1-2",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Graph the sky's patterns",
+      "summary": "I can graph sky data to reveal daily and seasonal patterns of shadows, day length, and stars.",
+      "prerequisites": [
+        "ngss.1-ess1-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-ESS1-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.5-ess1-2"
+      ],
+      "evidenceStatements": [
+        "Graphs recorded data on shadow length or direction through a day and points out the pattern",
+        "Uses graphed or charted data to describe one seasonal pattern, such as different constellations appearing or day length changing"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-ESS1-2)"
+    },
+    {
+      "id": "ngss.5-ess2-1",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Earth's systems talk to each other",
+      "summary": "I can model one example of Earth's air, water, land, and living things affecting one another.",
+      "prerequisites": [
+        "aivo.science.5.model-unseen-process",
+        "ngss.3-ess2-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-ESS2-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.5-ess2-1"
+      ],
+      "evidenceStatements": [
+        "Models one interaction between two Earth systems, such as rain carving land or forests adding moisture to the air",
+        "Labels which spheres — geosphere, hydrosphere, atmosphere, biosphere — the model's parts belong to"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-ESS2-1)"
+    },
+    {
+      "id": "ngss.5-ess2-2",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Earth's water budget",
+      "summary": "I can graph how much of Earth's water is salty and how little is fresh, and where each kind is.",
+      "prerequisites": [
+        "ngss.2-ess2-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-ESS2-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.5-ess2-2"
+      ],
+      "evidenceStatements": [
+        "Builds a graph or proportional model of Earth's water distributed among oceans, ice, groundwater, lakes, and rivers",
+        "Uses the graph to support a statement about how little fresh liquid water is available"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-ESS2-2)"
+    },
+    {
+      "id": "ngss.5-ess3-1",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Science protecting Earth at home",
+      "summary": "I can research real ways communities use science ideas to protect land, water, air, or living things.",
+      "prerequisites": [
+        "ngss.4-ess3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-ESS3-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.5-ess3-1"
+      ],
+      "evidenceStatements": [
+        "Gathers information from provided sources about one community practice, such as watershed protection or a recycling program",
+        "Reports how the practice protects a resource, citing the sources used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-ESS3-1)"
+    },
+    {
+      "id": "ngss.5-ls1-1",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "What plants are made from",
+      "summary": "I can argue from evidence that plants build their bodies mostly from air and water, not soil.",
+      "prerequisites": [
+        "ngss.2-ls2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-LS1-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.5-ls1-1"
+      ],
+      "evidenceStatements": [
+        "Uses evidence, such as a seedling grown in water alone or a potted plant gaining weight while the soil's weight barely changes, to support the claim that plant material comes chiefly from air and water",
+        "Answers the challenge 'doesn't it all come from soil?' by pointing to the recorded evidence"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-LS1-1)"
+    },
+    {
+      "id": "ngss.5-ls2-1",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Matter moves through the food web",
+      "summary": "I can model how matter cycles among plants, animals, decomposers, and the environment.",
+      "prerequisites": [
+        "aivo.science.5.model-unseen-process",
+        "ngss.5-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-LS2-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.5-ls2-1"
+      ],
+      "evidenceStatements": [
+        "Builds a food-web model that includes plants, animals, decomposers, air, water, and soil, with arrows showing matter moving",
+        "Traces matter from a dead organism through decomposers back into soil, air, or water on the model"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-LS2-1)"
     },
     {
       "id": "ngss.5-ps1-1",
@@ -10463,7 +12440,141 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.5-ps1-1"
+      ],
+      "evidenceStatements": [
+        "Builds or draws a model with dots or beads showing that a smell spreading, sugar dissolving, or a balloon inflating is explained by particles too small to see",
+        "Uses the model to explain, in speech, writing, or selection, where the 'invisible' matter is in a named everyday case"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.5-PS1-1)"
+    },
+    {
+      "id": "ngss.5-ps1-2",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Weight doesn't vanish",
+      "summary": "I can measure to show that total weight stays the same when stuff melts, dissolves, or is mixed.",
+      "prerequisites": [
+        "aivo.science.5.average-repeated-trials"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-PS1-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.5-ps1-2"
+      ],
+      "evidenceStatements": [
+        "Weighs materials before and after a change such as melting ice or dissolving sugar, keeping everything in the container",
+        "Tables or graphs the before-and-after weights and states that the total stayed the same whatever the change"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-PS1-2)"
+    },
+    {
+      "id": "ngss.5-ps1-3",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Identify the mystery material",
+      "summary": "I can use measured properties to figure out which material something is.",
+      "prerequisites": [
+        "aivo.science.4.choose-tools-and-units"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-PS1-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.5-ps1-3"
+      ],
+      "evidenceStatements": [
+        "Measures or observes properties such as hardness, color, solubility, or response to a magnet for unknown samples",
+        "Matches each sample to a known material using at least two recorded properties"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-PS1-3)"
+    },
+    {
+      "id": "ngss.5-ps1-4",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Did mixing make something new?",
+      "summary": "I can test whether mixing two substances makes a new substance or just a mixture.",
+      "prerequisites": [
+        "aivo.science.5.name-the-variables",
+        "ngss.5-ps1-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-PS1-4"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.5-ps1-4"
+      ],
+      "evidenceStatements": [
+        "Mixes pairs of substances, such as baking soda and vinegar or sand and water, and records what happens",
+        "Uses signs such as fizzing, color change, or temperature change to sort the mixes into new-substance and no-new-substance groups"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-PS1-4)"
+    },
+    {
+      "id": "ngss.5-ps2-1",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Gravity pulls toward Earth's center",
+      "summary": "I can argue with evidence that Earth's gravity pulls objects toward the planet, which we call down.",
+      "prerequisites": [
+        "aivo.science.5.claim-evidence-reasoning"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-PS2-1"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.5-ps2-1"
+      ],
+      "evidenceStatements": [
+        "States the claim that dropped objects everywhere on Earth fall toward its center and supports it with observations or a globe model",
+        "Uses the globe model to show why 'down' points in different directions for people on opposite sides of Earth"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-PS2-1)"
+    },
+    {
+      "id": "ngss.5-ps3-1",
+      "subject": "science",
+      "gradeBand": "5",
+      "label": "Sunlight on your plate",
+      "summary": "I can use a model to show that the energy in food started as sunlight captured by plants.",
+      "prerequisites": [
+        "ngss.5-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "5-PS3-1"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.5-ps3-1"
+      ],
+      "evidenceStatements": [
+        "Builds or completes a diagram tracing energy from the sun, to plants, to an animal's food, to body warmth and motion",
+        "Uses the diagram to answer where the energy in a named food originally came from"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.5-PS3-1)"
     },
     {
       "id": "ngss.eng.3-5.ets1-1",
@@ -11108,6 +13219,229 @@
       "source": "NGSS — Next Generation Science Standards, High School performance expectations (2013) (seed ngss-science-9-12, original id ngss.HS-PS4-1)"
     },
     {
+      "id": "ngss.k-2-ets1-1",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Find a problem to solve",
+      "summary": "I can notice a problem and tell or show what a new tool could fix.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-2-ETS1-1"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.k-2-ets1-1"
+      ],
+      "evidenceStatements": [
+        "After observing a situation, points to, draws, or tells the problem that needs solving",
+        "Asks a question or gathers one fact about the situation before settling on the problem"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-2-ETS1-1)"
+    },
+    {
+      "id": "ngss.k-2-ets1-2",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Draw or build a solution shape",
+      "summary": "I can draw or build a simple model that shows how my solution's shape helps it work.",
+      "prerequisites": [
+        "ngss.k-2-ets1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-2-ETS1-2"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.k-2-ets1-2"
+      ],
+      "evidenceStatements": [
+        "Sketches or builds a model of an object that could solve the given problem",
+        "Points to the part of the model whose shape does the job, such as a wide base that stops tipping"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-2-ETS1-2)"
+    },
+    {
+      "id": "ngss.k-2-ets1-3",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Compare two solutions' test results",
+      "summary": "I can compare how two things built for the same job did in a test.",
+      "prerequisites": [
+        "ngss.k-2-ets1-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-2-ETS1-3"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.k-2-ets1-3"
+      ],
+      "evidenceStatements": [
+        "After testing two built objects on the same task, uses a simple chart to show which did better on each part of the test",
+        "Points to or tells one strength and one weakness of each tested object"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-2-ETS1-3)"
+    },
+    {
+      "id": "ngss.k-ess2-1",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Watch and chart the weather",
+      "summary": "I can help keep a weather chart and show the kinds of weather that come back again and again.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-ESS2-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.k-ess2-1"
+      ],
+      "evidenceStatements": [
+        "Adds the day's weather to a class chart by placing a sun, cloud, rain, or snow symbol",
+        "Looking back over the chart, points to or names the kind of weather that happened most"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-ESS2-1)"
+    },
+    {
+      "id": "ngss.k-ess2-2",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Living things change their surroundings",
+      "summary": "I can show how a plant or animal changes the place it lives to get what it needs.",
+      "prerequisites": [
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-ESS2-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.k-ess2-2"
+      ],
+      "evidenceStatements": [
+        "Matches a plant or animal to the change it makes, such as a squirrel digging holes to bury nuts or roots cracking a sidewalk",
+        "Uses one observed or pictured example to argue, with words, signs, or cards, that the living thing changed its surroundings to meet a need"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-ESS2-2)"
+    },
+    {
+      "id": "ngss.k-ess3-1",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Where plants and animals live",
+      "summary": "I can use a model to match plants and animals to places that have what they need.",
+      "prerequisites": [
+        "ngss.k-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-ESS3-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.k-ess3-1"
+      ],
+      "evidenceStatements": [
+        "Places animal and plant cards onto a habitat mat or diorama where their needs are met, such as a frog by the pond",
+        "Shows why a living thing fits its place by pointing to the need the place meets"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-ESS3-1)"
+    },
+    {
+      "id": "ngss.k-ess3-2",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Ask about weather warnings",
+      "summary": "I can ask questions about how weather reports help people get ready for big storms.",
+      "prerequisites": [
+        "ngss.k-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-ESS3-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.k-ess3-2"
+      ],
+      "evidenceStatements": [
+        "Asks a question about a pictured forecast or storm warning by pointing to a question card, signing, or saying it",
+        "Matches a forecast picture, such as a storm warning, to a way people get ready, such as going inside or closing windows"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-ESS3-2)"
+    },
+    {
+      "id": "ngss.k-ess3-3",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "Care for land, water, air, and living things",
+      "summary": "I can share a way people can harm nature less.",
+      "prerequisites": [
+        "ngss.k-ess2-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-ESS3-3"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.k-ess3-3"
+      ],
+      "evidenceStatements": [
+        "Picks or shows one way to lessen harm, such as recycling paper or turning off the tap, and shares it with words, signs, or pictures",
+        "Sorts picture cards into actions that help nature and actions that harm it"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-ESS3-3)"
+    },
+    {
+      "id": "ngss.k-ls1-1",
+      "subject": "science",
+      "gradeBand": "K",
+      "label": "What living things need",
+      "summary": "I can tell or show what plants and animals, including people, need to live and grow.",
+      "prerequisites": [],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "K-LS1-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.k-ls1-1"
+      ],
+      "evidenceStatements": [
+        "Matches picture cards of plants and animals to the things they need, such as food, water, and light",
+        "After watching a class plant or pet over time, points to or tells one thing it needed again and again",
+        "Sorts need cards into what plants need and what animals need, showing what both groups share"
+      ],
+      "entryPoint": true,
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.K-LS1-1)"
+    },
+    {
       "id": "ngss.k-ps2-1",
       "subject": "science",
       "gradeBand": "K",
@@ -11122,6 +13456,14 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.k-ps2-1"
+      ],
+      "evidenceStatements": [
+        "Sets up a test where the same ball or cart gets a gentle push and a strong push, and shows or tells what to watch for",
+        "After trying pushes or pulls in two directions, points to or places a marker where the object went each time and compares the two results"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.K-PS2-1)"
     },
     {
@@ -11141,6 +13483,13 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.k-ps2-2"
+      ],
+      "evidenceStatements": [
+        "After a test, points to, sorts, or says whether the object sped up, slowed down, or changed direction",
+        "Decides with a yes/no card, sign, or words whether the push-or-pull setup did what the plan said, and shows what to change if it did not"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.K-PS2-2)"
     },
     {
@@ -11158,6 +13507,14 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.k-ps3-1"
+      ],
+      "evidenceStatements": [
+        "Touches or measures matched spots in sun and shade and points to, signs, or says which one is warmer",
+        "Sorts picture cards of sunny and shady places by which would feel warmer"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.K-PS3-1)"
     },
     {
@@ -11177,6 +13534,13 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.k-ps3-2"
+      ],
+      "evidenceStatements": [
+        "Builds a cover or shade from the given materials that keeps a toy or marked spot cooler than an uncovered one",
+        "Shows by touch, pictures, or a thermometer that the covered spot stayed cooler than the open spot"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades K–2 Physical Science (2013) (seed ngss-k2-physical-science, original id ngss.K-PS3-2)"
     },
     {
@@ -11195,7 +13559,372 @@
         }
       ],
       "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess1-1"
+      ],
+      "evidenceStatements": [
+        "Uses a lamp-and-globe or orbit-diagram model to reproduce the repeating cycle of moon phases",
+        "Uses the model to explain why eclipses happen only at some alignments and why seasons follow Earth's tilted orbit"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.MS-ESS1-1.g8)"
+    },
+    {
+      "id": "ngss.ms-ess1-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Gravity builds the solar system's paths",
+      "summary": "I can model how gravity shapes the motions of planets, moons, and galaxies.",
+      "prerequisites": [
+        "ngss.ms-ps2-4.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS1-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess1-2"
+      ],
+      "evidenceStatements": [
+        "Uses or builds a model showing gravity holding planets in orbits and stars gathered in galaxies",
+        "Uses the model to explain one observed motion, such as moons orbiting planets or the solar system's flattened layout"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS1-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ess1-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "How big, how far?",
+      "summary": "I can analyze data to compare the sizes, distances, and other scale properties of solar system objects.",
+      "prerequisites": [
+        "aivo.science.6.compute-from-data",
+        "ngss.ms-ess1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS1-3"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess1-3"
+      ],
+      "evidenceStatements": [
+        "Analyzes tables or scale models of planet sizes, distances, and compositions to compare solar-system objects",
+        "Computes or interprets a scale comparison, such as how many Earths would fit across Jupiter or the sun"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS1-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ess1-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Deep time in the strata",
+      "summary": "I can explain how layers of rock organize Earth's 4.6-billion-year history on the geologic time scale.",
+      "prerequisites": [
+        "ngss.4-ess1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS1-4"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess1-4"
+      ],
+      "evidenceStatements": [
+        "Uses rock-strata evidence, such as layer order and the fossils within layers, to place events in relative order",
+        "Explains how the geologic time scale organizes major events, citing the strata evidence used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS1-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ess2-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Earth's recycling machine",
+      "summary": "I can model how Earth's materials are melted, cooled, squeezed, and moved in cycles driven by flowing energy.",
+      "prerequisites": [
+        "aivo.science.6.model-system-parts",
+        "ngss.4-ess1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS2-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess2-1"
+      ],
+      "evidenceStatements": [
+        "Builds a rock-cycle or materials-cycle model naming the processes that move matter between forms",
+        "Labels the energy sources, such as Earth's interior heat and the sun, that drive each process in the model"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS2-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ess2-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Fast quakes, slow canyons",
+      "summary": "I can explain with evidence how Earth's surface has been reshaped by processes acting at very different speeds and sizes.",
+      "prerequisites": [
+        "ngss.2-ess1-1",
+        "ngss.4-ess2-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS2-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess2-2"
+      ],
+      "evidenceStatements": [
+        "Constructs an explanation pairing surface features with the processes that formed them, from sudden landslides to slow plate motion",
+        "Cites evidence for one fast-process feature and one slow-process feature"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS2-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ess2-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "The case for moving plates",
+      "summary": "I can use fossil, rock, and seafloor patterns as evidence that Earth's plates have moved.",
+      "prerequisites": [
+        "ngss.ms-ess2-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS2-3"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess2-3"
+      ],
+      "evidenceStatements": [
+        "Analyzes matching fossils and rock formations across continents, continent shapes, and seafloor age patterns",
+        "Uses at least two of the data sets to support the claim that the plates have moved over time"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS2-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ess2-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Water's endless journey",
+      "summary": "I can model how the sun's energy and gravity drive water through Earth's systems.",
+      "prerequisites": [
+        "ngss.5-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS2-4"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess2-4"
+      ],
+      "evidenceStatements": [
+        "Builds a water-cycle model where sunlight drives evaporation and transpiration and gravity returns water as precipitation and flow",
+        "Traces one water parcel through at least four parts of the cycle, naming the energy or force moving it at each step"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS2-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ess2-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "When air masses collide",
+      "summary": "I can collect data showing how moving and meeting air masses change the weather.",
+      "prerequisites": [
+        "ngss.3-ess2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS2-5"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess2-5"
+      ],
+      "evidenceStatements": [
+        "Collects or analyzes weather-map and station data tracking an air mass or front as it moves",
+        "Uses the data to connect the air-mass interaction to the observed weather change, such as a temperature drop or a storm line"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS2-5.g6)"
+    },
+    {
+      "id": "ngss.ms-ess2-6.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Why climates sit where they do",
+      "summary": "I can model how uneven heating and Earth's rotation move air and ocean water to set regional climates.",
+      "prerequisites": [
+        "ngss.3-ess2-2",
+        "ngss.ms-ess2-5.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS2-6"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess2-6"
+      ],
+      "evidenceStatements": [
+        "Uses or builds a circulation model showing warm air and water moving from the equator and Earth's rotation bending the flows",
+        "Uses the model to explain one regional climate, such as a mild coastal region warmed by an ocean current"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS2-6.g6)"
+    },
+    {
+      "id": "ngss.ms-ess3-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Why resources are where they are",
+      "summary": "I can explain with evidence why minerals, energy sources, and groundwater are spread unevenly over Earth.",
+      "prerequisites": [
+        "ngss.4-ess3-1",
+        "ngss.ms-ess2-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS3-1"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess3-1"
+      ],
+      "evidenceStatements": [
+        "Constructs an explanation linking a resource's locations to the past or present geoscience process that concentrated it",
+        "Supports the explanation with map or data evidence for at least one mineral, energy, or groundwater example"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS3-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ess3-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Reading disaster's warning signs",
+      "summary": "I can analyze hazard data to forecast future events and inform technology that reduces their damage.",
+      "prerequisites": [
+        "ngss.4-ess3-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS3-2"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess3-2"
+      ],
+      "evidenceStatements": [
+        "Analyzes records of a natural hazard, such as earthquake or flood history, to describe where and how often events recur",
+        "Uses the pattern to justify a forecast and name one mitigation technology the data supports"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS3-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ess3-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Design a lighter footprint",
+      "summary": "I can design a method for monitoring and reducing one human impact on the environment.",
+      "prerequisites": [
+        "ngss.5-ess3-1",
+        "ngss.ms-ets1-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS3-3"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess3-3"
+      ],
+      "evidenceStatements": [
+        "Designs a monitoring-plus-mitigation method for one impact, such as litter, runoff, or energy waste, with measurable indicators",
+        "Applies scientific principles to justify why the method should reduce the impact"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS3-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ess3-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "More people, more pressure",
+      "summary": "I can argue from evidence how population growth and per-person consumption strain Earth's systems.",
+      "prerequisites": [
+        "aivo.science.6.sort-evidence-from-opinion",
+        "ngss.5-ess3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS3-4"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess3-4"
+      ],
+      "evidenceStatements": [
+        "Constructs an argument linking data on population or per-capita consumption to impacts on a named Earth system",
+        "Addresses one counterclaim, such as efficiency gains, using the evidence gathered"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS3-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ess3-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Question the warming data",
+      "summary": "I can ask sharp questions about the evidence for what has raised global temperatures over the last century.",
+      "prerequisites": [
+        "aivo.science.6.refine-to-measurable",
+        "ngss.ms-ess2-6.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ESS3-5"
+        }
+      ],
+      "subDomain": "earth-space-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ess3-5"
+      ],
+      "evidenceStatements": [
+        "Asks questions that identify which factors, human activities and natural processes alike, the temperature-rise evidence can distinguish",
+        "Matches each question to the data set, such as atmospheric carbon dioxide records or solar output measurements, that could answer it"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ESS3-5.g6)"
     },
     {
       "id": "ngss.ms-ets1-1",
@@ -11212,6 +13941,31 @@
       ],
       "subDomain": "defining-problems",
       "source": "NGSS-Engineering — Next Generation Science Standards, Engineering Design (ETS1), grades 6–12 (2013) (seed ngss-engineering-design-6-12, original id ngss.MS-ETS1-1)"
+    },
+    {
+      "id": "ngss.ms-ets1-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Define a problem worth engineering",
+      "summary": "I can define a design problem precisely, including scientific limits and effects on people and nature.",
+      "prerequisites": [
+        "ngss.3-5-ets1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ETS1-1"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ets1-1"
+      ],
+      "evidenceStatements": [
+        "Writes a problem definition with measurable criteria and constraints, naming the science principles that limit solutions",
+        "Identifies at least one potential impact of candidate solutions on people or the environment and folds it into the constraints"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ETS1-1.g6)"
     },
     {
       "id": "ngss.ms-ets1-2",
@@ -11232,6 +13986,31 @@
       "source": "NGSS-Engineering — Next Generation Science Standards, Engineering Design (ETS1), grades 6–12 (2013) (seed ngss-engineering-design-6-12, original id ngss.MS-ETS1-2)"
     },
     {
+      "id": "ngss.ms-ets1-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Judge designs with a process",
+      "summary": "I can use a systematic process to judge how well competing designs meet the criteria and constraints.",
+      "prerequisites": [
+        "ngss.ms-ets1-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ETS1-2"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ets1-2"
+      ],
+      "evidenceStatements": [
+        "Builds a criteria-based matrix or checklist and scores each competing design with it",
+        "Recommends a design, or none, from the scores and justifies the recommendation"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ETS1-2.g6)"
+    },
+    {
       "id": "ngss.ms-ets1-3",
       "subject": "engineering",
       "gradeBand": "7",
@@ -11248,6 +14027,31 @@
       ],
       "subDomain": "testing-optimizing",
       "source": "NGSS-Engineering — Next Generation Science Standards, Engineering Design (ETS1), grades 6–12 (2013) (seed ngss-engineering-design-6-12, original id ngss.MS-ETS1-3)"
+    },
+    {
+      "id": "ngss.ms-ets1-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Combine the best features",
+      "summary": "I can analyze test data from several designs and combine their best features into a better one.",
+      "prerequisites": [
+        "ngss.ms-ets1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ETS1-3"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ets1-3"
+      ],
+      "evidenceStatements": [
+        "Analyzes test data from several designs to find which performs best on each criterion",
+        "Proposes a new design that combines the best-performing features and explains the expected gain"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ETS1-3.g6)"
     },
     {
       "id": "ngss.ms-ets1-4",
@@ -11268,6 +14072,31 @@
       "source": "NGSS-Engineering — Next Generation Science Standards, Engineering Design (ETS1), grades 6–12 (2013) (seed ngss-engineering-design-6-12, original id ngss.MS-ETS1-4)"
     },
     {
+      "id": "ngss.ms-ets1-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Model, test, tweak, repeat",
+      "summary": "I can build a model that generates data so a design can be tested and improved again and again.",
+      "prerequisites": [
+        "ngss.ms-ets1-3.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-ETS1-4"
+        }
+      ],
+      "subDomain": "engineering-in-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ets1-4"
+      ],
+      "evidenceStatements": [
+        "Builds a physical or simulated model of a proposed design that produces test data",
+        "Runs at least two test-and-modify cycles, recording what changed and how performance moved"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-ETS1-4.g6)"
+    },
+    {
       "id": "ngss.ms-ls1-1.g6",
       "subject": "science",
       "gradeBand": "6",
@@ -11283,7 +14112,267 @@
         }
       ],
       "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-1"
+      ],
+      "evidenceStatements": [
+        "Examines prepared slides or micrograph images and records whether each specimen shows cells",
+        "Uses the observations to argue that living things are made of one or more cells, addressing one non-living counterexample"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.MS-LS1-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Cell parts, cell jobs",
+      "summary": "I can model a cell and explain how its parts keep the whole cell working.",
+      "prerequisites": [
+        "aivo.science.6.model-system-parts"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-2"
+      ],
+      "evidenceStatements": [
+        "Builds or labels a cell model and states the function of key parts such as the nucleus, membrane, and chloroplasts or mitochondria",
+        "Uses the model to explain how one part's job supports the whole cell's function, such as the membrane controlling what enters and leaves"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "A body of systems",
+      "summary": "I can argue from evidence that my body works as interacting systems built from groups of cells.",
+      "prerequisites": [
+        "ngss.ms-ls1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-3"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-3"
+      ],
+      "evidenceStatements": [
+        "Uses evidence, such as heart rate rising during exercise, to argue that two body systems interact",
+        "Traces one function, such as getting oxygen to muscles, across the systems and the cell groups that carry it out"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Built and behaving to reproduce",
+      "summary": "I can explain with evidence how animal behaviors and plant structures raise the chance of successful reproduction.",
+      "prerequisites": [
+        "ngss.4-ls1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-4"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-4"
+      ],
+      "evidenceStatements": [
+        "Supports an explanation with examples such as courtship displays, bright flowers attracting pollinators, or seed-protecting structures",
+        "Connects each example's behavior or structure to the higher odds of producing offspring, citing the evidence used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Genes and environment grow the organism",
+      "summary": "I can explain with evidence how both inherited factors and living conditions shape how an organism grows.",
+      "prerequisites": [
+        "ngss.3-ls3-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-5"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-5"
+      ],
+      "evidenceStatements": [
+        "Uses cases such as identical plants grown in different light, or size differences between breeds, to separate genetic from environmental influences on growth",
+        "Explains one case where both influences act together, citing the evidence"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-5.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-6.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Photosynthesis feeds the world",
+      "summary": "I can explain with evidence how photosynthesis moves matter and energy into living things.",
+      "prerequisites": [
+        "ngss.5-ls1-1",
+        "ngss.5-ps3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-6"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-6"
+      ],
+      "evidenceStatements": [
+        "Constructs an explanation, from investigation results or data, that plants build sugar from carbon dioxide and water using light energy",
+        "Traces matter into the plant and sunlight energy into stored chemical energy on a diagram"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-6.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-7.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Food becomes you",
+      "summary": "I can model how food molecules are rearranged by chemical reactions to build the body or release energy.",
+      "prerequisites": [
+        "ngss.ms-ls1-6.g6",
+        "ngss.ms-ps1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-7"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-7"
+      ],
+      "evidenceStatements": [
+        "Models food molecules being broken apart and reassembled into new molecules that build body structures",
+        "Uses the model to show the alternative path where reactions release the food's stored energy"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-7.g6)"
+    },
+    {
+      "id": "ngss.ms-ls1-8.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "From senses to memories",
+      "summary": "I can gather information on how sense receptors send signals the brain uses right away or stores as memories.",
+      "prerequisites": [
+        "ngss.4-ls1-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS1-8"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls1-8"
+      ],
+      "evidenceStatements": [
+        "Summarizes gathered information on the path from a named receptor type to the brain and the immediate or stored response",
+        "Presents one example of an immediate behavioral response and one of a stored memory, citing the sources used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS1-8.g6)"
+    },
+    {
+      "id": "ngss.ms-ls2-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Resources rule populations",
+      "summary": "I can analyze data to show how the resources available shape organisms and their populations.",
+      "prerequisites": [
+        "ngss.3-ls4-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS2-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls2-1"
+      ],
+      "evidenceStatements": [
+        "Analyzes population data against resource availability, such as food or water, and describes the relationship",
+        "Predicts from the data what happens to a population when a resource grows scarce or plentiful, citing the values used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS2-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ls2-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Predators, partners, and competitors",
+      "summary": "I can describe the interaction patterns, like predation and mutualism, that repeat across ecosystems.",
+      "prerequisites": [
+        "ngss.ms-ls2-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS2-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls2-2"
+      ],
+      "evidenceStatements": [
+        "Classifies described organism interactions as predatory, competitive, or mutually beneficial",
+        "Constructs an explanation that a named interaction pattern appears across different ecosystems, giving two examples"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS2-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ls2-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Ecosystem matter and energy loops",
+      "summary": "I can model how matter cycles and energy flows among the living and nonliving parts of an ecosystem.",
+      "prerequisites": [
+        "ngss.5-ls2-1",
+        "ngss.ms-ls1-6.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS2-3"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls2-3"
+      ],
+      "evidenceStatements": [
+        "Builds an ecosystem model with arrows separating matter cycling from energy flow among producers, consumers, decomposers, and the nonliving environment",
+        "Uses the model to trace a carbon atom or an energy input through the system"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS2-3.g6)"
     },
     {
       "id": "ngss.ms-ls2-4.g7",
@@ -11299,7 +14388,242 @@
         }
       ],
       "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls2-4"
+      ],
+      "evidenceStatements": [
+        "Constructs an argument from a data set, such as a stream study before and after a drought, that a physical or biological change shifted the ecosystem's populations",
+        "Distinguishes the empirical evidence in the argument from the reasoning that connects it to the claim"
+      ],
+      "entryPoint": true,
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.MS-LS2-4.g7)"
+    },
+    {
+      "id": "ngss.ms-ls2-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Keep ecosystems serving",
+      "summary": "I can evaluate rival plans for protecting biodiversity and the services ecosystems give us.",
+      "prerequisites": [
+        "ngss.ms-ets1-2.g6",
+        "ngss.ms-ls2-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS2-5"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls2-5"
+      ],
+      "evidenceStatements": [
+        "Evaluates competing design solutions for maintaining biodiversity or an ecosystem service against shared criteria, including social and economic constraints",
+        "Recommends one solution and defends it with the criteria comparison"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS2-5.g6)"
+    },
+    {
+      "id": "ngss.ms-ls3-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "When genes change",
+      "summary": "I can model why changes to genes can alter proteins and help, harm, or not affect an organism.",
+      "prerequisites": [
+        "ngss.3-ls3-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS3-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls3-1"
+      ],
+      "evidenceStatements": [
+        "Models the chain from gene to protein to trait and shows where a mutation enters it",
+        "Sorts example mutations into harmful, helpful, and neutral effects on structure and function, justifying each placement"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS3-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ls3-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Why offspring differ — or don't",
+      "summary": "I can model why asexual reproduction copies genes exactly while sexual reproduction mixes them.",
+      "prerequisites": [
+        "ngss.ms-ls3-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS3-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls3-2"
+      ],
+      "evidenceStatements": [
+        "Models asexual reproduction producing offspring with identical genetic information",
+        "Models sexual reproduction combining genetic information from two parents and uses it to explain the resulting variation"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS3-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ls4-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Life's story in the fossil record",
+      "summary": "I can analyze fossil-record patterns showing life appearing, changing, and going extinct through Earth's history.",
+      "prerequisites": [
+        "ngss.4-ess1-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS4-1"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls4-1"
+      ],
+      "evidenceStatements": [
+        "Analyzes a fossil-record data set to order organism groups by when they appear in the rock layers",
+        "Identifies patterns such as extinctions and new body plans appearing, stating the assumption that natural laws stayed constant"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS4-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ls4-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Family resemblances across species",
+      "summary": "I can use anatomy comparisons among living things and fossils to infer evolutionary relationships.",
+      "prerequisites": [
+        "ngss.ms-ls4-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS4-2"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls4-2"
+      ],
+      "evidenceStatements": [
+        "Compares corresponding structures, such as forelimb bones across mammals, and records similarities and differences",
+        "Uses the comparisons, including a fossil form, to infer which organisms share closer ancestry"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS4-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ls4-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Embryos tell a hidden story",
+      "summary": "I can compare pictured embryos across species to find relationships adult bodies hide.",
+      "prerequisites": [
+        "ngss.ms-ls4-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS4-3"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls4-3"
+      ],
+      "evidenceStatements": [
+        "Compares embryo image series across several species and records which features look alike at early stages",
+        "Uses the pattern of early similarity to infer relatedness not obvious from the adult forms"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS4-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ls4-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Variation tips the odds",
+      "summary": "I can explain with evidence how genetic differences give some individuals better odds of surviving and reproducing.",
+      "prerequisites": [
+        "ngss.3-ls4-2"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS4-4"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls4-4"
+      ],
+      "evidenceStatements": [
+        "Constructs an explanation from a case, such as beak size in a drought, that a genetic variant raised survival or reproduction odds in that environment",
+        "Supports the explanation with the case's data, naming the match between trait and environment"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS4-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ls4-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Choosing tomorrow's traits",
+      "summary": "I can research how technologies let people influence which traits organisms inherit.",
+      "prerequisites": [
+        "ngss.ms-ls3-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS4-5"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls4-5"
+      ],
+      "evidenceStatements": [
+        "Gathers and synthesizes information on technologies such as selective breeding or genetic modification",
+        "Reports how a chosen technology changes trait inheritance, plus one benefit and one concern, citing sources"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS4-5.g6)"
+    },
+    {
+      "id": "ngss.ms-ls4-6.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Natural selection, by the numbers",
+      "summary": "I can use math to show how natural selection shifts how common traits are over generations.",
+      "prerequisites": [
+        "aivo.science.6.compute-from-data",
+        "ngss.ms-ls4-4.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-LS4-6"
+        }
+      ],
+      "subDomain": "life-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ls4-6"
+      ],
+      "evidenceStatements": [
+        "Uses counts, percentages, or simple probability across simulated generations to show a trait becoming more or less common",
+        "Explains how the numbers support natural selection acting on the trait in that environment"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-LS4-6.g6)"
     },
     {
       "id": "ngss.ms-ps1-1.g6",
@@ -11317,7 +14641,166 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps1-1"
+      ],
+      "evidenceStatements": [
+        "Builds ball-and-stick or drawn models of simple molecules such as water or carbon dioxide, showing which atoms each contains",
+        "Models the difference between a simple molecule and an extended structure, such as a salt crystal lattice"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.MS-PS1-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ps1-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Reaction or not? Check the properties",
+      "summary": "I can compare substance properties before and after mixing to decide whether a chemical reaction happened.",
+      "prerequisites": [
+        "ngss.5-ps1-4"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS1-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps1-2"
+      ],
+      "evidenceStatements": [
+        "Records properties such as color, odor, density, or melting point before and after substances interact",
+        "Uses the property changes to justify calling the result a chemical reaction, or no reaction when the properties persist"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS1-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ps1-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "From nature to synthetic",
+      "summary": "I can gather information showing that synthetic materials begin as natural resources and affect society.",
+      "prerequisites": [
+        "ngss.ms-ps1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS1-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps1-3"
+      ],
+      "evidenceStatements": [
+        "Traces one synthetic material, such as plastic or a medicine, from its natural-resource origin through the chemical change that makes it",
+        "Reports one societal benefit and one cost or trade-off of the material, citing the sources used"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS1-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ps1-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Particles, heat, and states of matter",
+      "summary": "I can model how adding or removing heat changes particle motion, temperature, and state in a pure substance.",
+      "prerequisites": [
+        "aivo.science.6.model-system-parts"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS1-4"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps1-4"
+      ],
+      "evidenceStatements": [
+        "Models particle motion in a pure substance before and after thermal energy is added or removed",
+        "Uses the model to predict the state and relative temperature after a described heating or cooling"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS1-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ps1-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Atoms in, atoms out",
+      "summary": "I can use a model to show a chemical reaction keeps every atom, so mass stays the same.",
+      "prerequisites": [
+        "ngss.ms-ps1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS1-5"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps1-5"
+      ],
+      "evidenceStatements": [
+        "Builds before-and-after models of a reaction, matching every atom on both sides",
+        "Uses the matched atoms to explain why the total mass cannot change in the reaction"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS1-5.g6)"
+    },
+    {
+      "id": "ngss.ms-ps1-6.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Design with chemistry's heat",
+      "summary": "I can build, test, and improve a device that uses a chemical process to release or soak up heat.",
+      "prerequisites": [
+        "ngss.ms-ets1-1.g6",
+        "ngss.ms-ps1-2.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS1-6"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps1-6"
+      ],
+      "evidenceStatements": [
+        "Builds a device using a thermal-energy-releasing or -absorbing process, such as a hand-warmer mix or a cold pack",
+        "Tests the device against the design criteria and modifies it based on the measured temperature change"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS1-6.g6)"
+    },
+    {
+      "id": "ngss.ms-ps2-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Collisions by design",
+      "summary": "I can use Newton's third law to design a solution to a collision problem.",
+      "prerequisites": [
+        "ngss.4-ps3-3",
+        "ngss.ms-ets1-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS2-1"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps2-1"
+      ],
+      "evidenceStatements": [
+        "Applies the equal-and-opposite forces idea to explain what happens to each object in a described collision",
+        "Designs and defends a solution to a collision problem, such as a cushioned barrier or helmet padding"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS2-1.g6)"
     },
     {
       "id": "ngss.ms-ps2-2.g7",
@@ -11335,7 +14818,89 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps2-2"
+      ],
+      "evidenceStatements": [
+        "Plans an investigation varying force or mass on a cart and measuring the change in motion, with controlled variables identified",
+        "Uses the collected data to state how the object's change in motion depends on both the total force and the object's mass"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.MS-PS2-2.g7)"
+    },
+    {
+      "id": "ngss.ms-ps2-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "What strengthens electric and magnetic forces?",
+      "summary": "I can question data to find the factors that change the strength of electric and magnetic forces.",
+      "prerequisites": [
+        "ngss.3-ps2-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS2-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps2-3"
+      ],
+      "evidenceStatements": [
+        "Asks questions answerable from given data about factors such as distance, current, or number of coil turns",
+        "Uses the data to identify at least one factor that strengthens or weakens the force"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS2-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ps2-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Gravity everywhere, mass matters",
+      "summary": "I can argue from evidence that gravity always pulls objects together and grows with their masses.",
+      "prerequisites": [
+        "ngss.5-ps2-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS2-4"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps2-4"
+      ],
+      "evidenceStatements": [
+        "Constructs an argument using evidence, such as the orbits of moons and planets, that gravitational interactions always attract",
+        "Uses mass comparisons, such as Earth versus the moon, to support that larger masses mean stronger gravitational pull"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS2-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ps2-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Force fields are real",
+      "summary": "I can investigate and show that objects push or pull each other through fields even without touching.",
+      "prerequisites": [
+        "ngss.ms-ps2-3.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS2-5"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps2-5"
+      ],
+      "evidenceStatements": [
+        "Carries out an investigation, such as magnets acting through paper or charged balloons deflecting a stream, showing force exerted without contact",
+        "Evaluates whether the investigation's design truly shows a field acting across the gap, and suggests one improvement"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS2-5.g6)"
     },
     {
       "id": "ngss.ms-ps3-1.g8",
@@ -11353,7 +14918,192 @@
         }
       ],
       "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps3-1"
+      ],
+      "evidenceStatements": [
+        "Constructs graphs from given or collected data relating kinetic energy to mass and to speed",
+        "Interprets the graphs to state that kinetic energy grows in proportion to mass and much faster with speed, citing data points"
+      ],
       "source": "NGSS — Next Generation Science Standards, Grades 3–8 (2013) (seed ngss-science-3-8, original id ngss.MS-PS3-1.g8)"
+    },
+    {
+      "id": "ngss.ms-ps3-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Stored energy in positions",
+      "summary": "I can model how moving objects apart or together changes the energy stored in the system.",
+      "prerequisites": [
+        "ngss.ms-ps2-5.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS3-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps3-2"
+      ],
+      "evidenceStatements": [
+        "Models the potential energy change as two interacting objects, such as magnets or a ball and Earth, are moved apart or together",
+        "Uses the model to state where the stored energy is greatest and the evidence for it"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS3-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ps3-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Trap the heat or let it flow",
+      "summary": "I can design and test a device that keeps thermal energy in or moves it out as fast as possible.",
+      "prerequisites": [
+        "ngss.ms-ets1-1.g6",
+        "ngss.ms-ps1-4.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS3-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps3-3"
+      ],
+      "evidenceStatements": [
+        "Designs a device that minimizes or maximizes thermal energy transfer, such as an insulated cup or a heat spreader",
+        "Tests the device with temperature measurements and improves it against the stated criteria"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS3-3.g6)"
+    },
+    {
+      "id": "ngss.ms-ps3-4.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Heat, mass, and temperature change",
+      "summary": "I can investigate how the energy added and the amount of matter decide a sample's temperature change.",
+      "prerequisites": [
+        "aivo.science.6.refine-to-measurable",
+        "ngss.ms-ps1-4.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS3-4"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps3-4"
+      ],
+      "evidenceStatements": [
+        "Plans and runs an investigation linking transferred energy and sample mass to the measured temperature change, with variables identified",
+        "Uses the data to state how the same energy input changes the temperature of small versus large samples"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS3-4.g6)"
+    },
+    {
+      "id": "ngss.ms-ps3-5.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Where did the motion energy go?",
+      "summary": "I can argue from evidence that when an object's motion energy changes, energy moved in or out of it.",
+      "prerequisites": [
+        "ngss.4-ps3-3"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS3-5"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps3-5"
+      ],
+      "evidenceStatements": [
+        "Uses observations of a slowing or speeding object to argue that energy was transferred to or from it",
+        "Names the evidence for where the energy went or came from, such as warmer surfaces or a compressed spring"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS3-5.g6)"
+    },
+    {
+      "id": "ngss.ms-ps4-1.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Wave math",
+      "summary": "I can describe a simple wave with math and show that bigger amplitude means more energy.",
+      "prerequisites": [
+        "ngss.4-ps4-1"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS4-1"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps4-1"
+      ],
+      "evidenceStatements": [
+        "Measures or reads amplitude, wavelength, and frequency from wave diagrams or generated waves",
+        "Uses comparisons of waves to show that the energy carried grows with amplitude"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS4-1.g6)"
+    },
+    {
+      "id": "ngss.ms-ps4-2.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Reflect, absorb, or pass through",
+      "summary": "I can model what happens when waves hit different materials: bouncing, soaking in, or passing through.",
+      "prerequisites": [
+        "ngss.ms-ps4-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS4-2"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps4-2"
+      ],
+      "evidenceStatements": [
+        "Models a wave meeting materials that reflect, absorb, or transmit it, covering both light and sound cases",
+        "Predicts from the model what a named material will do to a wave and checks the prediction against observations"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS4-2.g6)"
+    },
+    {
+      "id": "ngss.ms-ps4-3.g6",
+      "subject": "science",
+      "gradeBand": "6",
+      "label": "Why digital signals travel well",
+      "summary": "I can use technical information to argue that digital signals carry information more reliably than analog ones.",
+      "prerequisites": [
+        "ngss.4-ps4-3",
+        "ngss.ms-ps4-1.g6"
+      ],
+      "frameworkRefs": [
+        {
+          "framework": "NGSS",
+          "code": "MS-PS4-3"
+        }
+      ],
+      "subDomain": "physical-science",
+      "universeRefs": [
+        "u.science.ngss.ms-ps4-3"
+      ],
+      "evidenceStatements": [
+        "Summarizes qualitative technical information comparing how analog and digital signals degrade and are corrected",
+        "Constructs an argument, citing that information, that digitized signals encode and transmit information more reliably"
+      ],
+      "source": "NGSS — K12-2 Wave 1 — authored against data/k12-universe/science.json (seed k12w1-science-k-8, original id ngss.MS-PS4-3.g6)"
     },
     {
       "id": "ngss.stem.capstone",
@@ -12562,20 +16312,107 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "aivo.science.1.chart-change-over-time",
+        "aivo.science.1.measure-nonstandard-units",
+        "aivo.science.1.model-a-real-thing",
+        "aivo.science.1.sort-testable-questions",
+        "aivo.science.2.claim-with-one-support",
+        "aivo.science.2.compare-model-to-real",
+        "aivo.science.2.keep-science-notebook",
+        "aivo.science.2.measure-in-centimeters",
+        "aivo.science.3.claim-because-evidence",
+        "aivo.science.3.frame-testable-question",
+        "aivo.science.3.graph-collected-data",
+        "aivo.science.3.predict-with-model",
+        "aivo.science.4.choose-tools-and-units",
+        "aivo.science.4.plan-a-fair-test",
+        "aivo.science.4.revise-a-model",
+        "aivo.science.4.weigh-a-classmates-claim",
+        "aivo.science.5.average-repeated-trials",
+        "aivo.science.5.claim-evidence-reasoning",
+        "aivo.science.5.model-unseen-process",
+        "aivo.science.5.name-the-variables",
+        "aivo.science.6.compute-from-data",
+        "aivo.science.6.model-system-parts",
+        "aivo.science.6.refine-to-measurable",
+        "aivo.science.6.sort-evidence-from-opinion",
+        "aivo.science.7.argue-with-counterargument",
+        "aivo.science.7.find-patterns-and-error",
+        "aivo.science.7.justify-trials-and-controls",
+        "aivo.science.7.test-model-limits",
+        "aivo.science.8.compare-competing-models",
+        "aivo.science.8.evaluate-published-claims",
+        "aivo.science.8.question-to-decide",
+        "aivo.science.8.read-relationships-from-graphs",
+        "aivo.science.k.ask-with-question-card",
+        "aivo.science.k.measure-with-cubes",
+        "aivo.science.k.point-to-evidence",
+        "aivo.science.k.record-two-features",
+        "ngss.1-ess1-1",
+        "ngss.1-ess1-2",
+        "ngss.1-ls1-1",
+        "ngss.1-ls1-2",
+        "ngss.1-ls3-1",
         "ngss.1-ps4-1",
         "ngss.1-ps4-2",
         "ngss.1-ps4-3",
         "ngss.1-ps4-4",
+        "ngss.2-ess1-1",
+        "ngss.2-ess2-1",
+        "ngss.2-ess2-2",
+        "ngss.2-ess2-3",
+        "ngss.2-ls2-1",
+        "ngss.2-ls2-2",
+        "ngss.2-ls4-1",
         "ngss.2-ps1-1",
         "ngss.2-ps1-2",
         "ngss.2-ps1-3",
         "ngss.2-ps1-4",
+        "ngss.3-5-ets1-1",
+        "ngss.3-5-ets1-2",
+        "ngss.3-5-ets1-3",
+        "ngss.3-ess2-1",
+        "ngss.3-ess2-2",
+        "ngss.3-ess3-1",
         "ngss.3-ls1-1",
+        "ngss.3-ls2-1",
+        "ngss.3-ls3-1",
+        "ngss.3-ls3-2",
+        "ngss.3-ls4-1",
+        "ngss.3-ls4-2",
+        "ngss.3-ls4-3",
+        "ngss.3-ls4-4",
         "ngss.3-ps2-1",
+        "ngss.3-ps2-2",
+        "ngss.3-ps2-3",
+        "ngss.3-ps2-4",
+        "ngss.4-ess1-1",
         "ngss.4-ess2-1",
+        "ngss.4-ess2-2",
+        "ngss.4-ess3-1",
+        "ngss.4-ess3-2",
+        "ngss.4-ls1-1",
+        "ngss.4-ls1-2",
         "ngss.4-ps3-1",
+        "ngss.4-ps3-2",
+        "ngss.4-ps3-3",
+        "ngss.4-ps3-4",
+        "ngss.4-ps4-1",
+        "ngss.4-ps4-2",
+        "ngss.4-ps4-3",
         "ngss.5-ess1-1",
+        "ngss.5-ess1-2",
+        "ngss.5-ess2-1",
+        "ngss.5-ess2-2",
+        "ngss.5-ess3-1",
+        "ngss.5-ls1-1",
+        "ngss.5-ls2-1",
         "ngss.5-ps1-1",
+        "ngss.5-ps1-2",
+        "ngss.5-ps1-3",
+        "ngss.5-ps1-4",
+        "ngss.5-ps2-1",
+        "ngss.5-ps3-1",
         "ngss.hs-ess1-1",
         "ngss.hs-ess2-4",
         "ngss.hs-ess3-5",
@@ -12594,16 +16431,78 @@
         "ngss.hs-ps2-1",
         "ngss.hs-ps3-1",
         "ngss.hs-ps4-1",
+        "ngss.k-2-ets1-1",
+        "ngss.k-2-ets1-2",
+        "ngss.k-2-ets1-3",
+        "ngss.k-ess2-1",
+        "ngss.k-ess2-2",
+        "ngss.k-ess3-1",
+        "ngss.k-ess3-2",
+        "ngss.k-ess3-3",
+        "ngss.k-ls1-1",
         "ngss.k-ps2-1",
         "ngss.k-ps2-2",
         "ngss.k-ps3-1",
         "ngss.k-ps3-2",
         "ngss.ms-ess1-1.g8",
+        "ngss.ms-ess1-2.g6",
+        "ngss.ms-ess1-3.g6",
+        "ngss.ms-ess1-4.g6",
+        "ngss.ms-ess2-1.g6",
+        "ngss.ms-ess2-2.g6",
+        "ngss.ms-ess2-3.g6",
+        "ngss.ms-ess2-4.g6",
+        "ngss.ms-ess2-5.g6",
+        "ngss.ms-ess2-6.g6",
+        "ngss.ms-ess3-1.g6",
+        "ngss.ms-ess3-2.g6",
+        "ngss.ms-ess3-3.g6",
+        "ngss.ms-ess3-4.g6",
+        "ngss.ms-ess3-5.g6",
+        "ngss.ms-ets1-1.g6",
+        "ngss.ms-ets1-2.g6",
+        "ngss.ms-ets1-3.g6",
+        "ngss.ms-ets1-4.g6",
         "ngss.ms-ls1-1.g6",
+        "ngss.ms-ls1-2.g6",
+        "ngss.ms-ls1-3.g6",
+        "ngss.ms-ls1-4.g6",
+        "ngss.ms-ls1-5.g6",
+        "ngss.ms-ls1-6.g6",
+        "ngss.ms-ls1-7.g6",
+        "ngss.ms-ls1-8.g6",
+        "ngss.ms-ls2-1.g6",
+        "ngss.ms-ls2-2.g6",
+        "ngss.ms-ls2-3.g6",
         "ngss.ms-ls2-4.g7",
+        "ngss.ms-ls2-5.g6",
+        "ngss.ms-ls3-1.g6",
+        "ngss.ms-ls3-2.g6",
+        "ngss.ms-ls4-1.g6",
+        "ngss.ms-ls4-2.g6",
+        "ngss.ms-ls4-3.g6",
+        "ngss.ms-ls4-4.g6",
+        "ngss.ms-ls4-5.g6",
+        "ngss.ms-ls4-6.g6",
         "ngss.ms-ps1-1.g6",
+        "ngss.ms-ps1-2.g6",
+        "ngss.ms-ps1-3.g6",
+        "ngss.ms-ps1-4.g6",
+        "ngss.ms-ps1-5.g6",
+        "ngss.ms-ps1-6.g6",
+        "ngss.ms-ps2-1.g6",
         "ngss.ms-ps2-2.g7",
+        "ngss.ms-ps2-3.g6",
+        "ngss.ms-ps2-4.g6",
+        "ngss.ms-ps2-5.g6",
         "ngss.ms-ps3-1.g8",
+        "ngss.ms-ps3-2.g6",
+        "ngss.ms-ps3-3.g6",
+        "ngss.ms-ps3-4.g6",
+        "ngss.ms-ps3-5.g6",
+        "ngss.ms-ps4-1.g6",
+        "ngss.ms-ps4-2.g6",
+        "ngss.ms-ps4-3.g6",
         "prek.science.observe"
       ],
       "frameworkCode": "AIVO"

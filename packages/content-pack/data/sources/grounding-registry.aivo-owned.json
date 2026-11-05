@@ -444,17 +444,17 @@
         {
           "path": "aivo-owned/science-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "544595570a966a7c7f17a7d4269dcfa5abf394a9d60c329d2dbdc3b2eda325a2"
+          "sha256": "b804c04ba54639a10b8575f332f4bd9a6e3dcc6acdabf45d03326d93da4e8f78"
         },
         {
           "path": "aivo-owned/science-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "8c6d0c88a478cc98198fc65eb4f80b97e7e1d6b9a94562d74414411d727d163f"
+          "sha256": "1b851a02850646e1e7a08105ff3857eb8b5b221b87be6103b06eb8c669693752"
         },
         {
           "path": "aivo-owned/science-6-8.jsonl",
           "gradeBand": "6-8",
-          "sha256": "810ed2934a8556282b11eef226fb9e490b29ce49d4374f24cd833905a8586906"
+          "sha256": "4ec7c0be558b3ada842eba0e54c1def6a67faa322d940916b584dbc6286183d3"
         },
         {
           "path": "aivo-owned/science-9-12.jsonl",

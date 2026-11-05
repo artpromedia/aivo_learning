@@ -63,8 +63,10 @@ def test_matrix_counts_are_derived_and_honest(tmp_path):
     # standards/components except ccss.math.1.nbt.c.4.regrouping, the
     # scope-remainder draft skill (1600 -> 1601). K12-2 SEL slice: +122
     # aivo.sel.* draft skills, the first subject with no framework id
-    # space to merge into (1601 -> 1723).
-    assert summary["uniqueSkills"] == 1723
+    # space to merge into (1601 -> 1723). K12-2 science slice: +149
+    # (113 NGSS-coded incl. .g6 engineering variants + 36 aivo.science.*;
+    # the CCSS import covers only math/ELA, so none merge) (1723 -> 1872).
+    assert summary["uniqueSkills"] == 1872
 
     # Nothing may claim production_qualified: no task-quality evidence exists.
     assert summary["cellsByStatus"]["production_qualified"] == 0
