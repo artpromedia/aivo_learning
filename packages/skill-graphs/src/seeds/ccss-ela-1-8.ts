@@ -30,6 +30,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.RF.3" }],
       prerequisites: [],
+      subDomain: "phonics-word-recognition",
+      universeRefs: ["u.reading.ccss.rf-1-3"],
+      evidenceStatements: [
+        "Applies taught grade-1 phonics patterns to read unpracticed words, aloud, with a speech device, or by matching print to speech or pictures",
+        "Uses word parts such as digraphs, vowel teams, and endings to work out an unfamiliar printed word",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (ccss-ela.K.RF.3, kindergarten phonics) lives in the ccss-ela-k
+      // graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-ela.1.RL.2",
@@ -39,6 +49,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "1",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "1.RL.2" }],
       prerequisites: [],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-1-2"],
+      evidenceStatements: [
+        "Retells a grade-1 story in order with its key details, using speech, sign, props, or picture sequencing",
+        "Tells or selects the story's central message or lesson and backs it with one detail from the story",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (ccss-ela.K.RL.2, retelling with support) lives in the
+      // k12w1-reading-k-8 graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-ela.1.L.1",
@@ -59,6 +79,14 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.RF.4" }],
       prerequisites: ["ccss-ela.1.RF.3"],
+      subDomain: "fluency",
+      // Covers RF.2.4b by parent extension: the attested description IS
+      // reading aloud smoothly in support of comprehension.
+      universeRefs: ["u.reading.ccss.rf-2-4", "u.reading.ccss.rf-2-4b"],
+      evidenceStatements: [
+        "Reads an on-level grade-2 text aloud or with a speech device with few errors and natural phrasing, at the learner's own pace, improving across successive readings",
+        "Answers comprehension questions about the passage just read, showing the smooth reading carried meaning",
+      ],
     },
     {
       id: "ccss-ela.2.RI.2",
@@ -68,6 +96,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.RI.2" }],
       prerequisites: [],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-2-2"],
+      evidenceStatements: [
+        "Names or selects the main topic of a multi-paragraph grade-2 text",
+        "Tells or shows what each specific paragraph within the text is about",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (ccss-ela.1.RI.2, grade-1 main topic) lives in the
+      // k12w1-reading-k-8 graph, which this graph cannot reference.
+      entryPoint: true,
     },
     {
       id: "ccss-ela.2.L.4",
@@ -77,6 +115,20 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "2",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "2.L.4" }],
       prerequisites: [],
+      subDomain: "vocabulary",
+      // Covers L.2.4a by parent extension: the attested description IS
+      // sentence-level context clues. The umbrella's flexible-strategy
+      // remainder is the draft skill ccss-ela.2.L.4.strategies in the
+      // k12w1-reading-k-8 graph (scope_conflict in the SME sheet).
+      universeRefs: ["u.reading.ccss.l-2-4", "u.reading.ccss.l-2-4a"],
+      evidenceStatements: [
+        "Uses the rest of the sentence to tell or select the meaning of an unknown word or phrase in grade-2 reading",
+        "Points to or names the surrounding words that gave the clue",
+      ],
+      // Graph-local entry point: the true prerequisite
+      // (ccss-ela.1.L.4a, grade-1 sentence-context clues) lives in the
+      // k12w1-reading-k-8 graph.
+      entryPoint: true,
     },
 
     // ---- Grade 3 ----
@@ -88,6 +140,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "3.RL.2" }],
       prerequisites: ["ccss-ela.1.RL.2"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-3-2"],
+      evidenceStatements: [
+        "Recounts a fable, folktale, or myth from any culture in order, by telling, signing, or sequencing",
+        "States the central message, lesson, or moral and points to the key details in the text that convey it",
+      ],
     },
     {
       id: "ccss-ela.3.RI.7",
@@ -97,6 +155,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "3",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "3.RI.7" }],
       prerequisites: ["ccss-ela.2.RI.2"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-3-7"],
+      evidenceStatements: [
+        "Combines information from illustrations such as maps or photographs with the words of a grade-3 text to answer where, when, why, or how a key event occurs",
+        "Shows which part of the answer came from the image and which from the words",
+      ],
     },
 
     // ---- Grade 4 ----
@@ -109,6 +173,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.RL.3" }],
       prerequisites: ["ccss-ela.3.RL.2"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-4-3"],
+      evidenceStatements: [
+        "Describes a character, setting, or event from a story or drama in depth, drawing on specific details such as a character's thoughts, words, or actions",
+        "Chooses the textual details that reveal the most about the described element and explains what each shows",
+      ],
     },
     {
       id: "ccss-ela.4.RI.2",
@@ -118,6 +188,16 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "4",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "4.RI.2" }],
       prerequisites: ["ccss-ela.2.RI.2"],
+      subDomain: "informational-text",
+      // Covers main idea + supporting details per the attested
+      // description; the entry's summarizing remainder is the draft
+      // skill ccss-ela.4.RI.2.summary in the k12w1-reading-k-8 graph
+      // (scope_conflict in the SME sheet).
+      universeRefs: ["u.reading.ccss.ri-4-2"],
+      evidenceStatements: [
+        "Determines the main idea of a grade-4 information text, stating or selecting it",
+        "Explains how specific key details support that main idea, citing each detail",
+      ],
     },
 
     // ---- Grade 5 ----
@@ -129,6 +209,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.RL.6" }],
       prerequisites: ["ccss-ela.4.RL.3"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-5-6"],
+      evidenceStatements: [
+        "Describes how a narrator's or speaker's point of view influences the way events are described in a story or poem",
+        "Shows how a scene would read differently if told from another participant's point of view",
+      ],
     },
     {
       id: "ccss-ela.5.L.5",
@@ -138,6 +224,17 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "5",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "5.L.5" }],
       prerequisites: ["ccss-ela.2.L.4"],
+      subDomain: "vocabulary",
+      // Covers L.5.5a by parent extension: the attested description IS
+      // interpreting similes, metaphors, and idioms in context. The
+      // umbrella's word-relationships remainder is carried by the draft
+      // skill ccss-ela.5.L.5c in the k12w1-reading-k-8 graph
+      // (scope_conflict in the SME sheet).
+      universeRefs: ["u.reading.ccss.l-5-5", "u.reading.ccss.l-5-5a"],
+      evidenceStatements: [
+        "Interprets figurative language, including similes and metaphors, as used in context",
+        "Explains what an idiom or figurative phrase means in the passage and what it adds there",
+      ],
     },
 
     // ---- Grade 6 ----
@@ -149,6 +246,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.RI.6" }],
       prerequisites: ["ccss-ela.4.RI.2"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-6-6"],
+      evidenceStatements: [
+        "Determines an author's point of view or purpose in a grade-6 information text",
+        "Explains how that point of view or purpose is conveyed, citing the word choices, selections, or framing that carry it",
+      ],
     },
     {
       id: "ccss-ela.6.RL.4",
@@ -159,6 +262,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "6",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "6.RL.4" }],
       prerequisites: ["ccss-ela.5.L.5"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-6-4"],
+      evidenceStatements: [
+        "Works out what a figurative or connotation-loaded word or phrase means in the passage, then explains how that choice shapes the meaning or tone",
+        "Contrasts the author's word with a neutral synonym and tells what the original choice adds to the mood",
+      ],
     },
 
     // ---- Grade 7 ----
@@ -170,6 +279,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "7.RI.8" }],
       prerequisites: ["ccss-ela.6.RI.6"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-7-8"],
+      evidenceStatements: [
+        "Traces the argument and specific claims of a grade-7 text, mapping claims to their reasons and evidence",
+        "Assesses whether the reasoning is sound and the evidence relevant and sufficient, flagging the weakest link",
+      ],
     },
     {
       id: "ccss-ela.7.SL.4",
@@ -191,6 +306,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.RL.5" }],
       prerequisites: ["ccss-ela.6.RL.4"],
+      subDomain: "literature",
+      universeRefs: ["u.reading.ccss.rl-8-5"],
+      evidenceStatements: [
+        "Compares and contrasts the structure of two or more texts, naming each one's organizing devices such as chapters, flashbacks, or scenes",
+        "Analyzes how each text's differing structure contributes to its meaning and style, with cited passages",
+      ],
     },
     {
       id: "ccss-ela.8.RI.9",
@@ -200,6 +321,12 @@ export const ccssEla1To8: SkillGraph = {
       gradeBand: "8",
       frameworkRefs: [{ framework: "CCSS-ELA", code: "8.RI.9" }],
       prerequisites: ["ccss-ela.7.RI.8"],
+      subDomain: "informational-text",
+      universeRefs: ["u.reading.ccss.ri-8-9"],
+      evidenceStatements: [
+        "Analyzes a case where two or more texts provide conflicting information on the same topic",
+        "Identifies whether each disagreement is a matter of fact or of interpretation, and shows the passages that collide",
+      ],
     },
   ],
 };
