@@ -2382,5 +2382,139 @@ export const k12w1ScienceK8: SkillGraph = {
         "Matches each question to the data set, such as atmospheric carbon dioxide records or solar output measurements, that could answer it",
       ],
     },
+
+    // ---- Grade 7 ----
+    // Science practices (Aivo-native)
+    {
+      id: "aivo.science.7.argue-with-counterargument",
+      title: "Argue and answer back",
+      description:
+        "I can write an argument with at least two pieces of evidence that also answers a counterargument.",
+      subject: "science",
+      gradeBand: "7",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.6.sort-evidence-from-opinion"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.7.argue-with-counterargument"],
+      evidenceStatements: [
+        "Writes an argument using at least two pieces of evidence from data or sources",
+        "States one counterargument fairly and answers it with evidence or reasoning",
+      ],
+    },
+    {
+      id: "aivo.science.7.find-patterns-and-error",
+      title: "Patterns, outliers, and error",
+      description:
+        "I can find patterns and outliers in a data set and explain how possible errors could change the conclusion.",
+      subject: "science",
+      gradeBand: "7",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.6.compute-from-data"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.7.find-patterns-and-error"],
+      evidenceStatements: [
+        "Identifies patterns and outliers in a data set and marks likely sources of measurement error",
+        "Describes how a named error source could change or weaken the conclusion",
+      ],
+    },
+    {
+      id: "aivo.science.7.justify-trials-and-controls",
+      title: "How many trials is enough?",
+      description:
+        "I can design an investigation that controls variables and justify how many trials it needs.",
+      subject: "science",
+      gradeBand: "7",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.6.refine-to-measurable"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.7.justify-trials-and-controls"],
+      evidenceStatements: [
+        "Designs an investigation that names the controlled variables and states the number of trials",
+        "Justifies the trial count, such as planning more trials where results vary more",
+      ],
+    },
+    {
+      id: "aivo.science.7.test-model-limits",
+      title: "Where the model breaks",
+      description:
+        "I can test a model against new data and tell what it predicts well and where it fails.",
+      subject: "science",
+      gradeBand: "7",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.6.model-system-parts"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.7.test-model-limits"],
+      evidenceStatements: [
+        "Tests a model's predictions against new data and records the hits and misses",
+        "Describes one condition where the model predicts well and one where it breaks down",
+      ],
+    },
+
+    // ---- Grade 8 ----
+    // Science practices (Aivo-native)
+    {
+      id: "aivo.science.8.compare-competing-models",
+      title: "Two models, one phenomenon",
+      description:
+        "I can compare two competing models of the same thing and argue which explains more of the evidence.",
+      subject: "science",
+      gradeBand: "8",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.7.test-model-limits"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.8.compare-competing-models"],
+      evidenceStatements: [
+        "Lists which observations each competing model explains and which it cannot",
+        "Argues from that comparison which model explains more, citing the observations",
+      ],
+    },
+    {
+      id: "aivo.science.8.evaluate-published-claims",
+      title: "How strong is that study?",
+      description:
+        "I can judge the strength of a claim in an article by checking its sample size, controls, and repeatability.",
+      subject: "science",
+      gradeBand: "8",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.7.argue-with-counterargument"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.8.evaluate-published-claims"],
+      evidenceStatements: [
+        "Rates the evidence behind an article's claim by checking sample size, control conditions, and whether the results repeat",
+        "Explains which weakness, if any, most undercuts the claim",
+      ],
+    },
+    {
+      id: "aivo.science.8.question-to-decide",
+      title: "The question that decides",
+      description:
+        "I can generate questions about a phenomenon and pick the one whose answer best separates two explanations.",
+      subject: "science",
+      gradeBand: "8",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.7.justify-trials-and-controls"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.8.question-to-decide"],
+      evidenceStatements: [
+        "Generates several questions about a phenomenon that has two candidate explanations",
+        "Picks the question whose answer would best tell the explanations apart and says what each outcome would mean",
+      ],
+    },
+    {
+      id: "aivo.science.8.read-relationships-from-graphs",
+      title: "What the graph is really saying",
+      description:
+        "I can decide from a graph whether a relationship is linear and estimate values between measured points.",
+      subject: "science",
+      gradeBand: "8",
+      frameworkRefs: [],
+      prerequisites: ["aivo.science.7.find-patterns-and-error"],
+      subDomain: "science-practices",
+      universeRefs: ["u.science.aivo.science-practices.8.read-relationships-from-graphs"],
+      evidenceStatements: [
+        "Decides from graphed data whether the relationship is linear and explains the visual evidence",
+        "Estimates a value between measured points and states how much confidence the data allows",
+      ],
+    },
   ],
 };

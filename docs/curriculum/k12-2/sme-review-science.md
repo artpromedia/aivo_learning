@@ -362,3 +362,50 @@ band-start placement).
 - `ngss.MS-LS3-1.g6` compresses gene→protein→trait to a model without
   transcription/translation detail, consistent with the MS assessment
   boundary (no biochemical mechanism); SME to confirm.
+
+## Grades 7-8
+
+Scope: the 8 grade-7/8 science universe entries, all Aivo-native
+science-practices (aivoScope — the NGSS disciplinary PEs for 7-8 sit at
+grade 6 under the band-start placement above). 8 new draft skills in
+`k12w1-science-k-8`; no framework codes (none exist for these).
+
+### New draft skills — expansion graph `k12w1-science-k-8`
+
+| skill id | universe entries | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|
+| `aivo.science.7.argue-with-counterargument` | `...science-practices.7.argue-with-counterargument` | 7 | science-practices | 6.sort-evidence-from-opinion | argument with 2+ pieces of evidence; states and answers one counterargument | aivoScope |
+| `aivo.science.7.find-patterns-and-error` | `...science-practices.7.find-patterns-and-error` | 7 | science-practices | 6.compute-from-data | patterns/outliers + likely error sources; how an error could change the conclusion | aivoScope |
+| `aivo.science.7.justify-trials-and-controls` | `...science-practices.7.justify-trials-and-controls` | 7 | science-practices | 6.refine-to-measurable | design names controls + trial count; justifies the count | aivoScope |
+| `aivo.science.7.test-model-limits` | `...science-practices.7.test-model-limits` | 7 | science-practices | 6.model-system-parts | model vs new data hits/misses; where it predicts well vs breaks | aivoScope |
+| `aivo.science.8.compare-competing-models` | `...science-practices.8.compare-competing-models` | 8 | science-practices | 7.test-model-limits | what each model explains/cannot; argues which explains more | aivoScope |
+| `aivo.science.8.evaluate-published-claims` | `...science-practices.8.evaluate-published-claims` | 8 | science-practices | 7.argue-with-counterargument | sample size/controls/repeatability check; which weakness undercuts most | aivoScope |
+| `aivo.science.8.question-to-decide` | `...science-practices.8.question-to-decide` | 8 | science-practices | 7.justify-trials-and-controls | questions for a two-explanation phenomenon; picks the deciding question | aivoScope |
+| `aivo.science.8.read-relationships-from-graphs` | `...science-practices.8.read-relationships-from-graphs` | 8 | science-practices | 7.find-patterns-and-error | linear-or-not from graph with visual evidence; interpolated estimate with stated confidence | aivoScope |
+
+## Wave-1 science slice — completion summary
+
+All 173 K-8 science entries in `manifest-science.json` are skill-layer
+complete (`layers.skill.complete: true` in the coverage report):
+
+| grade | completed existing | new NGSS-coded | new aivoScope |
+|---|---|---|---|
+| K | 4 | 9 | 4 |
+| 1 | 4 | 5 | 4 |
+| 2 | 4 | 7 | 4 |
+| 3 | 2 | 16 | 4 |
+| 4 | 2 | 12 | 4 |
+| 5 | 2 | 11 | 4 |
+| 6 | 6 | 53 | 4 |
+| 7 | 0 | 0 | 4 |
+| 8 | 0 | 0 | 4 |
+| **total** | **24** | **113** | **36** |
+
+No entry was uncoverable; nothing was forced — the two deliberate
+re-framings are flagged above (`5-PS2-1` gravity framing, `5-LS1-1`
+soil evidence) rather than asserted.
+
+Totals for the expansion graph `k12w1-science-k-8`: 149 draft skills
+(113 NGSS-coded, 36 Aivo-native), grades authored ascending K→8, all
+prerequisites within-graph, status draft v0.1.0, provenance
+`ai_drafted`, reviewer `null`.
