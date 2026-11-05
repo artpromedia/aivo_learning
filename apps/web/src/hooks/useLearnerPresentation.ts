@@ -57,6 +57,7 @@ import {
   learnerDensityForMode,
   learnerHomePresentation,
   lessonShellPresentation,
+  presentationCatalogueBand,
   type LearnerAgeBand,
   type LearnerHomeDensity,
   type LearnerHomePresentation,
@@ -212,7 +213,10 @@ export function useLearnerPresentation(learnerId: string): LearnerPresentationHa
 
   const readState: "loading" | "error" | "success" =
     read.status === "success" ? "success" : read.status === "error" ? "error" : "loading";
-  const gradeBand = read.status === "success" ? (read.data?.gradeBand ?? null) : null;
+  // The look follows age, content follows grade: a learner with a date of
+  // birth on file presents in their age band (presentationCatalogueBand);
+  // without one, in their grade band's register, as before.
+  const gradeBand = read.status === "success" ? presentationCatalogueBand(read.data) : null;
   const functioningLevel = read.status === "success" ? (read.data?.functioningLevel ?? null) : null;
   const unavailableReason = unavailableReasonFor(read);
 

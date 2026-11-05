@@ -110,6 +110,7 @@ import {
   coverageItemsNeeded,
 } from "../services/discovery-coverage-blueprint.js";
 import { BASELINE_SELECTION_VERSIONS } from "../services/assessment-bank-db.js";
+import { activeBaselineSelection } from "../services/baseline-coverage.js";
 import {
   DISCOVERY_SECTION_KEYS,
   legacyInferredCoverage,
@@ -199,8 +200,9 @@ interface BankParams {
  * sectioned bundle. Read at call time so a rollout / rollback needs no redeploy.
  */
 function discoverySectionsEnabled(): boolean {
-  const v = process.env.AIVO_BASELINE_DISCOVERY_SECTIONS;
-  return v === "1" || v === "true";
+  // One reading of the knob, shared with the coverage answer learning-svc
+  // asks before it sends a child to the baseline (baseline-coverage.ts).
+  return activeBaselineSelection() === "discovery-v1";
 }
 /**
  * The learner's own access/response choices from the pre-run access check.

@@ -101,16 +101,16 @@ async function seedWorld(db: any): Promise<World> {
     const user = await mkUser(tenant.id, "LEARNER", name);
     const [row] = await db
       .insert(s.learners)
-      .values({ tenantId: tenant.id, userId: user.id, parentId: parent.id, name, dateOfBirth: new Date(dob) } as any)
+      .values({ tenantId: tenant.id, userId: user.id, parentId: parent.id, name, dateOfBirth: dob } as any)
       .returning();
     await db.insert(s.learnerParents).values({ tenantId: tenant.id, learnerId: row.id, userId: parent.id, isPrimary: true, source: "primary_parent", status: "ACTIVE", acceptedAt: new Date() } as any);
     await db.insert(s.learnerTeachers).values({ tenantId: tenant.id, learnerId: row.id, teacherEmail: `${uniq("t")}@test.local`, teacherUserId: teacher.id, invitedBy: parent.id, status: "ACCEPTED" } as any);
     const jwt = await tokenFor({ sub: user.id, tenantId: tenant.id, role: "LEARNER", learnerId: row.id });
     return { id: row.id as string, userId: user.id, jwt };
   };
-  const learner = await mkLearner("Seventh Grader", "2013-02-10T00:00:00Z");
-  const sibling = await mkLearner("Sibling", "2012-05-01T00:00:00Z");
-  const young = await mkLearner("Young Learner", "2019-05-01T00:00:00Z");
+  const learner = await mkLearner("Seventh Grader", "2013-02-10");
+  const sibling = await mkLearner("Sibling", "2012-05-01");
+  const young = await mkLearner("Young Learner", "2019-05-01");
   const mkProject = async (learnerId: string, userId: string) => {
     const [p] = await db
       .insert(s.learnerProjects)

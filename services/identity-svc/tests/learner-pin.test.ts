@@ -65,7 +65,7 @@ test("learner PINs are hashed, learner-bound, and lock out after repeated failur
     method: "POST",
     url: "/api/users/learners",
     headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
-    payload: { name: "Learner A", pin: "1234" },
+    payload: { name: "Learner A", gradeLevel: "3", pin: "1234" },
   });
   assert.equal(createA.statusCode, 200, createA.body);
   const learnerA = createA.json().learner;
@@ -74,7 +74,7 @@ test("learner PINs are hashed, learner-bound, and lock out after repeated failur
     method: "POST",
     url: "/api/users/learners",
     headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
-    payload: { name: "Learner B", pin: "1234" },
+    payload: { name: "Learner B", gradeLevel: "3", pin: "1234" },
   });
   assert.equal(createB.statusCode, 200, createB.body);
   const learnerB = createB.json().learner;
@@ -136,7 +136,7 @@ test("internal learner-pin-login (kid-safe gate, learner-id only) — the web BF
     method: "POST",
     url: "/api/users/learners",
     headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
-    payload: { name: "Kid Gate", pin: "4321" },
+    payload: { name: "Kid Gate", gradeLevel: "3", pin: "4321" },
   });
   assert.equal(created.statusCode, 200, created.body);
   const learner = created.json().learner;
@@ -201,7 +201,7 @@ test("legacy scrypt PIN imports verbatim, verifies, then upgrades to argon2 on l
     method: "POST",
     url: "/api/users/learners",
     headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${token}` },
-    payload: { name: "Legacy Kid" },
+    payload: { name: "Legacy Kid", gradeLevel: "3" },
   });
   assert.equal(created.statusCode, 200, created.body);
   const learner = created.json().learner;

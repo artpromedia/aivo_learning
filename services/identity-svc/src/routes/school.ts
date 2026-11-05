@@ -58,6 +58,7 @@ import {
   inviteDeliverySnapshots,
 } from "../lib/staff-invite-operations.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
+import { placementForCreate, placementLocation, presentLearner } from "../lib/learner-grade.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
 import {
   loadReleaseTarget,
@@ -1254,7 +1255,8 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         return reply.status(404).send({ error: "Learner not found in your school", code: "learner_not_found" });
       }
 
-      return { school, learner };
+      // School staff get the age band and placement fields, never the date of birth.
+      return { school, learner: presentLearner(learner, { includeDateOfBirth: false }) };
     },
   );
 
@@ -1282,6 +1284,14 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       if (!displayName) {
         return reply.status(400).send({ error: "name is required" });
       }
+      // Same grade-placement rules as the parent create (typed 400s, never a
+      // 500 from `new Date(...)`); a school may add a learner with neither a
+      // grade nor a date of birth (the guardian is asked later).
+      const loc = placementLocation(body as Record<string, unknown>);
+      if (!loc.ok) return reply.status(loc.refusal.status).send(loc.refusal.body);
+      const placement = placementForCreate(body, loc.location, { gradeOptional: true });
+      if (!placement.ok) return reply.status(placement.refusal.status).send(placement.refusal.body);
+      const placed = placement.columns;
 
       const [placeholderParent] = await db
         .insert(users)
@@ -1313,8 +1323,12 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             parentId: placeholderParent.id,
             schoolId: school.id,
             name: displayName,
-            dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : undefined,
-            gradeLevel: body.gradeLevel,
+            dateOfBirth: placed.dateOfBirth ?? undefined,
+            gradeLevel: placed.gradeLevel ?? undefined,
+            gradeSource: placed.gradeSource,
+            gradeSchoolYear: placed.gradeSchoolYear,
+            gradeRuleVersion: placed.gradeRuleVersion,
+            gradeNeedsConfirmation: placed.gradeNeedsConfirmation,
             functioningLevel: body.functioningLevel,
             communicationMode: body.communicationMode,
             diagnoses: body.diagnoses || [],
@@ -1323,11 +1337,14 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             region: body.region,
             // Enrolled-grade keys so lesson generation has a real grade
             // target from day one (baseline later refines delivery_level).
-            curriculumAlignment: alignmentWithEnrolledGrade(null, body.gradeLevel),
+            curriculumAlignment: alignmentWithEnrolledGrade(null, placed.gradeLevel),
           } as any)
           .returning();
       } catch (err) {
-        logger.warn("school learner extended insert failed", { err: String(err) });
+        // The error's message can carry the query parameters (a date of
+        // birth among them): log its class and code only.
+        const e = err as { name?: string; code?: string; cause?: { code?: string } };
+        logger.warn("school learner extended insert failed", { err: e?.name, code: e?.code ?? e?.cause?.code });
         [learner] = await db
           .insert(learners)
           .values({
@@ -1370,7 +1387,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       }
 
       return reply.status(201).send({
-        learner,
+        learner: presentLearner(learner, { includeDateOfBirth: false }),
         user: { id: learnerUser.id, name: learnerUser.name, role: learnerUser.role },
         placeholderParent: { id: placeholderParent.id, name: placeholderParent.name },
       });

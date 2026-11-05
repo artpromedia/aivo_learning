@@ -123,6 +123,39 @@ export function fail(code: string, message: string, status = 400) {
 }
 
 /**
+ * A typed error that tells the client what to do next, not just what went
+ * wrong. `retryable` is always present: `true` means the outcome is unknown or
+ * transient (retry the SAME operation, with the same idempotency key);
+ * `false` means the server refused for certain (nothing was written; fix the
+ * input or take `action` first). `detail` narrows the code (for example
+ * INVALID_DATE_OF_BIRTH / `in_future`); `action` names the step that clears
+ * it (for example `record_consent`). See
+ * docs/onboarding/dob-grade-wire-contract.md.
+ */
+export function failTyped(
+  code: string,
+  message: string,
+  status: number,
+  opts: { retryable: boolean; detail?: string; action?: string; extra?: Record<string, unknown> },
+) {
+  return NextResponse.json(
+    {
+      status: "error",
+      error: {
+        code,
+        message,
+        ...(opts.detail ? { detail: opts.detail } : {}),
+        retryable: opts.retryable,
+        ...(opts.action ? { action: opts.action } : {}),
+        ...(opts.extra ?? {}),
+        ref: `AIVO-${status}-${code}`,
+      },
+    },
+    { status },
+  );
+}
+
+/**
  * 401 if unauthenticated, 403 if the actor lacks the permission, 429 if over the per-actor rate
  * budget, else returns the actor. Deny-by-default: every enterprise route calls this first.
  */

@@ -5,40 +5,43 @@
  * whole band onto one representative grade (K–2 → "Grade 1"), so a
  * kindergartner or second-grader enrolled as a first-grader.
  *
+ * The vocabulary and the band rule are @aivo/grade-placement's, the same
+ * package identity-svc runs, so the web picker, the BFF and the canonical
+ * store share one definition.
+ *
  * The band codes stay accepted ONLY as a legacy input from older mobile
- * builds; the web picker never sends them. "Not sure" narrows the grid to a
- * band but still requires an exact grade before continuing.
+ * builds; the web picker never sends them. A band is never rounded to a
+ * middle grade: it keeps its LOWEST grade, recorded as `legacy_band`, and the
+ * parent is asked once to confirm (the date of birth, when given, chooses
+ * the grade instead). "Not sure" narrows the grid to a band but still
+ * requires an exact grade before continuing.
  */
-export const EXACT_GRADES = ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as const;
-export type ExactGrade = (typeof EXACT_GRADES)[number];
+import {
+  EXACT_GRADES as PLACEMENT_EXACT_GRADES,
+  GRADES_IN_LEGACY_BAND,
+  LEGACY_BAND_CODES,
+  classifyGradeInput,
+  isExactGrade as isPlacementExactGrade,
+  toStoredGradeLevel,
+  type ExactGrade as PlacementExactGrade,
+  type LegacyBandCode,
+} from "@aivo/grade-placement";
 
-export const GRADE_BANDS = ["preK", "k2", "g35", "g68", "g912"] as const;
-export type GradeBandCode = (typeof GRADE_BANDS)[number];
+export const EXACT_GRADES = PLACEMENT_EXACT_GRADES;
+export type ExactGrade = PlacementExactGrade;
 
-export const GRADES_IN_BAND: Record<GradeBandCode, readonly ExactGrade[]> = {
-  preK: ["PreK"],
-  k2: ["K", "1", "2"],
-  g35: ["3", "4", "5"],
-  g68: ["6", "7", "8"],
-  g912: ["9", "10", "11", "12"],
-};
+export const GRADE_BANDS = LEGACY_BAND_CODES;
+export type GradeBandCode = LegacyBandCode;
 
-/** Legacy band → representative grade (older mobile clients only). */
-const LEGACY_BAND_GRADE: Record<GradeBandCode, string> = {
-  preK: "PreK",
-  k2: "Grade 1",
-  g35: "Grade 4",
-  g68: "Grade 7",
-  g912: "Grade 10",
-};
+export const GRADES_IN_BAND: Record<GradeBandCode, readonly ExactGrade[]> = GRADES_IN_LEGACY_BAND;
 
 export function isExactGrade(value: unknown): value is ExactGrade {
-  return typeof value === "string" && (EXACT_GRADES as readonly string[]).includes(value);
+  return isPlacementExactGrade(value);
 }
 
 /** Stored/forwarded spelling of an exact grade ("PreK", "K", "Grade 6"). */
 export function enrolledGradeLevel(grade: ExactGrade): string {
-  return grade === "PreK" || grade === "K" ? grade : `Grade ${grade}`;
+  return toStoredGradeLevel(grade);
 }
 
 export type ResolvedGrade =
@@ -47,12 +50,18 @@ export type ResolvedGrade =
   | { kind: "missing" }
   | { kind: "invalid" };
 
-/** Resolves the onboarding body's `grade` without ever rounding an exact grade. */
+/**
+ * Resolves a picker `grade` without ever rounding an exact grade. Only the
+ * picker vocabulary is accepted here (`PreK`, `K`, `1`…`12`, or a legacy
+ * band); the BFF create route validates through resolveGradeForCreate, which
+ * additionally accepts the stored spelling and the date of birth.
+ */
 export function resolveEnrolledGrade(input: unknown): ResolvedGrade {
   if (input === undefined || input === null || input === "") return { kind: "missing" };
   if (isExactGrade(input)) return { kind: "exact", gradeLevel: enrolledGradeLevel(input) };
-  if (typeof input === "string" && (GRADE_BANDS as readonly string[]).includes(input)) {
-    return { kind: "legacy_band", gradeLevel: LEGACY_BAND_GRADE[input as GradeBandCode] };
+  const classified = classifyGradeInput(input);
+  if (classified.kind === "legacy_band") {
+    return { kind: "legacy_band", gradeLevel: enrolledGradeLevel(GRADES_IN_LEGACY_BAND[classified.band][0]) };
   }
   return { kind: "invalid" };
 }

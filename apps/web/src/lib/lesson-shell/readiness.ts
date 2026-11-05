@@ -149,6 +149,15 @@ export type LessonReadiness =
   /** No assessment yet — routes to the baseline runner, never to a fake
    *  default profile. */
   | { kind: "not_assessed" }
+  /** Onboarding decision 5: the lesson SERVES (like "ready") at the
+   *  enrolled grade's entry level, because the assessment bank cannot
+   *  measure that grade yet; placement is retried once it can. Surfaces
+   *  must not claim a measured level or personalization from it. */
+  | {
+      kind: "placement_deferred";
+      profileState: AgentProfileState | null;
+      deferral: NonNullable<PrepareLessonResponse["placementDeferral"]> | null;
+    }
   /** Curriculum context missing: general practice continues honestly. */
   | { kind: "curriculum_missing" }
   /** Designed state with NO lesson-entry producer today (see module doc). */
@@ -172,10 +181,15 @@ export function deriveLessonReadiness(
   input: {
     status: PrepareLessonResponse["status"];
     resume?: ResumeProgress | null;
+    placementDeferral?: PrepareLessonResponse["placementDeferral"];
   },
   agentProfileState: AgentProfileState | null,
 ): LessonReadiness {
   switch (input.status) {
+    case "placement_deferred":
+      // A served lesson whose level was NOT measured: its own kind, so no
+      // surface can read it as "ready at your level".
+      return { kind: "placement_deferred", profileState: agentProfileState, deferral: input.placementDeferral ?? null };
     case "ready":
       if (agentProfileState && agentProfileState !== "usable") {
         return { kind: "safe_practice", reason: NON_USABLE_REASON[agentProfileState] };

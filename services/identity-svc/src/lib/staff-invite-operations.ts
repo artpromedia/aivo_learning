@@ -35,6 +35,9 @@ import { internalServiceHeaders, internalServiceToken } from "@aivo/security";
 /** Round 2 / R guardian notice event (declared here, not imported from
  *  ./learner-release.ts, to keep this module free of an import cycle). */
 const LEARNER_RELEASED_GUARDIAN_EVENT = "identity.learner.released.guardian_notice";
+/** New-school-year notice: a guardian's child moved up a grade (or reached
+ *  grade 12). Enqueued by scripts/school-year-rollover.ts; same comms route. */
+export const GRADE_ROLLOVER_GUARDIAN_EVENT = "identity.learner.grade_rollover.guardian_notice";
 
 /** Outbox source_service for every row identity-svc enqueues and drains. */
 export const IDENTITY_SOURCE = "identity-svc";
@@ -235,7 +238,8 @@ export function createIdentityOutboxDeliver(options: {
       return { ok: true };
     }
     switch (row.eventType) {
-      case LEARNER_RELEASED_GUARDIAN_EVENT: {
+      case LEARNER_RELEASED_GUARDIAN_EVENT:
+      case GRADE_ROLLOVER_GUARDIAN_EVENT: {
         // comms-svc writes the guardian's in-app notification (+ push)
         // idempotently on payload.eventKey, so at-least-once delivery never
         // stacks duplicates.

@@ -1,5 +1,24 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0382_learner_dob_grade_placement": [
+    {
+      "table": "grade_rollovers"
+    },
+    {
+      "table": "user_onboarding_confirmations"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "grade_source",
+        "grade_school_year",
+        "grade_rule_version",
+        "grade_needs_confirmation"
+      ],
+      "where": "grade_source IS NOT NULL OR grade_school_year IS NOT NULL OR grade_rule_version IS NOT NULL OR grade_needs_confirmation IS NOT NULL"
+    }
+  ],
   "0381_whole_learner_share_requests": [
     {
       "table": "whole_learner_share_requests"

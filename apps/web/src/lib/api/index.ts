@@ -519,6 +519,13 @@ export const createLearner = (input: {
   /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
   zipCode?: string;
   country?: string;
+  /**
+   * `YYYY-MM-DD`. With no grade, the server chooses the grade from it
+   * (docs/onboarding/dob-grade-wire-contract.md); grade or date is required.
+   */
+  dateOfBirth?: string;
+  /** in_school | homeschool | hybrid | not_in_school | unknown */
+  schoolingMode?: string;
   /** Operation reference for THIS save (see mintOperationKey); minted per call when absent. */
   idempotencyKey?: string;
 }) => {
@@ -529,6 +536,63 @@ export const createLearner = (input: {
     body: JSON.stringify(body),
   });
 };
+
+/** The grade a date of birth selects (POST /api/parent/learners/grade-suggestion); no side effects. */
+export interface LearnerGradeSuggestion {
+  suggestedGrade: string;
+  alternatives: string[];
+  confidence: "cutoff_rule" | "near_cutoff" | "default_rule";
+  reason?: "too_young" | "past_grade_12";
+  ageYears: number;
+  ageBand: "prek2" | "g35" | "g68" | "g912";
+  schoolYear: string;
+  ruleVersion: string;
+  cutoff: { jurisdiction: string; date: string; source: string | null; reviewBy: string | null; districtMayVary: boolean };
+}
+export const suggestLearnerGrade = (input: { dateOfBirth: string; zipCode?: string; country?: string }) =>
+  call<LearnerGradeSuggestion>("/api/parent/learners/grade-suggestion", { method: "POST", body: JSON.stringify(input) });
+
+/** What the parent already gave during onboarding (GET /api/parent/onboarding-context); never a date of birth. */
+export interface ParentOnboardingContext {
+  zip: string | null;
+  country: string | null;
+  jurisdiction: string | null;
+  schoolingMode: string | null;
+  district: { districtId: string | null; districtName: string | null; schoolId: string | null; externalSchool: Record<string, unknown> | null } | null;
+  learners: Array<{
+    id: ID;
+    firstName: string;
+    grade: string | null;
+    gradeLevel: string;
+    gradeSource: string | null;
+    needsGradeConfirmation: boolean;
+    needsDateOfBirth: boolean;
+    schoolingMode: string | null;
+    zip: string | null;
+    country: string | null;
+    jurisdiction: string | null;
+    district: ParentOnboardingContext["district"];
+    affiliation: "ok" | "unavailable" | "unconfigured";
+    communicationMode: string | null;
+    responseMethod: string | null;
+    deviceInteraction: string | null;
+  }>;
+}
+export const getParentOnboardingContext = () => call<ParentOnboardingContext>("/api/parent/onboarding-context");
+
+/** The welcome screen's confirmations: each kind is its own versioned record. */
+export interface OnboardingConfirmation {
+  kind: "terms" | "guardian_attestation";
+  documentVersion: string;
+  acceptedAt: string | null;
+}
+export const recordOnboardingConfirmations = (confirmations: Array<Pick<OnboardingConfirmation, "kind" | "documentVersion">>) =>
+  call<{ confirmations: OnboardingConfirmation[] }>("/api/parent/onboarding/confirmations", {
+    method: "POST",
+    body: JSON.stringify({ confirmations }),
+  });
+export const getOnboardingConfirmations = () =>
+  call<{ confirmations: OnboardingConfirmation[] }>("/api/parent/onboarding/confirmations");
 /** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
 export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(
