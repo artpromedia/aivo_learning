@@ -128,12 +128,14 @@
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-3-4 ~ u.reading.ccss.ri-5-4 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-6-10 ~ u.reading.ccss.ri-7-10 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-2-9 ~ u.reading.ccss.ri-3-9 (0.863)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.ri-9-10-10 ~ u.reading.ccss-ela.ri-11-12-10 (0.935)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-3-4 ~ u.reading.ccss.ri-4-4 (0.939)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-4-4 ~ u.reading.ccss.ri-5-4 (0.939)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-4-9 ~ u.reading.ccss.ri-5-9 (0.89)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.ri-6-1 ~ u.reading.ccss.ri-7-1 (0.87)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rl-3-10 ~ u.reading.ccss.rl-5-10 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rl-2-10 ~ u.reading.ccss.rl-4-10 (0.95)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.rl-9-10-10 ~ u.reading.ccss-ela.rl-11-12-10 (0.936)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rl-6-1 ~ u.reading.ccss.rl-7-1 (0.857)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rf-k-2 ~ u.reading.ccss.rf-1-2 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-1-4 ~ u.reading.ccss.l-2-4 (1)",
@@ -156,6 +158,13 @@
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-6-4d ~ u.reading.ccss.l-8-4d (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-4-5 ~ u.reading.ccss.l-8-5 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-6-6 ~ u.reading.ccss.l-8-6 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-4 ~ u.reading.ccss-ela.l-11-12-4 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-4a ~ u.reading.ccss-ela.l-11-12-4a (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-4b ~ u.reading.ccss-ela.l-11-12-4b (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-4d ~ u.reading.ccss-ela.l-11-12-4d (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-5 ~ u.reading.ccss-ela.l-11-12-5 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-5b ~ u.reading.ccss-ela.l-11-12-5b (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-6 ~ u.reading.ccss-ela.l-11-12-6 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-1-4 ~ u.reading.ccss.l-3-4 (0.913)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-1-4 ~ u.reading.ccss.l-4-4 (0.913)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-1-4 ~ u.reading.ccss.l-5-4 (0.913)",
@@ -164,6 +173,7 @@
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-2-4 ~ u.reading.ccss.l-5-4 (0.913)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-6-4 ~ u.reading.ccss.l-8-4 (0.967)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.l-7-4 ~ u.reading.ccss.l-8-4 (0.967)",
+    "cross-grade near-duplicate descriptors (SME review): u.reading.ccss-ela.l-9-10-4c ~ u.reading.ccss-ela.l-11-12-4c (0.879)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rf-1-4 ~ u.reading.ccss.rf-2-4 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rf-1-4a ~ u.reading.ccss.rf-2-4a (1)",
     "cross-grade near-duplicate descriptors (SME review): u.reading.ccss.rf-1-4b ~ u.reading.ccss.rf-2-4b (1)",
@@ -212,6 +222,10 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.l-k-2 ~ u.writing.ccss.l-8-2 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.l-6-2b ~ u.writing.ccss.l-8-2c (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.l-2-3 ~ u.writing.ccss.l-8-3 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.l-9-10-1 ~ u.writing.ccss-ela.l-11-12-1 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.l-9-10-2 ~ u.writing.ccss-ela.l-11-12-2 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.l-9-10-2c ~ u.writing.ccss-ela.l-11-12-2b (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.l-9-10-3 ~ u.writing.ccss-ela.l-11-12-3 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-2 ~ u.writing.ccss.w-4-2 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-2 ~ u.writing.ccss.w-5-2 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-2b ~ u.writing.ccss.w-5-2b (1)",
@@ -226,11 +240,15 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-2d ~ u.writing.ccss.w-8-2d (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-2e ~ u.writing.ccss.w-8-2e (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-2f ~ u.writing.ccss.w-8-2f (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-2 ~ u.writing.ccss-ela.w-11-12-2 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-2e ~ u.writing.ccss-ela.w-11-12-2e (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-2f ~ u.writing.ccss-ela.w-11-12-2f (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-2b ~ u.writing.ccss.w-8-2b (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-2b ~ u.writing.ccss.w-8-2b (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-2f ~ u.writing.ccss.w-7-2f (0.853)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-2f ~ u.writing.ccss.w-8-2f (0.853)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-2c ~ u.writing.ccss.w-8-2c (0.915)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-2c ~ u.writing.ccss-ela.w-11-12-2c (0.922)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-3 ~ u.writing.ccss.w-4-3 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-3 ~ u.writing.ccss.w-5-3 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-3a ~ u.writing.ccss.w-5-3a (1)",
@@ -244,6 +262,10 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-3a ~ u.writing.ccss.w-8-3a (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-3d ~ u.writing.ccss.w-8-3d (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-3e ~ u.writing.ccss.w-8-3e (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-3 ~ u.writing.ccss-ela.w-11-12-3 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-3b ~ u.writing.ccss-ela.w-11-12-3b (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-3d ~ u.writing.ccss-ela.w-11-12-3d (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-3e ~ u.writing.ccss-ela.w-11-12-3e (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-3b ~ u.writing.ccss.w-8-3b (0.89)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-3b ~ u.writing.ccss.w-8-3b (0.89)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-3c ~ u.writing.ccss.w-5-3c (0.897)",
@@ -253,6 +275,7 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-5-3e ~ u.writing.ccss.w-8-3e (0.856)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-3e ~ u.writing.ccss.w-7-3e (0.856)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-3e ~ u.writing.ccss.w-8-3e (0.856)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-3a ~ u.writing.ccss-ela.w-11-12-3a (0.892)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-1 ~ u.writing.ccss.w-5-1 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-1d ~ u.writing.ccss.w-5-1d (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-1 ~ u.writing.ccss.w-7-1 (1)",
@@ -261,9 +284,13 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-1b ~ u.writing.ccss.w-8-1b (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-1d ~ u.writing.ccss.w-8-1d (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-1e ~ u.writing.ccss.w-8-1e (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-1 ~ u.writing.ccss-ela.w-11-12-1 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-1d ~ u.writing.ccss-ela.w-11-12-1d (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-1e ~ u.writing.ccss-ela.w-11-12-1e (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-1 ~ u.writing.ccss.w-4-1 (0.867)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-1 ~ u.writing.ccss.w-5-1 (0.867)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-1c ~ u.writing.ccss.w-8-1c (0.908)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-1c ~ u.writing.ccss-ela.w-11-12-1c (0.882)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-k-8 ~ u.writing.ccss.w-1-8 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-9 ~ u.writing.ccss.w-5-9 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-9a ~ u.writing.ccss.w-5-9a (1)",
@@ -277,6 +304,10 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-9 ~ u.writing.ccss.w-8-9 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-9a ~ u.writing.ccss.w-8-9a (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-9b ~ u.writing.ccss.w-8-9b (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-7 ~ u.writing.ccss-ela.w-11-12-7 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-9 ~ u.writing.ccss-ela.w-11-12-9 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-9a ~ u.writing.ccss-ela.w-11-12-9a (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-9b ~ u.writing.ccss-ela.w-11-12-9b (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-1-6 ~ u.writing.ccss.w-2-6 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-10 ~ u.writing.ccss.w-4-10 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-5 ~ u.writing.ccss.w-4-5 (1)",
@@ -288,15 +319,25 @@
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-3-10 ~ u.writing.ccss.w-8-10 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-6-4 ~ u.writing.ccss.w-8-4 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-7-5 ~ u.writing.ccss.w-8-5 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-10 ~ u.writing.ccss-ela.w-11-12-10 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-4 ~ u.writing.ccss-ela.w-11-12-4 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.writing.ccss-ela.w-9-10-5 ~ u.writing.ccss-ela.w-11-12-5 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-4 ~ u.writing.ccss.w-6-4 (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-4 ~ u.writing.ccss.w-7-4 (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-4-4 ~ u.writing.ccss.w-8-4 (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-5-4 ~ u.writing.ccss.w-6-4 (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-5-4 ~ u.writing.ccss.w-7-4 (0.881)",
     "cross-grade near-duplicate descriptors (SME review): u.writing.ccss.w-5-4 ~ u.writing.ccss.w-8-4 (0.881)",
+    "cross-grade near-duplicate descriptors (SME review): u.social-studies.c3.d2-geo-2-3-5 ~ u.social-studies.c3.d2-geo-2-6-8 (0.908)",
+    "cross-grade near-duplicate descriptors (SME review): u.social-studies.c3.d1-2-6-8 ~ u.social-studies.c3.d1-3-6-8 (0.861)",
+    "cross-grade near-duplicate descriptors (SME review): u.social-studies.c3.d1-2-6-8 ~ u.social-studies.c3.d1-2-9-12 (0.962)",
+    "cross-grade near-duplicate descriptors (SME review): u.social-studies.c3.d1-3-6-8 ~ u.social-studies.c3.d1-3-9-12 (0.962)",
+    "cross-grade near-duplicate descriptors (SME review): u.social-studies.c3.d1-2-9-12 ~ u.social-studies.c3.d1-3-9-12 (0.866)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-2-6 ~ u.speech.ccss.sl-3-6 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-6-6 ~ u.speech.ccss.sl-7-6 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-6-6 ~ u.speech.ccss.sl-8-6 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.speech.ccss-ela.sl-9-10-5 ~ u.speech.ccss-ela.sl-11-12-5 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.speech.ccss-ela.sl-9-10-6 ~ u.speech.ccss-ela.sl-11-12-6 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-1-1 ~ u.speech.ccss.sl-2-1 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-2-1a ~ u.speech.ccss.sl-3-1b (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-3-1 ~ u.speech.ccss.sl-4-1 (1)",
@@ -307,6 +348,8 @@
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-6-1 ~ u.speech.ccss.sl-7-1 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-6-1 ~ u.speech.ccss.sl-8-1 (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-7-1a ~ u.speech.ccss.sl-8-1a (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.speech.ccss-ela.sl-9-10-1 ~ u.speech.ccss-ela.sl-11-12-1 (1)",
+    "cross-grade near-duplicate descriptors (SME review): u.speech.ccss-ela.sl-9-10-1a ~ u.speech.ccss-ela.sl-11-12-1a (1)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-3-1 ~ u.speech.ccss.sl-6-1 (0.85)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-3-1 ~ u.speech.ccss.sl-7-1 (0.85)",
     "cross-grade near-duplicate descriptors (SME review): u.speech.ccss.sl-3-1 ~ u.speech.ccss.sl-8-1 (0.85)",
@@ -1316,6 +1359,582 @@
       "pass": true
     },
     "u.math.ccss.8-ns-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-b-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-b-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-c-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-c-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-d-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-apr-d-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-ced-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-ced-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-ced-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-ced-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-b-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-b-4a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-b-4b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-c-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-c-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-c-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-d-10": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-d-11": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-rei-d-12": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-a-1a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-a-1b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-b-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-b-3a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-b-3b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-b-3c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsa-sse-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-a-1a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-a-1b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-a-1c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-4a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-4b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-4c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-4d": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-bf-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-7a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-7b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-7c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-7d": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-7e": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-8a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-8b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-if-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-1a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-1b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-1c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-le-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-b-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsf-tf-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-c-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-c-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-c-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-c-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-c-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-a-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-b-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-b-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-c-10": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-c-11": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-d-12": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-co-d-13": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gmd-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gmd-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gmd-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gmd-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-gpe-b-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-mg-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-mg-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-mg-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-a-1a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-a-1b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-c-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-c-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-d-10": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-d-11": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsg-srt-d-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-c-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-cn-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-q-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-q-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-q-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-rn-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-rn-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-rn-b-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-4a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-4b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-4c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-5a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-b-5b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-10": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-11": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-12": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hsn-vm-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-a-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-b-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-b-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-cp-b-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-ic-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-ic-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-ic-b-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-ic-b-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-ic-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-ic-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-b-6a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-b-6b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-b-6c": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-c-7": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-c-8": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-id-c-9": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-a-1": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-a-2": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-a-3": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-a-4": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-b-5": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-b-5a": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-b-5b": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-b-6": {
+      "pass": true
+    },
+    "u.math.ccss-m.hss-md-b-7": {
       "pass": true
     },
     "u.math.aivo.ap-statistics.11.compare-with-boxplots": {
@@ -2413,6 +3032,174 @@
     "u.reading.ccss.l-8-6": {
       "pass": true
     },
+    "u.reading.ccss-ela.ri-9-10-8": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-9": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-1": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-10": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-2": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-3": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-4": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-5": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-6": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-9-10-7": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-1": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-10": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-2": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-3": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-4": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-5": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-6": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-7": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-9-10-9": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-4": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-4a": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-4b": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-4c": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-4d": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-5": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-5a": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-5b": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-9-10-6": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-8": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-9": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-1": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-10": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-2": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-3": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-4": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-5": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-6": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.ri-11-12-7": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-1": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-10": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-2": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-3": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-4": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-5": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-6": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-7": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.rl-11-12-9": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-4": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-4a": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-4b": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-4c": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-4d": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-5": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-5a": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-5b": {
+      "pass": true
+    },
+    "u.reading.ccss-ela.l-11-12-6": {
+      "pass": true
+    },
     "u.writing.aivo.handwriting-transcription.prek.imitate-basic-strokes": {
       "pass": true
     },
@@ -3418,6 +4205,225 @@
     "u.writing.ccss.l-8-3a": {
       "pass": true
     },
+    "u.writing.ccss-ela.w-9-10-2": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-2a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-2b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-2c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-2d": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-2e": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-2f": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-3": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-3a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-3b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-3c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-3d": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-3e": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-1": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-1a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-1b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-1c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-1d": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-1e": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-7": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-8": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-9": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-9a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-9b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-10": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-4": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-5": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-9-10-6": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-1": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-1a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-1b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-2": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-2a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-2b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-2c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-3": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-9-10-3a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2d": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2e": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-2f": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-3": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-3a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-3b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-3c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-3d": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-3e": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-1": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-1a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-1b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-1c": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-1d": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-1e": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-7": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-8": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-9": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-9a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-9b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-10": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-4": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-5": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.w-11-12-6": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-1": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-1a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-1b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-2": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-2a": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-2b": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-3": {
+      "pass": true
+    },
+    "u.writing.ccss-ela.l-11-12-3a": {
+      "pass": true
+    },
     "u.science.aivo.earth-space-science.prek.explore-earth-materials": {
       "pass": true
     },
@@ -3457,6 +4463,45 @@
     "u.science.aivo.science-practices.prek.show-what-happened": {
       "pass": true
     },
+    "u.science.ngss.k-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.k-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.k-ess3-1": {
+      "pass": true
+    },
+    "u.science.ngss.k-ess3-2": {
+      "pass": true
+    },
+    "u.science.ngss.k-ess3-3": {
+      "pass": true
+    },
+    "u.science.ngss.k-2-ets1-1": {
+      "pass": true
+    },
+    "u.science.ngss.k-2-ets1-2": {
+      "pass": true
+    },
+    "u.science.ngss.k-2-ets1-3": {
+      "pass": true
+    },
+    "u.science.ngss.k-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.k-ps2-1": {
+      "pass": true
+    },
+    "u.science.ngss.k-ps2-2": {
+      "pass": true
+    },
+    "u.science.ngss.k-ps3-1": {
+      "pass": true
+    },
+    "u.science.ngss.k-ps3-2": {
+      "pass": true
+    },
     "u.science.aivo.science-practices.k.ask-with-question-card": {
       "pass": true
     },
@@ -3467,6 +4512,33 @@
       "pass": true
     },
     "u.science.aivo.science-practices.k.record-two-features": {
+      "pass": true
+    },
+    "u.science.ngss.1-ess1-1": {
+      "pass": true
+    },
+    "u.science.ngss.1-ess1-2": {
+      "pass": true
+    },
+    "u.science.ngss.1-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.1-ls1-2": {
+      "pass": true
+    },
+    "u.science.ngss.1-ls3-1": {
+      "pass": true
+    },
+    "u.science.ngss.1-ps4-1": {
+      "pass": true
+    },
+    "u.science.ngss.1-ps4-2": {
+      "pass": true
+    },
+    "u.science.ngss.1-ps4-3": {
+      "pass": true
+    },
+    "u.science.ngss.1-ps4-4": {
       "pass": true
     },
     "u.science.aivo.science-practices.1.chart-change-over-time": {
@@ -3481,6 +4553,39 @@
     "u.science.aivo.science-practices.1.sort-testable-questions": {
       "pass": true
     },
+    "u.science.ngss.2-ess1-1": {
+      "pass": true
+    },
+    "u.science.ngss.2-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.2-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.2-ess2-3": {
+      "pass": true
+    },
+    "u.science.ngss.2-ls2-1": {
+      "pass": true
+    },
+    "u.science.ngss.2-ls2-2": {
+      "pass": true
+    },
+    "u.science.ngss.2-ls4-1": {
+      "pass": true
+    },
+    "u.science.ngss.2-ps1-1": {
+      "pass": true
+    },
+    "u.science.ngss.2-ps1-2": {
+      "pass": true
+    },
+    "u.science.ngss.2-ps1-3": {
+      "pass": true
+    },
+    "u.science.ngss.2-ps1-4": {
+      "pass": true
+    },
     "u.science.aivo.science-practices.2.claim-with-one-support": {
       "pass": true
     },
@@ -3491,6 +4596,60 @@
       "pass": true
     },
     "u.science.aivo.science-practices.2.measure-in-centimeters": {
+      "pass": true
+    },
+    "u.science.ngss.3-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.3-ess3-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-5-ets1-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-5-ets1-2": {
+      "pass": true
+    },
+    "u.science.ngss.3-5-ets1-3": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls2-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls3-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls3-2": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls4-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls4-2": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls4-3": {
+      "pass": true
+    },
+    "u.science.ngss.3-ls4-4": {
+      "pass": true
+    },
+    "u.science.ngss.3-ps2-1": {
+      "pass": true
+    },
+    "u.science.ngss.3-ps2-2": {
+      "pass": true
+    },
+    "u.science.ngss.3-ps2-3": {
+      "pass": true
+    },
+    "u.science.ngss.3-ps2-4": {
       "pass": true
     },
     "u.science.aivo.science-practices.3.claim-because-evidence": {
@@ -3505,6 +4664,48 @@
     "u.science.aivo.science-practices.3.predict-with-model": {
       "pass": true
     },
+    "u.science.ngss.4-ess1-1": {
+      "pass": true
+    },
+    "u.science.ngss.4-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.4-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.4-ess3-1": {
+      "pass": true
+    },
+    "u.science.ngss.4-ess3-2": {
+      "pass": true
+    },
+    "u.science.ngss.4-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.4-ls1-2": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps3-1": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps3-2": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps3-3": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps3-4": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps4-1": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps4-2": {
+      "pass": true
+    },
+    "u.science.ngss.4-ps4-3": {
+      "pass": true
+    },
     "u.science.aivo.science-practices.4.choose-tools-and-units": {
       "pass": true
     },
@@ -3517,6 +4718,45 @@
     "u.science.aivo.science-practices.4.weigh-a-classmates-claim": {
       "pass": true
     },
+    "u.science.ngss.5-ess1-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ess1-2": {
+      "pass": true
+    },
+    "u.science.ngss.5-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.5-ess3-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ls2-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ps1-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ps1-2": {
+      "pass": true
+    },
+    "u.science.ngss.5-ps1-3": {
+      "pass": true
+    },
+    "u.science.ngss.5-ps1-4": {
+      "pass": true
+    },
+    "u.science.ngss.5-ps2-1": {
+      "pass": true
+    },
+    "u.science.ngss.5-ps3-1": {
+      "pass": true
+    },
     "u.science.aivo.science-practices.5.average-repeated-trials": {
       "pass": true
     },
@@ -3527,6 +4767,183 @@
       "pass": true
     },
     "u.science.aivo.science-practices.5.name-the-variables": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess1-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess1-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess1-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess1-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess2-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess2-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess2-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess2-6": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess3-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess3-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess3-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess3-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ess3-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ets1-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ets1-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ets1-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ets1-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-6": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-7": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls1-8": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls2-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls2-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls2-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls2-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls2-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls3-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls3-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls4-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls4-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls4-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls4-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls4-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ls4-6": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps1-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps1-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps1-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps1-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps1-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps1-6": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps2-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps2-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps2-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps2-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps2-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps3-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps3-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps3-3": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps3-4": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps3-5": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps4-1": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps4-2": {
+      "pass": true
+    },
+    "u.science.ngss.ms-ps4-3": {
       "pass": true
     },
     "u.science.aivo.science-practices.6.compute-from-data": {
@@ -3563,6 +4980,219 @@
       "pass": true
     },
     "u.science.aivo.science-practices.8.read-relationships-from-graphs": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls1-7": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-7": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls2-8": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls3-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls3-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls3-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls4-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls4-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls4-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls4-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls4-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ls4-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-7": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps1-8": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess1-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess1-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess1-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess1-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess1-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess1-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess2-7": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ets1-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ets1-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ets1-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ets1-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess3-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess3-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess3-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess3-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess3-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ess3-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps2-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps2-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps2-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps2-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps2-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps2-6": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps3-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps3-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps3-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps3-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps3-5": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps4-1": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps4-2": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps4-3": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps4-4": {
+      "pass": true
+    },
+    "u.science.ngss.hs-ps4-5": {
       "pass": true
     },
     "u.social-studies.aivo.civics.prek.cleanup-matching-bins": {
@@ -3613,6 +5243,42 @@
     "u.social-studies.aivo.civics.k.token-class-vote": {
       "pass": true
     },
+    "u.social-studies.c3.d2-civ-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-10-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-11-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-12-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-14-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-3-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-5-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-6-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-7-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-8-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-9-k-2": {
+      "pass": true
+    },
     "u.social-studies.aivo.economics.k.count-tokens-to-buy": {
       "pass": true
     },
@@ -3620,6 +5286,45 @@
       "pass": true
     },
     "u.social-studies.aivo.economics.k.sort-needs-wants": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-10-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-12-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-13-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-14-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-15-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-3-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-4-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-5-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-6-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-7-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-9-k-2": {
       "pass": true
     },
     "u.social-studies.aivo.geography-in-social-studies.k.classroom-map-cards": {
@@ -3631,6 +5336,42 @@
     "u.social-studies.aivo.geography-in-social-studies.k.walk-the-route": {
       "pass": true
     },
+    "u.social-studies.c3.d2-geo-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-10-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-11-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-12-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-3-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-4-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-5-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-6-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-7-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-8-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-9-k-2": {
+      "pass": true
+    },
     "u.social-studies.aivo.history.k.celebration-match": {
       "pass": true
     },
@@ -3640,6 +5381,39 @@
     "u.social-studies.aivo.history.k.long-ago-today-objects": {
       "pass": true
     },
+    "u.social-studies.c3.d2-his-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-10-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-11-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-12-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-14-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-16-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-3-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-4-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-6-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-9-k-2": {
+      "pass": true
+    },
     "u.social-studies.aivo.inquiry-and-sources.k.look-and-tally": {
       "pass": true
     },
@@ -3647,6 +5421,51 @@
       "pass": true
     },
     "u.social-studies.aivo.inquiry-and-sources.k.question-card-pick": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-3-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-4-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-5-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-1-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-2-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-3-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-4-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-5-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-6-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-7-k-2": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-8-k-2": {
       "pass": true
     },
     "u.social-studies.aivo.personal-finance.k.spend-save-jars": {
@@ -3748,6 +5567,48 @@
     "u.social-studies.aivo.civics.3.three-branches-jobs": {
       "pass": true
     },
+    "u.social-studies.c3.d2-civ-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-10-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-11-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-12-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-13-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-14-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-5-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-6-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-7-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-8-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-9-3-5": {
+      "pass": true
+    },
     "u.social-studies.aivo.economics.3.price-up-or-down": {
       "pass": true
     },
@@ -3755,6 +5616,51 @@
       "pass": true
     },
     "u.social-studies.aivo.economics.3.why-people-trade": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-10-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-11-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-12-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-13-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-14-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-15-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-5-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-6-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-7-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-8-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-9-3-5": {
       "pass": true
     },
     "u.social-studies.aivo.geography-in-social-studies.3.continents-oceans-locate": {
@@ -3766,6 +5672,42 @@
     "u.social-studies.aivo.geography-in-social-studies.3.location-shapes-settlement": {
       "pass": true
     },
+    "u.social-studies.c3.d2-geo-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-10-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-11-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-12-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-5-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-6-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-7-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-8-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-9-3-5": {
+      "pass": true
+    },
     "u.social-studies.aivo.history.3.cause-effect-chain": {
       "pass": true
     },
@@ -3773,6 +5715,99 @@
       "pass": true
     },
     "u.social-studies.aivo.history.3.indigenous-nation-change": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-10-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-11-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-12-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-13-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-14-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-16-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-17-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-5-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-6-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-9-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-5-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-1-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-2-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-3-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-4-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-5-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-6-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-7-3-5": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-8-3-5": {
       "pass": true
     },
     "u.social-studies.aivo.personal-finance.3.bank-savings-grow": {
@@ -3880,6 +5915,48 @@
     "u.social-studies.aivo.civics.6.rule-of-law-sort": {
       "pass": true
     },
+    "u.social-studies.c3.d2-civ-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-10-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-11-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-12-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-13-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-14-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-5-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-6-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-7-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-8-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-9-6-8": {
+      "pass": true
+    },
     "u.social-studies.aivo.economics.6.economic-systems-sort": {
       "pass": true
     },
@@ -3889,10 +5966,91 @@
     "u.social-studies.aivo.economics.6.silk-road-exchange": {
       "pass": true
     },
+    "u.social-studies.c3.d2-eco-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-10-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-11-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-12-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-13-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-14-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-15-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-5-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-6-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-7-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-8-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-9-6-8": {
+      "pass": true
+    },
     "u.social-studies.aivo.geography-in-social-studies.6.flood-farming-civilizations": {
       "pass": true
     },
     "u.social-studies.aivo.geography-in-social-studies.6.trade-route-why-there": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-10-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-11-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-12-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-5-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-6-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-7-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-8-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-9-6-8": {
       "pass": true
     },
     "u.social-studies.aivo.history.6.law-codes-fairness": {
@@ -3902,6 +6060,102 @@
       "pass": true
     },
     "u.social-studies.aivo.history.6.surplus-to-cities": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-10-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-11-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-12-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-13-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-14-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-15-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-16-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-17-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-5-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-6-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-9-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-5-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-1-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-2-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-3-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-4-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-5-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-6-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-7-6-8": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-8-6-8": {
       "pass": true
     },
     "u.social-studies.aivo.personal-finance.6.checking-vs-savings": {
@@ -4006,6 +6260,48 @@
     "u.social-studies.aivo.civics.9.presidential-parliamentary": {
       "pass": true
     },
+    "u.social-studies.c3.d2-civ-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-10-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-11-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-12-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-13-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-14-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-5-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-6-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-7-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-8-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-civ-9-9-12": {
+      "pass": true
+    },
     "u.social-studies.aivo.economics.9.cost-benefit-decision": {
       "pass": true
     },
@@ -4015,10 +6311,91 @@
     "u.social-studies.aivo.economics.9.price-controls-effects": {
       "pass": true
     },
+    "u.social-studies.c3.d2-eco-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-10-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-11-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-12-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-13-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-14-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-15-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-5-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-6-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-7-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-8-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-eco-9-9-12": {
+      "pass": true
+    },
     "u.social-studies.aivo.geography-in-social-studies.9.border-change-maps": {
       "pass": true
     },
     "u.social-studies.aivo.geography-in-social-studies.9.resource-geopolitics-case": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-10-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-11-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-12-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-5-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-6-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-7-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-8-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-geo-9-9-12": {
       "pass": true
     },
     "u.social-studies.aivo.history.9.imperialism-two-views": {
@@ -4028,6 +6405,108 @@
       "pass": true
     },
     "u.social-studies.aivo.history.9.ww1-causes-ranked": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-10-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-11-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-12-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-13-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-14-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-15-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-16-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-17-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-5-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-6-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-7-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-8-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d2-his-9-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d1-5-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d3-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-1-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-2-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-3-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-4-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-5-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-6-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-7-9-12": {
+      "pass": true
+    },
+    "u.social-studies.c3.d4-8-9-12": {
       "pass": true
     },
     "u.social-studies.aivo.personal-finance.9.car-vs-transit": {
@@ -4831,6 +7310,366 @@
     "u.coding.aivo.impacts-of-computing.prek.take-device-turns": {
       "pass": true
     },
+    "u.coding.csta.1a-ap-08": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-09": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-10": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-11": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-12": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-13": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-14": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ap-15": {
+      "pass": true
+    },
+    "u.coding.csta.1a-cs-01": {
+      "pass": true
+    },
+    "u.coding.csta.1a-cs-02": {
+      "pass": true
+    },
+    "u.coding.csta.1a-cs-03": {
+      "pass": true
+    },
+    "u.coding.csta.1a-da-05": {
+      "pass": true
+    },
+    "u.coding.csta.1a-da-06": {
+      "pass": true
+    },
+    "u.coding.csta.1a-da-07": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ic-16": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ic-17": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ic-18": {
+      "pass": true
+    },
+    "u.coding.csta.1a-ni-04": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-08": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-09": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-10": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-11": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-12": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-13": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-14": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-15": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-16": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ap-17": {
+      "pass": true
+    },
+    "u.coding.csta.1b-cs-01": {
+      "pass": true
+    },
+    "u.coding.csta.1b-cs-02": {
+      "pass": true
+    },
+    "u.coding.csta.1b-cs-03": {
+      "pass": true
+    },
+    "u.coding.csta.1b-da-06": {
+      "pass": true
+    },
+    "u.coding.csta.1b-da-07": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ic-18": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ic-19": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ic-20": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ic-21": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ni-04": {
+      "pass": true
+    },
+    "u.coding.csta.1b-ni-05": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-10": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-11": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-12": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-13": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-14": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-15": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-16": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-17": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-18": {
+      "pass": true
+    },
+    "u.coding.csta.2-ap-19": {
+      "pass": true
+    },
+    "u.coding.csta.2-cs-01": {
+      "pass": true
+    },
+    "u.coding.csta.2-cs-02": {
+      "pass": true
+    },
+    "u.coding.csta.2-cs-03": {
+      "pass": true
+    },
+    "u.coding.csta.2-da-07": {
+      "pass": true
+    },
+    "u.coding.csta.2-da-08": {
+      "pass": true
+    },
+    "u.coding.csta.2-da-09": {
+      "pass": true
+    },
+    "u.coding.csta.2-ic-20": {
+      "pass": true
+    },
+    "u.coding.csta.2-ic-21": {
+      "pass": true
+    },
+    "u.coding.csta.2-ic-22": {
+      "pass": true
+    },
+    "u.coding.csta.2-ic-23": {
+      "pass": true
+    },
+    "u.coding.csta.2-ni-04": {
+      "pass": true
+    },
+    "u.coding.csta.2-ni-05": {
+      "pass": true
+    },
+    "u.coding.csta.2-ni-06": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-13": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-14": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-15": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-16": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-17": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-18": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-19": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-20": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-21": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-22": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ap-23": {
+      "pass": true
+    },
+    "u.coding.csta.3a-cs-01": {
+      "pass": true
+    },
+    "u.coding.csta.3a-cs-02": {
+      "pass": true
+    },
+    "u.coding.csta.3a-cs-03": {
+      "pass": true
+    },
+    "u.coding.csta.3a-da-09": {
+      "pass": true
+    },
+    "u.coding.csta.3a-da-10": {
+      "pass": true
+    },
+    "u.coding.csta.3a-da-11": {
+      "pass": true
+    },
+    "u.coding.csta.3a-da-12": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-24": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-25": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-26": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-27": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-28": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-29": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ic-30": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ni-04": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ni-05": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ni-06": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ni-07": {
+      "pass": true
+    },
+    "u.coding.csta.3a-ni-08": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-08": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-09": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-10": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-11": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-12": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-13": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-14": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-15": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-16": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-17": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-18": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-19": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-20": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-21": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-22": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-23": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ap-24": {
+      "pass": true
+    },
+    "u.coding.csta.3b-cs-01": {
+      "pass": true
+    },
+    "u.coding.csta.3b-cs-02": {
+      "pass": true
+    },
+    "u.coding.csta.3b-da-05": {
+      "pass": true
+    },
+    "u.coding.csta.3b-da-06": {
+      "pass": true
+    },
+    "u.coding.csta.3b-da-07": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ic-25": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ic-26": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ic-27": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ic-28": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ni-03": {
+      "pass": true
+    },
+    "u.coding.csta.3b-ni-04": {
+      "pass": true
+    },
     "u.speech.aivo.aac.prek.choose-between-two": {
       "pass": true
     },
@@ -5437,10 +8276,40 @@
     "u.speech.aivo.articulation-phonology.9.pace-technical-terms": {
       "pass": true
     },
+    "u.speech.ccss-ela.sl-9-10-4": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-5": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-6": {
+      "pass": true
+    },
     "u.speech.aivo.fluency.9.speak-in-debate": {
       "pass": true
     },
     "u.speech.aivo.fluency.9.voluntary-stuttering": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-1": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-1a": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-1b": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-1c": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-1d": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-2": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-9-10-3": {
       "pass": true
     },
     "u.speech.aivo.voice.9.sustain-projection": {
@@ -5485,10 +8354,40 @@
     "u.speech.aivo.articulation-phonology.11.interview-clarity": {
       "pass": true
     },
+    "u.speech.ccss-ela.sl-11-12-4": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-5": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-6": {
+      "pass": true
+    },
     "u.speech.aivo.fluency.11.interview-with-plan": {
       "pass": true
     },
     "u.speech.aivo.fluency.11.self-practice-routine": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-1": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-1a": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-1b": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-1c": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-1d": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-2": {
+      "pass": true
+    },
+    "u.speech.ccss-ela.sl-11-12-3": {
       "pass": true
     },
     "u.speech.aivo.voice.11.activity-voice-routine": {
@@ -8236,6 +11135,12 @@
     "u.engineering.aivo.structures.prek.stack-five-tower": {
       "pass": true
     },
+    "u.engineering.ngss.k-2-ets1-1": {
+      "pass": true
+    },
+    "u.engineering.ngss.k-2-ets1-2": {
+      "pass": true
+    },
     "u.engineering.aivo.structures.k.copy-structure-model": {
       "pass": true
     },
@@ -8243,6 +11148,9 @@
       "pass": true
     },
     "u.engineering.aivo.structures.k.pick-steady-base": {
+      "pass": true
+    },
+    "u.engineering.ngss.k-2-ets1-3": {
       "pass": true
     },
     "u.engineering.aivo.simple-machines.1.lever-lift-books": {
@@ -8290,6 +11198,12 @@
     "u.engineering.aivo.circuits.3.sort-conductors": {
       "pass": true
     },
+    "u.engineering.ngss.3-5-ets1-1": {
+      "pass": true
+    },
+    "u.engineering.ngss.3-5-ets1-2": {
+      "pass": true
+    },
     "u.engineering.aivo.simple-machines.3.label-six-machines": {
       "pass": true
     },
@@ -8306,6 +11220,9 @@
       "pass": true
     },
     "u.engineering.aivo.structures.3.span-stick-bridge": {
+      "pass": true
+    },
+    "u.engineering.ngss.3-5-ets1-3": {
       "pass": true
     },
     "u.engineering.aivo.circuits.4.compare-series-parallel": {
@@ -8371,6 +11288,12 @@
     "u.engineering.aivo.circuits.6.use-multimeter": {
       "pass": true
     },
+    "u.engineering.ngss.ms-ets1-1": {
+      "pass": true
+    },
+    "u.engineering.ngss.ms-ets1-4": {
+      "pass": true
+    },
     "u.engineering.aivo.simple-machines.6.compare-ideal-actual": {
       "pass": true
     },
@@ -8387,6 +11310,12 @@
       "pass": true
     },
     "u.engineering.aivo.structures.6.predict-tipping-point": {
+      "pass": true
+    },
+    "u.engineering.ngss.ms-ets1-2": {
+      "pass": true
+    },
+    "u.engineering.ngss.ms-ets1-3": {
       "pass": true
     },
     "u.engineering.aivo.circuits.7.build-voltage-divider": {
@@ -8452,6 +11381,15 @@
     "u.engineering.aivo.circuits.9.graph-capacitor-charge": {
       "pass": true
     },
+    "u.engineering.ngss.hs-ets1-1": {
+      "pass": true
+    },
+    "u.engineering.ngss.hs-ets1-2": {
+      "pass": true
+    },
+    "u.engineering.ngss.hs-ets1-4": {
+      "pass": true
+    },
     "u.engineering.aivo.structures.9.rank-tensile-strength": {
       "pass": true
     },
@@ -8459,6 +11397,9 @@
       "pass": true
     },
     "u.engineering.aivo.structures.9.size-roof-truss": {
+      "pass": true
+    },
+    "u.engineering.ngss.hs-ets1-3": {
       "pass": true
     },
     "u.engineering.aivo.circuits.10.apply-kirchhoff-laws": {

@@ -203,10 +203,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use and share observations of local weather conditions to describe patterns over time.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Record local weather day after day, share what you see, and describe the patterns that show up over time.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -220,10 +218,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument supported by evidence for how plants and animals (including humans) can change the environment to meet their needs.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Argue from evidence that plants and animals, people included, change their surroundings to meet their needs.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -237,10 +233,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a model to represent the relationship between the needs of different plants or animals (including humans) and the places they live.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Show with a model how what different plants or animals, people included, need connects to where they live.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -254,10 +248,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions to obtain information about the purpose of weather forecasting to prepare for, and respond to, severe weather.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Ask questions to learn how weather forecasts help people get ready for and respond to severe weather.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -271,10 +263,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Communicate solutions that will reduce the impact of humans on the land, water, air, and/or other living things in the local environment.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Share ideas for lessening the harm people cause to local land, water, air, or living things.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -288,10 +278,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions, make observations, and gather information about a situation people want to change to define a simple problem that can be solved through the development of a new or improved object or tool.",
+      "descriptor": "Define a simple problem a new or better object or tool can solve by asking, observing, and gathering facts about a situation to change.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -306,10 +295,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a simple sketch, drawing, or physical model to illustrate how the shape of an object helps it function as needed to solve a given problem.",
+      "descriptor": "Sketch, draw, or build a simple model showing how an object's shape helps it do its job in solving a given problem.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -324,10 +312,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data from tests of two objects designed to solve the same problem to compare the strengths and weaknesses of how each performs.",
+      "descriptor": "Compare test data from two objects built to solve the same problem to see where each performs well and where it falls short.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -342,10 +329,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use observations to describe patterns of what plants and animals (including humans) need to survive.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Describe, from your own observations, the patterns in what plants and animals, people included, need to stay alive.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -359,10 +344,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to compare the effects of different strengths or different directions of pushes and pulls on the motion of an object.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Test how pushes and pulls of different strengths or directions change the way an object moves, and compare the results.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -376,10 +359,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data to determine if a design solution works as intended to change the speed or direction of an object with a push or a pull.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Check test data to decide whether a designed push or pull changes an object's speed or direction the way it was meant to.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -393,10 +374,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations to determine the effect of sunlight on Earth’s surface.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Observe surfaces in and out of sunlight to figure out how sunlight affects Earth's surface.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -410,10 +389,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use tools and materials to design and build a structure that will reduce the warming effect of sunlight on an area.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Build a structure with simple tools and materials that keeps an area cooler by blocking some of the sun's warmth.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -475,10 +452,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use observations of the sun, moon, and stars to describe patterns that can be predicted.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Describe predictable patterns in the sun, moon, and stars based on your own observations of the sky.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -492,10 +467,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations at different times of year to relate the amount of daylight to the time of year.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Track how long daylight lasts at different times of year and link the amount of daylight to the time of year.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -509,10 +482,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use materials to design a solution to a human problem by mimicking how plants and/or animals use their external parts to help them survive, grow, and meet their needs.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Solve a human problem by designing something that copies how plant or animal outer parts help them survive, grow, and meet needs.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -526,10 +497,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Read texts and use media to determine patterns in behavior of parents and offspring that help offspring survive.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Find patterns, using books and media, in how parents and their young behave in ways that help the young survive.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -543,10 +512,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations to construct an evidence-based account that young plants and animals are like, but not exactly like, their parents.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Use what you observe to explain that young plants and animals resemble their parents without being exact copies.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -560,10 +527,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct investigations to provide evidence that vibrating materials can make sound and that sound can make materials vibrate.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Run investigations you plan yourself to show that vibrating materials make sound and that sound can set materials vibrating.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -577,10 +542,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations to construct an evidence-based account that objects can be seen only when illuminated.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Gather observations and use them to explain that we only see objects when light shines on them.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -594,10 +557,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to determine the effect of placing objects made with different materials in the path of a beam of light.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Investigate what happens to a light beam when objects made of different materials are placed in its path.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -611,10 +572,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use tools and materials to design and build a device that uses light or sound to solve the problem of communicating over a distance.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Design and build a device that uses light or sound to send a message across a distance.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -676,10 +635,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use information from several sources to provide evidence that Earth events can occur quickly or slowly.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Pull evidence from several sources to show that some Earth events happen fast and others happen slowly.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -693,10 +650,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Compare multiple solutions designed to slow or prevent wind or water from changing the shape of the land.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Weigh several designs meant to stop or slow wind or water from reshaping the land.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -710,10 +665,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to represent the shapes and kinds of land and bodies of water in an area.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Model an area to show its landforms and bodies of water, including their shapes and kinds.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -727,10 +680,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Obtain information to identify where water is found on Earth and that it can be solid or liquid.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Gather information to find out where Earth's water is and to show it exists as both solid and liquid.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -744,10 +695,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to determine if plants need sunlight and water to grow.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Set up and run a test to find out whether plants need sunlight and water to grow.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -761,10 +710,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a simple model that mimics the function of an animal in dispersing seeds or pollinating plants.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Build a simple model that works the way an animal does when it spreads seeds or pollinates plants.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -778,10 +725,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations of plants and animals to compare the diversity of life in different habitats.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Observe plants and animals in different habitats and compare how varied the life in each one is.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -795,10 +740,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to describe and classify different kinds of materials by their observable properties.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Investigate different kinds of materials, then describe and sort them by properties you can observe.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -812,10 +755,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data obtained from testing different materials to determine which materials have the properties that are best suited for an intended purpose.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Study data from material tests to pick which materials have the best properties for a given purpose.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -829,10 +770,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations to construct an evidence-based account of how an object made of a small set of pieces can be disassembled and made into a new object.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Explain, using your observations, how an object built from a small set of pieces can be taken apart and rebuilt into something new.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -846,10 +785,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument with evidence that some changes caused by heating or cooling can be reversed and some cannot.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Argue with evidence that heating or cooling causes some changes that can be undone and others that cannot.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -911,10 +848,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Represent data in tables and graphical displays to describe typical weather conditions expected during a particular season.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Organize weather data into tables and graphs that describe the conditions typically expected in a particular season.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -928,10 +863,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Obtain and combine information to describe climates in different regions of the world.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Pull together information from sources to describe the climates found in different world regions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -945,10 +878,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make a claim about the merit of a design solution that reduces the impacts of a weather-related hazard.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "State and support a claim about how well a design lessens the impacts of a weather-related hazard.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -962,10 +893,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Define a simple design problem reflecting a need or a want that includes specified criteria for success and constraints on materials, time, or cost.",
+      "descriptor": "State a simple design problem based on a need or want, spelling out success criteria and limits on materials, time, or cost.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -980,10 +910,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Generate and compare multiple possible solutions to a problem based on how well each is likely to meet the criteria and constraints of the problem.",
+      "descriptor": "Brainstorm several possible solutions to a problem and compare how well each is likely to meet its criteria and constraints.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -998,10 +927,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype that can be improved.",
+      "descriptor": "Run fair tests, controlling variables and watching for failure points, to find what in a model or prototype can be improved.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1016,10 +944,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop models to describe that organisms have unique and diverse life cycles but all have in common birth, growth, reproduction, and death.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Build models showing that life cycles vary widely among organisms yet all include birth, growth, reproduction, and death.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1033,10 +959,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument that some animals form groups that help members survive.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Build an argument that forming groups helps the members of some animal species survive.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1050,10 +974,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data to provide evidence that plants and animals have traits inherited from parents and that variation of these traits exists in a group of similar organisms.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Use data as evidence that plants and animals inherit traits from parents and that traits vary within a group of similar organisms.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1067,10 +989,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use evidence to support the explanation that traits can be influenced by the environment.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Back up with evidence the idea that an organism's traits can be shaped by its environment.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1084,10 +1004,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data from fossils to provide evidence of the organisms and the environments in which they lived long ago.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Examine fossil data for evidence of which organisms lived long ago and what their environments were like.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1101,10 +1019,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use evidence to construct an explanation for how the variations in characteristics among individuals of the same species may provide advantages in surviving, finding mates, and reproducing.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Explain with evidence how differences among individuals of one species can give some an edge in surviving, finding mates, and reproducing.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1118,10 +1034,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument with evidence that in a particular habitat some organisms can survive well, some survive less well, and some cannot survive at all.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Argue from evidence that within a given habitat some organisms thrive, some barely get by, and some cannot survive at all.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1135,10 +1049,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make a claim about the merit of a solution to a problem caused when the environment changes and the types of plants and animals that live there may change.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Judge the worth of a solution to a problem that arises when an environment changes and the plants and animals living there may change too.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1152,10 +1064,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to provide evidence of the effects of balanced and unbalanced forces on the motion of an object.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Run a planned investigation that shows how balanced and unbalanced forces each affect an object's motion.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1169,10 +1079,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations and/or measurements of an object’s motion to provide evidence that a pattern can be used to predict future motion.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Observe or measure an object's motion to show that a pattern in it can be used to predict how it will move in the future.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1186,10 +1094,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions to determine cause and effect relationships of electric or magnetic interactions between two objects not in contact with each other.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Pose questions that uncover cause and effect in electric or magnetic interactions between two objects that are not touching.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1203,10 +1109,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Define a simple design problem that can be solved by applying scientific ideas about magnets.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "State a simple design problem that science ideas about magnets could help solve.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1268,10 +1172,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Identify evidence from patterns in rock formations and fossils in rock layers to support an explanation for changes in a landscape over time.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Spot evidence in rock formations and fossils within rock layers that backs an explanation of how a landscape changed over time.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1285,10 +1187,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations and/or measurements to provide evidence of the effects of weathering or the rate of erosion by water, ice, wind, or vegetation.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Observe or measure to gather evidence of weathering's effects or how fast water, ice, wind, or plants cause erosion.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1302,10 +1202,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data from maps to describe patterns of Earth’s features.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Read map data closely to describe the patterns formed by Earth's features.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1319,10 +1217,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Obtain and combine information to describe that energy and fuels are derived from natural resources and that their uses affect the environment.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Research and combine information showing that energy and fuels come from natural resources and that using them affects the environment.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1336,10 +1232,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Generate and compare multiple solutions to reduce the impacts of natural Earth processes on humans.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Come up with several ways to lessen how natural Earth processes affect people, and compare them.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1353,10 +1247,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument that plants and animals have internal and external structures that function to support survival, growth, behavior, and reproduction.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Argue that inside and outside structures of plants and animals work to support survival, growth, behavior, and reproduction.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1370,10 +1262,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a model to describe that animals receive different types of information through their senses, process the information in their brain, and respond to the information in different ways.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Show with a model how animals take in information through their senses, process it in the brain, and respond in different ways.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1387,10 +1277,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use evidence to construct an explanation relating the speed of an object to the energy of that object.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Explain, using evidence, how an object's speed relates to how much energy it has.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1404,10 +1292,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations to provide evidence that energy can be transferred from place to place by sound, light, heat, and electric currents.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Collect observations showing that sound, light, heat, and electric currents all move energy from place to place.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1421,10 +1307,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions and predict outcomes about the changes in energy that occur when objects collide.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Raise questions and predict what will happen to energy when objects collide.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1438,10 +1322,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific ideas to design, test, and refine a device that converts energy from one form to another.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Design, test, and improve a device that changes energy from one form into another, using science ideas to guide the work.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1455,10 +1337,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model of waves to describe patterns in terms of amplitude and wavelength and that waves can cause objects to move.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Model waves to show their patterns of amplitude and wavelength and to show that waves can make objects move.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1472,10 +1352,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe that light reflecting from objects and entering the eye allows objects to be seen.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Create a model showing that we see objects when light bounces off them and enters the eye.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1489,10 +1367,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Generate and compare multiple solutions that use patterns to transfer information.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Invent several ways to send information using patterns, then compare the solutions.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1554,10 +1430,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Support an argument that differences in the apparent brightness of the sun compared to other stars is due to their relative distances from Earth.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Argue with support that the sun appears brighter than other stars because of how far each one is from Earth.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1571,10 +1445,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Represent data in graphical displays to reveal patterns of daily changes in length and direction of shadows, day and night, and the seasonal appearance of some stars in the night sky.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Graph data to reveal patterns in daily shadow length and direction, day and night, and which stars appear in the sky by season.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1588,10 +1460,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model using an example to describe ways the geosphere, biosphere, hydrosphere, and/or atmosphere interact.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Use an example to model ways that the geosphere, biosphere, hydrosphere, or atmosphere interact with one another.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1605,10 +1475,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Describe and graph the amounts of salt water and fresh water in various reservoirs to provide evidence about the distribution of water on Earth.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Graph and describe how much salt water and fresh water different reservoirs hold as evidence of how Earth's water is distributed.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1622,10 +1490,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Obtain and combine information about ways individual communities use science ideas to protect the Earth’s resources and environment.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Research how individual communities put science ideas to work protecting Earth's resources and environment.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1639,10 +1505,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Support an argument that plants get the materials they need for growth chiefly from air and water.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Back up the argument that the materials plants need to grow come mostly from air and water.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1656,10 +1520,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe the movement of matter among plants, animals, decomposers, and the environment.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Model how matter moves among plants, animals, decomposers, and their environment.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1673,10 +1535,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe that matter is made of particles too small to be seen.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Build a model showing that matter consists of particles far too small to see.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1690,10 +1550,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Measure and graph quantities to provide evidence that regardless of the type of change that occurs when heating, cooling, or mixing substances, the total weight of matter is conserved.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Measure and graph to show that total weight stays the same no matter what change heating, cooling, or mixing causes in substances.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1707,10 +1565,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make observations and measurements to identify materials based on their properties.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Identify materials by observing and measuring their properties.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1724,10 +1580,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Conduct an investigation to determine whether the mixing of two or more substances results in new substances.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Investigate whether mixing two or more substances produces new substances.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1741,10 +1595,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Support an argument that the gravitational force exerted by Earth on objects is directed down.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Back the argument that the gravitational force Earth exerts on objects points down.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1758,10 +1610,8 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use models to describe that energy in animals’ food (used for body repair, growth, motion, and to maintain body warmth) was once energy from the sun.",
-      "flags": [
-        "descriptor_official_text"
-      ],
+      "descriptor": "Show with models that the energy in animals' food, which fuels repair, growth, motion, and body warmth, started out as sunlight energy.",
+      "flags": [],
       "status": "proposed"
     },
     {
@@ -1823,10 +1673,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model of the Earth-sun-moon system to describe the cyclic patterns of lunar phases, eclipses of the sun and moon, and seasons.",
+      "descriptor": "Model the Earth-sun-moon system to explain the repeating cycles of moon phases, solar and lunar eclipses, and the seasons.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1841,10 +1690,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe the role of gravity in the motions within galaxies and the solar system.",
+      "descriptor": "Build and use a model showing how gravity drives the motions inside galaxies and the solar system.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1859,10 +1707,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data to determine scale properties of objects in the solar system.",
+      "descriptor": "Work through data to figure out the scale properties of objects in the solar system.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1877,10 +1724,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct a scientific explanation based on evidence from rock strata for how the geologic time scale is used to organize Earth’s 4.6-billion-year-old history.",
+      "descriptor": "Explain, using evidence from rock strata, how the geologic time scale organizes Earth's 4.6-billion-year history.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1895,10 +1741,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe the cycling of Earth’s materials and the flow of energy that drives this process.",
+      "descriptor": "Model how Earth's materials cycle and how flowing energy drives that cycling.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1913,10 +1758,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation based on evidence for how geoscience processes have changed Earth’s surface at varying time and spatial scales.",
+      "descriptor": "Explain from evidence how geoscience processes have reshaped Earth's surface across different scales of time and space.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1931,10 +1775,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data on the distribution of fossils and rocks, continental shapes, and seafloor structures to provide evidence of the past plate motions.",
+      "descriptor": "Study where fossils and rocks occur, continent shapes, and seafloor structures as evidence of how plates moved in the past.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1949,10 +1792,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe the cycling of water through Earth’s systems driven by energy from the sun and the force of gravity.",
+      "descriptor": "Model water's cycle through Earth's systems, powered by the sun's energy and the pull of gravity.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1967,10 +1809,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Collect data to provide evidence for how the motions and complex interactions of air masses result in changes in weather conditions.",
+      "descriptor": "Gather data showing how the movement and complex interplay of air masses produce changes in weather conditions.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -1985,10 +1826,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe how unequal heating and rotation of the Earth cause patterns of atmospheric and oceanic circulation that determine regional climates.",
+      "descriptor": "Model how Earth's uneven heating and rotation create atmospheric and ocean circulation patterns that set regional climates.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2003,10 +1843,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct a scientific explanation based on evidence for how the uneven distributions of Earth’s mineral, energy, and groundwater resources are the result of past and current geoscience processes.",
+      "descriptor": "Explain from evidence how past and present geoscience processes left Earth's mineral, energy, and groundwater resources unevenly spread.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2021,10 +1860,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data on natural hazards to forecast future catastrophic events and inform the development of technologies to mitigate their effects.",
+      "descriptor": "Study natural hazard data to forecast future catastrophic events and guide technologies that soften their effects.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2039,10 +1877,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific principles to design a method for monitoring and minimizing a human impact on the environment.",
+      "descriptor": "Design a science-based method for tracking and minimizing one human impact on the environment.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2057,10 +1894,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument supported by evidence for how increases in human population and per-capita consumption of natural resources impact Earth’s systems.",
+      "descriptor": "Argue from evidence how rising human population and per-person use of natural resources affect Earth's systems.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2075,10 +1911,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions to clarify evidence of the factors that have caused the rise in global temperatures over the past century.",
+      "descriptor": "Pose questions that sharpen the evidence on what has driven global temperatures up over the past century.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2093,10 +1928,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Define the criteria and constraints of a design problem with sufficient precision to ensure a successful solution, taking into account relevant scientific principles and potential impacts on people and the natural environment that may limit possible solutions.",
+      "descriptor": "Spell out a design problem's criteria and constraints precisely, factoring in science principles and possible impacts on people and nature.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2111,10 +1945,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate competing design solutions using a systematic process to determine how well they meet the criteria and constraints of the problem.",
+      "descriptor": "Judge rival design solutions with a systematic process to see how well each meets the problem's criteria and constraints.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2129,10 +1962,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data from tests to determine similarities and differences among several design solutions to identify the best characteristics of each that can be combined into a new solution to better meet the criteria for success.",
+      "descriptor": "Compare test data across several designs, then combine the best features of each into a new solution that better meets the success criteria.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2147,10 +1979,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to generate data for iterative testing and modification of a proposed object, tool, or process such that an optimal design can be achieved.",
+      "descriptor": "Build a model that generates data for repeated testing and tweaking of a proposed object, tool, or process until the design is optimal.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2165,10 +1996,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Conduct an investigation to provide evidence that living things are made of cells; either one cell or many different numbers and types of cells.",
+      "descriptor": "Investigate to show that every living thing is made of cells, whether a single cell or many cells of different numbers and kinds.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2183,10 +2013,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe the function of a cell as a whole and ways the parts of cells contribute to the function.",
+      "descriptor": "Model a cell to explain what it does as a whole and how its parts contribute to that overall function.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2201,10 +2030,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use argument supported by evidence for how the body is a system of interacting subsystems composed of groups of cells.",
+      "descriptor": "Argue from evidence that the body works as a system of interacting subsystems, each built from groups of cells.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2219,10 +2047,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use argument based on empirical evidence and scientific reasoning to support an explanation for how characteristic animal behaviors and specialized plant structures affect the probability of successful reproduction of animals and plants respectively.",
+      "descriptor": "Support, with evidence and reasoning, an explanation of how animal behaviors and specialized plant structures affect reproductive success.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2237,10 +2064,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct a scientific explanation based on evidence for how environmental and genetic factors influence the growth of organisms.",
+      "descriptor": "Explain with evidence how both environmental and genetic factors shape how organisms grow.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2255,10 +2081,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct a scientific explanation based on evidence for the role of photosynthesis in the cycling of matter and flow of energy into and out of organisms.",
+      "descriptor": "Explain from evidence the part photosynthesis plays in cycling matter and moving energy into and out of organisms.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2273,10 +2098,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe how food is rearranged through chemical reactions forming new molecules that support growth and/or release energy as this matter moves through an organism.",
+      "descriptor": "Model how chemical reactions rearrange food into new molecules that fuel growth or release energy as matter moves through an organism.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2291,10 +2115,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Gather and synthesize information that sensory receptors respond to stimuli by sending messages to the brain for immediate behavior or storage as memories.",
+      "descriptor": "Pull together information on how sensory receptors answer stimuli with messages to the brain for immediate action or storage as memories.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2309,10 +2132,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data to provide evidence for the effects of resource availability on organisms and populations of organisms in an ecosystem.",
+      "descriptor": "Interpret data as evidence of how resource availability affects organisms and their populations within an ecosystem.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2327,10 +2149,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation that predicts patterns of interactions among organisms across multiple ecosystems.",
+      "descriptor": "Explain and predict the patterns of interaction among organisms that show up across multiple ecosystems.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2345,10 +2166,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe the cycling of matter and flow of energy among living and nonliving parts of an ecosystem.",
+      "descriptor": "Model how matter cycles and energy flows between the living and nonliving parts of an ecosystem.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2363,10 +2183,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument supported by empirical evidence that changes to physical or biological components of an ecosystem affect populations.",
+      "descriptor": "Argue from empirical evidence that changing an ecosystem's physical or biological parts affects its populations.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2381,10 +2200,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate competing design solutions for maintaining biodiversity and ecosystem services.",
+      "descriptor": "Judge rival design solutions for keeping up biodiversity and the services ecosystems provide.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2399,10 +2217,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe why structural changes to genes (mutations) located on chromosomes may affect proteins and may result in harmful, beneficial, or neutral effects to the structure and function of the organism.",
+      "descriptor": "Model why gene mutations on chromosomes can change proteins and harm, help, or leave unchanged an organism's structure and function.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2417,10 +2234,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe why asexual reproduction results in offspring with identical genetic information and sexual reproduction results in offspring with genetic variation.",
+      "descriptor": "Model why asexual reproduction yields offspring with identical genes while sexual reproduction yields offspring that vary genetically.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2435,10 +2251,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data for patterns in the fossil record that document the existence, diversity, extinction, and change of life forms throughout the history of life on Earth under the assumption that natural laws operate today as in the past.",
+      "descriptor": "Spot fossil-record patterns of life's existence, diversity, extinction, and change over Earth's past, assuming natural laws held steady.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2453,10 +2268,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific ideas to construct an explanation for the anatomical similarities and differences among modern organisms and between modern and fossil organisms to infer evolutionary relationships.",
+      "descriptor": "Use science ideas to explain anatomical likenesses and differences among modern organisms and with fossils, inferring evolutionary links.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2471,10 +2285,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze displays of pictorial data to compare patterns of similarities in the embryological development across multiple species to identify relationships not evident in the fully formed anatomy.",
+      "descriptor": "Compare patterns of similarity in pictured embryo development across species to spot relationships not visible in adult anatomy.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2489,10 +2302,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation based on evidence that describes how genetic variations of traits in a population increase some individuals’ probability of surviving and reproducing in a specific environment.",
+      "descriptor": "Explain with evidence how genetic trait variation in a population lifts some members' odds of surviving and reproducing in one environment.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2507,10 +2319,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Gather and synthesize information about technologies that have changed the way humans influence the inheritance of desired traits in organisms.",
+      "descriptor": "Research technologies that have changed how people steer the inheritance of desired traits in organisms, and pull the findings together.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2525,10 +2336,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to support explanations of how natural selection may lead to increases and decreases of specific traits in populations over time.",
+      "descriptor": "Support with mathematics explanations of how natural selection can make specific traits grow or shrink in populations over time.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2543,10 +2353,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop models to describe the atomic composition of simple molecules and extended structures.",
+      "descriptor": "Create models that show which atoms make up simple molecules and extended structures.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2561,10 +2370,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze and interpret data on the properties of substances before and after the substances interact to determine if a chemical reaction has occurred.",
+      "descriptor": "Compare substance properties measured before and after substances interact to decide whether a chemical reaction took place.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2579,10 +2387,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Gather and make sense of information to describe that synthetic materials come from natural resources and impact society.",
+      "descriptor": "Collect and interpret information showing that synthetic materials start as natural resources and affect society.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2597,10 +2404,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model that predicts and describes changes in particle motion, temperature, and state of a pure substance when thermal energy is added or removed.",
+      "descriptor": "Model how a pure substance's particle motion, temperature, and state change when thermal energy is added or taken away.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2615,10 +2421,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe how the total number of atoms does not change in a chemical reaction and thus mass is conserved.",
+      "descriptor": "Use a model you build to show that a chemical reaction keeps the total number of atoms the same, so mass is conserved.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2633,10 +2438,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Undertake a design project to construct, test, and modify a device that either releases or absorbs thermal energy by chemical processes.",
+      "descriptor": "Carry out a design project to build, test, and revise a device that releases or absorbs thermal energy through chemical processes.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2651,10 +2455,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply Newton’s Third Law to design a solution to a problem involving the motion of two colliding objects.",
+      "descriptor": "Design a solution, using Newton's Third Law, to a problem involving the motion of two colliding objects.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2669,10 +2472,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan an investigation to provide evidence that the change in an object’s motion depends on the sum of the forces on the object and the mass of the object.",
+      "descriptor": "Plan a test showing that how an object's motion changes depends on both the total force acting on it and its mass.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2687,10 +2489,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions about data to determine the factors that affect the strength of electric and magnetic forces.",
+      "descriptor": "Question data to pin down which factors affect how strong electric and magnetic forces are.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2705,10 +2506,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct and present arguments using evidence to support the claim that gravitational interactions are attractive and depend on the masses of interacting objects.",
+      "descriptor": "Present evidence-based arguments that gravity always attracts and that its strength depends on the masses of the interacting objects.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2723,10 +2523,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Conduct an investigation and evaluate the experimental design to provide evidence that fields exist between objects exerting forces on each other even though the objects are not in contact.",
+      "descriptor": "Investigate and critique the experiment's design to show that fields exist between objects that push or pull on each other without touching.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2741,10 +2540,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct and interpret graphical displays of data to describe the relationships of kinetic energy to the mass of an object and to the speed of an object.",
+      "descriptor": "Build and read graphs of data to describe how an object's kinetic energy relates to its mass and to its speed.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2759,10 +2557,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to describe that when the arrangement of objects interacting at a distance changes, different amounts of potential energy are stored in the system.",
+      "descriptor": "Model how rearranging objects that interact at a distance changes the amount of potential energy stored in the system.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2777,10 +2574,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific principles to design, construct, and test a device that either minimizes or maximizes thermal energy transfer.",
+      "descriptor": "Design, build, and test a device that cuts thermal energy transfer to a minimum or boosts it to a maximum, guided by science principles.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2795,10 +2591,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan an investigation to determine the relationships among the energy transferred, the type of matter, the mass, and the change in the average kinetic energy of the particles as measured by the temperature of the sample.",
+      "descriptor": "Plan a test linking energy transferred, type of matter, and mass to the change in average particle kinetic energy shown by temperature.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2813,10 +2608,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct, use, and present arguments to support the claim that when the kinetic energy of an object changes, energy is transferred to or from the object.",
+      "descriptor": "Make and present a case that whenever an object's kinetic energy changes, energy has moved into or out of that object.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2831,10 +2625,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to describe a simple model for waves that includes how the amplitude of a wave is related to the energy in a wave.",
+      "descriptor": "Describe a simple wave model with mathematics, including how a wave's amplitude relates to the energy it carries.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2849,10 +2642,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to describe that waves are reflected, absorbed, or transmitted through various materials.",
+      "descriptor": "Build and use a model showing how different materials reflect, absorb, or transmit waves.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -2867,10 +2659,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Integrate qualitative scientific and technical information to support the claim that digitized signals are a more reliable way to encode and transmit information than analog signals.",
+      "descriptor": "Use qualitative scientific and technical information to argue that digitized signals encode and send information more reliably than analog.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3029,10 +2820,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation based on evidence for how the structure of DNA determines the structure of proteins, which carry out the essential functions of life through systems of specialized cells.",
+      "descriptor": "Explain from evidence how DNA's structure sets protein structure, as proteins do life's essential work through specialized cell systems.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3047,10 +2837,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model to illustrate the hierarchical organization of interacting systems that provide specific functions within multicellular organisms.",
+      "descriptor": "Model the layered organization of interacting systems that carry out specific functions inside multicellular organisms.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3065,10 +2854,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to provide evidence that feedback mechanisms maintain homeostasis.",
+      "descriptor": "Investigate, with a plan you design, how feedback mechanisms keep an organism's internal conditions stable (homeostasis).",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3083,10 +2871,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a model to illustrate the role of cellular division (mitosis) and differentiation in producing and maintaining complex organisms.",
+      "descriptor": "Illustrate with a model how cell division (mitosis) and differentiation build and maintain complex organisms.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3101,10 +2888,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a model to illustrate how photosynthesis transforms light energy into stored chemical energy.",
+      "descriptor": "Show through a model how photosynthesis turns light energy into chemical energy stored for later use.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3119,10 +2905,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct and revise an explanation based on evidence for how carbon, hydrogen, and oxygen from sugar molecules may combine with other elements to form amino acids and/or other large carbon-based molecules.",
+      "descriptor": "Explain from evidence how sugar's carbon, hydrogen, and oxygen may join other elements to form amino acids or other large carbon molecules.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3137,10 +2922,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a model to illustrate that cellular respiration is a chemical process whereby the bonds of food molecules and oxygen molecules are broken and the bonds in new compounds are formed, resulting in a net transfer of energy.",
+      "descriptor": "Illustrate with a model how cellular respiration breaks bonds in food and oxygen molecules and forms new compounds, transferring net energy.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3155,10 +2939,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical and/or computational representations to support explanations of factors that affect carrying capacity of ecosystems at different scales.",
+      "descriptor": "Support explanations of what affects ecosystem carrying capacity at different scales with math or computational representations.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3173,10 +2956,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to support and revise explanations based on evidence about factors affecting biodiversity and populations in ecosystems of different scales.",
+      "descriptor": "Bring math to bear on evidence as you back and adjust explanations for what shifts biodiversity and populations across ecosystem scales.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3191,10 +2973,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct and revise an explanation based on evidence for the cycling of matter and flow of energy in aerobic and anaerobic conditions.",
+      "descriptor": "Explain and update, from evidence, how matter cycles and energy flows under aerobic and under anaerobic conditions.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3209,10 +2990,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to support claims for the cycling of matter and flow of energy among organisms in an ecosystem.",
+      "descriptor": "Back claims about matter cycling and energy flow among an ecosystem's organisms with mathematical representations.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3227,10 +3007,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to illustrate the role of photosynthesis and cellular respiration in the cycling of carbon among the biosphere, atmosphere, hydrosphere, and geosphere.",
+      "descriptor": "Model how photosynthesis and cellular respiration move carbon among the biosphere, atmosphere, hydrosphere, and geosphere.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3245,10 +3024,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate claims, evidence, and reasoning that the complex interactions in ecosystems maintain relatively consistent numbers and types of organisms in stable conditions, but changing conditions may result in a new ecosystem.",
+      "descriptor": "Critique the claim that ecosystems hold organism numbers and types steady in stable conditions but may become new ecosystems under change.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3263,10 +3041,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Design, evaluate, and refine a solution for reducing the impacts of human activities on the environment and biodiversity.",
+      "descriptor": "Create, assess, and improve a solution that lessens how human activity harms the environment and biodiversity.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3281,10 +3058,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate evidence for the role of group behavior on individual and species’ chances to survive and reproduce.",
+      "descriptor": "Weigh the evidence on how behaving in groups changes survival and reproduction odds for individuals and species.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3299,10 +3075,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions to clarify relationships about the role of DNA and chromosomes in coding the instructions for characteristic traits passed from parents to offspring.",
+      "descriptor": "Pose questions that clarify how DNA and chromosomes code the instructions for traits parents pass to their offspring.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3317,10 +3092,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Make and defend a claim based on evidence that inheritable genetic variations may result from (1) new genetic combinations through meiosis, (2) viable errors occurring during replication, and/or (3) mutations caused by environmental factors.",
+      "descriptor": "Argue from evidence that heritable variation may arise in meiosis's new combinations, viable replication errors, or environmental mutations.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3335,10 +3109,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply concepts of statistics and probability to explain the variation and distribution of expressed traits in a population.",
+      "descriptor": "Explain the variation and spread of expressed traits in a population using statistics and probability.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3353,10 +3126,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Communicate scientific information that common ancestry and biological evolution are supported by multiple lines of empirical evidence.",
+      "descriptor": "Present scientific information showing that many independent lines of empirical evidence support common ancestry and evolution.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3371,10 +3143,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation based on evidence that the process of evolution primarily results from four factors: (1) the potential for a species to increase in number, (2) the heritable genetic variation of individuals in a species due to mutation and sexual reproduction, (3) competition for limited resources, and (4) the proliferation of those organisms that are better able to survive and reproduce in the environment.",
+      "descriptor": "Explain from evidence the four main drivers of evolution: growth potential, heritable variation, resource competition, and uneven survival.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3389,10 +3160,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply concepts of statistics and probability to support explanations that organisms with an advantageous heritable trait tend to increase in proportion to organisms lacking this trait.",
+      "descriptor": "Use statistics and probability to show that organisms carrying a helpful heritable trait tend to grow as a share of the population.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3407,10 +3177,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation based on evidence for how natural selection leads to adaptation of populations.",
+      "descriptor": "Explain, grounding it in evidence, how natural selection produces adaptation in populations.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3425,10 +3194,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate the evidence supporting claims that changes in environmental conditions may result in (1) increases in the number of individuals of some species, (2) the emergence of new species over time, and (3) the extinction of other species.",
+      "descriptor": "Weigh evidence that environmental change can swell some species' numbers, give rise to new species over time, and drive others extinct.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3443,10 +3211,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Create or revise a simulation to test a solution to mitigate adverse impacts of human activity on biodiversity.",
+      "descriptor": "Build or adjust a simulation that tests a solution for easing human activity's harm to biodiversity.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3461,11 +3228,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use the periodic table as a model to predict the relative properties of elements based on the patterns of electrons in the outermost energy level of atoms.",
+      "descriptor": "Predict elements' relative properties with the periodic table as a model, based on electron patterns in atoms' outermost energy level.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3480,11 +3246,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct and revise an explanation for the outcome of a simple chemical reaction based on the outermost electron states of atoms, trends in the periodic table, and knowledge of the patterns of chemical properties.",
+      "descriptor": "Explain and refine why a simple chemical reaction ends as it does, using outermost electron states, periodic trends, and property patterns.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3499,11 +3264,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to gather evidence to compare the structure of substances at the bulk scale to infer the strength of electrical forces between particles.",
+      "descriptor": "Investigate substances at the bulk scale, comparing their structures to infer how strong the electrical forces between particles are.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3518,11 +3282,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to illustrate that the release or absorption of energy from a chemical reaction system depends upon the changes in total bond energy.",
+      "descriptor": "Model how whether a chemical reaction system releases or absorbs energy depends on the change in total bond energy.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3537,11 +3300,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific principles and evidence to provide an explanation about the effects of changing the temperature or concentration of the reacting particles on the rate at which a reaction occurs.",
+      "descriptor": "Explain with principles and evidence how changing reacting particles' temperature or concentration alters a reaction's rate.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3556,11 +3318,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Refine the design of a chemical system by specifying a change in conditions that would produce increased amounts of products at equilibrium.",
+      "descriptor": "Improve a chemical system's design by naming a change in conditions that would yield more product at equilibrium.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3575,11 +3336,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction.",
+      "descriptor": "Show mathematically that atoms, and with them mass, are conserved in a chemical reaction.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3594,11 +3354,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop models to illustrate the changes in the composition of the nucleus of the atom and the energy released during the processes of fission, fusion, and radioactive decay.",
+      "descriptor": "Model how the atomic nucleus changes composition and how energy is released in fission, fusion, and radioactive decay.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -3613,10 +3372,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model based on evidence to illustrate the life span of the sun and the role of nuclear fusion in the sun’s core to release energy that eventually reaches Earth in the form of radiation.",
+      "descriptor": "Model from evidence the sun's life span and how core nuclear fusion releases energy that reaches Earth as radiation.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3631,10 +3389,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation of the Big Bang theory based on astronomical evidence of light spectra, motion of distant galaxies, and composition of matter in the universe.",
+      "descriptor": "Explain the Big Bang theory using astronomical evidence: light spectra, the motion of distant galaxies, and the universe's matter makeup.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3649,10 +3406,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Communicate scientific ideas about the way stars, over their life cycle, produce elements.",
+      "descriptor": "Share science ideas about how stars forge elements across their life cycles.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3667,10 +3423,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical or computational representations to predict the motion of orbiting objects in the solar system.",
+      "descriptor": "Predict how objects orbiting in the solar system will move, using math or computational representations.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3685,10 +3440,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate evidence of the past and current movements of continental and oceanic crust and the theory of plate tectonics to explain the ages of crustal rocks.",
+      "descriptor": "Assess evidence of continental and ocean crust movement, past and present, and plate tectonics theory to account for crustal rock ages.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3703,10 +3457,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific reasoning and evidence from ancient Earth materials, meteorites, and other planetary surfaces to construct an account of Earth’s formation and early history.",
+      "descriptor": "Reconstruct Earth's formation and early history from evidence in ancient Earth materials, meteorites, and other planetary surfaces.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3721,10 +3474,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to illustrate how Earth’s internal and surface processes operate at different spatial and temporal scales to form continental and ocean-floor features.",
+      "descriptor": "Model how Earth's internal and surface processes, working at varied scales of space and time, build continental and ocean-floor features.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3739,10 +3491,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze geoscience data to make the claim that one change to Earth’s surface can create feedbacks that cause changes to other Earth systems.",
+      "descriptor": "Examine geoscience data to argue that a single surface change on Earth can trigger feedbacks that alter other Earth systems.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3757,10 +3508,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model based on evidence of Earth’s interior to describe the cycling of matter by thermal convection.",
+      "descriptor": "Model, from evidence about Earth's interior, how thermal convection cycles matter.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3775,10 +3525,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a model to describe how variations in the flow of energy into and out of Earth’s systems result in changes in climate.",
+      "descriptor": "Describe with a model how shifts in energy flowing into and out of Earth's systems change the climate.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3793,10 +3542,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation of the properties of water and its effects on Earth materials and surface processes.",
+      "descriptor": "Investigate, with your own plan, water's properties and how water affects Earth materials and surface processes.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3811,10 +3559,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a quantitative model to describe the cycling of carbon among the hydrosphere, atmosphere, geosphere, and biosphere.",
+      "descriptor": "Build a quantitative model of carbon cycling among the hydrosphere, atmosphere, geosphere, and biosphere.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3829,10 +3576,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an argument based on evidence about the simultaneous coevolution of Earth’s systems and life on Earth.",
+      "descriptor": "Argue from evidence that Earth's systems and life on Earth have evolved together, each shaping the other.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3847,10 +3593,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze a major global challenge to specify qualitative and quantitative criteria and constraints for solutions that account for societal needs and wants.",
+      "descriptor": "Probe a major global challenge to set qualitative and quantitative criteria and constraints for solutions meeting societal needs and wants.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3865,10 +3610,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Design a solution to a complex real-world problem by breaking it down into smaller, more manageable problems that can be solved through engineering.",
+      "descriptor": "Design a fix for a complex real-world problem by splitting it into smaller, more manageable problems that engineering can solve.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3883,10 +3627,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate a solution to a complex real-world problem based on prioritized criteria and trade-offs that account for a range of constraints, including cost, safety, reliability, and aesthetics, as well as possible social, cultural, and environmental impacts.",
+      "descriptor": "Judge a complex real-world fix by ranked criteria and trade-offs: cost, safety, reliability, aesthetics, social, cultural, environmental.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3901,10 +3644,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a computer simulation to model the impact of proposed solutions to a complex real-world problem with numerous criteria and constraints on interactions within and between systems relevant to the problem.",
+      "descriptor": "Simulate on a computer how solutions to a real-world problem with many criteria and constraints affect interactions in and between systems.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3919,10 +3661,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Construct an explanation based on evidence for how the availability of natural resources, occurrence of natural hazards, and changes in climate have influenced human activity.",
+      "descriptor": "Explain from evidence how natural resource availability, natural hazards, and climate changes have steered human activity.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3937,10 +3678,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate competing design solutions for developing, managing, and utilizing energy and mineral resources based on cost-benefit ratios.",
+      "descriptor": "Compare rival designs for developing, managing, and using energy and mineral resources by their cost-benefit ratios.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3955,10 +3695,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Create a computational simulation to illustrate the relationships among the management of natural resources, the sustainability of human populations, and biodiversity.",
+      "descriptor": "Simulate computationally how natural resource management, the sustainability of human populations, and biodiversity tie together.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3973,10 +3712,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate or refine a technological solution that reduces impacts of human activities on natural systems.",
+      "descriptor": "Assess or improve a technological solution that cuts the impact of human activity on natural systems.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -3991,10 +3729,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze geoscience data and the results from global climate models to make an evidence-based forecast of the current rate of global or regional climate change and associated future impacts to Earth’s systems.",
+      "descriptor": "Forecast the pace of global or regional climate change, and its future effects on Earth's systems, from geoscience data and climate models.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -4009,10 +3746,9 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a computational representation to illustrate the relationships among Earth systems and how those relationships are being modified due to human activity.",
+      "descriptor": "Show computationally how Earth systems relate to one another and how human activity is altering those relationships.",
       "flags": [
-        "band_scope_sequence_pending",
-        "descriptor_official_text"
+        "band_scope_sequence_pending"
       ],
       "status": "proposed"
     },
@@ -4027,11 +3763,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data to support the claim that Newton’s second law of motion describes the mathematical relationship among the net force on a macroscopic object, its mass, and its acceleration.",
+      "descriptor": "Use data to back the claim that Newton's second law links the net force on a macroscopic object, its mass, and acceleration mathematically.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4046,11 +3781,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to support the claim that the total momentum of a system of objects is conserved when there is no net force on the system.",
+      "descriptor": "Show with mathematics that a system of objects keeps its total momentum when no net force acts on the system.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4065,11 +3799,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Apply scientific and engineering ideas to design, evaluate, and refine a device that minimizes the force on a macroscopic object during a collision.",
+      "descriptor": "Design, evaluate, and refine a device that keeps the force on a macroscopic object during a collision as small as possible.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4084,11 +3817,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations of Newton’s Law of Gravitation and Coulomb’s Law to describe and predict the gravitational and electrostatic forces between objects.",
+      "descriptor": "Apply the math of Newton's gravitation law and Coulomb's law to describe and predict gravitational and electrostatic forces between objects.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4103,11 +3835,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to provide evidence that an electric current can produce a magnetic field and that a changing magnetic field can produce an electric current.",
+      "descriptor": "Run a planned investigation showing that electric current creates a magnetic field and a changing magnetic field creates electric current.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4122,11 +3853,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Communicate scientific and technical information about why the molecular-level structure is important in the functioning of designed materials.",
+      "descriptor": "Present scientific and technical information on why molecular-level structure matters to how designed materials function.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4141,11 +3871,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Create a computational model to calculate the change in the energy of one component in a system when the change in energy of the other component(s) and energy flows in and out of the system are known.",
+      "descriptor": "Model, computationally, one component's energy change given the other components' energy changes and the flows in and out of the system.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4160,11 +3889,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use models to illustrate that energy at the macroscopic scale can be accounted for as a combination of energy associated with the motion of particles (objects) and energy associated with the relative position of particles (objects).",
+      "descriptor": "Use models to show that macroscopic energy adds up from energy of particles' or objects' motion plus energy of their relative positions.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4179,11 +3907,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Design, build, and refine a device that works within given constraints to convert one form of energy into another form of energy.",
+      "descriptor": "Engineer, then keep improving, a device that works within set constraints to change one energy form into another.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4198,11 +3925,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and conduct an investigation to provide evidence that the transfer of thermal energy when two components of different temperature are combined within a closed system results in a more uniform energy distribution among the components in the system (second law of thermodynamics).",
+      "descriptor": "Investigate how combining two different-temperature components in a closed system spreads thermal energy toward a more uniform distribution.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4217,11 +3943,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop and use a model of two objects interacting through electric or magnetic fields to illustrate the forces between objects and the changes in energy of the objects due to the interaction.",
+      "descriptor": "Model two objects interacting via electric or magnetic fields to show the forces between them and how the interaction changes their energy.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4236,11 +3961,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use mathematical representations to support a claim regarding relationships among the frequency, wavelength, and speed of waves traveling in various media.",
+      "descriptor": "Back claims about how frequency, wavelength, and speed relate for waves traveling through various media, using mathematics.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4255,11 +3979,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate questions about the advantages of using digital transmission and storage of information.",
+      "descriptor": "Weigh questions about what makes digital transmission and storage of information advantageous.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4274,11 +3997,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate the claims, evidence, and reasoning behind the idea that electromagnetic radiation can be described either by a wave model or a particle model, and that for some situations one model is more useful than the other.",
+      "descriptor": "Assess the claims, evidence, and reasoning that electromagnetic radiation fits wave or particle models, one being more useful in some cases.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4293,11 +4015,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate the validity and reliability of claims in published materials of the effects that different frequencies of electromagnetic radiation have when absorbed by matter.",
+      "descriptor": "Judge how valid and reliable published claims are about what different frequencies of electromagnetic radiation do when matter absorbs them.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -4312,11 +4033,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Communicate technical information about how some technological devices use the principles of wave behavior and wave interactions with matter to transmit and capture information and energy.",
+      "descriptor": "Explain in technical terms how some devices apply wave behavior and wave-matter interactions to send and capture information and energy.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     }

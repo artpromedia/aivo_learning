@@ -5661,7 +5661,7 @@
         "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-09-10 ; https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grades-11-12",
         "retrievedAt": "2026-11-05T15:03:50Z"
       },
-      "descriptor": "Gather information from multiple authoritative sources, assess each source's strengths and limitations for the task, integrate selectively, avoid plagiarism and over-reliance on one source, and cite in a standard format.",
+      "descriptor": "Gather authoritative print and digital sources with advanced searches; weigh each source's strengths for the task; integrate selectively, avoid plagiarism and overreliance on one source; cite.",
       "flags": [
         "hs_band_scope_sequence_pending"
       ],

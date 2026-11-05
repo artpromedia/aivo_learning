@@ -154,11 +154,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Ask questions, make observations, and gather information about a situation people want to change to define a simple problem that can be solved through the development of a new or improved object or tool.",
+      "descriptor": "Define a simple problem a new or better object or tool can solve by asking, observing, and gathering facts about a situation to change.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -173,11 +172,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a simple sketch, drawing, or physical model to illustrate how the shape of an object helps it function as needed to solve a given problem.",
+      "descriptor": "Sketch, draw, or build a simple model showing how an object's shape helps it do its job in solving a given problem.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -228,11 +226,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data from tests of two objects designed to solve the same problem to compare the strengths and weaknesses of how each performs.",
+      "descriptor": "Compare test data from two objects built to solve the same problem to see where each performs well and where it falls short.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -427,11 +424,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Define a simple design problem reflecting a need or a want that includes specified criteria for success and constraints on materials, time, or cost.",
+      "descriptor": "State a simple design problem based on a need or want, spelling out success criteria and limits on materials, time, or cost.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -446,11 +442,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Generate and compare multiple possible solutions to a problem based on how well each is likely to meet the criteria and constraints of the problem.",
+      "descriptor": "Brainstorm several possible solutions to a problem and compare how well each is likely to meet its criteria and constraints.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -537,11 +532,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype that can be improved.",
+      "descriptor": "Run fair tests, controlling variables and watching for failure points, to find what in a model or prototype can be improved.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -808,11 +802,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Define the criteria and constraints of a design problem with sufficient precision to ensure a successful solution, taking into account relevant scientific principles and potential impacts on people and the natural environment that may limit possible solutions.",
+      "descriptor": "Spell out a design problem's criteria and constraints precisely, factoring in science principles and possible impacts on people and nature.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -827,11 +820,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Develop a model to generate data for iterative testing and modification of a proposed object, tool, or process such that an optimal design can be achieved.",
+      "descriptor": "Build a model that generates data for repeated testing and tweaking of a proposed object, tool, or process until the design is optimal.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -918,11 +910,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate competing design solutions using a systematic process to determine how well they meet the criteria and constraints of the problem.",
+      "descriptor": "Judge rival design solutions with a systematic process to see how well each meets the problem's criteria and constraints.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -937,11 +928,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze data from tests to determine similarities and differences among several design solutions to identify the best characteristics of each that can be combined into a new solution to better meet the criteria for success.",
+      "descriptor": "Compare test data across several designs, then combine the best features of each into a new solution that better meets the success criteria.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -1208,11 +1198,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Analyze a major global challenge to specify qualitative and quantitative criteria and constraints for solutions that account for societal needs and wants.",
+      "descriptor": "Probe a major global challenge to set qualitative and quantitative criteria and constraints for solutions meeting societal needs and wants.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -1227,11 +1216,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Design a solution to a complex real-world problem by breaking it down into smaller, more manageable problems that can be solved through engineering.",
+      "descriptor": "Design a fix for a complex real-world problem by splitting it into smaller, more manageable problems that engineering can solve.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -1246,11 +1234,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Use a computer simulation to model the impact of proposed solutions to a complex real-world problem with numerous criteria and constraints on interactions within and between systems relevant to the problem.",
+      "descriptor": "Simulate on a computer how solutions to a real-world problem with many criteria and constraints affect interactions in and between systems.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
@@ -1301,11 +1288,10 @@
         "url": "https://nextgenscience.org/sites/default/files/AllDCI.pdf",
         "retrievedAt": "2026-11-05T15:09:55Z"
       },
-      "descriptor": "Evaluate a solution to a complex real-world problem based on prioritized criteria and trade-offs that account for a range of constraints, including cost, safety, reliability, and aesthetics, as well as possible social, cultural, and environmental impacts.",
+      "descriptor": "Judge a complex real-world fix by ranked criteria and trade-offs: cost, safety, reliability, aesthetics, social, cultural, environmental.",
       "flags": [
         "band_scope_sequence_pending",
-        "subdomain_mapping_soft",
-        "descriptor_official_text"
+        "subdomain_mapping_soft"
       ],
       "status": "proposed"
     },
