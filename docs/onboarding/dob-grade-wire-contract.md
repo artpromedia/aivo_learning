@@ -465,6 +465,10 @@ the date and the ZIP (or country) are valid, then shows the result:
   and `location: { zip } | { country }` (not `location.zipCode`). Web and
   mobile learner-create retries use this same contract for corrections.
   It does not refresh the web's local learner copy.
+- Child settings use the shared day/month/year fields and exact-grade picker.
+  The stored grade is preselected; legacy grades needing confirmation retain
+  their reminder. Saving sends the stored spelling (`Grade 3`, `K`, or `PreK`),
+  and omits the date of birth unless the parent enters one.
 
 ### One-time cards for existing children
 

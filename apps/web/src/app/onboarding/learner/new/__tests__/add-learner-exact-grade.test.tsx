@@ -204,7 +204,8 @@ describe("add learner — date of birth and grade suggestion", () => {
     await typeDob("4", "6", "2018");
     await click(q('[data-testid="grade-confirm"]'));
     await click(cta());
-    expect(view.container.textContent).toContain("Aivo supports learners up to age 22.");
+    expect(q("#ln-dob-error")?.textContent).toBe("Aivo supports learners up to age 22.");
+    expect(q("#ln-dob-day")?.getAttribute("aria-invalid")).toBe("true");
     expect(q("#ln-dob-year")?.getAttribute("aria-invalid")).toBe("true");
     expect(cta().disabled).toBe(true);
   });

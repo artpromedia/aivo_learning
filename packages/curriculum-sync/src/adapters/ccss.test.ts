@@ -59,9 +59,11 @@ describe("CCSS connector (vendored official fixtures)", () => {
       "math-hs-statistics-and-probability.json",
     ];
     expect(CCSS_PINNED_SETS.length).toBe(18);
-    const pinnedFiles = CCSS_PINNED_SETS.map(
-      (p) => `${p.partKey.replace(/^(math|ela)-grade-0?/, "$1-grade-")}.json`,
-    );
+    const pinnedFiles = CCSS_PINNED_SETS.map((pinned) => {
+      const file = `${pinned.partKey.replace(/^(math|ela)-grade-0?/, "$1-grade-")}.json`;
+      expect(JSON.parse(readFileSync(path.join(VENDORED, file), "utf8")).data.id).toBe(pinned.setId);
+      return file;
+    });
     const files = readdirSync(VENDORED).filter((f) => f.endsWith(".json")).sort();
     expect(files).toEqual([...pinnedFiles, ...K12_0_HS_REFERENCES].sort());
   });
