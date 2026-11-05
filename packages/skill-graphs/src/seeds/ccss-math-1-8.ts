@@ -443,6 +443,15 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-Math", code: "7.NS.A.1" }],
       prerequisites: ["ccss-math.5.NF.A.1"],
+      subDomain: "the-number-system",
+      // The lettered parts 7.NS.A.1a-1d (zero pairs, directed distance,
+      // add-the-opposite, properties) are draft skills in the
+      // k12w1-math-k-8 graph.
+      universeRefs: ["u.math.ccss.7-ns-a-1"],
+      evidenceStatements: [
+        "Adds and subtracts positive and negative fractions and decimals, with any mix of signs",
+        "Shows a computed sum or difference on a horizontal or vertical number line",
+      ],
     },
     {
       id: "ccss-math.7.RP.A.2",
@@ -452,6 +461,17 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-Math", code: "7.RP.A.2" }],
       prerequisites: ["ccss-math.6.RP.A.3"],
+      subDomain: "ratios-proportional-relationships",
+      // Covers 7.RP.A.2a and 2b too: testing whether quantities are
+      // proportional IS "tell whether proportional", and identifying the
+      // constant of proportionality IS "find the constant". The other
+      // lettered parts (2c equations, 2d point interpretation) are draft
+      // skills in the k12w1-math-k-8 graph.
+      universeRefs: ["u.math.ccss.7-rp-a-2", "u.math.ccss.7-rp-a-2a", "u.math.ccss.7-rp-a-2b"],
+      evidenceStatements: [
+        "Decides whether two quantities are proportional by testing a table for equivalent ratios or checking that the graph is a straight line through the origin",
+        "Identifies the constant of proportionality from a table, graph, equation, diagram, or verbal description of a proportional relationship",
+      ],
     },
     {
       id: "ccss-math.7.G.B.6",
@@ -462,6 +482,12 @@ export const ccssMath1To8: SkillGraph = {
       gradeBand: "7",
       frameworkRefs: [{ framework: "CCSS-Math", code: "7.G.B.6" }],
       prerequisites: ["ccss-math.3.MD.C.7"],
+      subDomain: "geometry-6-8",
+      universeRefs: ["u.math.ccss.7-g-b-6"],
+      evidenceStatements: [
+        "Solves a real-world area problem for a two-dimensional object composed of triangles, quadrilaterals, and polygons",
+        "Solves a real-world volume or surface-area problem for a solid composed of cubes and right prisms, showing the decomposition used",
+      ],
     },
 
     // ---- Grade 8 ----

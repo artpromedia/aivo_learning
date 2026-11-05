@@ -415,3 +415,71 @@ lettered skills) — 39 new draft skills in all.
 | `ccss-math.6.SP.B.5.context` | `u.math.ccss.6-sp-b-5a`, `5b` | 6.SP.B.5a + 5b | 6 | statistics-probability-6-8 | 6.SP.B.4 | reports observation count; attribute, method, units | variant-suffix id; one lesson honestly teaches 5a + 5b |
 | `ccss-math.6.SP.B.5c` | `u.math.ccss.6-sp-b-5c` | 6.SP.B.5c | 6 | statistics-probability-6-8 | 6.SP.A.3, 6.SP.B.4 | median/mean + IQR/MAD computed; pattern and deviations in context | |
 | `ccss-math.6.SP.B.5d` | `u.math.ccss.6-sp-b-5d` | 6.SP.B.5d | 6 | statistics-probability-6-8 | 6.SP.B.5c, 6.SP.A.2 | chooses median+IQR vs mean+MAD from shape, justified | |
+
+### Grade 7 (43 entries)
+
+3 existing skills completed (annotation fields only), 8 parent-standard
+judgment calls (2 parent extensions on 7.RP.A.2, 6 new lettered
+skills), 32 unjoined entries covered by 28 new skills (the 7.NS.A.2,
+7.EE.B.4, 7.SP.C.7 and 7.SP.C.8 umbrellas ride their lettered skills) —
+34 new draft skills in all.
+
+#### Parent-standard decisions
+
+| entry | parent skill | decision | reason |
+|---|---|---|---|
+| `u.math.ccss.7-ns-a-1a` | `ccss-math.7.NS.A.1` | new lettered skill | Zero pairs (opposites combine to 0) are a conceptual foundation the parent's procedural add/subtract description does not teach. |
+| `u.math.ccss.7-ns-a-1b` | `ccss-math.7.NS.A.1` | new lettered skill | Addition as directed distance |q| from p is its own number-line lesson. |
+| `u.math.ccss.7-ns-a-1c` | `ccss-math.7.NS.A.1` | new lettered skill | Subtraction as adding the opposite, and distance as |difference|, are distinct conceptual moves. |
+| `u.math.ccss.7-ns-a-1d` | `ccss-math.7.NS.A.1` | new lettered skill | Property-based reorganization of signed sums is a strategy lesson beyond computing. |
+| `u.math.ccss.7-rp-a-2a` | `ccss-math.7.RP.A.2` | extend parent universeRefs | Testing for proportionality IS the parent's "tell whether two quantities are proportional". |
+| `u.math.ccss.7-rp-a-2b` | `ccss-math.7.RP.A.2` | extend parent universeRefs | Identifying the constant IS the parent's "find the constant". |
+| `u.math.ccss.7-rp-a-2c` | `ccss-math.7.RP.A.2` | new lettered skill | Writing y = rx equations is a representational step beyond recognizing and finding the constant. |
+| `u.math.ccss.7-rp-a-2d` | `ccss-math.7.RP.A.2` | new lettered skill | Interpreting (0,0) and (1,r) on the graph is its own meaning-making lesson. |
+
+#### Skills completed in `ccss-math-1-8` (annotation fields only)
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.7.NS.A.1` | `u.math.ccss.7-ns-a-1` | 7.NS.A.1 | 7 | the-number-system | 5.NF.A.1 | adds/subtracts signed fractions and decimals; shows result on horizontal/vertical line | lettered parts are draft skills 1a-1d |
+| `ccss-math.7.RP.A.2` | `u.math.ccss.7-rp-a-2`, `2a`, `2b` | 7.RP.A.2 | 7 | ratios-proportional-relationships | 6.RP.A.3 | tests proportionality via table or origin-line graph; identifies constant from any representation | parent extension covers 2a + 2b |
+| `ccss-math.7.G.B.6` | `u.math.ccss.7-g-b-6` | 7.G.B.6 | 7 | geometry-6-8 | 3.MD.C.7 | composed-polygon area problems; prism volume/surface-area problems with decomposition | |
+
+#### New draft skills — expansion graph `k12w1-math-k-8`
+
+| skill id | universe entries | code | grade | subDomain | prerequisites | evidence (abbrev.) | flags/notes |
+|---|---|---|---|---|---|---|---|
+| `ccss-math.7.RP.A.1` | `u.math.ccss.7-rp-a-1` | 7.RP.A.1 | 7 | ratios-proportional-relationships | 6.RP.A.2, 6.NS.A.1 | unit rate from fraction ratio (1/2 mi per 1/4 h); fraction division shown with units | |
+| `ccss-math.7.RP.A.2c` | `u.math.ccss.7-rp-a-2c` | 7.RP.A.2c | 7 | ratios-proportional-relationships | 6.RP.A.3a, 6.EE.C.9 | writes y = rx from table/graph/description; predicts new pair | |
+| `ccss-math.7.RP.A.2d` | `u.math.ccss.7-rp-a-2d` | 7.RP.A.2d | 7 | ratios-proportional-relationships | 7.RP.A.2c | interprets (x, y) in context; (0,0) and (1,r) explained | |
+| `ccss-math.7.RP.A.3` | `u.math.ccss.7-rp-a-3` | 7.RP.A.3 | 7 | ratios-proportional-relationships | 6.RP.A.3c, 7.RP.A.1 | interest/tax/markup/gratuity multistep; percent change and error | |
+| `ccss-math.7.NS.A.1a` | `u.math.ccss.7-ns-a-1a` | 7.NS.A.1a | 7 | the-number-system | 6.NS.C.6a | describes zero-pair situations; writes 12 + (-12) = 0 | |
+| `ccss-math.7.NS.A.1b` | `u.math.ccss.7-ns-a-1b` | 7.NS.A.1b | 7 | the-number-system | 7.NS.A.1a, 6.NS.C.7c | p + q as |q| from p in sign's direction; inverse sums to 0, real context | |
+| `ccss-math.7.NS.A.1c` | `u.math.ccss.7-ns-a-1c` | 7.NS.A.1c | 7 | the-number-system | 7.NS.A.1b | p - q = p + (-q) on one line; distance = |difference|, temperature swing | |
+| `ccss-math.7.NS.A.1d` | `u.math.ccss.7-ns-a-1d` | 7.NS.A.1d | 7 | the-number-system | 7.NS.A.1c | reorders/regroups signed sums, pairing opposites, property named | |
+| `ccss-math.7.NS.A.2a` | `u.math.ccss.7-ns-a-2`, `2a` | 7.NS.A.2a | 7 | the-number-system | 7.NS.A.1c | signed products with sign stated; distributive argument for (-1)(-1) = 1 | carries umbrella jointly with 2b |
+| `ccss-math.7.NS.A.2b` | `u.math.ccss.7-ns-a-2`, `2b` | 7.NS.A.2b | 7 | the-number-system | 7.NS.A.2a | integer quotients as rationals; -(p/q) = (-p)/q = p/(-q) shown | carries umbrella jointly with 2a |
+| `ccss-math.7.NS.A.2c` | `u.math.ccss.7-ns-a-2c` | 7.NS.A.2c | 7 | the-number-system | 7.NS.A.2a, 7.NS.A.2b | reorders/regroups signed products, property named | |
+| `ccss-math.7.NS.A.2d` | `u.math.ccss.7-ns-a-2d` | 7.NS.A.2d | 7 | the-number-system | 6.NS.B.2, 7.NS.A.2b | long-division decimal conversion; terminating vs repeating, cycling remainders | |
+| `ccss-math.7.NS.A.3` | `u.math.ccss.7-ns-a-3` | 7.NS.A.3 | 7 | the-number-system | 7.NS.A.1d, 7.NS.A.2c | four-operation rational problems (account balance); sign interpreted | |
+| `ccss-math.7.EE.A.1` | `u.math.ccss.7-ee-a-1` | 7.EE.A.1 | 7 | expressions-equations | 6.EE.A.3, 7.NS.A.1d | +/- linear expressions with rational coefficients; factor/expand with negatives | |
+| `ccss-math.7.EE.A.2` | `u.math.ccss.7-ee-a-2` | 7.EE.A.2 | 7 | expressions-equations | 7.EE.A.1 | 1.05a read as 5% increase; picks more revealing form | |
+| `ccss-math.7.EE.B.3` | `u.math.ccss.7-ee-b-3` | 7.EE.B.3 | 7 | expressions-equations | 7.NS.A.3, 6.EE.A.2c | multi-step with mixed forms, converts when convenient; estimate check | |
+| `ccss-math.7.EE.B.4a` | `u.math.ccss.7-ee-b-4`, `4a` | 7.EE.B.4a | 7 | expressions-equations | 6.EE.B.7, 7.EE.A.1 | px + q = r and p(x + q) = r from stories; algebraic vs arithmetic paths | carries umbrella jointly with 4b |
+| `ccss-math.7.EE.B.4b` | `u.math.ccss.7-ee-b-4`, `4b` | 7.EE.B.4b | 7 | expressions-equations | 7.EE.B.4a, 6.EE.B.8 | px + q > r stories solved; solution set graphed and interpreted | carries umbrella jointly with 4a |
+| `ccss-math.7.G.A.1` | `u.math.ccss.7-g-a-1` | 7.G.A.1 | 7 | geometry-6-8 | 6.RP.A.2, 6.G.A.1 | actual lengths/areas from scale drawing (area scales squared); redraws at new scale | |
+| `ccss-math.7.G.A.2` | `u.math.ccss.7-g-a-2` | 7.G.A.2 | 7 | geometry-6-8 | 4.MD.C.6, 4.G.A.2 | draws figures from conditions; one/many/no triangle classification | |
+| `ccss-math.7.G.A.3` | `u.math.ccss.7-g-a-3` | 7.G.A.3 | 7 | geometry-6-8 | 6.G.A.4 | names/draws prism and pyramid cross-sections; compares two slices | |
+| `ccss-math.7.G.B.4` | `u.math.ccss.7-g-b-4` | 7.G.B.4 | 7 | geometry-6-8 | 6.G.A.1 | circle formulas in problems; wedge-rearrangement area derivation | |
+| `ccss-math.7.G.B.5` | `u.math.ccss.7-g-b-5` | 7.G.B.5 | 7 | geometry-6-8 | 4.MD.C.7, 6.EE.B.7 | identifies angle pairs; equation for unknown angle checked against figure | |
+| `ccss-math.7.SP.A.1` | `u.math.ccss.7-sp-a-1` | 7.SP.A.1 | 7 | statistics-probability-6-8 | 6.SP.A.1 | representativeness and random selection explained; bias spotted and fixed | |
+| `ccss-math.7.SP.A.2` | `u.math.ccss.7-sp-a-2` | 7.SP.A.2 | 7 | statistics-probability-6-8 | 7.SP.A.1, 6.SP.B.5c | inference from sample statistic; multiple samples gauge estimate variation | |
+| `ccss-math.7.SP.B.3` | `u.math.ccss.7-sp-b-3` | 7.SP.B.3 | 7 | statistics-probability-6-8 | 6.SP.B.5c | visual overlap described; center gap as multiple of MAD | |
+| `ccss-math.7.SP.B.4` | `u.math.ccss.7-sp-b-4` | 7.SP.B.4 | 7 | statistics-probability-6-8 | 7.SP.B.3, 7.SP.A.2 | informal two-population comparison from samples, cautious wording | |
+| `ccss-math.7.SP.C.5` | `u.math.ccss.7-sp-c-5` | 7.SP.C.5 | 7 | statistics-probability-6-8 | 3.NF.A.2b | probability on 0-1 scale; near-0 / near-1/2 / near-1 interpreted | |
+| `ccss-math.7.SP.C.6` | `u.math.ccss.7-sp-c-6` | 7.SP.C.6 | 7 | statistics-probability-6-8 | 7.SP.C.5, 6.RP.A.3c | relative-frequency estimates settling over trials; approximate count predicted | |
+| `ccss-math.7.SP.C.7a` | `u.math.ccss.7-sp-c-7`, `7a` | 7.SP.C.7a | 7 | statistics-probability-6-8 | 7.SP.C.5 | uniform model built; event probability from equal outcomes | carries umbrella jointly with 7b |
+| `ccss-math.7.SP.C.7b` | `u.math.ccss.7-sp-c-7`, `7b` | 7.SP.C.7b | 7 | statistics-probability-6-8 | 7.SP.C.6, 7.SP.C.7a | data-based (non-uniform) model; predicted vs observed gap explained | carries umbrella jointly with 7a |
+| `ccss-math.7.SP.C.8a` | `u.math.ccss.7-sp-c-8`, `8a` | 7.SP.C.8a | 7 | statistics-probability-6-8 | 7.SP.C.7a | compound probability as fraction of sample space | carries umbrella jointly with 8b |
+| `ccss-math.7.SP.C.8b` | `u.math.ccss.7-sp-c-8`, `8b` | 7.SP.C.8b | 7 | statistics-probability-6-8 | 7.SP.C.8a | sample space via list/table/tree; matching outcomes picked | carries umbrella jointly with 8a |
+| `ccss-math.7.SP.C.8c` | `u.math.ccss.7-sp-c-8c` | 7.SP.C.8c | 7 | statistics-probability-6-8 | 7.SP.C.8b, 7.SP.C.6 | designs simulation matching probabilities; estimates from generated frequencies | |
