@@ -722,11 +722,13 @@ export async function registerDistrictWholeLearnerPolicyRoutes(app: FastifyInsta
     }
   }
 
-  app.post(`${WHOLE_LEARNER_POLICY_PATH}/proposals/:id/approve`, { preHandler: requireDistrictAdmin }, async (req: any, reply: any) =>
-    decide(req, reply, "approve"),
+  app.post(`${WHOLE_LEARNER_POLICY_PATH}/proposals/:id/approve`, { preHandler: requireDistrictAdmin }, async (req: any, reply: any) => {
+    return decide(req, reply, "approve");
+  },
   );
-  app.post(`${WHOLE_LEARNER_POLICY_PATH}/proposals/:id/reject`, { preHandler: requireDistrictAdmin }, async (req: any, reply: any) =>
-    decide(req, reply, "reject"),
+  app.post(`${WHOLE_LEARNER_POLICY_PATH}/proposals/:id/reject`, { preHandler: requireDistrictAdmin }, async (req: any, reply: any) => {
+    return decide(req, reply, "reject");
+  },
   );
 
   app.post(`${WHOLE_LEARNER_POLICY_PATH}/revoke`, { preHandler: requireDistrictAdmin }, async (req: any, reply: any) => {

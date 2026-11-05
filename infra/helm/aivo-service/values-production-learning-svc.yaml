@@ -98,3 +98,5 @@ networkPolicy:
       - responsible-ai-svc
       - subject-brain-svc
       - tutor-svc
+      # Red team 4 Nov 2026 (SEC-4): learning-svc checks per-topic whole-learner parent consent with family-svc
+      - family-svc

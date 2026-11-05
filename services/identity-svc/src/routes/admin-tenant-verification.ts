@@ -197,11 +197,15 @@ export async function registerTenantVerificationRoutes(app: FastifyInstance) {
   app.post(
     `${TENANT_VERIFICATION_BASE}/:tenantId/verification/approve`,
     { preHandler: [canManage, stepUp] },
-    async (req: any, reply: any) => decide(req, reply, "approve"),
+    async (req: any, reply: any) => {
+    return decide(req, reply, "approve");
+  },
   );
   app.post(
     `${TENANT_VERIFICATION_BASE}/:tenantId/verification/reject`,
     { preHandler: [canManage, stepUp] },
-    async (req: any, reply: any) => decide(req, reply, "reject"),
+    async (req: any, reply: any) => {
+    return decide(req, reply, "reject");
+  },
   );
 }
