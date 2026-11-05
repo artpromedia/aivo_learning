@@ -472,6 +472,39 @@
       "source": "ASHA — ASHA Practice Portal — School-Age Language Development & Speech Sound Disorders (seed asha-speech-school-age, original id asha.school.syn.complex)"
     },
     {
+      "id": "asha.speech.1.blends",
+      "subject": "speech",
+      "gradeBand": "1",
+      "label": "Hear and say consonant blends",
+      "summary": "I can hear and say both sounds at the start of words like 'stop' and 'frog'.",
+      "prerequisites": [
+        "asha.speech.k.phonological-awareness"
+      ],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.1.blends)"
+    },
+    {
+      "id": "asha.speech.1.grammar",
+      "subject": "speech",
+      "gradeBand": "1",
+      "label": "Use regular plural forms",
+      "summary": "I can add -s to a word to talk about more than one, like 'cats' and 'dogs'.",
+      "prerequisites": [
+        "asha.speech.k.vocabulary"
+      ],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.1.grammar)"
+    },
+    {
+      "id": "asha.speech.1.phonological-awareness",
+      "subject": "speech",
+      "gradeBand": "1",
+      "label": "Count syllables in spoken words",
+      "summary": "I can clap out and count the syllables in words I hear.",
+      "prerequisites": [
+        "asha.speech.k.phonological-awareness"
+      ],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.1.phonological-awareness)"
+    },
+    {
       "id": "asha.speech.10.discourse",
       "subject": "speech",
       "gradeBand": "10",
@@ -505,6 +538,39 @@
       "source": "ASHA — ASHA school-age language and communication practice guidance (seed asha-speech-9-12, original id asha.speech.12.professional)"
     },
     {
+      "id": "asha.speech.2.pragmatics",
+      "subject": "speech",
+      "gradeBand": "2",
+      "label": "Use greetings and take turns in conversation",
+      "summary": "I can greet people, say goodbye politely, and take turns when talking with a friend.",
+      "prerequisites": [
+        "asha.speech.k.vocabulary"
+      ],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.2.pragmatics)"
+    },
+    {
+      "id": "asha.speech.2.syllables",
+      "subject": "speech",
+      "gradeBand": "2",
+      "label": "Say longer words syllable by syllable",
+      "summary": "I can break a longer word like 'butterfly' into syllables and say it clearly.",
+      "prerequisites": [
+        "asha.speech.1.phonological-awareness"
+      ],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.2.syllables)"
+    },
+    {
+      "id": "asha.speech.2.vocabulary",
+      "subject": "speech",
+      "gradeBand": "2",
+      "label": "Use opposites and related words",
+      "summary": "I can pair a word with its opposite and choose the word that best fits a sentence.",
+      "prerequisites": [
+        "asha.speech.k.vocabulary"
+      ],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.2.vocabulary)"
+    },
+    {
       "id": "asha.speech.9.audience",
       "subject": "speech",
       "gradeBand": "9",
@@ -512,6 +578,24 @@
       "summary": "I can adjust my words, tone, and detail for different audiences.",
       "prerequisites": [],
       "source": "ASHA — ASHA school-age language and communication practice guidance (seed asha-speech-9-12, original id asha.speech.9.audience)"
+    },
+    {
+      "id": "asha.speech.k.phonological-awareness",
+      "subject": "speech",
+      "gradeBand": "K",
+      "label": "Match beginning sounds and rhymes",
+      "summary": "I can tell when two words start with the same sound and pick words that rhyme.",
+      "prerequisites": [],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.K.phonological-awareness)"
+    },
+    {
+      "id": "asha.speech.k.vocabulary",
+      "subject": "speech",
+      "gradeBand": "K",
+      "label": "Name and sort everyday words",
+      "summary": "I can name common objects and tell which group a word belongs to, like animals or foods.",
+      "prerequisites": [],
+      "source": "ASHA — ASHA developmental communication milestones (ages 5-8) and practice-portal spoken-language domains (seed asha-speech-k-2, original id asha.speech.K.vocabulary)"
     },
     {
       "id": "c3.3.d1.q1",
@@ -897,6 +981,64 @@
       "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), grades 9–12 indicators (seed c3-social-studies-9-12, original id c3.9-12.D4.Com.3)"
     },
     {
+      "id": "c3.depth.1.eco.1",
+      "subject": "social-studies",
+      "gradeBand": "1",
+      "label": "Tell needs from wants",
+      "summary": "I can tell the difference between things people need and things people want, and explain why we cannot have everything.",
+      "prerequisites": [],
+      "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.1.Eco.1)"
+    },
+    {
+      "id": "c3.depth.1.geo.1",
+      "subject": "social-studies",
+      "gradeBand": "1",
+      "label": "Make a simple map of a familiar place",
+      "summary": "I can draw and label a simple map of my classroom, home, or neighborhood.",
+      "prerequisites": [],
+      "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.1.Geo.1)"
+    },
+    {
+      "id": "c3.depth.1.his.1",
+      "subject": "social-studies",
+      "gradeBand": "1",
+      "label": "Put familiar events in time order",
+      "summary": "I can put events from my family, school, or community in the order they happened.",
+      "prerequisites": [],
+      "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.1.His.1)"
+    },
+    {
+      "id": "c3.depth.2.civ.1",
+      "subject": "social-studies",
+      "gradeBand": "2",
+      "label": "Describe what leaders and people in authority do",
+      "summary": "I can describe the jobs of leaders like teachers, principals, and mayors, and explain why communities give them those roles.",
+      "prerequisites": [],
+      "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.2.Civ.1)"
+    },
+    {
+      "id": "c3.depth.2.geo.2",
+      "subject": "social-studies",
+      "gradeBand": "2",
+      "label": "Use maps and globes to describe places",
+      "summary": "I can use simple maps and globes to name and describe the features of places near me and far away.",
+      "prerequisites": [
+        "c3.depth.1.geo.1"
+      ],
+      "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.2.Geo.2)"
+    },
+    {
+      "id": "c3.depth.2.his.2",
+      "subject": "social-studies",
+      "gradeBand": "2",
+      "label": "Compare life in the past with life today",
+      "summary": "I can compare how people lived long ago with how we live today, using examples like school, travel, and communication.",
+      "prerequisites": [
+        "c3.depth.1.his.1"
+      ],
+      "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013), K-2 band indicators (seed social-studies-k12-depth, original id c3.depth.2.His.2)"
+    },
+    {
       "id": "c3.k2.d1.q1",
       "subject": "social-studies",
       "gradeBand": "K",
@@ -946,6 +1088,60 @@
         "c3.k2.d3.src.1"
       ],
       "source": "C3 — NCSS C3 Framework for Social Studies State Standards (2013) (seed c3-social-studies-k2, original id c3.k2.D4.Com.1)"
+    },
+    {
+      "id": "casel.g1.self_awareness.body_clues",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Notice body clues for feelings",
+      "summary": "I can notice what my body does (fast heartbeat, tight fists, fluttery tummy) and match it to a feeling word.",
+      "prerequisites": [],
+      "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g1.self_awareness.body_clues)"
+    },
+    {
+      "id": "casel.g1.self_management.calm_choice",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Pick a calm-down strategy that fits",
+      "summary": "I can choose a strategy that fits the moment — deep breaths, counting, or asking for a break — when a feeling gets big.",
+      "prerequisites": [
+        "casel.g1.self_awareness.body_clues"
+      ],
+      "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g1.self_management.calm_choice)"
+    },
+    {
+      "id": "casel.g1.social_awareness.friend_feelings",
+      "subject": "social",
+      "gradeBand": "1",
+      "label": "Listen for a friend's feelings",
+      "summary": "I can listen to a friend's words and voice and tell how they are feeling, even when they don't say the feeling word.",
+      "prerequisites": [
+        "casel.g1.self_awareness.body_clues"
+      ],
+      "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g1.social_awareness.friend_feelings)"
+    },
+    {
+      "id": "casel.g2.decision.stop_think",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Stop and think before choosing",
+      "summary": "I can stop, think about what could happen next, and pick the choice that is safe and fair before I act.",
+      "prerequisites": [
+        "casel.g1.self_management.calm_choice"
+      ],
+      "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g2.decision.stop_think)"
+    },
+    {
+      "id": "casel.g2.relationship.kind_words",
+      "subject": "social",
+      "gradeBand": "2",
+      "label": "Use kind words to solve small problems",
+      "summary": "I can use kind, clear words to work out a small problem with a classmate instead of grabbing, yelling, or walking away.",
+      "prerequisites": [
+        "casel.g1.self_management.calm_choice",
+        "casel.g1.social_awareness.friend_feelings"
+      ],
+      "source": "CASEL — CASEL Framework for Social and Emotional Learning (2020) — five core competencies (seed sel-k12-depth, original id casel.g2.relationship.kind_words)"
     },
     {
       "id": "casel.k2.decision.safe",
@@ -2869,6 +3065,99 @@
       "source": "CSTA — CSTA K-12 Computer Science Standards (2017) (seed csta-coding-3-12, original id csta.3B-IC-25)"
     },
     {
+      "id": "csta.depth.1.ap.11",
+      "subject": "coding",
+      "gradeBand": "1",
+      "label": "Break a task into precise steps",
+      "summary": "I can break a familiar task into small steps and put them in an exact order a computer could follow.",
+      "prerequisites": [],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.1.AP.11)"
+    },
+    {
+      "id": "csta.depth.1.ap.12",
+      "subject": "coding",
+      "gradeBand": "1",
+      "label": "Plan a program before building it",
+      "summary": "I can make a simple plan that says what my program will do, in what order, and how I will know it worked.",
+      "prerequisites": [
+        "csta.depth.1.ap.11"
+      ],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.1.AP.12)"
+    },
+    {
+      "id": "csta.depth.1.da.05",
+      "subject": "coding",
+      "gradeBand": "1",
+      "label": "Save and find information as data",
+      "summary": "I can save, find, and change information on a computing device and explain that what is stored is called data.",
+      "prerequisites": [],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.1.DA.05)"
+    },
+    {
+      "id": "csta.depth.2.ap.13",
+      "subject": "coding",
+      "gradeBand": "2",
+      "label": "Give credit for ideas I borrow",
+      "summary": "I can say whose ideas or code I used when I build a program with help from others' work.",
+      "prerequisites": [],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.2.AP.13)"
+    },
+    {
+      "id": "csta.depth.2.ap.15",
+      "subject": "coding",
+      "gradeBand": "2",
+      "label": "Describe how I built and improved my program",
+      "summary": "I can use the right coding words to describe the steps I took and the choices I made while building my program.",
+      "prerequisites": [
+        "csta.depth.1.ap.12"
+      ],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.2.AP.15)"
+    },
+    {
+      "id": "csta.depth.2.ni.04",
+      "subject": "coding",
+      "gradeBand": "2",
+      "label": "Use passwords to protect information",
+      "summary": "I can explain what a password is for and use a strong password to keep my device and information safe.",
+      "prerequisites": [
+        "csta.depth.1.da.05"
+      ],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.2.NI.04)"
+    },
+    {
+      "id": "csta.depth.3.ap.08",
+      "subject": "coding",
+      "gradeBand": "3",
+      "label": "Compare algorithms for the same task",
+      "summary": "I can compare two ways of solving the same task and pick the one that fits the problem best.",
+      "prerequisites": [
+        "csta.depth.1.ap.11"
+      ],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.3.AP.08)"
+    },
+    {
+      "id": "csta.depth.3.ap.09",
+      "subject": "coding",
+      "gradeBand": "3",
+      "label": "Use variables to store and change data",
+      "summary": "I can create a program that uses a variable to store a value and change it while the program runs.",
+      "prerequisites": [
+        "csta.depth.1.da.05"
+      ],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.3.AP.09)"
+    },
+    {
+      "id": "csta.depth.3.ap.15",
+      "subject": "coding",
+      "gradeBand": "3",
+      "label": "Test and debug a program",
+      "summary": "I can test my program, find where it does not run as intended, and fix the errors.",
+      "prerequisites": [
+        "csta.depth.1.ap.12"
+      ],
+      "source": "CSTA — CSTA K-12 Computer Science Standards (2017), Levels 1A (K-2) and 1B (3-5) (seed coding-k12-depth, original id csta.depth.3.AP.15)"
+    },
+    {
       "id": "executive.function.1.organize",
       "subject": "executive-function",
       "gradeBand": "1",
@@ -3072,6 +3361,66 @@
       "summary": "I can follow a familiar daily routine.",
       "prerequisites": [],
       "source": "CEC-LS — CEC-aligned daily living and safety progression (seed cec-life-skills-k-5, original id life-skills.K.independence)"
+    },
+    {
+      "id": "ncas.arts.depth.1.compare-images",
+      "subject": "art",
+      "gradeBand": "1",
+      "label": "Compare images of the same subject",
+      "summary": "I can compare two images that show the same subject and tell how they are alike and different.",
+      "prerequisites": [],
+      "source": "NCAS — National Core Arts Standards — Visual Arts, grades 1-2 (NCCAS 2014) (seed creative-arts-k12-depth, original id ncas.arts.depth.1.compare-images)"
+    },
+    {
+      "id": "ncas.arts.depth.1.explore-tools",
+      "subject": "art",
+      "gradeBand": "1",
+      "label": "Explore uses of art materials and tools",
+      "summary": "I can try out different art materials and tools to discover what each one can do.",
+      "prerequisites": [],
+      "source": "NCAS — National Core Arts Standards — Visual Arts, grades 1-2 (NCCAS 2014) (seed creative-arts-k12-depth, original id ncas.arts.depth.1.explore-tools)"
+    },
+    {
+      "id": "ncas.arts.depth.1.investigate-ideas",
+      "subject": "art",
+      "gradeBand": "1",
+      "label": "Use observation to prepare for art-making",
+      "summary": "I can look closely at things around me and investigate them to get ready to make a work of art.",
+      "prerequisites": [],
+      "source": "NCAS — National Core Arts Standards — Visual Arts, grades 1-2 (NCCAS 2014) (seed creative-arts-k12-depth, original id ncas.arts.depth.1.investigate-ideas)"
+    },
+    {
+      "id": "ncas.arts.depth.2.brainstorm-approaches",
+      "subject": "art",
+      "gradeBand": "2",
+      "label": "Brainstorm approaches to an art problem",
+      "summary": "I can brainstorm with others to find more than one way to solve an art or design problem.",
+      "prerequisites": [
+        "ncas.arts.depth.1.investigate-ideas"
+      ],
+      "source": "NCAS — National Core Arts Standards — Visual Arts, grades 1-2 (NCCAS 2014) (seed creative-arts-k12-depth, original id ncas.arts.depth.2.brainstorm-approaches)"
+    },
+    {
+      "id": "ncas.arts.depth.2.discuss-choices",
+      "subject": "art",
+      "gradeBand": "2",
+      "label": "Discuss and reflect on artistic choices",
+      "summary": "I can talk with classmates about the choices I made while creating my artwork and think about what I might change.",
+      "prerequisites": [
+        "ncas.arts.depth.2.experiment-materials"
+      ],
+      "source": "NCAS — National Core Arts Standards — Visual Arts, grades 1-2 (NCCAS 2014) (seed creative-arts-k12-depth, original id ncas.arts.depth.2.discuss-choices)"
+    },
+    {
+      "id": "ncas.arts.depth.2.experiment-materials",
+      "subject": "art",
+      "gradeBand": "2",
+      "label": "Experiment with materials to explore interests",
+      "summary": "I can experiment with different materials and tools to explore my own interests in a work of art or design.",
+      "prerequisites": [
+        "ncas.arts.depth.1.explore-tools"
+      ],
+      "source": "NCAS — National Core Arts Standards — Visual Arts, grades 1-2 (NCCAS 2014) (seed creative-arts-k12-depth, original id ncas.arts.depth.2.experiment-materials)"
     },
     {
       "id": "ncas.arts.k2.create.draft",
@@ -3328,6 +3677,66 @@
       "source": "NCAS — National Core Arts Standards — Music (NAfME 2014), grades 3–8 (seed ncas-music-3-8, original id ncas.music.cr3.7)"
     },
     {
+      "id": "ncas.music.depth.1.create-ideas",
+      "subject": "music",
+      "gradeBand": "1",
+      "label": "Create a short musical idea for a purpose",
+      "summary": "I can make up a short musical idea, like an answer to a musical question, with limited guidance.",
+      "prerequisites": [],
+      "source": "NCAS — National Core Arts Standards — Music, General Music grades 1-2 (NAfME 2014) (seed music-k12-depth, original id ncas.music.depth.1.create-ideas)"
+    },
+    {
+      "id": "ncas.music.depth.1.identify-concepts",
+      "subject": "music",
+      "gradeBand": "1",
+      "label": "Identify beat and pitch in different music",
+      "summary": "I can point out how beat and pitch are used in different styles of music, with limited guidance.",
+      "prerequisites": [],
+      "source": "NCAS — National Core Arts Standards — Music, General Music grades 1-2 (NAfME 2014) (seed music-k12-depth, original id ncas.music.depth.1.identify-concepts)"
+    },
+    {
+      "id": "ncas.music.depth.1.read-rhythm-notation",
+      "subject": "music",
+      "gradeBand": "1",
+      "label": "Read and perform rhythm patterns from notation",
+      "summary": "I can read short rhythm patterns written in iconic or standard notation and perform them.",
+      "prerequisites": [],
+      "source": "NCAS — National Core Arts Standards — Music, General Music grades 1-2 (NAfME 2014) (seed music-k12-depth, original id ncas.music.depth.1.read-rhythm-notation)"
+    },
+    {
+      "id": "ncas.music.depth.2.describe-concept-purpose",
+      "subject": "music",
+      "gradeBand": "2",
+      "label": "Describe how music concepts support a purpose",
+      "summary": "I can describe how concepts like tempo, dynamics, or melody support what a piece of music is for.",
+      "prerequisites": [
+        "ncas.music.depth.1.identify-concepts"
+      ],
+      "source": "NCAS — National Core Arts Standards — Music, General Music grades 1-2 (NAfME 2014) (seed music-k12-depth, original id ncas.music.depth.2.describe-concept-purpose)"
+    },
+    {
+      "id": "ncas.music.depth.2.improvise-patterns",
+      "subject": "music",
+      "gradeBand": "2",
+      "label": "Improvise rhythmic and melodic patterns",
+      "summary": "I can improvise short rhythmic and melodic patterns and musical ideas for a specific purpose.",
+      "prerequisites": [
+        "ncas.music.depth.1.create-ideas"
+      ],
+      "source": "NCAS — National Core Arts Standards — Music, General Music grades 1-2 (NAfME 2014) (seed music-k12-depth, original id ncas.music.depth.2.improvise-patterns)"
+    },
+    {
+      "id": "ncas.music.depth.2.read-melodic-notation",
+      "subject": "music",
+      "gradeBand": "2",
+      "label": "Read rhythmic and melodic patterns from notation",
+      "summary": "I can read and perform rhythmic AND melodic patterns using iconic or standard notation.",
+      "prerequisites": [
+        "ncas.music.depth.1.read-rhythm-notation"
+      ],
+      "source": "NCAS — National Core Arts Standards — Music, General Music grades 1-2 (NAfME 2014) (seed music-k12-depth, original id ncas.music.depth.2.read-melodic-notation)"
+    },
+    {
       "id": "ncas.music.k2.connect.cultures",
       "subject": "music",
       "gradeBand": "K",
@@ -3437,6 +3846,68 @@
         "ncas.music.re8.6"
       ],
       "source": "NCAS — National Core Arts Standards — Music (NAfME 2014), grades 3–8 (seed ncas-music-3-8, original id ncas.music.re9.8)"
+    },
+    {
+      "id": "ncge.depth.1.s1.symbols",
+      "subject": "geography",
+      "gradeBand": "1",
+      "label": "Read map symbols using a map key",
+      "summary": "I can use a map key to tell what the symbols and colors on a simple map stand for.",
+      "prerequisites": [],
+      "source": "NCGE — Geography for Life: National Geography Standards (NCGE, 2nd ed. 2012), K-4 band (seed geography-k12-depth, original id ncge.depth.1.S1.symbols)"
+    },
+    {
+      "id": "ncge.depth.1.s3.position",
+      "subject": "geography",
+      "gradeBand": "1",
+      "label": "Describe where places are with position words",
+      "summary": "I can use words like near, far, next to, and between to tell where places are on a map.",
+      "prerequisites": [
+        "ncge.depth.1.s1.symbols"
+      ],
+      "source": "NCGE — Geography for Life: National Geography Standards (NCGE, 2nd ed. 2012), K-4 band (seed geography-k12-depth, original id ncge.depth.1.S3.position)"
+    },
+    {
+      "id": "ncge.depth.1.s4.community",
+      "subject": "geography",
+      "gradeBand": "1",
+      "label": "Name physical and human features of my community",
+      "summary": "I can point out natural features like hills and streams and people-made features like roads and schools in my community.",
+      "prerequisites": [],
+      "source": "NCGE — Geography for Life: National Geography Standards (NCGE, 2nd ed. 2012), K-4 band (seed geography-k12-depth, original id ncge.depth.1.S4.community)"
+    },
+    {
+      "id": "ncge.depth.2.s1.directions",
+      "subject": "geography",
+      "gradeBand": "2",
+      "label": "Use cardinal directions on maps",
+      "summary": "I can use north, south, east, and west with a compass rose to find and describe places on a map.",
+      "prerequisites": [
+        "ncge.depth.1.s1.symbols"
+      ],
+      "source": "NCGE — Geography for Life: National Geography Standards (NCGE, 2nd ed. 2012), K-4 band (seed geography-k12-depth, original id ncge.depth.2.S1.directions)"
+    },
+    {
+      "id": "ncge.depth.2.s12.settlement",
+      "subject": "geography",
+      "gradeBand": "2",
+      "label": "Explain why people settle where they do",
+      "summary": "I can explain why towns often grow near rivers, farmland, or crossroads.",
+      "prerequisites": [
+        "ncge.depth.1.s4.community"
+      ],
+      "source": "NCGE — Geography for Life: National Geography Standards (NCGE, 2nd ed. 2012), K-4 band (seed geography-k12-depth, original id ncge.depth.2.S12.settlement)"
+    },
+    {
+      "id": "ncge.depth.2.s4.compare-places",
+      "subject": "geography",
+      "gradeBand": "2",
+      "label": "Compare the features of different places",
+      "summary": "I can compare two places by their land, water, weather, and the ways people live there.",
+      "prerequisites": [
+        "ncge.depth.1.s4.community"
+      ],
+      "source": "NCGE — Geography for Life: National Geography Standards (NCGE, 2nd ed. 2012), K-4 band (seed geography-k12-depth, original id ncge.depth.2.S4.compare-places)"
     },
     {
       "id": "ncge.k2.s1.1",
@@ -3794,6 +4265,69 @@
       "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5 (2013) (seed ngss-engineering-design-3-5, original id ngss.eng.3-5.notebook)"
     },
     {
+      "id": "ngss.eng.depth.4.compare-solutions",
+      "subject": "engineering",
+      "gradeBand": "4",
+      "label": "Compare solutions against criteria and constraints",
+      "summary": "I can compare several possible solutions by how well each one is likely to meet the problem's criteria and constraints.",
+      "prerequisites": [],
+      "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5-ETS1 (2013) (seed stem-engineering-k12-depth, original id ngss.eng.depth.4.compare-solutions)"
+    },
+    {
+      "id": "ngss.eng.depth.4.controlled-test",
+      "subject": "engineering",
+      "gradeBand": "4",
+      "label": "Plan a fair test with controlled variables",
+      "summary": "I can plan a design test that changes one variable at a time and keeps the others the same, so the results tell me about my design.",
+      "prerequisites": [],
+      "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5-ETS1 (2013) (seed stem-engineering-k12-depth, original id ngss.eng.depth.4.controlled-test)"
+    },
+    {
+      "id": "ngss.eng.depth.4.failure-points",
+      "subject": "engineering",
+      "gradeBand": "4",
+      "label": "Consider where a prototype might fail",
+      "summary": "I can predict the likely failure points of a model or prototype and watch for them while testing.",
+      "prerequisites": [
+        "ngss.eng.depth.4.controlled-test"
+      ],
+      "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5-ETS1 (2013) (seed stem-engineering-k12-depth, original id ngss.eng.depth.4.failure-points)"
+    },
+    {
+      "id": "ngss.eng.depth.5.communicate-solution",
+      "subject": "engineering",
+      "gradeBand": "5",
+      "label": "Defend a chosen solution with evidence",
+      "summary": "I can explain which solution I chose and defend the choice with test evidence tied to the criteria and constraints.",
+      "prerequisites": [
+        "ngss.eng.depth.4.compare-solutions"
+      ],
+      "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5-ETS1 (2013) (seed stem-engineering-k12-depth, original id ngss.eng.depth.5.communicate-solution)"
+    },
+    {
+      "id": "ngss.eng.depth.5.evidence-improve",
+      "subject": "engineering",
+      "gradeBand": "5",
+      "label": "Use test evidence to improve a prototype",
+      "summary": "I can use data from fair tests to decide which aspect of my model or prototype to improve next.",
+      "prerequisites": [
+        "ngss.eng.depth.4.controlled-test",
+        "ngss.eng.depth.4.failure-points"
+      ],
+      "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5-ETS1 (2013) (seed stem-engineering-k12-depth, original id ngss.eng.depth.5.evidence-improve)"
+    },
+    {
+      "id": "ngss.eng.depth.5.full-cycle",
+      "subject": "engineering",
+      "gradeBand": "5",
+      "label": "Carry a design through a full improvement cycle",
+      "summary": "I can take a design problem through defining it, building a prototype, testing fairly, and improving it at least once.",
+      "prerequisites": [
+        "ngss.eng.depth.5.evidence-improve"
+      ],
+      "source": "NGSS-Engineering — Next Generation Science Standards — Engineering Design 3-5-ETS1 (2013) (seed stem-engineering-k12-depth, original id ngss.eng.depth.5.full-cycle)"
+    },
+    {
       "id": "ngss.engineering.1.ets1",
       "subject": "engineering",
       "gradeBand": "1",
@@ -3854,6 +4388,18 @@
         "ngss.hs-ess2-4"
       ],
       "source": "NGSS — Next Generation Science Standards, High School performance expectations (2013) (seed ngss-science-9-12, original id ngss.HS-ESS3-5)"
+    },
+    {
+      "id": "ngss.hs-ess3-6",
+      "subject": "science",
+      "gradeBand": "12",
+      "label": "Use computational representations of Earth-system relationships",
+      "summary": "I can use a computational representation to show how Earth's systems interact and how human activity modifies those relationships.",
+      "prerequisites": [
+        "ngss.hs-ess2-4",
+        "ngss.hs-ess3-5"
+      ],
+      "source": "NGSS — Next Generation Science Standards, High School performance expectations (2013) (seed ngss-science-9-12, original id ngss.HS-ESS3-6)"
     },
     {
       "id": "ngss.hs-ets1-1.stem",
@@ -4003,6 +4549,17 @@
         "ngss.hs-ps1-1"
       ],
       "source": "NGSS — Next Generation Science Standards, High School performance expectations (2013) (seed ngss-science-9-12, original id ngss.HS-PS1-7)"
+    },
+    {
+      "id": "ngss.hs-ps1-8",
+      "subject": "science",
+      "gradeBand": "12",
+      "label": "Model fission, fusion, and radioactive decay",
+      "summary": "I can develop models showing how the nucleus changes and energy is released during fission, fusion, and radioactive decay.",
+      "prerequisites": [
+        "ngss.hs-ps1-1"
+      ],
+      "source": "NGSS — Next Generation Science Standards, High School performance expectations (2013) (seed ngss-science-9-12, original id ngss.HS-PS1-8)"
     },
     {
       "id": "ngss.hs-ps2-1",
@@ -4401,6 +4958,88 @@
       "source": "CCSS-ELA — CCSS-ELA aligned early expression readiness (seed prek-writing-foundations, original id prek.writing.make-a-mark)"
     },
     {
+      "id": "shape.depth.1.s1.locomotor-mature",
+      "subject": "physical-education",
+      "gradeBand": "1",
+      "label": "Hop, gallop, jog, and slide with a mature pattern",
+      "summary": "I can hop, gallop, jog, and slide smoothly, using the full movement pattern for each skill.",
+      "prerequisites": [],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.1.s1.locomotor-mature)"
+    },
+    {
+      "id": "shape.depth.1.s2.space-awareness",
+      "subject": "physical-education",
+      "gradeBand": "1",
+      "label": "Move safely in self-space and general space",
+      "summary": "I can tell the difference between my own space and shared space, and move through both without collisions.",
+      "prerequisites": [],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.1.s2.space-awareness)"
+    },
+    {
+      "id": "shape.depth.1.s3.heart-muscle",
+      "subject": "physical-education",
+      "gradeBand": "1",
+      "label": "Know the heart is a muscle that grows stronger with activity",
+      "summary": "I can explain that my heart is a muscle and that active play makes it stronger.",
+      "prerequisites": [],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.1.s3.heart-muscle)"
+    },
+    {
+      "id": "shape.depth.2.s1.jump-rope",
+      "subject": "physical-education",
+      "gradeBand": "2",
+      "label": "Jump a self-turned rope with a consistent rhythm",
+      "summary": "I can jump a self-turned rope several times in a row, forward and backward.",
+      "prerequisites": [
+        "shape.depth.1.s1.locomotor-mature"
+      ],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.2.s1.jump-rope)"
+    },
+    {
+      "id": "shape.depth.2.s2.pathways-levels",
+      "subject": "physical-education",
+      "gradeBand": "2",
+      "label": "Combine shapes, levels, and pathways while traveling",
+      "summary": "I can travel along straight, curved, and zigzag pathways at different levels in a movement sequence.",
+      "prerequisites": [
+        "shape.depth.1.s2.space-awareness"
+      ],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.2.s2.pathways-levels)"
+    },
+    {
+      "id": "shape.depth.2.s3.nutrition-balance",
+      "subject": "physical-education",
+      "gradeBand": "2",
+      "label": "Recognize the balance of good nutrition and physical activity",
+      "summary": "I can explain that food is fuel and that healthy eating and being active work together to keep me healthy.",
+      "prerequisites": [
+        "shape.depth.1.s3.heart-muscle"
+      ],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.2.s3.nutrition-balance)"
+    },
+    {
+      "id": "shape.depth.3.s3.fitness-concept",
+      "subject": "physical-education",
+      "gradeBand": "3",
+      "label": "Describe fitness and activities that build it",
+      "summary": "I can describe what physical fitness means and give examples of activities that improve it.",
+      "prerequisites": [
+        "shape.depth.2.s3.nutrition-balance"
+      ],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.3.s3.fitness-concept)"
+    },
+    {
+      "id": "shape.depth.3.s4.safe-independent",
+      "subject": "physical-education",
+      "gradeBand": "3",
+      "label": "Work independently and safely in activity settings",
+      "summary": "I can follow safety rules and use equipment responsibly without constant reminders.",
+      "prerequisites": [
+        "shape.depth.1.s2.space-awareness"
+      ],
+      "source": "SHAPE — SHAPE America National Standards & Grade-Level Outcomes for K-12 PE (2014) (seed pe-health-k12-depth, original id shape.depth.3.s4.safe-independent)"
+    },
+    {
       "id": "shape.k2.health.choose",
       "subject": "physical-education",
       "gradeBand": "K",
@@ -4543,6 +5182,12 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "ncas.arts.depth.1.compare-images",
+        "ncas.arts.depth.1.explore-tools",
+        "ncas.arts.depth.1.investigate-ideas",
+        "ncas.arts.depth.2.brainstorm-approaches",
+        "ncas.arts.depth.2.discuss-choices",
+        "ncas.arts.depth.2.experiment-materials",
         "ncas.arts.k2.create.draft",
         "ncas.arts.k2.create.imagine",
         "ncas.arts.k2.create.revise",
@@ -4588,6 +5233,15 @@
         "csta.3b-ap-12",
         "csta.3b-ap-15",
         "csta.3b-ic-25",
+        "csta.depth.1.ap.11",
+        "csta.depth.1.ap.12",
+        "csta.depth.1.da.05",
+        "csta.depth.2.ap.13",
+        "csta.depth.2.ap.15",
+        "csta.depth.2.ni.04",
+        "csta.depth.3.ap.08",
+        "csta.depth.3.ap.09",
+        "csta.depth.3.ap.15",
         "prek.coding.sequence"
       ],
       "frameworkCode": "AIVO"
@@ -4605,6 +5259,12 @@
         "ngss.eng.3-5.ets1-3.iterate",
         "ngss.eng.3-5.ets1-3.test",
         "ngss.eng.3-5.notebook",
+        "ngss.eng.depth.4.compare-solutions",
+        "ngss.eng.depth.4.controlled-test",
+        "ngss.eng.depth.4.failure-points",
+        "ngss.eng.depth.5.communicate-solution",
+        "ngss.eng.depth.5.evidence-improve",
+        "ngss.eng.depth.5.full-cycle",
         "ngss.engineering.1.ets1",
         "ngss.engineering.2.ets1",
         "ngss.engineering.k.ets1",
@@ -4654,6 +5314,12 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "ncge.depth.1.s1.symbols",
+        "ncge.depth.1.s3.position",
+        "ncge.depth.1.s4.community",
+        "ncge.depth.2.s1.directions",
+        "ncge.depth.2.s12.settlement",
+        "ncge.depth.2.s4.compare-places",
         "ncge.k2.s1.1",
         "ncge.k2.s10.1",
         "ncge.k2.s2.1",
@@ -4805,6 +5471,12 @@
         "ncas.music.cr1.3",
         "ncas.music.cr2.5",
         "ncas.music.cr3.7",
+        "ncas.music.depth.1.create-ideas",
+        "ncas.music.depth.1.identify-concepts",
+        "ncas.music.depth.1.read-rhythm-notation",
+        "ncas.music.depth.2.describe-concept-purpose",
+        "ncas.music.depth.2.improvise-patterns",
+        "ncas.music.depth.2.read-melodic-notation",
         "ncas.music.k2.connect.cultures",
         "ncas.music.k2.create.idea",
         "ncas.music.k2.perform.echo",
@@ -4835,6 +5507,14 @@
         "nhes.s6.9",
         "nhes.s8.12",
         "prek.pe-health.move-safely",
+        "shape.depth.1.s1.locomotor-mature",
+        "shape.depth.1.s2.space-awareness",
+        "shape.depth.1.s3.heart-muscle",
+        "shape.depth.2.s1.jump-rope",
+        "shape.depth.2.s2.pathways-levels",
+        "shape.depth.2.s3.nutrition-balance",
+        "shape.depth.3.s3.fitness-concept",
+        "shape.depth.3.s4.safe-independent",
         "shape.k2.health.choose",
         "shape.k2.s1.balance",
         "shape.k2.s1.locomotor",
@@ -4929,6 +5609,7 @@
         "ngss.hs-ess1-1",
         "ngss.hs-ess2-4",
         "ngss.hs-ess3-5",
+        "ngss.hs-ess3-6",
         "ngss.hs-ets1-2",
         "ngss.hs-ets1-3",
         "ngss.hs-ets1-4",
@@ -4939,6 +5620,7 @@
         "ngss.hs-ls4-2",
         "ngss.hs-ps1-1",
         "ngss.hs-ps1-7",
+        "ngss.hs-ps1-8",
         "ngss.hs-ps2-1",
         "ngss.hs-ps3-1",
         "ngss.hs-ps4-1",
@@ -4964,6 +5646,11 @@
       "scope": "aivo_global",
       "districtIds": [],
       "skillIds": [
+        "casel.g1.self_awareness.body_clues",
+        "casel.g1.self_management.calm_choice",
+        "casel.g1.social_awareness.friend_feelings",
+        "casel.g2.decision.stop_think",
+        "casel.g2.relationship.kind_words",
         "casel.k2.decision.safe",
         "casel.k2.relationship.share",
         "casel.k2.self_awareness.feelings",
@@ -5032,6 +5719,12 @@
         "c3.9-12.d3.src.2",
         "c3.9-12.d4.act.7",
         "c3.9-12.d4.com.3",
+        "c3.depth.1.eco.1",
+        "c3.depth.1.geo.1",
+        "c3.depth.1.his.1",
+        "c3.depth.2.civ.1",
+        "c3.depth.2.geo.2",
+        "c3.depth.2.his.2",
         "c3.k2.d1.q1",
         "c3.k2.d2.civ.1",
         "c3.k2.d2.his.1",
@@ -5069,10 +5762,18 @@
         "asha.school.sem.word",
         "asha.school.syn.cohesion",
         "asha.school.syn.complex",
+        "asha.speech.1.blends",
+        "asha.speech.1.grammar",
+        "asha.speech.1.phonological-awareness",
         "asha.speech.10.discourse",
         "asha.speech.11.self-advocacy",
         "asha.speech.12.professional",
+        "asha.speech.2.pragmatics",
+        "asha.speech.2.syllables",
+        "asha.speech.2.vocabulary",
         "asha.speech.9.audience",
+        "asha.speech.k.phonological-awareness",
+        "asha.speech.k.vocabulary",
         "prek.speech.take-turn"
       ],
       "frameworkCode": "AIVO"

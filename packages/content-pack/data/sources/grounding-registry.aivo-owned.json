@@ -30,12 +30,12 @@
         {
           "path": "aivo-owned/coding-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "ad6d3708e3e20ee9d73022e12265dae129ce6557d8ceb55e7caafe964ac6434f"
+          "sha256": "453bc87d2fd0008960c58032cfacaebb61404beaecd7d8d88640c66646da22b0"
         },
         {
           "path": "aivo-owned/coding-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "116c39789d9b9e302600447a972a2bfcb382bc56ac7462f0da8b3e6d158688ff"
+          "sha256": "e561e26eca6bed736eaa6be4a5fa2edbaeffb7a0980fbd8c5a156e001373d449"
         },
         {
           "path": "aivo-owned/coding-6-8.jsonl",
@@ -76,7 +76,7 @@
         {
           "path": "aivo-owned/creative-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "821cb90f3633a709a3e6d7b353a3faf7d7f04ebb44b2f79672a367d785f1161a"
+          "sha256": "e542545b8c97bdfa8eaed808f2d18323c52e9c20bfd9f860d61f1446bf0a5086"
         },
         {
           "path": "aivo-owned/creative-3-5.jsonl",
@@ -168,7 +168,7 @@
         {
           "path": "aivo-owned/geography-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "9a10d6812070bfc6cd2ace78ba13c26d40d1ce16dfb4f1174d1ab00423ef41f8"
+          "sha256": "a195c9566c99cee4bb6643f5ff8f9fdaec253df0ce6b1608fb5a004aadcf989f"
         },
         {
           "path": "aivo-owned/geography-3-5.jsonl",
@@ -352,7 +352,7 @@
         {
           "path": "aivo-owned/music-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "8db692d2889a02dc8a5c5191b938fe79cbefd95f65d62958d64e61832eb347a3"
+          "sha256": "3119a9b069922e4f313f56b138339abde8f39f7046838f9feae1747d9e0cbbb2"
         },
         {
           "path": "aivo-owned/music-3-5.jsonl",
@@ -398,12 +398,12 @@
         {
           "path": "aivo-owned/pe-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "078c4bcd2bde6e712b77df4dc72ee826644187e2de52525737c5a6eab418a0d0"
+          "sha256": "4b91bae07d797dd1bb626e19d0bbb6b00a6ef4c86126b37c67a9b1179650f270"
         },
         {
           "path": "aivo-owned/pe-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "dba0da7eba6597b8b12c2499a4b5930772e244bfc9e3e89793de5eb49b166ce7"
+          "sha256": "f394423584725cb8be077d141d76b6d7e110e801e7acb7648cae1da08338d66a"
         },
         {
           "path": "aivo-owned/pe-6-8.jsonl",
@@ -459,7 +459,7 @@
         {
           "path": "aivo-owned/science-9-12.jsonl",
           "gradeBand": "9-12",
-          "sha256": "b76bfa0569cc732d06ff66b6e72d28ad1859b19247b85ffee4b5616840169535"
+          "sha256": "a698e8ff902c0ad608b315d1c474981e30e18a87dea9786c02e5cf269238f288"
         }
       ]
     },
@@ -490,7 +490,7 @@
         {
           "path": "aivo-owned/sel-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "bd2874a938e80f783cdceec36547446e781088f9cfcab6eacea664d2e815dd15"
+          "sha256": "ef1a5995b639d18edb0ae07bab69e1c8e9e5f16dae36ea8dd6ba1b028f6dfd63"
         },
         {
           "path": "aivo-owned/sel-3-5.jsonl",
@@ -536,7 +536,7 @@
         {
           "path": "aivo-owned/social-studies-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "1a27f57bd06833e766b2581201ba85f9c9a6e6654d9b0843aec76dd127ac5518"
+          "sha256": "c9839609e51fa8535cbb77cf0d59b148f06996b52124f667110b0173017ddf66"
         },
         {
           "path": "aivo-owned/social-studies-3-5.jsonl",
@@ -582,7 +582,7 @@
         {
           "path": "aivo-owned/speech-k-2.jsonl",
           "gradeBand": "K-2",
-          "sha256": "1932dffaa089437bf42d1ef4a2ebe82aa5355a959b06284d94a540fc9482f571"
+          "sha256": "ef0ad2822233b6486d0157fa33d326461fc6f3d955092e9ad5d76a95de8800a5"
         },
         {
           "path": "aivo-owned/speech-3-5.jsonl",
@@ -633,7 +633,7 @@
         {
           "path": "aivo-owned/stem-3-5.jsonl",
           "gradeBand": "3-5",
-          "sha256": "787a731d55fcb1cf1e3f1e358da7ab97a949b89774d6fb2726f920170a343245"
+          "sha256": "e33dd4f50294a683e8b66206e17381a5f360da43250fd6e795dea6da42b27fb1"
         },
         {
           "path": "aivo-owned/stem-6-8.jsonl",
