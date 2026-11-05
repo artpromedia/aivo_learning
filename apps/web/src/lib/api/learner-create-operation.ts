@@ -59,7 +59,7 @@ async function applyCorrections(
   if (changed.includes("firstName")) patch.name = after.firstName;
   if (changed.includes("dateOfBirth") && after.dateOfBirth) patch.dateOfBirth = after.dateOfBirth;
   if (changed.includes("zipCode") || changed.includes("country")) {
-    if (after.zipCode) patch.location = { zip: after.zipCode };
+    if (after.zipCode) patch.location = { zipCode: after.zipCode };
     else if (after.country) patch.location = { country: after.country };
   }
   if (changed.includes("grade")) {
