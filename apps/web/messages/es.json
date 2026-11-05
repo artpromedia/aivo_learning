@@ -1003,7 +1003,8 @@
       "terms": "Acepto los <termsLink>Términos de uso</termsLink> y la <privacyLink>Política de privacidad</privacyLink>.",
       "guardianAttest": "Soy padre, madre o tutor legal, mayor de 18 años, y estoy configurando Aivo para mi familia.",
       "childDataNote": "Después te preguntaremos por tu estudiante — sus datos se quedan seguros en Aivo, nunca en tu perfil de inicio de sesión.",
-      "cta": "Continuar"
+      "cta": "Continuar",
+      "confirmSaveError": "No pudimos registrar tu consentimiento en este momento. No se perdió nada; inténtalo de nuevo."
     },
     "context": {
       "multiTitle": "¿Cómo vas a entrar hoy?",
@@ -1233,7 +1234,29 @@
       "gradeRequired": "Elige el grado de tu estudiante para continuar.",
       "iepUnsureTitle": "¿Qué es un IEP o un plan 504?",
       "iepUnsureBody": "Es un plan escrito de la escuela de tu estudiante que enumera apoyos como más tiempo, un espacio tranquilo o lectura en voz alta. Si no estás seguro, no pasa nada. Puedes añadirlo más tarde y no se usa nada hasta que lo revises.",
-      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use."
+      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use.",
+      "dobLabel": "Fecha de nacimiento",
+      "dobWhy": "La usamos para sugerir el grado adecuado y aplicar las protecciones según la edad. Solo tú y el equipo familiar que invites pueden verla.",
+      "dobRequired": "Escribe la fecha de nacimiento de tu estudiante.",
+      "dobFuture": "La fecha de nacimiento no puede estar en el futuro.",
+      "dobTooYoung": "Aivo acompaña a estudiantes a partir de los 2 años.",
+      "dobTooOld": "Aivo acompaña a estudiantes hasta los 22 años.",
+      "gradeFromDobHint": "Escribe arriba la fecha de nacimiento y el código postal y te sugeriremos el grado.",
+      "suggestLoading": "Comprobando la fecha de corte de tu zona…",
+      "suggestLikely": "Lo más probable es que {name} esté en {grade} este año escolar.",
+      "suggestNearCutoff": "El cumpleaños de {name} está cerca de la fecha de corte de tu zona, así que cualquiera de los dos grados es probable. Elige uno:",
+      "suggestCheckNote": "Conviene comprobarlo: no tenemos una fecha de corte citada para el lugar indicado.",
+      "suggestDistrictNote": "Los distritos de tu estado pueden usar otra fecha de corte; conviene confirmarlo con la escuela.",
+      "suggestTooYoung": "{name} tiene menos edad que la mayoría de estudiantes de prekínder. Empezaremos con prekínder.",
+      "suggestPastGrade12": "{name} ya pasó los grados habituales. Elige contenido de Grado 12 o la vía de transición.",
+      "transitionTrack": "Transición (18–22)",
+      "transitionNote": "Las lecciones usan contenido de Grado 12. En la evaluación que sigue definirás metas a su medida.",
+      "suggestConfirm": "Confirmar {grade}",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "Cambiar",
+      "useSuggested": "Usar el grado sugerido ({grade})",
+      "overrideNote": "Difiere un poco de lo que sugiere la fecha de nacimiento; no pasa nada, tú conoces mejor a {name}.",
+      "yourLearner": "tu estudiante"
     },
     "assessment": {
       "sections": {
@@ -1855,7 +1878,8 @@
       "preparationRunning": "Estamos preparando esta lección",
       "preparationReady": "Esta lección está disponible",
       "preparationFailed": "No pudimos preparar esta lección",
-      "preparationOutdated": "Hay que actualizar la configuración de esta lección"
+      "preparationOutdated": "Hay que actualizar la configuración de esta lección",
+      "placementDeferred": "Por ahora empezamos en tu grado; más adelante encontraremos tu nivel ideal"
     },
     "topicIntake": {
       "title": "¿Qué quieres aprender?",
@@ -3599,7 +3623,10 @@
       "savedWorkBack": "Volver a las etapas",
       "savedWorkKeepSaved": "Tu trabajo está guardado.",
       "savedWorkTryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
-      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará."
+      "savedWorkTeacherReview": "Tu trabajo está guardado. Un maestro lo revisará.",
+      "placementDeferred": {
+        "note": "Empecemos por aquí. Un poco más adelante encontraremos tu nivel ideal."
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -4761,7 +4788,17 @@
       "greetingMorningNoName": "Buenos días",
       "greetingAfternoonNoName": "Buenas tardes",
       "greetingEveningNoName": "Buenas noches",
-      "aLearner": "un estudiante"
+      "aLearner": "un estudiante",
+      "gradeConfirm": {
+        "title": "Una comprobación rápida para {name}",
+        "bodyDob": "Añade la fecha de nacimiento de {name} y confirma el grado. Nos ayuda a sugerir el nivel adecuado y aplicar las protecciones según la edad; las lecciones continúan de todos modos.",
+        "bodyGrade": "Confirma el grado de {name} para este año escolar. Las lecciones continúan de todos modos.",
+        "gradePlaceholder": "Elige un grado",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "later": "Más tarde",
+        "error": "No se pudo guardar; inténtalo de nuevo."
+      }
     },
     "learnerProfile": {
       "activeLearning": "Aprendizaje activo",
@@ -4941,13 +4978,18 @@
       },
       "edit": {
         "error": "No se pudo guardar; inténtalo de nuevo.",
-        "gradeLabel": "Banda de grado",
+        "gradeLabel": "Grado",
         "nameLabel": "Nombre",
         "nameRequired": "Introduce un nombre.",
         "save": "Guardar cambios",
         "saving": "Guardando…",
-        "subtitle": "Actualiza el nombre o la banda de grado de tu estudiante.",
-        "title": "Editar perfil"
+        "subtitle": "Actualiza el nombre, la fecha de nacimiento o el grado de tu estudiante.",
+        "title": "Editar perfil",
+        "dobMissing": "Añade la fecha de nacimiento para que podamos sugerir el grado adecuado y aplicar las protecciones según la edad.",
+        "dobOnFile": "La fecha de nacimiento ya está registrada. Introduce una fecha solo para corregirla.",
+        "gradeConfirmHint": "Confirma el grado: proviene de una configuración anterior.",
+        "dateRefused": "Esa fecha de nacimiento no se aceptó; revísala e inténtalo de nuevo.",
+        "gradeRefused": "Ese grado no se aceptó; elige uno de los grados de la lista."
       },
       "editProfile": "Editar perfil",
       "gradebook": {
@@ -5223,7 +5265,8 @@
       "amendedToastNoValue": "Tu modificación fue aprobada y aplicada al plan de {learner}",
       "open": "Abrir: {text}",
       "notice": "Aviso",
-      "markReadFailed": "No se pudo marcar como leído"
+      "markReadFailed": "No se pudo marcar como leído",
+      "changeGrade": "Cambiar el grado"
     },
     "privacy": {
       "active": "activo",

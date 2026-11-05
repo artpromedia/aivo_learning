@@ -340,6 +340,12 @@ function NotificationRow({
   const { icon: Icon, tint } = NOTIF_ICON[n.kind];
   const navigable = n.destination.kind !== "none" && n.destination.path !== null;
 
+  // New-school-year notice (docs/onboarding/dob-grade-wire-contract.md): the
+  // row's destination is the learner's edit page, and the affordance is a
+  // localized one-tap "Change grade" (the title/body strings are the server's
+  // English fallbacks).
+  const gradeRollover = n.template === "grade_rollover" || n.template === "grade_rollover_at_top";
+
   const body = (
     <>
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-md", tint)}>
@@ -351,6 +357,11 @@ function NotificationRow({
           {relativeTime(n.at)}
           {!navigable && <> · {t("notice")}</>}
         </span>
+        {gradeRollover && navigable && (
+          <span data-testid="notif-change-grade" className="mt-0.5 block text-sm font-extrabold text-primary">
+            {t("changeGrade")}
+          </span>
+        )}
       </span>
     </>
   );

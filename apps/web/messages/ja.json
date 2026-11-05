@@ -1003,7 +1003,8 @@
       "terms": "<termsLink>利用規約</termsLink>と<privacyLink>プライバシーポリシー</privacyLink>に同意します。",
       "guardianAttest": "私は 18 歳以上の親または法的保護者であり、家族のために Aivo を設定しています。",
       "childDataNote": "次に学習者についてお伺いします — その情報は Aivo の中に安全に保管され、あなたのサインインプロフィールには入りません。",
-      "cta": "続行"
+      "cta": "続行",
+      "confirmSaveError": "同意を記録できませんでした。データは失われていません。もう一度お試しください。"
     },
     "context": {
       "multiTitle": "今日はどの立場でサインインしますか？",
@@ -1233,7 +1234,29 @@
       "gradeRequired": "続けるにはお子さまの学年を選んでください。",
       "iepUnsureTitle": "IEPや504プランとは？",
       "iepUnsureBody": "お子さまの学校が作成する書面の計画で、時間延長、静かな場所、読み上げなどの支援が記載されています。わからなくても大丈夫です。後から追加でき、ご確認いただくまで何も使われません。",
-      "iepYesNext": "ありがとうございます。IEPまたは504プランは公式記録のステップでアップロードでき、使用前にすべての内容をご確認いただけます。"
+      "iepYesNext": "ありがとうございます。IEPまたは504プランは公式記録のステップでアップロードでき、使用前にすべての内容をご確認いただけます。",
+      "dobLabel": "生年月日",
+      "dobWhy": "適切な学年の提案と年齢に応じた保護の適用に使います。ご本人と招待したご家族チームだけが見られます。",
+      "dobRequired": "お子さまの生年月日を入力してください。",
+      "dobFuture": "生年月日に未来の日付は指定できません。",
+      "dobTooYoung": "Aivoは2歳からの学習者をサポートします。",
+      "dobTooOld": "Aivoは22歳までの学習者をサポートします。",
+      "gradeFromDobHint": "上に生年月日と郵便番号を入力すると、学年を提案します。",
+      "suggestLoading": "お住まいの地域の入学基準日を確認しています…",
+      "suggestLikely": "{name}さんは今年度、{grade}の可能性が高いです。",
+      "suggestNearCutoff": "{name}さんの誕生日は地域の基準日に近いため、どちらの学年もあり得ます。1つ選んでください:",
+      "suggestCheckNote": "ご確認ください: 指定された地域の公的な基準日の情報がありません。",
+      "suggestDistrictNote": "州内の学区によって基準日が異なる場合があります。学校にご確認ください。",
+      "suggestTooYoung": "{name}さんは年少・年中の多くのお子さまより年下です。年少・年中から始めます。",
+      "suggestPastGrade12": "{name}さんは通常の学年を超えています。12年生の内容か、移行トラックを選んでください。",
+      "transitionTrack": "移行(18〜22歳)",
+      "transitionNote": "レッスンは12年生の内容を使います。次のアセスメントで合った目標を設定できます。",
+      "suggestConfirm": "{grade}で確定",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "変更",
+      "useSuggested": "提案された学年を使う({grade})",
+      "overrideNote": "生年月日から推定される学年とは少し異なりますが、問題ありません。{name}さんのことはあなたが一番よく知っています。",
+      "yourLearner": "お子さま"
     },
     "assessment": {
       "sections": {
@@ -1855,7 +1878,8 @@
       "preparationRunning": "このレッスンを準備しています",
       "preparationReady": "このレッスンを利用できます",
       "preparationFailed": "このレッスンを準備できませんでした",
-      "preparationOutdated": "このレッスンの設定を更新する必要があります"
+      "preparationOutdated": "このレッスンの設定を更新する必要があります",
+      "placementDeferred": "今はあなたの学年から始めます。ぴったりのレベルはあとで見つけます"
     },
     "topicIntake": {
       "title": "何を学びたい？",
@@ -3599,7 +3623,10 @@
       "savedWorkBack": "ステージにる",
       "savedWorkKeepSaved": "あなたのはされています。",
       "savedWorkTryUpdated": "あなたのはされています。されたレッスンをすことができます。",
-      "savedWorkTeacherReview": "あなたのはされています。がします。"
+      "savedWorkTeacherReview": "あなたのはされています。がします。",
+      "placementDeferred": {
+        "note": "まずはここから始めよう。ぴったりのレベルはもう少しあとで見つけるよ。"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -4761,7 +4788,17 @@
       "greetingMorningNoName": "おはようございます",
       "greetingAfternoonNoName": "こんにちは",
       "greetingEveningNoName": "こんばんは",
-      "aLearner": "学習者"
+      "aLearner": "学習者",
+      "gradeConfirm": {
+        "title": "{name}さんのかんたん確認",
+        "bodyDob": "{name}さんの生年月日を追加し、学年を確認してください。適切なレベルの提案と年齢に応じた保護に役立ちます。レッスンはそのまま続きます。",
+        "bodyGrade": "今年度の{name}さんの学年をご確認ください。レッスンはそのまま続きます。",
+        "gradePlaceholder": "学年を選択",
+        "save": "保存",
+        "saving": "保存中…",
+        "later": "あとで",
+        "error": "保存できませんでした。もう一度お試しください。"
+      }
     },
     "learnerProfile": {
       "activeLearning": "アクティブな学習",
@@ -4941,13 +4978,18 @@
       },
       "edit": {
         "error": "保存できませんでした。もう一度お試しください。",
-        "gradeLabel": "学年帯",
+        "gradeLabel": "学年",
         "nameLabel": "名",
         "nameRequired": "名前を入力してください。",
         "save": "変更を保存",
         "saving": "保存中…",
-        "subtitle": "学習者の名前または学年帯を更新します。",
-        "title": "プロフィールを編集"
+        "subtitle": "お子さまの名前、生年月日、学年を更新します。",
+        "title": "プロフィールを編集",
+        "dobMissing": "生年月日を追加すると、適切な学年の提案と年齢に応じた保護の適用ができます。",
+        "dobOnFile": "生年月日は登録済みです。修正する場合のみ日付を入力してください。",
+        "gradeConfirmHint": "学年をご確認ください。以前の設定から引き継がれています。",
+        "dateRefused": "この生年月日は受け付けられませんでした。確認してもう一度お試しください。",
+        "gradeRefused": "この学年は受け付けられませんでした。一覧から選んでください。"
       },
       "editProfile": "プロフィールを編集",
       "gradebook": {
@@ -5223,7 +5265,8 @@
       "amendedToastNoValue": "修正が承認され、{learner}さんのプランに適用されました",
       "open": "開く: {text}",
       "notice": "お知らせ",
-      "markReadFailed": "既読にできませんでした"
+      "markReadFailed": "既読にできませんでした",
+      "changeGrade": "学年を変更"
     },
     "privacy": {
       "active": "有効",

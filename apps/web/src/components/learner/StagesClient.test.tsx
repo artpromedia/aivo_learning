@@ -288,6 +288,35 @@ describe("readiness cards stay reachable and learner-scoped", () => {
     expect(card.textContent).toContain("Not ready at your level yet");
   });
 
+  it("a placement-deferred reason shows the honest start-at-your-grade line, never a measured-level claim", async () => {
+    // Onboarding decision 5 (docs/onboarding/dob-grade-wire-contract.md): the
+    // lesson serves, so the card stays tappable; the line says the level was
+    // not measured instead of "Next: {title}".
+    readinessApi.get.mockResolvedValue({
+      status: "ok",
+      rows: [{
+        tutorSlug: "nova",
+        readiness: "ready",
+        nextLessonTitle: "Patterns",
+        nextBasis: "fresh_start",
+        readinessV2: {
+          state: "ready",
+          reasons: ["placement_deferred"],
+          nextBasis: "fresh_start",
+          preparation: null,
+          asOf: "2026-11-05T00:00:00Z",
+          etag: "e1",
+          objective: null,
+        },
+      }],
+    });
+    await mount();
+    const card = q("tutors-card-nova") as HTMLAnchorElement;
+    expect(card.getAttribute("href")).toBe("/learner/stages/nova");
+    expect(card.textContent).toContain("Starting at your grade for now");
+    expect(card.textContent).not.toContain("Starts with Patterns");
+  });
+
   it("clears the prior learner's rows and ignores an older response", async () => {
     listTutorsForLearner.mockResolvedValue({
       status: "success",

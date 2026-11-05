@@ -4,8 +4,12 @@
  * Parent bootstrap landing (design contract screen E). The server has ALREADY
  * assigned PARENT (no role UI); this screen collects the guardian attestation
  * + terms consent, shows the plan-preserved banner and the child-data note,
- * then continues into the EXISTING onboarding flow — it posts nothing new.
- * States: default, plan-preserved, phone-only, consent-missing.
+ * then continues into the EXISTING onboarding flow. Each checkbox is stored
+ * as its OWN versioned record through
+ * `POST /api/parent/onboarding/confirmations` — one post per kind, never
+ * merged (docs/onboarding/dob-grade-wire-contract.md). The records are
+ * idempotent, so a retry after a failure is safe.
+ * States: default, plan-preserved, phone-only, consent-missing, save-failed.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -17,6 +21,16 @@ import { Banner } from "./Banner";
 import { ConsentCheck } from "./ConsentCheck";
 import { FocusHeading } from "./FocusHeading";
 import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
+import { recordOnboardingConfirmations } from "@/lib/api";
+import { LEGAL_PUBLICATION } from "@/content/legal/publication";
+
+/**
+ * Document versions the records are bound to. Terms follow the published
+ * terms document; the attestation copy is shown beside it and governed by the
+ * COPPA notice, so its record carries that document's version.
+ */
+export const TERMS_DOCUMENT_VERSION = `terms-${LEGAL_PUBLICATION.terms.version}`;
+export const GUARDIAN_ATTESTATION_DOCUMENT_VERSION = `guardian-attestation-${LEGAL_PUBLICATION.coppa.version}`;
 
 /**
  * Where Continue goes. With a carried plan the parent enters the canonical
@@ -48,13 +62,28 @@ export function WelcomeScreen({
   const [guardian, setGuardian] = React.useState(false);
   const [missing, setMissing] = React.useState(false);
   const [pending, setPending] = React.useState(false);
+  const [saveFailed, setSaveFailed] = React.useState(false);
 
-  const continueOn = () => {
+  const continueOn = async () => {
     if (!terms || !guardian) {
       setMissing(true);
       return;
     }
     setPending(true);
+    setSaveFailed(false);
+    // One post per checkbox — each kind is its own versioned record, and a
+    // repeat returns the same record, so retrying after a failure is safe.
+    const [termsRec, attestRec] = await Promise.all([
+      recordOnboardingConfirmations([{ kind: "terms", documentVersion: TERMS_DOCUMENT_VERSION }]),
+      recordOnboardingConfirmations([
+        { kind: "guardian_attestation", documentVersion: GUARDIAN_ATTESTATION_DOCUMENT_VERSION },
+      ]),
+    ]);
+    if (termsRec.status !== "success" || attestRec.status !== "success") {
+      setPending(false);
+      setSaveFailed(true);
+      return;
+    }
     // No learner/tenant/subscription is created here (canonical flows own
     // that). A carried plan also rides sessionStorage, the same fallback the
     // legacy SignupForm uses, so plan selection preselects it even if the
@@ -92,6 +121,11 @@ export function WelcomeScreen({
       {missing && (
         <Banner tone="error" className="mt-4">
           {t("consentMissing")}
+        </Banner>
+      )}
+      {saveFailed && (
+        <Banner tone="error" className="mt-4">
+          {t("confirmSaveError")}
         </Banner>
       )}
 

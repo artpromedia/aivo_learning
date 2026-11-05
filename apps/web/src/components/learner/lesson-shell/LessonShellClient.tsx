@@ -1133,6 +1133,7 @@ export function LessonShellClient({
             onStuck={view.stuck}
             explainerSlot={welcomeExplainerSlot}
             responseMethod={view.responseMethod}
+            placementDeferred={view.placementDeferral?.state === "deferred"}
             sessionId={view.sessionId}
             turnId={step.id}
             online={view.online}

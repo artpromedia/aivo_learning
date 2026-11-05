@@ -88,6 +88,7 @@ import {
   type ParentPrimaryKind,
 } from "@/components/home";
 import { useParentLearners } from "./ParentLearnerContext";
+import { GradeConfirmationCard } from "./GradeConfirmationCard";
 
 /* A brain task that still needs the parent (task-center statuses). */
 const OPEN_TASK_STATUSES = new Set(["pending", "delivered", "failed", "read"]);
@@ -335,6 +336,7 @@ function ParentHomeV2Content({
             baselineDone={baselineDone === true}
           />
         }
+        story={<GradeConfirmationCard />}
         rail={<FirstRunRail learnerName={learner.firstName} />}
       />
     );
@@ -423,6 +425,7 @@ function ParentHomeV2Content({
       }
       story={
         <>
+          <GradeConfirmationCard />
           <ProgressStoryCard
             learner={learner}
             dash={dash.data}

@@ -862,6 +862,11 @@ export function TutorCard({
   const readinessState = readiness ? effectiveReadiness(readiness) : undefined;
   const preparation = readiness?.readinessV2?.preparation;
   const notReady = !locked && (readinessState === "unavailable" || readinessState === "preparing");
+  // Onboarding decision 5 (docs/onboarding/dob-grade-wire-contract.md):
+  // placement is deferred — the lesson serves at the enrolled grade's entry
+  // level, so the line says that honestly instead of claiming a measured
+  // level ("Next: …"). Never a block.
+  const placementDeferred = !!readiness?.readinessV2?.reasons.includes("placement_deferred");
   const readinessLine = locked || !readiness
     ? null
     : readinessState === "practice_only"
@@ -870,7 +875,9 @@ export function TutorCard({
         ? preparation
           ? tr(PREPARATION_STATUS_KEYS[preparation.status])
           : tr("notReadyAtLevel")
-          : readiness.nextLessonTitle
+          : placementDeferred
+            ? tr("placementDeferred")
+            : readiness.nextLessonTitle
             ? readiness.nextBasis === "learner_evidence"
               ? tr("nextLesson", { title: readiness.nextLessonTitle })
               : tr("startsWith", { title: readiness.nextLessonTitle })

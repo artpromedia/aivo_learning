@@ -593,8 +593,15 @@ export const recordOnboardingConfirmations = (confirmations: Array<Pick<Onboardi
   });
 export const getOnboardingConfirmations = () =>
   call<{ confirmations: OnboardingConfirmation[] }>("/api/parent/onboarding/confirmations");
-/** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
-export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
+/**
+ * Edit a learner's profile. Parent-owned; identity-svc enforces ownership and
+ * validates `dateOfBirth` / `gradeLevel` with the same shared rules as the
+ * create (docs/onboarding/dob-grade-wire-contract.md, "Editing later").
+ * Adding a date clears `needsDateOfBirth`; a grade change records its source
+ * against the date on file. Note: this does not refresh the web's local
+ * learner copy — callers re-read the learner or the onboarding context.
+ */
+export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string; dateOfBirth?: string; location?: { zipCode?: string; country?: string } }) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(
     "identity",
     `/api/users/learners/${encodeURIComponent(id)}`,

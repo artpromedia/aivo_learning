@@ -1003,7 +1003,8 @@
       "terms": "我同意<termsLink>使用条款</termsLink>和<privacyLink>隐私政策</privacyLink>。",
       "guardianAttest": "我是家长或法定监护人，已年满 18 岁，正在为我的家庭设置 Aivo。",
       "childDataNote": "接下来我们会询问您的学习者的情况——这些信息会安全地保存在 Aivo 中，绝不会进入您的登录资料。",
-      "cta": "继续"
+      "cta": "继续",
+      "confirmSaveError": "暂时无法记录您的同意。没有任何内容丢失——请重试。"
     },
     "context": {
       "multiTitle": "您今天以什么身份登录？",
@@ -1233,7 +1234,29 @@
       "gradeRequired": "请选择学习者的年级以继续。",
       "iepUnsureTitle": "什么是 IEP 或 504 计划？",
       "iepUnsureBody": "这是学习者学校制定的书面计划，列出额外时间、安静空间或朗读等支持。如果不确定也没关系。你可以稍后添加，在你审核之前不会使用任何内容。",
-      "iepYesNext": "谢谢。你可以在官方记录步骤上传 IEP 或 504 计划，并在使用前审核每一项细节。"
+      "iepYesNext": "谢谢。你可以在官方记录步骤上传 IEP 或 504 计划，并在使用前审核每一项细节。",
+      "dobLabel": "出生日期",
+      "dobWhy": "我们用它来建议合适的年级并应用与年龄相关的保护措施。只有您和您邀请的家庭团队可以看到。",
+      "dobRequired": "请输入孩子的出生日期。",
+      "dobFuture": "出生日期不能是未来的日期。",
+      "dobTooYoung": "Aivo 支持 2 岁及以上的学习者。",
+      "dobTooOld": "Aivo 支持 22 岁及以下的学习者。",
+      "gradeFromDobHint": "在上方输入出生日期和邮政编码，我们会建议年级。",
+      "suggestLoading": "正在查询您所在地区的入学截止日期…",
+      "suggestLikely": "{name} 本学年很可能就读{grade}。",
+      "suggestNearCutoff": "{name} 的生日接近您所在地区的截止日期，两个年级都有可能。请选择一个:",
+      "suggestCheckNote": "建议核实: 我们没有您所填地区的官方截止日期记录。",
+      "suggestDistrictNote": "您所在州的学区可能采用不同的截止日期，建议向学校确认。",
+      "suggestTooYoung": "{name} 比大多数学前班孩子年龄小。我们会从学前班开始。",
+      "suggestPastGrade12": "{name} 已超过常规年级。请选择 12 年级内容或过渡课程。",
+      "transitionTrack": "过渡课程(18–22 岁)",
+      "transitionNote": "课程使用 12 年级内容。您将在接下来的评估中设定合适的目标。",
+      "suggestConfirm": "确认{grade}",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "更改",
+      "useSuggested": "使用建议的年级({grade})",
+      "overrideNote": "这与出生日期推算的年级略有不同——没关系，您最了解 {name}。",
+      "yourLearner": "您的孩子"
     },
     "assessment": {
       "sections": {
@@ -1855,7 +1878,8 @@
       "preparationRunning": "正在准备这节课",
       "preparationReady": "这节课现已开放",
       "preparationFailed": "这节课未能准备完成",
-      "preparationOutdated": "这节课的设置需要更新"
+      "preparationOutdated": "这节课的设置需要更新",
+      "placementDeferred": "现在先从你的年级开始——稍后我们会找到最适合你的水平"
     },
     "topicIntake": {
       "title": "你想学什么？",
@@ -3599,7 +3623,10 @@
       "savedWorkBack": "返回阶段列表",
       "savedWorkKeepSaved": "你的学习进度已保存。",
       "savedWorkTryUpdated": "。。",
-      "savedWorkTeacherReview": "。。"
+      "savedWorkTeacherReview": "。。",
+      "placementDeferred": {
+        "note": "我们先从这里开始。稍后我们会找到最适合你的水平。"
+      }
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -4761,7 +4788,17 @@
       "greetingMorningNoName": "早上好",
       "greetingAfternoonNoName": "下午好",
       "greetingEveningNoName": "晚上好",
-      "aLearner": "学习者"
+      "aLearner": "学习者",
+      "gradeConfirm": {
+        "title": "{name} 的快速确认",
+        "bodyDob": "请添加 {name} 的出生日期并确认年级。这有助于我们建议合适的水平并应用与年龄相关的保护措施——课程照常继续。",
+        "bodyGrade": "请确认 {name} 本学年的年级。课程照常继续。",
+        "gradePlaceholder": "选择年级",
+        "save": "保存",
+        "saving": "保存中…",
+        "later": "稍后",
+        "error": "保存失败——请重试。"
+      }
     },
     "learnerProfile": {
       "activeLearning": "正在学习",
@@ -4941,13 +4978,18 @@
       },
       "edit": {
         "error": "无法保存——请重试。",
-        "gradeLabel": "年级段",
+        "gradeLabel": "年级",
         "nameLabel": "名字",
         "nameRequired": "请输入名字。",
         "save": "保存更改",
         "saving": "保存中…",
-        "subtitle": "更新你的学习者的名字或年级段。",
-        "title": "编辑档案"
+        "subtitle": "更新孩子的姓名、出生日期或年级。",
+        "title": "编辑档案",
+        "dobMissing": "添加出生日期，以便我们建议合适的年级并应用与年龄相关的保护措施。",
+        "dobOnFile": "出生日期已登记。仅在需要更正时输入日期。",
+        "gradeConfirmHint": "请确认年级——它来自较早的设置。",
+        "dateRefused": "该出生日期未被接受——请检查后重试。",
+        "gradeRefused": "该年级未被接受——请从列表中选择。"
       },
       "editProfile": "编辑档案",
       "gradebook": {
@@ -5223,7 +5265,8 @@
       "amendedToastNoValue": "你的修改已获批准并应用到 {learner} 的计划",
       "open": "打开：{text}",
       "notice": "通知",
-      "markReadFailed": "无法标记为已读"
+      "markReadFailed": "无法标记为已读",
+      "changeGrade": "更改年级"
     },
     "privacy": {
       "active": "已生效",

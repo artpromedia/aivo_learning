@@ -1207,7 +1207,8 @@
       "terms": "I agree to the <termsLink>Terms of Use</termsLink> and <privacyLink>Privacy Policy</privacyLink>.",
       "guardianAttest": "I'm a parent or legal guardian, 18 or older, setting up Aivo for my family.",
       "childDataNote": "We'll ask about your learner next — their details stay safely in Aivo, never in your sign-in profile.",
-      "cta": "Continue"
+      "cta": "Continue",
+      "confirmSaveError": "We couldn’t record your consent just now. Nothing was lost — please try again."
     },
     "context": {
       "multiTitle": "How are you signing in today?",
@@ -1437,7 +1438,29 @@
       "gradeRequired": "Choose your learner's grade to continue.",
       "iepUnsureTitle": "What's an IEP or 504 plan?",
       "iepUnsureBody": "It's a written plan from your learner's school that lists supports such as extra time, a quiet space or read-aloud. If you're not sure, that's okay. You can add one later, and nothing is used until you review it.",
-      "iepYesNext": "Thanks. You can upload the IEP or 504 plan in the official record step, and you review every detail before it's used."
+      "iepYesNext": "Thanks. You can upload the IEP or 504 plan in the official record step, and you review every detail before it's used.",
+      "dobLabel": "Date of birth",
+      "dobWhy": "We use it to suggest the right grade and apply age-based protections. Only you and the family team you invite can see it.",
+      "dobRequired": "Please enter your learner’s date of birth.",
+      "dobFuture": "The date of birth can’t be in the future.",
+      "dobTooYoung": "Aivo supports learners from age 2.",
+      "dobTooOld": "Aivo supports learners up to age 22.",
+      "gradeFromDobHint": "Enter the date of birth and ZIP code above and we’ll suggest the grade.",
+      "suggestLoading": "Checking the grade cutoff for your area…",
+      "suggestLikely": "{name} is likely in {grade} this school year.",
+      "suggestNearCutoff": "{name}’s birthday is close to your area’s cutoff date, so either grade is likely. Pick one:",
+      "suggestCheckNote": "Worth double-checking — we don’t have a cited cutoff date for the place you gave.",
+      "suggestDistrictNote": "Districts in your state may use a different cutoff date — worth checking with the school.",
+      "suggestTooYoung": "{name} is younger than most Pre-K learners. We’ll start with Pre-K.",
+      "suggestPastGrade12": "{name} is past the usual grade levels. Pick Grade 12 content or the transition track.",
+      "transitionTrack": "Transition (18–22)",
+      "transitionNote": "Lessons use Grade 12 content. You’ll shape goals that fit in the assessment next.",
+      "suggestConfirm": "Confirm {grade}",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "Change",
+      "useSuggested": "Use the suggested grade ({grade})",
+      "overrideNote": "That’s a bit different from what the date of birth suggests — that’s okay, you know {name} best.",
+      "yourLearner": "your learner"
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
@@ -2357,7 +2380,17 @@
       "greetingMorningNoName": "Good morning",
       "greetingAfternoonNoName": "Good afternoon",
       "greetingEveningNoName": "Good evening",
-      "aLearner": "a learner"
+      "aLearner": "a learner",
+      "gradeConfirm": {
+        "title": "A quick check for {name}",
+        "bodyDob": "Add {name}’s date of birth and confirm the grade. It helps us suggest the right level and apply age-based protections — lessons keep going either way.",
+        "bodyGrade": "Please confirm {name}’s grade for this school year. Lessons keep going either way.",
+        "gradePlaceholder": "Choose a grade",
+        "save": "Save",
+        "saving": "Saving…",
+        "later": "Later",
+        "error": "Couldn’t save — please try again."
+      }
     },
     "shell": {
       "familyWorkspace": "Family workspace",
@@ -2578,13 +2611,18 @@
       "editProfile": "Edit profile",
       "edit": {
         "title": "Edit profile",
-        "subtitle": "Update your learner’s name or grade band.",
+        "subtitle": "Update your learner’s name, date of birth or grade.",
         "nameLabel": "First name",
         "nameRequired": "Please enter a name.",
-        "gradeLabel": "Grade band",
+        "gradeLabel": "Grade",
         "save": "Save changes",
         "saving": "Saving…",
-        "error": "Couldn’t save — please try again."
+        "error": "Couldn’t save — please try again.",
+        "dobMissing": "Add the date of birth so we can suggest the right grade and apply age-based protections.",
+        "dobOnFile": "The date of birth is on file. Enter a date only to correct it.",
+        "gradeConfirmHint": "Please confirm the grade — it was carried over from an older setup.",
+        "dateRefused": "That date of birth was not accepted — check it and try again.",
+        "gradeRefused": "That grade was not accepted — pick one of the listed grades."
       },
       "notFound": "We couldn’t find that learner.",
       "tabs": {
@@ -4154,7 +4192,8 @@
       "amendedToastNoValue": "Your amendment was approved and applied to {learner}’s plan",
       "open": "Open: {text}",
       "notice": "Notice",
-      "markReadFailed": "Couldn’t mark as read"
+      "markReadFailed": "Couldn’t mark as read",
+      "changeGrade": "Change grade"
     },
     "sessions": {
       "title": "Sessions",
@@ -5572,7 +5611,8 @@
       "preparationRunning": "We're preparing this lesson",
       "preparationReady": "This lesson is available",
       "preparationFailed": "We couldn't prepare this lesson",
-      "preparationOutdated": "This lesson's setup needs an update"
+      "preparationOutdated": "This lesson's setup needs an update",
+      "placementDeferred": "Starting at your grade for now — we’ll find your just-right level later"
     },
     "topicIntake": {
       "title": "What do you want to learn?",
@@ -7316,7 +7356,10 @@
       "savedWorkBack": "Back to stages",
       "savedWorkKeepSaved": "Your work is saved.",
       "savedWorkTryUpdated": "Your work is saved. You can try the updated lesson.",
-      "savedWorkTeacherReview": "Your work is saved. A teacher will take a look."
+      "savedWorkTeacherReview": "Your work is saved. A teacher will take a look.",
+      "placementDeferred": {
+        "note": "Let’s start here. We’ll find your just-right level a bit later."
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

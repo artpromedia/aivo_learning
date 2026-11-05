@@ -21,9 +21,20 @@ import {
   type ExactGrade,
   type GradeBandCode,
 } from "@/lib/onboarding/exact-grade";
+import { gradeIndex, isExactGrade, parseDateOfBirth } from "@aivo/grade-placement";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const IEPS = ["yes", "no", "unsure"] as const;
+
+/**
+ * The grade picker (docs/onboarding/dob-grade-wire-contract.md, "For the
+ * screens"): once the date of birth and the ZIP (or country) are valid the
+ * screen asks `POST /api/parent/learners/grade-suggestion` and shows the
+ * suggested grade with Confirm and Change. The exact-grade grid stays as the
+ * Change path (and the whole fallback when the suggestion call fails), so a
+ * parent is never blocked on the suggestion service. Range codes are never
+ * sent.
+ */
 
 export default function AddLearnerPage() {
   const t = useTranslations("onboarding");
@@ -38,7 +49,15 @@ export default function AddLearnerPage() {
 
   const [phase, setPhase] = React.useState<"form" | "district" | "done">("form");
   const [name, setName] = React.useState("");
+  const [dob, setDob] = React.useState("");
   const [grade, setGrade] = React.useState<ExactGrade | "">("");
+  // "suggested" shows the suggestion card; "manual" opens the exact-grade grid.
+  const [gradeMode, setGradeMode] = React.useState<"suggested" | "manual">("suggested");
+  // Set when the parent picks the transition track (past grade 12); stored as
+  // grade 12 — the only value identity-svc accepts — with a note, never a block.
+  const [transitionPicked, setTransitionPicked] = React.useState(false);
+  const [suggestion, setSuggestion] = React.useState<api.LearnerGradeSuggestion | null>(null);
+  const [suggestionState, setSuggestionState] = React.useState<"idle" | "loading" | "ready" | "failed">("idle");
   // "Not sure" narrows the grid by age band but still requires an exact grade.
   const [notSure, setNotSure] = React.useState(false);
   const [band, setBand] = React.useState<GradeBandCode | "">("");
@@ -65,10 +84,74 @@ export default function AddLearnerPage() {
   const countryCode = normalizeCountry(country);
   const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
   const hasName = name.trim().length > 0;
-  const canSubmit = hasName && grade !== "" && placeOk;
+  // Validated with the same shared rules the BFF and identity-svc apply:
+  // a real date, not in the future, age 2 to 22.
+  const dobCheck = React.useMemo(() => (dob ? parseDateOfBirth(dob) : null), [dob]);
+  const dobValid = dobCheck?.ok === true;
+  const canSubmit = hasName && dobValid && grade !== "" && placeOk;
   const nameError = touched && !hasName;
+  const dobError = touched && !dobValid;
+  const dobProblem = dobCheck && !dobCheck.ok ? dobCheck.detail : null;
   const gradeError = touched && grade === "";
   const placeError = touched && !placeOk;
+  const placeKey = outsideUs ? (countryCode ?? "") : (zip5 ?? "");
+
+  // One suggestion request per valid (date, place) pair; a stale answer never
+  // lands (cancelled flag). Failure falls back to the manual grid.
+  React.useEffect(() => {
+    if (!dobValid || !placeKey) {
+      setSuggestion(null);
+      setSuggestionState("idle");
+      return;
+    }
+    let cancelled = false;
+    setSuggestionState("loading");
+    void (async () => {
+      const res = await api.suggestLearnerGrade({
+        dateOfBirth: dob,
+        ...(outsideUs ? { country: placeKey } : { zipCode: placeKey }),
+      });
+      if (cancelled) return;
+      if (res.status === "success" && res.data) {
+        setSuggestion(res.data);
+        setSuggestionState("ready");
+      } else {
+        setSuggestion(null);
+        setSuggestionState("failed");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [dobValid, dob, outsideUs, placeKey]);
+
+  // A new suggestion invalidates an earlier confirmation (the date or place
+  // changed); a manual pick is the parent's own and stays.
+  const suggestionKey = suggestion ? `${suggestion.suggestedGrade}:${suggestion.schoolYear}:${dob}:${placeKey}` : null;
+  const confirmedForRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (gradeMode === "suggested" && grade !== "" && confirmedForRef.current !== suggestionKey) {
+      setGrade("");
+      setTransitionPicked(false);
+    }
+  }, [suggestionKey, gradeMode, grade]);
+
+  const suggestedGrade: ExactGrade | null =
+    suggestion && isExactGrade(suggestion.suggestedGrade) ? suggestion.suggestedGrade : null;
+  const nearAlternative: ExactGrade | null =
+    suggestion?.confidence === "near_cutoff" && suggestion.alternatives[0] && isExactGrade(suggestion.alternatives[0])
+      ? suggestion.alternatives[0]
+      : null;
+  const pickSuggested = (g: ExactGrade, transition = false) => {
+    confirmedForRef.current = suggestionKey;
+    setGrade(g);
+    setTransitionPicked(transition);
+  };
+  // The gentle note when the parent's choice is more than one grade from the
+  // suggestion — accepted and recorded as parent_override, never a block.
+  const farFromSuggested =
+    grade !== "" && suggestedGrade !== null && Math.abs(gradeIndex(grade) - gradeIndex(suggestedGrade)) > 1;
+  const showGrid = gradeMode === "manual" || suggestionState === "failed";
   const visibleGrades: readonly ExactGrade[] = notSure ? (band ? GRADES_IN_BAND[band] : []) : EXACT_GRADES;
   const gradeChipLabel = (g: ExactGrade) => (g === "PreK" ? ta("gradePreK") : g === "K" ? ta("gradeK") : g);
   const gradeAriaLabel = (g: ExactGrade) =>
@@ -82,6 +165,7 @@ export default function AddLearnerPage() {
     const { result: res, pending } = await submitLearnerCreate(pendingCreateRef.current, {
       firstName: name.trim(),
       grade,
+      dateOfBirth: dob,
       iep,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, (input) => api.createLearner(input));
@@ -169,108 +253,39 @@ export default function AddLearnerPage() {
             </div>
 
             <div className="mb-[18px]">
-              <span id="ln-grade-label" className="mb-1.5 block text-sm font-extrabold text-ink">
-                {ta("exactGrade")}
-              </span>
-              <p className="mb-2.5 text-xs text-muted-faint">{ta("exactGradeHelp")}</p>
-              {notSure && (
-                <div className="mb-2.5" role="group" aria-label={ta("notSureHelp")}>
-                  <p className="mb-2 text-xs text-muted">{ta("notSureHelp")}</p>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {GRADE_BANDS.map((b) => (
-                      <button
-                        key={b}
-                        type="button"
-                        aria-pressed={band === b}
-                        onClick={() => {
-                          setBand(b);
-                          if (grade && !GRADES_IN_BAND[b].includes(grade)) setGrade("");
-                        }}
-                        className={cn(
-                          "min-h-11 rounded-xl border-[1.5px] p-3 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                          band === b ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
-                        )}
-                      >
-                        {ta(`grades.${b}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div role="group" aria-labelledby="ln-grade-label" data-testid="exact-grade-grid" className="space-y-2">
-                {[visibleGrades.filter((g) => g === "PreK" || g === "K"), visibleGrades.filter((g) => g !== "PreK" && g !== "K")]
-                  .filter((row) => row.length > 0)
-                  .map((row, ri) => (
-                <div key={ri} className={ri === 0 && (row[0] === "PreK" || row[0] === "K") ? "grid grid-cols-2 gap-2" : "grid grid-cols-4 gap-2 sm:grid-cols-6"}>
-                {row.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={grade === g}
-                    aria-label={gradeAriaLabel(g)}
-                    data-testid={`exact-grade-${g}`}
-                    onClick={() => setGrade(g)}
-                    className={cn(
-                      "min-h-11 rounded-xl border-[1.5px] px-1.5 py-2.5 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      grade === g ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
-                    )}
-                  >
-                    {gradeChipLabel(g)}
-                  </button>
-                ))}
-                </div>
-                  ))}
-              </div>
-              <button
-                type="button"
-                aria-expanded={notSure}
-                onClick={() => {
-                  setNotSure((v) => !v);
-                  setBand("");
-                }}
-                className="mt-2 min-h-11 text-xs font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {notSure ? ta("showAllGrades") : ta("notSureToggle")}
-              </button>
-              {gradeError && <FieldError>{ta("gradeRequired")}</FieldError>}
-            </div>
-
-            <div className="mb-6">
-              <span className="block text-sm font-extrabold text-ink">{ta("iepQuestion")}</span>
-              <p className="mb-2.5 mt-0.5 text-xs text-muted-faint">{ta("iepHelp")}</p>
-              <div className="flex gap-2.5">
-                {IEPS.map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    aria-pressed={iep === o}
-                    onClick={() => setIep(o)}
-                    className={cn(
-                      "flex-1 rounded-xl border-[1.5px] p-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      iep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
-                    )}
-                  >
-                    {ta(`iep.${o}`)}
-                  </button>
-                ))}
-              </div>
-              {iep === "unsure" && (
-                <div
-                  data-testid="iep-unsure-explainer"
-                  className="mt-2.5 rounded-lg border border-default bg-white px-4 py-3 text-xs leading-relaxed text-muted-strong"
-                >
-                  <p className="font-extrabold text-ink">{ta("iepUnsureTitle")}</p>
-                  <p className="mt-0.5">{ta("iepUnsureBody")}</p>
-                </div>
-              )}
-              {iep === "yes" && (
-                <p data-testid="iep-yes-next" className="mt-2.5 text-xs text-muted">
-                  {ta("iepYesNext")}
-                </p>
+              <label htmlFor="ln-dob" className="mb-1.5 block text-sm font-extrabold text-ink">
+                {ta("dobLabel")}
+              </label>
+              <p className="mb-2.5 text-xs text-muted-faint">{ta("dobWhy")}</p>
+              <input
+                id="ln-dob"
+                type="date"
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
+                onBlur={() => setTouched(true)}
+                aria-invalid={dobError || undefined}
+                data-testid="onboarding-dob"
+                className={cn(
+                  "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base text-ink outline-none focus:ring-4",
+                  dobError
+                    ? "border-error focus:ring-error/15"
+                    : "border-border focus:border-primary focus:ring-primary/15",
+                )}
+              />
+              {dobError && (
+                <FieldError>
+                  {dobProblem === "in_future"
+                    ? ta("dobFuture")
+                    : dobProblem === "too_young"
+                      ? ta("dobTooYoung")
+                      : dobProblem === "too_old"
+                        ? ta("dobTooOld")
+                        : ta("dobRequired")}
+                </FieldError>
               )}
             </div>
 
-            <div className="mb-6">
+            <div className="mb-[18px]">
               {outsideUs ? (
                 <>
                   <label htmlFor="ln-country" className="mb-1.5 block text-sm font-extrabold text-ink">
@@ -327,6 +342,230 @@ export default function AddLearnerPage() {
               >
                 {outsideUs ? ta("useUsZip") : ta("outsideUs")}
               </button>
+            </div>
+
+            <div className="mb-[18px]">
+              <span id="ln-grade-label" className="mb-1.5 block text-sm font-extrabold text-ink">
+                {ta("exactGrade")}
+              </span>
+              {!showGrid && suggestionState === "idle" && (
+                <p className="mb-2.5 text-xs text-muted-faint">{ta("gradeFromDobHint")}</p>
+              )}
+              {!showGrid && suggestionState === "loading" && (
+                <p className="mb-2.5 text-xs text-muted-faint" aria-live="polite">{ta("suggestLoading")}</p>
+              )}
+              {!showGrid && suggestionState === "ready" && suggestion && suggestedGrade && (
+                <div
+                  data-testid="grade-suggestion"
+                  className="rounded-xl border-[1.5px] border-default bg-white p-4"
+                >
+                  {suggestion.reason === "too_young" ? (
+                    <p className="text-sm font-bold text-ink">{ta("suggestTooYoung", { name: name.trim() || ta("yourLearner") })}</p>
+                  ) : suggestion.reason === "past_grade_12" ? (
+                    <p className="text-sm font-bold text-ink">{ta("suggestPastGrade12", { name: name.trim() || ta("yourLearner") })}</p>
+                  ) : nearAlternative ? (
+                    <p className="text-sm font-bold text-ink">{ta("suggestNearCutoff", { name: name.trim() || ta("yourLearner") })}</p>
+                  ) : (
+                    <p className="text-sm font-bold text-ink">
+                      {ta("suggestLikely", { name: name.trim() || ta("yourLearner"), grade: gradeAriaLabel(suggestedGrade) })}
+                    </p>
+                  )}
+                  {suggestion.confidence === "default_rule" && (
+                    <p className="mt-1.5 text-xs text-muted" data-testid="suggestion-check-note">{ta("suggestCheckNote")}</p>
+                  )}
+                  {suggestion.cutoff.districtMayVary && (
+                    <p className="mt-1.5 text-xs text-muted" data-testid="suggestion-district-note">{ta("suggestDistrictNote")}</p>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {suggestion.reason === "past_grade_12" ? (
+                      <>
+                        <button
+                          type="button"
+                          aria-pressed={grade === "12" && !transitionPicked}
+                          data-testid="suggestion-confirm"
+                          onClick={() => pickSuggested("12")}
+                          className={cn(
+                            "min-h-11 rounded-xl border-[1.5px] px-4 py-2.5 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                            grade === "12" && !transitionPicked ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                          )}
+                        >
+                          {gradeAriaLabel("12")}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={transitionPicked}
+                          data-testid="suggestion-transition"
+                          onClick={() => pickSuggested("12", true)}
+                          className={cn(
+                            "min-h-11 rounded-xl border-[1.5px] px-4 py-2.5 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                            transitionPicked ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                          )}
+                        >
+                          {ta("transitionTrack")}
+                        </button>
+                      </>
+                    ) : nearAlternative ? (
+                      [suggestedGrade, nearAlternative].map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          aria-pressed={grade === g}
+                          data-testid={`suggestion-grade-${g}`}
+                          onClick={() => pickSuggested(g)}
+                          className={cn(
+                            "min-h-11 rounded-xl border-[1.5px] px-4 py-2.5 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                            grade === g ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                          )}
+                        >
+                          {gradeAriaLabel(g)}
+                        </button>
+                      ))
+                    ) : (
+                      <button
+                        type="button"
+                        aria-pressed={grade === suggestedGrade}
+                        data-testid="suggestion-confirm"
+                        onClick={() => pickSuggested(suggestedGrade)}
+                        className={cn(
+                          "min-h-11 rounded-xl border-[1.5px] px-4 py-2.5 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          grade === suggestedGrade ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                        )}
+                      >
+                        {grade === suggestedGrade ? ta("suggestConfirmed", { grade: gradeAriaLabel(suggestedGrade) }) : ta("suggestConfirm", { grade: gradeAriaLabel(suggestedGrade) })}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      data-testid="suggestion-change"
+                      onClick={() => setGradeMode("manual")}
+                      className="min-h-11 rounded-xl px-3 py-2.5 text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {ta("suggestChange")}
+                    </button>
+                  </div>
+                  {transitionPicked && (
+                    <p className="mt-2 text-xs text-muted" data-testid="transition-note">{ta("transitionNote")}</p>
+                  )}
+                </div>
+              )}
+              {showGrid && <p className="mb-2.5 text-xs text-muted-faint">{ta("exactGradeHelp")}</p>}
+              {showGrid && notSure && (
+                <div className="mb-2.5" role="group" aria-label={ta("notSureHelp")}>
+                  <p className="mb-2 text-xs text-muted">{ta("notSureHelp")}</p>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {GRADE_BANDS.map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        aria-pressed={band === b}
+                        onClick={() => {
+                          setBand(b);
+                          if (grade && !GRADES_IN_BAND[b].includes(grade)) setGrade("");
+                        }}
+                        className={cn(
+                          "min-h-11 rounded-xl border-[1.5px] p-3 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          band === b ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
+                        )}
+                      >
+                        {ta(`grades.${b}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {showGrid && (<>
+              <div role="group" aria-labelledby="ln-grade-label" data-testid="exact-grade-grid" className="space-y-2">
+                {[visibleGrades.filter((g) => g === "PreK" || g === "K"), visibleGrades.filter((g) => g !== "PreK" && g !== "K")]
+                  .filter((row) => row.length > 0)
+                  .map((row, ri) => (
+                <div key={ri} className={ri === 0 && (row[0] === "PreK" || row[0] === "K") ? "grid grid-cols-2 gap-2" : "grid grid-cols-4 gap-2 sm:grid-cols-6"}>
+                {row.map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={grade === g}
+                    aria-label={gradeAriaLabel(g)}
+                    data-testid={`exact-grade-${g}`}
+                    onClick={() => setGrade(g)}
+                    className={cn(
+                      "min-h-11 rounded-xl border-[1.5px] px-1.5 py-2.5 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      grade === g ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
+                    )}
+                  >
+                    {gradeChipLabel(g)}
+                  </button>
+                ))}
+                </div>
+                  ))}
+              </div>
+              <button
+                type="button"
+                aria-expanded={notSure}
+                onClick={() => {
+                  setNotSure((v) => !v);
+                  setBand("");
+                }}
+                className="mt-2 min-h-11 text-xs font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {notSure ? ta("showAllGrades") : ta("notSureToggle")}
+              </button>
+              </>)}
+              {showGrid && gradeMode === "manual" && suggestionState === "ready" && suggestedGrade && (
+                <p className="mt-2">
+                  <button
+                    type="button"
+                    data-testid="use-suggested-grade"
+                    onClick={() => {
+                      pickSuggested(suggestedGrade);
+                      setGradeMode("suggested");
+                    }}
+                    className="min-h-11 text-xs font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {ta("useSuggested", { grade: gradeAriaLabel(suggestedGrade) })}
+                  </button>
+                </p>
+              )}
+              {showGrid && farFromSuggested && (
+                <p className="mt-2 text-xs text-muted" data-testid="override-note">
+                  {ta("overrideNote", { name: name.trim() || ta("yourLearner") })}
+                </p>
+              )}
+              {gradeError && <FieldError>{ta("gradeRequired")}</FieldError>}
+            </div>
+
+            <div className="mb-6">
+              <span className="block text-sm font-extrabold text-ink">{ta("iepQuestion")}</span>
+              <p className="mb-2.5 mt-0.5 text-xs text-muted-faint">{ta("iepHelp")}</p>
+              <div className="flex gap-2.5">
+                {IEPS.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    aria-pressed={iep === o}
+                    onClick={() => setIep(o)}
+                    className={cn(
+                      "flex-1 rounded-xl border-[1.5px] p-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      iep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                    )}
+                  >
+                    {ta(`iep.${o}`)}
+                  </button>
+                ))}
+              </div>
+              {iep === "unsure" && (
+                <div
+                  data-testid="iep-unsure-explainer"
+                  className="mt-2.5 rounded-lg border border-default bg-white px-4 py-3 text-xs leading-relaxed text-muted-strong"
+                >
+                  <p className="font-extrabold text-ink">{ta("iepUnsureTitle")}</p>
+                  <p className="mt-0.5">{ta("iepUnsureBody")}</p>
+                </div>
+              )}
+              {iep === "yes" && (
+                <p data-testid="iep-yes-next" className="mt-2.5 text-xs text-muted">
+                  {ta("iepYesNext")}
+                </p>
+              )}
             </div>
 
             <div className="mb-[22px] flex items-start gap-2.5 rounded-lg border border-teal-100 bg-teal-50 px-4 py-3">

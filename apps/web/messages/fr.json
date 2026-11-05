@@ -1003,7 +1003,8 @@
       "terms": "J'accepte les <termsLink>Conditions d'utilisation</termsLink> et la <privacyLink>Politique de confidentialité</privacyLink>.",
       "guardianAttest": "Je suis un parent ou un tuteur légal, âgé de 18 ans ou plus, et je configure Aivo pour ma famille.",
       "childDataNote": "Nous vous poserons ensuite quelques questions sur votre élève — ses informations restent en sécurité dans Aivo, jamais dans votre profil de connexion.",
-      "cta": "Continuer"
+      "cta": "Continuer",
+      "confirmSaveError": "Impossible d’enregistrer votre consentement pour le moment. Rien n’a été perdu — veuillez réessayer."
     },
     "context": {
       "multiTitle": "Comment vous connectez-vous aujourd'hui ?",
@@ -1233,7 +1234,29 @@
       "gradeRequired": "Choisissez la classe de votre enfant pour continuer.",
       "iepUnsureTitle": "Qu'est-ce qu'un IEP ou un plan 504 ?",
       "iepUnsureBody": "C'est un plan écrit de l'école de votre enfant qui liste des aides comme du temps supplémentaire, un espace calme ou la lecture à voix haute. Si vous n'êtes pas sûr, ce n'est pas grave. Vous pourrez l'ajouter plus tard, et rien n'est utilisé avant votre vérification.",
-      "iepYesNext": "Merci. Vous pourrez téléverser l'IEP ou le plan 504 à l'étape du dossier officiel, et vous vérifierez chaque détail avant son utilisation."
+      "iepYesNext": "Merci. Vous pourrez téléverser l'IEP ou le plan 504 à l'étape du dossier officiel, et vous vérifierez chaque détail avant son utilisation.",
+      "dobLabel": "Date de naissance",
+      "dobWhy": "Elle nous sert à suggérer la bonne classe et à appliquer les protections liées à l’âge. Seuls vous et l’équipe familiale que vous invitez pouvez la voir.",
+      "dobRequired": "Saisissez la date de naissance de votre enfant.",
+      "dobFuture": "La date de naissance ne peut pas être dans le futur.",
+      "dobTooYoung": "Aivo accompagne les enfants à partir de 2 ans.",
+      "dobTooOld": "Aivo accompagne les apprenants jusqu’à 22 ans.",
+      "gradeFromDobHint": "Saisissez la date de naissance et le code postal ci-dessus et nous vous suggérerons la classe.",
+      "suggestLoading": "Vérification de la date limite d’admission de votre zone…",
+      "suggestLikely": "{name} est probablement en {grade} cette année scolaire.",
+      "suggestNearCutoff": "L’anniversaire de {name} est proche de la date limite de votre zone : les deux classes sont possibles. Choisissez-en une :",
+      "suggestCheckNote": "À vérifier : nous n’avons pas de date limite officielle citée pour le lieu indiqué.",
+      "suggestDistrictNote": "Les districts de votre État peuvent appliquer une autre date limite ; vérifiez auprès de l’école.",
+      "suggestTooYoung": "{name} est plus jeune que la plupart des enfants de petite section. Nous commencerons par la petite section.",
+      "suggestPastGrade12": "{name} a dépassé les classes habituelles. Choisissez le contenu de la classe 12 ou le parcours de transition.",
+      "transitionTrack": "Parcours de transition (18–22 ans)",
+      "transitionNote": "Les leçons utilisent le contenu de la classe 12. Vous définirez des objectifs adaptés lors de l’évaluation qui suit.",
+      "suggestConfirm": "Confirmer {grade}",
+      "suggestConfirmed": "{grade} ✓",
+      "suggestChange": "Modifier",
+      "useSuggested": "Utiliser la classe suggérée ({grade})",
+      "overrideNote": "C’est un peu différent de ce que suggère la date de naissance — pas de souci, vous connaissez {name} mieux que personne.",
+      "yourLearner": "votre enfant"
     },
     "assessment": {
       "sections": {
@@ -1855,7 +1878,8 @@
       "preparationRunning": "Nous préparons cette leçon",
       "preparationReady": "Cette leçon est disponible",
       "preparationFailed": "Nous n'avons pas pu préparer cette leçon",
-      "preparationOutdated": "La configuration de cette leçon doit être mise à jour"
+      "preparationOutdated": "La configuration de cette leçon doit être mise à jour",
+      "placementDeferred": "Pour l’instant on démarre à ta classe — on trouvera ton niveau idéal plus tard"
     },
     "topicIntake": {
       "title": "Qu'est-ce que tu veux apprendre ?",
@@ -3599,7 +3623,10 @@
       "savedWorkBack": "Retour aux étapes",
       "savedWorkKeepSaved": "Ton travail est sauvegardé.",
       "savedWorkTryUpdated": "Ton travail est sauvegardé. Tu peux essayer la leçon mise à jour.",
-      "savedWorkTeacherReview": "Ton travail est sauvegardé. Un enseignant va le regarder."
+      "savedWorkTeacherReview": "Ton travail est sauvegardé. Un enseignant va le regarder.",
+      "placementDeferred": {
+        "note": "Commençons ici. Nous trouverons ton niveau idéal un peu plus tard."
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",
@@ -4761,7 +4788,17 @@
       "greetingMorningNoName": "Bonjour",
       "greetingAfternoonNoName": "Bon après-midi",
       "greetingEveningNoName": "Bonsoir",
-      "aLearner": "un élève"
+      "aLearner": "un élève",
+      "gradeConfirm": {
+        "title": "Une vérification rapide pour {name}",
+        "bodyDob": "Ajoutez la date de naissance de {name} et confirmez la classe. Cela nous aide à suggérer le bon niveau et à appliquer les protections liées à l’âge — les leçons continuent quoi qu’il en soit.",
+        "bodyGrade": "Merci de confirmer la classe de {name} pour cette année scolaire. Les leçons continuent quoi qu’il en soit.",
+        "gradePlaceholder": "Choisir une classe",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "later": "Plus tard",
+        "error": "Échec de l’enregistrement — veuillez réessayer."
+      }
     },
     "learnerProfile": {
       "activeLearning": "Apprentissage actif",
@@ -4941,13 +4978,18 @@
       },
       "edit": {
         "error": "Échec de l’enregistrement — veuillez réessayer.",
-        "gradeLabel": "Tranche de niveau",
+        "gradeLabel": "Classe",
         "nameLabel": "Prénom",
         "nameRequired": "Veuillez saisir un nom.",
         "save": "Enregistrer les modifications",
         "saving": "Enregistrement…",
-        "subtitle": "Mettez à jour le nom ou la tranche de niveau de votre apprenant.",
-        "title": "Modifier le profil"
+        "subtitle": "Mettez à jour le nom, la date de naissance ou la classe de votre enfant.",
+        "title": "Modifier le profil",
+        "dobMissing": "Ajoutez la date de naissance pour que nous puissions suggérer la bonne classe et appliquer les protections liées à l’âge.",
+        "dobOnFile": "La date de naissance est enregistrée. Saisissez une date uniquement pour la corriger.",
+        "gradeConfirmHint": "Merci de confirmer la classe — elle provient d’une ancienne configuration.",
+        "dateRefused": "Cette date de naissance n’a pas été acceptée — vérifiez-la et réessayez.",
+        "gradeRefused": "Cette classe n’a pas été acceptée — choisissez-en une dans la liste."
       },
       "editProfile": "Modifier le profil",
       "gradebook": {
@@ -5223,7 +5265,8 @@
       "amendedToastNoValue": "Votre modification a été approuvée et appliquée au plan de {learner}",
       "open": "Ouvrir : {text}",
       "notice": "Information",
-      "markReadFailed": "Impossible de marquer comme lu"
+      "markReadFailed": "Impossible de marquer comme lu",
+      "changeGrade": "Modifier la classe"
     },
     "privacy": {
       "active": "actif",
