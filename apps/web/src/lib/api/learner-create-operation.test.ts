@@ -113,14 +113,28 @@ describe("submitLearnerCreate", () => {
 
   it("reports corrections the profile update cannot carry", async () => {
     const pending: PendingLearnerCreate = { key: "pending-key-000001", body };
-    const edited = { ...body, iep: "yes", zipCode: "76063", country: "US" };
+    const edited = { ...body, iep: "yes" };
     const create: Create = async () => success("learner-from-pending");
     const { update, updates } = recordingUpdate();
 
     const submitted = await submitLearnerCreate(pending, edited, create, update);
 
     expect(updates).toEqual([]);
-    expect(submitted.unappliedCorrections).toEqual(["iep", "zipCode", "country"]);
+    expect(submitted.unappliedCorrections).toEqual(["iep"]);
+  });
+
+  it("writes a corrected date of birth and ZIP onto the adopted learner", async () => {
+    const pending: PendingLearnerCreate = { key: "pending-key-000001", body: { ...body, dateOfBirth: "2018-06-04" } };
+    const edited = { ...body, dateOfBirth: "2018-06-14", zipCode: "76063", country: "US", iep: "yes" };
+    const create: Create = async () => success("learner-from-pending");
+    const { update, updates } = recordingUpdate();
+
+    const submitted = await submitLearnerCreate(pending, edited, create, update);
+
+    expect(updates).toEqual([
+      { id: "learner-from-pending", input: { dateOfBirth: "2018-06-14", location: { zip: "76063" } } },
+    ]);
+    expect(submitted.unappliedCorrections).toEqual(["iep"]);
   });
 
   it("does not write anything when the retried form is unchanged", async () => {

@@ -1,6 +1,6 @@
 import type { Result, Learner } from "@/lib/contracts/types";
 import { resolveEnrolledGrade } from "@/lib/onboarding/exact-grade";
-import { createLearner, updateLearner } from "./index";
+import { createLearner, updateLearner, type LearnerProfileUpdate } from "./index";
 import { mintOperationKey } from "./operation-key";
 
 export type CreateLearnerBody = Omit<Parameters<typeof createLearner>[0], "idempotencyKey">;
@@ -19,7 +19,14 @@ export function isUncertainLearnerCreate(result: Result<unknown>): boolean {
     || details?.retryable === true;
 }
 
-export type LearnerCreateCorrection = "firstName" | "grade" | "iep" | "zipCode" | "country" | "lastName";
+export type LearnerCreateCorrection =
+  | "firstName"
+  | "grade"
+  | "dateOfBirth"
+  | "iep"
+  | "zipCode"
+  | "country"
+  | "lastName";
 
 export interface LearnerCreateSubmission {
   result: Result<Learner>;
@@ -28,10 +35,10 @@ export interface LearnerCreateSubmission {
   unappliedCorrections?: LearnerCreateCorrection[];
 }
 
-const UPDATABLE: readonly LearnerCreateCorrection[] = ["firstName", "grade"];
+const UPDATABLE: readonly LearnerCreateCorrection[] = ["firstName", "grade", "dateOfBirth", "zipCode", "country"];
 
 function changedFields(before: CreateLearnerBody, after: CreateLearnerBody): LearnerCreateCorrection[] {
-  const keys: LearnerCreateCorrection[] = ["firstName", "lastName", "grade", "iep", "zipCode", "country"];
+  const keys: LearnerCreateCorrection[] = ["firstName", "lastName", "grade", "dateOfBirth", "iep", "zipCode", "country"];
   return keys.filter((k) => (before[k] ?? "") !== (after[k] ?? ""));
 }
 
@@ -47,13 +54,25 @@ async function applyCorrections(
 ): Promise<LearnerCreateCorrection[]> {
   const changed = changedFields(before, after);
   if (changed.length === 0) return [];
-  const patch: { name?: string; gradeLevel?: string } = {};
+  const patch: LearnerProfileUpdate = {};
   if (changed.includes("firstName")) patch.name = after.firstName;
+  if (changed.includes("dateOfBirth") && after.dateOfBirth) patch.dateOfBirth = after.dateOfBirth;
+  if (changed.includes("zipCode") || changed.includes("country")) {
+    if (after.zipCode) patch.location = { zip: after.zipCode };
+    else if (after.country) patch.location = { country: after.country };
+  }
   if (changed.includes("grade")) {
     const resolved = resolveEnrolledGrade(after.grade);
     if (resolved.kind === "exact" || resolved.kind === "legacy_band") patch.gradeLevel = resolved.gradeLevel;
   }
-  const writable = changed.filter((k) => UPDATABLE.includes(k) && (k !== "grade" || patch.gradeLevel));
+  const carried: Partial<Record<LearnerCreateCorrection, unknown>> = {
+    firstName: patch.name,
+    grade: patch.gradeLevel,
+    dateOfBirth: patch.dateOfBirth,
+    zipCode: patch.location,
+    country: patch.location,
+  };
+  const writable = changed.filter((k) => UPDATABLE.includes(k) && carried[k] !== undefined);
   const unwritable = changed.filter((k) => !writable.includes(k));
   if (writable.length === 0) return unwritable;
   const res = await (update ?? updateLearner)(learnerId, patch);

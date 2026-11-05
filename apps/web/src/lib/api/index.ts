@@ -594,7 +594,15 @@ export const recordOnboardingConfirmations = (confirmations: Array<Pick<Onboardi
 export const getOnboardingConfirmations = () =>
   call<{ confirmations: OnboardingConfirmation[] }>("/api/parent/onboarding/confirmations");
 /** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
-export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
+export interface LearnerProfileUpdate {
+  name?: string;
+  gradeLevel?: string;
+  /** `YYYY-MM-DD` calendar date. */
+  dateOfBirth?: string;
+  location?: { zip: string } | { country: string };
+}
+
+export const updateLearner = (id: ID, input: LearnerProfileUpdate) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(
     "identity",
     `/api/users/learners/${encodeURIComponent(id)}`,

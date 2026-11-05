@@ -1233,7 +1233,32 @@
       "gradeRequired": "请选择学习者的年级以继续。",
       "iepUnsureTitle": "什么是 IEP 或 504 计划？",
       "iepUnsureBody": "这是学习者学校制定的书面计划，列出额外时间、安静空间或朗读等支持。如果不确定也没关系。你可以稍后添加，在你审核之前不会使用任何内容。",
-      "iepYesNext": "谢谢。你可以在官方记录步骤上传 IEP 或 504 计划，并在使用前审核每一项细节。"
+      "iepYesNext": "谢谢。你可以在官方记录步骤上传 IEP 或 504 计划，并在使用前审核每一项细节。",
+      "dobLabel": "出生日期",
+      "dobDay": "日",
+      "dobMonth": "月",
+      "dobYear": "年",
+      "dobDayPlaceholder": "日",
+      "dobYearPlaceholder": "年",
+      "dobMonthPlaceholder": "选择月份",
+      "dobWhy": "我们根据孩子的生日来建议年级。生日仅限你的家庭可见。",
+      "dobInvalid": "请检查日期。它应是过去真实存在的一天。",
+      "dobTooYoung": "按此日期，学习者的年龄低于 Aivo 支持的范围。请检查年份。",
+      "dobTooOld": "按此日期，学习者的年龄高于 Aivo 支持的范围。请检查年份。",
+      "dobRequired": "请输入学习者的出生日期。",
+      "yourLearner": "你的学习者",
+      "gradeAfterDob": "添加出生日期和居住地，我们会建议年级。",
+      "gradeSuggestionLoading": "正在查找通常的年级…",
+      "gradeSuggestion": "{name} 本学年（{schoolYear}）很可能在{grade}。",
+      "gradeConfirm": "是的，没错",
+      "gradeChange": "更改年级",
+      "gradeNearCutoff": "{name} 的生日接近入学截止日期，所以可能在两个年级中的任何一个。请选择正确的年级。",
+      "gradeCheckNote": "请核实。你附近的学校可能使用不同的生日截止日期。",
+      "gradeTooYoungNote": "{name} 比大多数学前班孩子年纪小。你仍然可以从学前班开始。",
+      "gradePastTwelveNote": "{name} 已超过 12 年级的通常年龄。12 年级是我们提供的最接近的年级。",
+      "gradeFarNote": "没关系。很多孩子所在的年级与年龄推算的不同。",
+      "gradeSuggestionFailed": "暂时无法建议年级。请选择 {name} 所在的年级。",
+      "gradeBackToSuggestion": "使用建议的年级（{grade}）"
     },
     "assessment": {
       "sections": {
@@ -4942,13 +4967,14 @@
       },
       "edit": {
         "error": "无法保存——请重试。",
-        "gradeLabel": "年级段",
         "nameLabel": "名字",
         "nameRequired": "请输入名字。",
         "save": "保存更改",
         "saving": "保存中…",
-        "subtitle": "更新你的学习者的名字或年级段。",
-        "title": "编辑档案"
+        "subtitle": "更新学习者的名字、出生日期或年级。",
+        "title": "编辑档案",
+        "dobMissing": "添加出生日期，以便我们建议合适的年级。",
+        "dobKeep": "如需保留已保存的出生日期，请留空。"
       },
       "editProfile": "编辑档案",
       "gradebook": {

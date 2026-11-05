@@ -1233,7 +1233,32 @@
       "gradeRequired": "Wählen Sie die Klasse Ihres Kindes, um fortzufahren.",
       "iepUnsureTitle": "Was ist ein IEP oder 504-Plan?",
       "iepUnsureBody": "Das ist ein schriftlicher Förderplan der Schule Ihres Kindes, der Hilfen wie mehr Zeit, einen ruhigen Platz oder Vorlesen auflistet. Wenn Sie unsicher sind, ist das in Ordnung. Sie können ihn später hinzufügen, und nichts wird verwendet, bevor Sie es prüfen.",
-      "iepYesNext": "Danke. Sie können den IEP oder 504-Plan im Schritt „Offizielle Unterlagen“ hochladen und prüfen jedes Detail, bevor es verwendet wird."
+      "iepYesNext": "Danke. Sie können den IEP oder 504-Plan im Schritt „Offizielle Unterlagen“ hochladen und prüfen jedes Detail, bevor es verwendet wird.",
+      "dobLabel": "Geburtsdatum",
+      "dobDay": "Tag",
+      "dobMonth": "Monat",
+      "dobYear": "Jahr",
+      "dobDayPlaceholder": "TT",
+      "dobYearPlaceholder": "JJJJ",
+      "dobMonthPlaceholder": "Monat wählen",
+      "dobWhy": "Wir nutzen den Geburtstag Ihres Kindes, um die Klassenstufe vorzuschlagen. Er bleibt privat in Ihrer Familie.",
+      "dobInvalid": "Prüfen Sie das Datum. Es muss ein echter Tag in der Vergangenheit sein.",
+      "dobTooYoung": "Mit diesem Datum ist Ihr Kind jünger, als Aivo unterstützt. Prüfen Sie das Jahr.",
+      "dobTooOld": "Mit diesem Datum ist Ihr Kind älter, als Aivo unterstützt. Prüfen Sie das Jahr.",
+      "dobRequired": "Geben Sie das Geburtsdatum Ihres Kindes ein.",
+      "yourLearner": "Ihr Kind",
+      "gradeAfterDob": "Geben Sie das Geburtsdatum und Ihren Wohnort ein, dann schlagen wir die Klassenstufe vor.",
+      "gradeSuggestionLoading": "Übliche Klassenstufe wird ermittelt…",
+      "gradeSuggestion": "{name} ist in diesem Schuljahr ({schoolYear}) wahrscheinlich in {grade}.",
+      "gradeConfirm": "Ja, das stimmt",
+      "gradeChange": "Klassenstufe ändern",
+      "gradeNearCutoff": "Der Geburtstag von {name} liegt nahe am Einschulungsstichtag, daher kommen beide Klassenstufen infrage. Wählen Sie die richtige.",
+      "gradeCheckNote": "Bitte prüfen Sie das. Schulen in Ihrer Nähe nutzen eventuell einen anderen Stichtag.",
+      "gradeTooYoungNote": "{name} ist jünger als die meisten Vorschulkinder. Sie können trotzdem mit der Vorschule beginnen.",
+      "gradePastTwelveNote": "{name} hat das übliche Alter der 12. Klasse überschritten. Die 12. Klasse ist die nächstliegende Stufe, die wir anbieten.",
+      "gradeFarNote": "Kein Problem. Viele Kinder sind in einer anderen Klassenstufe, als ihr Alter vermuten lässt.",
+      "gradeSuggestionFailed": "Wir konnten gerade keine Klassenstufe vorschlagen. Wählen Sie die Klassenstufe von {name}.",
+      "gradeBackToSuggestion": "Vorgeschlagene Klassenstufe verwenden ({grade})"
     },
     "assessment": {
       "sections": {
@@ -4942,13 +4967,14 @@
       },
       "edit": {
         "error": "Konnte nicht gespeichert werden – bitte versuchen Sie es erneut.",
-        "gradeLabel": "Klassenstufe",
         "nameLabel": "Vorname",
         "nameRequired": "Bitte geben Sie einen Namen ein.",
         "save": "Änderungen speichern",
         "saving": "Wird gespeichert…",
-        "subtitle": "Aktualisieren Sie den Namen oder die Klassenstufe Ihres Lernenden.",
-        "title": "Profil bearbeiten"
+        "subtitle": "Ändern Sie Vornamen, Geburtsdatum oder Klassenstufe Ihres Kindes.",
+        "title": "Profil bearbeiten",
+        "dobMissing": "Geben Sie ein Geburtsdatum an, damit wir die passende Klassenstufe vorschlagen können.",
+        "dobKeep": "Lassen Sie das Geburtsdatum leer, um das gespeicherte zu behalten."
       },
       "editProfile": "Profil bearbeiten",
       "gradebook": {

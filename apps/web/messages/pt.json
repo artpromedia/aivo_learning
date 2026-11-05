@@ -1233,7 +1233,32 @@
       "gradeRequired": "Escolha a série do seu estudante para continuar.",
       "iepUnsureTitle": "O que é um IEP ou plano 504?",
       "iepUnsureBody": "É um plano escrito da escola do seu estudante que lista apoios como mais tempo, um espaço tranquilo ou leitura em voz alta. Se não tiver certeza, tudo bem. Você pode adicioná-lo depois, e nada é usado até você revisar.",
-      "iepYesNext": "Obrigado. Você poderá enviar o IEP ou plano 504 na etapa de registro oficial e revisará cada detalhe antes do uso."
+      "iepYesNext": "Obrigado. Você poderá enviar o IEP ou plano 504 na etapa de registro oficial e revisará cada detalhe antes do uso.",
+      "dobLabel": "Data de nascimento",
+      "dobDay": "Dia",
+      "dobMonth": "Mês",
+      "dobYear": "Ano",
+      "dobDayPlaceholder": "DD",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Escolha o mês",
+      "dobWhy": "Usamos o aniversário do seu filho para sugerir a série. Ele fica privado para a sua família.",
+      "dobInvalid": "Confira a data. Ela deve ser um dia real no passado.",
+      "dobTooYoung": "Com essa data, seu estudante é mais novo do que o Aivo atende. Confira o ano.",
+      "dobTooOld": "Com essa data, seu estudante é mais velho do que o Aivo atende. Confira o ano.",
+      "dobRequired": "Informe a data de nascimento do seu estudante.",
+      "yourLearner": "Seu estudante",
+      "gradeAfterDob": "Adicione a data de nascimento e onde vocês moram, e sugeriremos a série.",
+      "gradeSuggestionLoading": "Buscando a série habitual…",
+      "gradeSuggestion": "{name} provavelmente está em {grade} neste ano letivo ({schoolYear}).",
+      "gradeConfirm": "Sim, está certo",
+      "gradeChange": "Mudar série",
+      "gradeNearCutoff": "O aniversário de {name} está perto da data de ingresso escolar, então pode estar em qualquer uma das duas séries. Escolha a correta.",
+      "gradeCheckNote": "Confira, por favor. As escolas da sua região podem usar outra data de corte.",
+      "gradeTooYoungNote": "{name} é mais novo que a maioria das crianças da pré-escola. Você ainda pode começar pela pré-escola.",
+      "gradePastTwelveNote": "{name} passou da idade habitual da 12ª série. A 12ª série é a mais próxima que oferecemos.",
+      "gradeFarNote": "Tudo bem. Muitas crianças estão em uma série diferente da que a idade sugere.",
+      "gradeSuggestionFailed": "Não conseguimos sugerir uma série agora. Escolha a série em que {name} está.",
+      "gradeBackToSuggestion": "Usar a série sugerida ({grade})"
     },
     "assessment": {
       "sections": {
@@ -4942,13 +4967,14 @@
       },
       "edit": {
         "error": "Não foi possível salvar — tente novamente.",
-        "gradeLabel": "Faixa de série",
         "nameLabel": "Nome",
         "nameRequired": "Digite um nome.",
         "save": "Salvar alterações",
         "saving": "Salvando…",
-        "subtitle": "Atualize o nome ou a faixa de série do seu aluno.",
-        "title": "Editar perfil"
+        "subtitle": "Atualize o nome, a data de nascimento ou a série do seu estudante.",
+        "title": "Editar perfil",
+        "dobMissing": "Adicione uma data de nascimento para sugerirmos a série certa.",
+        "dobKeep": "Deixe a data de nascimento em branco para manter a que já está salva."
       },
       "editProfile": "Editar perfil",
       "gradebook": {

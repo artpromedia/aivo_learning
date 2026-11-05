@@ -1233,7 +1233,32 @@
       "gradeRequired": "Elige el grado de tu estudiante para continuar.",
       "iepUnsureTitle": "¿Qué es un IEP o un plan 504?",
       "iepUnsureBody": "Es un plan escrito de la escuela de tu estudiante que enumera apoyos como más tiempo, un espacio tranquilo o lectura en voz alta. Si no estás seguro, no pasa nada. Puedes añadirlo más tarde y no se usa nada hasta que lo revises.",
-      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use."
+      "iepYesNext": "Gracias. Podrás subir el IEP o plan 504 en el paso del expediente oficial y revisarás cada detalle antes de que se use.",
+      "dobLabel": "Fecha de nacimiento",
+      "dobDay": "Día",
+      "dobMonth": "Mes",
+      "dobYear": "Año",
+      "dobDayPlaceholder": "DD",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Elige el mes",
+      "dobWhy": "Usamos el cumpleaños de tu hijo para sugerir su grado. Se mantiene privado para tu familia.",
+      "dobInvalid": "Revisa la fecha. Debe ser un día real del pasado.",
+      "dobTooYoung": "Con esa fecha, tu estudiante es menor de lo que Aivo admite. Revisa el año.",
+      "dobTooOld": "Con esa fecha, tu estudiante es mayor de lo que Aivo admite. Revisa el año.",
+      "dobRequired": "Escribe la fecha de nacimiento de tu estudiante.",
+      "yourLearner": "Tu estudiante",
+      "gradeAfterDob": "Añade la fecha de nacimiento y dónde vives, y te sugeriremos el grado.",
+      "gradeSuggestionLoading": "Buscando el grado habitual…",
+      "gradeSuggestion": "Es probable que {name} esté en {grade} este año escolar ({schoolYear}).",
+      "gradeConfirm": "Sí, es correcto",
+      "gradeChange": "Cambiar grado",
+      "gradeNearCutoff": "El cumpleaños de {name} está cerca de la fecha de ingreso escolar, así que podría estar en cualquiera de los dos grados. Elige el suyo.",
+      "gradeCheckNote": "Compruébalo, por favor. Las escuelas de tu zona pueden usar otra fecha límite de cumpleaños.",
+      "gradeTooYoungNote": "{name} es menor que la mayoría de los niños de prekínder. Aun así puedes empezar con prekínder.",
+      "gradePastTwelveNote": "{name} supera la edad habitual del grado 12. El grado 12 es el más cercano que ofrecemos.",
+      "gradeFarNote": "Está bien. Muchos niños están en un grado distinto al que sugiere su edad.",
+      "gradeSuggestionFailed": "Ahora no pudimos sugerir un grado. Elige el grado en el que está {name}.",
+      "gradeBackToSuggestion": "Usar el grado sugerido ({grade})"
     },
     "assessment": {
       "sections": {
@@ -4942,13 +4967,14 @@
       },
       "edit": {
         "error": "No se pudo guardar; inténtalo de nuevo.",
-        "gradeLabel": "Banda de grado",
         "nameLabel": "Nombre",
         "nameRequired": "Introduce un nombre.",
         "save": "Guardar cambios",
         "saving": "Guardando…",
-        "subtitle": "Actualiza el nombre o la banda de grado de tu estudiante.",
-        "title": "Editar perfil"
+        "subtitle": "Actualiza el nombre, la fecha de nacimiento o el grado de tu estudiante.",
+        "title": "Editar perfil",
+        "dobMissing": "Añade una fecha de nacimiento para que podamos sugerir el grado correcto.",
+        "dobKeep": "Deja la fecha de nacimiento en blanco para conservar la que ya tenemos."
       },
       "editProfile": "Editar perfil",
       "gradebook": {

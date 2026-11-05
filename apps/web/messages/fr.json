@@ -1233,7 +1233,32 @@
       "gradeRequired": "Choisissez la classe de votre enfant pour continuer.",
       "iepUnsureTitle": "Qu'est-ce qu'un IEP ou un plan 504 ?",
       "iepUnsureBody": "C'est un plan écrit de l'école de votre enfant qui liste des aides comme du temps supplémentaire, un espace calme ou la lecture à voix haute. Si vous n'êtes pas sûr, ce n'est pas grave. Vous pourrez l'ajouter plus tard, et rien n'est utilisé avant votre vérification.",
-      "iepYesNext": "Merci. Vous pourrez téléverser l'IEP ou le plan 504 à l'étape du dossier officiel, et vous vérifierez chaque détail avant son utilisation."
+      "iepYesNext": "Merci. Vous pourrez téléverser l'IEP ou le plan 504 à l'étape du dossier officiel, et vous vérifierez chaque détail avant son utilisation.",
+      "dobLabel": "Date de naissance",
+      "dobDay": "Jour",
+      "dobMonth": "Mois",
+      "dobYear": "Année",
+      "dobDayPlaceholder": "JJ",
+      "dobYearPlaceholder": "AAAA",
+      "dobMonthPlaceholder": "Choisir le mois",
+      "dobWhy": "Nous utilisons la date d'anniversaire de votre enfant pour suggérer sa classe. Elle reste privée à votre famille.",
+      "dobInvalid": "Vérifiez la date. Elle doit correspondre à un vrai jour passé.",
+      "dobTooYoung": "Avec cette date, votre enfant est plus jeune que l'âge pris en charge par Aivo. Vérifiez l'année.",
+      "dobTooOld": "Avec cette date, votre enfant est plus âgé que l'âge pris en charge par Aivo. Vérifiez l'année.",
+      "dobRequired": "Saisissez la date de naissance de votre enfant.",
+      "yourLearner": "Votre enfant",
+      "gradeAfterDob": "Ajoutez la date de naissance et votre lieu de résidence, et nous suggérerons la classe.",
+      "gradeSuggestionLoading": "Recherche de la classe habituelle…",
+      "gradeSuggestion": "{name} est probablement en {grade} cette année scolaire ({schoolYear}).",
+      "gradeConfirm": "Oui, c'est exact",
+      "gradeChange": "Changer de classe",
+      "gradeNearCutoff": "L'anniversaire de {name} est proche de la date d'entrée à l'école : il ou elle peut être dans l'une ou l'autre classe. Choisissez la sienne.",
+      "gradeCheckNote": "Merci de vérifier. Les écoles près de chez vous peuvent utiliser une autre date limite.",
+      "gradeTooYoungNote": "{name} est plus jeune que la plupart des enfants de prématernelle. Vous pouvez quand même commencer en prématernelle.",
+      "gradePastTwelveNote": "{name} a dépassé l'âge habituel de la 12e année. La 12e année est la classe la plus proche que nous proposons.",
+      "gradeFarNote": "Aucun souci. Beaucoup d'enfants sont dans une autre classe que celle suggérée par leur âge.",
+      "gradeSuggestionFailed": "Nous n'avons pas pu suggérer de classe pour le moment. Choisissez la classe de {name}.",
+      "gradeBackToSuggestion": "Utiliser la classe suggérée ({grade})"
     },
     "assessment": {
       "sections": {
@@ -4942,13 +4967,14 @@
       },
       "edit": {
         "error": "Échec de l’enregistrement — veuillez réessayer.",
-        "gradeLabel": "Tranche de niveau",
         "nameLabel": "Prénom",
         "nameRequired": "Veuillez saisir un nom.",
         "save": "Enregistrer les modifications",
         "saving": "Enregistrement…",
-        "subtitle": "Mettez à jour le nom ou la tranche de niveau de votre apprenant.",
-        "title": "Modifier le profil"
+        "subtitle": "Modifiez le prénom, la date de naissance ou la classe de votre enfant.",
+        "title": "Modifier le profil",
+        "dobMissing": "Ajoutez une date de naissance pour que nous suggérions la bonne classe.",
+        "dobKeep": "Laissez la date de naissance vide pour garder celle enregistrée."
       },
       "editProfile": "Modifier le profil",
       "gradebook": {

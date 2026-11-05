@@ -1,5 +1,8 @@
 import * as React from "react";
-import { EXACT_GRADES, type ExactGrade } from "@/lib/onboarding/exact-grade";
+import { type ExactGrade } from "@/lib/onboarding/exact-grade";
+import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
+import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { DobGradeNative, EMPTY_DOB, type SuggestionPlace } from "@mobile/components/onboarding/DobGradeNative";
 import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
@@ -35,7 +38,6 @@ import type { BrainProfile } from "@mobile/shared";
 
 const CLOUD = require("@assets/cloud-coach.png");
 /** FX05 parity: the exact enrolled grade, never a band rounded to its middle grade. */
-const GRADES: readonly ExactGrade[] = EXACT_GRADES;
 const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
@@ -87,8 +89,11 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
   const [name, setName] = React.useState(initialName ?? "");
   const [grade, setGrade] = React.useState<ExactGrade | null>(null);
-  const tal = useTranslations("onboarding.addLearner");
-  const gradeChipLabel = (g: ExactGrade) => (g === "PreK" ? tal("gradePreK") : g === "K" ? tal("gradeK") : tal("gradeNumber", { grade: g }));
+  const [dob, setDob] = React.useState<DobFields>(EMPTY_DOB);
+  const [serverDobProblem, setServerDobProblem] = React.useState<DobProblem | null>(null);
+  const dobState = readDob(dob);
+  const place: SuggestionPlace = outsideUs ? (countryCode ? { country: countryCode } : null) : zip5 ? { zipCode: zip5 } : null;
+  const canCreate = !!name.trim() && dobState.kind === "ok" && !serverDobProblem && !!grade && placeOk;
   const [iep, setIep] = React.useState<string | null>(null);
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
@@ -188,11 +193,12 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   );
 
   const createLearner = async () => {
-    if (!name.trim() || !grade || !placeOk || busy) return;
+    if (!canCreate || busy) return;
     setBusy(true);
     setErr(false);
     const { result: res, pending } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
       firstName: name.trim(),
+      ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade: grade ?? undefined,
       iep: iep ?? undefined,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
@@ -213,7 +219,11 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     // assessment's education-context step is the single initial capture
     // surface (CTX non-duplication).
     if (res.status === "success" && res.data) { setLearnerId(res.data.id); advance("plan", res.data.id); }
-    else setErr(true);
+    else {
+      const dobProblem = res.status === "error" ? dobProblemOf(res.error) : null;
+      if (dobProblem) setServerDobProblem(dobProblem);
+      else setErr(true);
+    }
   };
 
   if (restoring) {
@@ -377,14 +387,6 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.label}>{t("firstNameLabel")}</Text>
         <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
 
-        <Text style={s.label}>{tal("exactGrade")}</Text>
-        <Text style={s.sub}>{tal("exactGradeHelp")}</Text>
-        <View style={s.wrap} accessibilityRole="radiogroup">{GRADES.map((g) => <Chip key={g} testID={`onboarding-grade-${g}`} label={gradeChipLabel(g)} active={grade === g} onPress={() => setGrade(g)} />)}</View>
-        {name.trim() && !grade ? <Text style={s.sub}>{tal("gradeRequired")}</Text> : null}
-
-        <Text style={s.label}>{t("iepLabel")}</Text>
-        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
-
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
           <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
@@ -397,12 +399,26 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
           <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
         </Pressable>
 
+        <DobGradeNative
+          who={who}
+          dob={dob}
+          onDob={(next) => { setDob(next); setServerDobProblem(null); }}
+          grade={grade}
+          onGrade={setGrade}
+          place={place}
+          serverDobProblem={serverDobProblem}
+        />
+        {name.trim() && dobState.kind === "ok" && !grade ? <Text style={s.sub}>{tz("gradeRequired")}</Text> : null}
+
+        <Text style={s.label}>{t("iepLabel")}</Text>
+        <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
+
         <View style={s.privacy}>
           <Icon name="lock" size={14} color={C.teal} />
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || !grade || !placeOk || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!canCreate || busy} onPress={createLearner} />
       </View>
       )}
     </KeyboardAwareScrollView>

@@ -14,13 +14,11 @@ import { isSignupPlanId } from "@/lib/api/signupPlan";
 import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
 import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
-import {
-  EXACT_GRADES,
-  GRADE_BANDS,
-  GRADES_IN_BAND,
-  type ExactGrade,
-  type GradeBandCode,
-} from "@/lib/onboarding/exact-grade";
+import type { ExactGrade } from "@/lib/onboarding/exact-grade";
+import { readDob, type DobFields } from "@/lib/onboarding/dob";
+import { DobGradeFields, EMPTY_DOB, type SuggestionPlace } from "@/components/onboarding/DobGradeFields";
+import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import type { DobProblem } from "@aivo/grade-placement";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const IEPS = ["yes", "no", "unsure"] as const;
@@ -38,10 +36,9 @@ export default function AddLearnerPage() {
 
   const [phase, setPhase] = React.useState<"form" | "district" | "done">("form");
   const [name, setName] = React.useState("");
+  const [dob, setDob] = React.useState<DobFields>(EMPTY_DOB);
+  const [serverDobProblem, setServerDobProblem] = React.useState<DobProblem | null>(null);
   const [grade, setGrade] = React.useState<ExactGrade | "">("");
-  // "Not sure" narrows the grid by age band but still requires an exact grade.
-  const [notSure, setNotSure] = React.useState(false);
-  const [band, setBand] = React.useState<GradeBandCode | "">("");
   const [iep, setIep] = React.useState<string>("");
   // FX10: the ZIP sets the curriculum; families outside the US give the country instead.
   const [zip, setZip] = React.useState("");
@@ -65,14 +62,18 @@ export default function AddLearnerPage() {
   const countryCode = normalizeCountry(country);
   const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
   const hasName = name.trim().length > 0;
-  const canSubmit = hasName && grade !== "" && placeOk;
+  const dobState = readDob(dob);
+  const dobOk = dobState.kind === "ok" && !serverDobProblem;
+  const canSubmit = hasName && dobOk && grade !== "" && placeOk;
   const nameError = touched && !hasName;
-  const gradeError = touched && grade === "";
   const placeError = touched && !placeOk;
-  const visibleGrades: readonly ExactGrade[] = notSure ? (band ? GRADES_IN_BAND[band] : []) : EXACT_GRADES;
-  const gradeChipLabel = (g: ExactGrade) => (g === "PreK" ? ta("gradePreK") : g === "K" ? ta("gradeK") : g);
-  const gradeAriaLabel = (g: ExactGrade) =>
-    g === "PreK" ? ta("gradePreK") : g === "K" ? ta("gradeK") : ta("gradeNumber", { grade: g });
+  const place: SuggestionPlace = outsideUs
+    ? countryCode
+      ? { country: countryCode }
+      : null
+    : zip5
+      ? { zipCode: zip5 }
+      : null;
 
   const submit = async () => {
     setTouched(true);
@@ -81,6 +82,7 @@ export default function AddLearnerPage() {
     setSubmitError(null);
     const { result: res, pending } = await submitLearnerCreate(pendingCreateRef.current, {
       firstName: name.trim(),
+      ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade,
       iep,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
@@ -100,6 +102,11 @@ export default function AddLearnerPage() {
       setPhase(next.kind === "none" ? "done" : "district");
     } else {
       setBusy(false);
+      const dobProblem = res.status === "error" ? dobProblemOf(res.error) : null;
+      if (dobProblem) {
+        setServerDobProblem(dobProblem);
+        return;
+      }
       setSubmitError(res.status === "error" && res.error?.code === "LEARNER_LIMIT" ? "limit" : "generic");
     }
   };
@@ -169,108 +176,6 @@ export default function AddLearnerPage() {
             </div>
 
             <div className="mb-[18px]">
-              <span id="ln-grade-label" className="mb-1.5 block text-sm font-extrabold text-ink">
-                {ta("exactGrade")}
-              </span>
-              <p className="mb-2.5 text-xs text-muted-faint">{ta("exactGradeHelp")}</p>
-              {notSure && (
-                <div className="mb-2.5" role="group" aria-label={ta("notSureHelp")}>
-                  <p className="mb-2 text-xs text-muted">{ta("notSureHelp")}</p>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {GRADE_BANDS.map((b) => (
-                      <button
-                        key={b}
-                        type="button"
-                        aria-pressed={band === b}
-                        onClick={() => {
-                          setBand(b);
-                          if (grade && !GRADES_IN_BAND[b].includes(grade)) setGrade("");
-                        }}
-                        className={cn(
-                          "min-h-11 rounded-xl border-[1.5px] p-3 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                          band === b ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
-                        )}
-                      >
-                        {ta(`grades.${b}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div role="group" aria-labelledby="ln-grade-label" data-testid="exact-grade-grid" className="space-y-2">
-                {[visibleGrades.filter((g) => g === "PreK" || g === "K"), visibleGrades.filter((g) => g !== "PreK" && g !== "K")]
-                  .filter((row) => row.length > 0)
-                  .map((row, ri) => (
-                <div key={ri} className={ri === 0 && (row[0] === "PreK" || row[0] === "K") ? "grid grid-cols-2 gap-2" : "grid grid-cols-4 gap-2 sm:grid-cols-6"}>
-                {row.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={grade === g}
-                    aria-label={gradeAriaLabel(g)}
-                    data-testid={`exact-grade-${g}`}
-                    onClick={() => setGrade(g)}
-                    className={cn(
-                      "min-h-11 rounded-xl border-[1.5px] px-1.5 py-2.5 text-sm font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      grade === g ? "border-primary bg-primary/5" : "border-default bg-white hover:border-primary-light",
-                    )}
-                  >
-                    {gradeChipLabel(g)}
-                  </button>
-                ))}
-                </div>
-                  ))}
-              </div>
-              <button
-                type="button"
-                aria-expanded={notSure}
-                onClick={() => {
-                  setNotSure((v) => !v);
-                  setBand("");
-                }}
-                className="mt-2 min-h-11 text-xs font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {notSure ? ta("showAllGrades") : ta("notSureToggle")}
-              </button>
-              {gradeError && <FieldError>{ta("gradeRequired")}</FieldError>}
-            </div>
-
-            <div className="mb-6">
-              <span className="block text-sm font-extrabold text-ink">{ta("iepQuestion")}</span>
-              <p className="mb-2.5 mt-0.5 text-xs text-muted-faint">{ta("iepHelp")}</p>
-              <div className="flex gap-2.5">
-                {IEPS.map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    aria-pressed={iep === o}
-                    onClick={() => setIep(o)}
-                    className={cn(
-                      "flex-1 rounded-xl border-[1.5px] p-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      iep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
-                    )}
-                  >
-                    {ta(`iep.${o}`)}
-                  </button>
-                ))}
-              </div>
-              {iep === "unsure" && (
-                <div
-                  data-testid="iep-unsure-explainer"
-                  className="mt-2.5 rounded-lg border border-default bg-white px-4 py-3 text-xs leading-relaxed text-muted-strong"
-                >
-                  <p className="font-extrabold text-ink">{ta("iepUnsureTitle")}</p>
-                  <p className="mt-0.5">{ta("iepUnsureBody")}</p>
-                </div>
-              )}
-              {iep === "yes" && (
-                <p data-testid="iep-yes-next" className="mt-2.5 text-xs text-muted">
-                  {ta("iepYesNext")}
-                </p>
-              )}
-            </div>
-
-            <div className="mb-6">
               {outsideUs ? (
                 <>
                   <label htmlFor="ln-country" className="mb-1.5 block text-sm font-extrabold text-ink">
@@ -327,6 +232,56 @@ export default function AddLearnerPage() {
               >
                 {outsideUs ? ta("useUsZip") : ta("outsideUs")}
               </button>
+            </div>
+
+            <DobGradeFields
+              idPrefix="ln"
+              who={name.trim() || ta("yourLearner")}
+              dob={dob}
+              onDob={(next) => {
+                setDob(next);
+                setServerDobProblem(null);
+              }}
+              grade={grade}
+              onGrade={setGrade}
+              place={place}
+              touched={touched}
+              serverDobProblem={serverDobProblem}
+            />
+
+            <div className="mb-6">
+              <span className="block text-sm font-extrabold text-ink">{ta("iepQuestion")}</span>
+              <p className="mb-2.5 mt-0.5 text-xs text-muted-faint">{ta("iepHelp")}</p>
+              <div className="flex gap-2.5">
+                {IEPS.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    aria-pressed={iep === o}
+                    onClick={() => setIep(o)}
+                    className={cn(
+                      "flex-1 rounded-xl border-[1.5px] p-3 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      iep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-white text-muted-strong hover:border-primary-light",
+                    )}
+                  >
+                    {ta(`iep.${o}`)}
+                  </button>
+                ))}
+              </div>
+              {iep === "unsure" && (
+                <div
+                  data-testid="iep-unsure-explainer"
+                  className="mt-2.5 rounded-lg border border-default bg-white px-4 py-3 text-xs leading-relaxed text-muted-strong"
+                >
+                  <p className="font-extrabold text-ink">{ta("iepUnsureTitle")}</p>
+                  <p className="mt-0.5">{ta("iepUnsureBody")}</p>
+                </div>
+              )}
+              {iep === "yes" && (
+                <p data-testid="iep-yes-next" className="mt-2.5 text-xs text-muted">
+                  {ta("iepYesNext")}
+                </p>
+              )}
             </div>
 
             <div className="mb-[22px] flex items-start gap-2.5 rounded-lg border border-teal-100 bg-teal-50 px-4 py-3">
