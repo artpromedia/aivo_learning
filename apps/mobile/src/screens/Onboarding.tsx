@@ -1,4 +1,5 @@
 import * as React from "react";
+import { EXACT_GRADES, type ExactGrade } from "@/lib/onboarding/exact-grade";
 import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,10 +34,8 @@ import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
 
 const CLOUD = require("@assets/cloud-coach.png");
-const GRADES: { key: string; label: string }[] = [
-  { key: "preK", label: "Pre-K (3–4)" }, { key: "k2", label: "K–2 (5–7)" }, { key: "g35", label: "3–5 (8–10)" },
-  { key: "g68", label: "6–8 (11–13)" }, { key: "g912", label: "9–12 (14–18)" },
-];
+/** FX05 parity: the exact enrolled grade, never a band rounded to its middle grade. */
+const GRADES: readonly ExactGrade[] = EXACT_GRADES;
 const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
@@ -87,7 +86,9 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   const entry: "full" | "invite" = initialLearnerId ? "invite" : "full";
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
   const [name, setName] = React.useState(initialName ?? "");
-  const [grade, setGrade] = React.useState<string | null>(null);
+  const [grade, setGrade] = React.useState<ExactGrade | null>(null);
+  const tal = useTranslations("onboarding.addLearner");
+  const gradeChipLabel = (g: ExactGrade) => (g === "PreK" ? tal("gradePreK") : g === "K" ? tal("gradeK") : tal("gradeNumber", { grade: g }));
   const [iep, setIep] = React.useState<string | null>(null);
   const [learnerId, setLearnerId] = React.useState<string>(initialLearnerId ?? "");
   const [busy, setBusy] = React.useState(false);
@@ -187,7 +188,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   );
 
   const createLearner = async () => {
-    if (!name.trim() || !placeOk || busy) return;
+    if (!name.trim() || !grade || !placeOk || busy) return;
     setBusy(true);
     setErr(false);
     const { result: res, pending } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
@@ -376,8 +377,10 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.label}>{t("firstNameLabel")}</Text>
         <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
 
-        <Text style={s.label}>{t("gradeBandLabel")}</Text>
-        <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={t(g.key)} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>
+        <Text style={s.label}>{tal("exactGrade")}</Text>
+        <Text style={s.sub}>{tal("exactGradeHelp")}</Text>
+        <View style={s.wrap} accessibilityRole="radiogroup">{GRADES.map((g) => <Chip key={g} testID={`onboarding-grade-${g}`} label={gradeChipLabel(g)} active={grade === g} onPress={() => setGrade(g)} />)}</View>
+        {name.trim() && !grade ? <Text style={s.sub}>{tal("gradeRequired")}</Text> : null}
 
         <Text style={s.label}>{t("iepLabel")}</Text>
         <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
@@ -399,7 +402,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || !placeOk || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || !grade || !placeOk || busy} onPress={createLearner} />
       </View>
       )}
     </KeyboardAwareScrollView>
@@ -579,9 +582,9 @@ function StationBar({
     </View>
   );
 }
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function Chip({ label, active, onPress, testID }: { label: string; active: boolean; onPress: () => void; testID?: string }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
+    <Pressable onPress={onPress} testID={testID} accessibilityRole="radio" accessibilityState={{ selected: active, checked: active }} accessibilityLabel={label} style={[s.chip, active && { borderColor: C.primary, backgroundColor: C.primaryWash }]}>
       <Text style={[s.chipText, active && { color: C.primary }]}>{label}</Text>
     </Pressable>
   );

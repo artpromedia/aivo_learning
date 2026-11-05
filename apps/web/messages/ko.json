@@ -1695,6 +1695,7 @@
       "freeCta": "Free로 계속하기",
       "freeActivating": "Free 설정 중…",
       "freeErr": "Free 선택을 저장하지 못했습니다 — 다시 시도해 주세요.",
+      "freeErrContinueNote": "확정된 요금제 없이 지금 계속 진행하고, 나중에 설정 → 결제에서 요금제를 선택할 수 있습니다.",
       "freeDoneTitle": "Aivo Free 준비 완료",
       "freeDoneBody": "오늘부터 포함되는 내용입니다 — 언제든 설정 → 결제에서 업그레이드할 수 있습니다.",
       "freeDoneCta": "평가로 계속하기",

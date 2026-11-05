@@ -1,11 +1,24 @@
 import { describe, expect, it } from "vitest";
 import type { Learner, Result } from "@/lib/contracts/types";
-import { createLearner } from "./index";
+import { createLearner, updateLearner } from "./index";
 import type { CreateLearnerBody, PendingLearnerCreate } from "./learner-create-operation";
 import { submitLearnerCreate } from "./learner-create-operation";
 
 type CreateInput = Parameters<typeof createLearner>[0];
 type Create = typeof createLearner;
+type Update = typeof updateLearner;
+type UpdateInput = Parameters<Update>[1];
+
+function recordingUpdate(ok = true) {
+  const updates: { id: string; input: UpdateInput }[] = [];
+  const update: Update = async (id, input) => {
+    updates.push({ id, input });
+    return ok
+      ? { status: "success", data: { success: true } }
+      : { status: "error", error: { code: "IDENTITY_UNAVAILABLE", message: "down" } };
+  };
+  return { update, updates };
+}
 
 const body: CreateLearnerBody = { firstName: "Maya", grade: "2" };
 const learner = (id: string) => ({ id }) as Learner;
@@ -60,9 +73,64 @@ describe("submitLearnerCreate", () => {
       return success("learner-from-pending");
     };
 
-    const submitted = await submitLearnerCreate(pending, edited, create);
+    const { update, updates } = recordingUpdate();
+
+    const submitted = await submitLearnerCreate(pending, edited, create, update);
 
     expect(calls).toEqual([{ ...body, idempotencyKey: pending.key }]);
+    expect(updates).toEqual([{ id: "learner-from-pending", input: { name: "Maya-Rose" } }]);
+    expect(submitted).toEqual({ result: success("learner-from-pending"), pending: null });
+  });
+
+  it("writes a corrected grade onto the adopted learner in its stored spelling", async () => {
+    const pending: PendingLearnerCreate = { key: "pending-key-000001", body };
+    const edited = { ...body, grade: "3" };
+    const create: Create = async () => success("learner-from-pending");
+    const { update, updates } = recordingUpdate();
+
+    const submitted = await submitLearnerCreate(pending, edited, create, update);
+
+    expect(updates).toEqual([{ id: "learner-from-pending", input: { gradeLevel: "Grade 3" } }]);
+    expect(submitted.unappliedCorrections).toBeUndefined();
+  });
+
+  it("never re-creates the child when the correction write fails, and reports it", async () => {
+    const pending: PendingLearnerCreate = { key: "pending-key-000001", body };
+    const edited = { ...body, firstName: "Maya-Rose", grade: "3" };
+    const calls: CreateInput[] = [];
+    const create: Create = async (input) => {
+      calls.push(input);
+      return success("learner-from-pending");
+    };
+    const { update } = recordingUpdate(false);
+
+    const submitted = await submitLearnerCreate(pending, edited, create, update);
+
+    expect(calls).toHaveLength(1);
+    expect(submitted.pending).toBeNull();
+    expect(submitted.unappliedCorrections).toEqual(["firstName", "grade"]);
+  });
+
+  it("reports corrections the profile update cannot carry", async () => {
+    const pending: PendingLearnerCreate = { key: "pending-key-000001", body };
+    const edited = { ...body, iep: "yes", zipCode: "76063", country: "US" };
+    const create: Create = async () => success("learner-from-pending");
+    const { update, updates } = recordingUpdate();
+
+    const submitted = await submitLearnerCreate(pending, edited, create, update);
+
+    expect(updates).toEqual([]);
+    expect(submitted.unappliedCorrections).toEqual(["iep", "zipCode", "country"]);
+  });
+
+  it("does not write anything when the retried form is unchanged", async () => {
+    const pending: PendingLearnerCreate = { key: "pending-key-000001", body };
+    const create: Create = async () => success("learner-from-pending");
+    const { update, updates } = recordingUpdate();
+
+    const submitted = await submitLearnerCreate(pending, { ...body }, create, update);
+
+    expect(updates).toEqual([]);
     expect(submitted).toEqual({ result: success("learner-from-pending"), pending: null });
   });
 

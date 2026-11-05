@@ -1695,6 +1695,7 @@
       "freeCta": "使用 Free 继续",
       "freeActivating": "正在开通 Free…",
       "freeErr": "无法保存您的 Free 选择——请重试。",
+      "freeErrContinueNote": "你现在可以在没有确认套餐的情况下继续，稍后可在“设置 → 账单”中选择套餐。",
       "freeDoneTitle": "Aivo Free 已就绪",
       "freeDoneBody": "以下是今天即可使用的内容——您可以随时在「设置 → 账单」中升级。",
       "freeDoneCta": "继续前往评估",

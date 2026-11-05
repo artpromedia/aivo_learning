@@ -1695,6 +1695,7 @@
       "freeCta": "Mit Free fortfahren",
       "freeActivating": "Free wird eingerichtet…",
       "freeErr": "Ihre Free-Auswahl konnte nicht gespeichert werden — bitte versuchen Sie es erneut.",
+      "freeErrContinueNote": "Sie können jetzt ohne bestätigten Tarif weitermachen und später unter Einstellungen → Abrechnung einen auswählen.",
       "freeDoneTitle": "Alles bereit mit Aivo Free",
       "freeDoneBody": "Das ist ab heute enthalten — ein Upgrade ist jederzeit unter Einstellungen → Abrechnung möglich.",
       "freeDoneCta": "Weiter zur Einschätzung",

@@ -83,7 +83,7 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       } satisfies ConsentAffirmation;
     },
 
-    async createConsentedLearner({ nickname, gradeBand, affirmation }) {
+    async createConsentedLearner({ nickname, grade, affirmation }) {
       const key = nickname.trim().toLowerCase();
 
       // G2 duplicate guard — the platform has no server-side duplicate
@@ -110,7 +110,7 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       } else {
         const { result: created, pending } = await submitLearnerCreate(
           pendingLearnerCreate,
-          { firstName: nickname.trim(), grade: gradeBand },
+          { firstName: nickname.trim(), grade },
           api.createLearner,
         );
         pendingLearnerCreate = pending;

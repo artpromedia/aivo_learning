@@ -1695,6 +1695,7 @@
       "freeCta": "Free で続ける",
       "freeActivating": "Free を設定中…",
       "freeErr": "Free の選択を保存できませんでした——もう一度お試しください。",
+      "freeErrContinueNote": "プランが確定していなくても、このまま続けられます。プランはあとで「設定 → お支払い」で選べます。",
       "freeDoneTitle": "Aivo Free の準備ができました",
       "freeDoneBody": "今日から使える内容はこちらです——「設定 → 請求」からいつでもアップグレードできます。",
       "freeDoneCta": "アセスメントに進む",

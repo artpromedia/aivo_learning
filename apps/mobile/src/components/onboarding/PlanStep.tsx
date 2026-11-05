@@ -705,6 +705,21 @@ export function PlanStep({
                     <Text style={s.freeInsteadText}>{tb("checkAgain")}</Text>
                   </Pressable>
                 ) : null}
+                {/* A failed Free save never ends onboarding: the parent keeps
+                    going honestly — no plan is claimed, it is chosen later. */}
+                {freeRecovery ? (
+                  <>
+                    <Text style={s.errText}>{tp("freeErrContinueNote")}</Text>
+                    <Pressable
+                      onPress={() => onDone({ freeChosen: false })}
+                      accessibilityRole="button"
+                      style={s.freeInstead}
+                      testID="onboarding-plan-free-error-continue"
+                    >
+                      <Text style={s.freeInsteadText}>{tp("continueFreeInstead")}</Text>
+                    </Pressable>
+                  </>
+                ) : null}
               </View>
             ) : null}
           </View>

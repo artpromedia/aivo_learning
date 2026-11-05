@@ -1695,6 +1695,7 @@
       "freeCta": "Continuar com o Free",
       "freeActivating": "Configurando o Free…",
       "freeErr": "Não conseguimos salvar sua escolha do Free — tente novamente.",
+      "freeErrContinueNote": "Você pode continuar agora sem um plano confirmado e escolher um depois em Configurações → Cobrança.",
       "freeDoneTitle": "Tudo pronto no Aivo Free",
       "freeDoneBody": "Veja o que está incluído hoje — você pode fazer upgrade a qualquer momento em Configurações → Cobrança.",
       "freeDoneCta": "Continuar para a avaliação",

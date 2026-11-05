@@ -1,5 +1,6 @@
 import type { Result, Learner } from "@/lib/contracts/types";
-import { createLearner } from "./index";
+import { resolveEnrolledGrade } from "@/lib/onboarding/exact-grade";
+import { createLearner, updateLearner } from "./index";
 import { mintOperationKey } from "./operation-key";
 
 export type CreateLearnerBody = Omit<Parameters<typeof createLearner>[0], "idempotencyKey">;
@@ -18,14 +19,59 @@ export function isUncertainLearnerCreate(result: Result<unknown>): boolean {
     || details?.retryable === true;
 }
 
+export type LearnerCreateCorrection = "firstName" | "grade" | "iep" | "zipCode" | "country" | "lastName";
+
+export interface LearnerCreateSubmission {
+  result: Result<Learner>;
+  pending: PendingLearnerCreate | null;
+  /** Edits made after an uncertain save that could not be written to the adopted learner. */
+  unappliedCorrections?: LearnerCreateCorrection[];
+}
+
+const UPDATABLE: readonly LearnerCreateCorrection[] = ["firstName", "grade"];
+
+function changedFields(before: CreateLearnerBody, after: CreateLearnerBody): LearnerCreateCorrection[] {
+  const keys: LearnerCreateCorrection[] = ["firstName", "lastName", "grade", "iep", "zipCode", "country"];
+  return keys.filter((k) => (before[k] ?? "") !== (after[k] ?? ""));
+}
+
+/**
+ * The replayed save landed, so the learner already exists: write the parent's
+ * later edits onto it instead of creating a second child.
+ */
+async function applyCorrections(
+  learnerId: string,
+  before: CreateLearnerBody,
+  after: CreateLearnerBody,
+  update: typeof updateLearner | undefined,
+): Promise<LearnerCreateCorrection[]> {
+  const changed = changedFields(before, after);
+  if (changed.length === 0) return [];
+  const patch: { name?: string; gradeLevel?: string } = {};
+  if (changed.includes("firstName")) patch.name = after.firstName;
+  if (changed.includes("grade")) {
+    const resolved = resolveEnrolledGrade(after.grade);
+    if (resolved.kind === "exact" || resolved.kind === "legacy_band") patch.gradeLevel = resolved.gradeLevel;
+  }
+  const writable = changed.filter((k) => UPDATABLE.includes(k) && (k !== "grade" || patch.gradeLevel));
+  const unwritable = changed.filter((k) => !writable.includes(k));
+  if (writable.length === 0) return unwritable;
+  const res = await (update ?? updateLearner)(learnerId, patch);
+  return res.status === "success" ? unwritable : changed;
+}
+
 export async function submitLearnerCreate(
   pending: PendingLearnerCreate | null,
   body: CreateLearnerBody,
   create: typeof createLearner = createLearner,
-): Promise<{ result: Result<Learner>; pending: PendingLearnerCreate | null }> {
+  update?: typeof updateLearner,
+): Promise<LearnerCreateSubmission> {
   if (pending) {
     const result = await create({ ...pending.body, idempotencyKey: pending.key });
-    if (result.status === "success") return { result, pending: null };
+    if (result.status === "success") {
+      const unapplied = result.data?.id ? await applyCorrections(result.data.id, pending.body, body, update) : [];
+      return unapplied.length ? { result, pending: null, unappliedCorrections: unapplied } : { result, pending: null };
+    }
     if (isUncertainLearnerCreate(result)) return { result, pending };
     if (JSON.stringify(body) === JSON.stringify(pending.body)) return { result, pending: null };
   }

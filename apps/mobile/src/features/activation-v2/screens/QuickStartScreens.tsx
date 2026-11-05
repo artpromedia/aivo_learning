@@ -15,8 +15,10 @@ import { emitActivationEvent } from "../analytics/events";
 import { ActivationScaffold, StepHeading } from "../components/ActivationScaffold";
 import { Chip, ChoiceCard, ToggleRow } from "../components/bits";
 
-export const GRADE_BANDS = ["preK_k", "g1_2", "g3_5", "g6_8", "g9_12", "unsure"] as const;
-export type GradeBand = (typeof GRADE_BANDS)[number];
+import { EXACT_GRADES, type ExactGrade } from "@/lib/onboarding/exact-grade";
+
+/** The exact enrolled grade — the server's accepted spelling (FX05); range codes were rejected. */
+export const ACTIVATION_GRADES: readonly ExactGrade[] = EXACT_GRADES;
 
 /** C1 — nickname · band. The first learner write: learner + server consent
  * grant materialize as ONE retry-idempotent operation (see bindRealApi).
@@ -32,12 +34,14 @@ export function LearnerBasicsScreen(p: {
 }) {
   const t = useTranslations("activation.basics");
   const [nickname, setNickname] = React.useState("");
-  const [band, setBand] = React.useState<GradeBand | null>(null);
+  const [grade, setGrade] = React.useState<ExactGrade | null>(null);
+  const tal = useTranslations("onboarding.addLearner");
+  const gradeLabel = (g: ExactGrade) => (g === "PreK" ? tal("gradePreK") : g === "K" ? tal("gradeK") : tal("gradeNumber", { grade: g }));
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const nameRef = React.useRef<TextInput>(null);
   React.useEffect(() => emitActivationEvent("activation_step_viewed", { step: "learnerBasics" }), []);
-  const valid = nickname.trim().length > 0 && band != null;
+  const valid = nickname.trim().length > 0 && grade != null;
 
   const submit = async () => {
     if (!valid || busy) return;
@@ -46,7 +50,7 @@ export function LearnerBasicsScreen(p: {
     try {
       const res = await p.api.createConsentedLearner({
         nickname: nickname.trim(),
-        gradeBand: band!,
+        grade: grade!,
         affirmation: p.affirmation,
       });
       if (res.duplicateOf) {
@@ -85,10 +89,10 @@ export function LearnerBasicsScreen(p: {
         clearButtonMode="while-editing"
         style={{ minHeight: 54, borderWidth: 2, borderColor: C.infoAccent, borderRadius: RADIUS.lg, paddingHorizontal: 16, fontSize: 16, fontWeight: "800", color: C.ink, marginTop: 14, backgroundColor: C.card }}
       />
-      <Text style={{ fontSize: 13, fontWeight: "800", color: C.ink2, marginTop: 18 }}>{t("bandTitle")}</Text>
+      <Text style={{ fontSize: 13, fontWeight: "800", color: C.ink2, marginTop: 18 }}>{tal("exactGrade")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }} accessibilityRole="radiogroup">
-        {GRADE_BANDS.map((b) => (
-          <Chip key={b} label={t(`band_${b}`)} selected={band === b} onPress={() => setBand(b)} testID={`act-basics-band-${b}`} />
+        {ACTIVATION_GRADES.map((g) => (
+          <Chip key={g} label={gradeLabel(g)} selected={grade === g} onPress={() => setGrade(g)} testID={`act-basics-grade-${g}`} />
         ))}
       </View>
       {error ? (

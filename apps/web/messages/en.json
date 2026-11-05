@@ -1899,6 +1899,7 @@
       "freeCta": "Continue with Free",
       "freeActivating": "Setting up Free…",
       "freeErr": "We couldn’t save your Free selection — please try again.",
+      "freeErrContinueNote": "You can keep going now without a confirmed plan and choose one later in Settings → Billing.",
       "freeDoneTitle": "You’re all set on Aivo Free",
       "freeDoneBody": "Here’s what’s included today — you can upgrade anytime from Settings → Billing.",
       "freeDoneCta": "Continue to assessment",

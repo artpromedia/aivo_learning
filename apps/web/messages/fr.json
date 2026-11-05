@@ -1695,6 +1695,7 @@
       "freeCta": "Continuer avec Free",
       "freeActivating": "Configuration de Free…",
       "freeErr": "Impossible d’enregistrer votre choix Free — veuillez réessayer.",
+      "freeErrContinueNote": "Vous pouvez continuer maintenant sans forfait confirmé et en choisir un plus tard dans Paramètres → Facturation.",
       "freeDoneTitle": "Vous êtes prêt avec Aivo Free",
       "freeDoneBody": "Voici ce qui est inclus dès aujourd’hui — vous pourrez passer à un forfait supérieur à tout moment depuis Paramètres → Facturation.",
       "freeDoneCta": "Continuer vers l’évaluation",

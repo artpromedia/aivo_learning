@@ -1,0 +1,106 @@
+import * as React from "react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
+
+/**
+ * COPPA ordering (M06) on the production mobile wizard: the guardian consents
+ * BEFORE the child's baseline responses are collected, as the web runner
+ * does. A server COPPA_CONSENT_REQUIRED refusal opens the consent step —
+ * never a "Try again" that can never succeed.
+ */
+
+jest.mock("@/lib/api/baseline-new", () => {
+  const actual = jest.requireActual("@/lib/api/baseline-new");
+  return { ...actual, startAdaptiveBaseline: jest.fn() };
+});
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  getConsentStatus: jest.fn(),
+  grantConsent: jest.fn(),
+}));
+
+import { Baseline } from "@mobile/screens/Baseline";
+import * as baselineApi from "@/lib/api/baseline-new";
+import * as api from "@/lib/api";
+
+const startMock = baselineApi.startAdaptiveBaseline as unknown as jest.Mock;
+const consentStatusMock = api.getConsentStatus as unknown as jest.Mock;
+const grantMock = api.grantConsent as unknown as jest.Mock;
+
+const ITEM = {
+  servedActivityId: "served-1",
+  prompt: "Which one is bigger?",
+  choices: [{ id: "c1", label: "The elephant" }, { id: "c2", label: "The mouse" }],
+  surface: "choice",
+  modalities: ["touch"],
+  lightReading: true,
+};
+const RUN = { status: "success", data: { sessionId: "s-1", bank: { bankId: "b", bankVersion: "v1" }, item: ITEM, done: false } };
+const status = (active: boolean) => ({ status: "success", data: { learnerId: "l-ada", active, thirdPartyAi: false } });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  startMock.mockResolvedValue(RUN);
+  grantMock.mockResolvedValue({ status: "success", data: { granted: true } });
+});
+
+describe("mobile baseline consent ordering", () => {
+  it("asks for guardian consent before starting when none is on file", async () => {
+    consentStatusMock.mockResolvedValue(status(false));
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalledWith("l-ada"));
+
+    fireEvent.press(screen.getByTestId("baseline-start"));
+    expect(await screen.findByTestId("baseline-consent-grant")).toBeTruthy();
+    expect(startMock).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByTestId("baseline-consent-attest"));
+    fireEvent.press(screen.getByTestId("baseline-consent-grant"));
+
+    await waitFor(() => expect(grantMock).toHaveBeenCalledWith("l-ada", undefined, "in_app_attestation", {
+      evidenceRef: "mobile/onboarding/baseline#guardian-consent",
+    }));
+    await waitFor(() => expect(startMock).toHaveBeenCalledTimes(1));
+    expect(grantMock.mock.invocationCallOrder[0]).toBeLessThan(startMock.mock.invocationCallOrder[0]!);
+    expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
+  });
+
+  it("starts straight away when consent is already on file", async () => {
+    consentStatusMock.mockResolvedValue(status(true));
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId("baseline-start"));
+      expect(startMock).toHaveBeenCalled();
+    });
+    expect(grantMock).not.toHaveBeenCalled();
+  });
+
+  it("turns a server COPPA_CONSENT_REQUIRED refusal into the consent step, not Try again", async () => {
+    consentStatusMock.mockResolvedValue(status(true));
+    startMock.mockResolvedValueOnce({
+      status: "error",
+      error: { code: "COPPA_CONSENT_REQUIRED", message: "consent required" },
+    });
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    await waitFor(() => {
+      fireEvent.press(screen.getByTestId("baseline-start"));
+      expect(startMock).toHaveBeenCalled();
+    });
+
+    expect(await screen.findByTestId("baseline-consent-grant")).toBeTruthy();
+    expect(screen.queryByTestId("baseline-unavailable")).toBeNull();
+  });
+
+  it("lets the parent leave without consenting, with nothing collected", async () => {
+    consentStatusMock.mockResolvedValue(status(false));
+    const onComplete = jest.fn();
+    render(<Baseline learnerId="l-ada" name="Ada" onComplete={onComplete} />);
+    await waitFor(() => expect(consentStatusMock).toHaveBeenCalled());
+    fireEvent.press(screen.getByTestId("baseline-start"));
+    fireEvent.press(await screen.findByTestId("baseline-consent-not-now"));
+    expect(onComplete).toHaveBeenCalled();
+    expect(startMock).not.toHaveBeenCalled();
+    expect(grantMock).not.toHaveBeenCalled();
+  });
+});
